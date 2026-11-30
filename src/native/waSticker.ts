@@ -6,6 +6,7 @@ import type {
   GalleryPageResult,
   LoadedMedia,
   OverlaySettings,
+  PreviewRenderResult,
   SmartCropResult,
   StickerPackInfo,
   StickerStyleConfig,
@@ -36,7 +37,14 @@ interface NativeWaStickerModuleType {
     bottomText: string;
     textSizeScale: number;
     trimStartMs: number;
-  }): Promise<string>;
+    trimEndMs: number;
+    speedMultiplier: number;
+  }): Promise<PreviewRenderResult>;
+  getTimelineThumbnails(
+    uri: string,
+    kind: string,
+    count: number
+  ): Promise<string[]>;
   getCapturedInbox(): Promise<LoadedMedia[]>;
   removeCapturedItem(uri: string): Promise<boolean>;
   clearCapturedInbox(): Promise<boolean>;
@@ -143,7 +151,7 @@ export const WaStickerBridge = {
     uri: string,
     kind: string,
     cfg: StickerStyleConfig
-  ): Promise<string> {
+  ): Promise<PreviewRenderResult> {
     return requireNative().renderStickerPreview({
       uri,
       kind,
@@ -158,7 +166,18 @@ export const WaStickerBridge = {
       bottomText: cfg.bottomText,
       textSizeScale: cfg.textSizeScale,
       trimStartMs: Math.round(cfg.trimStartMs),
+      trimEndMs: Math.round(cfg.trimEndMs),
+      speedMultiplier: cfg.speedMultiplier,
     });
+  },
+
+  async getTimelineThumbnails(
+    uri: string,
+    kind: string,
+    count = 8
+  ): Promise<string[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getTimelineThumbnails(uri, kind, count);
   },
 
   async getCapturedInbox(): Promise<LoadedMedia[]> {

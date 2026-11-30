@@ -7,6 +7,9 @@ interface LoopingVideoPreviewProps {
   startMs: number;
   endMs: number;
   speedMultiplier?: number;
+  /** When non-null (user is dragging Start/End handle), pause and scrub live to this timestamp */
+  scrubMs?: number | null;
+  onProgressMs?: (ms: number) => void;
   box: {
     left: number;
     top: number;
@@ -20,31 +23,56 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   startMs,
   endMs,
   speedMultiplier = 1,
+  scrubMs = null,
+  onProgressMs,
   box,
 }) => {
   const player = useVideoPlayer(uri, (p) => {
     p.loop = true;
     p.muted = true;
-    p.timeUpdateEventInterval = 0.1;
+    p.timeUpdateEventInterval = 0.06;
     p.playbackRate = speedMultiplier;
     p.play();
   });
 
+  // Keep playback speed in sync when user taps 0.5x / 1x / 1.5x / 2x
   useEffect(() => {
     try {
-      const targetSec = startMs / 1000;
-      const diff = targetSec - player.currentTime;
-      if (Math.abs(diff) > 0.05) {
-        player.seekBy(diff);
+      // eslint-disable-next-line react-hooks/immutability
+      player.playbackRate = speedMultiplier;
+    } catch {
+      // ignore if player not ready
+    }
+  }, [player, speedMultiplier]);
+
+  // Live scrubbing when dragging Start or End handle; resume loop on release
+  useEffect(() => {
+    try {
+      if (scrubMs !== null) {
+        player.pause();
+        const targetSec = scrubMs / 1000;
+        const diff = targetSec - player.currentTime;
+        if (Math.abs(diff) > 0.02) {
+          player.seekBy(diff);
+        }
+      } else {
+        const startSec = startMs / 1000;
+        const endSec = endMs / 1000;
+        if (player.currentTime < startSec || player.currentTime >= endSec) {
+          player.seekBy(startSec - player.currentTime);
+        }
+        player.play();
       }
-      player.play();
     } catch {
       // ignore transient seek before ready
     }
-  }, [player, startMs]);
+  }, [player, scrubMs, startMs, endMs]);
 
   useEffect(() => {
     const sub = player.addListener('timeUpdate', (payload) => {
+      if (scrubMs !== null) return;
+      const currentMs = payload.currentTime * 1000;
+      onProgressMs?.(currentMs);
       const endSec = endMs / 1000;
       const startSec = startMs / 1000;
       if (endSec > startSec && payload.currentTime >= endSec) {
@@ -54,7 +82,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     return () => {
       sub.remove();
     };
-  }, [player, startMs, endMs]);
+  }, [player, startMs, endMs, scrubMs, onProgressMs]);
 
   return (
     <View

@@ -102,10 +102,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000
   );
   const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
+  const [scrubMs, setScrubMs] = useState<number | null>(null);
+  const [playheadMs, setPlayheadMs] = useState(0);
+  const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
 
   // Preview & Export Sheet state
   const [previewOpen, setPreviewOpen] = useState(false);
-  const [previewUri, setPreviewUri] = useState<string | null>(null);
+  const [previewFrames, setPreviewFrames] = useState<string[]>([]);
+  const [previewFrameDurationMs, setPreviewFrameDurationMs] = useState(0);
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveResult, setSaveResult] = useState<CreateStickerResult | null>(
@@ -137,6 +141,20 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     };
   }, [media.uri, media.kind]);
 
+  // Load filmstrip thumbnails for video/gif trimming
+  useEffect(() => {
+    if (!isAnimated) return;
+    let active = true;
+    WaStickerBridge.getTimelineThumbnails(media.uri, media.kind, 8)
+      .then((thumbs) => {
+        if (active) setTimelineThumbs(thumbs);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [media.uri, media.kind, isAnimated]);
+
   const borderWidthPx = borderStyle === 'none' ? 0 : thickBorder ? 16 : 9;
   const textSizeScale = TEXT_SIZE_MAP[textSizePreset];
 
@@ -159,10 +177,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const handleOpenPreview = async () => {
     setSaveResult(null);
     setOriginalDeleted(false);
+    setPreviewFrames([]);
+    setPreviewFrameDurationMs(0);
     setPreviewOpen(true);
     setLoadingPreview(true);
     try {
-      const uri = await WaStickerBridge.renderStickerPreview(
+      const result = await WaStickerBridge.renderStickerPreview(
         media.uri,
         media.kind,
         {
@@ -178,7 +198,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           speedMultiplier,
         }
       );
-      setPreviewUri(uri);
+      setPreviewFrames(result.frames);
+      setPreviewFrameDurationMs(result.frameDurationMs);
     } catch (err: any) {
       Alert.alert('Vorschau-Fehler', err?.message ?? String(err));
       setPreviewOpen(false);
@@ -300,6 +321,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                     startMs={trimStartMs}
                     endMs={trimEndMs}
                     speedMultiplier={speedMultiplier}
+                    scrubMs={scrubMs}
+                    onProgressMs={setPlayheadMs}
                     box={box}
                   />
                 )
@@ -503,10 +526,13 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                   durationMs={media.durationMs}
                   startMs={trimStartMs}
                   endMs={trimEndMs}
+                  playheadMs={playheadMs}
+                  thumbnails={timelineThumbs}
                   onChangeRange={(s, e) => {
                     setTrimStartMs(s);
                     setTrimEndMs(e);
                   }}
+                  onScrubChange={setScrubMs}
                 />
               )}
               <View style={styles.speedRow}>
@@ -564,7 +590,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       {/* Large 512x512 Preview & Export Sheet */}
       <PreviewExportModal
         visible={previewOpen}
-        previewUri={previewUri}
+        previewFrames={previewFrames}
+        previewFrameDurationMs={previewFrameDurationMs}
         loadingPreview={loadingPreview}
         isAnimated={isAnimated}
         packs={packs}

@@ -53,6 +53,11 @@ export interface SmartCropResult extends NormalizedCrop {
   detectedTikTokSheet: boolean;
 }
 
+export interface PreviewRenderResult {
+  frames: string[];
+  frameDurationMs: number;
+}
+
 export interface StickerStyleConfig {
   crop: NormalizedCrop;
   cornerRadiusRatio: number;

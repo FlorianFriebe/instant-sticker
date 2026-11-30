@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Image,
@@ -16,7 +16,8 @@ import type { CreateStickerResult, StickerPackInfo } from '../types';
 
 interface PreviewExportModalProps {
   visible: boolean;
-  previewUri: string | null;
+  previewFrames: string[];
+  previewFrameDurationMs: number;
   loadingPreview: boolean;
   isAnimated: boolean;
   packs: StickerPackInfo[];
@@ -40,7 +41,8 @@ const EMOJIS = ['😂', '💀', '😭', '🔥', '❤️', '👀'];
 
 export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   visible,
-  previewUri,
+  previewFrames,
+  previewFrameDurationMs,
   loadingPreview,
   isAnimated,
   packs,
@@ -61,6 +63,20 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 }) => {
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
+  const [frameIdx, setFrameIdx] = useState(0);
+
+  useEffect(() => {
+    if (!visible || previewFrames.length <= 1 || previewFrameDurationMs <= 0) {
+      return;
+    }
+    const timer = setInterval(() => {
+      setFrameIdx((prev) => (prev + 1) % previewFrames.length);
+    }, Math.max(33, previewFrameDurationMs));
+    return () => clearInterval(timer);
+  }, [visible, previewFrames, previewFrameDurationMs]);
+
+  const activeFrameIdx =
+    previewFrames.length > 0 ? frameIdx % previewFrames.length : 0;
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
 
@@ -93,16 +109,33 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
             <View style={{ width: 84 }} />
           </View>
 
-          {/* Large 512x512 Preview Stage */}
+          {/* Large 512x512 Preview Stage (animated loop for GIF/Video!) */}
           <View style={styles.stage}>
-            {loadingPreview || !previewUri ? (
-              <ActivityIndicator color={Colors.accent} size="large" />
+            {loadingPreview || previewFrames.length === 0 ? (
+              <View style={styles.loadingWrap}>
+                <ActivityIndicator color={Colors.accent} size="large" />
+                {isAnimated && (
+                  <Text style={styles.loadingText}>
+                    Rendere animierte Vorschau…
+                  </Text>
+                )}
+              </View>
             ) : (
-              <Image
-                source={{ uri: previewUri }}
-                style={styles.previewImg}
-                resizeMode="contain"
-              />
+              <View style={styles.previewStack}>
+                {previewFrames.map((uri, i) => (
+                  <Image
+                    key={`${uri}_${i}`}
+                    source={{ uri }}
+                    fadeDuration={0}
+                    style={[
+                      styles.previewImg,
+                      styles.previewLayer,
+                      { opacity: i === activeFrameIdx ? 1 : 0 },
+                    ]}
+                    resizeMode="contain"
+                  />
+                ))}
+              </View>
             )}
             <View style={styles.specTag}>
               <Text style={styles.specTagText}>
@@ -346,9 +379,28 @@ const styles = StyleSheet.create({
     position: 'relative',
     padding: 14,
   },
+  previewStack: {
+    width: 212,
+    height: 212,
+    position: 'relative',
+  },
   previewImg: {
     width: 212,
     height: 212,
+  },
+  previewLayer: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+  },
+  loadingWrap: {
+    alignItems: 'center',
+    gap: 10,
+  },
+  loadingText: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
   },
   specTag: {
     position: 'absolute',

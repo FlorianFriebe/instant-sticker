@@ -229,44 +229,194 @@ object WebpStickerEngine {
     return lines.take(2)
   }
 
-  fun renderPreviewFile(
+  data class PreviewRenderResult(
+    val frameFiles: List<File>,
+    val frameDurationMs: Int
+  )
+
+  fun renderPreviewResult(
     context: Context,
     uri: Uri,
     kind: String,
     spec: CropStyleSpec,
-    trimStartMs: Long
-  ): File {
-    val bmp: Bitmap? = if (kind == "video") {
-      val retriever = MediaMetadataRetriever()
-      try {
-        if (uri.scheme == "file" && uri.path != null) {
-          retriever.setDataSource(uri.path)
-        } else {
-          retriever.setDataSource(context, uri)
-        }
-        retriever.getFrameAtTime(max(0L, trimStartMs) * 1000L, MediaMetadataRetriever.OPTION_CLOSEST)
-          ?: retriever.getFrameAtTime(0L)
+    trimStartMs: Long,
+    trimEndMs: Long,
+    speedMultiplier: Float = 1.0f
+  ): PreviewRenderResult {
+    val previewDir = File(context.cacheDir, "sticker_preview_frames").apply {
+      if (exists()) listFiles()?.forEach { it.delete() } else mkdirs()
+    }
+    val stamp = System.currentTimeMillis()
+
+    if (kind != "video" && kind != "gif") {
+      val src = decodeOrientedBitmap(context, uri)
+        ?: throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
+      val rendered = try {
+        renderCroppedStickerFrame(src, spec)
       } finally {
-        try { retriever.release() } catch (_: Exception) {}
+        if (!src.isRecycled) src.recycle()
       }
-    } else {
-      decodeOrientedBitmap(context, uri)
+      val outFile = File(previewDir, "p_${stamp}_0.png")
+      outFile.outputStream().use { rendered.compress(Bitmap.CompressFormat.PNG, 92, it) }
+      rendered.recycle()
+      return PreviewRenderResult(listOf(outFile), 0)
     }
 
-    val src = bmp ?: throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
-    val rendered = try {
-      renderCroppedStickerFrame(src, spec)
+    val safeSpeed = speedMultiplier.coerceIn(0.4f, 2.5f)
+    val maxPreviewFrames = 24
+    val sourceFrames: List<Pair<Bitmap, Int>> = if (kind == "gif") {
+      val rawBytes = openInputBytes(context, uri)
+      val decoded = when {
+        rawBytes != null && isGifHeader(rawBytes) ->
+          extractGifFrames(rawBytes, trimStartMs, trimEndMs)
+        rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
+          extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
+        else -> emptyList()
+      }
+      val kept = subsampleFrames(decoded, maxPreviewFrames)
+      val keptSet = kept.map { it.first }.toSet()
+      decoded.forEach { (b, _) -> if (b !in keptSet && !b.isRecycled) b.recycle() }
+      kept
+    } else {
+      extractVideoFrames(context, uri, trimStartMs, trimEndMs, maxFramesCap = maxPreviewFrames, maxDecodeDim = 540)
+    }
+
+    if (sourceFrames.isEmpty()) {
+      throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
+    }
+
+    val totalRawMs = sourceFrames.sumOf { it.second }.coerceAtLeast(300)
+    val perFrameMs = ((totalRawMs.toFloat() / sourceFrames.size.toFloat()) / safeSpeed)
+      .roundToInt()
+      .coerceIn(33, 500)
+
+    val outFiles = ArrayList<File>(sourceFrames.size)
+    try {
+      sourceFrames.forEachIndexed { idx, (srcBmp, _) ->
+        val full512 = renderCroppedStickerFrame(srcBmp, spec)
+        val previewBmp = Bitmap.createScaledBitmap(full512, 280, 280, true)
+        if (previewBmp !== full512 && !full512.isRecycled) full512.recycle()
+        val f = File(previewDir, "p_${stamp}_$idx.webp")
+        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          Bitmap.CompressFormat.WEBP_LOSSY
+        } else {
+          @Suppress("DEPRECATION")
+          Bitmap.CompressFormat.WEBP
+        }
+        f.outputStream().use { previewBmp.compress(format, 80, it) }
+        if (!previewBmp.isRecycled) previewBmp.recycle()
+        outFiles.add(f)
+      }
     } finally {
-      if (!src.isRecycled) src.recycle()
+      sourceFrames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
-    val outFile = File(context.cacheDir, "sticker_preview_${System.currentTimeMillis()}.png")
-    // Clean old previews
-    context.cacheDir.listFiles { f -> f.name.startsWith("sticker_preview_") }?.forEach {
-      if (it.absolutePath != outFile.absolutePath) it.delete()
+
+    return PreviewRenderResult(outFiles, perFrameMs)
+  }
+
+  fun extractTimelineThumbnails(
+    context: Context,
+    uri: Uri,
+    kind: String,
+    count: Int = 8
+  ): List<File> {
+    val safeCount = count.coerceIn(4, 12)
+    val thumbDir = File(context.cacheDir, "trim_thumbs").apply {
+      if (exists()) listFiles()?.forEach { it.delete() } else mkdirs()
     }
-    outFile.outputStream().use { rendered.compress(Bitmap.CompressFormat.PNG, 92, it) }
-    rendered.recycle()
-    return outFile
+    val stamp = System.currentTimeMillis()
+    val outFiles = ArrayList<File>(safeCount)
+
+    if (kind == "gif") {
+      val rawBytes = openInputBytes(context, uri) ?: return emptyList()
+      val allFrames = when {
+        isGifHeader(rawBytes) -> extractGifFrames(rawBytes, 0L, 60_000L)
+        WebpAnimMuxer.isAnimatedWebp(rawBytes) -> extractAnimatedWebpFrames(rawBytes, 0L, 60_000L)
+        else -> emptyList()
+      }
+      if (allFrames.isEmpty()) return emptyList()
+      try {
+        for (i in 0 until safeCount) {
+          val idx = ((i.toFloat() / max(1, safeCount - 1)) * (allFrames.size - 1))
+            .roundToInt()
+            .coerceIn(0, allFrames.size - 1)
+          val bmp = allFrames[idx].first
+          val scaled = scaleThumb(bmp, 120)
+          val f = File(thumbDir, "t_${stamp}_$i.jpg")
+          f.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 72, it) }
+          if (scaled !== bmp && !scaled.isRecycled) scaled.recycle()
+          outFiles.add(f)
+        }
+      } finally {
+        allFrames.forEach { (b, _) -> if (!b.isRecycled) b.recycle() }
+      }
+      return outFiles
+    }
+
+    val retriever = MediaMetadataRetriever()
+    try {
+      if (uri.scheme == "file" && uri.path != null) {
+        retriever.setDataSource(uri.path)
+      } else {
+        retriever.setDataSource(context, uri)
+      }
+      val totalDurMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
+        ?.toLongOrNull()
+        ?.coerceAtLeast(300L) ?: 4000L
+
+      for (i in 0 until safeCount) {
+        val ratio = if (safeCount > 1) i.toFloat() / (safeCount - 1).toFloat() else 0f
+        val timeUs = (ratio * (totalDurMs - 50L).coerceAtLeast(0L)).toLong() * 1000L
+        val bmp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+          retriever.getScaledFrameAtTime(
+            timeUs,
+            MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+            140,
+            140
+          ) ?: retriever.getScaledFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST, 140, 140)
+        } else {
+          retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+        }
+        if (bmp != null) {
+          val scaled = scaleThumb(bmp, 120)
+          val f = File(thumbDir, "t_${stamp}_$i.jpg")
+          f.outputStream().use { scaled.compress(Bitmap.CompressFormat.JPEG, 72, it) }
+          if (scaled !== bmp && !scaled.isRecycled) scaled.recycle()
+          if (!bmp.isRecycled) bmp.recycle()
+          outFiles.add(f)
+        }
+      }
+    } catch (_: Exception) {
+    } finally {
+      try { retriever.release() } catch (_: Exception) {}
+    }
+    return outFiles
+  }
+
+  private fun scaleThumb(src: Bitmap, maxDim: Int): Bitmap {
+    val w = src.width.coerceAtLeast(1)
+    val h = src.height.coerceAtLeast(1)
+    val m = max(w, h)
+    if (m <= maxDim) return src
+    val s = maxDim.toFloat() / m.toFloat()
+    return Bitmap.createScaledBitmap(
+      src,
+      (w * s).roundToInt().coerceAtLeast(16),
+      (h * s).roundToInt().coerceAtLeast(16),
+      true
+    )
+  }
+
+  private fun openInputBytes(context: Context, uri: Uri): ByteArray? {
+    return try {
+      if (uri.scheme == "file" && uri.path != null) {
+        File(uri.path!!).readBytes()
+      } else {
+        context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+      }
+    } catch (_: Exception) {
+      null
+    }
   }
 
   fun createStaticSticker(
@@ -508,11 +658,17 @@ object WebpStickerEngine {
     context: Context,
     uri: Uri,
     trimStartMs: Long,
-    trimEndMs: Long
+    trimEndMs: Long,
+    maxFramesCap: Int = 60,
+    maxDecodeDim: Int = 960
   ): List<Pair<Bitmap, Int>> {
     val retriever = MediaMetadataRetriever()
     try {
-      retriever.setDataSource(context, uri)
+      if (uri.scheme == "file" && uri.path != null) {
+        retriever.setDataSource(uri.path)
+      } else {
+        retriever.setDataSource(context, uri)
+      }
       val durStr = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)
       val totalDurMs = durStr?.toLongOrNull() ?: 4000L
 
@@ -526,7 +682,7 @@ object WebpStickerEngine {
         clipDurationMs <= 6500L -> 12
         else -> 10
       }
-      val frameCount = ((clipDurationMs * targetFps) / 1000L).toInt().coerceIn(4, 60)
+      val frameCount = ((clipDurationMs * targetFps) / 1000L).toInt().coerceIn(4, maxFramesCap)
       val stepMs = (clipDurationMs / frameCount).toInt().coerceAtLeast(40)
 
       val videoW = retriever
@@ -536,7 +692,7 @@ object WebpStickerEngine {
         .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)
         ?.toIntOrNull() ?: 1280
       val maxDim = max(videoW, videoH).coerceAtLeast(1)
-      val decodeScale = min(1f, 960f / maxDim.toFloat())
+      val decodeScale = min(1f, maxDecodeDim.toFloat() / maxDim.toFloat())
       val scaledW = (videoW * decodeScale).roundToInt().coerceAtLeast(64)
       val scaledH = (videoH * decodeScale).roundToInt().coerceAtLeast(64)
 

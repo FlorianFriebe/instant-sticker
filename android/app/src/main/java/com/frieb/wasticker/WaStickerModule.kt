@@ -896,10 +896,46 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           textSizeScale = if (options.hasKey("textSizeScale")) options.getDouble("textSizeScale").toFloat() else 1.0f
         )
         val trimStartMs = if (options.hasKey("trimStartMs")) options.getDouble("trimStartMs").toLong() else 0L
-        val previewFile = WebpStickerEngine.renderPreviewFile(reactContext, uri, kind, spec, trimStartMs)
-        promise.resolve(Uri.fromFile(previewFile).toString())
+        val trimEndMs = if (options.hasKey("trimEndMs")) options.getDouble("trimEndMs").toLong() else 5000L
+        val speedMultiplier = if (options.hasKey("speedMultiplier")) options.getDouble("speedMultiplier").toFloat() else 1.0f
+
+        val rendered = WebpStickerEngine.renderPreviewResult(
+          context = reactContext,
+          uri = uri,
+          kind = kind,
+          spec = spec,
+          trimStartMs = trimStartMs,
+          trimEndMs = trimEndMs,
+          speedMultiplier = speedMultiplier
+        )
+        val arr = Arguments.createArray()
+        rendered.frameFiles.forEach { arr.pushString(Uri.fromFile(it).toString()) }
+        val res = Arguments.createMap().apply {
+          putArray("frames", arr)
+          putInt("frameDurationMs", rendered.frameDurationMs)
+        }
+        promise.resolve(res)
       } catch (e: Exception) {
         promise.reject("PREVIEW_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun getTimelineThumbnails(uriString: String, kind: String, count: Int, promise: Promise) {
+    worker.execute {
+      try {
+        val files = WebpStickerEngine.extractTimelineThumbnails(
+          context = reactContext,
+          uri = Uri.parse(uriString),
+          kind = kind,
+          count = count
+        )
+        val arr = Arguments.createArray()
+        files.forEach { arr.pushString(Uri.fromFile(it).toString()) }
+        promise.resolve(arr)
+      } catch (_: Exception) {
+        promise.resolve(Arguments.createArray())
       }
     }
   }
