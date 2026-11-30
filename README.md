@@ -2,14 +2,14 @@
 
 **Schlanke, werbefreie Android-App zum blitzschnellen Erstellen von WhatsApp-Stickern & animierten GIF-Stickern aus Screenshots, Bildschirmaufnahmen und TikTok-Kommentaren.**
 
-[![Download Instant-Sticker.apk](https://img.shields.io/badge/Download-Instant--Sticker.apk-22C55E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)
-[![Latest Release](https://img.shields.io/github/v/release/FlorianFriebe/wa-sticker?style=for-the-badge&color=20232B)](https://github.com/FlorianFriebe/wa-sticker/releases/latest)
+[![Download Instant-Sticker.apk](https://img.shields.io/badge/Download-Instant--Sticker.apk-22C55E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)
+[![Latest Release](https://img.shields.io/github/v/release/FlorianFriebe/instant-sticker?style=for-the-badge&color=20232B)](https://github.com/FlorianFriebe/instant-sticker/releases/latest)
 
 ---
 
 ## 📥 Download & Installation
 
-1. Tippe direkt auf deinem Android-Handy auf **[⬇️ Instant-Sticker.apk herunterladen](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)** *(oder öffne den Bereich **[Releases](https://github.com/FlorianFriebe/wa-sticker/releases)**)*.
+1. Tippe direkt auf deinem Android-Handy auf **[⬇️ Instant-Sticker.apk herunterladen](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)** *(oder öffne den Bereich **[Releases](https://github.com/FlorianFriebe/instant-sticker/releases)**)*.
 2. Öffne die heruntergeladene `Instant-Sticker.apk` und tippe auf **Installieren**.
 3. Falls Android oder Google Play Protect bei einer selbst gebauten App nachfragt: **„Unbekannte Quellen zulassen“** bzw. **„Trotzdem installieren“** wählen.
 

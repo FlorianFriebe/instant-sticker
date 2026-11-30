@@ -3,7 +3,7 @@
 ## Option 1: Direkt auf dem Android-Handy (empfohlen)
 
 1. Öffne auf deinem Handy den direkten Download-Link:
-   **[⬇️ Instant-Sticker.apk herunterladen](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)**
+   **[⬇️ Instant-Sticker.apk herunterladen](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**
 2. Tippe nach dem Download auf die Datei `Instant-Sticker.apk`.
 3. Bestätige ggf. die Android-Rückfrage **„Aus dieser Quelle zulassen“** (für deinen Browser oder Dateimanager).
 4. Falls **Google Play Protect** bei der selbst signierten App warnt: Tippe auf **„Weitere Details“ → „Trotzdem installieren“**.

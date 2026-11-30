@@ -3,8 +3,8 @@
 Willkommen im Wiki von **Instant Sticker** – der schlanken Android-App zum ultraschnellen Erstellen statischer und animierter WhatsApp-Sticker direkt aus Screenshots, Bildschirmaufnahmen und TikTok-Kommentaren.
 
 ## Direkt-Download
-* **[⬇️ Instant-Sticker.apk (Neuestes Release)](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)**
-* **[Alle Releases ansehen](https://github.com/FlorianFriebe/wa-sticker/releases)**
+* **[⬇️ Instant-Sticker.apk (Neuestes Release)](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**
+* **[Alle Releases ansehen](https://github.com/FlorianFriebe/instant-sticker/releases)**
 
 ## Seiten im Wiki
 1. **[Installation](Installation)** – APK auf dem Handy (z. B. Samsung Galaxy S25 Ultra) oder via ADB installieren

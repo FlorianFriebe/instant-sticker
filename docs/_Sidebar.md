@@ -6,4 +6,4 @@
 * [🛠️ Build & Entwicklung](Build-und-Entwicklung)
 
 ---
-**[⬇️ Instant-Sticker.apk laden](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)**
+**[⬇️ Instant-Sticker.apk laden](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**
