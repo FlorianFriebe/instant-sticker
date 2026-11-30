@@ -1,0 +1,354 @@
+package com.frieb.wasticker
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.ComponentName
+import android.content.ContentUris
+import android.content.Context
+import android.content.Intent
+import android.content.pm.ServiceInfo
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Build
+import android.os.Handler
+import android.os.IBinder
+import android.os.Looper
+import android.provider.MediaStore
+import android.provider.Settings
+import android.service.quicksettings.TileService
+import androidx.core.content.ContextCompat
+import java.util.Collections
+import java.util.concurrent.Executors
+
+/**
+ * Lightweight background MediaStore observer ("Sticker-Fang-Modus").
+ * Zero MediaProjection popups! Watches for native Samsung screenshots and
+ * native Samsung screen recordings (ignoring regular camera photos), adds them
+ * to the App Inbox, and displays a subtle tap-to-crop heads-up notification
+ * (or auto-opens the Editor when enabled in Settings).
+ */
+class StickerCaptureWatcherService : Service() {
+
+  companion object {
+    @Volatile
+    var isRunning: Boolean = false
+      private set
+
+    private const val CHANNEL_STATUS = "sticker_watcher_status"
+    private const val CHANNEL_CAUGHT = "sticker_watcher_caught"
+    private const val NOTIF_STATUS_ID = 49301
+    private const val NOTIF_CAUGHT_ID = 49302
+    private const val ACTION_STOP = "com.frieb.wasticker.STOP_WATCHER"
+
+    fun start(context: Context) {
+      val intent = Intent(context, StickerCaptureWatcherService::class.java)
+      ContextCompat.startForegroundService(context, intent)
+    }
+
+    fun stop(context: Context) {
+      val intent = Intent(context, StickerCaptureWatcherService::class.java).apply {
+        action = ACTION_STOP
+      }
+      context.stopService(intent)
+    }
+  }
+
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private val ioExecutor = Executors.newSingleThreadExecutor()
+  private val seenIds = Collections.synchronizedSet(HashSet<Long>())
+  private var startedAtSec: Long = 0L
+  private var observer: ContentObserver? = null
+
+  private val scanRunnable = Runnable {
+    ioExecutor.execute { scanForNewCaptures() }
+  }
+
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onCreate() {
+    super.onCreate()
+    startedAtSec = System.currentTimeMillis() / 1000L
+    ensureNotificationChannels()
+  }
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    if (intent?.action == ACTION_STOP) {
+      stopSelf()
+      return START_NOT_STICKY
+    }
+
+    startAsForeground()
+    isRunning = true
+    registerMediaObserver()
+    syncQuickTileAndJs()
+    return START_STICKY
+  }
+
+  private fun ensureNotificationChannels() {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+    val statusCh = NotificationChannel(
+      CHANNEL_STATUS,
+      "Sticker-Fang aktiv",
+      NotificationManager.IMPORTANCE_LOW
+    ).apply {
+      description = "Zeigt an, dass der Sticker-Fang-Modus im Hintergrund läuft"
+      setShowBadge(false)
+    }
+    nm.createNotificationChannel(statusCh)
+
+    val caughtCh = NotificationChannel(
+      CHANNEL_CAUGHT,
+      "Neuer Screenshot / Aufnahme",
+      NotificationManager.IMPORTANCE_HIGH
+    ).apply {
+      description = "Schnell-Aktion zum Zuschneiden neuer Screenshots & Bildschirmaufnahmen"
+    }
+    nm.createNotificationChannel(caughtCh)
+  }
+
+  private fun startAsForeground() {
+    val stopIntent = Intent(this, StickerCaptureWatcherService::class.java).apply {
+      action = ACTION_STOP
+    }
+    val stopPending = PendingIntent.getService(
+      this,
+      1,
+      stopIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val openIntent = Intent(this, MainActivity::class.java).apply {
+      addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    }
+    val openPending = PendingIntent.getActivity(
+      this,
+      2,
+      openIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      Notification.Builder(this, CHANNEL_STATUS)
+    } else {
+      @Suppress("DEPRECATION")
+      Notification.Builder(this)
+    }
+
+    val notif = builder
+      .setContentTitle("Sticker-Fang aktiv")
+      .setContentText("Erkennt neue Screenshots & Bildschirmaufnahmen")
+      .setSmallIcon(R.drawable.ic_qs_sticker)
+      .setContentIntent(openPending)
+      .addAction(
+        Notification.Action.Builder(null, "Beenden", stopPending).build()
+      )
+      .setOngoing(true)
+      .build()
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      startForeground(
+        NOTIF_STATUS_ID,
+        notif,
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+      )
+    } else {
+      startForeground(NOTIF_STATUS_ID, notif)
+    }
+  }
+
+  private fun registerMediaObserver() {
+    if (observer != null) return
+    val obs = object : ContentObserver(mainHandler) {
+      override fun onChange(selfChange: Boolean, uri: Uri?) {
+        super.onChange(selfChange, uri)
+        // Debounce slightly so Samsung finishes flushing IS_PENDING -> 0
+        mainHandler.removeCallbacks(scanRunnable)
+        mainHandler.postDelayed(scanRunnable, 450L)
+      }
+    }
+    observer = obs
+    contentResolver.registerContentObserver(
+      MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+      true,
+      obs
+    )
+    contentResolver.registerContentObserver(
+      MediaStore.Video.Media.EXTERNAL_CONTENT_URI,
+      true,
+      obs
+    )
+  }
+
+  private fun scanForNewCaptures() {
+    try {
+      val collection = MediaStore.Files.getContentUri("external")
+      val cols = mutableListOf(
+        MediaStore.Files.FileColumns._ID,
+        MediaStore.Files.FileColumns.MEDIA_TYPE,
+        MediaStore.Files.FileColumns.MIME_TYPE,
+        MediaStore.Files.FileColumns.DISPLAY_NAME,
+        MediaStore.Files.FileColumns.DATE_ADDED
+      )
+      val hasRelPath = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+      val hasPending = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+      if (hasRelPath) cols.add(MediaStore.MediaColumns.RELATIVE_PATH)
+      if (hasPending) cols.add(MediaStore.MediaColumns.IS_PENDING)
+
+      val where = StringBuilder()
+      where.append("(${MediaStore.Files.FileColumns.MEDIA_TYPE}=? OR ${MediaStore.Files.FileColumns.MEDIA_TYPE}=?)")
+      where.append(" AND ${MediaStore.Files.FileColumns.DATE_ADDED}>=?")
+      if (hasPending) {
+        where.append(" AND ${MediaStore.MediaColumns.IS_PENDING}=0")
+      }
+
+      val args = arrayOf(
+        MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString(),
+        MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString(),
+        (startedAtSec - 2L).toString()
+      )
+      val sort = "${MediaStore.Files.FileColumns.DATE_ADDED} DESC"
+
+      contentResolver.query(collection, cols.toTypedArray(), where.toString(), args, sort)?.use { c ->
+        val idIdx = c.getColumnIndex(MediaStore.Files.FileColumns._ID)
+        val typeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MEDIA_TYPE)
+        val mimeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MIME_TYPE)
+        val nameIdx = c.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME)
+        val relIdx = if (hasRelPath) c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH) else -1
+
+        var checked = 0
+        while (c.moveToNext() && checked < 8) {
+          checked++
+          val id = c.getLong(idIdx)
+          if (id in seenIds) continue
+
+          val mediaType = c.getInt(typeIdx)
+          val mime = (c.getString(mimeIdx) ?: "").lowercase()
+          val name = (c.getString(nameIdx) ?: "").lowercase()
+          val relPath = if (relIdx >= 0) (c.getString(relIdx) ?: "").lowercase() else ""
+
+          val isVideo = mediaType == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
+          if (!isScreenshotOrScreenRecording(relPath, name)) {
+            seenIds.add(id)
+            continue
+          }
+
+          seenIds.add(id)
+          val contentUri = if (isVideo) {
+            ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
+          } else {
+            ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+          }
+          val finalMime = mime.ifBlank { if (isVideo) "video/mp4" else "image/png" }
+          handleCaughtMedia(contentUri, finalMime, isVideo)
+          break
+        }
+      }
+    } catch (_: Exception) {}
+  }
+
+  /**
+   * Matches native Samsung / Android Screenshots and Screen Recordings while
+   * strictly ignoring regular Camera photos (DCIM/Camera).
+   */
+  private fun isScreenshotOrScreenRecording(relPath: String, name: String): Boolean {
+    val combined = "$relPath/$name"
+    return combined.contains("screenshot") ||
+      combined.contains("screen recording") ||
+      combined.contains("screen_recording") ||
+      combined.contains("screenrecord") ||
+      combined.contains("screencast") ||
+      combined.contains("bildschirmaufnahme")
+  }
+
+  private fun handleCaughtMedia(uri: Uri, mimeType: String, isVideo: Boolean) {
+    OverlayPrefs.addToInbox(applicationContext, uri.toString(), mimeType)
+    WaStickerShareHolder.activeModule?.emitWatcherStateChanged(true)
+
+    val autoOpen = OverlayPrefs.isAutoOpenEnabled(applicationContext)
+    if (autoOpen && Settings.canDrawOverlays(applicationContext)) {
+      WaStickerShareHolder.deliverCapturedUri(applicationContext, uri, mimeType)
+      val openIntent = Intent(this, MainActivity::class.java).apply {
+        addFlags(
+          Intent.FLAG_ACTIVITY_NEW_TASK or
+            Intent.FLAG_ACTIVITY_SINGLE_TOP or
+            Intent.FLAG_ACTIVITY_CLEAR_TOP
+        )
+      }
+      mainHandler.post {
+        try { startActivity(openIntent) } catch (_: Exception) {
+          showCaughtNotification(uri, mimeType, isVideo)
+        }
+      }
+    } else {
+      mainHandler.post { showCaughtNotification(uri, mimeType, isVideo) }
+    }
+  }
+
+  private fun showCaughtNotification(uri: Uri, mimeType: String, isVideo: Boolean) {
+    val openIntent = Intent(this, MainActivity::class.java).apply {
+      action = Intent.ACTION_SEND
+      type = mimeType
+      putExtra(Intent.EXTRA_STREAM, uri)
+      putExtra("com.frieb.wasticker.FROM_WATCHER", true)
+      addFlags(
+        Intent.FLAG_ACTIVITY_NEW_TASK or
+          Intent.FLAG_ACTIVITY_SINGLE_TOP or
+          Intent.FLAG_ACTIVITY_CLEAR_TOP or
+          Intent.FLAG_GRANT_READ_URI_PERMISSION
+      )
+    }
+
+    val pending = PendingIntent.getActivity(
+      this,
+      (System.currentTimeMillis() % 100000).toInt(),
+      openIntent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+
+    val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      Notification.Builder(this, CHANNEL_CAUGHT)
+        .setTimeoutAfter(9000L)
+    } else {
+      @Suppress("DEPRECATION")
+      Notification.Builder(this)
+    }
+
+    val title = if (isVideo) "Bildschirmaufnahme bereit" else "Screenshot bereit"
+    val notif = builder
+      .setContentTitle(title)
+      .setContentText("Tippen zum Zuschneiden als WhatsApp-Sticker")
+      .setSmallIcon(R.drawable.ic_qs_sticker)
+      .setContentIntent(pending)
+      .setAutoCancel(true)
+      .build()
+
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+    nm.notify(NOTIF_CAUGHT_ID, notif)
+  }
+
+  private fun syncQuickTileAndJs() {
+    try {
+      TileService.requestListeningState(
+        applicationContext,
+        ComponentName(applicationContext, StickerQuickTileService::class.java)
+      )
+    } catch (_: Exception) {}
+    WaStickerShareHolder.activeModule?.emitWatcherStateChanged(isRunning)
+  }
+
+  override fun onDestroy() {
+    isRunning = false
+    mainHandler.removeCallbacks(scanRunnable)
+    observer?.let {
+      try { contentResolver.unregisterContentObserver(it) } catch (_: Exception) {}
+    }
+    observer = null
+    syncQuickTileAndJs()
+    super.onDestroy()
+  }
+}

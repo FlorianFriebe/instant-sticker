@@ -38,8 +38,7 @@ export interface GalleryPageResult {
 }
 
 export interface OverlaySettings {
-  countdownEnabled: boolean;
-  collectModeEnabled: boolean;
+  autoOpenEnabled: boolean;
 }
 
 /** Normalized crop rectangle in [0..1] relative to original media width/height */

@@ -24,11 +24,14 @@ interface PreviewExportModalProps {
   selectedEmoji: string;
   saving: boolean;
   saveResult: CreateStickerResult | null;
+  canDeleteOriginal: boolean;
+  originalDeleted: boolean;
   onSelectPack: (packId: string) => void;
   onCreatePack: (name: string, animated: boolean) => void;
   onSelectEmoji: (emoji: string) => void;
   onBackToEdit: () => void;
   onSave: () => void;
+  onDeleteOriginal: () => void;
   onOpenWhatsApp: () => void;
   onDoneNextSticker: () => void;
 }
@@ -45,11 +48,14 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   selectedEmoji,
   saving,
   saveResult,
+  canDeleteOriginal,
+  originalDeleted,
   onSelectPack,
   onCreatePack,
   onSelectEmoji,
   onBackToEdit,
   onSave,
+  onDeleteOriginal,
   onOpenWhatsApp,
   onDoneNextSticker,
 }) => {
@@ -139,6 +145,28 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                   <Text style={styles.nextBtnText}>Nächster Sticker</Text>
                 </Pressable>
               </View>
+
+              {canDeleteOriginal && (
+                <Pressable
+                  onPress={onDeleteOriginal}
+                  disabled={originalDeleted}
+                  style={[
+                    styles.deleteOriginalBtn,
+                    originalDeleted && { opacity: 0.55 },
+                  ]}
+                >
+                  <Feather
+                    name={originalDeleted ? 'check' : 'trash-2'}
+                    size={13}
+                    color={originalDeleted ? Colors.accent : Colors.textSecondary}
+                  />
+                  <Text style={styles.deleteOriginalText}>
+                    {originalDeleted
+                      ? 'Original aus Galerie entfernt'
+                      : 'Original aus Galerie löschen'}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           ) : (
             /* Pack & Emoji Selection + Save CTA */
@@ -516,5 +544,21 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     fontSize: 13,
     fontWeight: '700',
+  },
+  deleteOriginalBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    paddingVertical: 9,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
+    backgroundColor: Colors.surface,
+  },
+  deleteOriginalText: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

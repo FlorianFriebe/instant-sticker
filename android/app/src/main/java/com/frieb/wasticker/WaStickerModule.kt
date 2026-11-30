@@ -16,6 +16,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.exifinterface.media.ExifInterface
 import com.bumptech.glide.gifdecoder.GifHeaderParser
@@ -44,14 +45,15 @@ object WaStickerShareHolder {
 
   private val ioExecutor = Executors.newSingleThreadExecutor()
 
-  fun deliverCapturedFile(context: Context, file: File, mimeType: String) {
+  fun deliverCapturedUri(context: Context, uri: Uri, mimeType: String) {
     val appCtx = context.applicationContext
-    val uri = Uri.fromFile(file)
-    try {
-      val info = MediaInspector.inspect(appCtx, uri, mimeOverride = mimeType, fromShare = true)
-      pendingMedia = info
-      activeModule?.emitSharedMedia(info)
-    } catch (_: Exception) {}
+    ioExecutor.execute {
+      try {
+        val info = MediaInspector.inspect(appCtx, uri, mimeOverride = mimeType, fromShare = true)
+        pendingMedia = info
+        activeModule?.emitSharedMedia(info)
+      } catch (_: Exception) {}
+    }
   }
 
   fun handleIncomingIntent(context: Context, intent: Intent?) {
@@ -69,12 +71,16 @@ object WaStickerShareHolder {
 
     if (streamUri == null) return
 
+    val fromWatcher = intent.getBooleanExtra("com.frieb.wasticker.FROM_WATCHER", false)
     val appCtx = context.applicationContext
     ioExecutor.execute {
       try {
-        val copiedFile = copyUriToSharedCache(appCtx, streamUri, mime)
-        val copiedUri = Uri.fromFile(copiedFile)
-        val info = MediaInspector.inspect(appCtx, copiedUri, mimeOverride = mime, fromShare = true)
+        val targetUri = if (fromWatcher && streamUri.scheme == "content") {
+          streamUri
+        } else {
+          Uri.fromFile(copyUriToSharedCache(appCtx, streamUri, mime))
+        }
+        val info = MediaInspector.inspect(appCtx, targetUri, mimeOverride = mime, fromShare = true)
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
       } catch (_: Exception) {}
@@ -332,6 +338,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     private const val REQ_PICK_MEDIA = 49101
     private const val REQ_ENABLE_PACK = 49102
     private const val REQ_PERMS = 49103
+    private const val REQ_DELETE_MEDIA = 49104
+    private const val REQ_NOTIF_PERM = 49105
   }
 
   private val worker = Executors.newCachedThreadPool()
@@ -339,6 +347,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   private var pickPromise: Promise? = null
   private var pendingActivationPackId: String? = null
   private var activatePromise: Promise? = null
+  private var deleteMediaPromise: Promise? = null
+  private var pendingDeleteUri: String? = null
 
   init {
     reactContext.addActivityEventListener(this)
@@ -361,6 +371,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         reactContext
           .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
           .emit("onSharedMedia", toWritableMap(map))
+      }
+    } catch (_: Exception) {}
+  }
+
+  fun emitWatcherStateChanged(running: Boolean) {
+    try {
+      if (reactContext.hasActiveReactInstance()) {
+        reactContext
+          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          .emit("onWatcherStateChanged", running)
       }
     } catch (_: Exception) {}
   }
@@ -891,11 +911,22 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         val list = OverlayPrefs.getInbox(reactContext)
         val arr = Arguments.createArray()
         for (item in list) {
-          val f = File(item.filePath)
-          if (!f.exists()) continue
-          val uri = Uri.fromFile(f)
-          val info = MediaInspector.inspect(reactContext, uri, mimeOverride = item.mimeType)
-          arr.pushMap(toWritableMap(info))
+          try {
+            val uri = Uri.parse(item.uriString)
+            if (uri.scheme == "file" && uri.path != null && !File(uri.path!!).exists()) {
+              continue
+            }
+            if (uri.scheme == "content") {
+              val exists = reactContext.contentResolver.query(uri, arrayOf(MediaStore.MediaColumns._ID), null, null, null)?.use {
+                it.moveToFirst()
+              } ?: false
+              if (!exists) continue
+            }
+            val info = MediaInspector.inspect(reactContext, uri, mimeOverride = item.mimeType)
+            arr.pushMap(toWritableMap(info))
+          } catch (_: Exception) {
+            // Skip deleted or unreadable items cleanly
+          }
         }
         promise.resolve(arr)
       } catch (e: Exception) {
@@ -928,20 +959,28 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getOverlaySettings(promise: Promise) {
     promise.resolve(
       Arguments.createMap().apply {
-        putBoolean("countdownEnabled", OverlayPrefs.isCountdownEnabled(reactContext))
-        putBoolean("collectModeEnabled", OverlayPrefs.isCollectModeEnabled(reactContext))
+        putBoolean("autoOpenEnabled", OverlayPrefs.isAutoOpenEnabled(reactContext))
       }
     )
   }
 
   @ReactMethod
   fun updateOverlaySettings(
-    countdownEnabled: Boolean,
-    collectModeEnabled: Boolean,
+    autoOpenEnabled: Boolean,
     promise: Promise
   ) {
-    OverlayPrefs.setCountdownEnabled(reactContext, countdownEnabled)
-    OverlayPrefs.setCollectModeEnabled(reactContext, collectModeEnabled)
+    OverlayPrefs.setAutoOpenEnabled(reactContext, autoOpenEnabled)
+    if (autoOpenEnabled && !Settings.canDrawOverlays(reactContext)) {
+      try {
+        val intent = Intent(
+          Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+          Uri.parse("package:${reactContext.packageName}")
+        ).apply {
+          addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        reactContext.startActivity(intent)
+      } catch (_: Exception) {}
+    }
     promise.resolve(true)
   }
 
@@ -997,7 +1036,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       val icon = Icon.createWithResource(reactContext, R.drawable.ic_qs_sticker)
       sbm.requestAddTileService(
         component,
-        "Instant Sticker",
+        "Sticker-Fang",
         icon,
         reactContext.mainExecutor
       ) { resultCode ->
@@ -1013,13 +1052,87 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
-  fun startLiveOverlay(promise: Promise) {
+  fun isWatcherRunning(promise: Promise) {
+    promise.resolve(StickerCaptureWatcherService.isRunning)
+  }
+
+  @ReactMethod
+  fun setWatcherRunning(enabled: Boolean, promise: Promise) {
     try {
-      val intent = ProjectionPermissionActivity.createLaunchIntent(reactContext)
-      reactContext.startActivity(intent)
+      if (!enabled) {
+        StickerCaptureWatcherService.stop(reactContext)
+        promise.resolve(false)
+        return
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        val granted = ContextCompat.checkSelfPermission(
+          reactContext,
+          Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!granted) {
+          val act = reactContext.currentActivity as? PermissionAwareActivity
+          if (act != null) {
+            act.requestPermissions(
+              arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+              REQ_NOTIF_PERM,
+              PermissionListener { requestCode, _, _ ->
+                if (requestCode == REQ_NOTIF_PERM) {
+                  StickerCaptureWatcherService.start(reactContext)
+                  promise.resolve(true)
+                  true
+                } else {
+                  false
+                }
+              }
+            )
+            return
+          }
+        }
+      }
+      StickerCaptureWatcherService.start(reactContext)
       promise.resolve(true)
     } catch (e: Exception) {
-      promise.reject("OVERLAY_ERR", e.message, e)
+      promise.reject("WATCHER_ERR", e.message, e)
+    }
+  }
+
+  @ReactMethod
+  fun deleteGalleryMedia(uriString: String, promise: Promise) {
+    val act = reactContext.currentActivity
+    if (act == null) {
+      promise.reject("NO_ACTIVITY", "Kein aktives App-Fenster verfügbar.")
+      return
+    }
+    try {
+      val uri = Uri.parse(uriString)
+      if (uri.scheme != "content") {
+        OverlayPrefs.removeFromInbox(reactContext, uriString)
+        promise.resolve(true)
+        return
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        val pi = MediaStore.createDeleteRequest(reactContext.contentResolver, listOf(uri))
+        deleteMediaPromise = promise
+        pendingDeleteUri = uriString
+        act.startIntentSenderForResult(
+          pi.intentSender,
+          REQ_DELETE_MEDIA,
+          null,
+          0,
+          0,
+          0
+        )
+      } else {
+        val deleted = reactContext.contentResolver.delete(uri, null, null) > 0
+        if (deleted) {
+          OverlayPrefs.removeFromInbox(reactContext, uriString)
+        }
+        promise.resolve(deleted)
+      }
+    } catch (e: Exception) {
+      deleteMediaPromise = null
+      pendingDeleteUri = null
+      promise.reject("DELETE_MEDIA_ERR", e.message, e)
     }
   }
 
@@ -1092,6 +1205,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           prom?.resolve(false)
         }
       }
+    } else if (requestCode == REQ_DELETE_MEDIA) {
+      val prom = deleteMediaPromise ?: return
+      val uriStr = pendingDeleteUri
+      deleteMediaPromise = null
+      pendingDeleteUri = null
+      val deleted = resultCode == Activity.RESULT_OK
+      if (deleted && uriStr != null) {
+        OverlayPrefs.removeFromInbox(reactContext, uriStr)
+      }
+      prom.resolve(deleted)
     }
   }
 

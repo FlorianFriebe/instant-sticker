@@ -21,8 +21,9 @@ import type {
 
 interface CreateTabProps {
   capturedInbox: LoadedMedia[];
+  watcherRunning: boolean;
   onSelectMedia: (media: LoadedMedia) => void;
-  onStartCapturePill: () => void;
+  onToggleWatcher: () => void;
   onOpenSystemPicker: () => void;
   onOpenSettings: () => void;
   onRemoveInboxItem: (uri: string) => void;
@@ -50,8 +51,9 @@ function formatDuration(ms: number): string {
 
 export const CreateTab: React.FC<CreateTabProps> = ({
   capturedInbox,
+  watcherRunning,
   onSelectMedia,
-  onStartCapturePill,
+  onToggleWatcher,
   onOpenSystemPicker,
   onOpenSettings,
   onRemoveInboxItem,
@@ -167,19 +169,33 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       {/* Compact Figma-Clean Quick Action Cards */}
       <View style={styles.quickRow}>
         <Pressable
-          onPress={onStartCapturePill}
+          onPress={onToggleWatcher}
           style={({ pressed }) => [
             styles.primaryActionCard,
+            watcherRunning && styles.primaryActionCardActive,
             pressed && { opacity: 0.88 },
           ]}
         >
-          <View style={styles.primaryIconBadge}>
-            <Feather name="radio" size={16} color={Colors.accentOn} />
+          <View
+            style={[
+              styles.primaryIconBadge,
+              !watcherRunning && styles.primaryIconBadgeOff,
+            ]}
+          >
+            <Feather
+              name="radio"
+              size={16}
+              color={watcherRunning ? Colors.accentOn : Colors.textSecondary}
+            />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.primaryActionTitle}>Aufnahme-Pille</Text>
+            <Text style={styles.primaryActionTitle}>
+              {watcherRunning ? 'Sticker-Fang · Aktiv' : 'Sticker-Fang'}
+            </Text>
             <Text style={styles.primaryActionSub} numberOfLines={1}>
-              Shot & MP4 über TikTok
+              {watcherRunning
+                ? 'Erkennt Screenshots & Aufnahmen'
+                : 'Tippen — fängt native Screenshots'}
             </Text>
           </View>
         </Pressable>
@@ -445,9 +461,13 @@ const styles = StyleSheet.create({
     gap: 10,
     backgroundColor: Colors.surface,
     borderWidth: 1,
-    borderColor: Colors.accentBorder,
+    borderColor: Colors.border,
     borderRadius: Radii.lg,
     padding: 12,
+  },
+  primaryActionCardActive: {
+    backgroundColor: Colors.accentSurface,
+    borderColor: Colors.accent,
   },
   primaryIconBadge: {
     width: 34,
@@ -456,6 +476,9 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  primaryIconBadgeOff: {
+    backgroundColor: Colors.elevated,
   },
   primaryActionTitle: {
     color: Colors.textPrimary,

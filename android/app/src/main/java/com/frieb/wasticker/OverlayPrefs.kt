@@ -6,18 +6,17 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Shared preferences synced between the floating Mini-Pill and the App Settings UI,
- * plus persistent storage for the Sammel-Modus ("Aufnahmen") Inbox.
+ * Shared preferences for the native Sticker-Fang watcher mode and the
+ * captured screenshots/screen-recordings Inbox.
  */
 object OverlayPrefs {
 
   private const val PREF_NAME = "instant_sticker_prefs"
-  private const val KEY_COUNTDOWN = "countdown_enabled"
-  private const val KEY_COLLECT = "collect_mode_enabled"
+  private const val KEY_AUTO_OPEN = "watcher_auto_open"
   private const val KEY_INBOX = "captured_inbox_json"
 
   data class CapturedItem(
-    val filePath: String,
+    val uriString: String,
     val mimeType: String,
     val createdAt: Long
   )
@@ -25,24 +24,17 @@ object OverlayPrefs {
   private fun prefs(context: Context) =
     context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
 
-  fun isCountdownEnabled(context: Context): Boolean =
-    prefs(context).getBoolean(KEY_COUNTDOWN, false)
+  fun isAutoOpenEnabled(context: Context): Boolean =
+    prefs(context).getBoolean(KEY_AUTO_OPEN, false)
 
-  fun setCountdownEnabled(context: Context, enabled: Boolean) {
-    prefs(context).edit().putBoolean(KEY_COUNTDOWN, enabled).apply()
-  }
-
-  fun isCollectModeEnabled(context: Context): Boolean =
-    prefs(context).getBoolean(KEY_COLLECT, false)
-
-  fun setCollectModeEnabled(context: Context, enabled: Boolean) {
-    prefs(context).edit().putBoolean(KEY_COLLECT, enabled).apply()
+  fun setAutoOpenEnabled(context: Context, enabled: Boolean) {
+    prefs(context).edit().putBoolean(KEY_AUTO_OPEN, enabled).apply()
   }
 
   @Synchronized
-  fun addToInbox(context: Context, file: File, mimeType: String): Int {
-    val list = getInbox(context).toMutableList()
-    list.add(0, CapturedItem(file.absolutePath, mimeType, System.currentTimeMillis()))
+  fun addToInbox(context: Context, uriString: String, mimeType: String): Int {
+    val list = getInbox(context).filterNot { it.uriString == uriString }.toMutableList()
+    list.add(0, CapturedItem(uriString, mimeType, System.currentTimeMillis()))
     val trimmed = list.take(25)
     saveInbox(context, trimmed)
     return trimmed.size
@@ -56,15 +48,27 @@ object OverlayPrefs {
       val out = mutableListOf<CapturedItem>()
       for (i in 0 until arr.length()) {
         val obj = arr.getJSONObject(i)
-        val path = obj.getString("filePath")
-        if (File(path).exists()) {
+        val uriStr = obj.optString("uriString", obj.optString("filePath", ""))
+        if (uriStr.isBlank()) continue
+        if (uriStr.startsWith("content://")) {
           out.add(
             CapturedItem(
-              filePath = path,
+              uriString = uriStr,
               mimeType = obj.optString("mimeType", "image/png"),
               createdAt = obj.optLong("createdAt", 0L)
             )
           )
+        } else {
+          val cleanPath = uriStr.removePrefix("file://")
+          if (File(cleanPath).exists()) {
+            out.add(
+              CapturedItem(
+                uriString = "file://$cleanPath",
+                mimeType = obj.optString("mimeType", "image/png"),
+                createdAt = obj.optLong("createdAt", 0L)
+              )
+            )
+          }
         }
       }
       out
@@ -74,12 +78,13 @@ object OverlayPrefs {
   }
 
   @Synchronized
-  fun removeFromInbox(context: Context, filePathOrUri: String): List<CapturedItem> {
-    val cleanPath = filePathOrUri.removePrefix("file://")
-    val list = getInbox(context).filterNot { it.filePath == cleanPath }
-    try {
-      File(cleanPath).delete()
-    } catch (_: Exception) {}
+  fun removeFromInbox(context: Context, uriString: String): List<CapturedItem> {
+    val list = getInbox(context).filterNot {
+      it.uriString == uriString || it.uriString.removePrefix("file://") == uriString.removePrefix("file://")
+    }
+    if (uriString.startsWith("file://")) {
+      try { File(uriString.removePrefix("file://")).delete() } catch (_: Exception) {}
+    }
     saveInbox(context, list)
     return list
   }
@@ -87,7 +92,9 @@ object OverlayPrefs {
   @Synchronized
   fun clearInbox(context: Context) {
     getInbox(context).forEach {
-      try { File(it.filePath).delete() } catch (_: Exception) {}
+      if (it.uriString.startsWith("file://")) {
+        try { File(it.uriString.removePrefix("file://")).delete() } catch (_: Exception) {}
+      }
     }
     saveInbox(context, emptyList())
   }
@@ -97,7 +104,7 @@ object OverlayPrefs {
     for (item in list) {
       arr.put(
         JSONObject().apply {
-          put("filePath", item.filePath)
+          put("uriString", item.uriString)
           put("mimeType", item.mimeType)
           put("createdAt", item.createdAt)
         }

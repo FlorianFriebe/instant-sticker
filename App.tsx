@@ -31,9 +31,9 @@ export default function App() {
 
   const [packs, setPacks] = useState<StickerPackInfo[]>([]);
   const [capturedInbox, setCapturedInbox] = useState<LoadedMedia[]>([]);
+  const [watcherRunning, setWatcherRunning] = useState(false);
   const [overlaySettings, setOverlaySettings] = useState<OverlaySettings>({
-    countdownEnabled: false,
-    collectModeEnabled: false,
+    autoOpenEnabled: false,
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
 
@@ -48,12 +48,14 @@ export default function App() {
 
   const refreshInboxAndSettings = useCallback(async () => {
     try {
-      const [inbox, settings] = await Promise.all([
+      const [inbox, settings, running] = await Promise.all([
         WaStickerBridge.getCapturedInbox(),
         WaStickerBridge.getOverlaySettings(),
+        WaStickerBridge.isWatcherRunning(),
       ]);
       setCapturedInbox(inbox);
       setOverlaySettings(settings);
+      setWatcherRunning(running);
     } catch {
       // ignore outside Android runtime
     }
@@ -88,6 +90,14 @@ export default function App() {
       }
     );
 
+    const watcherSub = waStickerEmitter?.addListener(
+      'onWatcherStateChanged',
+      (running: unknown) => {
+        setWatcherRunning(Boolean(running));
+        refreshInboxAndSettings();
+      }
+    );
+
     // Refresh packs, inbox & settings whenever returning from TikTok / WhatsApp!
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
@@ -99,6 +109,7 @@ export default function App() {
     return () => {
       mounted = false;
       shareSub?.remove();
+      watcherSub?.remove();
       appStateSub.remove();
     };
   }, [refreshPacks, refreshInboxAndSettings]);
@@ -112,11 +123,13 @@ export default function App() {
     }
   };
 
-  const handleStartCapturePill = async () => {
+  const handleToggleWatcher = async () => {
     try {
-      await WaStickerBridge.startLiveOverlay();
+      const next = !watcherRunning;
+      const actual = await WaStickerBridge.setWatcherRunning(next);
+      setWatcherRunning(actual);
     } catch (err: any) {
-      Alert.alert('Aufnahme-Pille', err?.message ?? String(err));
+      Alert.alert('Sticker-Fang', err?.message ?? String(err));
     }
   };
 
@@ -126,12 +139,12 @@ export default function App() {
       if (status === 'added') {
         Alert.alert(
           'Kachel hinzugefügt',
-          '„Instant Sticker“ ist jetzt in deiner Samsung-Schnellstartleiste.'
+          '„Sticker-Fang“ ist jetzt in deiner Samsung-Schnellstartleiste.'
         );
       } else if (status === 'already_added') {
         Alert.alert(
           'Bereits vorhanden',
-          'Die Kachel „Instant Sticker“ ist schon in deiner Schnellstartleiste.'
+          'Die Kachel „Sticker-Fang“ ist schon in deiner Schnellstartleiste.'
         );
       }
     } catch (err: any) {
@@ -226,8 +239,9 @@ export default function App() {
             {activeTab === 'create' ? (
               <CreateTab
                 capturedInbox={capturedInbox}
+                watcherRunning={watcherRunning}
                 onSelectMedia={(m) => setEditorMedia(m)}
-                onStartCapturePill={handleStartCapturePill}
+                onToggleWatcher={handleToggleWatcher}
                 onOpenSystemPicker={handleOpenSystemPicker}
                 onOpenSettings={() => {
                   refreshInboxAndSettings();

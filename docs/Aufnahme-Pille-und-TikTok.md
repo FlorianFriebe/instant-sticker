@@ -1,31 +1,26 @@
-# Aufnahme-Pille & TikTok-Workflow
+# Sticker-Fang & TikTok-Workflow
+
+Der **Sticker-Fang-Modus** verzichtet komplett auf nervige Android-*„Eine App wird aufgezeichnet“*-Freigaben und arbeitet stattdessen direkt mit deinen **nativen Samsung-Funktionen** (Screenshot-Tasten / Wischgeste und nativer Bildschirmrekorder in der Schnellstartleiste).
 
 ## 1. Schnellstart-Kachel in 1 Tipp einrichten
 1. Öffne **Instant Sticker** → Tab **Erstellen**.
 2. Tippe oben rechts auf das **Einstellungen-Symbol** (`Sliders`).
-3. Tippe auf **„Schnellstart-Kachel in Android-Leiste legen“** und bestätige das Android-Systemfenster mit **Hinzufügen**.
-
-Ab sofort kannst du in jeder App (z. B. mitten in den TikTok-Kommentaren) die Statusleiste runterziehen und mit einem Tipp die **Aufnahme-Pille** starten.
+3. Tippe auf **„Sticker-Fang in Schnellstartleiste legen“** und bestätige das Android-Systemfenster mit **Hinzufügen**.
 
 ---
 
-## 2. Bedienung der magnetischen Mini-Pille
-Die Pille lässt sich am Griff (`⋮⋮`) frei verschieben und dockt magnetisch am linken oder rechten Bildschirmrand an – TikTok bleibt komplett normal scrollbar.
-
-| Button | Funktion |
-| :--- | :--- |
-| **`Shot`** | Blendet die Pille kurz aus und macht einen sauberen Vollbild-Screenshot (ohne Galerie-Müll). |
-| **`● Rec`** | Startet eine flüssige 30fps-MP4-Bildschirmaufnahme. Währenddessen schrumpft die Pille auf eine kleine halbtransparente rote **`■ 3.2s`**-Kapsel am Rand. |
-| **`+` (Sammeln)** | **Aus:** Springt nach jedem Shot/Clip sofort in den Editor.<br>**An:** Pille bleibt über TikTok offen (kein erneutes Freigabe-Popup!) und sammelt alle Aufnahmen oben in der **„Aufnahmen“-Inbox** der App. |
-| **`3s` (Countdown)** | Schaltet einen optionalen **3-2-1-Countdown** vor der Videoaufnahme an oder aus. |
-| **`✕`** | Beendet die Aufnahme-Pille sauber. |
-
-> **Synchronisierte Einstellungen:** Sowohl der **3-2-1-Countdown** als auch der **Sammel-Modus** lassen sich sowohl direkt an der Pille als auch dauerhaft in den **App-Einstellungen** umschalten.
+## 2. So funktioniert der Sticker-Fang-Modus
+1. **Einschalten:** Ziehe die Statusleiste runter und tippe auf **„Sticker-Fang“** (Kachel leuchtet aktiv) – oder tippe direkt in der App auf die Karte **Sticker-Fang**.
+2. **Nativ aufnehmen:** Mache in TikTok oder jeder anderen App einfach wie gewohnt deine **Screenshots** (Power + Leiser) oder kurze **Bildschirmaufnahmen** über die native Samsung-Kachel.
+   * **Kein Kamera-Chaos:** Normale Fotos aus deiner Kamera (`DCIM/Camera`) werden bewusst ignoriert – es werden nur Screenshots und Bildschirmaufnahmen gefangen.
+3. **Direkt zuschneiden oder sammeln:**
+   * **Standard (Benachrichtigung + Inbox):** Zu jedem neuen Screenshot / Clip erscheint kurz eine dezente Benachrichtigung (*„Screenshot bereit – Tippen zum Zuschneiden“*) und die Aufnahme landet gleichzeitig in deiner **Aufnahmen-Inbox** oben im Tab **Erstellen**. So kannst du in TikTok erst in Ruhe mehrere Memes sammeln.
+   * **Optional „Sofort automatisch öffnen“:** In den App-Einstellungen (`Sliders`) kannst du aktivieren, dass neue Screenshots/Aufnahmen sofort im Editor aufgehen.
+4. **Ausschalten:** Der Modus bleibt aktiv, bis du die Kachel **„Sticker-Fang“** (oder die Benachrichtigung → *Beenden*) wieder ausschaltest.
 
 ---
 
-## 3. Automatische TikTok-Erkennung (`SmartCropDetector`)
-Öffnest du in TikTok einen Kommentar-Sticker oder ein Kommentar-GIF im Vorschaufenster (*Teilen / Speichern*), erkennt **Instant Sticker** beim Öffnen im Editor automatisch den einfarbigen Hintergrund (im Hell- wie im Dunkelmodus) und legt den Zuschneide-Rahmen direkt ums Meme.
-
-* Über den **`Auto`**-Button im Zuschnitt-Tab kannst du die Erkennung jederzeit erneut auslösen.
-* Mit **2-Finger-Zoom (bis `5×`)** oder dem **`Ran`**-Button oben rechts im Bild zoomst du kleine Ausschnitte blitzschnell groß heran.
+## 3. Automatische TikTok-Erkennung & Original aufräumen
+* **Smart Auto-Crop (`SmartCropDetector`):** Öffnest du einen TikTok-Kommentar-Screenshot oder eine Bildschirmaufnahme im Editor, erkennt Instant Sticker automatisch das Sticker-Vorschaufenster (im Hell- wie im Dunkelmodus) und setzt den Zuschnitt-Rahmen passend. Über **`Auto`** kannst du die Erkennung jederzeit neu auslösen.
+* **Präziser Zoom:** Mit **2-Finger-Zoom (bis `5×`)** oder dem **`Ran`**-Button oben rechts im Bild zoomst du kleine Ausschnitte blitzschnell groß heran.
+* **Original optional löschen:** Direkt nach dem Speichern des Stickers erscheint in der Bestätigung optional der Button **„Original aus Galerie löschen“**, um den Screenshot bei Bedarf mit 1 Tipp sauber über Android zu entfernen.

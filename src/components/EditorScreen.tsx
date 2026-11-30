@@ -111,6 +111,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const [saveResult, setSaveResult] = useState<CreateStickerResult | null>(
     null
   );
+  const [originalDeleted, setOriginalDeleted] = useState(false);
   const [selectedEmoji, setSelectedEmoji] = useState('😂');
   const [selectedPackId, setSelectedPackId] = useState<string | null>(
     () => packs.find((p) => p.animated === isAnimated)?.identifier ?? null
@@ -157,6 +158,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
   const handleOpenPreview = async () => {
     setSaveResult(null);
+    setOriginalDeleted(false);
     setPreviewOpen(true);
     setLoadingPreview(true);
     try {
@@ -220,6 +222,22 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       setSaving(false);
     }
   };
+
+  const handleDeleteOriginal = async () => {
+    try {
+      const deleted = await WaStickerBridge.deleteGalleryMedia(media.uri);
+      if (deleted) {
+        setOriginalDeleted(true);
+      }
+    } catch (err: any) {
+      Alert.alert(
+        'Löschen fehlgeschlagen',
+        err?.message ?? 'Original konnte nicht gelöscht werden.'
+      );
+    }
+  };
+
+  const canDeleteOriginal = media.uri.startsWith('content://');
 
   const modes: { id: EditorMode; label: string; icon: keyof typeof Feather.glyphMap }[] =
     isAnimated
@@ -554,6 +572,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         selectedEmoji={selectedEmoji}
         saving={saving}
         saveResult={saveResult}
+        canDeleteOriginal={canDeleteOriginal}
+        originalDeleted={originalDeleted}
         onSelectPack={setSelectedPackId}
         onCreatePack={async (name, animated) => {
           await onCreatePack(name, animated);
@@ -561,6 +581,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onSelectEmoji={setSelectedEmoji}
         onBackToEdit={() => setPreviewOpen(false)}
         onSave={handleSaveSticker}
+        onDeleteOriginal={handleDeleteOriginal}
         onOpenWhatsApp={onOpenWhatsApp}
         onDoneNextSticker={() => {
           setPreviewOpen(false);

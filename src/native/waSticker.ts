@@ -41,10 +41,7 @@ interface NativeWaStickerModuleType {
   removeCapturedItem(uri: string): Promise<boolean>;
   clearCapturedInbox(): Promise<boolean>;
   getOverlaySettings(): Promise<OverlaySettings>;
-  updateOverlaySettings(
-    countdownEnabled: boolean,
-    collectModeEnabled: boolean
-  ): Promise<boolean>;
+  updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;
   pickMedia(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createAndAddSticker(options: {
@@ -76,7 +73,9 @@ interface NativeWaStickerModuleType {
   deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
   activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
   deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
-  startLiveOverlay(): Promise<boolean>;
+  isWatcherRunning(): Promise<boolean>;
+  setWatcherRunning(enabled: boolean): Promise<boolean>;
+  deleteGalleryMedia(uri: string): Promise<boolean>;
   requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
   openWhatsApp(): Promise<boolean>;
   requestMediaPermissions(): Promise<boolean>;
@@ -179,17 +178,14 @@ export const WaStickerBridge = {
 
   async getOverlaySettings(): Promise<OverlaySettings> {
     if (!NativeWaSticker) {
-      return { countdownEnabled: false, collectModeEnabled: false };
+      return { autoOpenEnabled: false };
     }
     return NativeWaSticker.getOverlaySettings();
   },
 
   async updateOverlaySettings(settings: OverlaySettings): Promise<void> {
     if (!NativeWaSticker) return;
-    await NativeWaSticker.updateOverlaySettings(
-      settings.countdownEnabled,
-      settings.collectModeEnabled
-    );
+    await NativeWaSticker.updateOverlaySettings(settings.autoOpenEnabled);
   },
 
   async pickMedia(): Promise<LoadedMedia | null> {
@@ -262,8 +258,17 @@ export const WaStickerBridge = {
     return requireNative().deleteSticker(packIdentifier, fileName);
   },
 
-  async startLiveOverlay(): Promise<boolean> {
-    return requireNative().startLiveOverlay();
+  async isWatcherRunning(): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.isWatcherRunning();
+  },
+
+  async setWatcherRunning(enabled: boolean): Promise<boolean> {
+    return requireNative().setWatcherRunning(enabled);
+  },
+
+  async deleteGalleryMedia(uri: string): Promise<boolean> {
+    return requireNative().deleteGalleryMedia(uri);
   },
 
   async requestAddQuickTile(): Promise<

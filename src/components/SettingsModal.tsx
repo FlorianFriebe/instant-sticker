@@ -29,7 +29,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable style={styles.card} onPress={() => {}}>
           <View style={styles.header}>
-            <Text style={styles.title}>Aufnahme-Einstellungen</Text>
+            <Text style={styles.title}>Sticker-Fang-Einstellungen</Text>
             <Pressable onPress={onClose} style={styles.iconBtn}>
               <Feather name="x" size={18} color={Colors.textSecondary} />
             </Pressable>
@@ -37,36 +37,17 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           <View style={styles.row}>
             <View style={styles.rowText}>
-              <Text style={styles.label}>3-2-1 Countdown vor Aufnahme</Text>
+              <Text style={styles.label}>Sofort automatisch im Editor öffnen</Text>
               <Text style={styles.sub}>
-                Gibt dir kurz Zeit, das GIF in TikTok neu zu starten (auch an
-                der Pille umschaltbar)
+                Öffnet neue Screenshots & Bildschirmaufnahmen direkt zum
+                Zuschneiden. Wenn aus, erscheint eine dezente Benachrichtigung
+                und die Aufnahme landet in deiner Inbox.
               </Text>
             </View>
             <Switch
-              value={settings.countdownEnabled}
+              value={settings.autoOpenEnabled}
               onValueChange={(v) =>
-                onChangeSettings({ ...settings, countdownEnabled: v })
-              }
-              trackColor={{ false: Colors.elevated, true: Colors.accent }}
-              thumbColor="#FFFFFF"
-            />
-          </View>
-
-          <View style={styles.divider} />
-
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.label}>Sammel-Modus standardmäßig an</Text>
-              <Text style={styles.sub}>
-                Pille bleibt über TikTok offen und sammelt mehrere Shots/Clips
-                in deiner Aufnahmen-Leiste
-              </Text>
-            </View>
-            <Switch
-              value={settings.collectModeEnabled}
-              onValueChange={(v) =>
-                onChangeSettings({ ...settings, collectModeEnabled: v })
+                onChangeSettings({ ...settings, autoOpenEnabled: v })
               }
               trackColor={{ false: Colors.elevated, true: Colors.accent }}
               thumbColor="#FFFFFF"
@@ -78,7 +59,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <Pressable onPress={onAddQuickTile} style={styles.tileBtn}>
             <Feather name="grid" size={16} color={Colors.accent} />
             <Text style={styles.tileBtnText}>
-              Schnellstart-Kachel in Android-Leiste legen
+              „Sticker-Fang“ in Schnellstartleiste legen
             </Text>
           </Pressable>
         </Pressable>

@@ -20,8 +20,8 @@
 ## ✨ Highlights
 
 * **In-App Kamera-Roll:** Scrolle direkt in der App durch deine gesamte Handy-Galerie (ohne Umweg über den Datei-Explorer) – mit Filtern für **Alle**, **Screenshots**, **Videos & GIFs** und **Favoriten** sowie Datums-Sortierung.
-* **Magnetische Aufnahme-Pille über TikTok & Co.:** Starte über die **Android-Schnellstartleiste** eine winzige, am Bildschirmrand andockbare Pille (`Shot`, `● Rec`, Sammel-Modus `+`, optionaler `3s`-Countdown). TikTok bleibt im Hintergrund komplett scrollbar.
-* **Smart TikTok Auto-Crop:** Erkennt das TikTok-Sticker-Vorschaufenster (Hell- & Dunkelmodus) automatisch und legt den Zuschneide-Rahmen direkt passend ums Meme.
+* **Nativer „Sticker-Fang“-Modus (ohne „App wird aufgezeichnet“-Popup):** Schalte über die **Android-Schnellstartleiste** (`Sticker-Fang`) den Hintergrund-Fang ein und nutze deine ganz normalen **Samsung Screenshots & Bildschirmaufnahmen**. Neue Screenshots/Aufnahmen (keine normalen Kamera-Fotos!) landen automatisch in deiner **Aufnahmen-Inbox** mit dezenter Benachrichtigung (*„Tippen zum Zuschneiden“*) – optional auch sofort im Editor.
+* **Smart TikTok Auto-Crop & 1-Tipp-Aufräumen:** Erkennt das TikTok-Sticker-Vorschaufenster (Hell- & Dunkelmodus) automatisch; nach dem Speichern kannst du das Original-Screenshot bei Bedarf mit 1 Tipp aus der Galerie löschen.
 * **Präziser Vollbild-Editor (Figma-Clean Dark Mode):**
   * **Zuschnitt:** Ruckelfreies 120-Hz-Ziehen, echte Format-Sperre (`Frei`, `1:1`, `4:5`, `16:9`), 2-Finger-Bildzoom bis `5×` und `Ran`-Button für kleine Ausschnitte.
   * **Stil:** Abgerundete Ecken (`Eckig`, `Soft`, `Rund`, `Stark`) & optionaler Rahmen (`Weiß`, `Schwarz`, dünn/dick).
@@ -37,6 +37,6 @@
 | :--- | :--- |
 | **[🏠 Wiki-Startseite](docs/Home.md)** | Überblick über Konzept, Oberfläche und Funktionen |
 | **[📲 Installation](docs/Installation.md)** | APK direkt am Handy oder per USB/ADB installieren |
-| **[🎯 Aufnahme-Pille & TikTok-Workflow](docs/Aufnahme-Pille-und-TikTok.md)** | Schnellstart-Kachel einrichten, Sammel-Modus, Countdown & Auto-Crop |
+| **[🎯 Sticker-Fang & TikTok-Workflow](docs/Aufnahme-Pille-und-TikTok.md)** | Schnellstart-Kachel einrichten, native Screenshots/Aufnahmen fangen & Auto-Crop |
 | **[💬 WhatsApp-Sync & FAQ](docs/WhatsApp-Sync-FAQ.md)** | Exakte Reihenfolge für neue Packs, Cache-Refresh & technische Limits |
 | **[🛠️ Build & Entwicklung](docs/Build-und-Entwicklung.md)** | Projekt lokal unter Windows/Linux bauen und eigene Releases erzeugen |

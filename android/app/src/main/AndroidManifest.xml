@@ -7,7 +7,7 @@
   <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED"/>
   <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW"/>
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION"/>
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
   <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
   <uses-permission android:name="android.permission.VIBRATE"/>
 
@@ -46,23 +46,16 @@
       android:exported="true"
       android:readPermission="com.whatsapp.sticker.READ"/>
 
-    <activity
-      android:name=".ProjectionPermissionActivity"
-      android:theme="@android:style/Theme.Translucent.NoTitleBar"
-      android:exported="false"
-      android:excludeFromRecents="true"
-      android:taskAffinity=""/>
-
     <service
-      android:name=".StickerOverlayService"
+      android:name=".StickerCaptureWatcherService"
       android:exported="false"
-      android:foregroundServiceType="mediaProjection"/>
+      android:foregroundServiceType="dataSync"/>
 
     <service
       android:name=".StickerQuickTileService"
       android:exported="true"
       android:icon="@drawable/ic_qs_sticker"
-      android:label="Instant Sticker"
+      android:label="Sticker-Fang"
       android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter>
         <action android:name="android.service.quicksettings.action.QS_TILE"/>
