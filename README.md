@@ -1,34 +1,42 @@
-# ⚡ Instant Sticker (WhatsApp Meme- & GIF-Sticker fürs S25 Ultra)
+# ⚡ Instant Sticker
 
-Schlanke, werbefreie Android-App zum **ultraschnellen Zuschneiden von Screenshots, GIFs und Bildschirmaufnahmen** direkt in eigene WhatsApp-Sticker-Packs – ohne Freistell-Schnickschnack und ohne 3-Sticker-Mindestzwang.
+**Schlanke, werbefreie Android-App zum blitzschnellen Erstellen von WhatsApp-Stickern & animierten GIF-Stickern aus Screenshots, Bildschirmaufnahmen und TikTok-Kommentaren.**
 
-## Features (Stufe 1 – MVP)
-- **Direkt aus der Samsung-Screenshot-Leiste & TikTok „Teilen“ (`ACTION_SEND`):** Springt ohne Hauptmenü sofort in den Zuschneide-Editor.
-- **Auto-Laden des letzten Mediums:** Öffnest du die App normal, wird automatisch dein neuester Screenshot bzw. dein neuestes Video geladen.
-- **Freier Zuschneide-Rahmen (Finger & S-Pen):** Frei ziehbar über Ecken & Kanten – **kein Quadrat-Zwang** (rechteckige Memes werden unverzerrt mittig auf eine transparente `512×512`-Fläche gelegt).
-- **Rahmen & Ecken:** 1-Tap-Wahl für **abgerundete Ecken** (`Eckig`, `Soft`, `Rund`, `Stark`) und **Sticker-Rand** (`Kein Rand`, `Weiß`, `Schwarz`, dünn/dick).
-- **GIF- & Video-Unterstützung:**
-  - Live-Loop-Vorschau im Zuschneide-Rahmen + **Start-/Ende-Trimmer** (bis 10 Sek.).
-  - Vollautomatischer RFC-9649-`Animated WebP`-Konverter (`512×512`), der Framerate und Qualität iterativ anpasst, bis die Datei garantiert **≤ 500 KB** groß ist.
-- **WhatsApp Rolling-Packs ohne 3-Sticker-Bremse:**
-  - Zwei automatische Packs: **`Schnell-Sticker`** (statisch, ≤ 100 KB) & **`Schnell-GIFs`** (animiert, ≤ 500 KB).
-  - Startet intern mit 3 Platzhaltern, die durch deine ersten 3 echten Memes überschrieben werden → sofort ab dem **1. eigenen Sticker** nutzbar.
-  - Erhöht `image_data_version` automatisch bei jedem neuen Sticker und legt ab 30 Stickern automatisch Pack `#2` an.
+[![Download Instant-Sticker.apk](https://img.shields.io/badge/Download-Instant--Sticker.apk-22C55E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)
+[![Latest Release](https://img.shields.io/github/v/release/FlorianFriebe/wa-sticker?style=for-the-badge&color=20232B)](https://github.com/FlorianFriebe/wa-sticker/releases/latest)
 
-## Installation auf dem Galaxy S25 Ultra
+---
 
-### Option A: Fertige APK direkt aufs Handy kopieren
-Kopiere die kompilierte Datei `Instant-Sticker-S25Ultra.apk` (bzw. `android/app/build/outputs/apk/release/app-release.apk`) per USB, Quick Share oder Google Drive/WhatsApp aufs S25 Ultra und tippe sie zum Installieren an.
+## 📥 Download & Installation
 
-### Option B: Direkt per ADB vom PC installieren
-```powershell
-& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" install -r .\Instant-Sticker-S25Ultra.apk
-```
+1. Tippe direkt auf deinem Android-Handy auf **[⬇️ Instant-Sticker.apk herunterladen](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)** *(oder öffne den Bereich **[Releases](https://github.com/FlorianFriebe/wa-sticker/releases)**)*.
+2. Öffne die heruntergeladene `Instant-Sticker.apk` und tippe auf **Installieren**.
+3. Falls Android oder Google Play Protect bei einer selbst gebauten App nachfragt: **„Unbekannte Quellen zulassen“** bzw. **„Trotzdem installieren“** wählen.
 
-## Eigenständig neu bauen (Windows PowerShell)
-```powershell
-$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"
-$env:ANDROID_HOME = "$env:LOCALAPPDATA\Android\Sdk"
-cd .\android
-.\gradlew.bat assembleRelease
-```
+> Eine ausführliche Schritt-für-Schritt-Anleitung (inkl. ADB-Installation per PC) findest du in der Wiki-Seite **[Installation](docs/Installation.md)**.
+
+---
+
+## ✨ Highlights
+
+* **In-App Kamera-Roll:** Scrolle direkt in der App durch deine gesamte Handy-Galerie (ohne Umweg über den Datei-Explorer) – mit Filtern für **Alle**, **Screenshots**, **Videos & GIFs** und **Favoriten** sowie Datums-Sortierung.
+* **Magnetische Aufnahme-Pille über TikTok & Co.:** Starte über die **Android-Schnellstartleiste** eine winzige, am Bildschirmrand andockbare Pille (`Shot`, `● Rec`, Sammel-Modus `+`, optionaler `3s`-Countdown). TikTok bleibt im Hintergrund komplett scrollbar.
+* **Smart TikTok Auto-Crop:** Erkennt das TikTok-Sticker-Vorschaufenster (Hell- & Dunkelmodus) automatisch und legt den Zuschneide-Rahmen direkt passend ums Meme.
+* **Präziser Vollbild-Editor (Figma-Clean Dark Mode):**
+  * **Zuschnitt:** Ruckelfreies 120-Hz-Ziehen, echte Format-Sperre (`Frei`, `1:1`, `4:5`, `16:9`), 2-Finger-Bildzoom bis `5×` und `Ran`-Button für kleine Ausschnitte.
+  * **Stil:** Abgerundete Ecken (`Eckig`, `Soft`, `Rund`, `Stark`) & optionaler Rahmen (`Weiß`, `Schwarz`, dünn/dick).
+  * **Text:** Klassischer Meme-Text (oben & unten mit Outline, `S / M / L`) – für Bilder & animierte GIFs.
+  * **Trimmen:** Start-/Ende-Trimmer (max. 10 Sek.) mit Live-Loop-Vorschau und **Geschwindigkeit (`0.5×` – `2×`)**.
+* **Große 512×512-Vorschau & WhatsApp Rolling-Packs:** Kontrolliere deinen fertigen Sticker vor dem Speichern in Großansicht, verwalte beliebig viele eigene Packs (inkl. eigenem Pack-Icon) und starte ab dem **1. Sticker** ohne 3-Sticker-Mindestzwang.
+
+---
+
+## 📚 Wiki & Dokumentation
+
+| Thema | Beschreibung |
+| :--- | :--- |
+| **[🏠 Wiki-Startseite](docs/Home.md)** | Überblick über Konzept, Oberfläche und Funktionen |
+| **[📲 Installation](docs/Installation.md)** | APK direkt am Handy oder per USB/ADB installieren |
+| **[🎯 Aufnahme-Pille & TikTok-Workflow](docs/Aufnahme-Pille-und-TikTok.md)** | Schnellstart-Kachel einrichten, Sammel-Modus, Countdown & Auto-Crop |
+| **[💬 WhatsApp-Sync & FAQ](docs/WhatsApp-Sync-FAQ.md)** | Exakte Reihenfolge für neue Packs, Cache-Refresh & technische Limits |
+| **[🛠️ Build & Entwicklung](docs/Build-und-Entwicklung.md)** | Projekt lokal unter Windows/Linux bauen und eigene Releases erzeugen |

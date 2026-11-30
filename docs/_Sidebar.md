@@ -1,0 +1,9 @@
+### 📚 Instant Sticker Wiki
+* [🏠 Startseite](Home)
+* [📲 Installation](Installation)
+* [🎯 Aufnahme-Pille & TikTok](Aufnahme-Pille-und-TikTok)
+* [💬 WhatsApp-Sync & FAQ](WhatsApp-Sync-FAQ)
+* [🛠️ Build & Entwicklung](Build-und-Entwicklung)
+
+---
+**[⬇️ Instant-Sticker.apk laden](https://github.com/FlorianFriebe/wa-sticker/releases/latest/download/Instant-Sticker.apk)**
