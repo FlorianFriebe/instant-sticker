@@ -29,6 +29,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Compute next release version
+        id: meta
+        run: |
+          BASE_VER=$(node -p "require('./app.json').expo.version.split('.').slice(0,2).join('.')")
+          TAG="v${BASE_VER}.${{ github.run_number }}"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Computed Release Tag: ${TAG}"
+
       - name: Setup Node.js 24
         uses: actions/setup-node@v4
         with:
@@ -63,17 +71,15 @@ jobs:
           cp android/app/build/outputs/apk/release/app-release.apk Instant-Sticker.apk
           ls -lh Instant-Sticker.apk
 
-      - name: Update Latest GitHub Release
+      - name: Publish New Versioned GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: latest
-          name: "Instant Sticker (Latest)"
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: "Instant Sticker ${{ steps.meta.outputs.tag }}"
           make_latest: true
+          generate_release_notes: true
           body: |
-            ## ⚡ Instant Sticker
+            [![Download Instant-Sticker.apk](https://img.shields.io/badge/Download-Instant--Sticker.apk-22C55E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/${{ github.repository }}/releases/download/${{ steps.meta.outputs.tag }}/Instant-Sticker.apk)
 
-            **Direkt-Download für Android:**
-            Tippe unten auf **`Instant-Sticker.apk`** und installiere sie direkt auf deinem Handy.
-
-            *(Automatisch gebaut aus Commit `${{ github.sha }}` auf `main`.)*
+            Tippe oben auf den grünen Button (oder unten auf **`Instant-Sticker.apk`**), um die App direkt auf dein Android-Handy herunterzuladen und zu installieren.
           files: Instant-Sticker.apk
