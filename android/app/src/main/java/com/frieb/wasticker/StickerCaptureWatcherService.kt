@@ -48,6 +48,15 @@ class StickerCaptureWatcherService : Service() {
       ContextCompat.startForegroundService(context, intent)
     }
 
+    fun startSafe(context: Context): Boolean {
+      return try {
+        start(context)
+        true
+      } catch (_: Exception) {
+        false
+      }
+    }
+
     fun stop(context: Context) {
       val intent = Intent(context, StickerCaptureWatcherService::class.java).apply {
         action = ACTION_STOP
@@ -80,6 +89,9 @@ class StickerCaptureWatcherService : Service() {
       return START_NOT_STICKY
     }
 
+    if (!isRunning) {
+      startedAtSec = System.currentTimeMillis() / 1000L
+    }
     startAsForeground()
     isRunning = true
     registerMediaObserver()

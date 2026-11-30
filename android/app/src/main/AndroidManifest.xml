@@ -63,6 +63,13 @@
     </service>
 
     <activity
+      android:name=".WatcherToggleActivity"
+      android:exported="false"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
+
+    <activity
       android:name=".MainActivity"
       android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|assetsPaths"
       android:launchMode="singleTask"

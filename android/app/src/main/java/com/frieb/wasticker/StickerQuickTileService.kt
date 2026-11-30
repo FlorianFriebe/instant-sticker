@@ -1,5 +1,7 @@
 package com.frieb.wasticker
 
+import android.app.PendingIntent
+import android.content.Intent
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -13,21 +15,55 @@ class StickerQuickTileService : TileService() {
 
   override fun onStartListening() {
     super.onStartListening()
-    refreshTileState()
+    applyTileState(StickerCaptureWatcherService.isRunning)
   }
 
   override fun onClick() {
     super.onClick()
-    if (StickerCaptureWatcherService.isRunning) {
-      StickerCaptureWatcherService.stop(this)
-    } else {
-      StickerCaptureWatcherService.start(this)
+    val handleToggle = Runnable {
+      if (StickerCaptureWatcherService.isRunning) {
+        applyTileState(false)
+        StickerCaptureWatcherService.stop(this)
+      } else {
+        applyTileState(true)
+        val started = StickerCaptureWatcherService.startSafe(this)
+        if (!started) {
+          // Android 14/15/16 blocked FGS start from background tile -> invisible foreground trampoline
+          launchForegroundTrampoline()
+        }
+      }
     }
-    refreshTileState()
+
+    if (isLocked) {
+      unlockAndRun(handleToggle)
+    } else {
+      handleToggle.run()
+    }
   }
 
-  private fun refreshTileState() {
-    val active = StickerCaptureWatcherService.isRunning
+  private fun launchForegroundTrampoline() {
+    try {
+      val intent = Intent(this, WatcherToggleActivity::class.java).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_NO_ANIMATION)
+      }
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        val pi = PendingIntent.getActivity(
+          this,
+          49309,
+          intent,
+          PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        startActivityAndCollapse(pi)
+      } else {
+        @Suppress("DEPRECATION")
+        startActivityAndCollapse(intent)
+      }
+    } catch (_: Exception) {
+      applyTileState(false)
+    }
+  }
+
+  private fun applyTileState(active: Boolean) {
     qsTile?.let { tile ->
       tile.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
       tile.label = "Sticker-Fang"
