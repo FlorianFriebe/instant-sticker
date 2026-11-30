@@ -1,0 +1,107 @@
+export type MediaKind = 'static' | 'gif' | 'video';
+
+export type BorderStyle = 'none' | 'white' | 'black';
+
+export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';
+
+export type GalleryFilter = 'all' | 'screenshots' | 'animated' | 'favorites';
+
+export type TextSizePreset = 'S' | 'M' | 'L';
+
+export interface LoadedMedia {
+  uri: string;
+  kind: MediaKind;
+  width: number;
+  height: number;
+  durationMs: number;
+  mimeType: string;
+  displayName?: string;
+  fromShareIntent?: boolean;
+}
+
+export interface GalleryMediaItem {
+  id: string;
+  uri: string;
+  kind: MediaKind;
+  width: number;
+  height: number;
+  durationMs: number;
+  dateAddedSec: number;
+  isFavorite: boolean;
+  mimeType: string;
+  displayName: string;
+}
+
+export interface GalleryPageResult {
+  items: GalleryMediaItem[];
+  hasMore: boolean;
+}
+
+export interface OverlaySettings {
+  countdownEnabled: boolean;
+  collectModeEnabled: boolean;
+}
+
+/** Normalized crop rectangle in [0..1] relative to original media width/height */
+export interface NormalizedCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface SmartCropResult extends NormalizedCrop {
+  detectedTikTokSheet: boolean;
+}
+
+export interface StickerStyleConfig {
+  crop: NormalizedCrop;
+  cornerRadiusRatio: number;
+  borderStyle: BorderStyle;
+  borderWidthPx: number;
+  topText: string;
+  bottomText: string;
+  textSizeScale: number;
+  trimStartMs: number;
+  trimEndMs: number;
+  speedMultiplier: number;
+}
+
+export interface CreateStickerInput extends StickerStyleConfig {
+  uri: string;
+  kind: MediaKind;
+  emojis: string[];
+  targetPackIdentifier?: string;
+}
+
+export interface StickerItemInfo {
+  fileName: string;
+  fileUri: string;
+  emojis: string[];
+  isPlaceholder: boolean;
+  sizeBytes: number;
+  createdAt: number;
+}
+
+export interface StickerPackInfo {
+  identifier: string;
+  name: string;
+  animated: boolean;
+  imageDataVersion: string;
+  addedToWhatsApp: boolean;
+  realStickerCount: number;
+  totalStickerCount: number;
+  stickers: StickerItemInfo[];
+}
+
+export interface CreateStickerResult {
+  packIdentifier: string;
+  packName: string;
+  animated: boolean;
+  stickerFileName: string;
+  stickerUri: string;
+  sizeBytes: number;
+  frameCount: number;
+  needsWhatsAppActivation: boolean;
+  whatsAppPromptLaunched: boolean;
+}

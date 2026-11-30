@@ -1,0 +1,520 @@
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Colors, Radii, Space } from '../theme';
+import type { CreateStickerResult, StickerPackInfo } from '../types';
+
+interface PreviewExportModalProps {
+  visible: boolean;
+  previewUri: string | null;
+  loadingPreview: boolean;
+  isAnimated: boolean;
+  packs: StickerPackInfo[];
+  selectedPackId: string | null;
+  selectedEmoji: string;
+  saving: boolean;
+  saveResult: CreateStickerResult | null;
+  onSelectPack: (packId: string) => void;
+  onCreatePack: (name: string, animated: boolean) => void;
+  onSelectEmoji: (emoji: string) => void;
+  onBackToEdit: () => void;
+  onSave: () => void;
+  onOpenWhatsApp: () => void;
+  onDoneNextSticker: () => void;
+}
+
+const EMOJIS = ['😂', '💀', '😭', '🔥', '❤️', '👀'];
+
+export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
+  visible,
+  previewUri,
+  loadingPreview,
+  isAnimated,
+  packs,
+  selectedPackId,
+  selectedEmoji,
+  saving,
+  saveResult,
+  onSelectPack,
+  onCreatePack,
+  onSelectEmoji,
+  onBackToEdit,
+  onSave,
+  onOpenWhatsApp,
+  onDoneNextSticker,
+}) => {
+  const [creatingPack, setCreatingPack] = useState(false);
+  const [newPackName, setNewPackName] = useState('');
+
+  const matchingPacks = packs.filter((p) => p.animated === isAnimated);
+
+  const handleCreate = () => {
+    const clean = newPackName.trim();
+    if (!clean) return;
+    onCreatePack(clean, isAnimated);
+    setNewPackName('');
+    setCreatingPack(false);
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      transparent
+      onRequestClose={onBackToEdit}
+    >
+      <View style={styles.backdrop}>
+        <View style={styles.sheet}>
+          {/* Header */}
+          <View style={styles.header}>
+            <Pressable onPress={onBackToEdit} style={styles.backBtn}>
+              <Feather name="arrow-left" size={16} color={Colors.textPrimary} />
+              <Text style={styles.backText}>Bearbeiten</Text>
+            </Pressable>
+            <Text style={styles.title}>
+              {isAnimated ? 'GIF-Vorschau' : 'Sticker-Vorschau'}
+            </Text>
+            <View style={{ width: 84 }} />
+          </View>
+
+          {/* Large 512x512 Preview Stage */}
+          <View style={styles.stage}>
+            {loadingPreview || !previewUri ? (
+              <ActivityIndicator color={Colors.accent} size="large" />
+            ) : (
+              <Image
+                source={{ uri: previewUri }}
+                style={styles.previewImg}
+                resizeMode="contain"
+              />
+            )}
+            <View style={styles.specTag}>
+              <Text style={styles.specTagText}>
+                512×512 WebP · {isAnimated ? 'Animiert ≤500 KB' : 'Statisch ≤100 KB'}
+              </Text>
+            </View>
+          </View>
+
+          {saveResult ? (
+            /* Success State */
+            <View style={styles.successBox}>
+              <View style={styles.successHeader}>
+                <Feather name="check-circle" size={20} color={Colors.accent} />
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.successTitle}>
+                    Gespeichert in „{saveResult.packName}“
+                  </Text>
+                  <Text style={styles.successSub}>
+                    {Math.max(1, Math.round(saveResult.sizeBytes / 1024))} KB
+                    {saveResult.animated
+                      ? ` · ${saveResult.frameCount} Frames`
+                      : ''}
+                    {saveResult.needsWhatsAppActivation
+                      ? ' · In WhatsApp kurz „Hinzufügen“ bestätigen'
+                      : ' · Falls in WA nicht sofort sichtbar: kurz Sticker → „+“ tippen'}
+                  </Text>
+                </View>
+              </View>
+
+              <View style={styles.successActions}>
+                <Pressable onPress={onOpenWhatsApp} style={styles.waBtn}>
+                  <Feather
+                    name="external-link"
+                    size={15}
+                    color={Colors.accentOn}
+                  />
+                  <Text style={styles.waBtnText}>WhatsApp öffnen</Text>
+                </Pressable>
+                <Pressable onPress={onDoneNextSticker} style={styles.nextBtn}>
+                  <Text style={styles.nextBtnText}>Nächster Sticker</Text>
+                </Pressable>
+              </View>
+            </View>
+          ) : (
+            /* Pack & Emoji Selection + Save CTA */
+            <View style={styles.form}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.label}>Ziel-Pack</Text>
+                <Pressable onPress={() => setCreatingPack((v) => !v)}>
+                  <Text style={styles.linkText}>
+                    {creatingPack ? 'Abbrechen' : '+ Neues Pack'}
+                  </Text>
+                </Pressable>
+              </View>
+
+              {creatingPack && (
+                <View style={styles.createRow}>
+                  <TextInput
+                    value={newPackName}
+                    onChangeText={setNewPackName}
+                    placeholder="Pack-Name…"
+                    placeholderTextColor={Colors.textMuted}
+                    style={styles.input}
+                    maxLength={32}
+                    autoFocus
+                  />
+                  <Pressable onPress={handleCreate} style={styles.createOkBtn}>
+                    <Text style={styles.createOkText}>Anlegen</Text>
+                  </Pressable>
+                </View>
+              )}
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.packChips}
+              >
+                {matchingPacks.length === 0 ? (
+                  <View style={[styles.packChip, styles.packChipActive]}>
+                    <Text style={[styles.packChipText, styles.packChipTextActive]}>
+                      {isAnimated ? 'Schnell-GIFs (neu)' : 'Schnell-Sticker (neu)'}
+                    </Text>
+                  </View>
+                ) : (
+                  matchingPacks.map((p) => {
+                    const active = selectedPackId === p.identifier;
+                    return (
+                      <Pressable
+                        key={p.identifier}
+                        onPress={() => onSelectPack(p.identifier)}
+                        style={[
+                          styles.packChip,
+                          active && styles.packChipActive,
+                        ]}
+                      >
+                        <View
+                          style={[
+                            styles.dot,
+                            {
+                              backgroundColor: p.addedToWhatsApp
+                                ? Colors.accent
+                                : Colors.warning,
+                            },
+                          ]}
+                        />
+                        <Text
+                          style={[
+                            styles.packChipText,
+                            active && styles.packChipTextActive,
+                          ]}
+                        >
+                          {p.name} ({p.realStickerCount}/30)
+                        </Text>
+                      </Pressable>
+                    );
+                  })
+                )}
+              </ScrollView>
+
+              <View style={styles.emojiRowWrap}>
+                <Text style={styles.label}>Emoji-Tag</Text>
+                <View style={styles.emojiRow}>
+                  {EMOJIS.map((em) => {
+                    const active = selectedEmoji === em;
+                    return (
+                      <Pressable
+                        key={em}
+                        onPress={() => onSelectEmoji(em)}
+                        style={[
+                          styles.emojiBtn,
+                          active && styles.emojiBtnActive,
+                        ]}
+                      >
+                        <Text style={styles.emojiChar}>{em}</Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              </View>
+
+              <Pressable
+                onPress={onSave}
+                disabled={saving}
+                style={({ pressed }) => [
+                  styles.saveCta,
+                  saving && { opacity: 0.65 },
+                  pressed && !saving && { opacity: 0.9 },
+                ]}
+              >
+                {saving ? (
+                  <View style={styles.ctaInner}>
+                    <ActivityIndicator color={Colors.accentOn} size="small" />
+                    <Text style={styles.saveCtaText}>
+                      {isAnimated
+                        ? 'Kodiere animiertes WebP…'
+                        : 'Speichere Sticker…'}
+                    </Text>
+                  </View>
+                ) : (
+                  <View style={styles.ctaInner}>
+                    <Feather name="check" size={17} color={Colors.accentOn} />
+                    <Text style={styles.saveCtaText}>In WhatsApp speichern</Text>
+                  </View>
+                )}
+              </Pressable>
+            </View>
+          )}
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  backdrop: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.78)',
+    justifyContent: 'flex-end',
+  },
+  sheet: {
+    backgroundColor: Colors.surface,
+    borderTopLeftRadius: Radii.xl,
+    borderTopRightRadius: Radii.xl,
+    padding: Space.lg,
+    paddingBottom: 28,
+    borderTopWidth: 1,
+    borderColor: Colors.border,
+    gap: Space.md,
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    width: 96,
+  },
+  backText: {
+    color: Colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  title: {
+    color: Colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '700',
+  },
+  stage: {
+    height: 256,
+    borderRadius: Radii.lg,
+    backgroundColor: Colors.bg,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+    position: 'relative',
+    padding: 14,
+  },
+  previewImg: {
+    width: 212,
+    height: 212,
+  },
+  specTag: {
+    position: 'absolute',
+    bottom: 8,
+    right: 10,
+    backgroundColor: Colors.surface,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  specTagText: {
+    color: Colors.textSecondary,
+    fontSize: 10,
+    fontWeight: '600',
+  },
+  form: {
+    gap: Space.md,
+  },
+  sectionHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  label: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+  },
+  linkText: {
+    color: Colors.accent,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  createRow: {
+    flexDirection: 'row',
+    gap: Space.sm,
+  },
+  input: {
+    flex: 1,
+    backgroundColor: Colors.bg,
+    color: Colors.textPrimary,
+    borderRadius: Radii.md,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    fontSize: 13,
+  },
+  createOkBtn: {
+    backgroundColor: Colors.accent,
+    paddingHorizontal: 14,
+    borderRadius: Radii.md,
+    justifyContent: 'center',
+  },
+  createOkText: {
+    color: Colors.accentOn,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  packChips: {
+    gap: Space.sm,
+  },
+  packChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.elevated,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  packChipActive: {
+    backgroundColor: Colors.accentSurface,
+    borderColor: Colors.accent,
+  },
+  packChipText: {
+    color: Colors.textSecondary,
+    fontSize: 13,
+    fontWeight: '600',
+  },
+  packChipTextActive: {
+    color: Colors.accent,
+    fontWeight: '700',
+  },
+  dot: {
+    width: 7,
+    height: 7,
+    borderRadius: 4,
+  },
+  emojiRowWrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  emojiRow: {
+    flexDirection: 'row',
+    gap: 6,
+  },
+  emojiBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.elevated,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderWidth: 1,
+    borderColor: Colors.borderSubtle,
+  },
+  emojiBtnActive: {
+    borderColor: Colors.accent,
+    backgroundColor: Colors.accentSurface,
+  },
+  emojiChar: {
+    fontSize: 16,
+  },
+  saveCta: {
+    backgroundColor: Colors.accent,
+    borderRadius: Radii.md,
+    paddingVertical: 14,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ctaInner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  saveCtaText: {
+    color: Colors.accentOn,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  successBox: {
+    gap: Space.md,
+    backgroundColor: Colors.bg,
+    borderRadius: Radii.lg,
+    padding: Space.md,
+    borderWidth: 1,
+    borderColor: Colors.accentBorder,
+  },
+  successHeader: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 10,
+  },
+  successTitle: {
+    color: Colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  successSub: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    lineHeight: 17,
+    marginTop: 2,
+  },
+  successActions: {
+    flexDirection: 'row',
+    gap: Space.sm,
+  },
+  waBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: Colors.accent,
+    paddingVertical: 12,
+    borderRadius: Radii.md,
+  },
+  waBtnText: {
+    color: Colors.accentOn,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  nextBtn: {
+    flex: 1,
+    backgroundColor: Colors.elevated,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingVertical: 12,
+    borderRadius: Radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  nextBtnText: {
+    color: Colors.textPrimary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+});

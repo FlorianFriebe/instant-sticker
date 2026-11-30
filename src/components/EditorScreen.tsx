@@ -1,0 +1,746 @@
+import React, { useEffect, useState } from 'react';
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { WaStickerBridge } from '../native/waSticker';
+import { Colors, Radii, Space } from '../theme';
+import type {
+  AspectLock,
+  BorderStyle,
+  CreateStickerResult,
+  LoadedMedia,
+  NormalizedCrop,
+  StickerPackInfo,
+  TextSizePreset,
+} from '../types';
+import { CropCanvas, fitCropToAspectLock } from './CropCanvas';
+import { LoopingVideoPreview } from './LoopingVideoPreview';
+import { PreviewExportModal } from './PreviewExportModal';
+import { VideoTrimmer } from './VideoTrimmer';
+
+type EditorMode = 'crop' | 'style' | 'text' | 'trim';
+
+interface EditorScreenProps {
+  media: LoadedMedia;
+  packs: StickerPackInfo[];
+  onBack: () => void;
+  onPacksUpdated: () => Promise<void>;
+  onCreatePack: (name: string, animated: boolean) => Promise<void>;
+  onOpenWhatsApp: () => void;
+}
+
+const FORMAT_OPTIONS: { label: string; value: AspectLock }[] = [
+  { label: 'Frei', value: 'free' },
+  { label: '1:1', value: '1:1' },
+  { label: '4:5', value: '4:5' },
+  { label: '16:9', value: '16:9' },
+];
+
+const CORNER_OPTIONS: { label: string; value: number }[] = [
+  { label: 'Eckig', value: 0 },
+  { label: 'Soft', value: 0.06 },
+  { label: 'Rund', value: 0.15 },
+  { label: 'Stark', value: 0.28 },
+];
+
+const BORDER_OPTIONS: { label: string; value: BorderStyle }[] = [
+  { label: 'Aus', value: 'none' },
+  { label: 'Weiß', value: 'white' },
+  { label: 'Schwarz', value: 'black' },
+];
+
+const SPEED_OPTIONS: { label: string; value: number }[] = [
+  { label: '0.5×', value: 0.5 },
+  { label: '1×', value: 1.0 },
+  { label: '1.5×', value: 1.5 },
+  { label: '2×', value: 2.0 },
+];
+
+const TEXT_SIZE_MAP: Record<TextSizePreset, number> = {
+  S: 0.8,
+  M: 1.0,
+  L: 1.3,
+};
+
+export const EditorScreen: React.FC<EditorScreenProps> = ({
+  media,
+  packs,
+  onBack,
+  onPacksUpdated,
+  onCreatePack,
+  onOpenWhatsApp,
+}) => {
+  const isAnimated = media.kind === 'gif' || media.kind === 'video';
+
+  const [mode, setMode] = useState<EditorMode>('crop');
+  const [aspectLock, setAspectLock] = useState<AspectLock>('free');
+  const [crop, setCrop] = useState<NormalizedCrop>({
+    x: 0.03,
+    y: 0.09,
+    width: 0.94,
+    height: 0.79,
+  });
+  const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
+
+  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.06);
+  const [borderStyle, setBorderStyle] = useState<BorderStyle>('none');
+  const [thickBorder, setThickBorder] = useState(false);
+
+  const [topText, setTopText] = useState('');
+  const [bottomText, setBottomText] = useState('');
+  const [textSizePreset, setTextSizePreset] = useState<TextSizePreset>('M');
+
+  const [trimStartMs, setTrimStartMs] = useState(0);
+  const [trimEndMs, setTrimEndMs] = useState(() =>
+    media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000
+  );
+  const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
+
+  // Preview & Export Sheet state
+  const [previewOpen, setPreviewOpen] = useState(false);
+  const [previewUri, setPreviewUri] = useState<string | null>(null);
+  const [loadingPreview, setLoadingPreview] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveResult, setSaveResult] = useState<CreateStickerResult | null>(
+    null
+  );
+  const [selectedEmoji, setSelectedEmoji] = useState('😂');
+  const [selectedPackId, setSelectedPackId] = useState<string | null>(
+    () => packs.find((p) => p.animated === isAnimated)?.identifier ?? null
+  );
+
+  // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
+  useEffect(() => {
+    let active = true;
+    WaStickerBridge.detectSmartCrop(media.uri, media.kind)
+      .then((res) => {
+        if (!active) return;
+        setCrop({
+          x: res.x,
+          y: res.y,
+          width: res.width,
+          height: res.height,
+        });
+        setAutoDetectedTikTok(res.detectedTikTokSheet);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [media.uri, media.kind]);
+
+  const borderWidthPx = borderStyle === 'none' ? 0 : thickBorder ? 16 : 9;
+  const textSizeScale = TEXT_SIZE_MAP[textSizePreset];
+
+  const handleSelectAspect = (next: AspectLock) => {
+    setAspectLock(next);
+    if (next !== 'free') {
+      setCrop((prev) =>
+        fitCropToAspectLock(prev, media.width, media.height, next)
+      );
+    }
+  };
+
+  const handleRunSmartAutoCrop = async () => {
+    const res = await WaStickerBridge.detectSmartCrop(media.uri, media.kind);
+    setAspectLock('free');
+    setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+    setAutoDetectedTikTok(res.detectedTikTokSheet);
+  };
+
+  const handleOpenPreview = async () => {
+    setSaveResult(null);
+    setPreviewOpen(true);
+    setLoadingPreview(true);
+    try {
+      const uri = await WaStickerBridge.renderStickerPreview(
+        media.uri,
+        media.kind,
+        {
+          crop,
+          cornerRadiusRatio,
+          borderStyle,
+          borderWidthPx,
+          topText,
+          bottomText,
+          textSizeScale,
+          trimStartMs,
+          trimEndMs,
+          speedMultiplier,
+        }
+      );
+      setPreviewUri(uri);
+    } catch (err: any) {
+      Alert.alert('Vorschau-Fehler', err?.message ?? String(err));
+      setPreviewOpen(false);
+    } finally {
+      setLoadingPreview(false);
+    }
+  };
+
+  const handleSaveSticker = async () => {
+    if (saving) return;
+    setSaving(true);
+    try {
+      const targetId =
+        selectedPackId ??
+        packs.find((p) => p.animated === isAnimated)?.identifier;
+      const res = await WaStickerBridge.createAndAddSticker({
+        uri: media.uri,
+        kind: media.kind,
+        crop,
+        cornerRadiusRatio,
+        borderStyle,
+        borderWidthPx,
+        topText,
+        bottomText,
+        textSizeScale,
+        trimStartMs,
+        trimEndMs,
+        speedMultiplier,
+        emojis: [selectedEmoji],
+        targetPackIdentifier: targetId,
+      });
+      setSaveResult(res);
+      setSelectedPackId(res.packIdentifier);
+      await onPacksUpdated();
+    } catch (err: any) {
+      Alert.alert(
+        'Speichern fehlgeschlagen',
+        err?.message ?? 'Sticker konnte nicht erstellt werden.'
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const modes: { id: EditorMode; label: string; icon: keyof typeof Feather.glyphMap }[] =
+    isAnimated
+      ? [
+          { id: 'crop', label: 'Zuschnitt', icon: 'crop' },
+          { id: 'style', label: 'Stil', icon: 'sliders' },
+          { id: 'text', label: 'Text', icon: 'type' },
+          { id: 'trim', label: 'Trimmen', icon: 'scissors' },
+        ]
+      : [
+          { id: 'crop', label: 'Zuschnitt', icon: 'crop' },
+          { id: 'style', label: 'Stil', icon: 'sliders' },
+          { id: 'text', label: 'Text', icon: 'type' },
+        ];
+
+  return (
+    <View style={styles.root}>
+      {/* Minimal Figma Top Bar */}
+      <View style={styles.topBar}>
+        <Pressable onPress={onBack} style={styles.backBtn}>
+          <Feather name="arrow-left" size={18} color={Colors.textPrimary} />
+          <Text style={styles.backText}>Zurück</Text>
+        </Pressable>
+
+        <View style={styles.centerBadge}>
+          <Text style={styles.centerBadgeText}>
+            {autoDetectedTikTok
+              ? 'TikTok erkannt'
+              : isAnimated
+              ? media.kind.toUpperCase()
+              : 'Bild'}
+          </Text>
+        </View>
+
+        <Pressable onPress={handleOpenPreview} style={styles.nextCta}>
+          <Text style={styles.nextCtaText}>Vorschau</Text>
+          <Feather name="arrow-right" size={15} color={Colors.accentOn} />
+        </Pressable>
+      </View>
+
+      {/* 75%+ Dedicated Canvas */}
+      <View style={styles.canvasWrap}>
+        <CropCanvas
+          key={media.uri}
+          media={media}
+          crop={crop}
+          aspectLock={aspectLock}
+          onCommitCrop={setCrop}
+          cornerRadiusRatio={cornerRadiusRatio}
+          borderStyle={borderStyle}
+          borderWidthPx={borderWidthPx}
+          topText={topText}
+          bottomText={bottomText}
+          textSizeScale={textSizeScale}
+          videoRenderer={
+            media.kind === 'video'
+              ? (box) => (
+                  <LoopingVideoPreview
+                    uri={media.uri}
+                    startMs={trimStartMs}
+                    endMs={trimEndMs}
+                    speedMultiplier={speedMultiplier}
+                    box={box}
+                  />
+                )
+              : undefined
+          }
+        />
+      </View>
+
+      {/* Progressive-Disclosure Bottom Tool Dock */}
+      <View style={styles.dock}>
+        {/* Active Tool Controls */}
+        <View style={styles.toolPanel}>
+          {mode === 'crop' && (
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.hRow}
+            >
+              {FORMAT_OPTIONS.map((opt) => {
+                const active = aspectLock === opt.value;
+                return (
+                  <Pressable
+                    key={opt.value}
+                    onPress={() => handleSelectAspect(opt.value)}
+                    style={[styles.chip, active && styles.chipActive]}
+                  >
+                    {opt.value !== 'free' && (
+                      <Feather
+                        name="lock"
+                        size={11}
+                        color={active ? Colors.accent : Colors.textSecondary}
+                      />
+                    )}
+                    <Text
+                      style={[styles.chipText, active && styles.chipTextActive]}
+                    >
+                      {opt.label}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+              <View style={styles.divV} />
+              <Pressable onPress={handleRunSmartAutoCrop} style={styles.chip}>
+                <Feather name="crosshair" size={12} color={Colors.accent} />
+                <Text style={styles.chipText}>Auto</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setAspectLock('free');
+                  setCrop({ x: 0.03, y: 0.1, width: 0.94, height: 0.77 });
+                }}
+                style={styles.chip}
+              >
+                <Text style={styles.chipText}>UI ab</Text>
+              </Pressable>
+              <Pressable
+                onPress={() => {
+                  setAspectLock('free');
+                  setCrop({ x: 0, y: 0, width: 1, height: 1 });
+                }}
+                style={styles.chip}
+              >
+                <Text style={styles.chipText}>Voll</Text>
+              </Pressable>
+            </ScrollView>
+          )}
+
+          {mode === 'style' && (
+            <View style={styles.styleStack}>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.hRow}
+              >
+                <Text style={styles.subLabel}>Ecken</Text>
+                {CORNER_OPTIONS.map((opt) => {
+                  const active = cornerRadiusRatio === opt.value;
+                  return (
+                    <Pressable
+                      key={opt.label}
+                      onPress={() => setCornerRadiusRatio(opt.value)}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </ScrollView>
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.hRow}
+              >
+                <Text style={styles.subLabel}>Rand</Text>
+                {BORDER_OPTIONS.map((opt) => {
+                  const active = borderStyle === opt.value;
+                  return (
+                    <Pressable
+                      key={opt.label}
+                      onPress={() => setBorderStyle(opt.value)}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+                {borderStyle !== 'none' && (
+                  <Pressable
+                    onPress={() => setThickBorder((v) => !v)}
+                    style={[styles.chip, thickBorder && styles.chipActive]}
+                  >
+                    <Text
+                      style={[
+                        styles.chipText,
+                        thickBorder && styles.chipTextActive,
+                      ]}
+                    >
+                      {thickBorder ? 'Dick' : 'Dünn'}
+                    </Text>
+                  </Pressable>
+                )}
+              </ScrollView>
+            </View>
+          )}
+
+          {mode === 'text' && (
+            <View style={styles.textPanel}>
+              <View style={styles.textInputsRow}>
+                <TextInput
+                  value={topText}
+                  onChangeText={setTopText}
+                  placeholder="Text oben…"
+                  placeholderTextColor={Colors.textMuted}
+                  style={styles.textInput}
+                  maxLength={40}
+                />
+                <TextInput
+                  value={bottomText}
+                  onChangeText={setBottomText}
+                  placeholder="Text unten…"
+                  placeholderTextColor={Colors.textMuted}
+                  style={styles.textInput}
+                  maxLength={40}
+                />
+              </View>
+              <View style={styles.textSizeRow}>
+                <Text style={styles.subLabel}>Größe</Text>
+                {(['S', 'M', 'L'] as TextSizePreset[]).map((sz) => {
+                  const active = textSizePreset === sz;
+                  return (
+                    <Pressable
+                      key={sz}
+                      onPress={() => setTextSizePreset(sz)}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {sz}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+                {(topText.length > 0 || bottomText.length > 0) && (
+                  <Pressable
+                    onPress={() => {
+                      setTopText('');
+                      setBottomText('');
+                    }}
+                    style={[styles.chip, { marginLeft: 'auto' }]}
+                  >
+                    <Feather name="x" size={12} color={Colors.textSecondary} />
+                    <Text style={styles.chipText}>Leeren</Text>
+                  </Pressable>
+                )}
+              </View>
+            </View>
+          )}
+
+          {mode === 'trim' && isAnimated && (
+            <View style={styles.trimPanel}>
+              {media.durationMs > 500 && (
+                <VideoTrimmer
+                  durationMs={media.durationMs}
+                  startMs={trimStartMs}
+                  endMs={trimEndMs}
+                  onChangeRange={(s, e) => {
+                    setTrimStartMs(s);
+                    setTrimEndMs(e);
+                  }}
+                />
+              )}
+              <View style={styles.speedRow}>
+                <Text style={styles.subLabel}>Tempo</Text>
+                {SPEED_OPTIONS.map((sp) => {
+                  const active = speedMultiplier === sp.value;
+                  return (
+                    <Pressable
+                      key={sp.label}
+                      onPress={() => setSpeedMultiplier(sp.value)}
+                      style={[styles.chip, active && styles.chipActive]}
+                    >
+                      <Text
+                        style={[
+                          styles.chipText,
+                          active && styles.chipTextActive,
+                        ]}
+                      >
+                        {sp.label}
+                      </Text>
+                    </Pressable>
+                  );
+                })}
+              </View>
+            </View>
+          )}
+        </View>
+
+        {/* Bottom Mode Switcher */}
+        <View style={styles.modeBar}>
+          {modes.map((m) => {
+            const active = mode === m.id;
+            return (
+              <Pressable
+                key={m.id}
+                onPress={() => setMode(m.id)}
+                style={[styles.modeTab, active && styles.modeTabActive]}
+              >
+                <Feather
+                  name={m.icon}
+                  size={17}
+                  color={active ? Colors.accent : Colors.textSecondary}
+                />
+                <Text
+                  style={[styles.modeLabel, active && styles.modeLabelActive]}
+                >
+                  {m.label}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+
+      {/* Large 512x512 Preview & Export Sheet */}
+      <PreviewExportModal
+        visible={previewOpen}
+        previewUri={previewUri}
+        loadingPreview={loadingPreview}
+        isAnimated={isAnimated}
+        packs={packs}
+        selectedPackId={selectedPackId}
+        selectedEmoji={selectedEmoji}
+        saving={saving}
+        saveResult={saveResult}
+        onSelectPack={setSelectedPackId}
+        onCreatePack={async (name, animated) => {
+          await onCreatePack(name, animated);
+        }}
+        onSelectEmoji={setSelectedEmoji}
+        onBackToEdit={() => setPreviewOpen(false)}
+        onSave={handleSaveSticker}
+        onOpenWhatsApp={onOpenWhatsApp}
+        onDoneNextSticker={() => {
+          setPreviewOpen(false);
+          onBack();
+        }}
+      />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: Colors.bg,
+  },
+  topBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
+  },
+  backBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 6,
+    paddingHorizontal: 4,
+  },
+  backText: {
+    color: Colors.textPrimary,
+    fontSize: 15,
+    fontWeight: '600',
+  },
+  centerBadge: {
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: Radii.pill,
+  },
+  centerBadgeText: {
+    color: Colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  nextCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.accent,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+  },
+  nextCtaText: {
+    color: Colors.accentOn,
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  canvasWrap: {
+    flex: 1,
+    paddingHorizontal: Space.sm,
+    paddingBottom: Space.sm,
+  },
+  dock: {
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderColor: Colors.border,
+    paddingTop: 10,
+    paddingBottom: 22,
+    gap: 10,
+  },
+  toolPanel: {
+    paddingHorizontal: Space.md,
+  },
+  hRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingRight: 8,
+  },
+  divV: {
+    width: 1,
+    height: 18,
+    backgroundColor: Colors.border,
+    marginHorizontal: 2,
+  },
+  subLabel: {
+    color: Colors.textMuted,
+    fontSize: 11,
+    fontWeight: '700',
+    textTransform: 'uppercase',
+    width: 44,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: Colors.elevated,
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: Radii.sm,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  chipActive: {
+    backgroundColor: Colors.accentSurface,
+    borderColor: Colors.accent,
+  },
+  chipText: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  chipTextActive: {
+    color: Colors.accent,
+    fontWeight: '700',
+  },
+  styleStack: {
+    gap: 8,
+  },
+  textPanel: {
+    gap: 8,
+  },
+  textInputsRow: {
+    flexDirection: 'row',
+    gap: Space.sm,
+  },
+  textInput: {
+    flex: 1,
+    backgroundColor: Colors.bg,
+    color: Colors.textPrimary,
+    borderRadius: Radii.sm,
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    fontSize: 13,
+  },
+  textSizeRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  trimPanel: {
+    gap: 8,
+  },
+  speedRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+  },
+  modeBar: {
+    flexDirection: 'row',
+    borderTopWidth: 1,
+    borderColor: Colors.borderSubtle,
+    paddingTop: 8,
+    paddingHorizontal: Space.md,
+    gap: Space.sm,
+  },
+  modeTab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    borderRadius: Radii.md,
+    gap: 3,
+  },
+  modeTabActive: {
+    backgroundColor: Colors.elevated,
+  },
+  modeLabel: {
+    color: Colors.textSecondary,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  modeLabelActive: {
+    color: Colors.accent,
+    fontWeight: '700',
+  },
+});

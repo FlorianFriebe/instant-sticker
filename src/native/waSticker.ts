@@ -1,0 +1,278 @@
+import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
+import type {
+  CreateStickerInput,
+  CreateStickerResult,
+  GalleryFilter,
+  GalleryPageResult,
+  LoadedMedia,
+  OverlaySettings,
+  SmartCropResult,
+  StickerPackInfo,
+  StickerStyleConfig,
+} from '../types';
+
+interface NativeWaStickerModuleType {
+  getInitialSharedMedia(): Promise<LoadedMedia | null>;
+  clearSharedMedia(): Promise<boolean>;
+  getLatestGalleryMedia(): Promise<LoadedMedia | null>;
+  getGalleryMediaPage(
+    filter: string,
+    sortAsc: boolean,
+    limit: number,
+    offset: number
+  ): Promise<GalleryPageResult>;
+  detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
+  renderStickerPreview(options: {
+    uri: string;
+    kind: string;
+    cropX: number;
+    cropY: number;
+    cropWidth: number;
+    cropHeight: number;
+    cornerRadiusRatio: number;
+    borderStyle: string;
+    borderWidthPx: number;
+    topText: string;
+    bottomText: string;
+    textSizeScale: number;
+    trimStartMs: number;
+  }): Promise<string>;
+  getCapturedInbox(): Promise<LoadedMedia[]>;
+  removeCapturedItem(uri: string): Promise<boolean>;
+  clearCapturedInbox(): Promise<boolean>;
+  getOverlaySettings(): Promise<OverlaySettings>;
+  updateOverlaySettings(
+    countdownEnabled: boolean,
+    collectModeEnabled: boolean
+  ): Promise<boolean>;
+  pickMedia(): Promise<LoadedMedia | null>;
+  inspectMedia(uri: string): Promise<LoadedMedia>;
+  createAndAddSticker(options: {
+    uri: string;
+    kind: string;
+    cropX: number;
+    cropY: number;
+    cropWidth: number;
+    cropHeight: number;
+    cornerRadiusRatio: number;
+    borderStyle: string;
+    borderWidthPx: number;
+    topText: string;
+    bottomText: string;
+    textSizeScale: number;
+    trimStartMs: number;
+    trimEndMs: number;
+    speedMultiplier: number;
+    emojis: string[];
+    targetPackIdentifier?: string;
+  }): Promise<CreateStickerResult>;
+  getPacks(): Promise<StickerPackInfo[]>;
+  createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;
+  renamePack(packIdentifier: string, newName: string): Promise<StickerPackInfo[]>;
+  setPackTrayIcon(
+    packIdentifier: string,
+    fileName: string
+  ): Promise<StickerPackInfo[]>;
+  deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
+  activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
+  deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
+  startLiveOverlay(): Promise<boolean>;
+  requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
+  openWhatsApp(): Promise<boolean>;
+  requestMediaPermissions(): Promise<boolean>;
+}
+
+const NativeWaSticker: NativeWaStickerModuleType | undefined =
+  NativeModules.WaStickerModule;
+
+function requireNative(): NativeWaStickerModuleType {
+  if (!NativeWaSticker) {
+    throw new Error(
+      Platform.OS === 'android'
+        ? 'WaStickerModule ist im aktuellen Build nicht geladen.'
+        : 'Dieses native Modul ist aktuell für Android konfiguriert.'
+    );
+  }
+  return NativeWaSticker;
+}
+
+export const waStickerEmitter = NativeWaSticker
+  ? new NativeEventEmitter(NativeModules.WaStickerModule)
+  : null;
+
+export const WaStickerBridge = {
+  isAvailable: Boolean(NativeWaSticker),
+
+  async getInitialSharedMedia(): Promise<LoadedMedia | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getInitialSharedMedia();
+  },
+
+  async clearSharedMedia(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.clearSharedMedia();
+  },
+
+  async requestMediaPermissions(): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.requestMediaPermissions();
+  },
+
+  async getLatestGalleryMedia(): Promise<LoadedMedia | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getLatestGalleryMedia();
+  },
+
+  async getGalleryMediaPage(
+    filter: GalleryFilter,
+    sortAsc: boolean,
+    limit: number,
+    offset: number
+  ): Promise<GalleryPageResult> {
+    if (!NativeWaSticker) return { items: [], hasMore: false };
+    return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset);
+  },
+
+  async detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult> {
+    if (!NativeWaSticker) {
+      return { x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false };
+    }
+    return NativeWaSticker.detectSmartCrop(uri, kind);
+  },
+
+  async renderStickerPreview(
+    uri: string,
+    kind: string,
+    cfg: StickerStyleConfig
+  ): Promise<string> {
+    return requireNative().renderStickerPreview({
+      uri,
+      kind,
+      cropX: cfg.crop.x,
+      cropY: cfg.crop.y,
+      cropWidth: cfg.crop.width,
+      cropHeight: cfg.crop.height,
+      cornerRadiusRatio: cfg.cornerRadiusRatio,
+      borderStyle: cfg.borderStyle,
+      borderWidthPx: cfg.borderWidthPx,
+      topText: cfg.topText,
+      bottomText: cfg.bottomText,
+      textSizeScale: cfg.textSizeScale,
+      trimStartMs: Math.round(cfg.trimStartMs),
+    });
+  },
+
+  async getCapturedInbox(): Promise<LoadedMedia[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getCapturedInbox();
+  },
+
+  async removeCapturedItem(uri: string): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.removeCapturedItem(uri);
+  },
+
+  async clearCapturedInbox(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.clearCapturedInbox();
+  },
+
+  async getOverlaySettings(): Promise<OverlaySettings> {
+    if (!NativeWaSticker) {
+      return { countdownEnabled: false, collectModeEnabled: false };
+    }
+    return NativeWaSticker.getOverlaySettings();
+  },
+
+  async updateOverlaySettings(settings: OverlaySettings): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.updateOverlaySettings(
+      settings.countdownEnabled,
+      settings.collectModeEnabled
+    );
+  },
+
+  async pickMedia(): Promise<LoadedMedia | null> {
+    return requireNative().pickMedia();
+  },
+
+  async inspectMedia(uri: string): Promise<LoadedMedia> {
+    return requireNative().inspectMedia(uri);
+  },
+
+  async createAndAddSticker(
+    input: CreateStickerInput
+  ): Promise<CreateStickerResult> {
+    return requireNative().createAndAddSticker({
+      uri: input.uri,
+      kind: input.kind,
+      cropX: input.crop.x,
+      cropY: input.crop.y,
+      cropWidth: input.crop.width,
+      cropHeight: input.crop.height,
+      cornerRadiusRatio: input.cornerRadiusRatio,
+      borderStyle: input.borderStyle,
+      borderWidthPx: input.borderWidthPx,
+      topText: input.topText,
+      bottomText: input.bottomText,
+      textSizeScale: input.textSizeScale,
+      trimStartMs: Math.round(input.trimStartMs),
+      trimEndMs: Math.round(input.trimEndMs),
+      speedMultiplier: input.speedMultiplier,
+      emojis: input.emojis.length > 0 ? input.emojis : ['😂'],
+      targetPackIdentifier: input.targetPackIdentifier,
+    });
+  },
+
+  async getPacks(): Promise<StickerPackInfo[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getPacks();
+  },
+
+  async createPack(name: string, animated: boolean): Promise<StickerPackInfo[]> {
+    return requireNative().createPack(name, animated);
+  },
+
+  async renamePack(
+    packIdentifier: string,
+    newName: string
+  ): Promise<StickerPackInfo[]> {
+    return requireNative().renamePack(packIdentifier, newName);
+  },
+
+  async setPackTrayIcon(
+    packIdentifier: string,
+    fileName: string
+  ): Promise<StickerPackInfo[]> {
+    return requireNative().setPackTrayIcon(packIdentifier, fileName);
+  },
+
+  async deletePack(packIdentifier: string): Promise<StickerPackInfo[]> {
+    return requireNative().deletePack(packIdentifier);
+  },
+
+  async activatePackInWhatsApp(packIdentifier: string): Promise<boolean> {
+    return requireNative().activatePackInWhatsApp(packIdentifier);
+  },
+
+  async deleteSticker(
+    packIdentifier: string,
+    fileName: string
+  ): Promise<StickerPackInfo[]> {
+    return requireNative().deleteSticker(packIdentifier, fileName);
+  },
+
+  async startLiveOverlay(): Promise<boolean> {
+    return requireNative().startLiveOverlay();
+  },
+
+  async requestAddQuickTile(): Promise<
+    'added' | 'already_added' | 'dismissed' | 'manual'
+  > {
+    return requireNative().requestAddQuickTile();
+  },
+
+  async openWhatsApp(): Promise<boolean> {
+    return requireNative().openWhatsApp();
+  },
+};
