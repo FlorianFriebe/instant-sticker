@@ -576,6 +576,17 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun getAppearanceMode(promise: Promise) {
+    promise.resolve(OverlayPrefs.getAppearanceMode(reactContext))
+  }
+
+  @ReactMethod
+  fun setAppearanceMode(mode: String, promise: Promise) {
+    OverlayPrefs.setAppearanceMode(reactContext, mode)
+    promise.resolve(true)
+  }
+
+  @ReactMethod
   fun setPackTrayIcon(packIdentifier: String, fileName: String, promise: Promise) {
     worker.execute {
       try {

@@ -14,6 +14,8 @@ object OverlayPrefs {
   private const val PREF_NAME = "instant_sticker_prefs"
   private const val KEY_AUTO_OPEN = "watcher_auto_open"
   private const val KEY_INBOX = "captured_inbox_json"
+  private const val KEY_APPEARANCE = "appearance_mode"
+  private val APPEARANCE_MODES = setOf("system", "light", "dark")
 
   data class CapturedItem(
     val uriString: String,
@@ -30,6 +32,17 @@ object OverlayPrefs {
   fun setAutoOpenEnabled(context: Context, enabled: Boolean) {
     prefs(context).edit().putBoolean(KEY_AUTO_OPEN, enabled).apply()
   }
+
+  /** "Erscheinungsbild": "system", "light" or "dark". Unknown values fall back to "system". */
+  fun getAppearanceMode(context: Context): String =
+    normalizeAppearanceMode(prefs(context).getString(KEY_APPEARANCE, null))
+
+  fun setAppearanceMode(context: Context, mode: String) {
+    prefs(context).edit().putString(KEY_APPEARANCE, normalizeAppearanceMode(mode)).apply()
+  }
+
+  fun normalizeAppearanceMode(mode: String?): String =
+    if (mode != null && mode in APPEARANCE_MODES) mode else "system"
 
   @Synchronized
   fun addToInbox(context: Context, uriString: String, mimeType: String): Int {

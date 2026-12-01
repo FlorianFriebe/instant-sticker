@@ -1,5 +1,6 @@
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import type {
+  AppearanceMode,
   CreateStickerInput,
   CreateStickerResult,
   GalleryFilter,
@@ -50,6 +51,8 @@ interface NativeWaStickerModuleType {
   clearCapturedInbox(): Promise<boolean>;
   getOverlaySettings(): Promise<OverlaySettings>;
   updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;
+  getAppearanceMode(): Promise<string>;
+  setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   pickMedia(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createAndAddSticker(options: {
@@ -205,6 +208,18 @@ export const WaStickerBridge = {
   async updateOverlaySettings(settings: OverlaySettings): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.updateOverlaySettings(settings.autoOpenEnabled);
+  },
+
+  /** Saved "Erscheinungsbild"; "system" outside Android or when nothing is saved. */
+  async getAppearanceMode(): Promise<AppearanceMode> {
+    if (!NativeWaSticker) return 'system';
+    const mode = await NativeWaSticker.getAppearanceMode();
+    return mode === 'light' || mode === 'dark' ? mode : 'system';
+  },
+
+  async setAppearanceMode(mode: AppearanceMode): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setAppearanceMode(mode);
   },
 
   async pickMedia(): Promise<LoadedMedia | null> {

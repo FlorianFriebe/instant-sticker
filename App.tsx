@@ -17,6 +17,7 @@ import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { Colors, Radii, Space, FontSize, FontWeight } from './src/theme';
+import { ThemeProvider } from './src/ThemeContext';
 import type {
   LoadedMedia,
   OverlaySettings,
@@ -25,7 +26,7 @@ import type {
 
 type MainTab = 'create' | 'packs';
 
-export default function App() {
+function AppContent() {
   const [activeTab, setActiveTab] = useState<MainTab>('create');
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
 
@@ -336,6 +337,14 @@ export default function App() {
         onAddQuickTile={handleAddQuickTile}
       />
     </SafeAreaView>
+  );
+}
+
+export default function App() {
+  return (
+    <ThemeProvider>
+      <AppContent />
+    </ThemeProvider>
   );
 }
 
