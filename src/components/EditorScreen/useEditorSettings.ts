@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react';
+import { WaStickerBridge } from '../../native/waSticker';
+import type {
+  AspectLock,
+  BorderStyle,
+  LoadedMedia,
+  NormalizedCrop,
+  StickerStyleConfig,
+  TextSizePreset,
+} from '../../types';
+import { fitCropToAspectLock } from '../CropCanvas';
+import { type EditorMode, TEXT_SIZE_MAP } from './editorOptions';
+
+/**
+ * Everything the user edits on a sticker (crop, style, text, trim, speed),
+ * plus smart auto-crop and timeline thumbnails loaded when the media opens.
+ */
+export function useEditorSettings(media: LoadedMedia) {
+  const isAnimated = media.kind === 'gif' || media.kind === 'video';
+
+  const [mode, setMode] = useState<EditorMode>('crop');
+  const [aspectLock, setAspectLock] = useState<AspectLock>('free');
+  const [crop, setCrop] = useState<NormalizedCrop>({
+    x: 0.03,
+    y: 0.09,
+    width: 0.94,
+    height: 0.79,
+  });
+  const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
+
+  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.105);
+  const [borderStyle, setBorderStyle] = useState<BorderStyle>('none');
+  const [thickBorder, setThickBorder] = useState(false);
+
+  const [topText, setTopText] = useState('');
+  const [bottomText, setBottomText] = useState('');
+  const [textSizePreset, setTextSizePreset] = useState<TextSizePreset>('M');
+
+  const [trimStartMs, setTrimStartMs] = useState(0);
+  const [trimEndMs, setTrimEndMs] = useState(() =>
+    media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000
+  );
+  const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
+  const [scrubMs, setScrubMs] = useState<number | null>(null);
+  const [playheadMs, setPlayheadMs] = useState(0);
+  const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
+
+  // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
+  useEffect(() => {
+    let active = true;
+    WaStickerBridge.detectSmartCrop(media.uri, media.kind)
+      .then((res) => {
+        if (!active) return;
+        setCrop({
+          x: res.x,
+          y: res.y,
+          width: res.width,
+          height: res.height,
+        });
+        setAutoDetectedTikTok(res.detectedTikTokSheet);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [media.uri, media.kind]);
+
+  // Load filmstrip thumbnails for video/gif trimming
+  useEffect(() => {
+    if (!isAnimated) return;
+    let active = true;
+    WaStickerBridge.getTimelineThumbnails(media.uri, media.kind, 8)
+      .then((thumbs) => {
+        if (active) setTimelineThumbs(thumbs);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [media.uri, media.kind, isAnimated]);
+
+  const borderWidthPx = borderStyle === 'none' ? 0 : thickBorder ? 16 : 9;
+  const textSizeScale = TEXT_SIZE_MAP[textSizePreset];
+
+  const selectAspect = (next: AspectLock) => {
+    setAspectLock(next);
+    if (next !== 'free') {
+      setCrop((prev) =>
+        fitCropToAspectLock(prev, media.width, media.height, next)
+      );
+    }
+  };
+
+  const runSmartAutoCrop = async () => {
+    const res = await WaStickerBridge.detectSmartCrop(media.uri, media.kind);
+    setAspectLock('free');
+    setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+    setAutoDetectedTikTok(res.detectedTikTokSheet);
+  };
+
+  /** Switch to free aspect and apply a fixed crop preset. */
+  const applyCropPreset = (preset: NormalizedCrop) => {
+    setAspectLock('free');
+    setCrop(preset);
+  };
+
+  /** Render settings as sent to the native renderer. */
+  const styleConfig: StickerStyleConfig = {
+    crop,
+    cornerRadiusRatio,
+    borderStyle,
+    borderWidthPx,
+    topText,
+    bottomText,
+    textSizeScale,
+    trimStartMs,
+    trimEndMs,
+    speedMultiplier,
+  };
+
+  return {
+    isAnimated,
+    mode,
+    setMode,
+    aspectLock,
+    selectAspect,
+    crop,
+    setCrop,
+    autoDetectedTikTok,
+    runSmartAutoCrop,
+    applyCropPreset,
+    cornerRadiusRatio,
+    setCornerRadiusRatio,
+    borderStyle,
+    setBorderStyle,
+    thickBorder,
+    toggleThickBorder: () => setThickBorder((v) => !v),
+    borderWidthPx,
+    topText,
+    setTopText,
+    bottomText,
+    setBottomText,
+    textSizePreset,
+    setTextSizePreset,
+    textSizeScale,
+    trimStartMs,
+    trimEndMs,
+    setTrimRange: (s: number, e: number) => {
+      setTrimStartMs(s);
+      setTrimEndMs(e);
+    },
+    speedMultiplier,
+    setSpeedMultiplier,
+    scrubMs,
+    setScrubMs,
+    playheadMs,
+    setPlayheadMs,
+    timelineThumbs,
+    styleConfig,
+  };
+}
+
+export type EditorSettings = ReturnType<typeof useEditorSettings>;
