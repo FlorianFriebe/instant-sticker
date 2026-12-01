@@ -43,3 +43,27 @@ class MemeTextStyleTest {
     assertEquals("meme", MemeTextStyle.normalizeFont("comic"))
   }
 }
+
+class MemeTextBoxTest {
+  @Test
+  fun clampsPositionAndScale() {
+    val box = MemeTextBox(x = -0.2f, y = 1.4f, scale = 9f).clamped()
+    assertEquals(0f, box.x, 0f)
+    assertEquals(1f, box.y, 0f)
+    assertEquals(MemeTextBox.MAX_SCALE, box.scale, 0f)
+    assertEquals(MemeTextBox.MIN_SCALE, MemeTextBox(0.5f, 0.5f, 0f).clamped().scale, 0f)
+  }
+
+  @Test
+  fun singleLineIsCentredOnCentre() {
+    // One line of size 50: block height 50, baseline sits 0.8 × 50 below the block top.
+    assertEquals(115f, MemeTextBox.firstBaseline(centerY = 100f, lineCount = 1, textSize = 50f, lineHeight = 56f), 0.001f)
+  }
+
+  @Test
+  fun twoLinesMoveFirstBaselineUp() {
+    val one = MemeTextBox.firstBaseline(100f, 1, 50f, 56f)
+    val two = MemeTextBox.firstBaseline(100f, 2, 50f, 56f)
+    assertEquals(28f, one - two, 0.001f)
+  }
+}

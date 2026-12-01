@@ -25,6 +25,12 @@ interface NativeStyleOptions {
   textUnderline: boolean;
   textStrike: boolean;
   textCaps: boolean;
+  topTextX: number;
+  topTextY: number;
+  topTextScale: number;
+  bottomTextX: number;
+  bottomTextY: number;
+  bottomTextScale: number;
 }
 
 function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
@@ -40,6 +46,12 @@ function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     textUnderline: t.underline,
     textStrike: t.strike,
     textCaps: t.caps,
+    topTextX: cfg.topBox.x,
+    topTextY: cfg.topBox.y,
+    topTextScale: cfg.topBox.scale,
+    bottomTextX: cfg.bottomBox.x,
+    bottomTextY: cfg.bottomBox.y,
+    bottomTextScale: cfg.bottomBox.scale,
   };
 }
 
@@ -199,7 +211,8 @@ export const WaStickerBridge = {
       borderWidthPx: cfg.borderWidthPx,
       topText: cfg.topText,
       bottomText: cfg.bottomText,
-      textSizeScale: cfg.textSizeScale,
+      // Size now comes from the free text boxes.
+      textSizeScale: 1,
       ...styleOptions(cfg),
       trimStartMs: Math.round(cfg.trimStartMs),
       trimEndMs: Math.round(cfg.trimEndMs),
@@ -278,7 +291,7 @@ export const WaStickerBridge = {
       borderWidthPx: input.borderWidthPx,
       topText: input.topText,
       bottomText: input.bottomText,
-      textSizeScale: input.textSizeScale,
+      textSizeScale: 1,
       ...styleOptions(input),
       trimStartMs: Math.round(input.trimStartMs),
       trimEndMs: Math.round(input.trimEndMs),

@@ -1,9 +1,9 @@
 import type {
   AspectLock,
   MemeFont,
+  MemeTextBox,
   MemeTextStyle,
   OutlineWidth,
-  TextSizePreset,
 } from '../../types';
 
 export type EditorMode = 'crop' | 'style' | 'text' | 'trim';
@@ -72,8 +72,7 @@ export const SPEED_MAX = 2;
 export const SPEED_STEP = 0.05;
 export const SPEED_TICKS = [0.5, 1, 1.5, 2];
 
-export const TEXT_SIZE_MAP: Record<TextSizePreset, number> = {
-  S: 0.8,
-  M: 1.0,
-  L: 1.3,
-};
+
+/** Default positions of the two meme texts (centre, fraction of the sticker). */
+export const DEFAULT_TOP_BOX: MemeTextBox = { x: 0.5, y: 0.14, scale: 1 };
+export const DEFAULT_BOTTOM_BOX: MemeTextBox = { x: 0.5, y: 0.86, scale: 1 };

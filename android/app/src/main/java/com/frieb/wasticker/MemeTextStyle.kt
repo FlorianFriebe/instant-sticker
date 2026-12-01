@@ -43,6 +43,32 @@ data class MemeTextStyle(
   }
 }
 
+/**
+ * Free position of one meme text: centre as a fraction of the sticker image (0..1) and a size factor
+ * relative to the default meme text size.
+ */
+data class MemeTextBox(val x: Float, val y: Float, val scale: Float) {
+  fun clamped(): MemeTextBox = MemeTextBox(
+    x = x.coerceIn(0f, 1f),
+    y = y.coerceIn(0f, 1f),
+    scale = scale.coerceIn(MIN_SCALE, MAX_SCALE)
+  )
+
+  companion object {
+    const val MIN_SCALE = 0.4f
+    const val MAX_SCALE = 3f
+
+    /**
+     * Baseline of the first line so that a block of [lineCount] lines is vertically centred on
+     * [centerY]. Uses 0.8 × text size as the cap height above the baseline.
+     */
+    fun firstBaseline(centerY: Float, lineCount: Int, textSize: Float, lineHeight: Float): Float {
+      val blockHeight = lineHeight * (lineCount.coerceAtLeast(1) - 1) + textSize
+      return centerY - blockHeight / 2f + textSize * 0.8f
+    }
+  }
+}
+
 /** Parses "#RRGGBB" or "#AARRGGBB" into an ARGB int; anything else returns [fallback]. */
 object StickerColors {
   fun parseHex(value: String?, fallback: Int): Int {
