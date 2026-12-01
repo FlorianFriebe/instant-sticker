@@ -1,23 +1,130 @@
 /**
- * Figma-Clean Dark Mode Design Tokens (8pt spacing grid, crisp 1px hairlines,
- * deep neutral graphite surfaces, single WhatsApp-Emerald accent).
+ * Instant-Sticker design tokens.
+ *
+ * Brand: orange #FF6117, anthracite #252525, light grey #EAEAEA. No gradients;
+ * a few translucent "glass" surfaces. `LightColors` / `DarkColors` are the two
+ * semantic palettes of the redesign; read the active one via `useTheme()`.
+ * `Colors` is the static dark palette for screens not yet migrated to `useTheme()`.
+ */
+export const Brand = {
+  orange: '#FF6117',
+  orangePressed: '#E0500D',
+  anthracite: '#252525',
+  grey: '#EAEAEA',
+  white: '#FFFFFF',
+} as const;
+
+export interface ThemeColors {
+  /** Screen background. */
+  bg: string;
+  /** Bottom sheets and cards. */
+  sheet: string;
+  card: string;
+  /** Segmented control track and its selected segment. */
+  segment: string;
+  segmentOn: string;
+  textPrimary: string;
+  textSecondary: string;
+  /** Hairlines and dividers. */
+  line: string;
+  /** Drag handle on top of bottom sheets. */
+  handle: string;
+  accent: string;
+  accentPressed: string;
+  /** Text and icons on top of `accent`. */
+  accentOn: string;
+  /** Orange header behind the main view (dark mode uses a neutral surface). */
+  header: string;
+  headerText: string;
+  /** Glass buttons on the header and on media. */
+  glass: string;
+  glassBorder: string;
+  /** Glass buttons on the orange header. */
+  glassOnAccent: string;
+  glassOnAccentBorder: string;
+  success: string;
+  successSurface: string;
+  danger: string;
+  /** Inverted surfaces (snackbar, tooltips). */
+  inverse: string;
+  inverseText: string;
+  backdrop: string;
+}
+
+export const LightColors: ThemeColors = {
+  bg: Brand.grey,
+  sheet: Brand.white,
+  card: Brand.white,
+  segment: Brand.grey,
+  segmentOn: Brand.white,
+  textPrimary: Brand.anthracite,
+  textSecondary: '#7A7A7A',
+  line: Brand.grey,
+  handle: '#D4D4D4',
+  accent: Brand.orange,
+  accentPressed: Brand.orangePressed,
+  accentOn: Brand.white,
+  header: Brand.orange,
+  headerText: Brand.white,
+  glass: 'rgba(255, 255, 255, 0.55)',
+  glassBorder: 'rgba(255, 255, 255, 0.9)',
+  glassOnAccent: 'rgba(255, 255, 255, 0.18)',
+  glassOnAccentBorder: 'rgba(255, 255, 255, 0.45)',
+  success: '#178A3E',
+  successSurface: '#E3F6E8',
+  danger: '#D93025',
+  inverse: Brand.anthracite,
+  inverseText: Brand.white,
+  backdrop: 'rgba(0, 0, 0, 0.45)',
+};
+
+export const DarkColors: ThemeColors = {
+  bg: '#141414',
+  sheet: '#222222',
+  card: '#222222',
+  segment: '#2E2E2E',
+  segmentOn: '#454545',
+  textPrimary: '#F2F2F2',
+  textSecondary: '#9A9A9A',
+  line: '#333333',
+  handle: '#4A4A4A',
+  accent: Brand.orange,
+  accentPressed: Brand.orangePressed,
+  accentOn: Brand.white,
+  header: '#222222',
+  headerText: '#F2F2F2',
+  glass: 'rgba(255, 255, 255, 0.07)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  glassOnAccent: 'rgba(255, 255, 255, 0.07)',
+  glassOnAccentBorder: 'rgba(255, 255, 255, 0.14)',
+  success: '#4ADE80',
+  successSurface: 'rgba(74, 222, 128, 0.14)',
+  danger: '#EF4444',
+  inverse: '#F2F2F2',
+  inverseText: '#141414',
+  backdrop: 'rgba(0, 0, 0, 0.6)',
+};
+
+/**
+ * Static dark palette used by screens that do not read `useTheme()` yet.
+ * Same keys as before the redesign; values follow the new brand.
  */
 export const Colors = {
-  bg: '#0E0F12',
-  surface: '#16181D',
-  elevated: '#20232B',
-  elevatedHover: '#282C36',
-  border: '#2C303A',
-  borderSubtle: '#22262E',
+  bg: DarkColors.bg,
+  surface: '#1B1B1B',
+  elevated: DarkColors.card,
+  elevatedHover: '#2A2A2A',
+  border: DarkColors.line,
+  borderSubtle: '#2A2A2A',
 
-  textPrimary: '#F3F4F6',
-  textSecondary: '#9CA3AF',
-  textMuted: '#6B7280',
+  textPrimary: DarkColors.textPrimary,
+  textSecondary: DarkColors.textSecondary,
+  textMuted: '#6E6E6E',
 
-  accent: '#22C55E',
-  accentSurface: 'rgba(34, 197, 94, 0.14)',
-  accentBorder: 'rgba(34, 197, 94, 0.42)',
-  accentOn: '#052E16',
+  accent: Brand.orange,
+  accentSurface: 'rgba(255, 97, 23, 0.14)',
+  accentBorder: 'rgba(255, 97, 23, 0.42)',
+  accentOn: Brand.white,
 
   danger: '#EF4444',
   dangerSurface: 'rgba(239, 68, 68, 0.14)',
@@ -31,24 +138,24 @@ export const Colors = {
   black: '#000000',
 
   /** `bg` at increasing opacity, for badges and pills floating over thumbnails/media. */
-  overlaySoft: 'rgba(14, 15, 18, 0.55)',
-  overlay: 'rgba(14, 15, 18, 0.72)',
-  overlayStrong: 'rgba(14, 15, 18, 0.82)',
-  overlayDense: 'rgba(14, 15, 18, 0.88)',
-  overlayOpaque: 'rgba(14, 15, 18, 0.9)',
+  overlaySoft: 'rgba(20, 20, 20, 0.55)',
+  overlay: 'rgba(20, 20, 20, 0.72)',
+  overlayStrong: 'rgba(20, 20, 20, 0.82)',
+  overlayDense: 'rgba(20, 20, 20, 0.88)',
+  overlayOpaque: 'rgba(20, 20, 20, 0.9)',
 
   /** Black backdrop behind modals. */
   backdrop: 'rgba(0, 0, 0, 0.72)',
   backdropStrong: 'rgba(0, 0, 0, 0.78)',
 
   /** Crop editor canvas. */
-  canvasBg: '#0A0E13',
-  canvasMask: 'rgba(5, 8, 12, 0.72)',
+  canvasBg: '#0F0F0F',
+  canvasMask: 'rgba(8, 8, 8, 0.72)',
   canvasGridLine: 'rgba(255, 255, 255, 0.2)',
-  /** WhatsApp brand green, used for crop handles and the default crop frame. */
-  whatsapp: '#25D366',
+  /** Crop handles and the default crop frame. */
+  whatsapp: Brand.orange,
   /** Lighter accent for a pressed/dragged accent element. */
-  accentActive: '#4ADE80',
+  accentActive: '#FF8A55',
 
   /** Sticker border presets (match the native renderer). */
   stickerBorderWhite: '#FFFFFF',
@@ -60,6 +167,10 @@ export const Radii = {
   md: 12,
   lg: 16,
   xl: 20,
+  /** Cards in the redesign. */
+  card: 24,
+  /** Top corners of bottom sheets. */
+  sheet: 28,
   pill: 999,
 } as const;
 
@@ -90,4 +201,15 @@ export const FontWeight = {
   bold: '700',
   heavy: '800',
   black: '900',
+} as const;
+
+/**
+ * Inter, bundled in android/app/src/main/assets/fonts. On Android each weight is
+ * its own family, so set `fontFamily` from here instead of `fontWeight`.
+ */
+export const Fonts = {
+  regular: 'Inter-Regular',
+  medium: 'Inter-Medium',
+  semibold: 'Inter-SemiBold',
+  bold: 'Inter-Bold',
 } as const;

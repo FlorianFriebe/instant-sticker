@@ -9,7 +9,8 @@ Nur Android wird ausgeliefert. UI-Texte und Doku sind **Deutsch**, Code und Komm
 ```
 App.tsx                      Root: Tabs (Erstellen / Packs), Editor-Overlay, Settings, Native-Events
 src/
-  theme.ts                   Design Tokens (Colors, Radii, Space, …) – einzige Quelle für Stilwerte
+  theme.ts                   Design Tokens (Brand, LightColors/DarkColors, Colors, Fonts, Radii, Space, …) – einzige Quelle für Stilwerte
+  ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
   native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter)
   components/                Screens und UI-Bausteine
@@ -49,6 +50,9 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
 - Farben, Abstände, Radien und Schriftgrößen **immer aus `src/theme.ts`** importieren.
   Keine Hex-/`rgba`-Werte und keine „magischen“ Zahlen für Padding, Margin, Gap, Radius oder Schriftgröße
   in Komponenten.
+- Neue und überarbeitete Screens lesen Farben über `useTheme().colors` (Hell und Dunkel), nicht über das
+  statische `Colors`. Schrift: `fontFamily: Fonts.semibold` usw. statt `fontWeight` (Inter liegt in
+  `android/app/src/main/assets/fonts`).
 - Fehlt ein Wert, einen **semantisch benannten** Token in `theme.ts` ergänzen (z. B. `Colors.overlay`),
   nicht einen Einzelwert inline schreiben.
 - Ausnahmen: Geometrie, die sich aus Bildgrößen/Gesten berechnet (Crop-Rechteck, Handles), und `0`/`1`/`StyleSheet.hairlineWidth`.
