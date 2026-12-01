@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Sparkle } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
@@ -69,6 +69,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           topText={s.topText}
           bottomText={s.bottomText}
           textSizeScale={s.textSizeScale}
+          borderColor={s.borderColor}
+          textStyle={s.textStyle}
           videoRenderer={
             media.kind === 'video'
               ? (box) => (
@@ -94,7 +96,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
       <BottomSheet>
         <ModeBar mode={s.mode} onSelectMode={s.setMode} isAnimated={isAnimated} />
-        <View style={styles.toolPanel}>
+        <ScrollView
+          style={styles.toolScroll}
+          contentContainerStyle={styles.toolPanel}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
           {s.mode === 'crop' && (
             <CropTools
               aspectLock={s.aspectLock}
@@ -110,6 +117,10 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               onSelectCorner={s.setCornerRadiusRatio}
               borderStyle={s.borderStyle}
               onSelectBorder={s.setBorderStyle}
+              borderColor={s.borderColor}
+              onSelectBorderColor={s.setBorderColor}
+              recentColors={s.recentColors}
+              onRememberColor={s.rememberColor}
               thickBorder={s.thickBorder}
               onToggleThickBorder={s.toggleThickBorder}
             />
@@ -123,6 +134,10 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               onChangeBottomText={s.setBottomText}
               textSizePreset={s.textSizePreset}
               onSelectTextSize={s.setTextSizePreset}
+              textStyle={s.textStyle}
+              onChangeTextStyle={s.updateTextStyle}
+              recentColors={s.recentColors}
+              onRememberColor={s.rememberColor}
             />
           )}
 
@@ -139,7 +154,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               onSelectSpeed={s.setSpeedMultiplier}
             />
           )}
-        </View>
+        </ScrollView>
       </BottomSheet>
 
       {/* Large 512x512 Preview & Export Sheet */}
@@ -202,6 +217,10 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontFamily: Fonts.semibold,
     fontSize: FontSize.xs,
+  },
+  /** Long tabs (Text with colour picker) scroll inside the sheet instead of hiding the canvas. */
+  toolScroll: {
+    maxHeight: 380,
   },
   toolPanel: {
     paddingTop: Space.xs,

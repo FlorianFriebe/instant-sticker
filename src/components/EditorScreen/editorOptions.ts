@@ -1,4 +1,10 @@
-import type { AspectLock, BorderStyle, TextSizePreset } from '../../types';
+import type {
+  AspectLock,
+  MemeFont,
+  MemeTextStyle,
+  OutlineWidth,
+  TextSizePreset,
+} from '../../types';
 
 export type EditorMode = 'crop' | 'style' | 'text' | 'trim';
 
@@ -26,11 +32,39 @@ export const CORNER_OPTIONS: { id: string; label: string; value: number; iconRad
   { id: 'pill', label: 'Kreis', value: 0.3, iconRadius: 10 },
 ];
 
-export const BORDER_OPTIONS: { label: string; value: BorderStyle }[] = [
-  { label: 'Aus', value: 'none' },
-  { label: 'Weiß', value: 'white' },
-  { label: 'Schwarz', value: 'black' },
+/** Quick colour swatches next to "Eigene" (sticker colours, not UI theme colours). */
+export const SWATCH_COLORS: { label: string; hex: string }[] = [
+  { label: 'Weiß', hex: '#FFFFFF' },
+  { label: 'Schwarz', hex: '#111111' },
+  { label: 'Orange', hex: '#FF6117' },
+  { label: 'Gelb', hex: '#FFD21F' },
 ];
+
+export const FONT_OPTIONS: { label: string; value: MemeFont }[] = [
+  { label: 'Meme', value: 'meme' },
+  { label: 'Klar', value: 'klar' },
+  { label: 'Serif', value: 'serif' },
+  { label: 'Hand', value: 'hand' },
+];
+
+export const OUTLINE_WIDTH_OPTIONS: { label: string; value: Exclude<OutlineWidth, 'none'> }[] = [
+  { label: 'Dünn', value: 'thin' },
+  { label: 'Mittel', value: 'medium' },
+  { label: 'Dick', value: 'thick' },
+];
+
+/** Classic meme look: white caps with a thick black outline. */
+export const DEFAULT_TEXT_STYLE: MemeTextStyle = {
+  font: 'meme',
+  color: '#FFFFFF',
+  outlineColor: '#000000',
+  outlineWidth: 'thick',
+  bold: true,
+  italic: false,
+  underline: false,
+  strike: false,
+  caps: true,
+};
 
 /** Tempo slider range; double tap resets to 1×. */
 export const SPEED_MIN = 0.5;

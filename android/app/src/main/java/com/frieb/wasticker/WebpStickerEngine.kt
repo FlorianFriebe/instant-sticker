@@ -46,7 +46,10 @@ object WebpStickerEngine {
     val borderWidthPx: Int,
     val topText: String = "",
     val bottomText: String = "",
-    val textSizeScale: Float = 1.0f
+    val textSizeScale: Float = 1.0f,
+    /** Used when [borderStyle] is "custom". */
+    val borderColor: Int = Color.WHITE,
+    val textStyle: MemeTextStyle = MemeTextStyle()
   )
 
   data class EncodedStickerOutput(
@@ -120,6 +123,7 @@ object WebpStickerEngine {
         color = when (spec.borderStyle) {
           "white" -> Color.WHITE
           "black" -> Color.rgb(18, 18, 18)
+          "custom" -> spec.borderColor
           else -> Color.WHITE
         }
       }
@@ -132,8 +136,8 @@ object WebpStickerEngine {
 
     // Draw crisp meme text (top / bottom) with classic white fill + black outline
     if (spec.topText.isNotBlank() || spec.bottomText.isNotBlank()) {
-      drawMemeText(canvas, dstRect, spec.topText.trim(), isTop = true, scale = spec.textSizeScale)
-      drawMemeText(canvas, dstRect, spec.bottomText.trim(), isTop = false, scale = spec.textSizeScale)
+      drawMemeText(canvas, dstRect, spec.topText.trim(), isTop = true, scale = spec.textSizeScale, style = spec.textStyle)
+      drawMemeText(canvas, dstRect, spec.bottomText.trim(), isTop = false, scale = spec.textSizeScale, style = spec.textStyle)
     }
 
     return out
@@ -144,29 +148,34 @@ object WebpStickerEngine {
     rect: RectF,
     rawText: String,
     isTop: Boolean,
-    scale: Float
+    scale: Float,
+    style: MemeTextStyle
   ) {
     if (rawText.isBlank()) return
-    val text = rawText.uppercase()
+    val text = style.displayText(rawText)
     val baseSize = StickerGeometry.memeTextBaseSize(rect.width(), rect.height(), scale)
+    val face = StickerFonts.typeface(style)
 
+    fun Paint.applyTextStyle() {
+      textSize = baseSize
+      textAlign = Paint.Align.CENTER
+      typeface = face
+      isUnderlineText = style.underline
+      isStrikeThruText = style.strike
+    }
     val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = Color.WHITE
-      textSize = baseSize
-      textAlign = Paint.Align.CENTER
-      isFakeBoldText = true
-      typeface = android.graphics.Typeface.DEFAULT_BOLD
+      color = style.color
+      applyTextStyle()
     }
-    val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = Color.BLACK
-      style = Paint.Style.STROKE
-      strokeWidth = max(4f, baseSize * 0.16f)
-      strokeJoin = Paint.Join.ROUND
-      textSize = baseSize
-      textAlign = Paint.Align.CENTER
-      isFakeBoldText = true
-      typeface = android.graphics.Typeface.DEFAULT_BOLD
-    }
+    val strokePaint = if (style.outlineRatio > 0f) {
+      Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = style.outlineColor
+        this.style = Paint.Style.STROKE
+        strokeWidth = max(2f, baseSize * style.outlineRatio)
+        strokeJoin = Paint.Join.ROUND
+        applyTextStyle()
+      }
+    } else null
 
     // Fit text cleanly inside rect width (wrap up to 2 lines if needed)
     val maxTextW = (rect.width() * 0.90f).coerceAtLeast(60f)
@@ -177,7 +186,7 @@ object WebpStickerEngine {
     if (isTop) {
       var y = rect.top + baseSize + rect.height() * 0.04f
       for (line in lines) {
-        canvas.drawText(line, cx, y, strokePaint)
+        strokePaint?.let { canvas.drawText(line, cx, y, it) }
         canvas.drawText(line, cx, y, fillPaint)
         y += lineHeight
       }
@@ -185,7 +194,7 @@ object WebpStickerEngine {
       val totalH = lineHeight * (lines.size - 1)
       var y = rect.bottom - rect.height() * 0.055f - totalH
       for (line in lines) {
-        canvas.drawText(line, cx, y, strokePaint)
+        strokePaint?.let { canvas.drawText(line, cx, y, it) }
         canvas.drawText(line, cx, y, fillPaint)
         y += lineHeight
       }

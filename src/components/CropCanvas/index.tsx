@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Colors, Radii } from '../../theme';
 import type {
+  MemeTextStyle,
   AspectLock,
   BorderStyle,
   LoadedMedia,
@@ -26,6 +27,9 @@ interface CropCanvasProps {
   topText?: string;
   bottomText?: string;
   textSizeScale?: number;
+  /** Used when `borderStyle` is 'custom'. */
+  borderColor?: string;
+  textStyle?: MemeTextStyle;
   videoRenderer?: (frameStyle: {
     width: number;
     height: number;
@@ -45,6 +49,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   topText = '',
   bottomText = '',
   textSizeScale = 1,
+  borderColor = '#FFFFFF',
+  textStyle,
   videoRenderer,
 }) => {
   const {
@@ -99,6 +105,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             topText={topText}
             bottomText={bottomText}
             textSizeScale={textSizeScale}
+            borderColor={borderColor}
+            textStyle={textStyle}
           />
 
           <CropHandles cropPx={cropPx} />

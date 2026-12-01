@@ -4,12 +4,15 @@ import type {
   AspectLock,
   BorderStyle,
   LoadedMedia,
+  MemeTextStyle,
   NormalizedCrop,
   StickerStyleConfig,
   TextSizePreset,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
-import { type EditorMode, TEXT_SIZE_MAP } from './editorOptions';
+import { DEFAULT_TEXT_STYLE, type EditorMode, TEXT_SIZE_MAP } from './editorOptions';
+
+const MAX_RECENT_COLORS = 4;
 
 /**
  * Everything the user edits on a sticker (crop, style, text, trim, speed),
@@ -31,6 +34,10 @@ export function useEditorSettings(media: LoadedMedia) {
   const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.105);
   const [borderStyle, setBorderStyle] = useState<BorderStyle>('none');
   const [thickBorder, setThickBorder] = useState(false);
+  const [borderColor, setBorderColor] = useState('#FF6117');
+  const [textStyle, setTextStyle] = useState<MemeTextStyle>(DEFAULT_TEXT_STYLE);
+  /** Colours picked with "Eigene" in this session, newest first. */
+  const [recentColors, setRecentColors] = useState<string[]>([]);
 
   const [topText, setTopText] = useState('');
   const [bottomText, setBottomText] = useState('');
@@ -104,15 +111,25 @@ export function useEditorSettings(media: LoadedMedia) {
     setCrop(preset);
   };
 
+  const updateTextStyle = (patch: Partial<MemeTextStyle>) =>
+    setTextStyle((prev) => ({ ...prev, ...patch }));
+
+  const rememberColor = (hex: string) =>
+    setRecentColors((prev) =>
+      [hex, ...prev.filter((c) => c !== hex)].slice(0, MAX_RECENT_COLORS)
+    );
+
   /** Render settings as sent to the native renderer. */
   const styleConfig: StickerStyleConfig = {
     crop,
     cornerRadiusRatio,
     borderStyle,
     borderWidthPx,
+    borderColor,
     topText,
     bottomText,
     textSizeScale,
+    textStyle,
     trimStartMs,
     trimEndMs,
     speedMultiplier,
@@ -136,6 +153,12 @@ export function useEditorSettings(media: LoadedMedia) {
     thickBorder,
     toggleThickBorder: () => setThickBorder((v) => !v),
     borderWidthPx,
+    borderColor,
+    setBorderColor,
+    textStyle,
+    updateTextStyle,
+    recentColors,
+    rememberColor,
     topText,
     setTopText,
     bottomText,

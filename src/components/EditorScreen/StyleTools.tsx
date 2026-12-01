@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Radii, Space } from '../../theme';
 import type { BorderStyle } from '../../types';
 import { SegmentedTabs } from '../ui';
-import { BORDER_OPTIONS, CORNER_OPTIONS } from './editorOptions';
+import { ColorRow } from './ColorRow';
+import { CORNER_OPTIONS, SWATCH_COLORS } from './editorOptions';
 import { ToolSection } from './ToolSection';
 
 interface StyleToolsProps {
@@ -12,28 +13,55 @@ interface StyleToolsProps {
   onSelectCorner: (ratio: number) => void;
   borderStyle: BorderStyle;
   onSelectBorder: (style: BorderStyle) => void;
+  borderColor: string;
+  onSelectBorderColor: (hex: string) => void;
   thickBorder: boolean;
   onToggleThickBorder: () => void;
+  recentColors: string[];
+  onRememberColor: (hex: string) => void;
 }
 
-const SWATCH = 40;
+const WHITE = '#FFFFFF';
+const BLACK = '#111111';
 
-/** "Ecken" presets as tiles and "Rand" as colour swatches plus thickness. */
+/** Colour shown for the current border; null = no border. */
+function borderValue(style: BorderStyle, color: string): string | null {
+  if (style === 'none') return null;
+  if (style === 'white') return WHITE;
+  if (style === 'black') return BLACK;
+  return color;
+}
+
+function borderLabel(value: string | null): string {
+  if (value === null) return 'Aus';
+  return SWATCH_COLORS.find((c) => c.hex === value)?.label ?? 'Eigene Farbe';
+}
+
+/** "Ecken" presets as tiles and "Rand" as colour swatches, custom colour and thickness. */
 export const StyleTools: React.FC<StyleToolsProps> = ({
   cornerRadiusRatio,
   onSelectCorner,
   borderStyle,
   onSelectBorder,
+  borderColor,
+  onSelectBorderColor,
   thickBorder,
   onToggleThickBorder,
+  recentColors,
+  onRememberColor,
 }) => {
   const { colors } = useTheme();
   const activeCorner = CORNER_OPTIONS.find((o) => Math.abs(cornerRadiusRatio - o.value) < 0.005);
-  const activeBorder = BORDER_OPTIONS.find((o) => o.value === borderStyle);
-  const swatchFill: Record<BorderStyle, string> = {
-    none: colors.segment,
-    white: Colors.stickerBorderWhite,
-    black: Colors.stickerBorderBlack,
+  const value = borderValue(borderStyle, borderColor);
+
+  const selectBorder = (hex: string | null) => {
+    if (hex === null) onSelectBorder('none');
+    else if (hex === WHITE) onSelectBorder('white');
+    else if (hex === BLACK) onSelectBorder('black');
+    else {
+      onSelectBorderColor(hex);
+      onSelectBorder('custom');
+    }
   };
 
   return (
@@ -69,47 +97,28 @@ export const StyleTools: React.FC<StyleToolsProps> = ({
         </View>
       </ToolSection>
 
-      <ToolSection label="Rand" value={activeBorder?.label ?? ''}>
-        <View style={styles.borderRow}>
-          {BORDER_OPTIONS.map((opt) => {
-            const active = opt.value === borderStyle;
-            return (
-              <Pressable
-                key={opt.value}
-                onPress={() => onSelectBorder(opt.value)}
-                accessibilityRole="button"
-                accessibilityLabel={`Rand ${opt.label}`}
-                accessibilityState={{ selected: active }}
-                style={[styles.ring, { borderColor: active ? colors.accent : 'transparent' }]}
-              >
-                <View
-                  style={[styles.swatch, { backgroundColor: swatchFill[opt.value], borderColor: colors.line }]}
-                >
-                  {opt.value === 'none' ? (
-                    <View style={[styles.slash, { backgroundColor: colors.textSecondary }]} />
-                  ) : null}
-                </View>
-              </Pressable>
-            );
-          })}
-          {borderStyle !== 'none' ? (
-            <View style={styles.thickness}>
-              <SegmentedTabs
-                height={36}
-                options={[
-                  { value: 'thin', label: 'Dünn' },
-                  { value: 'thick', label: 'Dick' },
-                ]}
-                value={thickBorder ? 'thick' : 'thin'}
-                onChange={(v) => {
-                  if ((v === 'thick') !== thickBorder) onToggleThickBorder();
-                }}
-              />
-            </View>
-          ) : (
-            <Text style={[styles.hint, { color: colors.textSecondary }]}>Kein Rand</Text>
-          )}
-        </View>
+      <ToolSection label="Rand" value={borderLabel(value)}>
+        <ColorRow
+          id="border"
+          value={value}
+          allowNone
+          onSelect={selectBorder}
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+        {borderStyle !== 'none' ? (
+          <SegmentedTabs
+            height={36}
+            options={[
+              { value: 'thin', label: 'Dünn' },
+              { value: 'thick', label: 'Dick' },
+            ]}
+            value={thickBorder ? 'thick' : 'thin'}
+            onChange={(v) => {
+              if ((v === 'thick') !== thickBorder) onToggleThickBorder();
+            }}
+          />
+        ) : null}
       </ToolSection>
     </View>
   );
@@ -126,25 +135,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   glyph: { width: 22, height: 22, borderWidth: 2 },
-  borderRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  ring: {
-    width: SWATCH + 8,
-    height: SWATCH + 8,
-    borderRadius: (SWATCH + 8) / 2,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  swatch: {
-    width: SWATCH,
-    height: SWATCH,
-    borderRadius: SWATCH / 2,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  slash: { width: SWATCH, height: 2, transform: [{ rotate: '-45deg' }] },
-  thickness: { flex: 1, marginLeft: Space.xs },
-  hint: { marginLeft: Space.xs, fontFamily: Fonts.medium, fontSize: FontSize.sm },
 });

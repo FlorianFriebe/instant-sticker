@@ -1,6 +1,24 @@
 export type MediaKind = 'static' | 'gif' | 'video';
 
-export type BorderStyle = 'none' | 'white' | 'black';
+/** 'custom' uses `StickerStyleConfig.borderColor`. */
+export type BorderStyle = 'none' | 'white' | 'black' | 'custom';
+
+/** Meme text fonts: Oswald, Inter, Lora, Kalam (see android/app/src/main/assets/fonts). */
+export type MemeFont = 'meme' | 'klar' | 'serif' | 'hand';
+export type OutlineWidth = 'none' | 'thin' | 'medium' | 'thick';
+
+/** Look of the meme text; colours are "#RRGGBB". */
+export interface MemeTextStyle {
+  font: MemeFont;
+  color: string;
+  outlineColor: string;
+  outlineWidth: OutlineWidth;
+  bold: boolean;
+  italic: boolean;
+  underline: boolean;
+  strike: boolean;
+  caps: boolean;
+}
 
 export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';
 
@@ -66,9 +84,12 @@ export interface StickerStyleConfig {
   cornerRadiusRatio: number;
   borderStyle: BorderStyle;
   borderWidthPx: number;
+  /** "#RRGGBB", used when `borderStyle` is 'custom'. */
+  borderColor: string;
   topText: string;
   bottomText: string;
   textSizeScale: number;
+  textStyle: MemeTextStyle;
   trimStartMs: number;
   trimEndMs: number;
   speedMultiplier: number;

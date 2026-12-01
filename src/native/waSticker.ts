@@ -13,6 +13,36 @@ import type {
   StickerStyleConfig,
 } from '../types';
 
+/** Flat style keys read by `withStyleOptions` in WaStickerModule.kt. */
+interface NativeStyleOptions {
+  borderColor: string;
+  textFont: string;
+  textColor: string;
+  outlineColor: string;
+  outlineWidth: string;
+  textBold: boolean;
+  textItalic: boolean;
+  textUnderline: boolean;
+  textStrike: boolean;
+  textCaps: boolean;
+}
+
+function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
+  const t = cfg.textStyle;
+  return {
+    borderColor: cfg.borderColor,
+    textFont: t.font,
+    textColor: t.color,
+    outlineColor: t.outlineColor,
+    outlineWidth: t.outlineWidth,
+    textBold: t.bold,
+    textItalic: t.italic,
+    textUnderline: t.underline,
+    textStrike: t.strike,
+    textCaps: t.caps,
+  };
+}
+
 interface NativeWaStickerModuleType {
   getInitialSharedMedia(): Promise<LoadedMedia | null>;
   clearSharedMedia(): Promise<boolean>;
@@ -37,6 +67,7 @@ interface NativeWaStickerModuleType {
     topText: string;
     bottomText: string;
     textSizeScale: number;
+  } & NativeStyleOptions & {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
@@ -68,6 +99,7 @@ interface NativeWaStickerModuleType {
     topText: string;
     bottomText: string;
     textSizeScale: number;
+  } & NativeStyleOptions & {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
@@ -168,6 +200,7 @@ export const WaStickerBridge = {
       topText: cfg.topText,
       bottomText: cfg.bottomText,
       textSizeScale: cfg.textSizeScale,
+      ...styleOptions(cfg),
       trimStartMs: Math.round(cfg.trimStartMs),
       trimEndMs: Math.round(cfg.trimEndMs),
       speedMultiplier: cfg.speedMultiplier,
@@ -246,6 +279,7 @@ export const WaStickerBridge = {
       topText: input.topText,
       bottomText: input.bottomText,
       textSizeScale: input.textSizeScale,
+      ...styleOptions(input),
       trimStartMs: Math.round(input.trimStartMs),
       trimEndMs: Math.round(input.trimEndMs),
       speedMultiplier: input.speedMultiplier,
