@@ -76,6 +76,16 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               ? subjectOutlinePreview(s.borderStyle, s.borderColor, s.borderWidthPx)
               : null
           }
+          brush={
+            s.mode === 'cutout' && s.cutout.brushing
+              ? {
+                  size: s.cutout.brushSize,
+                  erase: s.cutout.tool === 'erase',
+                  pendingStrokes: s.cutout.pendingStrokes,
+                  onStroke: s.cutout.addStroke,
+                }
+              : null
+          }
           topText={s.topText}
           bottomText={s.bottomText}
           topBox={s.topBox}

@@ -51,4 +51,20 @@ class CutoutGeometryTest {
     assertEquals(0.57f, p.width, 1e-6f)
     assertEquals(0.5f, p.height, 1e-6f)
   }
+
+  @Test
+  fun strokePixelsScalesPairsAndDropsOddTail() {
+    val px = CutoutGeometry.strokePixels(floatArrayOf(0.5f, 0.25f, 1f, 1f, 0.3f), 200, 100)
+    assertEquals(4, px.size)
+    assertEquals(100f, px[0], 1e-4f)
+    assertEquals(25f, px[1], 1e-4f)
+    assertEquals(200f, px[2], 1e-4f)
+    assertEquals(100f, px[3], 1e-4f)
+  }
+
+  @Test
+  fun strokeWidthUsesLongerSide() {
+    assertEquals(40f, CutoutGeometry.strokeWidthPx(0.1f, 200, 100), 1e-4f)
+    assertEquals(1f, CutoutGeometry.strokeWidthPx(0f, 200, 100), 0f)
+  }
 }

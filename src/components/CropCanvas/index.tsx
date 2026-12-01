@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Colors, Radii } from '../../theme';
 import type {
+  BrushStroke,
   MemeTextBox,
   MemeTextStyle,
   AspectLock,
@@ -9,6 +10,7 @@ import type {
   LoadedMedia,
   NormalizedCrop,
 } from '../../types';
+import { BrushLayer } from './BrushLayer';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropMasks } from './CropMasks';
@@ -42,6 +44,13 @@ interface CropCanvasProps {
   cutoutUri?: string | null;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
   subjectOutline?: { color: string; radius512: number } | null;
+  /** "Freistellen" brush: when set, touches paint instead of cropping. */
+  brush?: {
+    size: number;
+    erase: boolean;
+    pendingStrokes: BrushStroke[];
+    onStroke: (stroke: BrushStroke) => void;
+  } | null;
   videoRenderer?: (frameStyle: {
     width: number;
     height: number;
@@ -68,6 +77,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   textStyle,
   cutoutUri = null,
   subjectOutline = null,
+  brush = null,
   videoRenderer,
 }) => {
   const {
@@ -151,6 +161,16 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             editing={textEditing}
             onChangeBox={onChangeTextBox}
           />
+
+          {brush ? (
+            <BrushLayer
+              imgBox={imgBox}
+              brushSize={brush.size}
+              erase={brush.erase}
+              pendingStrokes={brush.pendingStrokes}
+              onStroke={brush.onStroke}
+            />
+          ) : null}
 
           <ZoomHud
             aspectLock={aspectLock}

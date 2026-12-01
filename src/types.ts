@@ -157,3 +157,13 @@ export interface SubjectCutoutResult {
   subjectWidth?: number;
   subjectHeight?: number;
 }
+
+/**
+ * Brush correction on a cut-out. `points` are x,y pairs normalized to the image;
+ * `radius` is normalized to the image's longer side.
+ */
+export interface BrushStroke {
+  erase: boolean;
+  radius: number;
+  points: number[];
+}

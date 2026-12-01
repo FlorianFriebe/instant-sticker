@@ -12,6 +12,7 @@ import type {
   StickerPackInfo,
   StickerStyleConfig,
   SubjectCutoutResult,
+  BrushStroke,
 } from '../types';
 
 /** Flat style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -72,6 +73,11 @@ interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
+  refineCutout(options: {
+    sourceUri: string;
+    baseCutoutUri: string;
+    strokes: BrushStroke[];
+  }): Promise<{ cutoutUri: string }>;
   renderStickerPreview(options: {
     uri: string;
     kind: string;
@@ -203,6 +209,16 @@ export const WaStickerBridge = {
   /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
   async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
     return requireNative().segmentSubject(uri);
+  },
+
+  /** Replays brush strokes on the ML cut-out and returns a new PNG. */
+  async refineCutout(
+    sourceUri: string,
+    baseCutoutUri: string,
+    strokes: BrushStroke[]
+  ): Promise<string> {
+    const res = await requireNative().refineCutout({ sourceUri, baseCutoutUri, strokes });
+    return res.cutoutUri;
   },
 
   async renderStickerPreview(

@@ -3,25 +3,40 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 're
 import { Sparkle } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { SegmentedTabs } from '../ui';
+import { SegmentedTabs, Slider } from '../ui';
 import { ToolSection } from './ToolSection';
-import type { CutoutState } from './useCutout';
+import { BRUSH_MAX, BRUSH_MIN, type CutoutState } from './useCutout';
 
 interface CutoutToolsProps {
   cutout: CutoutState;
 }
 
-type CutoutMode = 'off' | 'auto';
+type CutoutMode = 'off' | 'auto' | 'keep' | 'erase';
 
 const MODE_OPTIONS: { value: CutoutMode; label: string }[] = [
   { value: 'off', label: 'Aus' },
   { value: 'auto', label: 'Auto' },
+  { value: 'keep', label: 'Behalten' },
+  { value: 'erase', label: 'Entfernen' },
 ];
 
-/** "Freistellen" tab: background removal on/off, status, sticker outline and "Vorher" peek. */
+/**
+ * "Freistellen" tab: background removal on/off, brush to keep or erase areas,
+ * sticker outline and "Vorher" peek.
+ */
 export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout }) => {
   const { colors } = useTheme();
   const loading = cutout.status === 'loading';
+  const mode: CutoutMode = cutout.active || loading ? cutout.tool : 'off';
+
+  const selectMode = (m: CutoutMode) => {
+    if (m === 'off') {
+      cutout.setActive(false);
+      return;
+    }
+    if (!cutout.active) cutout.setActive(true);
+    cutout.setTool(m);
+  };
 
   const status = loading ? (
     <View style={styles.statusRow}>
@@ -30,6 +45,10 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout }) => {
     </View>
   ) : cutout.status === 'error' && cutout.error ? (
     <Text style={[styles.hint, { color: colors.danger }]}>{cutout.error}</Text>
+  ) : cutout.brushing ? (
+    <Text style={[styles.hint, { color: colors.textSecondary }]}>
+      Mit dem Finger übers Bild malen. Der Pinsel korrigiert die Auswahl.
+    </Text>
   ) : cutout.active ? (
     <View style={styles.statusRow}>
       <Sparkle size={14} color={colors.accent} weight="fill" />
@@ -47,11 +66,37 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout }) => {
         <SegmentedTabs<CutoutMode>
           height={36}
           options={MODE_OPTIONS}
-          value={cutout.active || loading ? 'auto' : 'off'}
-          onChange={(m) => cutout.setActive(m === 'auto')}
+          value={mode}
+          onChange={selectMode}
         />
         {status}
       </ToolSection>
+
+      {cutout.brushing ? (
+        <ToolSection label="Pinselgröße" value={`${Math.round(cutout.brushSize)} px`}>
+          <Slider
+            value={cutout.brushSize}
+            min={BRUSH_MIN}
+            max={BRUSH_MAX}
+            step={1}
+            onChange={cutout.setBrushSize}
+            accessibilityLabel="Pinselgröße"
+          />
+        </ToolSection>
+      ) : null}
+
+      {cutout.active && cutout.strokes.length > 0 ? (
+        <View style={styles.linkRow}>
+          <Pressable onPress={cutout.undoStroke} accessibilityRole="button" hitSlop={8}>
+            <Text style={[styles.link, { color: colors.accent }]}>Rückgängig</Text>
+          </Pressable>
+          <Pressable onPress={cutout.resetStrokes} accessibilityRole="button" hitSlop={8}>
+            <Text style={[styles.link, { color: colors.textSecondary }]}>
+              Korrekturen verwerfen
+            </Text>
+          </Pressable>
+        </View>
+      ) : null}
 
       {cutout.active ? (
         <>
@@ -98,6 +143,8 @@ const styles = StyleSheet.create({
   status: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
   grow: { flex: 1 },
+  linkRow: { flexDirection: 'row', justifyContent: 'space-between' },
+  link: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   switchRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   peek: {
     height: 40,
