@@ -1,81 +1,59 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowLeft, ArrowRight } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { CaretLeft } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { GlassButton } from '../ui';
 
 interface EditorTopBarProps {
-  badgeLabel: string;
+  /** Name of the active tab, e.g. "Zuschnitt". */
+  title: string;
   onBack: () => void;
-  onPreview: () => void;
+  onDone: () => void;
 }
 
-export const EditorTopBar: React.FC<EditorTopBarProps> = ({
-  badgeLabel,
-  onBack,
-  onPreview,
-}) => (
-  <View style={styles.topBar}>
-    <Pressable onPress={onBack} style={styles.backBtn}>
-      <ArrowLeft size={18} color={Colors.textPrimary} weight="regular" />
-      <Text style={styles.backText}>Zurück</Text>
-    </Pressable>
-
-    <View style={styles.centerBadge}>
-      <Text style={styles.centerBadgeText}>{badgeLabel}</Text>
+/** Back (glass), tab title, and the orange "Fertig" button that opens the preview. */
+export const EditorTopBar: React.FC<EditorTopBarProps> = ({ title, onBack, onDone }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.bar}>
+      <GlassButton
+        icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+        onPress={onBack}
+        accessibilityLabel="Zurück"
+        size={44}
+        style={{ backgroundColor: colors.card }}
+      />
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Pressable
+        onPress={onDone}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          styles.done,
+          { backgroundColor: pressed ? colors.accentPressed : colors.accent },
+        ]}
+      >
+        <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
+      </Pressable>
     </View>
-
-    <Pressable onPress={onPreview} style={styles.nextCta}>
-      <Text style={styles.nextCtaText}>Vorschau</Text>
-      <ArrowRight size={15} color={Colors.accentOn} weight="bold" />
-    </Pressable>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
-  topBar: {
+  bar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: Space.md,
+    paddingHorizontal: Space.lg,
     paddingVertical: Space.sm,
   },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 6,
-    paddingHorizontal: Space.xs,
-  },
-  backText: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.semibold,
-  },
-  centerBadge: {
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: 10,
-    paddingVertical: Space.xs,
+  title: { fontFamily: Fonts.semibold, fontSize: FontSize.xl },
+  done: {
+    height: 44,
+    paddingHorizontal: Space.lg + 2,
     borderRadius: Radii.pill,
-  },
-  centerBadgeText: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.bold,
-  },
-  nextCta: {
-    flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.accent,
-    paddingHorizontal: 14,
-    paddingVertical: Space.sm,
-    borderRadius: Radii.md,
+    justifyContent: 'center',
   },
-  nextCtaText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.heavy,
-  },
+  doneText: { fontFamily: Fonts.bold, fontSize: FontSize.lg },
 });

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Crop, Scissors, SlidersHorizontal, TextT } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
-import type { EditorMode } from './editorOptions';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Space } from '../../theme';
+import { modeLabel, type EditorMode } from './editorOptions';
 
 interface ModeBarProps {
   mode: EditorMode;
@@ -11,54 +11,38 @@ interface ModeBarProps {
   isAnimated: boolean;
 }
 
-const renderModeIcon = (id: EditorMode, active: boolean) => {
-  const color = active ? Colors.accent : Colors.textSecondary;
-  const weight = active ? 'bold' : 'regular';
-  switch (id) {
-    case 'crop':
-      return <Crop size={18} color={color} weight={weight} />;
-    case 'style':
-      return <SlidersHorizontal size={18} color={color} weight={weight} />;
-    case 'text':
-      return <TextT size={18} color={color} weight={weight} />;
-    case 'trim':
-      return <Scissors size={18} color={color} weight={weight} />;
-  }
-};
-
-/** Bottom tab bar that switches the active editor tool. */
-export const ModeBar: React.FC<ModeBarProps> = ({
-  mode,
-  onSelectMode,
-  isAnimated,
-}) => {
-  const modes: { id: EditorMode; label: string }[] = isAnimated
-    ? [
-        { id: 'crop', label: 'Zuschnitt' },
-        { id: 'style', label: 'Stil' },
-        { id: 'text', label: 'Text' },
-        { id: 'trim', label: 'Trimmen' },
-      ]
-    : [
-        { id: 'crop', label: 'Zuschnitt' },
-        { id: 'style', label: 'Stil' },
-        { id: 'text', label: 'Text' },
-      ];
+/** Text tabs at the top of the editor sheet; equal-width cells, orange underline. */
+export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, isAnimated }) => {
+  const { colors } = useTheme();
+  const modes: EditorMode[] = isAnimated
+    ? ['crop', 'style', 'text', 'trim']
+    : ['crop', 'style', 'text'];
 
   return (
-    <View style={styles.modeBar}>
-      {modes.map((m) => {
-        const active = mode === m.id;
+    <View style={[styles.bar, { borderColor: colors.line }]} accessibilityRole="tablist">
+      {modes.map((id) => {
+        const active = mode === id;
         return (
           <Pressable
-            key={m.id}
-            onPress={() => onSelectMode(m.id)}
-            style={[styles.modeTab, active && styles.modeTabActive]}
+            key={id}
+            onPress={() => onSelectMode(id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: active }}
+            style={styles.tab}
           >
-            {renderModeIcon(m.id, active)}
-            <Text style={[styles.modeLabel, active && styles.modeLabelActive]}>
-              {m.label}
+            <Text
+              numberOfLines={1}
+              style={[
+                styles.label,
+                {
+                  color: active ? colors.textPrimary : colors.textSecondary,
+                  fontFamily: active ? Fonts.semibold : Fonts.medium,
+                },
+              ]}
+            >
+              {modeLabel(id)}
             </Text>
+            <View style={[styles.underline, active && { backgroundColor: colors.accent }]} />
           </Pressable>
         );
       })}
@@ -67,32 +51,16 @@ export const ModeBar: React.FC<ModeBarProps> = ({
 };
 
 const styles = StyleSheet.create({
-  modeBar: {
+  bar: {
     flexDirection: 'row',
-    borderTopWidth: 1,
-    borderColor: Colors.borderSubtle,
-    paddingTop: Space.sm,
-    paddingHorizontal: Space.md,
-    gap: Space.sm,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  modeTab: {
+  tab: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 6,
-    borderRadius: Radii.md,
-    gap: 3,
+    paddingTop: Space.sm,
+    gap: Space.sm,
   },
-  modeTabActive: {
-    backgroundColor: Colors.elevated,
-  },
-  modeLabel: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.semibold,
-  },
-  modeLabelActive: {
-    color: Colors.accent,
-    fontWeight: FontWeight.bold,
-  },
+  label: { fontSize: FontSize.body },
+  underline: { alignSelf: 'stretch', height: 3, borderRadius: 2 },
 });
