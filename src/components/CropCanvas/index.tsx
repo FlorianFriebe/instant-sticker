@@ -1,0 +1,134 @@
+import React from 'react';
+import { Image, StyleSheet, View } from 'react-native';
+import { Colors, Radii } from '../../theme';
+import type {
+  AspectLock,
+  BorderStyle,
+  LoadedMedia,
+  NormalizedCrop,
+} from '../../types';
+import { CropFramePreview } from './CropFramePreview';
+import { CropHandles } from './CropHandles';
+import { CropMasks } from './CropMasks';
+import { ZoomHud } from './ZoomHud';
+import { useCropGestures } from './useCropGestures';
+
+export { fitCropToAspectLock, getTargetPixelRatio } from './cropMath';
+
+interface CropCanvasProps {
+  media: LoadedMedia;
+  crop: NormalizedCrop;
+  aspectLock: AspectLock;
+  onCommitCrop: (next: NormalizedCrop) => void;
+  cornerRadiusRatio: number;
+  borderStyle: BorderStyle;
+  borderWidthPx: number;
+  topText?: string;
+  bottomText?: string;
+  textSizeScale?: number;
+  videoRenderer?: (frameStyle: {
+    width: number;
+    height: number;
+    left: number;
+    top: number;
+  }) => React.ReactNode;
+}
+
+export const CropCanvas: React.FC<CropCanvasProps> = ({
+  media,
+  crop,
+  aspectLock,
+  onCommitCrop,
+  cornerRadiusRatio,
+  borderStyle,
+  borderWidthPx,
+  topText = '',
+  bottomText = '',
+  textSizeScale = 1,
+  videoRenderer,
+}) => {
+  const {
+    onLayout,
+    imgBox,
+    activeCrop,
+    viewZoom,
+    zoomToCrop,
+    resetZoom,
+    responderProps,
+  } = useCropGestures({ media, crop, aspectLock, onCommitCrop });
+
+  const cropPx = {
+    left: imgBox.left + activeCrop.x * imgBox.width,
+    top: imgBox.top + activeCrop.y * imgBox.height,
+    width: activeCrop.width * imgBox.width,
+    height: activeCrop.height * imgBox.height,
+  };
+
+  const pixelW = Math.round(activeCrop.width * media.width);
+  const pixelH = Math.round(activeCrop.height * media.height);
+
+  return (
+    <View style={styles.root} onLayout={onLayout}>
+      {imgBox.width > 0 && imgBox.height > 0 && (
+        <>
+          {media.kind === 'video' && videoRenderer ? (
+            videoRenderer(imgBox)
+          ) : (
+            <Image
+              source={{ uri: media.uri }}
+              style={[
+                styles.media,
+                {
+                  left: imgBox.left,
+                  top: imgBox.top,
+                  width: imgBox.width,
+                  height: imgBox.height,
+                },
+              ]}
+              resizeMode="stretch"
+            />
+          )}
+
+          <CropMasks imgBox={imgBox} cropPx={cropPx} />
+
+          <CropFramePreview
+            cropPx={cropPx}
+            cornerRadiusRatio={cornerRadiusRatio}
+            borderStyle={borderStyle}
+            borderWidthPx={borderWidthPx}
+            topText={topText}
+            bottomText={bottomText}
+            textSizeScale={textSizeScale}
+          />
+
+          <CropHandles cropPx={cropPx} />
+
+          {/* Full Gesture Touch Capture Layer (1-finger crop/pan + 2-finger image zoom) */}
+          <View style={StyleSheet.absoluteFill} {...responderProps} />
+
+          <ZoomHud
+            aspectLock={aspectLock}
+            pixelW={pixelW}
+            pixelH={pixelH}
+            zoom={viewZoom}
+            onZoomToCrop={zoomToCrop}
+            onResetZoom={resetZoom}
+          />
+        </>
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+    backgroundColor: Colors.canvasBg,
+    borderRadius: Radii.lg,
+    overflow: 'hidden',
+    position: 'relative',
+  },
+  media: {
+    position: 'absolute',
+  },
+});

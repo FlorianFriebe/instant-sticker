@@ -1,0 +1,117 @@
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Lock, MagnifyingGlassPlus } from 'phosphor-react-native';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import type { AspectLock } from '../../types';
+
+interface ZoomHudProps {
+  aspectLock: AspectLock;
+  pixelW: number;
+  pixelH: number;
+  zoom: number;
+  onZoomToCrop: () => void;
+  onResetZoom: () => void;
+}
+
+/** Floating top bar: crop size badge + "Ran" zoom-to-crop and 1× reset. */
+export const ZoomHud: React.FC<ZoomHudProps> = ({
+  aspectLock,
+  pixelW,
+  pixelH,
+  zoom,
+  onZoomToCrop,
+  onResetZoom,
+}) => {
+  const badgeLabel =
+    aspectLock === 'free'
+      ? `${pixelW} × ${pixelH}`
+      : `${aspectLock} · ${pixelW}×${pixelH}`;
+  const isZoomed = zoom > 1.05;
+
+  return (
+    <View pointerEvents="box-none" style={styles.topOverlayPillWrap}>
+      <View pointerEvents="none" style={styles.dimBadge}>
+        {aspectLock !== 'free' && (
+          <Lock size={11} color={Colors.accent} weight="bold" />
+        )}
+        <Text style={styles.dimBadgeText}>{badgeLabel}</Text>
+      </View>
+
+      <View style={styles.zoomBtnsRow}>
+        <Pressable onPress={onZoomToCrop} style={styles.zoomActionBtn}>
+          <MagnifyingGlassPlus size={13} color={Colors.accent} weight="bold" />
+          <Text style={styles.zoomActionText}>
+            Ran{isZoomed ? ` ${zoom.toFixed(1)}×` : ''}
+          </Text>
+        </Pressable>
+        {isZoomed && (
+          <Pressable onPress={onResetZoom} style={styles.zoomResetBtn}>
+            <Text style={styles.zoomResetText}>1×</Text>
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  topOverlayPillWrap: {
+    position: 'absolute',
+    top: 8,
+    left: 10,
+    right: 10,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  dimBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    backgroundColor: Colors.overlayDense,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  dimBadgeText: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
+  },
+  zoomBtnsRow: {
+    flexDirection: 'row',
+    gap: 6,
+    alignItems: 'center',
+  },
+  zoomActionBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+    backgroundColor: Colors.overlayOpaque,
+    paddingVertical: 5,
+    paddingHorizontal: 10,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.accentBorder,
+  },
+  zoomActionText: {
+    color: Colors.accent,
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
+  },
+  zoomResetBtn: {
+    backgroundColor: Colors.accentSurface,
+    paddingVertical: 5,
+    paddingHorizontal: 9,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    borderColor: Colors.accent,
+  },
+  zoomResetText: {
+    color: Colors.textPrimary,
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
+  },
+});

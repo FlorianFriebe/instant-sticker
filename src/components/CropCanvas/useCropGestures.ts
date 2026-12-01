@@ -1,0 +1,293 @@
+import { useMemo, useRef, useState } from 'react';
+import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
+import type { AspectLock, LoadedMedia, NormalizedCrop } from '../../types';
+import {
+  type Box,
+  type DragMode,
+  type ViewTransform,
+  MAX_VIEW_ZOOM,
+  clamp,
+  detectDragMode,
+  dragCrop,
+  getTargetPixelRatio,
+} from './cropMath';
+
+interface UseCropGesturesArgs {
+  media: LoadedMedia;
+  crop: NormalizedCrop;
+  aspectLock: AspectLock;
+  onCommitCrop: (next: NormalizedCrop) => void;
+}
+
+/**
+ * Layout, viewport zoom/pan and touch handling of the crop canvas.
+ * 1 finger moves/resizes the crop (or pans when zoomed), 2 fingers zoom.
+ * The crop is kept as a local draft while dragging and committed on release.
+ */
+export function useCropGestures({
+  media,
+  crop,
+  aspectLock,
+  onCommitCrop,
+}: UseCropGesturesArgs) {
+  const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
+  const [draftCrop, setDraftCrop] = useState<NormalizedCrop | null>(null);
+  const activeCrop = draftCrop ?? crop;
+  const draftRef = useRef<NormalizedCrop | null>(null);
+
+  // Viewport zoom (1x..5x) & pan so tiny cutouts can be zoomed in effortlessly!
+  const [viewTf, setViewTf] = useState<ViewTransform>({
+    zoom: 1,
+    panX: 0,
+    panY: 0,
+  });
+  const viewTfRef = useRef<ViewTransform>({ zoom: 1, panX: 0, panY: 0 });
+
+  // Base 1x fitted rectangle of the media inside container
+  const baseBox = useMemo<Box>(() => {
+    const cw = containerSize.width;
+    const ch = containerSize.height;
+    if (cw <= 0 || ch <= 0 || media.width <= 0 || media.height <= 0) {
+      return { left: 0, top: 0, width: 0, height: 0 };
+    }
+    const pad = 10;
+    const availW = Math.max(40, cw - pad * 2);
+    const availH = Math.max(40, ch - pad * 2);
+    const scale = Math.min(availW / media.width, availH / media.height);
+    const width = media.width * scale;
+    const height = media.height * scale;
+    return {
+      left: (cw - width) / 2,
+      top: (ch - height) / 2,
+      width,
+      height,
+    };
+  }, [containerSize, media.width, media.height]);
+
+  const clampPan = (zoom: number, panX: number, panY: number): ViewTransform => {
+    if (zoom <= 1.01) return { zoom: 1, panX: 0, panY: 0 };
+    const maxPanX = Math.max(0, (baseBox.width * zoom - containerSize.width) / 2 + 48);
+    const maxPanY = Math.max(0, (baseBox.height * zoom - containerSize.height) / 2 + 48);
+    return {
+      zoom,
+      panX: clamp(panX, -maxPanX, maxPanX),
+      panY: clamp(panY, -maxPanY, maxPanY),
+    };
+  };
+
+  // Displayed media rect in container coordinates after viewport zoom + pan
+  const imgBox = useMemo<Box>(() => {
+    const z = viewTf.zoom;
+    const w = baseBox.width * z;
+    const h = baseBox.height * z;
+    const cx = containerSize.width / 2 + viewTf.panX;
+    const cy = containerSize.height / 2 + viewTf.panY;
+    return {
+      left: cx - w / 2,
+      top: cy - h / 2,
+      width: w,
+      height: h,
+    };
+  }, [baseBox, containerSize, viewTf]);
+
+  const applyViewTf = (next: ViewTransform) => {
+    viewTfRef.current = next;
+    setViewTf(next);
+  };
+
+  // Zoom directly onto the current crop box so small cutouts fill ~72% of the viewport!
+  const zoomToCrop = () => {
+    if (baseBox.width <= 0 || baseBox.height <= 0) return;
+    const c = draftRef.current ?? crop;
+    const cropBaseW = c.width * baseBox.width;
+    const cropBaseH = c.height * baseBox.height;
+    const targetZ = clamp(
+      Math.min(
+        (containerSize.width * 0.76) / Math.max(12, cropBaseW),
+        (containerSize.height * 0.72) / Math.max(12, cropBaseH)
+      ),
+      1.2,
+      MAX_VIEW_ZOOM
+    );
+    const cropCenterXNorm = c.x + c.width / 2 - 0.5;
+    const cropCenterYNorm = c.y + c.height / 2 - 0.5;
+    const panX = -cropCenterXNorm * baseBox.width * targetZ;
+    const panY = -cropCenterYNorm * baseBox.height * targetZ;
+    applyViewTf(clampPan(targetZ, panX, panY));
+  };
+
+  const resetZoom = () => {
+    applyViewTf({ zoom: 1, panX: 0, panY: 0 });
+  };
+
+  const dragRef = useRef<{
+    mode: DragMode;
+    originPageX: number;
+    originPageY: number;
+    pinchStartDist: number;
+    pinchMidX: number;
+    pinchMidY: number;
+    startCrop: NormalizedCrop;
+    startView: ViewTransform;
+  }>({
+    mode: 'NONE',
+    originPageX: 0,
+    originPageY: 0,
+    pinchStartDist: 1,
+    pinchMidX: 0,
+    pinchMidY: 0,
+    startCrop: crop,
+    startView: { zoom: 1, panX: 0, panY: 0 },
+  });
+
+  const normRatio = useMemo(() => {
+    const pxRatio = getTargetPixelRatio(aspectLock);
+    if (!pxRatio || media.width <= 0 || media.height <= 0) return null;
+    return pxRatio * (media.height / media.width);
+  }, [aspectLock, media.width, media.height]);
+
+  const detectMode = (touchX: number, touchY: number): DragMode =>
+    detectDragMode(
+      touchX,
+      touchY,
+      imgBox,
+      draftRef.current ?? crop,
+      viewTfRef.current.zoom
+    );
+
+  const applyLiveCrop = (next: NormalizedCrop) => {
+    draftRef.current = next;
+    setDraftCrop(next);
+  };
+
+  const beginPinchView = (evt: GestureResponderEvent) => {
+    const t = evt.nativeEvent.touches;
+    if (!t || t.length < 2) return;
+    const dist = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
+    const midX = (t[0].pageX + t[1].pageX) / 2;
+    const midY = (t[0].pageY + t[1].pageY) / 2;
+    dragRef.current = {
+      mode: 'PINCH_VIEW',
+      originPageX: midX,
+      originPageY: midY,
+      pinchStartDist: Math.max(24, dist),
+      pinchMidX: midX,
+      pinchMidY: midY,
+      startCrop: { ...(draftRef.current ?? crop) },
+      startView: { ...viewTfRef.current },
+    };
+  };
+
+  const onStartShouldSetResponder = (evt: GestureResponderEvent) => {
+    const touches = evt.nativeEvent.touches;
+    if (touches && touches.length >= 2) return true;
+    return (
+      detectMode(evt.nativeEvent.locationX, evt.nativeEvent.locationY) !==
+      'NONE'
+    );
+  };
+
+  const onResponderGrant = (evt: GestureResponderEvent) => {
+    const touches = evt.nativeEvent.touches;
+    if (touches && touches.length >= 2) {
+      beginPinchView(evt);
+      return;
+    }
+    const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
+    const mode = detectMode(locationX, locationY);
+    dragRef.current = {
+      mode,
+      originPageX: pageX,
+      originPageY: pageY,
+      pinchStartDist: 1,
+      pinchMidX: pageX,
+      pinchMidY: pageY,
+      startCrop: { ...(draftRef.current ?? crop) },
+      startView: { ...viewTfRef.current },
+    };
+  };
+
+  const onResponderMove = (evt: GestureResponderEvent) => {
+    if (imgBox.width <= 0 || imgBox.height <= 0) return;
+    const touches = evt.nativeEvent.touches;
+
+    // 2-Finger Pinch: zooms INTO the image/video (1x..5x) + pans smoothly!
+    if (touches && touches.length >= 2) {
+      if (dragRef.current.mode !== 'PINCH_VIEW') {
+        beginPinchView(evt);
+        return;
+      }
+      const { pinchStartDist, pinchMidX, pinchMidY, startView } =
+        dragRef.current;
+      const dist = Math.hypot(
+        touches[0].pageX - touches[1].pageX,
+        touches[0].pageY - touches[1].pageY
+      );
+      const midX = (touches[0].pageX + touches[1].pageX) / 2;
+      const midY = (touches[0].pageY + touches[1].pageY) / 2;
+
+      const scaleFactor = dist / pinchStartDist;
+      const nextZoom = clamp(startView.zoom * scaleFactor, 1, MAX_VIEW_ZOOM);
+      const zoomRatio = nextZoom / startView.zoom;
+
+      const nextPanX = startView.panX * zoomRatio + (midX - pinchMidX);
+      const nextPanY = startView.panY * zoomRatio + (midY - pinchMidY);
+      applyViewTf(clampPan(nextZoom, nextPanX, nextPanY));
+      return;
+    }
+
+    if (dragRef.current.mode === 'PINCH_VIEW') {
+      dragRef.current.mode = 'NONE';
+      return;
+    }
+
+    const { mode, originPageX, originPageY, startCrop, startView } =
+      dragRef.current;
+    if (mode === 'NONE') return;
+
+    if (mode === 'PAN_VIEW') {
+      const dxPx = evt.nativeEvent.pageX - originPageX;
+      const dyPx = evt.nativeEvent.pageY - originPageY;
+      applyViewTf(
+        clampPan(startView.zoom, startView.panX + dxPx, startView.panY + dyPx)
+      );
+      return;
+    }
+
+    const dx = (evt.nativeEvent.pageX - originPageX) / imgBox.width;
+    const dy = (evt.nativeEvent.pageY - originPageY) / imgBox.height;
+    applyLiveCrop(dragCrop(mode, startCrop, dx, dy, normRatio));
+  };
+
+  const onResponderEnd = () => {
+    dragRef.current.mode = 'NONE';
+    const committed = draftRef.current;
+    draftRef.current = null;
+    if (committed) {
+      onCommitCrop(committed);
+    }
+    setDraftCrop(null);
+  };
+
+  const onLayout = (e: LayoutChangeEvent) => {
+    const { width, height } = e.nativeEvent.layout;
+    setContainerSize({ width, height });
+  };
+
+  return {
+    onLayout,
+    imgBox,
+    activeCrop,
+    viewZoom: viewTf.zoom,
+    zoomToCrop,
+    resetZoom,
+    responderProps: {
+      onStartShouldSetResponder,
+      onMoveShouldSetResponder: () => true,
+      onResponderGrant,
+      onResponderMove,
+      onResponderRelease: onResponderEnd,
+      onResponderTerminate: onResponderEnd,
+    },
+  };
+}
