@@ -1,41 +1,86 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+# Instant-Sticker – Leitfaden für KI-Agenten und Mitwirkende
 
-## Expo has changed — do not trust your training data
+Android-App (React Native + Expo SDK 58 + eigenes Kotlin-Modul), die aus Screenshots,
+Bildschirmaufnahmen, GIFs und Videos WhatsApp-Sticker (statisch und animiert, 512×512 WebP) macht.
+Nur Android wird ausgeliefert. UI-Texte und Doku sind **Deutsch**, Code und Kommentare **Englisch**.
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+## Projektaufbau
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
-
-## Commands
-
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
-
-```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+```
+App.tsx                      Root: Tabs (Erstellen / Packs), Editor-Overlay, Settings, Native-Events
+src/
+  theme.ts                   Design Tokens (Colors, Radii, Space, …) – einzige Quelle für Stilwerte
+  types.ts                   Gemeinsame Typen für UI und Native-Bridge
+  native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter)
+  components/                Screens und UI-Bausteine
+android/app/src/main/java/com/frieb/wasticker/
+  WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte
+  WebpStickerEngine.kt       512×512-Renderer (Ecken, Rahmen, Meme-Text) + WebP-Export
+  WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
+  SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
+  StickerPackStore.kt        Pack-Verwaltung (JSON auf Disk)
+  StickerContentProvider.kt  ContentProvider, den WhatsApp abfragt
+  StickerCaptureWatcherService.kt / StickerQuickTileService.kt / WatcherToggleActivity.kt
+                             „Sticker-Fang“: Screenshots/Aufnahmen im Hintergrund erkennen
+android/app/src/test/…       JVM-Unit-Tests (JUnit)
+docs/                        Nutzer-Doku, wird automatisch ins GitHub-Wiki gespiegelt
 ```
 
-Run lint and typecheck before declaring any task done.
+**Wichtig:** `android/` ist **eingecheckt und handgepflegt** (kein Continuous Native Generation).
+Kotlin-Code, Manifest und Gradle-Dateien dort direkt bearbeiten. `npx expo prebuild` **nicht** ausführen,
+es würde die eigenen Kotlin-Dateien überschreiben. Es gibt kein `ios/` und kein Expo Router:
+Navigation ist einfacher State in `App.tsx`.
 
-## Navigation & Routing
+Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ + Wrapper in
+`src/native/waSticker.ts`, gemeinsame Typen in `src/types.ts`.
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+## Konventionen
 
-## Building with EAS
+### Dateigröße und Aufteilung
+- Ziel: **unter ~300 Zeilen pro Datei**. Große Screens werden aufgeteilt in
+  - einen Ordner `src/components/<Feature>/` mit `index.tsx` (schlanker Screen, setzt nur zusammen),
+  - `use<Feature>…`-Hooks für State, Effekte und Native-Aufrufe,
+  - kleine präsentationale Unterkomponenten (Props rein, Callbacks raus, keine Native-Aufrufe),
+  - `styles.ts` für `StyleSheet.create`, wenn die Styles groß sind.
+- Reine Hilfsfunktionen (Mathe, Formatierung) in eigene `*.ts`-Dateien ohne React, damit sie testbar sind.
+- Beim Aufteilen **kein Verhalten ändern**. Refactoring und Feature-Änderungen nie im selben PR.
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+### Design Tokens
+- Farben, Abstände, Radien und Schriftgrößen **immer aus `src/theme.ts`** importieren.
+  Keine Hex-/`rgba`-Werte und keine „magischen“ Zahlen für Padding, Margin, Gap, Radius oder Schriftgröße
+  in Komponenten.
+- Fehlt ein Wert, einen **semantisch benannten** Token in `theme.ts` ergänzen (z. B. `Colors.overlay`),
+  nicht einen Einzelwert inline schreiben.
+- Ausnahmen: Geometrie, die sich aus Bildgrößen/Gesten berechnet (Crop-Rechteck, Handles), und `0`/`1`/`StyleSheet.hairlineWidth`.
 
-## Rules
+### TypeScript / React
+- Funktionskomponenten mit typisierten Props (`interface XProps`). Kein `any`.
+- Native-Aufrufe nur über `WaStickerBridge`, nie direkt über `NativeModules`.
+- Außerhalb von Android werfen Bridge-Aufrufe; solche Fehler werden bewusst abgefangen.
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+### Kotlin
+- Neue Logik möglichst als reine Funktionen/Klassen ohne `Context`, damit sie in `src/test` per JUnit testbar ist.
+- Vor Umbauten an `WebpStickerEngine` / `WebpAnimMuxer` zuerst Tests ergänzen.
+
+## Befehle
+
+```bash
+npm ci                       # Abhängigkeiten
+npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
+npx tsc --noEmit             # Typecheck
+npx expo lint                # Lint
+cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
+cd android && ./gradlew :app:assembleDebug       # Debug-APK
+```
+
+Vor jedem PR: Typecheck und Lint lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
+prüft bei jedem Pull Request Typecheck, Lint und die Kotlin-Unit-Tests.
+
+## Git und Releases
+- **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht
+  automatisch ein Release** (`release-apk.yml`). Änderungen daher über kleine PRs, nicht direkt auf `main`.
+- Ein PR = ein Thema. Lieber mehrere kleine PRs als einen großen.
+
+## Expo-APIs
+Expo ändert APIs mit jeder SDK-Version. Vor Code, der Expo-/RN-APIs nutzt, die passende Doku lesen:
+`https://docs.expo.dev/versions/v58.0.0/` und `https://docs.expo.dev/llms.txt`. Nicht aus dem Gedächtnis antworten.

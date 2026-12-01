@@ -65,6 +65,29 @@ jobs:
           npx expo lint
           npx tsc --noEmit
 
+      - name: Restore Release Signing Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.INSTANT_STICKER_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.INSTANT_STICKER_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.INSTANT_STICKER_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.INSTANT_STICKER_KEY_PASSWORD }}
+        run: |
+          # Never publish a debug-signed release: fail if any signing secret is missing.
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Secret INSTANT_STICKER_${name} is not set. See docs/Build-und-Entwicklung.md (Release-Signatur)."
+              exit 1
+            fi
+          done
+          KEYSTORE_PATH="$RUNNER_TEMP/instant-sticker-release.jks"
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_PATH"
+          {
+            echo "INSTANT_STICKER_KEYSTORE_FILE=$KEYSTORE_PATH"
+            echo "INSTANT_STICKER_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "INSTANT_STICKER_KEY_ALIAS=$KEY_ALIAS"
+            echo "INSTANT_STICKER_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> "$GITHUB_ENV"
+
       - name: Run Unit Tests & Build Release APK
         working-directory: android
         run: |
@@ -75,6 +98,13 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/release/app-release.apk Instant-Sticker.apk
           ls -lh Instant-Sticker.apk
+          # Confirm the APK carries the release certificate, not the debug one.
+          APKSIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          "$APKSIGNER" verify --print-certs Instant-Sticker.apk | tee signer.txt
+          if grep -q "CN=Android Debug" signer.txt; then
+            echo "::error::APK is signed with the debug key."
+            exit 1
+          fi
 
       - name: Publish New Versioned GitHub Release
         uses: softprops/action-gh-release@v2
