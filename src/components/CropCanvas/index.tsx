@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: Colors.canvasBg,
-    borderRadius: Radii.lg,
+    borderRadius: Radii.card,
     overflow: 'hidden',
     position: 'relative',
   },

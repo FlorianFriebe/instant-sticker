@@ -1,11 +1,15 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Colors, Space } from '../../theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { Sparkle } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { LoadedMedia, StickerPackInfo } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
+import { BottomSheet } from '../ui';
 import { CropTools } from './CropTools';
+import { modeLabel } from './editorOptions';
 import { EditorTopBar } from './EditorTopBar';
 import { ModeBar } from './ModeBar';
 import { StyleTools } from './StyleTools';
@@ -31,6 +35,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onCreatePack,
   onOpenWhatsApp,
 }) => {
+  const { colors } = useTheme();
   const s = useEditorSettings(media);
   const isAnimated = s.isAnimated;
   const ex = useStickerExport({
@@ -48,14 +53,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     : 'Bild';
 
   return (
-    <View style={styles.root}>
-      <EditorTopBar
-        badgeLabel={badgeLabel}
-        onBack={onBack}
-        onPreview={ex.openPreview}
-      />
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+      <EditorTopBar title={modeLabel(s.mode)} onBack={onBack} onDone={ex.openPreview} />
 
-      {/* 75%+ Dedicated Canvas */}
       <View style={styles.canvasWrap}>
         <CropCanvas
           key={media.uri}
@@ -86,10 +86,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               : undefined
           }
         />
+        <View pointerEvents="none" style={styles.badge}>
+          {s.autoDetectedTikTok ? <Sparkle size={12} color={Colors.white} weight="fill" /> : null}
+          <Text style={styles.badgeText}>{badgeLabel}</Text>
+        </View>
       </View>
 
-      {/* Progressive-Disclosure Bottom Tool Dock */}
-      <View style={styles.dock}>
+      <BottomSheet>
+        <ModeBar mode={s.mode} onSelectMode={s.setMode} isAnimated={isAnimated} />
         <View style={styles.toolPanel}>
           {s.mode === 'crop' && (
             <CropTools
@@ -136,9 +140,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             />
           )}
         </View>
-
-        <ModeBar mode={s.mode} onSelectMode={s.setMode} isAnimated={isAnimated} />
-      </View>
+      </BottomSheet>
 
       {/* Large 512x512 Preview & Export Sheet */}
       <PreviewExportModal
@@ -175,22 +177,33 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.bg,
   },
   canvasWrap: {
     flex: 1,
-    paddingHorizontal: Space.sm,
-    paddingBottom: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.xs,
+    paddingBottom: Space.lg,
   },
-  dock: {
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderColor: Colors.border,
-    paddingTop: 10,
-    paddingBottom: 22,
-    gap: 10,
+  badge: {
+    position: 'absolute',
+    top: Space.md,
+    right: Space.lg + Space.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+    paddingHorizontal: Space.sm + 2,
+    paddingVertical: Space.xs,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.overlaySoft,
+    borderWidth: 1,
+    borderColor: Colors.canvasGridLine,
+  },
+  badgeText: {
+    color: Colors.white,
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.xs,
   },
   toolPanel: {
-    paddingHorizontal: Space.md,
+    paddingTop: Space.xs,
   },
 });

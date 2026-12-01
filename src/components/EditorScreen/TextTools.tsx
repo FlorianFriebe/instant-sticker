@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { X } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize } from '../../theme';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { TextSizePreset } from '../../types';
-import { toolStyles } from './toolStyles';
+import { SegmentedTabs } from '../ui';
+import { ToolSection } from './ToolSection';
 
 interface TextToolsProps {
   topText: string;
@@ -14,6 +15,8 @@ interface TextToolsProps {
   onSelectTextSize: (size: TextSizePreset) => void;
 }
 
+type Field = 'top' | 'bottom';
+
 /** Meme text (top/bottom) and S/M/L size. */
 export const TextTools: React.FC<TextToolsProps> = ({
   topText,
@@ -22,82 +25,78 @@ export const TextTools: React.FC<TextToolsProps> = ({
   onChangeBottomText,
   textSizePreset,
   onSelectTextSize,
-}) => (
-  <View style={styles.textPanel}>
-    <View style={styles.textInputsRow}>
-      <TextInput
-        value={topText}
-        onChangeText={onChangeTopText}
-        placeholder="Text oben…"
-        placeholderTextColor={Colors.textMuted}
-        style={styles.textInput}
-        maxLength={40}
-      />
-      <TextInput
-        value={bottomText}
-        onChangeText={onChangeBottomText}
-        placeholder="Text unten…"
-        placeholderTextColor={Colors.textMuted}
-        style={styles.textInput}
-        maxLength={40}
-      />
-    </View>
-    <View style={styles.textSizeRow}>
-      <Text style={toolStyles.subLabel}>Größe</Text>
-      {(['S', 'M', 'L'] as TextSizePreset[]).map((sz) => {
-        const active = textSizePreset === sz;
-        return (
-          <Pressable
-            key={sz}
-            onPress={() => onSelectTextSize(sz)}
-            style={[toolStyles.chip, active && toolStyles.chipActive]}
-          >
-            <Text
-              style={[toolStyles.chipText, active && toolStyles.chipTextActive]}
+}) => {
+  const { colors } = useTheme();
+  const [focused, setFocused] = useState<Field | null>(null);
+  const hasText = topText.length > 0 || bottomText.length > 0;
+
+  const input = (field: Field, value: string, onChange: (t: string) => void, placeholder: string) => (
+    <TextInput
+      value={value}
+      onChangeText={onChange}
+      placeholder={placeholder}
+      placeholderTextColor={colors.textSecondary}
+      onFocus={() => setFocused(field)}
+      onBlur={() => setFocused((f) => (f === field ? null : f))}
+      maxLength={40}
+      style={[
+        styles.input,
+        {
+          color: colors.textPrimary,
+          backgroundColor: colors.segment,
+          borderColor: focused === field ? colors.accent : 'transparent',
+        },
+      ]}
+    />
+  );
+
+  return (
+    <View style={styles.stack}>
+      <ToolSection
+        label="Text"
+        value={
+          hasText ? (
+            <Pressable
+              onPress={() => {
+                onChangeTopText('');
+                onChangeBottomText('');
+              }}
+              accessibilityRole="button"
+              hitSlop={8}
             >
-              {sz}
-            </Text>
-          </Pressable>
-        );
-      })}
-      {(topText.length > 0 || bottomText.length > 0) && (
-        <Pressable
-          onPress={() => {
-            onChangeTopText('');
-            onChangeBottomText('');
-          }}
-          style={[toolStyles.chip, { marginLeft: 'auto' }]}
-        >
-          <X size={13} color={Colors.textSecondary} weight="regular" />
-          <Text style={toolStyles.chipText}>Leeren</Text>
-        </Pressable>
-      )}
+              <Text style={[styles.clear, { color: colors.accent }]}>Leeren</Text>
+            </Pressable>
+          ) : undefined
+        }
+      >
+        <View style={styles.inputs}>
+          {input('top', topText, onChangeTopText, 'Oben')}
+          {input('bottom', bottomText, onChangeBottomText, 'Unten')}
+        </View>
+      </ToolSection>
+      <ToolSection label="Größe">
+        <SegmentedTabs
+          height={36}
+          options={(['S', 'M', 'L'] as TextSizePreset[]).map((sz) => ({ value: sz, label: sz }))}
+          value={textSizePreset}
+          onChange={onSelectTextSize}
+        />
+      </ToolSection>
     </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
-  textPanel: {
-    gap: Space.sm,
-  },
-  textInputsRow: {
-    flexDirection: 'row',
-    gap: Space.sm,
-  },
-  textInput: {
+  stack: { gap: Space.lg },
+  inputs: { flexDirection: 'row', gap: Space.sm },
+  input: {
     flex: 1,
-    backgroundColor: Colors.bg,
-    color: Colors.textPrimary,
-    borderRadius: Radii.sm,
-    paddingHorizontal: 10,
-    paddingVertical: Space.sm,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    fontSize: FontSize.body,
+    height: 48,
+    borderRadius: Radii.lg,
+    borderWidth: 2,
+    paddingHorizontal: Space.md,
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.md,
   },
-  textSizeRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
+  clear: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });
