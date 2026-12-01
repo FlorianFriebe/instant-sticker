@@ -1,6 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, Image, StyleSheet, Text, View } from 'react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { StickerFrames } from './StickerFrames';
 
 interface PreviewStageProps {
   frames: string[];
@@ -10,100 +12,80 @@ interface PreviewStageProps {
   isAnimated: boolean;
 }
 
-/**
- * Large 512×512 preview. Animated stickers loop by stacking all frames and
- * toggling opacity, which avoids image reload flicker.
- */
+const STAGE = 250;
+const STICKER = 212;
+
+/** Large 512×512 preview with two info pills underneath. */
 export const PreviewStage: React.FC<PreviewStageProps> = ({
   frames,
   activeFrameIdx,
   loading,
   isAnimated,
 }) => {
+  const { colors } = useTheme();
+  const pill = [styles.pill, { backgroundColor: colors.card }];
+  const pillText = [styles.pillText, { color: colors.textPrimary }];
   return (
-    <View style={styles.stage}>
-      {loading || frames.length === 0 ? (
-        <View style={styles.loadingWrap}>
-          <ActivityIndicator color={Colors.accent} size="large" />
-          {isAnimated && (
-            <Text style={styles.loadingText}>Rendere animierte Vorschau…</Text>
-          )}
+    <View style={styles.wrap}>
+      <View style={[styles.stage, { backgroundColor: colors.segment }]}>
+        {loading || frames.length === 0 ? (
+          <View style={styles.loadingWrap}>
+            <ActivityIndicator color={colors.accent} size="large" />
+            {isAnimated && (
+              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
+                Rendere Vorschau…
+              </Text>
+            )}
+          </View>
+        ) : (
+          <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={STICKER} />
+        )}
+      </View>
+      <View style={styles.pills}>
+        <View style={pill}>
+          <Text style={pillText}>{isAnimated ? '▶ Animiert' : 'Statisch'}</Text>
         </View>
-      ) : (
-        <View style={styles.previewStack}>
-          {frames.map((uri, i) => (
-            <Image
-              key={`${uri}_${i}`}
-              source={{ uri }}
-              fadeDuration={0}
-              style={[
-                styles.previewImg,
-                styles.previewLayer,
-                { opacity: i === activeFrameIdx ? 1 : 0 },
-              ]}
-              resizeMode="contain"
-            />
-          ))}
+        <View style={pill}>
+          <Text style={pillText}>
+            512×512 WebP · {isAnimated ? '≤500 KB' : '≤100 KB'}
+          </Text>
         </View>
-      )}
-      <View style={styles.specTag}>
-        <Text style={styles.specTagText}>
-          512×512 WebP · {isAnimated ? 'Animiert ≤500 KB' : 'Statisch ≤100 KB'}
-        </Text>
       </View>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  wrap: {
+    alignItems: 'center',
+    gap: Space.sm + 2,
+  },
   stage: {
-    height: 256,
-    borderRadius: Radii.lg,
-    backgroundColor: Colors.bg,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    width: STAGE,
+    height: STAGE,
+    borderRadius: Radii.card,
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
-    padding: 14,
-  },
-  previewStack: {
-    width: 212,
-    height: 212,
-    position: 'relative',
-  },
-  previewImg: {
-    width: 212,
-    height: 212,
-  },
-  previewLayer: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
   },
   loadingWrap: {
     alignItems: 'center',
-    gap: 10,
+    gap: Space.sm + 2,
   },
   loadingText: {
-    color: Colors.textSecondary,
+    fontFamily: Fonts.medium,
     fontSize: FontSize.sm,
-    fontWeight: FontWeight.semibold,
   },
-  specTag: {
-    position: 'absolute',
-    bottom: 8,
-    right: 10,
-    backgroundColor: Colors.surface,
-    paddingHorizontal: Space.sm,
-    paddingVertical: 3,
+  pills: {
+    flexDirection: 'row',
+    gap: Space.xs + 2,
+  },
+  pill: {
+    paddingHorizontal: Space.sm + 2,
+    paddingVertical: Space.xs,
     borderRadius: Radii.pill,
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
-  specTagText: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.tiny,
-    fontWeight: FontWeight.semibold,
+  pillText: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.sm,
   },
 });
