@@ -3,30 +3,27 @@ import {
   Alert,
   AppState,
   Platform,
-  Pressable,
   SafeAreaView,
   StatusBar,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
-import { PlusSquare, Stack } from 'phosphor-react-native';
+import { BottomNav, type MainTab } from './src/components/BottomNav';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
-import { Colors, Radii, Space, FontSize, FontWeight } from './src/theme';
-import { ThemeProvider } from './src/ThemeContext';
+import { Colors } from './src/theme';
+import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type {
   LoadedMedia,
   OverlaySettings,
   StickerPackInfo,
 } from './src/types';
 
-type MainTab = 'create' | 'packs';
-
 function AppContent() {
+  const { colors, isDark } = useTheme();
   const [activeTab, setActiveTab] = useState<MainTab>('create');
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
 
@@ -215,11 +212,20 @@ function AppContent() {
     }
   };
 
-  const totalStickers = packs.reduce((sum, p) => sum + p.realStickerCount, 0);
+  // The main view and the Packs tab draw their headers behind the status bar
+  // themselves; the editor still gets the top inset from here.
+  const headerUnderStatusBar = !editorMedia;
+  const lightStatusBar = Boolean(editorMedia) || isDark || activeTab === 'create';
 
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="light-content" />
+    <SafeAreaView
+      style={[
+        styles.safe,
+        { backgroundColor: editorMedia ? Colors.bg : colors.bg },
+        headerUnderStatusBar && styles.safeNoInset,
+      ]}
+    >
+      <StatusBar barStyle={lightStatusBar ? 'light-content' : 'dark-content'} />
 
       {editorMedia ? (
         <EditorScreen
@@ -273,59 +279,13 @@ function AppContent() {
             )}
           </View>
 
-          {/* Clean Figma-Style 2-Tab Bottom Navigation */}
-          <View style={styles.bottomNav}>
-            <Pressable
-              onPress={() => setActiveTab('create')}
-              style={[
-                styles.navItem,
-                activeTab === 'create' && styles.navItemActive,
-              ]}
-            >
-              <PlusSquare
-                size={21}
-                color={
-                  activeTab === 'create' ? Colors.accent : Colors.textSecondary
-                }
-                weight={activeTab === 'create' ? 'fill' : 'regular'}
-              />
-              <Text
-                style={[
-                  styles.navLabel,
-                  activeTab === 'create' && styles.navLabelActive,
-                ]}
-              >
-                Erstellen
-              </Text>
-            </Pressable>
-
-            <Pressable
-              onPress={() => {
-                setActiveTab('packs');
-                refreshPacks();
-              }}
-              style={[
-                styles.navItem,
-                activeTab === 'packs' && styles.navItemActive,
-              ]}
-            >
-              <Stack
-                size={21}
-                color={
-                  activeTab === 'packs' ? Colors.accent : Colors.textSecondary
-                }
-                weight={activeTab === 'packs' ? 'fill' : 'regular'}
-              />
-              <Text
-                style={[
-                  styles.navLabel,
-                  activeTab === 'packs' && styles.navLabelActive,
-                ]}
-              >
-                Packs ({totalStickers})
-              </Text>
-            </Pressable>
-          </View>
+          <BottomNav
+            active={activeTab}
+            onSelect={(tab) => {
+              setActiveTab(tab);
+              if (tab === 'packs') refreshPacks();
+            }}
+          />
         </View>
       )}
 
@@ -351,45 +311,16 @@ export default function App() {
 const styles = StyleSheet.create({
   safe: {
     flex: 1,
-    backgroundColor: Colors.bg,
     paddingTop:
       Platform.OS === 'android' ? (StatusBar.currentHeight ?? 32) + 4 : 0,
+  },
+  safeNoInset: {
+    paddingTop: 0,
   },
   shell: {
     flex: 1,
   },
   body: {
     flex: 1,
-  },
-  bottomNav: {
-    flexDirection: 'row',
-    backgroundColor: Colors.surface,
-    borderTopWidth: 1,
-    borderColor: Colors.border,
-    paddingHorizontal: Space.lg,
-    paddingTop: Space.sm,
-    paddingBottom: Platform.OS === 'android' ? 24 : 12,
-    gap: Space.md,
-  },
-  navItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.sm,
-    paddingVertical: 10,
-    borderRadius: Radii.md,
-  },
-  navItemActive: {
-    backgroundColor: Colors.elevated,
-  },
-  navLabel: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.semibold,
-  },
-  navLabelActive: {
-    color: Colors.accent,
-    fontWeight: FontWeight.bold,
   },
 });

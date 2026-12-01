@@ -1,16 +1,16 @@
-import React from 'react';
-import {
-  Image,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useState } from 'react';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { X } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
-import { formatDuration } from './galleryLayout';
+import { Card } from '../ui';
+import {
+  INBOX_GAP,
+  INBOX_MAX_COLLAPSED,
+  INBOX_TILE_SIZE,
+  formatDuration,
+} from './galleryLayout';
 
 interface CaptureInboxProps {
   items: LoadedMedia[];
@@ -19,119 +19,121 @@ interface CaptureInboxProps {
   onClear: () => void;
 }
 
-/** Horizontal strip of screenshots/recordings caught by "Sticker-Fang". */
+const REMOVE_SIZE = 20;
+const GO_HEIGHT = 36;
+
+/** Card with the screenshots/recordings caught by "Sticker-Fang" (up to 2 rows). */
 export const CaptureInbox: React.FC<CaptureInboxProps> = ({
   items,
   onSelectMedia,
   onRemoveItem,
   onClear,
-}) => (
-  <View style={styles.inboxSection}>
-    <View style={styles.sectionHeader}>
-      <Text style={styles.sectionTitle}>Aufnahmen ({items.length})</Text>
-      <Pressable onPress={onClear}>
-        <Text style={styles.clearLink}>Alle leeren</Text>
-      </Pressable>
-    </View>
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.inboxRow}
-    >
-      {items.map((cap) => (
-        <Pressable
-          key={cap.uri}
-          onPress={() => onSelectMedia(cap)}
-          style={styles.inboxTile}
-        >
-          <Image
-            source={{ uri: cap.uri }}
-            style={styles.inboxImg}
-            resizeMode="cover"
-          />
-          {cap.kind !== 'static' && (
-            <View style={styles.miniTypePill}>
-              <Text style={styles.miniTypeText}>
-                {cap.kind === 'gif' ? 'GIF' : formatDuration(cap.durationMs)}
-              </Text>
-            </View>
-          )}
-          <Pressable
-            onPress={() => onRemoveItem(cap.uri)}
-            style={styles.inboxDelBtn}
-          >
-            <X size={11} color={Colors.white} weight="bold" />
-          </Pressable>
+}) => {
+  const { colors } = useTheme();
+  const [expanded, setExpanded] = useState(false);
+
+  const overflow = !expanded && items.length > INBOX_MAX_COLLAPSED;
+  const visible = overflow ? items.slice(0, INBOX_MAX_COLLAPSED - 1) : items;
+  const hiddenCount = items.length - visible.length;
+
+  return (
+    <Card style={styles.card}>
+      <View style={styles.headRow}>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>{items.length} neu</Text>
+        <Pressable onPress={onClear} hitSlop={8} accessibilityRole="button">
+          <Text style={[styles.clear, { color: colors.textSecondary }]}>Leeren</Text>
         </Pressable>
-      ))}
-    </ScrollView>
-  </View>
-);
+        <Pressable
+          onPress={() => onSelectMedia(items[0])}
+          accessibilityRole="button"
+          accessibilityLabel="Neueste Aufnahme öffnen"
+          style={({ pressed }) => [
+            styles.go,
+            { backgroundColor: colors.inverse, opacity: pressed ? 0.8 : 1 },
+          ]}
+        >
+          <Text style={[styles.goText, { color: colors.inverseText }]}>Los</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.grid}>
+        {visible.map((cap) => (
+          <Pressable
+            key={cap.uri}
+            onPress={() => onSelectMedia(cap)}
+            style={[styles.tile, { backgroundColor: colors.thumb }]}
+          >
+            <Image source={{ uri: cap.uri }} style={styles.img} resizeMode="cover" />
+            {cap.kind !== 'static' && (
+              <View style={[styles.badge, { backgroundColor: colors.mediaBadge }]}>
+                <Text style={[styles.badgeText, { color: colors.mediaBadgeText }]}>
+                  {cap.kind === 'gif' ? 'GIF' : formatDuration(cap.durationMs)}
+                </Text>
+              </View>
+            )}
+            <Pressable
+              onPress={() => onRemoveItem(cap.uri)}
+              hitSlop={6}
+              accessibilityLabel="Aufnahme entfernen"
+              style={[styles.remove, { backgroundColor: colors.mediaBadge }]}
+            >
+              <X size={10} color={colors.mediaBadgeText} weight="bold" />
+            </Pressable>
+          </Pressable>
+        ))}
+        {overflow && (
+          <Pressable
+            onPress={() => setExpanded(true)}
+            accessibilityLabel="Alle Aufnahmen zeigen"
+            style={[styles.tile, styles.more, { backgroundColor: colors.segment }]}
+          >
+            <Text style={[styles.moreText, { color: colors.textPrimary }]}>+{hiddenCount}</Text>
+          </Pressable>
+        )}
+      </View>
+    </Card>
+  );
+};
 
 const styles = StyleSheet.create({
-  inboxSection: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.lg,
-    padding: Space.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: Space.sm,
+  card: { padding: Space.md, gap: Space.sm + 2 },
+  headRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  title: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.lg },
+  clear: { fontFamily: Fonts.medium, fontSize: FontSize.body },
+  go: {
+    height: GO_HEIGHT,
+    paddingHorizontal: Space.lg,
+    borderRadius: Radii.pill,
+    justifyContent: 'center',
   },
-  sectionHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  sectionTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.bold,
-  },
-  clearLink: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.semibold,
-  },
-  inboxRow: {
-    gap: Space.sm,
-  },
-  inboxTile: {
-    width: 72,
-    height: 92,
+  goText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: INBOX_GAP },
+  tile: {
+    width: INBOX_TILE_SIZE,
+    height: INBOX_TILE_SIZE,
     borderRadius: Radii.md,
     overflow: 'hidden',
-    backgroundColor: Colors.elevated,
-    position: 'relative',
-    borderWidth: 1,
-    borderColor: Colors.border,
   },
-  inboxImg: {
-    width: '100%',
-    height: '100%',
-  },
-  inboxDelBtn: {
+  img: { width: '100%', height: '100%' },
+  badge: {
     position: 'absolute',
-    top: 4,
-    right: 4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
-    backgroundColor: Colors.overlayStrong,
+    right: Space.xs,
+    bottom: Space.xs,
+    paddingHorizontal: Space.xs + 1,
+    paddingVertical: 1,
+    borderRadius: Radii.sm - 2,
+  },
+  badgeText: { fontFamily: Fonts.semibold, fontSize: FontSize.micro },
+  remove: {
+    position: 'absolute',
+    top: Space.xs,
+    right: Space.xs,
+    width: REMOVE_SIZE,
+    height: REMOVE_SIZE,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  miniTypePill: {
-    position: 'absolute',
-    bottom: 4,
-    left: 4,
-    backgroundColor: Colors.overlayStrong,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  miniTypeText: {
-    color: Colors.white,
-    fontSize: FontSize.micro,
-    fontWeight: FontWeight.bold,
-  },
+  more: { alignItems: 'center', justifyContent: 'center' },
+  moreText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
 });

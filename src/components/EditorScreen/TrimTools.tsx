@@ -1,9 +1,12 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Space } from '../../theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Slider } from '../ui';
 import { VideoTrimmer } from '../VideoTrimmer';
-import { SPEED_OPTIONS } from './editorOptions';
-import { toolStyles } from './toolStyles';
+import { formatClock, formatSeconds, formatSpeed, playbackLengthMs } from './editorFormat';
+import { SPEED_MAX, SPEED_MIN, SPEED_STEP, SPEED_TICKS } from './editorOptions';
+import { ToolSection } from './ToolSection';
 
 interface TrimToolsProps {
   durationMs: number;
@@ -17,7 +20,7 @@ interface TrimToolsProps {
   onSelectSpeed: (speed: number) => void;
 }
 
-/** Filmstrip trimmer (for clips > 0.5 s) and playback speed. */
+/** "Ausschnitt" filmstrip (clips > 0.5 s) and a continuous "Tempo" slider 0.5–2×. */
 export const TrimTools: React.FC<TrimToolsProps> = ({
   durationMs,
   trimStartMs,
@@ -28,48 +31,68 @@ export const TrimTools: React.FC<TrimToolsProps> = ({
   onScrubChange,
   speedMultiplier,
   onSelectSpeed,
-}) => (
-  <View style={styles.trimPanel}>
-    {durationMs > 500 && (
-      <VideoTrimmer
-        durationMs={durationMs}
-        startMs={trimStartMs}
-        endMs={trimEndMs}
-        playheadMs={playheadMs}
-        thumbnails={thumbnails}
-        onChangeRange={onChangeRange}
-        onScrubChange={onScrubChange}
-      />
-    )}
-    <View style={styles.speedRow}>
-      <Text style={toolStyles.subLabel}>Tempo</Text>
-      {SPEED_OPTIONS.map((sp) => {
-        const active = speedMultiplier === sp.value;
-        return (
-          <Pressable
-            key={sp.label}
-            onPress={() => onSelectSpeed(sp.value)}
-            style={[toolStyles.chip, active && toolStyles.chipActive]}
-          >
-            <Text
-              style={[toolStyles.chipText, active && toolStyles.chipTextActive]}
-            >
-              {sp.label}
+}) => {
+  const { colors } = useTheme();
+  const showTrimmer = durationMs > 500;
+  const lengthMs = showTrimmer ? trimEndMs - trimStartMs : durationMs;
+
+  return (
+    <View style={styles.stack}>
+      {showTrimmer ? (
+        <ToolSection
+          label="Ausschnitt"
+          value={`${formatClock(trimStartMs)} – ${formatClock(trimEndMs)} · ${formatSeconds(lengthMs)}`}
+        >
+          <VideoTrimmer
+            durationMs={durationMs}
+            startMs={trimStartMs}
+            endMs={trimEndMs}
+            playheadMs={playheadMs}
+            thumbnails={thumbnails}
+            onChangeRange={onChangeRange}
+            onScrubChange={onScrubChange}
+          />
+        </ToolSection>
+      ) : null}
+
+      <ToolSection
+        label="Tempo"
+        value={
+          <View style={[styles.badge, { backgroundColor: colors.segment }]}>
+            <Text style={[styles.badgeText, { color: colors.accent }]}>{formatSpeed(speedMultiplier)}</Text>
+          </View>
+        }
+      >
+        <Slider
+          value={speedMultiplier}
+          min={SPEED_MIN}
+          max={SPEED_MAX}
+          step={SPEED_STEP}
+          resetValue={1}
+          ticks={SPEED_TICKS}
+          onChange={onSelectSpeed}
+          accessibilityLabel="Tempo"
+        />
+        <View style={styles.tickLabels}>
+          {SPEED_TICKS.map((t) => (
+            <Text key={t} style={[styles.tick, { color: colors.textSecondary }]}>
+              {formatSpeed(t)}
             </Text>
-          </Pressable>
-        );
-      })}
+          ))}
+        </View>
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>
+          Länge danach {formatSeconds(playbackLengthMs(0, lengthMs, speedMultiplier))} · Doppeltippen setzt auf 1×
+        </Text>
+      </ToolSection>
     </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
-  trimPanel: {
-    gap: Space.sm,
-  },
-  speedRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
+  stack: { gap: Space.lg },
+  badge: { paddingHorizontal: Space.sm + 2, paddingVertical: 3, borderRadius: Radii.pill },
+  badgeText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
+  tickLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -Space.xs },
+  tick: { fontFamily: Fonts.medium, fontSize: FontSize.xs },
+  hint: { fontFamily: Fonts.regular, fontSize: FontSize.xs },
 });

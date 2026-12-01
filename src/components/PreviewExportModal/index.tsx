@@ -1,16 +1,12 @@
 import React, { useState } from 'react';
-import {
-  ActivityIndicator,
-  Modal,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import { ArrowLeft, Check } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import { CaretLeft, ChatCircle } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Space } from '../../theme';
 import type { CreateStickerResult, StickerPackInfo } from '../../types';
+import { BottomSheet, Button, GlassButton } from '../ui';
 import { EmojiPicker } from './EmojiPicker';
+import { ExportProgressSheet } from './ExportProgressSheet';
 import { PackPicker } from './PackPicker';
 import { PreviewStage } from './PreviewStage';
 import { SaveSuccessPanel } from './SaveSuccessPanel';
@@ -39,6 +35,8 @@ interface PreviewExportModalProps {
   onDoneNextSticker: () => void;
 }
 
+const HEADER_BTN = 44;
+
 export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   visible,
   previewFrames,
@@ -61,15 +59,14 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onOpenWhatsApp,
   onDoneNextSticker,
 }) => {
+  const { colors } = useTheme();
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
-  const activeFrameIdx = useFrameLoop(
-    visible,
-    previewFrames,
-    previewFrameDurationMs
-  );
+  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs);
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
+  const selectedPackName =
+    matchingPacks.find((p) => p.identifier === selectedPackId)?.name ?? null;
 
   const handleCreate = () => {
     const clean = newPackName.trim();
@@ -80,150 +77,98 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      transparent
-      onRequestClose={onBackToEdit}
-    >
-      <View style={styles.backdrop}>
-        <View style={styles.sheet}>
-          {/* Header */}
-          <View style={styles.header}>
-            <Pressable onPress={onBackToEdit} style={styles.backBtn}>
-              <ArrowLeft size={16} color={Colors.textPrimary} weight="regular" />
-              <Text style={styles.backText}>Bearbeiten</Text>
-            </Pressable>
-            <Text style={styles.title}>
-              {isAnimated ? 'GIF-Vorschau' : 'Sticker-Vorschau'}
-            </Text>
-            <View style={{ width: 84 }} />
-          </View>
-
-          <PreviewStage
-            frames={previewFrames}
-            activeFrameIdx={activeFrameIdx}
-            loading={loadingPreview}
-            isAnimated={isAnimated}
+    <Modal visible={visible} animationType="slide" onRequestClose={onBackToEdit}>
+      <View style={[styles.root, { backgroundColor: colors.bg }]}>
+        <View style={styles.header}>
+          <GlassButton
+            icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+            onPress={onBackToEdit}
+            accessibilityLabel="Zurück zum Bearbeiten"
+            size={HEADER_BTN}
           />
-
-          {saveResult ? (
-            <SaveSuccessPanel
-              result={saveResult}
-              canDeleteOriginal={canDeleteOriginal}
-              originalDeleted={originalDeleted}
-              onOpenWhatsApp={onOpenWhatsApp}
-              onDone={onDoneNextSticker}
-              onDeleteOriginal={onDeleteOriginal}
-            />
-          ) : (
-            /* Pack & Emoji Selection + Save CTA */
-            <View style={styles.form}>
-              <PackPicker
-                packs={matchingPacks}
-                isAnimated={isAnimated}
-                selectedPackId={selectedPackId}
-                onSelectPack={onSelectPack}
-                creatingPack={creatingPack}
-                onToggleCreating={() => setCreatingPack((v) => !v)}
-                newPackName={newPackName}
-                onChangeNewPackName={setNewPackName}
-                onCreate={handleCreate}
-              />
-
-              <EmojiPicker
-                selectedEmoji={selectedEmoji}
-                onSelectEmoji={onSelectEmoji}
-              />
-
-              <Pressable
-                onPress={onSave}
-                disabled={saving}
-                style={({ pressed }) => [
-                  styles.saveCta,
-                  saving && { opacity: 0.65 },
-                  pressed && !saving && { opacity: 0.9 },
-                ]}
-              >
-                {saving ? (
-                  <View style={styles.ctaInner}>
-                    <ActivityIndicator color={Colors.accentOn} size="small" />
-                    <Text style={styles.saveCtaText}>
-                      {isAnimated
-                        ? 'Kodiere animiertes WebP…'
-                        : 'Speichere Sticker…'}
-                    </Text>
-                  </View>
-                ) : (
-                  <View style={styles.ctaInner}>
-                    <Check size={17} color={Colors.accentOn} weight="bold" />
-                    <Text style={styles.saveCtaText}>In WhatsApp speichern</Text>
-                  </View>
-                )}
-              </Pressable>
-            </View>
-          )}
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Vorschau</Text>
+          <View style={styles.headerSpacer} />
         </View>
+
+        <PreviewStage
+          frames={previewFrames}
+          activeFrameIdx={activeFrameIdx}
+          loading={loadingPreview}
+          isAnimated={isAnimated}
+        />
+
+        <View style={styles.flex} />
+
+        <BottomSheet>
+          <PackPicker
+            packs={matchingPacks}
+            isAnimated={isAnimated}
+            selectedPackId={selectedPackId}
+            onSelectPack={onSelectPack}
+            creatingPack={creatingPack}
+            onToggleCreating={() => setCreatingPack((v) => !v)}
+            newPackName={newPackName}
+            onChangeNewPackName={setNewPackName}
+            onCreate={handleCreate}
+          />
+          <EmojiPicker selectedEmoji={selectedEmoji} onSelectEmoji={onSelectEmoji} />
+          <Button
+            label="In WhatsApp speichern"
+            onPress={onSave}
+            disabled={saving}
+            icon={<ChatCircle size={20} color={colors.accentOn} weight="bold" />}
+          />
+        </BottomSheet>
+
+        {(saving || saveResult) && (
+          <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+            {saveResult ? (
+              <SaveSuccessPanel
+                result={saveResult}
+                frames={previewFrames}
+                activeFrameIdx={activeFrameIdx}
+                canDeleteOriginal={canDeleteOriginal}
+                originalDeleted={originalDeleted}
+                onOpenWhatsApp={onOpenWhatsApp}
+                onNextSticker={onDoneNextSticker}
+                onDeleteOriginal={onDeleteOriginal}
+              />
+            ) : (
+              <ExportProgressSheet isAnimated={isAnimated} packName={selectedPackName} />
+            )}
+          </View>
+        )}
       </View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: {
+  root: {
     flex: 1,
-    backgroundColor: Colors.backdropStrong,
-    justifyContent: 'flex-end',
-  },
-  sheet: {
-    backgroundColor: Colors.surface,
-    borderTopLeftRadius: Radii.xl,
-    borderTopRightRadius: Radii.xl,
-    padding: Space.lg,
-    paddingBottom: 28,
-    borderTopWidth: 1,
-    borderColor: Colors.border,
-    gap: Space.md,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    width: 96,
-  },
-  backText: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
+    gap: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.md,
+    paddingBottom: Space.md,
   },
   title: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.bold,
+    flex: 1,
+    textAlign: 'center',
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.xl,
   },
-  form: {
-    gap: Space.md,
+  headerSpacer: {
+    width: HEADER_BTN,
   },
-  saveCta: {
-    backgroundColor: Colors.accent,
-    borderRadius: Radii.md,
-    paddingVertical: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
+  flex: {
+    flex: 1,
   },
-  ctaInner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-  },
-  saveCtaText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.heavy,
+  overlay: {
+    ...StyleSheet.absoluteFill,
+    justifyContent: 'flex-end',
   },
 });

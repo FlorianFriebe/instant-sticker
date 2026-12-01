@@ -1,5 +1,5 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { ArrowsClockwise, Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -8,7 +8,7 @@ import { Toast } from '../ui';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
-import { sharedStyles } from './sharedStyles';
+import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 
 interface PackListViewProps {
@@ -22,6 +22,8 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state }) => {
 
   return (
     <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
+      {/* Header colour runs behind the status bar, so its icons stay light. */}
+      <StatusBar barStyle="light-content" />
       <View style={[styles.header, { backgroundColor: colors.header }]}>
         <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
         <Pressable
@@ -88,7 +90,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
     paddingHorizontal: Space.lg,
-    paddingTop: Space.lg,
+    paddingTop: STATUS_BAR_INSET + Space.lg,
     paddingBottom: Space.lg,
     borderBottomLeftRadius: Radii.sheet,
     borderBottomRightRadius: Radii.sheet,

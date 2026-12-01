@@ -1,7 +1,8 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Heart } from 'phosphor-react-native';
-import { Colors, FontSize, FontWeight } from '../../theme';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { TILE_SIZE, formatDuration } from './galleryLayout';
 
@@ -10,64 +11,64 @@ interface GalleryTileProps {
   onPress: () => void;
 }
 
-/** One square in the 3-column gallery grid. */
-export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress }) => (
-  <Pressable
-    onPress={onPress}
-    style={({ pressed }) => [styles.tile, pressed && { opacity: 0.78 }]}
-  >
-    <Image source={{ uri: item.uri }} style={styles.tileImg} resizeMode="cover" />
-    {item.isFavorite && (
-      <View style={styles.favBadge}>
-        <Heart size={10} color={Colors.white} weight="fill" />
-      </View>
-    )}
-    {item.kind !== 'static' && (
-      <View style={styles.durBadge}>
-        <Text style={styles.durText}>
-          {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
-        </Text>
-      </View>
-    )}
-  </Pressable>
-);
+const FAV_SIZE = 22;
+
+/** One rounded square in the 3-column gallery grid. */
+export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress }) => {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.tile,
+        { backgroundColor: colors.thumb, opacity: pressed ? 0.78 : 1 },
+      ]}
+    >
+      <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" />
+      {item.isFavorite && (
+        <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
+          <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
+        </View>
+      )}
+      {item.kind !== 'static' && (
+        <View
+          style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}
+        >
+          <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
+            {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
+          </Text>
+        </View>
+      )}
+    </Pressable>
+  );
+};
 
 const styles = StyleSheet.create({
   tile: {
     width: TILE_SIZE,
     height: TILE_SIZE,
-    backgroundColor: Colors.surface,
-    borderRadius: 6,
+    borderRadius: Radii.lg,
     overflow: 'hidden',
-    position: 'relative',
   },
-  tileImg: {
-    width: '100%',
-    height: '100%',
-  },
-  favBadge: {
+  img: { width: '100%', height: '100%' },
+  fav: {
     position: 'absolute',
-    top: 5,
-    left: 5,
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    backgroundColor: Colors.overlay,
+    top: Space.sm,
+    left: Space.sm,
+    width: FAV_SIZE,
+    height: FAV_SIZE,
+    borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  durBadge: {
+  badge: {
     position: 'absolute',
-    bottom: 5,
-    right: 5,
-    backgroundColor: Colors.overlayStrong,
-    paddingHorizontal: 5,
-    paddingVertical: 2,
-    borderRadius: 4,
+    left: Space.sm,
+    bottom: Space.sm,
+    paddingHorizontal: Space.sm,
+    paddingVertical: 3,
+    borderRadius: Radii.sm + 2,
+    borderWidth: 1,
   },
-  durText: {
-    color: Colors.white,
-    fontSize: FontSize.tiny,
-    fontWeight: FontWeight.bold,
-  },
+  badgeText: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
 });

@@ -1,15 +1,11 @@
 import React from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Plus, X } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { formStyles } from './formStyles';
+import { Button } from '../ui';
+import { PackCard } from './PackCard';
 
 interface PackPickerProps {
   /** Packs of the same type (static/animated) as the sticker. */
@@ -24,7 +20,7 @@ interface PackPickerProps {
   onCreate: () => void;
 }
 
-/** "Ziel-Pack" chips with inline "+ Neues Pack" form. */
+/** "Ziel-Pack" cards with an inline "Neues Pack" form. */
 export const PackPicker: React.FC<PackPickerProps> = ({
   packs,
   isAnimated,
@@ -35,144 +31,116 @@ export const PackPicker: React.FC<PackPickerProps> = ({
   newPackName,
   onChangeNewPackName,
   onCreate,
-}) => (
-  <>
-    <View style={styles.sectionHeader}>
-      <Text style={formStyles.label}>Ziel-Pack</Text>
-      <Pressable onPress={onToggleCreating}>
-        <Text style={styles.linkText}>
-          {creatingPack ? 'Abbrechen' : '+ Neues Pack'}
+}) => {
+  const { colors } = useTheme();
+  return (
+    <>
+      <View style={styles.header}>
+        <Text style={[styles.label, { color: colors.textPrimary }]}>Ziel-Pack</Text>
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>
+          {isAnimated ? 'nur animierte Packs' : 'nur statische Packs'}
         </Text>
-      </Pressable>
-    </View>
-
-    {creatingPack && (
-      <View style={styles.createRow}>
-        <TextInput
-          value={newPackName}
-          onChangeText={onChangeNewPackName}
-          placeholder="Pack-Name…"
-          placeholderTextColor={Colors.textMuted}
-          style={styles.input}
-          maxLength={32}
-          autoFocus
-        />
-        <Pressable onPress={onCreate} style={styles.createOkBtn}>
-          <Text style={styles.createOkText}>Anlegen</Text>
-        </Pressable>
       </View>
-    )}
 
-    <ScrollView
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.packChips}
-    >
-      {packs.length === 0 ? (
-        <View style={[styles.packChip, styles.packChipActive]}>
-          <Text style={[styles.packChipText, styles.packChipTextActive]}>
-            {isAnimated ? 'Schnell-GIFs (neu)' : 'Schnell-Sticker (neu)'}
-          </Text>
+      {creatingPack && (
+        <View style={styles.createRow}>
+          <TextInput
+            value={newPackName}
+            onChangeText={onChangeNewPackName}
+            placeholder="Pack-Name"
+            placeholderTextColor={colors.textSecondary}
+            style={[styles.input, { backgroundColor: colors.segment, color: colors.textPrimary }]}
+            maxLength={32}
+            autoFocus
+          />
+          <Button label="Anlegen" onPress={onCreate} height={40} />
         </View>
-      ) : (
-        packs.map((p) => {
-          const active = selectedPackId === p.identifier;
-          return (
-            <Pressable
-              key={p.identifier}
-              onPress={() => onSelectPack(p.identifier)}
-              style={[styles.packChip, active && styles.packChipActive]}
-            >
-              <View
-                style={[
-                  styles.dot,
-                  {
-                    backgroundColor: p.addedToWhatsApp
-                      ? Colors.accent
-                      : Colors.warning,
-                  },
-                ]}
-              />
-              <Text
-                style={[styles.packChipText, active && styles.packChipTextActive]}
-              >
-                {p.name} ({p.realStickerCount}/30)
-              </Text>
-            </Pressable>
-          );
-        })
       )}
-    </ScrollView>
-  </>
-);
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        contentContainerStyle={styles.cards}
+      >
+        {packs.length === 0 ? (
+          <PackCard
+            name={isAnimated ? 'Schnell-GIFs' : 'Schnell-Sticker'}
+            subtitle="neu"
+            stickers={[]}
+            selected
+          />
+        ) : (
+          packs.map((p) => (
+            <PackCard
+              key={p.identifier}
+              name={p.name}
+              subtitle={`${p.realStickerCount} von 30`}
+              stickers={p.stickers}
+              selected={selectedPackId === p.identifier}
+              onPress={() => onSelectPack(p.identifier)}
+            />
+          ))
+        )}
+        <Pressable
+          onPress={onToggleCreating}
+          accessibilityRole="button"
+          style={[styles.newCard, { borderColor: colors.handle }]}
+        >
+          {creatingPack ? (
+            <X size={20} color={colors.textSecondary} weight="bold" />
+          ) : (
+            <Plus size={20} color={colors.textSecondary} weight="bold" />
+          )}
+          <Text style={[styles.newText, { color: colors.textSecondary }]}>
+            {creatingPack ? 'Abbrechen' : 'Neues Pack'}
+          </Text>
+        </Pressable>
+      </ScrollView>
+    </>
+  );
+};
 
 const styles = StyleSheet.create({
-  sectionHeader: {
+  header: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  linkText: {
-    color: Colors.accent,
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
+  label: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.body,
+  },
+  hint: {
+    fontFamily: Fonts.medium,
+    fontSize: FontSize.body,
   },
   createRow: {
     flexDirection: 'row',
+    alignItems: 'center',
     gap: Space.sm,
   },
   input: {
     flex: 1,
-    backgroundColor: Colors.bg,
-    color: Colors.textPrimary,
-    borderRadius: Radii.md,
-    paddingHorizontal: Space.md,
-    paddingVertical: 9,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    fontSize: FontSize.body,
+    height: 40,
+    borderRadius: Radii.pill,
+    paddingHorizontal: Space.lg,
+    fontFamily: Fonts.medium,
+    fontSize: FontSize.md,
   },
-  createOkBtn: {
-    backgroundColor: Colors.accent,
-    paddingHorizontal: 14,
-    borderRadius: Radii.md,
-    justifyContent: 'center',
-  },
-  createOkText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
-  },
-  packChips: {
+  cards: {
     gap: Space.sm,
   },
-  packChip: {
-    flexDirection: 'row',
+  newCard: {
+    width: 96,
+    borderRadius: Radii.lg,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
     alignItems: 'center',
-    gap: 6,
-    backgroundColor: Colors.elevated,
-    paddingHorizontal: Space.md,
-    paddingVertical: Space.sm,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    justifyContent: 'center',
+    gap: Space.xs + 2,
   },
-  packChipActive: {
-    backgroundColor: Colors.accentSurface,
-    borderColor: Colors.accent,
-  },
-  packChipText: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.semibold,
-  },
-  packChipTextActive: {
-    color: Colors.accent,
-    fontWeight: FontWeight.bold,
-  },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
+  newText: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.sm,
   },
 });

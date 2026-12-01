@@ -1,5 +1,8 @@
-import { StyleSheet } from 'react-native';
+import { Platform, StatusBar, StyleSheet } from 'react-native';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+
+/** Top inset: the Packs tab draws edge-to-edge behind the status bar. */
+export const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 
 /** Layout shared by the pack list, pack detail and edit views. Colours come from `useTheme()`. */
 export const sharedStyles = StyleSheet.create({
@@ -11,7 +14,7 @@ export const sharedStyles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
     paddingHorizontal: Space.lg,
-    paddingTop: Space.lg,
+    paddingTop: STATUS_BAR_INSET + Space.lg,
     paddingBottom: Space.md,
   },
   spacer: {

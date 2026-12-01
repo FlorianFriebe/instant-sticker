@@ -49,15 +49,20 @@ export interface ThemeColors {
   inverse: string;
   inverseText: string;
   backdrop: string;
+  /** Floating bottom navigation pill and its inactive labels. */
+  nav: string;
+  navText: string;
+  /** Placeholder behind thumbnails while they load. */
+  thumb: string;
+  /** Small badges (duration, GIF) drawn on top of thumbnails. */
+  mediaBadge: string;
+  mediaBadgeText: string;
   /** Light pill button on the header ("Neu"); its label uses `accent`. */
   headerButton: string;
-  /** Dark floating action bar at the bottom (selection actions). */
-  floatingBar: string;
   /** Soft background behind destructive actions ("Pack löschen"). */
   dangerSurface: string;
-  /** Dark scrims for badges and check circles drawn on top of stickers. */
+  /** Light scrim behind unchecked check circles on top of stickers. */
   scrimSoft: string;
-  scrim: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -85,11 +90,14 @@ export const LightColors: ThemeColors = {
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   backdrop: 'rgba(0, 0, 0, 0.45)',
+  nav: Brand.anthracite,
+  navText: '#BDBDBD',
+  thumb: '#D6D6D6',
+  mediaBadge: 'rgba(0, 0, 0, 0.55)',
+  mediaBadgeText: Brand.white,
   headerButton: Brand.white,
-  floatingBar: Brand.anthracite,
   dangerSurface: 'rgba(217, 48, 37, 0.1)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
-  scrim: 'rgba(0, 0, 0, 0.55)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -117,11 +125,14 @@ export const DarkColors: ThemeColors = {
   inverse: '#F2F2F2',
   inverseText: '#141414',
   backdrop: 'rgba(0, 0, 0, 0.6)',
+  nav: '#2E2E2E',
+  navText: '#BDBDBD',
+  thumb: '#2E2E2E',
+  mediaBadge: 'rgba(0, 0, 0, 0.55)',
+  mediaBadgeText: Brand.white,
   headerButton: '#F2F2F2',
-  floatingBar: '#2E2E2E',
   dangerSurface: 'rgba(239, 68, 68, 0.16)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
-  scrim: 'rgba(0, 0, 0, 0.55)',
 };
 
 /**

@@ -17,7 +17,7 @@ export const SelectionActionBar: React.FC<SelectionActionBarProps> = ({ count, o
   const { colors } = useTheme();
   // The bar is always dark, so it uses the dark glass values in both themes.
   return (
-    <View style={[styles.bar, { backgroundColor: colors.floatingBar }]}>
+    <View style={[styles.bar, { backgroundColor: colors.nav }]}>
       {onSetTrayIcon && (
         <Pressable
           onPress={onSetTrayIcon}

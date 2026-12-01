@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Colors, Radii, FontSize } from '../../theme';
-import { formStyles } from './formStyles';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 
 const EMOJIS = ['😂', '💀', '😭', '🔥', '❤️', '👀'];
 
@@ -14,49 +14,62 @@ interface EmojiPickerProps {
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   selectedEmoji,
   onSelectEmoji,
-}) => (
-  <View style={styles.emojiRowWrap}>
-    <Text style={formStyles.label}>Emoji-Tag</Text>
-    <View style={styles.emojiRow}>
-      {EMOJIS.map((em) => {
-        const active = selectedEmoji === em;
-        return (
-          <Pressable
-            key={em}
-            onPress={() => onSelectEmoji(em)}
-            style={[styles.emojiBtn, active && styles.emojiBtnActive]}
-          >
-            <Text style={styles.emojiChar}>{em}</Text>
-          </Pressable>
-        );
-      })}
+}) => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.row, { backgroundColor: colors.segment }]}>
+      <Text style={[styles.label, { color: colors.textPrimary }]}>Emoji-Tag</Text>
+      <View style={styles.emojis}>
+        {EMOJIS.map((em) => {
+          const active = selectedEmoji === em;
+          return (
+            <Pressable
+              key={em}
+              onPress={() => onSelectEmoji(em)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: active }}
+              style={[
+                styles.emojiBtn,
+                { backgroundColor: colors.segmentOn },
+                active && { borderColor: colors.accent },
+              ]}
+            >
+              <Text style={styles.emojiChar}>{em}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
-  </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
-  emojiRowWrap: {
+  row: {
+    height: 52,
+    borderRadius: Radii.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    paddingLeft: Space.md + 2,
+    paddingRight: Space.sm,
+    gap: Space.sm,
   },
-  emojiRow: {
+  label: {
+    flex: 1,
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.md,
+  },
+  emojis: {
     flexDirection: 'row',
-    gap: 6,
+    gap: Space.xs,
   },
   emojiBtn: {
-    width: 34,
-    height: 34,
-    borderRadius: Radii.sm,
-    backgroundColor: Colors.elevated,
+    width: 36,
+    height: 36,
+    borderRadius: Radii.md,
+    borderWidth: 2,
+    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: Colors.borderSubtle,
-  },
-  emojiBtnActive: {
-    borderColor: Colors.accent,
-    backgroundColor: Colors.accentSurface,
   },
   emojiChar: {
     fontSize: FontSize.xl,
