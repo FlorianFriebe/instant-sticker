@@ -174,6 +174,10 @@ export const Colors = {
   overlayDense: 'rgba(20, 20, 20, 0.88)',
   overlayOpaque: 'rgba(20, 20, 20, 0.9)',
 
+  /** "Freistellen" brush trail on the canvas: keep (orange) and erase (dark). */
+  brushKeep: 'rgba(255, 97, 23, 0.5)',
+  brushErase: 'rgba(20, 20, 20, 0.6)',
+
   /** Black backdrop behind modals. */
   backdrop: 'rgba(0, 0, 0, 0.72)',
   backdropStrong: 'rgba(0, 0, 0, 0.78)',

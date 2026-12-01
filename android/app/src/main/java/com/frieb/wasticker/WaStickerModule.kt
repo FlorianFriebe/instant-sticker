@@ -501,6 +501,38 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Brush corrections on a cut-out; returns a new PNG each time. */
+  @ReactMethod
+  fun refineCutout(options: ReadableMap, promise: Promise) {
+    worker.execute {
+      try {
+        val sourceUri = Uri.parse(options.getString("sourceUri") ?: throw IllegalArgumentException("URI fehlt"))
+        val basePath = Uri.parse(options.getString("baseCutoutUri") ?: throw IllegalArgumentException("Freistellung fehlt")).path
+          ?: throw IllegalArgumentException("Freistellung fehlt")
+        val strokes = mutableListOf<CutoutGeometry.BrushStroke>()
+        options.getArray("strokes")?.let { arr ->
+          for (i in 0 until arr.size()) {
+            val m = arr.getMap(i) ?: continue
+            val pts = m.getArray("points") ?: continue
+            strokes.add(
+              CutoutGeometry.BrushStroke(
+                erase = m.getBoolean("erase"),
+                radius = m.getDouble("radius").toFloat(),
+                points = FloatArray(pts.size()) { j -> pts.getDouble(j).toFloat() }
+              )
+            )
+          }
+        }
+        val file = SubjectCutout.refine(reactContext, sourceUri, File(basePath), strokes)
+        promise.resolve(Arguments.createMap().apply { putString("cutoutUri", Uri.fromFile(file).toString()) })
+      } catch (e: SubjectCutout.CutoutException) {
+        promise.reject(e.code, e.message, e)
+      } catch (e: Exception) {
+        promise.reject("CUTOUT_ERR", e.message, e)
+      }
+    }
+  }
+
   @ReactMethod
   fun renderStickerPreview(options: ReadableMap, promise: Promise) {
     worker.execute {

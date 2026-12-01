@@ -2,6 +2,14 @@ package com.frieb.wasticker
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
+import android.graphics.Shader
 import android.net.Uri
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
@@ -74,6 +82,71 @@ object SubjectCutout {
     FileOutputStream(out).use { foreground.compress(Bitmap.CompressFormat.PNG, 100, it) }
     foreground.recycle()
     return Result(out, w, h, bounds)
+  }
+
+  /**
+   * Applies brush corrections to the ML cut-out [baseFile]: "Entfernen" clears pixels,
+   * "Behalten" paints the original image back. Strokes are always replayed on the
+   * untouched base, so undo is just a shorter list. Blocking.
+   */
+  fun refine(
+    context: Context,
+    sourceUri: Uri,
+    baseFile: File,
+    strokes: List<CutoutGeometry.BrushStroke>
+  ): File {
+    val base = BitmapFactory.decodeFile(baseFile.absolutePath)
+      ?: throw CutoutException("CUTOUT_READ", "Freistellung nicht gefunden. Bitte neu starten.")
+    val result = base.copy(Bitmap.Config.ARGB_8888, true)
+    base.recycle()
+    val w = result.width
+    val h = result.height
+
+    val needsOriginal = strokes.any { !it.erase }
+    val original: Bitmap? = if (needsOriginal) {
+      val decoded = WebpStickerEngine.decodeOrientedBitmap(context, sourceUri)
+        ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
+      if (decoded.width == w && decoded.height == h) decoded
+      else Bitmap.createScaledBitmap(decoded, w, h, true).also { if (it !== decoded) decoded.recycle() }
+    } else null
+
+    val canvas = Canvas(result)
+    val erasePaint = strokePaint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }
+    val keepPaint = strokePaint().apply {
+      original?.let { shader = BitmapShader(it, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+      xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC)
+    }
+    for (stroke in strokes) {
+      val px = CutoutGeometry.strokePixels(stroke.points, w, h)
+      if (px.size < 2) continue
+      val path = Path().apply {
+        moveTo(px[0], px[1])
+        // A single tap still leaves a round dot.
+        if (px.size == 2) lineTo(px[0] + 0.1f, px[1])
+        var i = 2
+        while (i + 1 < px.size) {
+          lineTo(px[i], px[i + 1])
+          i += 2
+        }
+      }
+      val paint = if (stroke.erase) erasePaint else keepPaint
+      paint.strokeWidth = CutoutGeometry.strokeWidthPx(stroke.radius, w, h)
+      canvas.drawPath(path, paint)
+    }
+    original?.recycle()
+
+    val prefix = baseFile.nameWithoutExtension + "_r"
+    baseFile.parentFile?.listFiles()?.forEach { if (it.name.startsWith(prefix)) it.delete() }
+    val out = File(baseFile.parentFile, "$prefix${System.currentTimeMillis()}.png")
+    FileOutputStream(out).use { result.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    result.recycle()
+    return out
+  }
+
+  private fun strokePaint() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+    style = Paint.Style.STROKE
+    strokeCap = Paint.Cap.ROUND
+    strokeJoin = Paint.Join.ROUND
   }
 
   private fun hash(value: String): String =
