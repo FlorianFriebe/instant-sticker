@@ -1,25 +1,15 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import {
-  ArrowsClockwise,
-  CheckCircle,
-  Image as ImageIcon,
-  SlidersHorizontal,
-  Tray,
-} from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Broadcast, Image as ImageIcon, Images } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
+import { Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
+import { EmptyState } from './EmptyState';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
-import { QuickActions } from './QuickActions';
+import { MainHeader } from './MainHeader';
 import { TILE_GAP } from './galleryLayout';
 import { useGallery } from './useGallery';
 
@@ -35,6 +25,8 @@ interface CreateTabProps {
   onClearInbox: () => void;
 }
 
+const ICON_LG = 32;
+
 export const CreateTab: React.FC<CreateTabProps> = ({
   capturedInbox,
   watcherRunning,
@@ -46,17 +38,21 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onRemoveInboxItem,
   onClearInbox,
 }) => {
+  const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
 
-  const listHeader = (
-    <View style={styles.headerContent}>
-      <QuickActions
-        watcherRunning={watcherRunning}
-        onToggleWatcher={onToggleWatcher}
-        onOpenSystemPicker={onOpenSystemPicker}
-      />
+  // Nothing caught and nothing in the gallery: show the full empty state.
+  const nothingAtAll =
+    !g.loading && g.items.length === 0 && g.filter === 'all' && capturedInbox.length === 0;
 
-      {/* Sammel-Modus Inbox (only shown when items exist) */}
+  const galleryButton = {
+    actionLabel: 'Aus Galerie wählen',
+    actionIcon: <Images size={18} color={colors.accentOn} weight="regular" />,
+    onAction: onOpenSystemPicker,
+  };
+
+  const listHeader = (
+    <View style={styles.listHeader}>
       {capturedInbox.length > 0 && (
         <CaptureInbox
           items={capturedInbox}
@@ -65,68 +61,53 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           onClear={onClearInbox}
         />
       )}
-
-      <GalleryFilterBar
-        filter={g.filter}
-        onSelectFilter={g.selectFilter}
-        sortAsc={g.sortAsc}
-        onToggleSort={g.toggleSort}
-      />
+      {!nothingAtAll && (
+        <GalleryFilterBar
+          filter={g.filter}
+          onSelectFilter={g.selectFilter}
+          sortAsc={g.sortAsc}
+          onToggleSort={g.toggleSort}
+        />
+      )}
     </View>
   );
 
-  return (
-    <View style={styles.root}>
-      {/* Clean Top App Header */}
-      <View style={styles.topBar}>
-        <Text style={styles.screenTitle}>Erstellen</Text>
-        <View style={styles.topRight}>
-          <Pressable
-            onPress={g.handleManualRefresh}
-            disabled={g.refreshing}
-            style={styles.iconBtn}
-          >
-            {g.refreshing ? (
-              <ActivityIndicator size="small" color={Colors.accent} />
-            ) : (
-              <ArrowsClockwise
-                size={18}
-                color={Colors.textSecondary}
-                weight="regular"
-              />
-            )}
-          </Pressable>
-          <Pressable onPress={onOpenSettings} style={styles.iconBtn}>
-            <SlidersHorizontal
-              size={18}
-              color={Colors.textSecondary}
-              weight="regular"
-            />
-          </Pressable>
-        </View>
-      </View>
+  const listEmpty = g.loading ? (
+    <View style={styles.loaderBox}>
+      <ActivityIndicator color={colors.accent} />
+    </View>
+  ) : nothingAtAll ? (
+    <EmptyState
+      icon={<Broadcast size={ICON_LG} color={colors.accent} weight="regular" />}
+      title="Noch keine Aufnahmen"
+      text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Fang legt sie hier ab."
+      {...galleryButton}
+    />
+  ) : (
+    <Text style={[styles.noMatch, { color: colors.textSecondary }]}>
+      Nichts für diesen Filter gefunden.
+    </Text>
+  );
 
-      {g.toastMsg && (
-        <View style={styles.toastBanner}>
-          <CheckCircle size={15} color={Colors.accent} weight="fill" />
-          <Text style={styles.toastText}>{g.toastMsg}</Text>
-        </View>
-      )}
+  return (
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+      <MainHeader
+        watcherRunning={watcherRunning}
+        onToggleWatcher={onToggleWatcher}
+        onOpenSystemPicker={onOpenSystemPicker}
+        onOpenSettings={onOpenSettings}
+      />
 
       {g.permissionDenied ? (
-        <View style={styles.emptyWrap}>
+        <View style={styles.content}>
           {listHeader}
-          <View style={styles.emptyBox}>
-            <ImageIcon size={28} color={Colors.textMuted} weight="regular" />
-            <Text style={styles.emptyTitle}>Galerie-Zugriff benötigt</Text>
-            <Text style={styles.emptyDesc}>
-              Erlaube den Zugriff auf Fotos & Videos, damit du deine gesamte
-              Kamera-Roll direkt hier durchscrollen kannst.
-            </Text>
-            <Pressable onPress={g.retryPermission} style={styles.grantBtn}>
-              <Text style={styles.grantBtnText}>Zugriff erlauben</Text>
-            </Pressable>
-          </View>
+          <EmptyState
+            icon={<ImageIcon size={ICON_LG} color={colors.accent} weight="regular" />}
+            title="Kein Zugriff auf Fotos"
+            text="Erlaube den Zugriff auf Fotos und Videos, dann siehst du sie hier."
+            actionLabel="Zugriff erlauben"
+            onAction={g.retryPermission}
+          />
         </View>
       ) : (
         <FlatList
@@ -134,149 +115,62 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           keyExtractor={(item) => item.id}
           numColumns={3}
           ListHeaderComponent={listHeader}
-          contentContainerStyle={styles.gridContent}
+          contentContainerStyle={styles.content}
           columnWrapperStyle={styles.columnWrap}
           onEndReached={g.handleEndReached}
           onEndReachedThreshold={0.6}
-          ListEmptyComponent={
-            g.loading ? (
-              <View style={styles.loaderBox}>
-                <ActivityIndicator color={Colors.accent} />
-              </View>
-            ) : (
-              <View style={styles.emptyBox}>
-                <Tray size={24} color={Colors.textMuted} weight="regular" />
-                <Text style={styles.emptyDesc}>
-                  Keine Medien für diesen Filter gefunden.
-                </Text>
-              </View>
-            )
+          refreshControl={
+            <RefreshControl
+              refreshing={g.refreshing}
+              onRefresh={g.handleManualRefresh}
+              colors={[colors.accent]}
+              progressBackgroundColor={colors.card}
+            />
           }
+          ListEmptyComponent={listEmpty}
           ListFooterComponent={
             g.loadingMore ? (
               <View style={styles.footerLoader}>
-                <ActivityIndicator color={Colors.accent} size="small" />
+                <ActivityIndicator color={colors.accent} size="small" />
               </View>
             ) : undefined
           }
           renderItem={({ item }) => (
-            <GalleryTile
-              item={item}
-              onPress={() => g.handleTapGalleryItem(item)}
-            />
+            <GalleryTile item={item} onPress={() => g.handleTapGalleryItem(item)} />
           )}
         />
+      )}
+
+      {g.toastMsg && (
+        <View style={styles.toastWrap} pointerEvents="none">
+          <Toast message={g.toastMsg} />
+        </View>
       )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-  },
-  topBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  root: { flex: 1 },
+  content: {
     paddingHorizontal: Space.lg,
-    paddingTop: Space.sm,
-    paddingBottom: Space.md,
-  },
-  screenTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.display,
-    fontWeight: FontWeight.bold,
-    letterSpacing: -0.3,
-  },
-  topRight: {
-    flexDirection: 'row',
-    gap: Space.sm,
-  },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  headerContent: {
-    gap: Space.md,
-    marginBottom: Space.md,
-  },
-  gridContent: {
-    paddingHorizontal: Space.lg,
+    paddingTop: Space.md,
     paddingBottom: Space.xl,
   },
-  columnWrap: {
-    gap: TILE_GAP,
-    marginBottom: TILE_GAP,
-  },
-  emptyWrap: {
-    flex: 1,
-    paddingHorizontal: Space.lg,
-  },
-  emptyBox: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.lg,
-    padding: Space.xl,
-    alignItems: 'center',
-    gap: Space.sm,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    marginTop: Space.md,
-  },
-  emptyTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.bold,
-  },
-  emptyDesc: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.body,
+  listHeader: { gap: Space.md, marginBottom: Space.md },
+  columnWrap: { gap: TILE_GAP, marginBottom: TILE_GAP },
+  loaderBox: { paddingVertical: Space.xl * 2, alignItems: 'center' },
+  footerLoader: { paddingVertical: Space.lg, alignItems: 'center' },
+  noMatch: {
+    fontFamily: Fonts.medium,
+    fontSize: FontSize.md,
     textAlign: 'center',
-    lineHeight: 18,
+    paddingVertical: Space.xl * 2,
   },
-  grantBtn: {
-    marginTop: Space.xs,
-    backgroundColor: Colors.accent,
-    paddingHorizontal: 18,
-    paddingVertical: 10,
-    borderRadius: Radii.md,
-  },
-  grantBtnText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.bold,
-  },
-  loaderBox: {
-    paddingVertical: 40,
-    alignItems: 'center',
-  },
-  footerLoader: {
-    paddingVertical: Space.lg,
-    alignItems: 'center',
-  },
-  toastBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    marginHorizontal: Space.lg,
-    marginBottom: Space.sm,
-    paddingHorizontal: Space.md,
-    paddingVertical: Space.sm,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.accentSurface,
-    borderWidth: 1,
-    borderColor: Colors.accentBorder,
-  },
-  toastText: {
-    color: Colors.accent,
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
+  toastWrap: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    bottom: Space.lg,
   },
 });
