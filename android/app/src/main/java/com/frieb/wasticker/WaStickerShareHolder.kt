@@ -1,0 +1,86 @@
+package com.frieb.wasticker
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.os.Build
+import java.io.File
+import java.util.concurrent.Executors
+
+object WaStickerShareHolder {
+  @Volatile
+  var pendingMedia: Map<String, Any>? = null
+
+  @Volatile
+  var activeModule: WaStickerModule? = null
+
+  private val ioExecutor = Executors.newSingleThreadExecutor()
+
+  fun deliverCapturedUri(context: Context, uri: Uri, mimeType: String) {
+    val appCtx = context.applicationContext
+    ioExecutor.execute {
+      try {
+        val info = MediaInspector.inspect(appCtx, uri, mimeOverride = mimeType, fromShare = true)
+        pendingMedia = info
+        activeModule?.emitSharedMedia(info)
+      } catch (_: Exception) {}
+    }
+  }
+
+  fun handleIncomingIntent(context: Context, intent: Intent?) {
+    if (intent == null) return
+    if (intent.action != Intent.ACTION_SEND) return
+    val mime = intent.type ?: ""
+    if (!mime.startsWith("image/") && !mime.startsWith("video/")) return
+
+    val streamUri: Uri? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+    } else {
+      @Suppress("DEPRECATION")
+      intent.getParcelableExtra(Intent.EXTRA_STREAM)
+    } ?: intent.clipData?.let { if (it.itemCount > 0) it.getItemAt(0).uri else null }
+
+    if (streamUri == null) return
+
+    val fromWatcher = intent.getBooleanExtra("com.frieb.wasticker.FROM_WATCHER", false)
+    val appCtx = context.applicationContext
+    ioExecutor.execute {
+      try {
+        val targetUri = if (fromWatcher && streamUri.scheme == "content") {
+          streamUri
+        } else {
+          Uri.fromFile(copyUriToSharedCache(appCtx, streamUri, mime))
+        }
+        val info = MediaInspector.inspect(appCtx, targetUri, mimeOverride = mime, fromShare = true)
+        pendingMedia = info
+        activeModule?.emitSharedMedia(info)
+      } catch (_: Exception) {}
+    }
+  }
+
+  private fun copyUriToSharedCache(context: Context, uri: Uri, mime: String): File {
+    val shareDir = File(context.cacheDir, "shared_inputs").apply {
+      if (!exists()) mkdirs()
+      // Keep cache tidy (delete files older than 24h)
+      listFiles()?.forEach { f ->
+        if (System.currentTimeMillis() - f.lastModified() > 24L * 3600L * 1000L) {
+          f.delete()
+        }
+      }
+    }
+    val ext = when {
+      mime.contains("gif") -> "gif"
+      mime.contains("webp") -> "webp"
+      mime.startsWith("video/") -> "mp4"
+      mime.contains("png") -> "png"
+      else -> "jpg"
+    }
+    val outFile = File(shareDir, "in_${System.currentTimeMillis()}.$ext")
+    context.contentResolver.openInputStream(uri)?.use { input ->
+      outFile.outputStream().use { output ->
+        input.copyTo(output)
+      }
+    } ?: throw IllegalArgumentException("Geteilte Datei nicht lesbar.")
+    return outFile
+  }
+}
