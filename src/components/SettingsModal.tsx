@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { SquaresFour, X } from 'phosphor-react-native';
-import { Colors, Radii, Space } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 import type { OverlaySettings } from '../types';
 
 interface SettingsModalProps {
@@ -50,7 +50,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 onChangeSettings({ ...settings, autoOpenEnabled: v })
               }
               trackColor={{ false: Colors.elevated, true: Colors.accent }}
-              thumbColor="#FFFFFF"
+              thumbColor={Colors.white}
             />
           </View>
 
@@ -71,7 +71,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.72)',
+    backgroundColor: Colors.backdrop,
     justifyContent: 'center',
     padding: Space.lg,
   },
@@ -90,8 +90,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: Colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.bold,
   },
   iconBtn: {
     width: 32,
@@ -112,12 +112,12 @@ const styles = StyleSheet.create({
   },
   label: {
     color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
   },
   sub: {
     color: Colors.textSecondary,
-    fontSize: 12,
+    fontSize: FontSize.sm,
     lineHeight: 16,
   },
   divider: {
@@ -128,17 +128,17 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Space.sm,
     backgroundColor: Colors.accentSurface,
     borderWidth: 1,
     borderColor: Colors.accentBorder,
     borderRadius: Radii.md,
     paddingVertical: 11,
-    paddingHorizontal: 12,
+    paddingHorizontal: Space.md,
   },
   tileBtnText: {
     color: Colors.accent,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
 });

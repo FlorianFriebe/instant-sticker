@@ -24,7 +24,7 @@ import {
   X,
 } from 'phosphor-react-native';
 import { WaStickerBridge } from '../native/waSticker';
-import { Colors, Radii, Space } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 import type {
   GalleryFilter,
   GalleryMediaItem,
@@ -280,7 +280,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   onPress={() => onRemoveInboxItem(cap.uri)}
                   style={styles.inboxDelBtn}
                 >
-                  <X size={11} color="#FFFFFF" weight="bold" />
+                  <X size={11} color={Colors.white} weight="bold" />
                 </Pressable>
               </Pressable>
             ))}
@@ -441,7 +441,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               />
               {item.isFavorite && (
                 <View style={styles.favBadge}>
-                  <Heart size={10} color="#FFFFFF" weight="fill" />
+                  <Heart size={10} color={Colors.white} weight="fill" />
                 </View>
               )}
               {item.kind !== 'static' && (
@@ -476,8 +476,8 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     color: Colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: FontSize.display,
+    fontWeight: FontWeight.bold,
     letterSpacing: -0.3,
   },
   topRight: {
@@ -511,7 +511,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     borderRadius: Radii.lg,
-    padding: 12,
+    padding: Space.md,
   },
   primaryActionCardActive: {
     backgroundColor: Colors.accentSurface,
@@ -530,12 +530,12 @@ const styles = StyleSheet.create({
   },
   primaryActionTitle: {
     color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.bold,
   },
   primaryActionSub: {
     color: Colors.textSecondary,
-    fontSize: 11,
+    fontSize: FontSize.xs,
     marginTop: 1,
   },
   secondaryActionCard: {
@@ -551,8 +551,8 @@ const styles = StyleSheet.create({
   },
   secondaryActionText: {
     color: Colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.semibold,
   },
   inboxSection: {
     backgroundColor: Colors.surface,
@@ -569,13 +569,13 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     color: Colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   clearLink: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   inboxRow: {
     gap: Space.sm,
@@ -601,7 +601,7 @@ const styles = StyleSheet.create({
     width: 20,
     height: 20,
     borderRadius: 10,
-    backgroundColor: 'rgba(14, 15, 18, 0.82)',
+    backgroundColor: Colors.overlayStrong,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -609,15 +609,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 4,
     left: 4,
-    backgroundColor: 'rgba(14, 15, 18, 0.82)',
+    backgroundColor: Colors.overlayStrong,
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 4,
   },
   miniTypeText: {
-    color: '#FFFFFF',
-    fontSize: 9,
-    fontWeight: '700',
+    color: Colors.white,
+    fontSize: FontSize.micro,
+    fontWeight: FontWeight.bold,
   },
   filterBar: {
     flexDirection: 'row',
@@ -626,13 +626,13 @@ const styles = StyleSheet.create({
   },
   filterChips: {
     gap: 6,
-    paddingRight: 4,
+    paddingRight: Space.xs,
   },
   filterChip: {
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
-    paddingHorizontal: 12,
+    paddingHorizontal: Space.md,
     paddingVertical: 7,
     borderRadius: Radii.pill,
   },
@@ -642,17 +642,17 @@ const styles = StyleSheet.create({
   },
   filterChipText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   filterChipTextActive: {
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: FontWeight.bold,
   },
   sortBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Space.xs,
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -662,12 +662,12 @@ const styles = StyleSheet.create({
   },
   sortBtnText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   gridContent: {
     paddingHorizontal: Space.lg,
-    paddingBottom: 24,
+    paddingBottom: Space.xl,
   },
   columnWrap: {
     gap: TILE_GAP,
@@ -692,7 +692,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: 'rgba(14, 15, 18, 0.72)',
+    backgroundColor: Colors.overlay,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -700,15 +700,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 5,
     right: 5,
-    backgroundColor: 'rgba(14, 15, 18, 0.82)',
+    backgroundColor: Colors.overlayStrong,
     paddingHorizontal: 5,
     paddingVertical: 2,
     borderRadius: 4,
   },
   durText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '700',
+    color: Colors.white,
+    fontSize: FontSize.tiny,
+    fontWeight: FontWeight.bold,
   },
   emptyWrap: {
     flex: 1,
@@ -726,12 +726,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: Colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
   },
   emptyDesc: {
     color: Colors.textSecondary,
-    fontSize: 13,
+    fontSize: FontSize.body,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -744,15 +744,15 @@ const styles = StyleSheet.create({
   },
   grantBtnText: {
     color: Colors.accentOn,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   loaderBox: {
     paddingVertical: 40,
     alignItems: 'center',
   },
   footerLoader: {
-    paddingVertical: 16,
+    paddingVertical: Space.lg,
     alignItems: 'center',
   },
   toastBanner: {
@@ -761,8 +761,8 @@ const styles = StyleSheet.create({
     gap: 7,
     marginHorizontal: Space.lg,
     marginBottom: Space.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
     borderRadius: Radii.md,
     backgroundColor: Colors.accentSurface,
     borderWidth: 1,
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     color: Colors.accent,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
 });

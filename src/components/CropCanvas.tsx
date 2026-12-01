@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { Lock, MagnifyingGlassPlus } from 'phosphor-react-native';
-import { Colors, Radii } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 import type {
   AspectLock,
   BorderStyle,
@@ -542,9 +542,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
       : Math.max(1.5, borderWidthPx * previewScaleFrom512);
   const previewBorderColor =
     borderStyle === 'white'
-      ? '#FFFFFF'
+      ? Colors.stickerBorderWhite
       : borderStyle === 'black'
-      ? '#111111'
+      ? Colors.stickerBorderBlack
       : 'transparent';
 
   const pixelW = Math.round(activeCrop.width * media.width);
@@ -654,7 +654,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                 borderWidth:
                   previewBorderWidth > 0 ? previewBorderWidth : 1.5,
                 borderColor:
-                  previewBorderWidth > 0 ? previewBorderColor : '#25D366',
+                  previewBorderWidth > 0 ? previewBorderColor : Colors.whatsapp,
               },
             ]}
           >
@@ -772,13 +772,13 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   );
 };
 
-const HANDLE_COLOR = '#25D366';
+const HANDLE_COLOR = Colors.whatsapp;
 
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#0A0E13',
-    borderRadius: 16,
+    backgroundColor: Colors.canvasBg,
+    borderRadius: Radii.lg,
     overflow: 'hidden',
     position: 'relative',
   },
@@ -787,7 +787,7 @@ const styles = StyleSheet.create({
   },
   mask: {
     position: 'absolute',
-    backgroundColor: 'rgba(5, 8, 12, 0.72)',
+    backgroundColor: Colors.canvasMask,
   },
   cropBox: {
     position: 'absolute',
@@ -798,14 +798,14 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: Colors.canvasGridLine,
   },
   gridLineH: {
     position: 'absolute',
     left: 0,
     right: 0,
     height: StyleSheet.hairlineWidth,
-    backgroundColor: 'rgba(255,255,255,0.2)',
+    backgroundColor: Colors.canvasGridLine,
   },
   handlesOverlay: {
     position: 'absolute',
@@ -887,7 +887,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 5,
-    backgroundColor: 'rgba(14, 15, 18, 0.88)',
+    backgroundColor: Colors.overlayDense,
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: Radii.pill,
@@ -896,8 +896,8 @@ const styles = StyleSheet.create({
   },
   dimBadgeText: {
     color: Colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
   },
   zoomBtnsRow: {
     flexDirection: 'row',
@@ -907,8 +907,8 @@ const styles = StyleSheet.create({
   zoomActionBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    backgroundColor: 'rgba(14, 15, 18, 0.9)',
+    gap: Space.xs,
+    backgroundColor: Colors.overlayOpaque,
     paddingVertical: 5,
     paddingHorizontal: 10,
     borderRadius: Radii.pill,
@@ -917,8 +917,8 @@ const styles = StyleSheet.create({
   },
   zoomActionText: {
     color: Colors.accent,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
   },
   zoomResetBtn: {
     backgroundColor: Colors.accentSurface,
@@ -930,8 +930,8 @@ const styles = StyleSheet.create({
   },
   zoomResetText: {
     color: Colors.textPrimary,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
   },
   memeTextTop: {
     position: 'absolute',
@@ -939,9 +939,9 @@ const styles = StyleSheet.create({
     left: 6,
     right: 6,
     textAlign: 'center',
-    color: '#FFFFFF',
-    fontWeight: '900',
-    textShadowColor: '#000000',
+    color: Colors.white,
+    fontWeight: FontWeight.black,
+    textShadowColor: Colors.black,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 5,
   },
@@ -951,9 +951,9 @@ const styles = StyleSheet.create({
     left: 6,
     right: 6,
     textAlign: 'center',
-    color: '#FFFFFF',
-    fontWeight: '900',
-    textShadowColor: '#000000',
+    color: Colors.white,
+    fontWeight: FontWeight.black,
+    textShadowColor: Colors.black,
     textShadowOffset: { width: 0, height: 0 },
     textShadowRadius: 5,
   },
