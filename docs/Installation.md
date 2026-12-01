@@ -11,6 +11,8 @@
 ### Updates installieren
 Neue Versionen von `Instant-Sticker.apk` kannst du einfach **direkt über die bestehende App drüberinstallieren** – deine erstellten Sticker und Packs bleiben dabei erhalten.
 
+> **Einmalig nötig beim Wechsel auf den neuen Signatur-Schlüssel (Dezember 2026):** Alle `v2.0.x`-Versionen sind noch mit dem alten Schlüssel signiert, ab `v2.1.x` mit dem neuen. Android meldet beim Update dann *„App nicht installiert“* bzw. *„Paket steht in Konflikt“*. Deinstalliere die alte Version einmal und installiere die neue. **Achtung:** Dabei werden deine bisherigen Sticker und Packs gelöscht. Alle späteren Updates lassen sich wieder normal drüberinstallieren.
+
 ---
 
 ## Option 2: Installation vom PC per USB / ADB
