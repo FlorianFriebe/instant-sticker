@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   Image,
   Pressable,
@@ -9,17 +10,33 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  ArrowLeft,
+  ArrowSquareOut,
+  ArrowsClockwise,
+  CaretRight,
+  CheckCircle,
+  CheckSquare,
+  FilmStrip,
+  Image as ImageIcon,
+  Package,
+  PencilSimple,
+  Plus,
+  Stack,
+  Star,
+  Trash,
+  X,
+} from 'phosphor-react-native';
 import { Colors, Radii, Space } from '../theme';
 import type { StickerItemInfo, StickerPackInfo } from '../types';
 
 interface PacksTabProps {
   packs: StickerPackInfo[];
-  onRefresh: () => void;
+  onRefresh: () => Promise<void> | void;
   onCreatePack: (name: string, animated: boolean) => void;
   onRenamePack: (packIdentifier: string, newName: string) => void;
   onDeletePack: (packIdentifier: string) => void;
-  onDeleteSticker: (packIdentifier: string, fileName: string) => void;
+  onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
   onActivatePack: (packIdentifier: string) => void;
   onOpenWhatsApp: () => void;
@@ -45,8 +62,56 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   const [renameText, setRenameText] = useState('');
   const [selectedSticker, setSelectedSticker] =
     useState<StickerItemInfo | null>(null);
+  const [multiSelectMode, setMultiSelectMode] = useState(false);
+  const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
+  const [refreshing, setRefreshing] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const activePack = packs.find((p) => p.identifier === selectedPackId) ?? null;
+
+  const handleManualRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await onRefresh();
+      setToastMsg('Packs & WhatsApp-Status aktualisiert');
+      setTimeout(() => setToastMsg(null), 2000);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const toggleMultiFile = (fileName: string) => {
+    setSelectedFileNames((prev) =>
+      prev.includes(fileName)
+        ? prev.filter((f) => f !== fileName)
+        : [...prev, fileName]
+    );
+  };
+
+  const confirmDeleteSelectedStickers = (packId: string) => {
+    if (selectedFileNames.length === 0) return;
+    const count = selectedFileNames.length;
+    Alert.alert(
+      `${count} Sticker löschen?`,
+      `Die ${count} markierten Sticker dauerhaft aus diesem Pack entfernen?`,
+      [
+        { text: 'Abbrechen', style: 'cancel' },
+        {
+          text: `${count} löschen`,
+          style: 'destructive',
+          onPress: async () => {
+            const toDelete = [...selectedFileNames];
+            setSelectedFileNames([]);
+            setMultiSelectMode(false);
+            for (const fn of toDelete) {
+              await onDeleteSticker(packId, fn);
+            }
+          },
+        },
+      ]
+    );
+  };
 
   const handleSaveNewPack = () => {
     const clean = newName.trim();
@@ -86,14 +151,43 @@ export const PacksTab: React.FC<PacksTabProps> = ({
               setSelectedPackId(null);
               setRenaming(false);
               setSelectedSticker(null);
+              setMultiSelectMode(false);
+              setSelectedFileNames([]);
             }}
             style={styles.backBtn}
           >
-            <Feather name="arrow-left" size={18} color={Colors.textPrimary} />
+            <ArrowLeft size={18} color={Colors.textPrimary} weight="regular" />
             <Text style={styles.backText}>Packs</Text>
           </Pressable>
 
           <View style={styles.topRight}>
+            {realStickers.length > 0 && (
+              <Pressable
+                onPress={() => {
+                  setMultiSelectMode((v) => !v);
+                  setSelectedFileNames([]);
+                  setSelectedSticker(null);
+                }}
+                style={[
+                  styles.selectModeBtn,
+                  multiSelectMode && styles.selectModeBtnActive,
+                ]}
+              >
+                <CheckSquare
+                  size={15}
+                  color={multiSelectMode ? Colors.accent : Colors.textSecondary}
+                  weight={multiSelectMode ? 'bold' : 'regular'}
+                />
+                <Text
+                  style={[
+                    styles.selectModeText,
+                    multiSelectMode && styles.selectModeTextActive,
+                  ]}
+                >
+                  {multiSelectMode ? 'Fertig' : 'Auswählen'}
+                </Text>
+              </Pressable>
+            )}
             <Pressable
               onPress={() => {
                 setRenaming((v) => !v);
@@ -101,13 +195,17 @@ export const PacksTab: React.FC<PacksTabProps> = ({
               }}
               style={styles.iconBtn}
             >
-              <Feather name="edit-2" size={16} color={Colors.textSecondary} />
+              <PencilSimple
+                size={16}
+                color={Colors.textSecondary}
+                weight="regular"
+              />
             </Pressable>
             <Pressable
               onPress={() => confirmDeletePack(activePack)}
               style={styles.iconBtn}
             >
-              <Feather name="trash-2" size={16} color={Colors.danger} />
+              <Trash size={16} color={Colors.danger} weight="regular" />
             </Pressable>
           </View>
         </View>
@@ -140,11 +238,19 @@ export const PacksTab: React.FC<PacksTabProps> = ({
 
             <View style={styles.statusMetaRow}>
               <View style={styles.badgePill}>
-                <Feather
-                  name={activePack.animated ? 'film' : 'image'}
-                  size={12}
-                  color={Colors.textSecondary}
-                />
+                {activePack.animated ? (
+                  <FilmStrip
+                    size={13}
+                    color={Colors.textSecondary}
+                    weight="regular"
+                  />
+                ) : (
+                  <ImageIcon
+                    size={13}
+                    color={Colors.textSecondary}
+                    weight="regular"
+                  />
+                )}
                 <Text style={styles.badgePillText}>
                   {activePack.animated ? 'Animierte GIFs' : 'Statische Bilder'}
                 </Text>
@@ -196,15 +302,15 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                   activePack.addedToWhatsApp && styles.waSecondaryBtn,
                 ]}
               >
-                <Feather
-                  name={activePack.addedToWhatsApp ? 'refresh-cw' : 'plus'}
-                  size={15}
-                  color={
-                    activePack.addedToWhatsApp
-                      ? Colors.textPrimary
-                      : Colors.accentOn
-                  }
-                />
+                {activePack.addedToWhatsApp ? (
+                  <ArrowsClockwise
+                    size={16}
+                    color={Colors.textPrimary}
+                    weight="bold"
+                  />
+                ) : (
+                  <Plus size={16} color={Colors.accentOn} weight="bold" />
+                )}
                 <Text
                   style={[
                     styles.waPrimaryText,
@@ -218,10 +324,10 @@ export const PacksTab: React.FC<PacksTabProps> = ({
               </Pressable>
 
               <Pressable onPress={onOpenWhatsApp} style={styles.openWaBtn}>
-                <Feather
-                  name="external-link"
-                  size={15}
+                <ArrowSquareOut
+                  size={16}
                   color={Colors.textPrimary}
+                  weight="regular"
                 />
               </Pressable>
             </View>
@@ -233,8 +339,8 @@ export const PacksTab: React.FC<PacksTabProps> = ({
             </Text>
           </View>
 
-          {/* Selected Sticker Quick Actions Bar */}
-          {selectedSticker && (
+          {/* Selected Sticker Quick Actions Bar (single mode) */}
+          {!multiSelectMode && selectedSticker && (
             <View style={styles.selectedBar}>
               <Text style={styles.selectedBarText}>
                 Sticker ausgewählt ({Math.max(1, Math.round(selectedSticker.sizeBytes / 1024))} KB)
@@ -254,7 +360,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                   }}
                   style={styles.trayIconBtn}
                 >
-                  <Feather name="star" size={13} color={Colors.accent} />
+                  <Star size={14} color={Colors.accent} weight="fill" />
                   <Text style={styles.trayIconBtnText}>Als Pack-Icon</Text>
                 </Pressable>
                 <Pressable
@@ -267,7 +373,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                   }}
                   style={styles.delStickerBtn}
                 >
-                  <Feather name="trash-2" size={13} color={Colors.danger} />
+                  <Trash size={14} color={Colors.danger} weight="bold" />
                   <Text style={styles.delStickerBtnText}>Löschen</Text>
                 </Pressable>
               </View>
@@ -277,7 +383,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
           {/* Large 3-Column Sticker Grid */}
           {realStickers.length === 0 ? (
             <View style={styles.emptyBox}>
-              <Feather name="layers" size={24} color={Colors.textMuted} />
+              <Stack size={26} color={Colors.textMuted} weight="regular" />
               <Text style={styles.emptyDesc}>
                 Noch keine eigenen Sticker in diesem Pack.
               </Text>
@@ -285,13 +391,27 @@ export const PacksTab: React.FC<PacksTabProps> = ({
           ) : (
             <View style={styles.stickerGrid}>
               {realStickers.map((st) => {
-                const isSel = selectedSticker?.fileName === st.fileName;
+                const isMultiSel = selectedFileNames.includes(st.fileName);
+                const isSel = multiSelectMode
+                  ? isMultiSel
+                  : selectedSticker?.fileName === st.fileName;
                 return (
                   <Pressable
                     key={st.fileName}
-                    onPress={() =>
-                      setSelectedSticker(isSel ? null : st)
-                    }
+                    onPress={() => {
+                      if (multiSelectMode) {
+                        toggleMultiFile(st.fileName);
+                      } else {
+                        setSelectedSticker(isSel ? null : st);
+                      }
+                    }}
+                    onLongPress={() => {
+                      if (!multiSelectMode) {
+                        setMultiSelectMode(true);
+                        setSelectedSticker(null);
+                        setSelectedFileNames([st.fileName]);
+                      }
+                    }}
                     style={[
                       styles.stickerTile,
                       isSel && styles.stickerTileSelected,
@@ -302,6 +422,19 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                       style={styles.stickerImg}
                       resizeMode="contain"
                     />
+                    {multiSelectMode && (
+                      <View style={styles.multiCheckBadge}>
+                        {isMultiSel ? (
+                          <CheckCircle
+                            size={18}
+                            color={Colors.accent}
+                            weight="fill"
+                          />
+                        ) : (
+                          <View style={styles.multiUncheckedCircle} />
+                        )}
+                      </View>
+                    )}
                     <Text style={styles.stickerMeta}>
                       {Math.max(1, Math.round(st.sizeBytes / 1024))} KB
                     </Text>
@@ -311,6 +444,32 @@ export const PacksTab: React.FC<PacksTabProps> = ({
             </View>
           )}
         </ScrollView>
+
+        {/* Bottom Sticky Multi-Delete Bar */}
+        {multiSelectMode && (
+          <View style={styles.multiActionBar}>
+            <Text style={styles.multiActionCount}>
+              {selectedFileNames.length} ausgewählt
+            </Text>
+            <Pressable
+              onPress={() =>
+                confirmDeleteSelectedStickers(activePack.identifier)
+              }
+              disabled={selectedFileNames.length === 0}
+              style={[
+                styles.multiDeleteBtn,
+                selectedFileNames.length === 0 && { opacity: 0.45 },
+              ]}
+            >
+              <Trash size={15} color="#FFFFFF" weight="bold" />
+              <Text style={styles.multiDeleteBtnText}>
+                {selectedFileNames.length > 0
+                  ? `${selectedFileNames.length} Sticker löschen`
+                  : 'Sticker antippen'}
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </View>
     );
   }
@@ -321,24 +480,43 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       <View style={styles.topBar}>
         <Text style={styles.screenTitle}>Packs</Text>
         <View style={styles.topRight}>
-          <Pressable onPress={onRefresh} style={styles.iconBtn}>
-            <Feather name="refresh-cw" size={16} color={Colors.textSecondary} />
+          <Pressable
+            onPress={handleManualRefresh}
+            disabled={refreshing}
+            style={styles.iconBtn}
+          >
+            {refreshing ? (
+              <ActivityIndicator size="small" color={Colors.accent} />
+            ) : (
+              <ArrowsClockwise
+                size={18}
+                color={Colors.textSecondary}
+                weight="regular"
+              />
+            )}
           </Pressable>
           <Pressable
             onPress={() => setCreating((v) => !v)}
             style={styles.newPackBtn}
           >
-            <Feather
-              name={creating ? 'x' : 'plus'}
-              size={15}
-              color={Colors.accentOn}
-            />
+            {creating ? (
+              <X size={15} color={Colors.accentOn} weight="bold" />
+            ) : (
+              <Plus size={15} color={Colors.accentOn} weight="bold" />
+            )}
             <Text style={styles.newPackBtnText}>
               {creating ? 'Abbrechen' : 'Neues Pack'}
             </Text>
           </Pressable>
         </View>
       </View>
+
+      {toastMsg && (
+        <View style={styles.toastBanner}>
+          <CheckCircle size={15} color={Colors.accent} weight="fill" />
+          <Text style={styles.toastText}>{toastMsg}</Text>
+        </View>
+      )}
 
       <ScrollView contentContainerStyle={styles.listContent}>
         {creating && (
@@ -356,10 +534,10 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                 onPress={() => setNewAnimated(false)}
                 style={[styles.typeChip, !newAnimated && styles.typeChipActive]}
               >
-                <Feather
-                  name="image"
-                  size={13}
+                <ImageIcon
+                  size={14}
                   color={!newAnimated ? Colors.accent : Colors.textSecondary}
+                  weight={!newAnimated ? 'bold' : 'regular'}
                 />
                 <Text
                   style={[
@@ -374,10 +552,10 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                 onPress={() => setNewAnimated(true)}
                 style={[styles.typeChip, newAnimated && styles.typeChipActive]}
               >
-                <Feather
-                  name="film"
-                  size={13}
+                <FilmStrip
+                  size={14}
                   color={newAnimated ? Colors.accent : Colors.textSecondary}
+                  weight={newAnimated ? 'bold' : 'regular'}
                 />
                 <Text
                   style={[
@@ -400,7 +578,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
 
         {packs.length === 0 ? (
           <View style={styles.emptyBox}>
-            <Feather name="package" size={28} color={Colors.textMuted} />
+            <Package size={28} color={Colors.textMuted} weight="regular" />
             <Text style={styles.emptyTitle}>Noch keine Packs</Text>
             <Text style={styles.emptyDesc}>
               Sobald du im Tab „Erstellen“ deinen ersten Sticker speicherst,
@@ -457,10 +635,10 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                       </View>
                     </View>
                   </View>
-                  <Feather
-                    name="chevron-right"
+                  <CaretRight
                     size={18}
                     color={Colors.textMuted}
+                    weight="regular"
                   />
                 </View>
 
@@ -873,5 +1051,88 @@ const styles = StyleSheet.create({
     fontSize: 13,
     textAlign: 'center',
     lineHeight: 18,
+  },
+  selectModeBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    height: 36,
+    paddingHorizontal: 10,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.surface,
+    borderWidth: 1,
+    borderColor: Colors.border,
+  },
+  selectModeBtnActive: {
+    backgroundColor: Colors.accentSurface,
+    borderColor: Colors.accent,
+  },
+  selectModeText: {
+    color: Colors.textSecondary,
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  selectModeTextActive: {
+    color: Colors.accent,
+  },
+  multiCheckBadge: {
+    position: 'absolute',
+    top: 6,
+    right: 6,
+  },
+  multiUncheckedCircle: {
+    width: 18,
+    height: 18,
+    borderRadius: 9,
+    borderWidth: 1.5,
+    borderColor: Colors.textMuted,
+    backgroundColor: 'rgba(14, 15, 18, 0.55)',
+  },
+  multiActionBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: Space.lg,
+    paddingVertical: 12,
+    backgroundColor: Colors.surface,
+    borderTopWidth: 1,
+    borderColor: Colors.border,
+  },
+  multiActionCount: {
+    color: Colors.textPrimary,
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  multiDeleteBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: Colors.danger,
+    paddingHorizontal: 14,
+    paddingVertical: 9,
+    borderRadius: Radii.md,
+  },
+  multiDeleteBtnText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  toastBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginHorizontal: Space.lg,
+    marginBottom: Space.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.accentSurface,
+    borderWidth: 1,
+    borderColor: Colors.accentBorder,
+  },
+  toastText: {
+    color: Colors.accent,
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

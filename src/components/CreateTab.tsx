@@ -10,7 +10,19 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  ArrowDown,
+  ArrowUp,
+  ArrowsClockwise,
+  Broadcast,
+  CheckCircle,
+  FolderOpen,
+  Heart,
+  Image as ImageIcon,
+  SlidersHorizontal,
+  Tray,
+  X,
+} from 'phosphor-react-native';
 import { WaStickerBridge } from '../native/waSticker';
 import { Colors, Radii, Space } from '../theme';
 import type {
@@ -26,6 +38,7 @@ interface CreateTabProps {
   onToggleWatcher: () => void;
   onOpenSystemPicker: () => void;
   onOpenSettings: () => void;
+  onRefreshInbox: () => Promise<void>;
   onRemoveInboxItem: (uri: string) => void;
   onClearInbox: () => void;
 }
@@ -56,6 +69,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onToggleWatcher,
   onOpenSystemPicker,
   onOpenSettings,
+  onRefreshInbox,
   onRemoveInboxItem,
   onClearInbox,
 }) => {
@@ -65,6 +79,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
 
   const loadPage = useCallback(
@@ -141,6 +157,18 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     };
   }, [filter, sortAsc]);
 
+  const handleManualRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([loadPage(filter, sortAsc, 0), onRefreshInbox()]);
+      setToastMsg('Galerie & Aufnahmen aktualisiert');
+      setTimeout(() => setToastMsg(null), 2000);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   const handleEndReached = () => {
     if (!hasMore || loading || loadingMore) return;
     setLoadingMore(true);
@@ -182,10 +210,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               !watcherRunning && styles.primaryIconBadgeOff,
             ]}
           >
-            <Feather
-              name="radio"
-              size={16}
+            <Broadcast
+              size={17}
               color={watcherRunning ? Colors.accentOn : Colors.textSecondary}
+              weight={watcherRunning ? 'fill' : 'regular'}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -207,7 +235,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             pressed && { opacity: 0.85 },
           ]}
         >
-          <Feather name="folder" size={16} color={Colors.textSecondary} />
+          <FolderOpen size={17} color={Colors.textSecondary} weight="regular" />
           <Text style={styles.secondaryActionText}>Dateien</Text>
         </Pressable>
       </View>
@@ -252,7 +280,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   onPress={() => onRemoveInboxItem(cap.uri)}
                   style={styles.inboxDelBtn}
                 >
-                  <Feather name="x" size={11} color="#FFFFFF" />
+                  <X size={11} color="#FFFFFF" weight="bold" />
                 </Pressable>
               </Pressable>
             ))}
@@ -298,11 +326,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           }}
           style={styles.sortBtn}
         >
-          <Feather
-            name={sortAsc ? 'arrow-up' : 'arrow-down'}
-            size={13}
-            color={Colors.textSecondary}
-          />
+          {sortAsc ? (
+            <ArrowUp size={13} color={Colors.textSecondary} weight="regular" />
+          ) : (
+            <ArrowDown size={13} color={Colors.textSecondary} weight="regular" />
+          )}
           <Text style={styles.sortBtnText}>
             {sortAsc ? 'Älteste' : 'Neueste'}
           </Text>
@@ -318,22 +346,42 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         <Text style={styles.screenTitle}>Erstellen</Text>
         <View style={styles.topRight}>
           <Pressable
-            onPress={() => loadPage(filter, sortAsc, 0)}
+            onPress={handleManualRefresh}
+            disabled={refreshing}
             style={styles.iconBtn}
           >
-            <Feather name="refresh-cw" size={17} color={Colors.textSecondary} />
+            {refreshing ? (
+              <ActivityIndicator size="small" color={Colors.accent} />
+            ) : (
+              <ArrowsClockwise
+                size={18}
+                color={Colors.textSecondary}
+                weight="regular"
+              />
+            )}
           </Pressable>
           <Pressable onPress={onOpenSettings} style={styles.iconBtn}>
-            <Feather name="sliders" size={17} color={Colors.textSecondary} />
+            <SlidersHorizontal
+              size={18}
+              color={Colors.textSecondary}
+              weight="regular"
+            />
           </Pressable>
         </View>
       </View>
+
+      {toastMsg && (
+        <View style={styles.toastBanner}>
+          <CheckCircle size={15} color={Colors.accent} weight="fill" />
+          <Text style={styles.toastText}>{toastMsg}</Text>
+        </View>
+      )}
 
       {permissionDenied ? (
         <View style={styles.emptyWrap}>
           {listHeader}
           <View style={styles.emptyBox}>
-            <Feather name="image" size={28} color={Colors.textMuted} />
+            <ImageIcon size={28} color={Colors.textMuted} weight="regular" />
             <Text style={styles.emptyTitle}>Galerie-Zugriff benötigt</Text>
             <Text style={styles.emptyDesc}>
               Erlaube den Zugriff auf Fotos & Videos, damit du deine gesamte
@@ -364,7 +412,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </View>
             ) : (
               <View style={styles.emptyBox}>
-                <Feather name="inbox" size={24} color={Colors.textMuted} />
+                <Tray size={24} color={Colors.textMuted} weight="regular" />
                 <Text style={styles.emptyDesc}>
                   Keine Medien für diesen Filter gefunden.
                 </Text>
@@ -393,7 +441,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               />
               {item.isFavorite && (
                 <View style={styles.favBadge}>
-                  <Feather name="heart" size={10} color="#FFFFFF" />
+                  <Heart size={10} color="#FFFFFF" weight="fill" />
                 </View>
               )}
               {item.kind !== 'static' && (
@@ -706,5 +754,23 @@ const styles = StyleSheet.create({
   footerLoader: {
     paddingVertical: 16,
     alignItems: 'center',
+  },
+  toastBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    marginHorizontal: Space.lg,
+    marginBottom: Space.sm,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
+    borderRadius: Radii.md,
+    backgroundColor: Colors.accentSurface,
+    borderWidth: 1,
+    borderColor: Colors.accentBorder,
+  },
+  toastText: {
+    color: Colors.accent,
+    fontSize: 12,
+    fontWeight: '700',
   },
 });

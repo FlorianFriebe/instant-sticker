@@ -8,7 +8,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Lock, MagnifyingGlassPlus } from 'phosphor-react-native';
 import { Colors, Radii } from '../theme';
 import type {
   AspectLock,
@@ -743,14 +743,18 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           <View pointerEvents="box-none" style={styles.topOverlayPillWrap}>
             <View pointerEvents="none" style={styles.dimBadge}>
               {aspectLock !== 'free' && (
-                <Feather name="lock" size={10} color={Colors.accent} />
+                <Lock size={11} color={Colors.accent} weight="bold" />
               )}
               <Text style={styles.dimBadgeText}>{badgeLabel}</Text>
             </View>
 
             <View style={styles.zoomBtnsRow}>
               <Pressable onPress={handleZoomToCrop} style={styles.zoomActionBtn}>
-                <Feather name="zoom-in" size={12} color={Colors.accent} />
+                <MagnifyingGlassPlus
+                  size={13}
+                  color={Colors.accent}
+                  weight="bold"
+                />
                 <Text style={styles.zoomActionText}>
                   Ran{isZoomed ? ` ${effectiveViewTf.zoom.toFixed(1)}×` : ''}
                 </Text>

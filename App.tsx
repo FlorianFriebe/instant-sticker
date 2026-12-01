@@ -10,7 +10,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { PlusSquare, Stack } from 'phosphor-react-native';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
 import { PacksTab } from './src/components/PacksTab';
@@ -247,6 +247,7 @@ export default function App() {
                   refreshInboxAndSettings();
                   setSettingsOpen(true);
                 }}
+                onRefreshInbox={refreshInboxAndSettings}
                 onRemoveInboxItem={async (uri) => {
                   await WaStickerBridge.removeCapturedItem(uri);
                   await refreshInboxAndSettings();
@@ -280,12 +281,12 @@ export default function App() {
                 activeTab === 'create' && styles.navItemActive,
               ]}
             >
-              <Feather
-                name="plus-square"
-                size={20}
+              <PlusSquare
+                size={21}
                 color={
                   activeTab === 'create' ? Colors.accent : Colors.textSecondary
                 }
+                weight={activeTab === 'create' ? 'fill' : 'regular'}
               />
               <Text
                 style={[
@@ -307,12 +308,12 @@ export default function App() {
                 activeTab === 'packs' && styles.navItemActive,
               ]}
             >
-              <Feather
-                name="layers"
-                size={20}
+              <Stack
+                size={21}
                 color={
                   activeTab === 'packs' ? Colors.accent : Colors.textSecondary
                 }
+                weight={activeTab === 'packs' ? 'fill' : 'regular'}
               />
               <Text
                 style={[

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { SquaresFour, X } from 'phosphor-react-native';
 import { Colors, Radii, Space } from '../theme';
 import type { OverlaySettings } from '../types';
 
@@ -31,7 +31,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <View style={styles.header}>
             <Text style={styles.title}>Sticker-Fang-Einstellungen</Text>
             <Pressable onPress={onClose} style={styles.iconBtn}>
-              <Feather name="x" size={18} color={Colors.textSecondary} />
+              <X size={18} color={Colors.textSecondary} weight="regular" />
             </Pressable>
           </View>
 
@@ -57,7 +57,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <View style={styles.divider} />
 
           <Pressable onPress={onAddQuickTile} style={styles.tileBtn}>
-            <Feather name="grid" size={16} color={Colors.accent} />
+            <SquaresFour size={17} color={Colors.accent} weight="bold" />
             <Text style={styles.tileBtnText}>
               „Sticker-Fang“ in Schnellstartleiste legen
             </Text>

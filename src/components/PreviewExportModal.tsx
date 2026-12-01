@@ -10,7 +10,14 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  ArrowLeft,
+  ArrowSquareOut,
+  Check,
+  CheckCircle,
+  House,
+  Trash,
+} from 'phosphor-react-native';
 import { Colors, Radii, Space } from '../theme';
 import type { CreateStickerResult, StickerPackInfo } from '../types';
 
@@ -100,7 +107,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
           {/* Header */}
           <View style={styles.header}>
             <Pressable onPress={onBackToEdit} style={styles.backBtn}>
-              <Feather name="arrow-left" size={16} color={Colors.textPrimary} />
+              <ArrowLeft size={16} color={Colors.textPrimary} weight="regular" />
               <Text style={styles.backText}>Bearbeiten</Text>
             </Pressable>
             <Text style={styles.title}>
@@ -148,7 +155,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
             /* Success State */
             <View style={styles.successBox}>
               <View style={styles.successHeader}>
-                <Feather name="check-circle" size={20} color={Colors.accent} />
+                <CheckCircle size={22} color={Colors.accent} weight="fill" />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.successTitle}>
                     Gespeichert in „{saveResult.packName}“
@@ -167,15 +174,16 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 
               <View style={styles.successActions}>
                 <Pressable onPress={onOpenWhatsApp} style={styles.waBtn}>
-                  <Feather
-                    name="external-link"
-                    size={15}
+                  <ArrowSquareOut
+                    size={16}
                     color={Colors.accentOn}
+                    weight="bold"
                   />
                   <Text style={styles.waBtnText}>WhatsApp öffnen</Text>
                 </Pressable>
                 <Pressable onPress={onDoneNextSticker} style={styles.nextBtn}>
-                  <Text style={styles.nextBtnText}>Nächster Sticker</Text>
+                  <House size={16} color={Colors.textPrimary} weight="bold" />
+                  <Text style={styles.nextBtnText}>Fertig</Text>
                 </Pressable>
               </View>
 
@@ -188,11 +196,11 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                     originalDeleted && { opacity: 0.55 },
                   ]}
                 >
-                  <Feather
-                    name={originalDeleted ? 'check' : 'trash-2'}
-                    size={13}
-                    color={originalDeleted ? Colors.accent : Colors.textSecondary}
-                  />
+                  {originalDeleted ? (
+                    <Check size={14} color={Colors.accent} weight="bold" />
+                  ) : (
+                    <Trash size={14} color={Colors.textSecondary} weight="regular" />
+                  )}
                   <Text style={styles.deleteOriginalText}>
                     {originalDeleted
                       ? 'Original aus Galerie entfernt'
@@ -318,7 +326,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                   </View>
                 ) : (
                   <View style={styles.ctaInner}>
-                    <Feather name="check" size={17} color={Colors.accentOn} />
+                    <Check size={17} color={Colors.accentOn} weight="bold" />
                     <Text style={styles.saveCtaText}>In WhatsApp speichern</Text>
                   </View>
                 )}
@@ -584,6 +592,8 @@ const styles = StyleSheet.create({
   },
   nextBtn: {
     flex: 1,
+    flexDirection: 'row',
+    gap: 6,
     backgroundColor: Colors.elevated,
     borderWidth: 1,
     borderColor: Colors.border,

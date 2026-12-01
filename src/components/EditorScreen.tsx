@@ -8,7 +8,17 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Crop,
+  Crosshair,
+  Lock,
+  Scissors,
+  SlidersHorizontal,
+  TextT,
+  X,
+} from 'phosphor-react-native';
 import { WaStickerBridge } from '../native/waSticker';
 import { Colors, Radii, Space } from '../theme';
 import type {
@@ -43,11 +53,12 @@ const FORMAT_OPTIONS: { label: string; value: AspectLock }[] = [
   { label: '16:9', value: '16:9' },
 ];
 
-const CORNER_OPTIONS: { label: string; value: number }[] = [
-  { label: 'Eckig', value: 0 },
-  { label: 'Soft', value: 0.06 },
-  { label: 'Rund', value: 0.15 },
-  { label: 'Stark', value: 0.28 },
+const CORNER_OPTIONS: { id: string; value: number; iconRadius: number }[] = [
+  { id: 'sharp', value: 0, iconRadius: 0 },
+  { id: 'soft', value: 0.06, iconRadius: 2.5 },
+  { id: 'tiktok', value: 0.105, iconRadius: 4.5 },
+  { id: 'round', value: 0.18, iconRadius: 7 },
+  { id: 'pill', value: 0.3, iconRadius: 10 },
 ];
 
 const BORDER_OPTIONS: { label: string; value: BorderStyle }[] = [
@@ -89,7 +100,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   });
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
 
-  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.06);
+  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.105);
   const [borderStyle, setBorderStyle] = useState<BorderStyle>('none');
   const [thickBorder, setThickBorder] = useState(false);
 
@@ -260,26 +271,40 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
   const canDeleteOriginal = media.uri.startsWith('content://');
 
-  const modes: { id: EditorMode; label: string; icon: keyof typeof Feather.glyphMap }[] =
-    isAnimated
-      ? [
-          { id: 'crop', label: 'Zuschnitt', icon: 'crop' },
-          { id: 'style', label: 'Stil', icon: 'sliders' },
-          { id: 'text', label: 'Text', icon: 'type' },
-          { id: 'trim', label: 'Trimmen', icon: 'scissors' },
-        ]
-      : [
-          { id: 'crop', label: 'Zuschnitt', icon: 'crop' },
-          { id: 'style', label: 'Stil', icon: 'sliders' },
-          { id: 'text', label: 'Text', icon: 'type' },
-        ];
+  const modes: { id: EditorMode; label: string }[] = isAnimated
+    ? [
+        { id: 'crop', label: 'Zuschnitt' },
+        { id: 'style', label: 'Stil' },
+        { id: 'text', label: 'Text' },
+        { id: 'trim', label: 'Trimmen' },
+      ]
+    : [
+        { id: 'crop', label: 'Zuschnitt' },
+        { id: 'style', label: 'Stil' },
+        { id: 'text', label: 'Text' },
+      ];
+
+  const renderModeIcon = (id: EditorMode, active: boolean) => {
+    const color = active ? Colors.accent : Colors.textSecondary;
+    const weight = active ? 'bold' : 'regular';
+    switch (id) {
+      case 'crop':
+        return <Crop size={18} color={color} weight={weight} />;
+      case 'style':
+        return <SlidersHorizontal size={18} color={color} weight={weight} />;
+      case 'text':
+        return <TextT size={18} color={color} weight={weight} />;
+      case 'trim':
+        return <Scissors size={18} color={color} weight={weight} />;
+    }
+  };
 
   return (
     <View style={styles.root}>
       {/* Minimal Figma Top Bar */}
       <View style={styles.topBar}>
         <Pressable onPress={onBack} style={styles.backBtn}>
-          <Feather name="arrow-left" size={18} color={Colors.textPrimary} />
+          <ArrowLeft size={18} color={Colors.textPrimary} weight="regular" />
           <Text style={styles.backText}>Zurück</Text>
         </Pressable>
 
@@ -295,7 +320,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
         <Pressable onPress={handleOpenPreview} style={styles.nextCta}>
           <Text style={styles.nextCtaText}>Vorschau</Text>
-          <Feather name="arrow-right" size={15} color={Colors.accentOn} />
+          <ArrowRight size={15} color={Colors.accentOn} weight="bold" />
         </Pressable>
       </View>
 
@@ -321,6 +346,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                     startMs={trimStartMs}
                     endMs={trimEndMs}
                     speedMultiplier={speedMultiplier}
+                    paused={previewOpen}
                     scrubMs={scrubMs}
                     onProgressMs={setPlayheadMs}
                     box={box}
@@ -350,10 +376,10 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                     style={[styles.chip, active && styles.chipActive]}
                   >
                     {opt.value !== 'free' && (
-                      <Feather
-                        name="lock"
-                        size={11}
+                      <Lock
+                        size={12}
                         color={active ? Colors.accent : Colors.textSecondary}
+                        weight={active ? 'bold' : 'regular'}
                       />
                     )}
                     <Text
@@ -366,7 +392,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               })}
               <View style={styles.divV} />
               <Pressable onPress={handleRunSmartAutoCrop} style={styles.chip}>
-                <Feather name="crosshair" size={12} color={Colors.accent} />
+                <Crosshair size={13} color={Colors.accent} weight="bold" />
                 <Text style={styles.chipText}>Auto</Text>
               </Pressable>
               <Pressable
@@ -399,21 +425,24 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               >
                 <Text style={styles.subLabel}>Ecken</Text>
                 {CORNER_OPTIONS.map((opt) => {
-                  const active = cornerRadiusRatio === opt.value;
+                  const active = Math.abs(cornerRadiusRatio - opt.value) < 0.005;
                   return (
                     <Pressable
-                      key={opt.label}
+                      key={opt.id}
                       onPress={() => setCornerRadiusRatio(opt.value)}
-                      style={[styles.chip, active && styles.chipActive]}
+                      style={[styles.cornerIconBtn, active && styles.chipActive]}
                     >
-                      <Text
+                      <View
                         style={[
-                          styles.chipText,
-                          active && styles.chipTextActive,
+                          styles.cornerGlyph,
+                          {
+                            borderRadius: opt.iconRadius,
+                            borderColor: active
+                              ? Colors.accent
+                              : Colors.textSecondary,
+                          },
                         ]}
-                      >
-                        {opt.label}
-                      </Text>
+                      />
                     </Pressable>
                   );
                 })}
@@ -511,7 +540,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                     }}
                     style={[styles.chip, { marginLeft: 'auto' }]}
                   >
-                    <Feather name="x" size={12} color={Colors.textSecondary} />
+                    <X size={13} color={Colors.textSecondary} weight="regular" />
                     <Text style={styles.chipText}>Leeren</Text>
                   </Pressable>
                 )}
@@ -571,11 +600,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                 onPress={() => setMode(m.id)}
                 style={[styles.modeTab, active && styles.modeTabActive]}
               >
-                <Feather
-                  name={m.icon}
-                  size={17}
-                  color={active ? Colors.accent : Colors.textSecondary}
-                />
+                {renderModeIcon(m.id, active)}
                 <Text
                   style={[styles.modeLabel, active && styles.modeLabelActive]}
                 >
@@ -719,6 +744,21 @@ const styles = StyleSheet.create({
   chipActive: {
     backgroundColor: Colors.accentSurface,
     borderColor: Colors.accent,
+  },
+  cornerIconBtn: {
+    width: 38,
+    height: 32,
+    borderRadius: Radii.sm,
+    backgroundColor: Colors.elevated,
+    borderWidth: 1,
+    borderColor: Colors.border,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cornerGlyph: {
+    width: 18,
+    height: 18,
+    borderWidth: 2,
   },
   chipText: {
     color: Colors.textSecondary,

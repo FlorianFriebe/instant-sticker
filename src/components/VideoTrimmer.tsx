@@ -7,7 +7,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { CaretLeft, CaretRight } from 'phosphor-react-native';
 import { Colors, Radii } from '../theme';
 
 interface VideoTrimmerProps {
@@ -238,7 +238,7 @@ export const VideoTrimmer: React.FC<VideoTrimmerProps> = ({
               onResponderRelease={onReleaseEdge}
               onResponderTerminate={onReleaseEdge}
             >
-              <Feather name="chevron-left" size={14} color={Colors.accentOn} />
+              <CaretLeft size={14} color={Colors.accentOn} weight="bold" />
             </View>
 
             {/* Right (End) Handle */}
@@ -257,7 +257,7 @@ export const VideoTrimmer: React.FC<VideoTrimmerProps> = ({
               onResponderRelease={onReleaseEdge}
               onResponderTerminate={onReleaseEdge}
             >
-              <Feather name="chevron-right" size={14} color={Colors.accentOn} />
+              <CaretRight size={14} color={Colors.accentOn} weight="bold" />
             </View>
           </>
         )}

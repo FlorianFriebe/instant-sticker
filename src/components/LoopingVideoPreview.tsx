@@ -7,6 +7,8 @@ interface LoopingVideoPreviewProps {
   startMs: number;
   endMs: number;
   speedMultiplier?: number;
+  /** Pause while preview modal is open; auto-resumes when returning to editor */
+  paused?: boolean;
   /** When non-null (user is dragging Start/End handle), pause and scrub live to this timestamp */
   scrubMs?: number | null;
   onProgressMs?: (ms: number) => void;
@@ -23,14 +25,16 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   startMs,
   endMs,
   speedMultiplier = 1,
+  paused = false,
   scrubMs = null,
   onProgressMs,
   box,
 }) => {
   const player = useVideoPlayer(uri, (p) => {
-    p.loop = true;
+    // We manage looping strictly within [startMs..endMs] ourselves so native loop never jumps to 0s
+    p.loop = false;
     p.muted = true;
-    p.timeUpdateEventInterval = 0.06;
+    p.timeUpdateEventInterval = 0.05;
     p.playbackRate = speedMultiplier;
     p.play();
   });
@@ -45,9 +49,13 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     }
   }, [player, speedMultiplier]);
 
-  // Live scrubbing when dragging Start or End handle; resume loop on release
+  // Handle pause (e.g. Preview modal open), live scrubbing, and auto-resume when returning to editor
   useEffect(() => {
     try {
+      if (paused) {
+        player.pause();
+        return;
+      }
       if (scrubMs !== null) {
         player.pause();
         const targetSec = scrubMs / 1000;
@@ -55,34 +63,71 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         if (Math.abs(diff) > 0.02) {
           player.seekBy(diff);
         }
-      } else {
-        const startSec = startMs / 1000;
-        const endSec = endMs / 1000;
-        if (player.currentTime < startSec || player.currentTime >= endSec) {
-          player.seekBy(startSec - player.currentTime);
-        }
-        player.play();
+        return;
       }
+
+      const startSec = startMs / 1000;
+      const endSec = endMs / 1000;
+      if (
+        player.currentTime < startSec - 0.05 ||
+        player.currentTime >= endSec - 0.04
+      ) {
+        player.seekBy(startSec - player.currentTime);
+      }
+      player.play();
     } catch {
       // ignore transient seek before ready
     }
-  }, [player, scrubMs, startMs, endMs]);
+  }, [player, paused, scrubMs, startMs, endMs]);
 
+  // Strict trimmed-range loop enforcement via both timeUpdate, playToEnd, and a 60ms guard interval
   useEffect(() => {
-    const sub = player.addListener('timeUpdate', (payload) => {
-      if (scrubMs !== null) return;
-      const currentMs = payload.currentTime * 1000;
-      onProgressMs?.(currentMs);
-      const endSec = endMs / 1000;
-      const startSec = startMs / 1000;
-      if (endSec > startSec && payload.currentTime >= endSec) {
-        player.seekBy(startSec - payload.currentTime);
+    if (paused || scrubMs !== null) return;
+
+    const startSec = startMs / 1000;
+    const endSec = endMs / 1000;
+
+    const enforceRange = (currentSec: number) => {
+      onProgressMs?.(currentSec * 1000);
+      if (endSec > startSec + 0.05) {
+        if (currentSec >= endSec - 0.03 || currentSec < startSec - 0.12) {
+          try {
+            player.seekBy(startSec - currentSec);
+            player.play();
+          } catch {
+            // ignore
+          }
+        }
+      }
+    };
+
+    const timeSub = player.addListener('timeUpdate', (payload) => {
+      enforceRange(payload.currentTime);
+    });
+
+    const endSub = player.addListener('playToEnd', () => {
+      try {
+        player.seekBy(startSec - player.currentTime);
+        player.play();
+      } catch {
+        // ignore
       }
     });
+
+    const guard = setInterval(() => {
+      try {
+        enforceRange(player.currentTime);
+      } catch {
+        // ignore
+      }
+    }, 60);
+
     return () => {
-      sub.remove();
+      timeSub.remove();
+      endSub.remove();
+      clearInterval(guard);
     };
-  }, [player, startMs, endMs, scrubMs, onProgressMs]);
+  }, [player, startMs, endMs, paused, scrubMs, onProgressMs]);
 
   return (
     <View
