@@ -20,11 +20,19 @@ export interface MemeTextStyle {
   caps: boolean;
 }
 
+/**
+ * Free position of one meme text: centre as a fraction of the sticker (0..1)
+ * and a size factor relative to the default meme text size (0.4..3).
+ */
+export interface MemeTextBox {
+  x: number;
+  y: number;
+  scale: number;
+}
+
 export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';
 
 export type GalleryFilter = 'all' | 'screenshots' | 'animated' | 'favorites';
-
-export type TextSizePreset = 'S' | 'M' | 'L';
 
 export interface LoadedMedia {
   uri: string;
@@ -88,7 +96,8 @@ export interface StickerStyleConfig {
   borderColor: string;
   topText: string;
   bottomText: string;
-  textSizeScale: number;
+  topBox: MemeTextBox;
+  bottomBox: MemeTextBox;
   textStyle: MemeTextStyle;
   trimStartMs: number;
   trimEndMs: number;

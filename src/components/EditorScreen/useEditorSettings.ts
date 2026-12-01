@@ -7,10 +7,17 @@ import type {
   MemeTextStyle,
   NormalizedCrop,
   StickerStyleConfig,
-  TextSizePreset,
+  MemeTextBox,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
-import { DEFAULT_TEXT_STYLE, type EditorMode, TEXT_SIZE_MAP } from './editorOptions';
+import {
+  DEFAULT_BOTTOM_BOX,
+  DEFAULT_TEXT_STYLE,
+  DEFAULT_TOP_BOX,
+  type EditorMode,
+} from './editorOptions';
+
+export type TextField = 'top' | 'bottom';
 
 const MAX_RECENT_COLORS = 4;
 
@@ -41,7 +48,8 @@ export function useEditorSettings(media: LoadedMedia) {
 
   const [topText, setTopText] = useState('');
   const [bottomText, setBottomText] = useState('');
-  const [textSizePreset, setTextSizePreset] = useState<TextSizePreset>('M');
+  const [topBox, setTopBox] = useState<MemeTextBox>(DEFAULT_TOP_BOX);
+  const [bottomBox, setBottomBox] = useState<MemeTextBox>(DEFAULT_BOTTOM_BOX);
 
   const [trimStartMs, setTrimStartMs] = useState(0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
@@ -87,7 +95,6 @@ export function useEditorSettings(media: LoadedMedia) {
   }, [media.uri, media.kind, isAnimated]);
 
   const borderWidthPx = borderStyle === 'none' ? 0 : thickBorder ? 16 : 9;
-  const textSizeScale = TEXT_SIZE_MAP[textSizePreset];
 
   const selectAspect = (next: AspectLock) => {
     setAspectLock(next);
@@ -114,6 +121,14 @@ export function useEditorSettings(media: LoadedMedia) {
   const updateTextStyle = (patch: Partial<MemeTextStyle>) =>
     setTextStyle((prev) => ({ ...prev, ...patch }));
 
+  const setTextBox = (field: TextField, box: MemeTextBox) =>
+    (field === 'top' ? setTopBox : setBottomBox)(box);
+
+  const resetTextBoxes = () => {
+    setTopBox(DEFAULT_TOP_BOX);
+    setBottomBox(DEFAULT_BOTTOM_BOX);
+  };
+
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
       [hex, ...prev.filter((c) => c !== hex)].slice(0, MAX_RECENT_COLORS)
@@ -128,7 +143,8 @@ export function useEditorSettings(media: LoadedMedia) {
     borderColor,
     topText,
     bottomText,
-    textSizeScale,
+    topBox,
+    bottomBox,
     textStyle,
     trimStartMs,
     trimEndMs,
@@ -163,9 +179,10 @@ export function useEditorSettings(media: LoadedMedia) {
     setTopText,
     bottomText,
     setBottomText,
-    textSizePreset,
-    setTextSizePreset,
-    textSizeScale,
+    topBox,
+    bottomBox,
+    setTextBox,
+    resetTextBoxes,
     trimStartMs,
     trimEndMs,
     setTrimRange: (s: number, e: number) => {

@@ -2,6 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Colors, Radii } from '../../theme';
 import type {
+  MemeTextBox,
   MemeTextStyle,
   AspectLock,
   BorderStyle,
@@ -11,10 +12,12 @@ import type {
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropMasks } from './CropMasks';
+import { MemeTextLayer, type MemeTextField } from './MemeTextLayer';
 import { ZoomHud } from './ZoomHud';
 import { useCropGestures } from './useCropGestures';
 
 export { fitCropToAspectLock, getTargetPixelRatio } from './cropMath';
+export type { MemeTextField } from './MemeTextLayer';
 
 interface CropCanvasProps {
   media: LoadedMedia;
@@ -26,10 +29,14 @@ interface CropCanvasProps {
   borderWidthPx: number;
   topText?: string;
   bottomText?: string;
-  textSizeScale?: number;
+  topBox: MemeTextBox;
+  bottomBox: MemeTextBox;
+  /** Text mode: texts get frames and can be dragged and resized. */
+  textEditing?: boolean;
+  onChangeTextBox: (field: MemeTextField, box: MemeTextBox) => void;
   /** Used when `borderStyle` is 'custom'. */
   borderColor?: string;
-  textStyle?: MemeTextStyle;
+  textStyle: MemeTextStyle;
   videoRenderer?: (frameStyle: {
     width: number;
     height: number;
@@ -48,7 +55,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   borderWidthPx,
   topText = '',
   bottomText = '',
-  textSizeScale = 1,
+  topBox,
+  bottomBox,
+  textEditing = false,
+  onChangeTextBox,
   borderColor = '#FFFFFF',
   textStyle,
   videoRenderer,
@@ -102,17 +112,25 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             cornerRadiusRatio={cornerRadiusRatio}
             borderStyle={borderStyle}
             borderWidthPx={borderWidthPx}
-            topText={topText}
-            bottomText={bottomText}
-            textSizeScale={textSizeScale}
             borderColor={borderColor}
-            textStyle={textStyle}
           />
 
           <CropHandles cropPx={cropPx} />
 
           {/* Full Gesture Touch Capture Layer (1-finger crop/pan + 2-finger image zoom) */}
           <View style={StyleSheet.absoluteFill} {...responderProps} />
+
+          {/* Above the crop gestures so the texts can be grabbed in text mode. */}
+          <MemeTextLayer
+            cropPx={cropPx}
+            topText={topText}
+            bottomText={bottomText}
+            topBox={topBox}
+            bottomBox={bottomBox}
+            textStyle={textStyle}
+            editing={textEditing}
+            onChangeBox={onChangeTextBox}
+          />
 
           <ZoomHud
             aspectLock={aspectLock}

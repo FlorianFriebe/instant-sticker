@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import type { MemeTextStyle, OutlineWidth, TextSizePreset } from '../../types';
+import type { MemeTextStyle, OutlineWidth } from '../../types';
 import { SegmentedTabs } from '../ui';
 import { ColorRow } from './ColorRow';
 import { FONT_OPTIONS, OUTLINE_WIDTH_OPTIONS } from './editorOptions';
@@ -14,8 +14,8 @@ interface TextToolsProps {
   onChangeTopText: (text: string) => void;
   bottomText: string;
   onChangeBottomText: (text: string) => void;
-  textSizePreset: TextSizePreset;
-  onSelectTextSize: (size: TextSizePreset) => void;
+  /** Puts both texts back to their default place and size. */
+  onResetPositions: () => void;
   textStyle: MemeTextStyle;
   onChangeTextStyle: (patch: Partial<MemeTextStyle>) => void;
   recentColors: string[];
@@ -24,14 +24,13 @@ interface TextToolsProps {
 
 type Field = 'top' | 'bottom';
 
-/** Meme text (top/bottom), size, font, style toggles, colour and outline. */
+/** Meme text (top/bottom), position hint, font, style toggles, colour and outline. */
 export const TextTools: React.FC<TextToolsProps> = ({
   topText,
   onChangeTopText,
   bottomText,
   onChangeBottomText,
-  textSizePreset,
-  onSelectTextSize,
+  onResetPositions,
   textStyle,
   onChangeTextStyle,
   recentColors,
@@ -84,14 +83,16 @@ export const TextTools: React.FC<TextToolsProps> = ({
           {input('top', topText, onChangeTopText, 'Oben')}
           {input('bottom', bottomText, onChangeBottomText, 'Unten')}
         </View>
-      </ToolSection>
-      <ToolSection label="Größe">
-        <SegmentedTabs
-          height={36}
-          options={(['S', 'M', 'L'] as TextSizePreset[]).map((sz) => ({ value: sz, label: sz }))}
-          value={textSizePreset}
-          onChange={onSelectTextSize}
-        />
+        {hasText ? (
+          <View style={styles.hintRow}>
+            <Text style={[styles.hint, { color: colors.textSecondary }]}>
+              Im Bild ziehen zum Verschieben, Ecke ziehen zum Vergrößern.
+            </Text>
+            <Pressable onPress={onResetPositions} accessibilityRole="button" hitSlop={8}>
+              <Text style={[styles.clear, { color: colors.accent }]}>Zurücksetzen</Text>
+            </Pressable>
+          </View>
+        ) : null}
       </ToolSection>
       <ToolSection label="Schrift">
         <SegmentedTabs
@@ -160,4 +161,6 @@ const styles = StyleSheet.create({
     fontSize: FontSize.md,
   },
   clear: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  hintRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  hint: { flex: 1, fontFamily: Fonts.regular, fontSize: FontSize.sm },
 });

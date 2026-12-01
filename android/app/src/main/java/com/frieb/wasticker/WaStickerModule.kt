@@ -76,7 +76,20 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     )
     return copy(
       borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
-      textStyle = text
+      textStyle = text,
+      topBox = options.optTextBox("topText"),
+      bottomBox = options.optTextBox("bottomText")
+    )
+  }
+
+  /** Reads `<prefix>X`, `<prefix>Y`, `<prefix>Scale`; null when the box is not sent. */
+  private fun ReadableMap.optTextBox(prefix: String): MemeTextBox? {
+    val keys = listOf("${prefix}X", "${prefix}Y", "${prefix}Scale")
+    if (keys.any { !hasKey(it) || isNull(it) }) return null
+    return MemeTextBox(
+      x = getDouble(keys[0]).toFloat(),
+      y = getDouble(keys[1]).toFloat(),
+      scale = getDouble(keys[2]).toFloat()
     )
   }
 
