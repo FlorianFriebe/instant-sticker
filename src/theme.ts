@@ -49,6 +49,14 @@ export interface ThemeColors {
   inverse: string;
   inverseText: string;
   backdrop: string;
+  /** Floating bottom navigation pill and its inactive labels. */
+  nav: string;
+  navText: string;
+  /** Placeholder behind thumbnails while they load. */
+  thumb: string;
+  /** Small badges (duration, GIF) drawn on top of thumbnails. */
+  mediaBadge: string;
+  mediaBadgeText: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -76,6 +84,11 @@ export const LightColors: ThemeColors = {
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   backdrop: 'rgba(0, 0, 0, 0.45)',
+  nav: Brand.anthracite,
+  navText: '#BDBDBD',
+  thumb: '#D6D6D6',
+  mediaBadge: 'rgba(0, 0, 0, 0.55)',
+  mediaBadgeText: Brand.white,
 };
 
 export const DarkColors: ThemeColors = {
@@ -103,6 +116,11 @@ export const DarkColors: ThemeColors = {
   inverse: '#F2F2F2',
   inverseText: '#141414',
   backdrop: 'rgba(0, 0, 0, 0.6)',
+  nav: '#2E2E2E',
+  navText: '#BDBDBD',
+  thumb: '#2E2E2E',
+  mediaBadge: 'rgba(0, 0, 0, 0.55)',
+  mediaBadgeText: Brand.white,
 };
 
 /**
