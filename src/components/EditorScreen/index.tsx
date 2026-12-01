@@ -9,7 +9,8 @@ import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
 import { BottomSheet } from '../ui';
 import { CropTools } from './CropTools';
-import { modeLabel } from './editorOptions';
+import { CutoutTools } from './CutoutTools';
+import { modeLabel, subjectOutlinePreview } from './editorOptions';
 import { EditorTopBar } from './EditorTopBar';
 import { ModeBar } from './ModeBar';
 import { StyleTools } from './StyleTools';
@@ -46,6 +47,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     onPacksUpdated,
   });
 
+  // Cut-outs have no frame: corners and border become the outline around the subject.
+  const cutoutShown = s.cutout.active && !s.cutout.showOriginal;
+
   const badgeLabel = s.autoDetectedTikTok
     ? 'TikTok erkannt'
     : isAnimated
@@ -63,9 +67,15 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           crop={s.crop}
           aspectLock={s.aspectLock}
           onCommitCrop={s.setCrop}
-          cornerRadiusRatio={s.cornerRadiusRatio}
-          borderStyle={s.borderStyle}
+          cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
+          borderStyle={cutoutShown ? 'none' : s.borderStyle}
           borderWidthPx={s.borderWidthPx}
+          cutoutUri={cutoutShown ? s.cutout.activeUri : null}
+          subjectOutline={
+            cutoutShown && s.cutout.outline
+              ? subjectOutlinePreview(s.borderStyle, s.borderColor, s.borderWidthPx)
+              : null
+          }
           topText={s.topText}
           bottomText={s.bottomText}
           topBox={s.topBox}
@@ -142,6 +152,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               onRememberColor={s.rememberColor}
             />
           )}
+
+          {s.mode === 'cutout' && s.cutout.available && <CutoutTools cutout={s.cutout} />}
 
           {s.mode === 'trim' && isAnimated && (
             <TrimTools

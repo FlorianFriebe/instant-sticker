@@ -11,6 +11,7 @@ import type {
   SmartCropResult,
   StickerPackInfo,
   StickerStyleConfig,
+  SubjectCutoutResult,
 } from '../types';
 
 /** Flat style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -31,6 +32,8 @@ interface NativeStyleOptions {
   bottomTextX: number;
   bottomTextY: number;
   bottomTextScale: number;
+  cutout: boolean;
+  subjectOutline: boolean;
 }
 
 function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
@@ -52,6 +55,8 @@ function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     bottomTextX: cfg.bottomBox.x,
     bottomTextY: cfg.bottomBox.y,
     bottomTextScale: cfg.bottomBox.scale,
+    cutout: cfg.cutoutUri !== null,
+    subjectOutline: cfg.subjectOutline,
   };
 }
 
@@ -66,6 +71,7 @@ interface NativeWaStickerModuleType {
     offset: number
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
+  segmentSubject(uri: string): Promise<SubjectCutoutResult>;
   renderStickerPreview(options: {
     uri: string;
     kind: string;
@@ -194,13 +200,18 @@ export const WaStickerBridge = {
     return NativeWaSticker.detectSmartCrop(uri, kind);
   },
 
+  /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
+  async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
+    return requireNative().segmentSubject(uri);
+  },
+
   async renderStickerPreview(
     uri: string,
     kind: string,
     cfg: StickerStyleConfig
   ): Promise<PreviewRenderResult> {
     return requireNative().renderStickerPreview({
-      uri,
+      uri: cfg.cutoutUri ?? uri,
       kind,
       cropX: cfg.crop.x,
       cropY: cfg.crop.y,
@@ -280,7 +291,7 @@ export const WaStickerBridge = {
     input: CreateStickerInput
   ): Promise<CreateStickerResult> {
     return requireNative().createAndAddSticker({
-      uri: input.uri,
+      uri: input.cutoutUri ?? input.uri,
       kind: input.kind,
       cropX: input.crop.x,
       cropY: input.crop.y,

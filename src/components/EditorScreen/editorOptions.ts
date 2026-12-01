@@ -1,17 +1,20 @@
+import { Colors } from '../../theme';
 import type {
   AspectLock,
+  BorderStyle,
   MemeFont,
   MemeTextBox,
   MemeTextStyle,
   OutlineWidth,
 } from '../../types';
 
-export type EditorMode = 'crop' | 'style' | 'text' | 'trim';
+export type EditorMode = 'crop' | 'style' | 'text' | 'cutout' | 'trim';
 
 const MODE_LABELS: Record<EditorMode, string> = {
   crop: 'Zuschnitt',
   style: 'Stil',
   text: 'Text',
+  cutout: 'Freistellen',
   trim: 'Trimmen',
 };
 
@@ -76,3 +79,21 @@ export const SPEED_TICKS = [0.5, 1, 1.5, 2];
 /** Default positions of the two meme texts (centre, fraction of the sticker). */
 export const DEFAULT_TOP_BOX: MemeTextBox = { x: 0.5, y: 0.14, scale: 1 };
 export const DEFAULT_BOTTOM_BOX: MemeTextBox = { x: 0.5, y: 0.86, scale: 1 };
+
+/**
+ * Sticker outline around a cut-out, as drawn natively: colour from the border
+ * setting ("Ohne" falls back to white), radius 9 px or 14 px with thick border.
+ */
+export function subjectOutlinePreview(
+  borderStyle: BorderStyle,
+  borderColor: string,
+  borderWidthPx: number
+): { color: string; radius512: number } {
+  const color =
+    borderStyle === 'black'
+      ? Colors.stickerBorderBlack
+      : borderStyle === 'custom'
+      ? borderColor
+      : Colors.stickerBorderWhite;
+  return { color, radius512: borderWidthPx >= 16 ? 14 : 9 };
+}

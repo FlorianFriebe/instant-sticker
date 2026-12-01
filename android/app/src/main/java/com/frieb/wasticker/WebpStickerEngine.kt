@@ -9,6 +9,7 @@ import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
+import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.RectF
 import android.media.MediaMetadataRetriever
@@ -52,7 +53,11 @@ object WebpStickerEngine {
     val textStyle: MemeTextStyle = MemeTextStyle(),
     /** Free text positions; null keeps the classic top/bottom layout. */
     val topBox: MemeTextBox? = null,
-    val bottomBox: MemeTextBox? = null
+    val bottomBox: MemeTextBox? = null,
+    /** Source is a transparent cut-out: no corner clip and no frame border. */
+    val cutout: Boolean = false,
+    /** With [cutout]: sticker outline around the subject in the border colour. */
+    val subjectOutline: Boolean = false
   )
 
   data class EncodedStickerOutput(
@@ -81,7 +86,22 @@ object WebpStickerEngine {
    * preserving non-square aspect ratio, applying rounded corners & optional border.
    */
   fun renderCroppedStickerFrame(source: Bitmap, spec: CropStyleSpec): Bitmap {
-    val layout = StickerGeometry.computeLayout(
+    val outlineRadius =
+      if (spec.cutout && spec.subjectOutline) CutoutGeometry.outlineRadius(spec.borderWidthPx) else 0f
+    val layout = if (spec.cutout) {
+      // Reserve the outline's room the same way a frame border would.
+      StickerGeometry.computeLayout(
+        srcWidth = source.width,
+        srcHeight = source.height,
+        cropX = spec.cropX,
+        cropY = spec.cropY,
+        cropWidth = spec.cropWidth,
+        cropHeight = spec.cropHeight,
+        cornerRadiusRatio = 0f,
+        borderStyle = if (outlineRadius > 0f) "outline" else "none",
+        borderWidthPx = (outlineRadius * 2f).roundToInt()
+      ).copy(cornerRadius = 0f, hasBorder = false)
+    } else StickerGeometry.computeLayout(
       srcWidth = source.width,
       srcHeight = source.height,
       cropX = spec.cropX,
@@ -109,6 +129,18 @@ object WebpStickerEngine {
     val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
     val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
 
+    if (outlineRadius > 0f) {
+      val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+        colorFilter = PorterDuffColorFilter(stickerBorderColor(spec), PorterDuff.Mode.SRC_IN)
+      }
+      val shifted = RectF()
+      for ((dx, dy) in CutoutGeometry.outlineOffsets(outlineRadius)) {
+        shifted.set(dstRect)
+        shifted.offset(dx, dy)
+        canvas.drawBitmap(source, srcRect, shifted, outlinePaint)
+      }
+    }
+
     val clipSave = canvas.save()
     if (radius > 0.5f) {
       val clipPath = Path().apply {
@@ -123,12 +155,7 @@ object WebpStickerEngine {
       val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = strokeW
-        color = when (spec.borderStyle) {
-          "white" -> Color.WHITE
-          "black" -> Color.rgb(18, 18, 18)
-          "custom" -> spec.borderColor
-          else -> Color.WHITE
-        }
+        color = stickerBorderColor(spec)
       }
       if (radius > 0.5f) {
         canvas.drawRoundRect(dstRect, radius, radius, borderPaint)
@@ -144,6 +171,12 @@ object WebpStickerEngine {
     }
 
     return out
+  }
+
+  private fun stickerBorderColor(spec: CropStyleSpec): Int = when (spec.borderStyle) {
+    "black" -> Color.rgb(18, 18, 18)
+    "custom" -> spec.borderColor
+    else -> Color.WHITE
   }
 
   private fun drawMemeText(
