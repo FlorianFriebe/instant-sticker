@@ -32,3 +32,42 @@ Sobald du ein Versions-Tag pusht (z. B. `v2.1.0`), baut der GitHub-Actions-Workf
 git tag v2.1.0
 git push origin v2.1.0
 ```
+
+## Release-Signatur (eigener Schlüssel)
+Release-APKs werden mit einem privaten Schlüssel signiert, der **nie im Repository liegt**. Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist wie die installierte App. Ohne eigenen Schlüssel könnte also jeder eine APK bauen, die sich über deine App installiert.
+
+### 1. Schlüssel einmalig erzeugen
+```powershell
+keytool -genkeypair -v -keystore instant-sticker-release.jks -alias instant-sticker -keyalg RSA -keysize 4096 -validity 10000
+```
+Bewahre `instant-sticker-release.jks` und die Passwörter sicher auf (z. B. im Passwort-Manager). **Geht der Schlüssel verloren, können bestehende Installationen keine Updates mehr bekommen.** `*.jks` ist in `.gitignore` eingetragen.
+
+### 2. GitHub-Secrets anlegen
+Unter *Settings → Secrets and variables → Actions → New repository secret*:
+
+| Secret | Inhalt |
+| :--- | :--- |
+| `INSTANT_STICKER_KEYSTORE_BASE64` | Keystore als Base64 (siehe unten) |
+| `INSTANT_STICKER_KEYSTORE_PASSWORD` | Keystore-Passwort |
+| `INSTANT_STICKER_KEY_ALIAS` | `instant-sticker` |
+| `INSTANT_STICKER_KEY_PASSWORD` | Schlüssel-Passwort |
+
+```powershell
+# Windows: Base64 in die Zwischenablage kopieren
+[Convert]::ToBase64String([IO.File]::ReadAllBytes("instant-sticker-release.jks")) | Set-Clipboard
+# Linux/macOS
+base64 -w0 instant-sticker-release.jks
+```
+
+Fehlt eines der Secrets, bricht der Release-Workflow ab, statt eine mit dem Debug-Schlüssel signierte APK zu veröffentlichen.
+
+### 3. Lokal signiert bauen (optional)
+Setze dieselben Werte als Umgebungsvariablen (oder in `~/.gradle/gradle.properties`), mit `INSTANT_STICKER_KEYSTORE_FILE` als Pfad zur `.jks`-Datei:
+
+```powershell
+$env:INSTANT_STICKER_KEYSTORE_FILE = "C:\pfad\zu\instant-sticker-release.jks"
+$env:INSTANT_STICKER_KEYSTORE_PASSWORD = "..."
+$env:INSTANT_STICKER_KEY_ALIAS = "instant-sticker"
+$env:INSTANT_STICKER_KEY_PASSWORD = "..."
+```
+Ohne diese Variablen wird die Release-APK lokal mit dem Debug-Schlüssel signiert. Sie lässt sich dann nicht über eine offizielle Version installieren.

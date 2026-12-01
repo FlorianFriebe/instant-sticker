@@ -31,7 +31,7 @@ import kotlin.math.roundToInt
  */
 object WebpStickerEngine {
 
-  private const val STICKER_SIZE = 512
+  private const val STICKER_SIZE = StickerGeometry.STICKER_SIZE
   private const val MAX_STATIC_BYTES = 98 * 1024
   private const val MAX_ANIMATED_BYTES = 490 * 1024
   private const val MAX_DURATION_MS = 10_000L
@@ -75,44 +75,33 @@ object WebpStickerEngine {
    * preserving non-square aspect ratio, applying rounded corners & optional border.
    */
   fun renderCroppedStickerFrame(source: Bitmap, spec: CropStyleSpec): Bitmap {
-    val srcW = source.width.coerceAtLeast(1)
-    val srcH = source.height.coerceAtLeast(1)
-
-    val cx = spec.cropX.coerceIn(0f, 0.98f)
-    val cy = spec.cropY.coerceIn(0f, 0.98f)
-    val cw = spec.cropWidth.coerceIn(0.02f, 1f - cx)
-    val ch = spec.cropHeight.coerceIn(0.02f, 1f - cy)
-
-    val srcLeft = (cx * srcW).roundToInt().coerceIn(0, srcW - 1)
-    val srcTop = (cy * srcH).roundToInt().coerceIn(0, srcH - 1)
-    val srcRight = ((cx + cw) * srcW).roundToInt().coerceIn(srcLeft + 1, srcW)
-    val srcBottom = ((cy + ch) * srcH).roundToInt().coerceIn(srcTop + 1, srcH)
-
-    val cropW = (srcRight - srcLeft).toFloat()
-    val cropH = (srcBottom - srcTop).toFloat()
-
-    val hasBorder = spec.borderStyle != "none" && spec.borderWidthPx > 0
-    val strokeW = if (hasBorder) spec.borderWidthPx.toFloat().coerceIn(2f, 28f) else 0f
-    // Leave margin for stroke so outer edge never gets clipped at 0 or 512
-    val margin = if (hasBorder) (strokeW / 2f + 2f) else 0f
-    val maxAvail = STICKER_SIZE - margin * 2f
-
-    val scale = min(maxAvail / cropW, maxAvail / cropH)
-    val dstW = (cropW * scale).coerceAtLeast(4f)
-    val dstH = (cropH * scale).coerceAtLeast(4f)
-    val dstLeft = (STICKER_SIZE - dstW) / 2f
-    val dstTop = (STICKER_SIZE - dstH) / 2f
-    val dstRect = RectF(dstLeft, dstTop, dstLeft + dstW, dstTop + dstH)
-
-    val minSide = min(dstW, dstH)
-    val radius = (minSide * spec.cornerRadiusRatio.coerceIn(0f, 0.5f)).coerceAtLeast(0f)
+    val layout = StickerGeometry.computeLayout(
+      srcWidth = source.width,
+      srcHeight = source.height,
+      cropX = spec.cropX,
+      cropY = spec.cropY,
+      cropWidth = spec.cropWidth,
+      cropHeight = spec.cropHeight,
+      cornerRadiusRatio = spec.cornerRadiusRatio,
+      borderStyle = spec.borderStyle,
+      borderWidthPx = spec.borderWidthPx
+    )
+    val dstRect = RectF(
+      layout.dstLeft,
+      layout.dstTop,
+      layout.dstLeft + layout.dstWidth,
+      layout.dstTop + layout.dstHeight
+    )
+    val radius = layout.cornerRadius
+    val hasBorder = layout.hasBorder
+    val strokeW = layout.borderStrokeWidth
 
     val out = Bitmap.createBitmap(STICKER_SIZE, STICKER_SIZE, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(out)
     canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
 
     val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-    val srcRect = Rect(srcLeft, srcTop, srcRight, srcBottom)
+    val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
 
     val clipSave = canvas.save()
     if (radius > 0.5f) {
@@ -159,8 +148,7 @@ object WebpStickerEngine {
   ) {
     if (rawText.isBlank()) return
     val text = rawText.uppercase()
-    val baseSize = (min(rect.width(), rect.height()) * 0.145f * scale.coerceIn(0.65f, 1.5f))
-      .coerceIn(22f, 84f)
+    val baseSize = StickerGeometry.memeTextBaseSize(rect.width(), rect.height(), scale)
 
     val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
       color = Color.WHITE
@@ -182,7 +170,7 @@ object WebpStickerEngine {
 
     // Fit text cleanly inside rect width (wrap up to 2 lines if needed)
     val maxTextW = (rect.width() * 0.90f).coerceAtLeast(60f)
-    val lines = wrapLines(text, fillPaint, maxTextW)
+    val lines = StickerGeometry.wrapLines(text, maxTextW) { fillPaint.measureText(it) }
     val lineHeight = baseSize * 1.12f
     val cx = rect.centerX()
 
@@ -202,31 +190,6 @@ object WebpStickerEngine {
         y += lineHeight
       }
     }
-  }
-
-  private fun wrapLines(text: String, paint: Paint, maxW: Float): List<String> {
-    if (paint.measureText(text) <= maxW) return listOf(text)
-    val words = text.split(Regex("\\s+"))
-    if (words.size <= 1) return listOf(text)
-    val lines = mutableListOf<String>()
-    var current = words[0]
-    for (i in 1 until words.size) {
-      val candidate = "$current ${words[i]}"
-      if (paint.measureText(candidate) <= maxW) {
-        current = candidate
-      } else {
-        lines.add(current)
-        current = words[i]
-        if (lines.size == 1 && i < words.size - 1) {
-          // Put remainder on 2nd line
-          val rest = words.subList(i, words.size).joinToString(" ")
-          lines.add(rest)
-          return lines
-        }
-      }
-    }
-    lines.add(current)
-    return lines.take(2)
   }
 
   data class PreviewRenderResult(
@@ -262,7 +225,7 @@ object WebpStickerEngine {
       return PreviewRenderResult(listOf(outFile), 0)
     }
 
-    val safeSpeed = speedMultiplier.coerceIn(0.4f, 2.5f)
+    val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
     val maxPreviewFrames = 24
     val sourceFrames: List<Pair<Bitmap, Int>> = if (kind == "gif") {
       val rawBytes = openInputBytes(context, uri)
@@ -273,7 +236,7 @@ object WebpStickerEngine {
           extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
         else -> emptyList()
       }
-      val kept = subsampleFrames(decoded, maxPreviewFrames)
+      val kept = StickerGeometry.subsampleFrames(decoded, maxPreviewFrames)
       val keptSet = kept.map { it.first }.toSet()
       decoded.forEach { (b, _) -> if (b !in keptSet && !b.isRecycled) b.recycle() }
       kept
@@ -285,10 +248,7 @@ object WebpStickerEngine {
       throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
     }
 
-    val totalRawMs = sourceFrames.sumOf { it.second }.coerceAtLeast(300)
-    val perFrameMs = ((totalRawMs.toFloat() / sourceFrames.size.toFloat()) / safeSpeed)
-      .roundToInt()
-      .coerceIn(33, 500)
+    val perFrameMs = StickerGeometry.previewFrameDurationMs(sourceFrames.map { it.second }, safeSpeed)
 
     val outFiles = ArrayList<File>(sourceFrames.size)
     try {
@@ -337,9 +297,7 @@ object WebpStickerEngine {
       if (allFrames.isEmpty()) return emptyList()
       try {
         for (i in 0 until safeCount) {
-          val idx = ((i.toFloat() / max(1, safeCount - 1)) * (allFrames.size - 1))
-            .roundToInt()
-            .coerceIn(0, allFrames.size - 1)
+          val idx = StickerGeometry.thumbnailFrameIndex(i, safeCount, allFrames.size)
           val bmp = allFrames[idx].first
           val scaled = scaleThumb(bmp, 120)
           val f = File(thumbDir, "t_${stamp}_$i.jpg")
@@ -461,7 +419,7 @@ object WebpStickerEngine {
     trimEndMs: Long,
     speedMultiplier: Float = 1.0f
   ): EncodedStickerOutput {
-    val safeSpeed = speedMultiplier.coerceIn(0.4f, 2.5f)
+    val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
     val rawBytes = if (kind == "gif") {
       context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
     } else null
@@ -481,7 +439,7 @@ object WebpStickerEngine {
 
     // Apply playback speed multiplier cleanly to frame durations
     val speedAdjusted = sourceFrames.map { (bmp, dur) ->
-      bmp to (dur / safeSpeed).roundToInt().coerceIn(20, 10_000)
+      bmp to StickerGeometry.speedAdjustedDurationMs(dur, safeSpeed)
     }
 
     // Ensure at least 2 frames so WhatsApp always treats it as animated
@@ -522,7 +480,7 @@ object WebpStickerEngine {
 
     try {
       for (preset in presets) {
-        val subsampled = subsampleFrames(stickerFrames, preset.maxFrames)
+        val subsampled = StickerGeometry.subsampleFrames(stickerFrames, preset.maxFrames)
         val payloads = subsampled.map { (bmp, durMs) ->
           val single = compressSingleWebp(bmp, preset.quality)
           WebpAnimMuxer.extractFrameSubChunks(single, durMs)
@@ -554,22 +512,6 @@ object WebpStickerEngine {
       animated = true,
       frameCount = chosenCount
     )
-  }
-
-  private fun subsampleFrames(
-    frames: List<Pair<Bitmap, Int>>,
-    maxFrames: Int
-  ): List<Pair<Bitmap, Int>> {
-    if (frames.size <= maxFrames || maxFrames < 2) return frames
-    val totalDuration = frames.sumOf { it.second }.coerceAtLeast(100)
-    val out = ArrayList<Pair<Bitmap, Int>>(maxFrames)
-    val step = frames.size.toDouble() / maxFrames.toDouble()
-    val perFrameDuration = (totalDuration / maxFrames).coerceIn(24, 10_000)
-    for (i in 0 until maxFrames) {
-      val idx = (i * step).toInt().coerceIn(0, frames.size - 1)
-      out.add(frames[idx].first to perFrameDuration)
-    }
-    return out
   }
 
   private fun extractGifFrames(
@@ -611,7 +553,7 @@ object WebpStickerEngine {
     decoder.clear()
     // Cap raw frame count in memory to 70 frames
     if (collected.size > 70) {
-      val kept = subsampleFrames(collected, 65)
+      val kept = StickerGeometry.subsampleFrames(collected, 65)
       val keptSet = kept.map { it.first }.toSet()
       collected.forEach { (b, _) ->
         if (b !in keptSet && !b.isRecycled) b.recycle()
@@ -855,9 +797,5 @@ object WebpStickerEngine {
     return out.toByteArray()
   }
 
-  fun isGifHeader(bytes: ByteArray): Boolean {
-    if (bytes.size < 6) return false
-    val hdr = String(bytes, 0, 6, Charsets.US_ASCII)
-    return hdr == "GIF87a" || hdr == "GIF89a"
-  }
+  fun isGifHeader(bytes: ByteArray): Boolean = StickerGeometry.isGifHeader(bytes)
 }
