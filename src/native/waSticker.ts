@@ -108,6 +108,8 @@ interface NativeWaStickerModuleType {
   updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;
   getAppearanceMode(): Promise<string>;
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
+  isOnboardingDone(): Promise<boolean>;
+  setOnboardingDone(done: boolean): Promise<boolean>;
   pickMedia(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createAndAddSticker(options: {
@@ -293,6 +295,17 @@ export const WaStickerBridge = {
   async setAppearanceMode(mode: AppearanceMode): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.setAppearanceMode(mode);
+  },
+
+  /** True once the intro was finished or skipped; also true outside Android. */
+  async isOnboardingDone(): Promise<boolean> {
+    if (!NativeWaSticker) return true;
+    return NativeWaSticker.isOnboardingDone();
+  },
+
+  async setOnboardingDone(done = true): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setOnboardingDone(done);
   },
 
   async pickMedia(): Promise<LoadedMedia | null> {

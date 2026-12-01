@@ -15,6 +15,7 @@ object OverlayPrefs {
   private const val KEY_AUTO_OPEN = "watcher_auto_open"
   private const val KEY_INBOX = "captured_inbox_json"
   private const val KEY_APPEARANCE = "appearance_mode"
+  private const val KEY_ONBOARDING_DONE = "onboarding_done"
   private val APPEARANCE_MODES = setOf("system", "light", "dark")
 
   data class CapturedItem(
@@ -39,6 +40,13 @@ object OverlayPrefs {
 
   fun setAppearanceMode(context: Context, mode: String) {
     prefs(context).edit().putString(KEY_APPEARANCE, normalizeAppearanceMode(mode)).apply()
+  }
+
+  fun isOnboardingDone(context: Context): Boolean =
+    prefs(context).getBoolean(KEY_ONBOARDING_DONE, false)
+
+  fun setOnboardingDone(context: Context, done: Boolean) {
+    prefs(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
   }
 
   fun normalizeAppearanceMode(mode: String?): String =
