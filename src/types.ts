@@ -37,6 +37,9 @@ export interface GalleryPageResult {
   hasMore: boolean;
 }
 
+/** "Erscheinungsbild" setting: follow the system or force light/dark. */
+export type AppearanceMode = 'system' | 'light' | 'dark';
+
 export interface OverlaySettings {
   autoOpenEnabled: boolean;
 }

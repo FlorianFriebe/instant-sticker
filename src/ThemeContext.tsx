@@ -1,9 +1,10 @@
-import React, { createContext, useContext, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
+import { WaStickerBridge } from './native/waSticker';
 import { DarkColors, LightColors, type ThemeColors } from './theme';
+import type { AppearanceMode } from './types';
 
-/** "Erscheinungsbild" setting: follow the system or force light/dark. */
-export type AppearanceMode = 'system' | 'light' | 'dark';
+export type { AppearanceMode };
 
 export interface ThemeValue {
   colors: ThemeColors;
@@ -21,12 +22,24 @@ interface ThemeProviderProps {
 
 export function ThemeProvider({ initialMode = 'system', children }: ThemeProviderProps) {
   const systemScheme = useColorScheme();
-  const [mode, setMode] = useState<AppearanceMode>(initialMode);
+  const [mode, setModeState] = useState<AppearanceMode>(initialMode);
+
+  // Load the saved "Erscheinungsbild" once; outside Android this stays "system".
+  useEffect(() => {
+    WaStickerBridge.getAppearanceMode()
+      .then(setModeState)
+      .catch(() => {});
+  }, []);
+
+  const setMode = useCallback((next: AppearanceMode) => {
+    setModeState(next);
+    WaStickerBridge.setAppearanceMode(next).catch(() => {});
+  }, []);
   const isDark = mode === 'dark' || (mode === 'system' && systemScheme === 'dark');
 
   const value = useMemo<ThemeValue>(
     () => ({ colors: isDark ? DarkColors : LightColors, isDark, mode, setMode }),
-    [isDark, mode],
+    [isDark, mode, setMode],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
