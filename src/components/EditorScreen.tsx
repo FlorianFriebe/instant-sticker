@@ -20,7 +20,7 @@ import {
   X,
 } from 'phosphor-react-native';
 import { WaStickerBridge } from '../native/waSticker';
-import { Colors, Radii, Space } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 import type {
   AspectLock,
   BorderStyle,
@@ -661,25 +661,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     paddingVertical: 6,
-    paddingHorizontal: 4,
+    paddingHorizontal: Space.xs,
   },
   backText: {
     color: Colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '600',
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.semibold,
   },
   centerBadge: {
     backgroundColor: Colors.surface,
     borderWidth: 1,
     borderColor: Colors.border,
     paddingHorizontal: 10,
-    paddingVertical: 4,
+    paddingVertical: Space.xs,
     borderRadius: Radii.pill,
   },
   centerBadgeText: {
     color: Colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
   },
   nextCta: {
     flexDirection: 'row',
@@ -687,13 +687,13 @@ const styles = StyleSheet.create({
     gap: 5,
     backgroundColor: Colors.accent,
     paddingHorizontal: 14,
-    paddingVertical: 8,
+    paddingVertical: Space.sm,
     borderRadius: Radii.md,
   },
   nextCtaText: {
     color: Colors.accentOn,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.heavy,
   },
   canvasWrap: {
     flex: 1,
@@ -715,7 +715,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    paddingRight: 8,
+    paddingRight: Space.sm,
   },
   divV: {
     width: 1,
@@ -725,15 +725,15 @@ const styles = StyleSheet.create({
   },
   subLabel: {
     color: Colors.textMuted,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
     textTransform: 'uppercase',
     width: 44,
   },
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: Space.xs,
     backgroundColor: Colors.elevated,
     paddingHorizontal: 11,
     paddingVertical: 7,
@@ -762,18 +762,18 @@ const styles = StyleSheet.create({
   },
   chipText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   chipTextActive: {
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: FontWeight.bold,
   },
   styleStack: {
-    gap: 8,
+    gap: Space.sm,
   },
   textPanel: {
-    gap: 8,
+    gap: Space.sm,
   },
   textInputsRow: {
     flexDirection: 'row',
@@ -785,10 +785,10 @@ const styles = StyleSheet.create({
     color: Colors.textPrimary,
     borderRadius: Radii.sm,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: Space.sm,
     borderWidth: 1,
     borderColor: Colors.border,
-    fontSize: 13,
+    fontSize: FontSize.body,
   },
   textSizeRow: {
     flexDirection: 'row',
@@ -796,7 +796,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   trimPanel: {
-    gap: 8,
+    gap: Space.sm,
   },
   speedRow: {
     flexDirection: 'row',
@@ -807,7 +807,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     borderTopWidth: 1,
     borderColor: Colors.borderSubtle,
-    paddingTop: 8,
+    paddingTop: Space.sm,
     paddingHorizontal: Space.md,
     gap: Space.sm,
   },
@@ -824,11 +824,11 @@ const styles = StyleSheet.create({
   },
   modeLabel: {
     color: Colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.semibold,
   },
   modeLabelActive: {
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: FontWeight.bold,
   },
 });

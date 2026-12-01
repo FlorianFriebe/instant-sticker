@@ -27,7 +27,7 @@ import {
   Trash,
   X,
 } from 'phosphor-react-native';
-import { Colors, Radii, Space } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 import type { StickerItemInfo, StickerPackInfo } from '../types';
 
 interface PacksTabProps {
@@ -461,7 +461,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
                 selectedFileNames.length === 0 && { opacity: 0.45 },
               ]}
             >
-              <Trash size={15} color="#FFFFFF" weight="bold" />
+              <Trash size={15} color={Colors.white} weight="bold" />
               <Text style={styles.multiDeleteBtnText}>
                 {selectedFileNames.length > 0
                   ? `${selectedFileNames.length} Sticker löschen`
@@ -679,8 +679,8 @@ const styles = StyleSheet.create({
   },
   screenTitle: {
     color: Colors.textPrimary,
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: FontSize.display,
+    fontWeight: FontWeight.bold,
     letterSpacing: -0.3,
   },
   topRight: {
@@ -703,18 +703,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: Colors.accent,
-    paddingHorizontal: 12,
+    paddingHorizontal: Space.md,
     height: 36,
     borderRadius: Radii.md,
   },
   newPackBtnText: {
     color: Colors.accentOn,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   listContent: {
     paddingHorizontal: Space.lg,
-    paddingBottom: 24,
+    paddingBottom: Space.xl,
     gap: Space.md,
   },
   createCard: {
@@ -730,11 +730,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg,
     color: Colors.textPrimary,
     borderRadius: Radii.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: Space.md,
     paddingVertical: 10,
     borderWidth: 1,
     borderColor: Colors.border,
-    fontSize: 14,
+    fontSize: FontSize.md,
   },
   createTypeRow: {
     flexDirection: 'row',
@@ -746,8 +746,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     backgroundColor: Colors.elevated,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -758,12 +758,12 @@ const styles = StyleSheet.create({
   },
   typeChipText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   typeChipTextActive: {
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: FontWeight.bold,
   },
   saveSmallBtn: {
     marginLeft: 'auto',
@@ -774,8 +774,8 @@ const styles = StyleSheet.create({
   },
   saveSmallText: {
     color: Colors.accentOn,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   packCard: {
     backgroundColor: Colors.surface,
@@ -792,8 +792,8 @@ const styles = StyleSheet.create({
   },
   packName: {
     color: Colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '700',
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.bold,
   },
   packSubRow: {
     flexDirection: 'row',
@@ -803,7 +803,7 @@ const styles = StyleSheet.create({
   },
   packSub: {
     color: Colors.textSecondary,
-    fontSize: 12,
+    fontSize: FontSize.sm,
   },
   inlineStatus: {
     flexDirection: 'row',
@@ -816,8 +816,8 @@ const styles = StyleSheet.create({
     borderRadius: 4,
   },
   inlineStatusText: {
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   previewRow: {
     flexDirection: 'row',
@@ -846,8 +846,8 @@ const styles = StyleSheet.create({
   },
   backText: {
     color: Colors.textPrimary,
-    fontSize: 16,
-    fontWeight: '600',
+    fontSize: FontSize.xl,
+    fontWeight: FontWeight.semibold,
   },
   detailContent: {
     paddingHorizontal: Space.lg,
@@ -864,8 +864,8 @@ const styles = StyleSheet.create({
   },
   detailTitle: {
     color: Colors.textPrimary,
-    fontSize: 20,
-    fontWeight: '700',
+    fontSize: FontSize.title,
+    fontWeight: FontWeight.bold,
   },
   renameRow: {
     flexDirection: 'row',
@@ -888,8 +888,8 @@ const styles = StyleSheet.create({
   },
   badgePillText: {
     color: Colors.textSecondary,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.semibold,
   },
   statusDotPill: {
     flexDirection: 'row',
@@ -906,8 +906,8 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.warningSurface,
   },
   statusDotText: {
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
   },
   detailActionRow: {
     flexDirection: 'row',
@@ -930,8 +930,8 @@ const styles = StyleSheet.create({
   },
   waPrimaryText: {
     color: Colors.accentOn,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   waSecondaryText: {
     color: Colors.textPrimary,
@@ -947,7 +947,7 @@ const styles = StyleSheet.create({
   },
   syncTip: {
     color: Colors.textMuted,
-    fontSize: 11,
+    fontSize: FontSize.xs,
     lineHeight: 16,
   },
   selectedBar: {
@@ -963,8 +963,8 @@ const styles = StyleSheet.create({
   },
   selectedBarText: {
     color: Colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
     flex: 1,
   },
   selectedBarBtns: {
@@ -984,8 +984,8 @@ const styles = StyleSheet.create({
   },
   trayIconBtnText: {
     color: Colors.accent,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   delStickerBtn: {
     flexDirection: 'row',
@@ -1000,8 +1000,8 @@ const styles = StyleSheet.create({
   },
   delStickerBtnText: {
     color: Colors.danger,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   stickerGrid: {
     flexDirection: 'row',
@@ -1013,7 +1013,7 @@ const styles = StyleSheet.create({
     aspectRatio: 0.9,
     backgroundColor: Colors.surface,
     borderRadius: Radii.md,
-    padding: 8,
+    padding: Space.sm,
     alignItems: 'center',
     justifyContent: 'space-between',
     borderWidth: 1,
@@ -1029,8 +1029,8 @@ const styles = StyleSheet.create({
   },
   stickerMeta: {
     color: Colors.textMuted,
-    fontSize: 10,
-    marginTop: 4,
+    fontSize: FontSize.tiny,
+    marginTop: Space.xs,
   },
   emptyBox: {
     backgroundColor: Colors.surface,
@@ -1043,12 +1043,12 @@ const styles = StyleSheet.create({
   },
   emptyTitle: {
     color: Colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
   },
   emptyDesc: {
     color: Colors.textSecondary,
-    fontSize: 13,
+    fontSize: FontSize.body,
     textAlign: 'center',
     lineHeight: 18,
   },
@@ -1069,8 +1069,8 @@ const styles = StyleSheet.create({
   },
   selectModeText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   selectModeTextActive: {
     color: Colors.accent,
@@ -1086,22 +1086,22 @@ const styles = StyleSheet.create({
     borderRadius: 9,
     borderWidth: 1.5,
     borderColor: Colors.textMuted,
-    backgroundColor: 'rgba(14, 15, 18, 0.55)',
+    backgroundColor: Colors.overlaySoft,
   },
   multiActionBar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: Space.lg,
-    paddingVertical: 12,
+    paddingVertical: Space.md,
     backgroundColor: Colors.surface,
     borderTopWidth: 1,
     borderColor: Colors.border,
   },
   multiActionCount: {
     color: Colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   multiDeleteBtn: {
     flexDirection: 'row',
@@ -1113,9 +1113,9 @@ const styles = StyleSheet.create({
     borderRadius: Radii.md,
   },
   multiDeleteBtnText: {
-    color: '#FFFFFF',
-    fontSize: 13,
-    fontWeight: '700',
+    color: Colors.white,
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   toastBanner: {
     flexDirection: 'row',
@@ -1123,8 +1123,8 @@ const styles = StyleSheet.create({
     gap: 7,
     marginHorizontal: Space.lg,
     marginBottom: Space.sm,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
     borderRadius: Radii.md,
     backgroundColor: Colors.accentSurface,
     borderWidth: 1,
@@ -1132,7 +1132,7 @@ const styles = StyleSheet.create({
   },
   toastText: {
     color: Colors.accent,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
 });

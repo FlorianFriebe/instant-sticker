@@ -16,7 +16,7 @@ import { EditorScreen } from './src/components/EditorScreen';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
-import { Colors, Radii, Space } from './src/theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from './src/theme';
 import type {
   LoadedMedia,
   OverlaySettings,
@@ -367,7 +367,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: Space.sm,
     paddingVertical: 10,
     borderRadius: Radii.md,
   },
@@ -376,11 +376,11 @@ const styles = StyleSheet.create({
   },
   navLabel: {
     color: Colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.semibold,
   },
   navLabelActive: {
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: FontWeight.bold,
   },
 });

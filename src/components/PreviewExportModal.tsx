@@ -18,7 +18,7 @@ import {
   House,
   Trash,
 } from 'phosphor-react-native';
-import { Colors, Radii, Space } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 import type { CreateStickerResult, StickerPackInfo } from '../types';
 
 interface PreviewExportModalProps {
@@ -342,7 +342,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.78)',
+    backgroundColor: Colors.backdropStrong,
     justifyContent: 'flex-end',
   },
   sheet: {
@@ -368,13 +368,13 @@ const styles = StyleSheet.create({
   },
   backText: {
     color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '600',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.semibold,
   },
   title: {
     color: Colors.textPrimary,
-    fontSize: 15,
-    fontWeight: '700',
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.bold,
   },
   stage: {
     height: 256,
@@ -407,15 +407,15 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
   specTag: {
     position: 'absolute',
     bottom: 8,
     right: 10,
     backgroundColor: Colors.surface,
-    paddingHorizontal: 8,
+    paddingHorizontal: Space.sm,
     paddingVertical: 3,
     borderRadius: Radii.pill,
     borderWidth: 1,
@@ -423,8 +423,8 @@ const styles = StyleSheet.create({
   },
   specTagText: {
     color: Colors.textSecondary,
-    fontSize: 10,
-    fontWeight: '600',
+    fontSize: FontSize.tiny,
+    fontWeight: FontWeight.semibold,
   },
   form: {
     gap: Space.md,
@@ -436,15 +436,15 @@ const styles = StyleSheet.create({
   },
   label: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
     textTransform: 'uppercase',
     letterSpacing: 0.4,
   },
   linkText: {
     color: Colors.accent,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   createRow: {
     flexDirection: 'row',
@@ -455,11 +455,11 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg,
     color: Colors.textPrimary,
     borderRadius: Radii.md,
-    paddingHorizontal: 12,
+    paddingHorizontal: Space.md,
     paddingVertical: 9,
     borderWidth: 1,
     borderColor: Colors.border,
-    fontSize: 13,
+    fontSize: FontSize.body,
   },
   createOkBtn: {
     backgroundColor: Colors.accent,
@@ -469,8 +469,8 @@ const styles = StyleSheet.create({
   },
   createOkText: {
     color: Colors.accentOn,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
   },
   packChips: {
     gap: Space.sm,
@@ -480,8 +480,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 6,
     backgroundColor: Colors.elevated,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
     borderRadius: Radii.md,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -492,12 +492,12 @@ const styles = StyleSheet.create({
   },
   packChipText: {
     color: Colors.textSecondary,
-    fontSize: 13,
-    fontWeight: '600',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.semibold,
   },
   packChipTextActive: {
     color: Colors.accent,
-    fontWeight: '700',
+    fontWeight: FontWeight.bold,
   },
   dot: {
     width: 7,
@@ -528,7 +528,7 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accentSurface,
   },
   emojiChar: {
-    fontSize: 16,
+    fontSize: FontSize.xl,
   },
   saveCta: {
     backgroundColor: Colors.accent,
@@ -540,12 +540,12 @@ const styles = StyleSheet.create({
   ctaInner: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: Space.sm,
   },
   saveCtaText: {
     color: Colors.accentOn,
-    fontSize: 15,
-    fontWeight: '800',
+    fontSize: FontSize.lg,
+    fontWeight: FontWeight.heavy,
   },
   successBox: {
     gap: Space.md,
@@ -562,12 +562,12 @@ const styles = StyleSheet.create({
   },
   successTitle: {
     color: Colors.textPrimary,
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: FontSize.md,
+    fontWeight: FontWeight.bold,
   },
   successSub: {
     color: Colors.textSecondary,
-    fontSize: 12,
+    fontSize: FontSize.sm,
     lineHeight: 17,
     marginTop: 2,
   },
@@ -582,13 +582,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     backgroundColor: Colors.accent,
-    paddingVertical: 12,
+    paddingVertical: Space.md,
     borderRadius: Radii.md,
   },
   waBtnText: {
     color: Colors.accentOn,
-    fontSize: 13,
-    fontWeight: '800',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.heavy,
   },
   nextBtn: {
     flex: 1,
@@ -597,15 +597,15 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.elevated,
     borderWidth: 1,
     borderColor: Colors.border,
-    paddingVertical: 12,
+    paddingVertical: Space.md,
     borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },
   nextBtnText: {
     color: Colors.textPrimary,
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: FontSize.body,
+    fontWeight: FontWeight.bold,
   },
   deleteOriginalBtn: {
     flexDirection: 'row',
@@ -620,7 +620,7 @@ const styles = StyleSheet.create({
   },
   deleteOriginalText: {
     color: Colors.textSecondary,
-    fontSize: 12,
-    fontWeight: '600',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.semibold,
   },
 });

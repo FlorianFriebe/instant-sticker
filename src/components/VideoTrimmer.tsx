@@ -8,7 +8,7 @@ import {
   View,
 } from 'react-native';
 import { CaretLeft, CaretRight } from 'phosphor-react-native';
-import { Colors, Radii } from '../theme';
+import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
 
 interface VideoTrimmerProps {
   durationMs: number;
@@ -271,10 +271,10 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.bg,
     borderRadius: Radii.md,
     paddingHorizontal: 10,
-    paddingVertical: 8,
+    paddingVertical: Space.sm,
     borderWidth: 1,
     borderColor: Colors.border,
-    gap: 8,
+    gap: Space.sm,
   },
   headerRow: {
     flexDirection: 'row',
@@ -288,13 +288,13 @@ const styles = StyleSheet.create({
   },
   edgeLabel: {
     color: Colors.textMuted,
-    fontSize: 11,
-    fontWeight: '600',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.semibold,
   },
   edgeVal: {
     color: Colors.textPrimary,
-    fontSize: 12,
-    fontWeight: '700',
+    fontSize: FontSize.sm,
+    fontWeight: FontWeight.bold,
     fontVariant: ['tabular-nums'],
   },
   edgeValActive: {
@@ -304,14 +304,14 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.accentSurface,
     borderWidth: 1,
     borderColor: Colors.accentBorder,
-    paddingHorizontal: 8,
+    paddingHorizontal: Space.sm,
     paddingVertical: 2,
     borderRadius: Radii.pill,
   },
   durText: {
     color: Colors.accent,
-    fontSize: 11,
-    fontWeight: '700',
+    fontSize: FontSize.xs,
+    fontWeight: FontWeight.bold,
     fontVariant: ['tabular-nums'],
   },
   stripOuter: {
@@ -341,7 +341,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 0,
     bottom: 0,
-    backgroundColor: 'rgba(14, 15, 18, 0.72)',
+    backgroundColor: Colors.overlay,
   },
   selectionFrame: {
     position: 'absolute',
@@ -356,9 +356,9 @@ const styles = StyleSheet.create({
     top: 0,
     bottom: 0,
     width: 3,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: Colors.white,
     borderRadius: 1.5,
-    shadowColor: '#000',
+    shadowColor: Colors.black,
     shadowOpacity: 0.7,
     shadowRadius: 2,
     elevation: 4,
@@ -382,6 +382,6 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 6,
   },
   handleDragging: {
-    backgroundColor: '#4ADE80',
+    backgroundColor: Colors.accentActive,
   },
 });
