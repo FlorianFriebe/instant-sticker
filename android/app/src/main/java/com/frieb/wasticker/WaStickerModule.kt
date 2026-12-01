@@ -78,7 +78,9 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
       textStyle = text,
       topBox = options.optTextBox("topText"),
-      bottomBox = options.optTextBox("bottomText")
+      bottomBox = options.optTextBox("bottomText"),
+      cutout = options.optBool("cutout", false),
+      subjectOutline = options.optBool("subjectOutline", false)
     )
   }
 
@@ -468,6 +470,33 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
             putBoolean("detectedTikTokSheet", false)
           }
         )
+      }
+    }
+  }
+
+  /** "Freistellen": writes a PNG of the subject with transparent background. */
+  @ReactMethod
+  fun segmentSubject(uriString: String, promise: Promise) {
+    worker.execute {
+      try {
+        val res = SubjectCutout.create(reactContext, Uri.parse(uriString))
+        promise.resolve(
+          Arguments.createMap().apply {
+            putString("cutoutUri", Uri.fromFile(res.file).toString())
+            putInt("width", res.width)
+            putInt("height", res.height)
+            res.bounds?.let {
+              putDouble("subjectX", it.x.toDouble())
+              putDouble("subjectY", it.y.toDouble())
+              putDouble("subjectWidth", it.width.toDouble())
+              putDouble("subjectHeight", it.height.toDouble())
+            }
+          }
+        )
+      } catch (e: SubjectCutout.CutoutException) {
+        promise.reject(e.code, e.message, e)
+      } catch (e: Exception) {
+        promise.reject("CUTOUT_ERR", e.message, e)
       }
     }
   }

@@ -7,7 +7,7 @@ import { modeLabel, type EditorMode } from './editorOptions';
 interface ModeBarProps {
   mode: EditorMode;
   onSelectMode: (mode: EditorMode) => void;
-  /** Animated media also get the "Trimmen" tab. */
+  /** Animated media get "Trimmen", still images "Freistellen". */
   isAnimated: boolean;
 }
 
@@ -16,7 +16,7 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, isAnimated
   const { colors } = useTheme();
   const modes: EditorMode[] = isAnimated
     ? ['crop', 'style', 'text', 'trim']
-    : ['crop', 'style', 'text'];
+    : ['crop', 'style', 'text', 'cutout'];
 
   return (
     <View style={[styles.bar, { borderColor: colors.line }]} accessibilityRole="tablist">

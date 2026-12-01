@@ -13,6 +13,7 @@ import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropMasks } from './CropMasks';
 import { MemeTextLayer, type MemeTextField } from './MemeTextLayer';
+import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
 import { useCropGestures } from './useCropGestures';
 
@@ -37,6 +38,10 @@ interface CropCanvasProps {
   /** Used when `borderStyle` is 'custom'. */
   borderColor?: string;
   textStyle: MemeTextStyle;
+  /** Still images: show this cut-out PNG instead of the media. */
+  cutoutUri?: string | null;
+  /** Outline around the cut-out; radius is in 512-sticker pixels. */
+  subjectOutline?: { color: string; radius512: number } | null;
   videoRenderer?: (frameStyle: {
     width: number;
     height: number;
@@ -61,6 +66,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   onChangeTextBox,
   borderColor = '#FFFFFF',
   textStyle,
+  cutoutUri = null,
+  subjectOutline = null,
   videoRenderer,
 }) => {
   const {
@@ -80,6 +87,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     height: activeCrop.height * imgBox.height,
   };
 
+  // Screen size of one 512-sticker pixel, as used for the border preview.
+  const stickerPx = Math.max(1, cropPx.width, cropPx.height) / 512;
+
   const pixelW = Math.round(activeCrop.width * media.width);
   const pixelH = Math.round(activeCrop.height * media.height);
 
@@ -90,19 +100,29 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {media.kind === 'video' && videoRenderer ? (
             videoRenderer(imgBox)
           ) : (
-            <Image
-              source={{ uri: media.uri }}
-              style={[
-                styles.media,
-                {
-                  left: imgBox.left,
-                  top: imgBox.top,
-                  width: imgBox.width,
-                  height: imgBox.height,
-                },
-              ]}
-              resizeMode="stretch"
-            />
+            <>
+              {cutoutUri && subjectOutline ? (
+                <SubjectOutline
+                  uri={cutoutUri}
+                  imgBox={imgBox}
+                  radius={subjectOutline.radius512 * stickerPx}
+                  color={subjectOutline.color}
+                />
+              ) : null}
+              <Image
+                source={{ uri: cutoutUri ?? media.uri }}
+                style={[
+                  styles.media,
+                  {
+                    left: imgBox.left,
+                    top: imgBox.top,
+                    width: imgBox.width,
+                    height: imgBox.height,
+                  },
+                ]}
+                resizeMode="stretch"
+              />
+            </>
           )}
 
           <CropMasks imgBox={imgBox} cropPx={cropPx} />

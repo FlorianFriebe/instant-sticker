@@ -99,6 +99,10 @@ export interface StickerStyleConfig {
   topBox: MemeTextBox;
   bottomBox: MemeTextBox;
   textStyle: MemeTextStyle;
+  /** "Freistellen": PNG of the subject on transparent background, used instead of the media. */
+  cutoutUri: string | null;
+  /** With a cut-out: sticker outline around the subject in the border colour. */
+  subjectOutline: boolean;
   trimStartMs: number;
   trimEndMs: number;
   speedMultiplier: number;
@@ -141,4 +145,15 @@ export interface CreateStickerResult {
   frameCount: number;
   needsWhatsAppActivation: boolean;
   whatsAppPromptLaunched: boolean;
+}
+
+/** Result of `segmentSubject`; the subject box already includes a small margin. */
+export interface SubjectCutoutResult {
+  cutoutUri: string;
+  width: number;
+  height: number;
+  subjectX?: number;
+  subjectY?: number;
+  subjectWidth?: number;
+  subjectHeight?: number;
 }

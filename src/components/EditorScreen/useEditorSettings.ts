@@ -10,6 +10,7 @@ import type {
   MemeTextBox,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
+import { useCutout } from './useCutout';
 import {
   DEFAULT_BOTTOM_BOX,
   DEFAULT_TEXT_STYLE,
@@ -118,6 +119,8 @@ export function useEditorSettings(media: LoadedMedia) {
     setCrop(preset);
   };
 
+  const cutout = useCutout(media, applyCropPreset);
+
   const updateTextStyle = (patch: Partial<MemeTextStyle>) =>
     setTextStyle((prev) => ({ ...prev, ...patch }));
 
@@ -146,6 +149,8 @@ export function useEditorSettings(media: LoadedMedia) {
     topBox,
     bottomBox,
     textStyle,
+    cutoutUri: cutout.activeUri,
+    subjectOutline: cutout.outline,
     trimStartMs,
     trimEndMs,
     speedMultiplier,
@@ -196,6 +201,7 @@ export function useEditorSettings(media: LoadedMedia) {
     playheadMs,
     setPlayheadMs,
     timelineThumbs,
+    cutout,
     styleConfig,
   };
 }
