@@ -213,3 +213,11 @@ export const Fonts = {
   semibold: 'Inter-SemiBold',
   bold: 'Inter-Bold',
 } as const;
+
+/** Meme text fonts; same files the native renderer loads (StickerFonts.kt). */
+export const MemeFonts = {
+  meme: 'Oswald-SemiBold',
+  klar: 'Inter-SemiBold',
+  serif: 'Lora-SemiBold',
+  hand: 'Kalam-Bold',
+} as const;

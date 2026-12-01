@@ -2,8 +2,11 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import type { TextSizePreset } from '../../types';
+import type { MemeTextStyle, OutlineWidth, TextSizePreset } from '../../types';
 import { SegmentedTabs } from '../ui';
+import { ColorRow } from './ColorRow';
+import { FONT_OPTIONS, OUTLINE_WIDTH_OPTIONS } from './editorOptions';
+import { TextStyleToggles } from './TextStyleToggles';
 import { ToolSection } from './ToolSection';
 
 interface TextToolsProps {
@@ -13,11 +16,15 @@ interface TextToolsProps {
   onChangeBottomText: (text: string) => void;
   textSizePreset: TextSizePreset;
   onSelectTextSize: (size: TextSizePreset) => void;
+  textStyle: MemeTextStyle;
+  onChangeTextStyle: (patch: Partial<MemeTextStyle>) => void;
+  recentColors: string[];
+  onRememberColor: (hex: string) => void;
 }
 
 type Field = 'top' | 'bottom';
 
-/** Meme text (top/bottom) and S/M/L size. */
+/** Meme text (top/bottom), size, font, style toggles, colour and outline. */
 export const TextTools: React.FC<TextToolsProps> = ({
   topText,
   onChangeTopText,
@@ -25,6 +32,10 @@ export const TextTools: React.FC<TextToolsProps> = ({
   onChangeBottomText,
   textSizePreset,
   onSelectTextSize,
+  textStyle,
+  onChangeTextStyle,
+  recentColors,
+  onRememberColor,
 }) => {
   const { colors } = useTheme();
   const [focused, setFocused] = useState<Field | null>(null);
@@ -81,6 +92,56 @@ export const TextTools: React.FC<TextToolsProps> = ({
           value={textSizePreset}
           onChange={onSelectTextSize}
         />
+      </ToolSection>
+      <ToolSection label="Schrift">
+        <SegmentedTabs
+          height={36}
+          options={FONT_OPTIONS}
+          value={textStyle.font}
+          onChange={(font) => onChangeTextStyle({ font })}
+        />
+        <TextStyleToggles
+          style={textStyle}
+          onToggle={(key) => onChangeTextStyle({ [key]: !textStyle[key] })}
+        />
+      </ToolSection>
+      <ToolSection label="Farbe">
+        <ColorRow
+          id="text-color"
+          value={textStyle.color}
+          onSelect={(hex) => {
+            if (hex) onChangeTextStyle({ color: hex });
+          }}
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+      </ToolSection>
+      <ToolSection label="Kontur">
+        <ColorRow
+          id="outline-color"
+          value={textStyle.outlineWidth === 'none' ? null : textStyle.outlineColor}
+          allowNone
+          onSelect={(hex) =>
+            onChangeTextStyle(
+              hex === null
+                ? { outlineWidth: 'none' }
+                : {
+                    outlineColor: hex,
+                    outlineWidth: textStyle.outlineWidth === 'none' ? 'thick' : textStyle.outlineWidth,
+                  }
+            )
+          }
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+        {textStyle.outlineWidth !== 'none' ? (
+          <SegmentedTabs<OutlineWidth>
+            height={36}
+            options={OUTLINE_WIDTH_OPTIONS}
+            value={textStyle.outlineWidth}
+            onChange={(outlineWidth) => onChangeTextStyle({ outlineWidth })}
+          />
+        ) : null}
       </ToolSection>
     </View>
   );

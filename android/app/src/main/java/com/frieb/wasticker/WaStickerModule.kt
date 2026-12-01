@@ -53,6 +53,33 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     WaStickerShareHolder.activeModule = this
   }
 
+  private fun ReadableMap.optString(key: String): String? =
+    if (hasKey(key) && !isNull(key)) getString(key) else null
+
+  private fun ReadableMap.optBool(key: String, fallback: Boolean): Boolean =
+    if (hasKey(key) && !isNull(key)) getBoolean(key) else fallback
+
+  /** Meme text look and custom border colour; missing keys keep the classic defaults. */
+  private fun WebpStickerEngine.CropStyleSpec.withStyleOptions(options: ReadableMap): WebpStickerEngine.CropStyleSpec {
+    StickerFonts.init(reactContext)
+    val defaults = MemeTextStyle()
+    val text = MemeTextStyle(
+      font = MemeTextStyle.normalizeFont(options.optString("textFont")),
+      color = StickerColors.parseHex(options.optString("textColor"), defaults.color),
+      outlineColor = StickerColors.parseHex(options.optString("outlineColor"), defaults.outlineColor),
+      outlineRatio = MemeTextStyle.outlineRatioFor(options.optString("outlineWidth")),
+      bold = options.optBool("textBold", defaults.bold),
+      italic = options.optBool("textItalic", defaults.italic),
+      underline = options.optBool("textUnderline", defaults.underline),
+      strike = options.optBool("textStrike", defaults.strike),
+      caps = options.optBool("textCaps", defaults.caps)
+    )
+    return copy(
+      borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
+      textStyle = text
+    )
+  }
+
   override fun invalidate() {
     if (WaStickerShareHolder.activeModule === this) {
       WaStickerShareHolder.activeModule = null
@@ -265,7 +292,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           topText = topText,
           bottomText = bottomText,
           textSizeScale = textSizeScale
-        )
+        ).withStyleOptions(options)
 
         val emojis = mutableListOf<String>()
         val emArr: ReadableArray? = options.getArray("emojis")
@@ -449,7 +476,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           topText = if (options.hasKey("topText") && !options.isNull("topText")) options.getString("topText") ?: "" else "",
           bottomText = if (options.hasKey("bottomText") && !options.isNull("bottomText")) options.getString("bottomText") ?: "" else "",
           textSizeScale = if (options.hasKey("textSizeScale")) options.getDouble("textSizeScale").toFloat() else 1.0f
-        )
+        ).withStyleOptions(options)
         val trimStartMs = if (options.hasKey("trimStartMs")) options.getDouble("trimStartMs").toLong() else 0L
         val trimEndMs = if (options.hasKey("trimEndMs")) options.getDouble("trimEndMs").toLong() else 5000L
         val speedMultiplier = if (options.hasKey("speedMultiplier")) options.getDouble("speedMultiplier").toFloat() else 1.0f
