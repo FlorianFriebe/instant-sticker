@@ -1,24 +1,14 @@
 import React from 'react';
-import {
-  ActivityIndicator,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
-import {
-  ArrowsClockwise,
-  CheckCircle,
-  Package,
-  Plus,
-  X,
-} from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { ActivityIndicator, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { ArrowsClockwise, Plus } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { CreatePackCard } from './CreatePackCard';
+import { Toast } from '../ui';
+import { CreatePackSheet } from './CreatePackSheet';
+import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
-import { sharedStyles } from './sharedStyles';
+import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 
 interface PackListViewProps {
@@ -27,129 +17,107 @@ interface PackListViewProps {
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({ packs, state }) => {
+  const { colors } = useTheme();
   const { creating, refreshing, toastMsg } = state;
 
   return (
-    <View style={sharedStyles.root}>
-      <View style={sharedStyles.topBar}>
-        <Text style={styles.screenTitle}>Packs</Text>
-        <View style={sharedStyles.topRight}>
-          <Pressable
-            onPress={state.handleManualRefresh}
-            disabled={refreshing}
-            style={sharedStyles.iconBtn}
-          >
-            {refreshing ? (
-              <ActivityIndicator size="small" color={Colors.accent} />
-            ) : (
-              <ArrowsClockwise
-                size={18}
-                color={Colors.textSecondary}
-                weight="regular"
-              />
-            )}
-          </Pressable>
-          <Pressable onPress={state.toggleCreating} style={styles.newPackBtn}>
-            {creating ? (
-              <X size={15} color={Colors.accentOn} weight="bold" />
-            ) : (
-              <Plus size={15} color={Colors.accentOn} weight="bold" />
-            )}
-            <Text style={styles.newPackBtnText}>
-              {creating ? 'Abbrechen' : 'Neues Pack'}
-            </Text>
-          </Pressable>
-        </View>
+    <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
+      {/* Header colour runs behind the status bar, so its icons stay light. */}
+      <StatusBar barStyle="light-content" />
+      <View style={[styles.header, { backgroundColor: colors.header }]}>
+        <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
+        <Pressable
+          onPress={state.handleManualRefresh}
+          disabled={refreshing}
+          accessibilityRole="button"
+          accessibilityLabel="Packs und WhatsApp-Status aktualisieren"
+          style={[
+            sharedStyles.pillBtn,
+            styles.glass,
+            { backgroundColor: colors.glassOnAccent, borderColor: colors.glassOnAccentBorder },
+          ]}
+        >
+          {refreshing ? (
+            <ActivityIndicator size="small" color={colors.headerText} />
+          ) : (
+            <ArrowsClockwise size={16} color={colors.headerText} weight="bold" />
+          )}
+          <Text style={[sharedStyles.pillBtnText, { color: colors.headerText }]}>Aktualisieren</Text>
+        </Pressable>
+        <Pressable
+          onPress={state.toggleCreating}
+          accessibilityRole="button"
+          accessibilityLabel="Neues Pack"
+          style={[sharedStyles.pillBtn, { backgroundColor: colors.headerButton }]}
+        >
+          <Plus size={16} color={colors.accent} weight="bold" />
+          <Text style={[styles.newText, { color: colors.accent }]}>Neu</Text>
+        </Pressable>
       </View>
 
+      {packs.length === 0 ? (
+        <EmptyPacks onCreate={state.toggleCreating} />
+      ) : (
+        <ScrollView contentContainerStyle={styles.list}>
+          {packs.map((pack) => (
+            <PackCard key={pack.identifier} pack={pack} onPress={() => state.openPack(pack.identifier)} />
+          ))}
+        </ScrollView>
+      )}
+
       {toastMsg && (
-        <View style={styles.toastBanner}>
-          <CheckCircle size={15} color={Colors.accent} weight="fill" />
-          <Text style={styles.toastText}>{toastMsg}</Text>
+        <View style={styles.toast} pointerEvents="none">
+          <Toast message={toastMsg} />
         </View>
       )}
 
-      <ScrollView contentContainerStyle={styles.listContent}>
-        {creating && (
-          <CreatePackCard
-            name={state.newName}
-            onChangeName={state.setNewName}
-            animated={state.newAnimated}
-            onChangeAnimated={state.setNewAnimated}
-            onSave={state.handleSaveNewPack}
-          />
-        )}
-
-        {packs.length === 0 ? (
-          <View style={sharedStyles.emptyBox}>
-            <Package size={28} color={Colors.textMuted} weight="regular" />
-            <Text style={styles.emptyTitle}>Noch keine Packs</Text>
-            <Text style={sharedStyles.emptyDesc}>
-              Sobald du im Tab „Erstellen“ deinen ersten Sticker speicherst,
-              wird dein erstes Pack automatisch angelegt.
-            </Text>
-          </View>
-        ) : (
-          packs.map((pack) => (
-            <PackCard
-              key={pack.identifier}
-              pack={pack}
-              onPress={() => state.openPack(pack.identifier)}
-            />
-          ))
-        )}
-      </ScrollView>
+      <CreatePackSheet
+        visible={creating}
+        name={state.newName}
+        onChangeName={state.setNewName}
+        animated={state.newAnimated}
+        onChangeAnimated={state.setNewAnimated}
+        onSave={state.handleSaveNewPack}
+        onClose={state.toggleCreating}
+      />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  screenTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.display,
-    fontWeight: FontWeight.bold,
-    letterSpacing: -0.3,
-  },
-  newPackBtn: {
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.accent,
-    paddingHorizontal: Space.md,
-    height: 36,
-    borderRadius: Radii.md,
-  },
-  newPackBtnText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.bold,
-  },
-  listContent: {
+    gap: Space.sm,
     paddingHorizontal: Space.lg,
-    paddingBottom: Space.xl,
-    gap: Space.md,
+    paddingTop: STATUS_BAR_INSET + Space.lg,
+    paddingBottom: Space.lg,
+    borderBottomLeftRadius: Radii.sheet,
+    borderBottomRightRadius: Radii.sheet,
   },
-  emptyTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.lg,
-    fontWeight: FontWeight.bold,
+  title: {
+    flex: 1,
+    marginLeft: Space.xs,
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.headline,
+    letterSpacing: -0.6,
   },
-  toastBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    marginHorizontal: Space.lg,
-    marginBottom: Space.sm,
-    paddingHorizontal: Space.md,
-    paddingVertical: Space.sm,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.accentSurface,
+  glass: {
     borderWidth: 1,
-    borderColor: Colors.accentBorder,
   },
-  toastText: {
-    color: Colors.accent,
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
+  newText: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.md,
+  },
+  list: {
+    padding: Space.lg,
+    paddingTop: Space.md,
+    gap: Space.sm + 2,
+  },
+  toast: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    bottom: Space.lg,
   },
 });

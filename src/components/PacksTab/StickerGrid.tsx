@@ -1,9 +1,11 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CheckCircle } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize } from '../../theme';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Check } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Brand, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
-import { formatKb } from './format';
+
+const COLUMNS = 4;
 
 interface StickerGridProps {
   stickers: StickerItemInfo[];
@@ -15,7 +17,7 @@ interface StickerGridProps {
   onLongPressSticker: (sticker: StickerItemInfo) => void;
 }
 
-/** 3-column grid of the pack's stickers with single and multi selection. */
+/** 4-column grid of the pack's stickers with single and multi selection. */
 export const StickerGrid: React.FC<StickerGridProps> = ({
   stickers,
   multiSelectMode,
@@ -23,82 +25,77 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   selectedFileName,
   onPressSticker,
   onLongPressSticker,
-}) => (
-  <View style={styles.stickerGrid}>
-    {stickers.map((st) => {
-      const isMultiSel = selectedFileNames.includes(st.fileName);
-      const isSel = multiSelectMode
-        ? isMultiSel
-        : selectedFileName === st.fileName;
-      return (
-        <Pressable
-          key={st.fileName}
-          onPress={() => onPressSticker(st, isSel)}
-          onLongPress={() => onLongPressSticker(st)}
-          style={[styles.stickerTile, isSel && styles.stickerTileSelected]}
-        >
-          <Image
-            source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
-            style={styles.stickerImg}
-            resizeMode="contain"
-          />
-          {multiSelectMode && (
-            <View style={styles.multiCheckBadge}>
-              {isMultiSel ? (
-                <CheckCircle size={18} color={Colors.accent} weight="fill" />
-              ) : (
-                <View style={styles.multiUncheckedCircle} />
-              )}
-            </View>
-          )}
-          <Text style={styles.stickerMeta}>{formatKb(st.sizeBytes)} KB</Text>
-        </Pressable>
-      );
-    })}
-  </View>
-);
+}) => {
+  const { colors } = useTheme();
+  const { width } = useWindowDimensions();
+  // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
+  const tileSize = Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
+  return (
+    <View style={styles.grid}>
+      {stickers.map((st) => {
+        const isMultiSel = selectedFileNames.includes(st.fileName);
+        const isSel = multiSelectMode ? isMultiSel : selectedFileName === st.fileName;
+        return (
+          <Pressable
+            key={st.fileName}
+            onPress={() => onPressSticker(st, isSel)}
+            onLongPress={() => onLongPressSticker(st)}
+            accessibilityRole="button"
+            accessibilityState={{ selected: isSel }}
+            accessibilityLabel="Sticker"
+            style={[
+              styles.tile,
+              { width: tileSize, height: tileSize },
+              { backgroundColor: colors.card, borderColor: isSel ? colors.accent : colors.card },
+            ]}
+          >
+            <Image
+              source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
+              style={styles.img}
+              resizeMode="contain"
+            />
+            {multiSelectMode && (
+              <View
+                style={[
+                  styles.check,
+                  { backgroundColor: isMultiSel ? colors.accent : colors.scrimSoft },
+                ]}
+              >
+                {isMultiSel && <Check size={12} color={Brand.white} weight="bold" />}
+              </View>
+            )}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
-  stickerGrid: {
+  grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Space.sm,
   },
-  stickerTile: {
-    width: '31.4%',
-    aspectRatio: 0.9,
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.md,
-    padding: Space.sm,
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: Colors.border,
+  tile: {
+    borderRadius: Radii.lg,
+    borderWidth: 3,
+    padding: Space.xs,
   },
-  stickerTileSelected: {
-    borderColor: Colors.accent,
-    backgroundColor: Colors.elevated,
-  },
-  stickerImg: {
+  img: {
     width: '100%',
-    flex: 1,
+    height: '100%',
   },
-  stickerMeta: {
-    color: Colors.textMuted,
-    fontSize: FontSize.tiny,
-    marginTop: Space.xs,
-  },
-  multiCheckBadge: {
+  check: {
     position: 'absolute',
-    top: 6,
-    right: 6,
-  },
-  multiUncheckedCircle: {
-    width: 18,
-    height: 18,
-    borderRadius: 9,
-    borderWidth: 1.5,
-    borderColor: Colors.textMuted,
-    backgroundColor: Colors.overlaySoft,
+    top: Space.xs,
+    right: Space.xs,
+    width: 24,
+    height: 24,
+    borderRadius: Radii.pill,
+    borderWidth: 2,
+    borderColor: Brand.white,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

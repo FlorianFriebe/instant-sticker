@@ -1,20 +1,20 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import {
-  ArrowLeft,
-  CheckSquare,
-  PencilSimple,
-  Stack,
-  Trash,
-} from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { CaretLeft, PencilSimple, Stack } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { MultiDeleteBar } from './MultiDeleteBar';
+import { Card, GlassButton } from '../ui';
+import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
-import { SelectedStickerBar } from './SelectedStickerBar';
+import { PackEditView } from './PackEditView';
+import { SelectionActionBar } from './SelectionActionBar';
 import { StickerGrid } from './StickerGrid';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
+
+/** Space kept free below the grid so the floating action bar does not cover stickers. */
+const ACTION_BAR_SPACE = 96;
 
 interface PackDetailViewProps {
   pack: StickerPackInfo;
@@ -29,102 +29,123 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   onActivatePack,
   onOpenWhatsApp,
 }) => {
+  const { colors } = useTheme();
   const { multiSelectMode, selectedSticker, selectedFileNames } = state;
   const realStickers = pack.stickers.filter((s) => !s.isPlaceholder);
+  const showSingleBar = !multiSelectMode && selectedSticker != null;
+
+  if (state.renaming) {
+    return (
+      <PackEditView
+        pack={pack}
+        name={state.renameText}
+        onChangeName={state.setRenameText}
+        onCancel={() => state.toggleRenaming(pack.name)}
+        onSave={() => state.saveRename(pack.identifier)}
+        onDelete={() => state.confirmDeletePack(pack)}
+      />
+    );
+  }
+
+  const selectionLabel = multiSelectMode
+    ? `${selectedFileNames.length} ausgewählt`
+    : selectedSticker
+      ? `1 ausgewählt · ${formatKb(selectedSticker.sizeBytes)} KB`
+      : `${realStickers.length} Sticker`;
 
   return (
-    <View style={sharedStyles.root}>
+    <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
       <View style={sharedStyles.topBar}>
-        <Pressable onPress={state.closePack} style={styles.backBtn}>
-          <ArrowLeft size={18} color={Colors.textPrimary} weight="regular" />
-          <Text style={styles.backText}>Packs</Text>
-        </Pressable>
-
-        <View style={sharedStyles.topRight}>
-          {realStickers.length > 0 && (
-            <Pressable
-              onPress={state.toggleMultiSelectMode}
+        <GlassButton
+          icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+          onPress={state.closePack}
+          accessibilityLabel="Zurück zu den Packs"
+          size={44}
+        />
+        <View style={sharedStyles.spacer} />
+        {realStickers.length > 0 && (
+          <Pressable
+            onPress={state.toggleMultiSelectMode}
+            accessibilityRole="button"
+            style={[
+              sharedStyles.pillBtn,
+              multiSelectMode
+                ? { backgroundColor: colors.inverse }
+                : [styles.glass, { backgroundColor: colors.glass, borderColor: colors.glassBorder }],
+            ]}
+          >
+            <Text
               style={[
-                styles.selectModeBtn,
-                multiSelectMode && styles.selectModeBtnActive,
+                sharedStyles.pillBtnText,
+                { color: multiSelectMode ? colors.inverseText : colors.textPrimary },
               ]}
             >
-              <CheckSquare
-                size={15}
-                color={multiSelectMode ? Colors.accent : Colors.textSecondary}
-                weight={multiSelectMode ? 'bold' : 'regular'}
-              />
-              <Text
-                style={[
-                  styles.selectModeText,
-                  multiSelectMode && styles.selectModeTextActive,
-                ]}
-              >
-                {multiSelectMode ? 'Fertig' : 'Auswählen'}
-              </Text>
-            </Pressable>
-          )}
-          <Pressable
+              {multiSelectMode ? 'Fertig' : 'Auswählen'}
+            </Text>
+          </Pressable>
+        )}
+        {!multiSelectMode && (
+          <GlassButton
+            icon={<PencilSimple size={18} color={colors.textPrimary} weight="regular" />}
             onPress={() => state.toggleRenaming(pack.name)}
-            style={sharedStyles.iconBtn}
-          >
-            <PencilSimple
-              size={16}
-              color={Colors.textSecondary}
-              weight="regular"
-            />
-          </Pressable>
-          <Pressable
-            onPress={() => state.confirmDeletePack(pack)}
-            style={sharedStyles.iconBtn}
-          >
-            <Trash size={16} color={Colors.danger} weight="regular" />
-          </Pressable>
-        </View>
+            accessibilityLabel="Pack bearbeiten"
+            size={44}
+          />
+        )}
       </View>
 
-      <ScrollView contentContainerStyle={styles.detailContent}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          (multiSelectMode || showSingleBar) && { paddingBottom: ACTION_BAR_SPACE },
+        ]}
+      >
         <PackDetailHero
           pack={pack}
-          renaming={state.renaming}
-          renameText={state.renameText}
-          onChangeRenameText={state.setRenameText}
-          onSaveRename={() => state.saveRename(pack.identifier)}
           onActivate={() => onActivatePack(pack.identifier)}
           onOpenWhatsApp={onOpenWhatsApp}
         />
 
-        {!multiSelectMode && selectedSticker && (
-          <SelectedStickerBar
-            sticker={selectedSticker}
-            onSetTrayIcon={() => state.setSelectedAsTrayIcon(pack.identifier)}
-            onDelete={() => state.deleteSelectedSticker(pack.identifier)}
-          />
-        )}
-
         {realStickers.length === 0 ? (
-          <View style={sharedStyles.emptyBox}>
-            <Stack size={26} color={Colors.textMuted} weight="regular" />
-            <Text style={sharedStyles.emptyDesc}>
-              Noch keine eigenen Sticker in diesem Pack.
+          <Card style={styles.empty}>
+            <Stack size={26} color={colors.textSecondary} weight="regular" />
+            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+              Noch keine Sticker in diesem Pack.
             </Text>
-          </View>
+          </Card>
         ) : (
-          <StickerGrid
-            stickers={realStickers}
-            multiSelectMode={multiSelectMode}
-            selectedFileNames={selectedFileNames}
-            selectedFileName={selectedSticker?.fileName}
-            onPressSticker={state.pressSticker}
-            onLongPressSticker={state.longPressSticker}
-          />
+          <>
+            <View style={styles.selectionRow}>
+              <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
+              {!multiSelectMode && (
+                <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
+                  Halten für Mehrfachauswahl
+                </Text>
+              )}
+            </View>
+            <StickerGrid
+              stickers={realStickers}
+              multiSelectMode={multiSelectMode}
+              selectedFileNames={selectedFileNames}
+              selectedFileName={selectedSticker?.fileName}
+              onPressSticker={state.pressSticker}
+              onLongPressSticker={state.longPressSticker}
+            />
+          </>
         )}
       </ScrollView>
 
       {multiSelectMode && (
-        <MultiDeleteBar
+        <SelectionActionBar
           count={selectedFileNames.length}
           onDelete={() => state.confirmDeleteSelectedStickers(pack.identifier)}
+        />
+      )}
+      {showSingleBar && (
+        <SelectionActionBar
+          count={1}
+          onSetTrayIcon={() => state.setSelectedAsTrayIcon(pack.identifier)}
+          onDelete={() => state.deleteSelectedSticker(pack.identifier)}
         />
       )}
     </View>
@@ -132,43 +153,37 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 };
 
 const styles = StyleSheet.create({
-  backBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingVertical: 6,
+  glass: {
+    borderWidth: 1,
   },
-  backText: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.xl,
-    fontWeight: FontWeight.semibold,
-  },
-  detailContent: {
+  content: {
     paddingHorizontal: Space.lg,
-    paddingBottom: 28,
+    paddingBottom: Space.xl,
     gap: Space.md,
   },
-  selectModeBtn: {
+  selectionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    height: 36,
-    paddingHorizontal: 10,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    justifyContent: 'space-between',
+    gap: Space.sm,
+    paddingTop: Space.xs,
   },
-  selectModeBtnActive: {
-    backgroundColor: Colors.accentSurface,
-    borderColor: Colors.accent,
+  selectionText: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.lg,
   },
-  selectModeText: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
+  selectionHint: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.body,
   },
-  selectModeTextActive: {
-    color: Colors.accent,
+  empty: {
+    alignItems: 'center',
+    gap: Space.sm,
+    padding: Space.xl,
+  },
+  emptyText: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.body,
+    textAlign: 'center',
   },
 });

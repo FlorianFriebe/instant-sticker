@@ -212,9 +212,9 @@ function AppContent() {
     }
   };
 
-  // The main view's header draws behind the status bar itself; the editor
-  // and the Packs tab still get the top inset from here.
-  const headerUnderStatusBar = !editorMedia && activeTab === 'create';
+  // The main view and the Packs tab draw their headers behind the status bar
+  // themselves; the editor still gets the top inset from here.
+  const headerUnderStatusBar = !editorMedia;
   const lightStatusBar = Boolean(editorMedia) || isDark || activeTab === 'create';
 
   return (

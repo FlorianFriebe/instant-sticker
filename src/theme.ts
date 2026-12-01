@@ -57,6 +57,12 @@ export interface ThemeColors {
   /** Small badges (duration, GIF) drawn on top of thumbnails. */
   mediaBadge: string;
   mediaBadgeText: string;
+  /** Light pill button on the header ("Neu"); its label uses `accent`. */
+  headerButton: string;
+  /** Soft background behind destructive actions ("Pack löschen"). */
+  dangerSurface: string;
+  /** Light scrim behind unchecked check circles on top of stickers. */
+  scrimSoft: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -89,6 +95,9 @@ export const LightColors: ThemeColors = {
   thumb: '#D6D6D6',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
   mediaBadgeText: Brand.white,
+  headerButton: Brand.white,
+  dangerSurface: 'rgba(217, 48, 37, 0.1)',
+  scrimSoft: 'rgba(0, 0, 0, 0.25)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -121,6 +130,9 @@ export const DarkColors: ThemeColors = {
   thumb: '#2E2E2E',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
   mediaBadgeText: Brand.white,
+  headerButton: '#F2F2F2',
+  dangerSurface: 'rgba(239, 68, 68, 0.16)',
+  scrimSoft: 'rgba(0, 0, 0, 0.25)',
 };
 
 /**
@@ -212,6 +224,8 @@ export const FontSize = {
   xl: 16,
   title: 20,
   display: 22,
+  /** Screen titles in the header ("Packs", "Einstellungen"). */
+  headline: 26,
 } as const;
 
 export const FontWeight = {
