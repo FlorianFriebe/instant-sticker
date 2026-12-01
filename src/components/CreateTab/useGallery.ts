@@ -1,0 +1,162 @@
+import { useCallback, useEffect, useState } from 'react';
+import { WaStickerBridge } from '../../native/waSticker';
+import type {
+  GalleryFilter,
+  GalleryMediaItem,
+  LoadedMedia,
+} from '../../types';
+import { PAGE_SIZE } from './galleryLayout';
+
+interface UseGalleryArgs {
+  onSelectMedia: (media: LoadedMedia) => void;
+  onRefreshInbox: () => Promise<void>;
+}
+
+/** Paged device gallery with filter, sort, permission state and manual refresh. */
+export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
+  const [filter, setFilter] = useState<GalleryFilter>('all');
+  const [sortAsc, setSortAsc] = useState(false);
+  const [items, setItems] = useState<GalleryMediaItem[]>([]);
+  const [hasMore, setHasMore] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [permissionDenied, setPermissionDenied] = useState(false);
+
+  const loadPage = useCallback(
+    async (nextFilter: GalleryFilter, nextSortAsc: boolean, offset: number) => {
+      try {
+        const granted = await WaStickerBridge.requestMediaPermissions();
+        if (!granted) {
+          setPermissionDenied(true);
+          setLoading(false);
+          return;
+        }
+        setPermissionDenied(false);
+        const page = await WaStickerBridge.getGalleryMediaPage(
+          nextFilter,
+          nextSortAsc,
+          PAGE_SIZE,
+          offset
+        );
+        if (offset === 0) {
+          setItems(page.items);
+        } else {
+          setItems((prev) => {
+            const seen = new Set(prev.map((x) => x.id));
+            const merged = [...prev];
+            for (const item of page.items) {
+              if (!seen.has(item.id)) merged.push(item);
+            }
+            return merged;
+          });
+        }
+        setHasMore(page.hasMore);
+      } catch {
+        // ignore transient query issues
+      } finally {
+        setLoading(false);
+        setLoadingMore(false);
+      }
+    },
+    []
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const granted = await WaStickerBridge.requestMediaPermissions();
+        if (cancelled) return;
+        if (!granted) {
+          setPermissionDenied(true);
+          setLoading(false);
+          return;
+        }
+        setPermissionDenied(false);
+        const page = await WaStickerBridge.getGalleryMediaPage(
+          filter,
+          sortAsc,
+          PAGE_SIZE,
+          0
+        );
+        if (cancelled) return;
+        setItems(page.items);
+        setHasMore(page.hasMore);
+      } catch {
+        // ignore transient query issues
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [filter, sortAsc]);
+
+  const handleManualRefresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await Promise.all([loadPage(filter, sortAsc, 0), onRefreshInbox()]);
+      setToastMsg('Galerie & Aufnahmen aktualisiert');
+      setTimeout(() => setToastMsg(null), 2000);
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const handleEndReached = () => {
+    if (!hasMore || loading || loadingMore) return;
+    setLoadingMore(true);
+    loadPage(filter, sortAsc, items.length);
+  };
+
+  const handleTapGalleryItem = async (item: GalleryMediaItem) => {
+    try {
+      const inspected = await WaStickerBridge.inspectMedia(item.uri);
+      onSelectMedia(inspected);
+    } catch {
+      onSelectMedia({
+        uri: item.uri,
+        kind: item.kind,
+        width: item.width || 1080,
+        height: item.height || 1080,
+        durationMs: item.durationMs,
+        mimeType: item.mimeType,
+        displayName: item.displayName,
+      });
+    }
+  };
+
+  const selectFilter = (next: GalleryFilter) => {
+    setLoading(true);
+    setFilter(next);
+  };
+
+  const toggleSort = () => {
+    setLoading(true);
+    setSortAsc((prev) => !prev);
+  };
+
+  return {
+    filter,
+    selectFilter,
+    sortAsc,
+    toggleSort,
+    items,
+    loading,
+    loadingMore,
+    refreshing,
+    toastMsg,
+    permissionDenied,
+    retryPermission: () => loadPage(filter, sortAsc, 0),
+    handleManualRefresh,
+    handleEndReached,
+    handleTapGalleryItem,
+  };
+}
