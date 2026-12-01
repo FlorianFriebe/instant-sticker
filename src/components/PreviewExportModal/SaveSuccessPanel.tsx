@@ -1,157 +1,164 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import {
-  ArrowSquareOut,
-  Check,
-  CheckCircle,
-  House,
-  Trash,
-} from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { StyleSheet, Text, View } from 'react-native';
+import { ChatCircle, Check, Trash } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { CreateStickerResult } from '../../types';
+import { BottomSheet, Button } from '../ui';
+import { StickerFrames } from './StickerFrames';
 
 interface SaveSuccessPanelProps {
   result: CreateStickerResult;
+  frames: string[];
+  activeFrameIdx: number;
   canDeleteOriginal: boolean;
   originalDeleted: boolean;
   onOpenWhatsApp: () => void;
-  onDone: () => void;
+  onNextSticker: () => void;
   onDeleteOriginal: () => void;
 }
 
-/** Shown after saving: pack name, size, WhatsApp hint and follow-up actions. */
+const THUMB = 150;
+const BADGE = 46;
+
+/** Shown after saving: sticker, pack, size, WhatsApp hint and follow-up actions. */
 export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
   result,
+  frames,
+  activeFrameIdx,
   canDeleteOriginal,
   originalDeleted,
   onOpenWhatsApp,
-  onDone,
+  onNextSticker,
   onDeleteOriginal,
-}) => (
-  <View style={styles.successBox}>
-    <View style={styles.successHeader}>
-      <CheckCircle size={22} color={Colors.accent} weight="fill" />
-      <View style={{ flex: 1 }}>
-        <Text style={styles.successTitle}>
-          Gespeichert in „{result.packName}“
-        </Text>
-        <Text style={styles.successSub}>
-          {Math.max(1, Math.round(result.sizeBytes / 1024))} KB
+}) => {
+  const { colors } = useTheme();
+  const sizeKb = Math.max(1, Math.round(result.sizeBytes / 1024));
+  return (
+    <BottomSheet style={styles.sheet}>
+      <View style={styles.hero}>
+        <View>
+          <View style={[styles.thumb, { backgroundColor: colors.segment }]}>
+            <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={THUMB} />
+          </View>
+          <View style={[styles.badge, { backgroundColor: colors.accent, borderColor: colors.sheet }]}>
+            <Check size={22} color={colors.accentOn} weight="bold" />
+          </View>
+        </View>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker gespeichert</Text>
+        <Text style={[styles.sub, { color: colors.textSecondary }]}>
+          in „{result.packName}“ · {sizeKb} KB
           {result.animated ? ` · ${result.frameCount} Frames` : ''}
-          {result.needsWhatsAppActivation
-            ? ' · In WhatsApp kurz „Hinzufügen“ bestätigen'
-            : ' · Falls in WA nicht sofort sichtbar: kurz Sticker → „+“ tippen'}
         </Text>
-      </View>
-    </View>
-
-    <View style={styles.successActions}>
-      <Pressable onPress={onOpenWhatsApp} style={styles.waBtn}>
-        <ArrowSquareOut size={16} color={Colors.accentOn} weight="bold" />
-        <Text style={styles.waBtnText}>WhatsApp öffnen</Text>
-      </Pressable>
-      <Pressable onPress={onDone} style={styles.nextBtn}>
-        <House size={16} color={Colors.textPrimary} weight="bold" />
-        <Text style={styles.nextBtnText}>Fertig</Text>
-      </Pressable>
-    </View>
-
-    {canDeleteOriginal && (
-      <Pressable
-        onPress={onDeleteOriginal}
-        disabled={originalDeleted}
-        style={[styles.deleteOriginalBtn, originalDeleted && { opacity: 0.55 }]}
-      >
-        {originalDeleted ? (
-          <Check size={14} color={Colors.accent} weight="bold" />
+        {result.needsWhatsAppActivation ? (
+          <Text style={[styles.note, { color: colors.textSecondary }]}>
+            In WhatsApp kurz „Hinzufügen“ bestätigen
+          </Text>
         ) : (
-          <Trash size={14} color={Colors.textSecondary} weight="regular" />
+          <>
+            <View style={[styles.pill, { backgroundColor: colors.successSurface }]}>
+              <Check size={12} color={colors.success} weight="bold" />
+              <Text style={[styles.pillText, { color: colors.success }]}>In WhatsApp aktualisiert</Text>
+            </View>
+            <Text style={[styles.note, { color: colors.textSecondary }]}>
+              Nicht sichtbar? In WhatsApp kurz Sticker → „+“ tippen
+            </Text>
+          </>
         )}
-        <Text style={styles.deleteOriginalText}>
-          {originalDeleted
-            ? 'Original aus Galerie entfernt'
-            : 'Original aus Galerie löschen'}
-        </Text>
-      </Pressable>
-    )}
-  </View>
-);
+      </View>
+
+      <Button
+        label="WhatsApp öffnen"
+        onPress={onOpenWhatsApp}
+        icon={<ChatCircle size={20} color={colors.accentOn} weight="bold" />}
+      />
+      <View style={styles.row}>
+        <Button
+          label="Noch einen machen"
+          variant="secondary"
+          onPress={onNextSticker}
+          style={styles.flex}
+        />
+        {canDeleteOriginal && (
+          <Button
+            label={originalDeleted ? 'Original gelöscht' : 'Original löschen'}
+            variant="secondary"
+              onPress={onDeleteOriginal}
+            disabled={originalDeleted}
+            icon={
+              originalDeleted ? (
+                <Check size={14} color={colors.textPrimary} weight="bold" />
+              ) : (
+                <Trash size={14} color={colors.textPrimary} />
+              )
+            }
+            style={styles.flex}
+          />
+        )}
+      </View>
+    </BottomSheet>
+  );
+};
 
 const styles = StyleSheet.create({
-  successBox: {
-    gap: Space.md,
-    backgroundColor: Colors.bg,
-    borderRadius: Radii.lg,
-    padding: Space.md,
-    borderWidth: 1,
-    borderColor: Colors.accentBorder,
+  sheet: {
+    gap: Space.md + 2,
   },
-  successHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  successTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.bold,
-  },
-  successSub: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.sm,
-    lineHeight: 17,
-    marginTop: 2,
-  },
-  successActions: {
-    flexDirection: 'row',
+  hero: {
+    alignItems: 'center',
     gap: Space.sm,
+    paddingTop: Space.sm,
   },
-  waBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    backgroundColor: Colors.accent,
-    paddingVertical: Space.md,
-    borderRadius: Radii.md,
+  thumb: {
+    width: THUMB,
+    height: THUMB,
+    borderRadius: Radii.card,
+    overflow: 'hidden',
+    transform: [{ rotate: '-4deg' }],
   },
-  waBtnText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.heavy,
-  },
-  nextBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    gap: 6,
-    backgroundColor: Colors.elevated,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    paddingVertical: Space.md,
-    borderRadius: Radii.md,
+  badge: {
+    position: 'absolute',
+    right: -Space.sm - 2,
+    bottom: -Space.sm - 2,
+    width: BADGE,
+    height: BADGE,
+    borderRadius: BADGE / 2,
+    borderWidth: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  nextBtnText: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.bold,
+  title: {
+    marginTop: Space.sm + 2,
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.display,
   },
-  deleteOriginalBtn: {
+  sub: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.md,
+    textAlign: 'center',
+  },
+  pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-    paddingVertical: 9,
-    borderRadius: Radii.md,
-    borderWidth: 1,
-    borderColor: Colors.borderSubtle,
-    backgroundColor: Colors.surface,
+    gap: Space.xs,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.xs,
+    borderRadius: Radii.pill,
   },
-  deleteOriginalText: {
-    color: Colors.textSecondary,
+  pillText: {
+    fontFamily: Fonts.semibold,
     fontSize: FontSize.sm,
-    fontWeight: FontWeight.semibold,
+  },
+  note: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.sm,
+    textAlign: 'center',
+  },
+  row: {
+    flexDirection: 'row',
+    gap: Space.sm + 2,
+  },
+  flex: {
+    flex: 1,
   },
 });
