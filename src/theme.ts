@@ -49,6 +49,15 @@ export interface ThemeColors {
   inverse: string;
   inverseText: string;
   backdrop: string;
+  /** Light pill button on the header ("Neu"); its label uses `accent`. */
+  headerButton: string;
+  /** Dark floating action bar at the bottom (selection actions). */
+  floatingBar: string;
+  /** Soft background behind destructive actions ("Pack löschen"). */
+  dangerSurface: string;
+  /** Dark scrims for badges and check circles drawn on top of stickers. */
+  scrimSoft: string;
+  scrim: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -76,6 +85,11 @@ export const LightColors: ThemeColors = {
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   backdrop: 'rgba(0, 0, 0, 0.45)',
+  headerButton: Brand.white,
+  floatingBar: Brand.anthracite,
+  dangerSurface: 'rgba(217, 48, 37, 0.1)',
+  scrimSoft: 'rgba(0, 0, 0, 0.25)',
+  scrim: 'rgba(0, 0, 0, 0.55)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -103,6 +117,11 @@ export const DarkColors: ThemeColors = {
   inverse: '#F2F2F2',
   inverseText: '#141414',
   backdrop: 'rgba(0, 0, 0, 0.6)',
+  headerButton: '#F2F2F2',
+  floatingBar: '#2E2E2E',
+  dangerSurface: 'rgba(239, 68, 68, 0.16)',
+  scrimSoft: 'rgba(0, 0, 0, 0.25)',
+  scrim: 'rgba(0, 0, 0, 0.55)',
 };
 
 /**
@@ -194,6 +213,8 @@ export const FontSize = {
   xl: 16,
   title: 20,
   display: 22,
+  /** Screen titles in the header ("Packs", "Einstellungen"). */
+  headline: 26,
 } as const;
 
 export const FontWeight = {

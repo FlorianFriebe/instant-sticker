@@ -1,76 +1,46 @@
 import { StyleSheet } from 'react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 
-/** Styles used by both the pack list and the pack detail view. */
+/** Layout shared by the pack list, pack detail and edit views. Colours come from `useTheme()`. */
 export const sharedStyles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: Colors.bg,
   },
   topBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+    gap: Space.sm,
     paddingHorizontal: Space.lg,
-    paddingTop: Space.sm,
+    paddingTop: Space.lg,
     paddingBottom: Space.md,
   },
-  topRight: {
-    flexDirection: 'row',
-    gap: Space.sm,
-    alignItems: 'center',
+  spacer: {
+    flex: 1,
   },
-  iconBtn: {
-    width: 36,
-    height: 36,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.surface,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  /** Pill button with a label in the top bar ("Auswählen", "Abbrechen"). */
+  pillBtn: {
+    height: 44,
+    paddingHorizontal: Space.lg,
+    borderRadius: Radii.pill,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: Space.xs + 2,
   },
-  input: {
-    flex: 1,
-    backgroundColor: Colors.bg,
-    color: Colors.textPrimary,
-    borderRadius: Radii.md,
-    paddingHorizontal: Space.md,
-    paddingVertical: 10,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  pillBtnText: {
+    fontFamily: Fonts.semibold,
     fontSize: FontSize.md,
   },
-  saveSmallBtn: {
-    marginLeft: 'auto',
-    backgroundColor: Colors.accent,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: Radii.md,
-  },
-  saveSmallText: {
-    color: Colors.accentOn,
+  sectionLabel: {
+    paddingHorizontal: Space.xs,
+    fontFamily: Fonts.semibold,
     fontSize: FontSize.sm,
-    fontWeight: FontWeight.bold,
+    letterSpacing: 0.5,
   },
-  dot: {
-    width: 7,
-    height: 7,
-    borderRadius: 4,
-  },
-  emptyBox: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.lg,
-    padding: Space.xl,
-    alignItems: 'center',
-    gap: Space.sm,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  emptyDesc: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.body,
-    textAlign: 'center',
-    lineHeight: 18,
+  hint: {
+    paddingHorizontal: Space.xs,
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.sm,
+    lineHeight: 17,
   },
 });

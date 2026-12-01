@@ -1,122 +1,132 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CaretRight } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { sharedStyles } from './sharedStyles';
+import { StatusPill } from './StatusPill';
+
+/** WhatsApp allows at most 30 stickers per pack. */
+const MAX_STICKERS = 30;
 
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
 }
 
-/** One pack in the list: name, type, WhatsApp status and up to 4 previews. */
+/** One pack in the list: 2×2 preview, name, type and count, fill bar and WhatsApp status. */
 export const PackCard: React.FC<PackCardProps> = ({ pack, onPress }) => {
+  const { colors } = useTheme();
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4);
-  const statusColor = pack.addedToWhatsApp ? Colors.accent : Colors.warning;
+  const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
 
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [
-        styles.packCard,
-        pressed && { backgroundColor: Colors.elevated },
-      ]}
+      accessibilityRole="button"
+      accessibilityLabel={`Pack ${pack.name} öffnen`}
+      style={({ pressed }) => [styles.card, { backgroundColor: colors.card, opacity: pressed ? 0.8 : 1 }]}
     >
-      <View style={styles.packCardHeader}>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.packName} numberOfLines={1}>
+      <View style={styles.headerRow}>
+        <View style={styles.previewGrid}>
+          {[0, 1, 2, 3].map((i) => {
+            const st = previews[i];
+            return (
+              <View key={i} style={[styles.previewCell, { backgroundColor: colors.segment }]}>
+                {st && (
+                  <Image
+                    source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
+                    style={styles.previewImg}
+                    resizeMode="contain"
+                  />
+                )}
+              </View>
+            );
+          })}
+        </View>
+        <View style={styles.titleCol}>
+          <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
             {pack.name}
           </Text>
-          <View style={styles.packSubRow}>
-            <Text style={styles.packSub}>
-              {pack.animated ? 'GIFs' : 'Bilder'} · {pack.realStickerCount}/30
-            </Text>
-            <View style={styles.inlineStatus}>
-              <View
-                style={[sharedStyles.dot, { backgroundColor: statusColor }]}
-              />
-              <Text style={[styles.inlineStatusText, { color: statusColor }]}>
-                {pack.addedToWhatsApp ? 'Aktiv' : 'Ausstehend'}
-              </Text>
-            </View>
-          </View>
+          <Text style={[styles.sub, { color: colors.textSecondary }]}>
+            {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von {MAX_STICKERS}
+          </Text>
         </View>
-        <CaretRight size={18} color={Colors.textMuted} weight="regular" />
+        <CaretRight size={18} color={colors.textSecondary} weight="regular" />
       </View>
 
-      {previews.length > 0 && (
-        <View style={styles.previewRow}>
-          {previews.map((st) => (
-            <View key={st.fileName} style={styles.previewMiniTile}>
-              <Image
-                source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
-                style={styles.previewMiniImg}
-                resizeMode="contain"
-              />
-            </View>
-          ))}
+      <View style={styles.footerRow}>
+        <View style={[styles.track, { backgroundColor: colors.segment }]}>
+          <View
+            style={[
+              styles.trackFill,
+              {
+                width: `${fill * 100}%`,
+                backgroundColor: pack.addedToWhatsApp ? colors.accent : colors.textSecondary,
+              },
+            ]}
+          />
         </View>
-      )}
+        <StatusPill active={pack.addedToWhatsApp} activeLabel="Aktiv" pendingLabel="Ausstehend" />
+      </View>
     </Pressable>
   );
 };
 
 const styles = StyleSheet.create({
-  packCard: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.lg,
+  card: {
     padding: Space.md,
-    borderWidth: 1,
-    borderColor: Colors.border,
+    borderRadius: Radii.card,
+    gap: Space.sm + 2,
+  },
+  headerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: Space.md,
   },
-  packCardHeader: {
+  previewGrid: {
+    width: 52,
+    height: 52,
     flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
+    flexWrap: 'wrap',
+    gap: 3,
   },
-  packName: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.xl,
-    fontWeight: FontWeight.bold,
+  previewCell: {
+    width: 24.5,
+    height: 24.5,
+    borderRadius: Radii.sm,
+    overflow: 'hidden',
   },
-  packSubRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 3,
-  },
-  packSub: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.sm,
-  },
-  inlineStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-  },
-  inlineStatusText: {
-    fontSize: FontSize.sm,
-    fontWeight: FontWeight.semibold,
-  },
-  previewRow: {
-    flexDirection: 'row',
-    gap: Space.sm,
-  },
-  previewMiniTile: {
-    width: 62,
-    height: 62,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.bg,
-    borderWidth: 1,
-    borderColor: Colors.borderSubtle,
-    padding: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  previewMiniImg: {
+  previewImg: {
     width: '100%',
     height: '100%',
+  },
+  titleCol: {
+    flex: 1,
+    minWidth: 0,
+    gap: Space.xs,
+  },
+  name: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.xl,
+  },
+  sub: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.sm,
+  },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+  },
+  track: {
+    flex: 1,
+    height: 5,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+  trackFill: {
+    height: 5,
+    borderRadius: 3,
   },
 });

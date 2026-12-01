@@ -1,8 +1,10 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { SquaresFour, X } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../theme';
+import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun } from 'phosphor-react-native';
+import { useTheme, type AppearanceMode } from '../ThemeContext';
+import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
 import type { OverlaySettings } from '../types';
+import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 
 interface SettingsModalProps {
   visible: boolean;
@@ -12,6 +14,34 @@ interface SettingsModalProps {
   onAddQuickTile: () => void;
 }
 
+interface SettingsRowProps {
+  icon: React.ReactNode;
+  title: string;
+  subtitle: string;
+  right: React.ReactNode;
+  onPress?: () => void;
+}
+
+/** One row in a settings card: icon tile, title + subtitle, control on the right. */
+const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle, right, onPress }) => {
+  const { colors } = useTheme();
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
+      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+    >
+      <View style={[styles.rowIcon, { backgroundColor: colors.segment }]}>{icon}</View>
+      <View style={styles.rowText}>
+        <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{title}</Text>
+        <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{subtitle}</Text>
+      </View>
+      {right}
+    </Pressable>
+  );
+};
+
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   visible,
   settings,
@@ -19,126 +49,135 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onChangeSettings,
   onAddQuickTile,
 }) => {
+  const { colors, mode, setMode } = useTheme();
+  const iconColor = colors.textPrimary;
+  const appearanceOptions: SegmentOption<AppearanceMode>[] = [
+    { value: 'system', label: 'System', icon: <CircleHalf size={14} color={iconColor} weight="bold" /> },
+    { value: 'light', label: 'Hell', icon: <Sun size={14} color={iconColor} weight="bold" /> },
+    { value: 'dark', label: 'Dunkel', icon: <Moon size={14} color={iconColor} weight="bold" /> },
+  ];
+
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      onRequestClose={onClose}
-    >
-      <Pressable style={styles.backdrop} onPress={onClose}>
-        <Pressable style={styles.card} onPress={() => {}}>
-          <View style={styles.header}>
-            <Text style={styles.title}>Sticker-Fang-Einstellungen</Text>
-            <Pressable onPress={onClose} style={styles.iconBtn}>
-              <X size={18} color={Colors.textSecondary} weight="regular" />
-            </Pressable>
+    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
+      <View style={[styles.root, { backgroundColor: colors.bg }]}>
+        <View style={styles.header}>
+          <GlassButton
+            icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+            onPress={onClose}
+            accessibilityLabel="Zurück"
+            size={44}
+          />
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Einstellungen</Text>
+        </View>
+
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.section}>
+            <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>DESIGN</Text>
+            <Card style={styles.card}>
+              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Erscheinungsbild</Text>
+              <SegmentedTabs options={appearanceOptions} value={mode} onChange={setMode} height={36} />
+            </Card>
           </View>
 
-          <View style={styles.row}>
-            <View style={styles.rowText}>
-              <Text style={styles.label}>Sofort automatisch im Editor öffnen</Text>
-              <Text style={styles.sub}>
-                Öffnet neue Screenshots & Bildschirmaufnahmen direkt zum
-                Zuschneiden. Wenn aus, erscheint eine dezente Benachrichtigung
-                und die Aufnahme landet in deiner Inbox.
-              </Text>
-            </View>
-            <Switch
-              value={settings.autoOpenEnabled}
-              onValueChange={(v) =>
-                onChangeSettings({ ...settings, autoOpenEnabled: v })
-              }
-              trackColor={{ false: Colors.elevated, true: Colors.accent }}
-              thumbColor={Colors.white}
-            />
+          <View style={styles.section}>
+            <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>STICKER-FANG</Text>
+            <Card style={styles.listCard}>
+              <SettingsRow
+                icon={<Lightning size={18} color={iconColor} weight="bold" />}
+                title="Sofort im Editor öffnen"
+                subtitle="Wenn aus: dezente Mitteilung, die Aufnahme landet in deiner Inbox."
+                right={
+                  <Switch
+                    value={settings.autoOpenEnabled}
+                    onValueChange={(v) => onChangeSettings({ ...settings, autoOpenEnabled: v })}
+                    trackColor={{ false: colors.segment, true: colors.accent }}
+                    thumbColor={Brand.white}
+                  />
+                }
+              />
+              <View style={[styles.divider, { backgroundColor: colors.line }]} />
+              <SettingsRow
+                icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
+                title="In Schnellstartleiste legen"
+                subtitle="Sticker-Fang per Kachel ein- und ausschalten."
+                right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                onPress={onAddQuickTile}
+              />
+            </Card>
           </View>
-
-          <View style={styles.divider} />
-
-          <Pressable onPress={onAddQuickTile} style={styles.tileBtn}>
-            <SquaresFour size={17} color={Colors.accent} weight="bold" />
-            <Text style={styles.tileBtnText}>
-              „Sticker-Fang“ in Schnellstartleiste legen
-            </Text>
-          </Pressable>
-        </Pressable>
-      </Pressable>
+        </ScrollView>
+      </View>
     </Modal>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: {
+  root: {
     flex: 1,
-    backgroundColor: Colors.backdrop,
-    justifyContent: 'center',
-    padding: Space.lg,
-  },
-  card: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.xl,
-    padding: Space.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    gap: Space.md,
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
+    gap: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.xl,
+    paddingBottom: Space.md,
   },
   title: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.xl,
-    fontWeight: FontWeight.bold,
+    flex: 1,
+    marginLeft: Space.xs,
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.headline,
+    letterSpacing: -0.5,
   },
-  iconBtn: {
-    width: 32,
-    height: 32,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.elevated,
-    alignItems: 'center',
-    justifyContent: 'center',
+  content: {
+    paddingHorizontal: Space.lg,
+    paddingBottom: Space.xl,
+    gap: Space.lg,
+  },
+  section: {
+    gap: Space.xs + 2,
+  },
+  sectionLabel: {
+    paddingHorizontal: Space.xs,
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.sm,
+    letterSpacing: 0.5,
+  },
+  card: {
+    gap: Space.sm + 2,
+  },
+  listCard: {
+    paddingVertical: Space.xs,
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.md,
+    paddingVertical: Space.md,
+  },
+  rowIcon: {
+    width: 36,
+    height: 36,
+    borderRadius: Radii.md,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rowText: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
-  label: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.md,
-    fontWeight: FontWeight.semibold,
+  rowTitle: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.lg,
   },
-  sub: {
-    color: Colors.textSecondary,
+  rowSub: {
+    fontFamily: Fonts.regular,
     fontSize: FontSize.sm,
     lineHeight: 16,
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.borderSubtle,
-  },
-  tileBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.sm,
-    backgroundColor: Colors.accentSurface,
-    borderWidth: 1,
-    borderColor: Colors.accentBorder,
-    borderRadius: Radii.md,
-    paddingVertical: 11,
-    paddingHorizontal: Space.md,
-  },
-  tileBtnText: {
-    color: Colors.accent,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.bold,
   },
 });

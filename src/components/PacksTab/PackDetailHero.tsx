@@ -1,222 +1,117 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import {
-  ArrowSquareOut,
-  ArrowsClockwise,
-  FilmStrip,
-  Image as ImageIcon,
-  Plus,
-} from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { ArrowSquareOut, ArrowsClockwise, Plus } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
+import { Button, Card, GlassButton } from '../ui';
+import { StatusPill } from './StatusPill';
 import { sharedStyles } from './sharedStyles';
 
 interface PackDetailHeroProps {
   pack: StickerPackInfo;
-  renaming: boolean;
-  renameText: string;
-  onChangeRenameText: (text: string) => void;
-  onSaveRename: () => void;
   onActivate: () => void;
   onOpenWhatsApp: () => void;
 }
 
-/** Pack title (or rename field), meta pills, WhatsApp status and sync actions. */
-export const PackDetailHero: React.FC<PackDetailHeroProps> = ({
-  pack,
-  renaming,
-  renameText,
-  onChangeRenameText,
-  onSaveRename,
-  onActivate,
-  onOpenWhatsApp,
-}) => {
-  const statusColor = pack.addedToWhatsApp ? Colors.accent : Colors.warning;
+/** Pack card on top of the detail view: preview, name, meta, WhatsApp status and sync actions. */
+export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate, onOpenWhatsApp }) => {
+  const { colors } = useTheme();
+  const cover = pack.stickers.find((s) => !s.isPlaceholder);
 
   return (
-    <View style={styles.detailHero}>
-      {renaming ? (
-        <View style={styles.renameRow}>
-          <TextInput
-            value={renameText}
-            onChangeText={onChangeRenameText}
-            style={sharedStyles.input}
-            maxLength={32}
-            autoFocus
-          />
-          <Pressable onPress={onSaveRename} style={sharedStyles.saveSmallBtn}>
-            <Text style={sharedStyles.saveSmallText}>Speichern</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <Text style={styles.detailTitle}>{pack.name}</Text>
-      )}
-
-      <View style={styles.statusMetaRow}>
-        <View style={styles.badgePill}>
-          {pack.animated ? (
-            <FilmStrip size={13} color={Colors.textSecondary} weight="regular" />
-          ) : (
-            <ImageIcon size={13} color={Colors.textSecondary} weight="regular" />
+    <Card style={styles.card}>
+      <View style={styles.topRow}>
+        <View style={[styles.cover, { backgroundColor: colors.segment }]}>
+          {cover && (
+            <Image
+              source={{ uri: `${cover.fileUri}?v=${cover.createdAt}` }}
+              style={styles.coverImg}
+              resizeMode="contain"
+            />
           )}
-          <Text style={styles.badgePillText}>
-            {pack.animated ? 'Animierte GIFs' : 'Statische Bilder'}
+        </View>
+        <View style={styles.titleCol}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
+            {pack.name}
+          </Text>
+          <Text style={[styles.sub, { color: colors.textSecondary }]}>
+            {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von 30
           </Text>
         </View>
-        <View style={styles.badgePill}>
-          <Text style={styles.badgePillText}>
-            {pack.realStickerCount} / 30 Sticker
-          </Text>
-        </View>
-        <View
-          style={[
-            styles.statusDotPill,
-            pack.addedToWhatsApp
-              ? styles.statusPillActive
-              : styles.statusPillPending,
-          ]}
-        >
-          <View style={[sharedStyles.dot, { backgroundColor: statusColor }]} />
-          <Text style={[styles.statusDotText, { color: statusColor }]}>
-            {pack.addedToWhatsApp ? 'Aktiv in WA' : 'Ausstehend'}
-          </Text>
-        </View>
+        <StatusPill active={pack.addedToWhatsApp} activeLabel="Aktiv in WA" pendingLabel="Ausstehend" />
       </View>
 
-      <View style={styles.detailActionRow}>
-        <Pressable
+      <View style={styles.actionRow}>
+        <Button
+          label={pack.addedToWhatsApp ? 'In WhatsApp aktualisieren' : 'In WhatsApp aktivieren'}
           onPress={onActivate}
-          style={[
-            styles.waPrimaryBtn,
-            pack.addedToWhatsApp && styles.waSecondaryBtn,
-          ]}
-        >
-          {pack.addedToWhatsApp ? (
-            <ArrowsClockwise size={16} color={Colors.textPrimary} weight="bold" />
-          ) : (
-            <Plus size={16} color={Colors.accentOn} weight="bold" />
-          )}
-          <Text
-            style={[
-              styles.waPrimaryText,
-              pack.addedToWhatsApp && styles.waSecondaryText,
-            ]}
-          >
-            {pack.addedToWhatsApp
-              ? 'Mit WhatsApp synchronisieren'
-              : 'In WhatsApp aktivieren'}
-          </Text>
-        </Pressable>
-
-        <Pressable onPress={onOpenWhatsApp} style={styles.openWaBtn}>
-          <ArrowSquareOut size={16} color={Colors.textPrimary} weight="regular" />
-        </Pressable>
+          height={40}
+          icon={
+            pack.addedToWhatsApp ? (
+              <ArrowsClockwise size={16} color={colors.accentOn} weight="bold" />
+            ) : (
+              <Plus size={16} color={colors.accentOn} weight="bold" />
+            )
+          }
+          style={styles.mainBtn}
+        />
+        <GlassButton
+          icon={<ArrowSquareOut size={18} color={colors.textPrimary} weight="regular" />}
+          onPress={onOpenWhatsApp}
+          accessibilityLabel="WhatsApp öffnen"
+          style={{ backgroundColor: colors.segment, borderColor: colors.segment }}
+        />
       </View>
 
-      <Text style={styles.syncTip}>
-        Tipp: Zeigt WhatsApp einen neuen Sticker im offenen Chat nicht sofort
-        an, tippe im WhatsApp-Sticker-Menü kurz auf „+“ – dann lädt WhatsApp
-        das Pack sofort neu.
+      <Text style={[sharedStyles.hint, { color: colors.textSecondary }]}>
+        Neuer Sticker fehlt im Chat? Im WhatsApp-Sticker-Menü kurz auf „+“ tippen, dann lädt WhatsApp das
+        Pack neu.
       </Text>
-    </View>
+    </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  detailHero: {
-    backgroundColor: Colors.surface,
-    borderRadius: Radii.lg,
-    padding: Space.lg,
-    borderWidth: 1,
-    borderColor: Colors.border,
+  card: {
+    padding: Space.md + 2,
     gap: Space.md,
   },
-  detailTitle: {
-    color: Colors.textPrimary,
-    fontSize: FontSize.title,
-    fontWeight: FontWeight.bold,
-  },
-  renameRow: {
-    flexDirection: 'row',
-    gap: Space.sm,
-    alignItems: 'center',
-  },
-  statusMetaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 6,
-  },
-  badgePill: {
+  topRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
-    backgroundColor: Colors.elevated,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
+    gap: Space.md,
   },
-  badgePillText: {
-    color: Colors.textSecondary,
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.semibold,
+  cover: {
+    width: 64,
+    height: 64,
+    borderRadius: Radii.lg,
+    padding: Space.xs,
+    overflow: 'hidden',
   },
-  statusDotPill: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: Radii.pill,
+  coverImg: {
+    width: '100%',
+    height: '100%',
   },
-  statusPillActive: {
-    backgroundColor: Colors.accentSurface,
-  },
-  statusPillPending: {
-    backgroundColor: Colors.warningSurface,
-  },
-  statusDotText: {
-    fontSize: FontSize.xs,
-    fontWeight: FontWeight.bold,
-  },
-  detailActionRow: {
-    flexDirection: 'row',
-    gap: Space.sm,
-  },
-  waPrimaryBtn: {
+  titleCol: {
     flex: 1,
+    minWidth: 0,
+    gap: Space.xs - 1,
+  },
+  title: {
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.title,
+  },
+  sub: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.body,
+  },
+  actionRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    backgroundColor: Colors.accent,
-    paddingVertical: 11,
-    borderRadius: Radii.md,
+    gap: Space.sm,
   },
-  waSecondaryBtn: {
-    backgroundColor: Colors.elevated,
-    borderWidth: 1,
-    borderColor: Colors.border,
-  },
-  waPrimaryText: {
-    color: Colors.accentOn,
-    fontSize: FontSize.body,
-    fontWeight: FontWeight.bold,
-  },
-  waSecondaryText: {
-    color: Colors.textPrimary,
-  },
-  openWaBtn: {
-    width: 44,
-    borderRadius: Radii.md,
-    backgroundColor: Colors.elevated,
-    borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  syncTip: {
-    color: Colors.textMuted,
-    fontSize: FontSize.xs,
-    lineHeight: 16,
+  mainBtn: {
+    flex: 1,
   },
 });
