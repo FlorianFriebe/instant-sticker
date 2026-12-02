@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { BottomNav, type MainTab } from './src/components/BottomNav';
+import { BottomNav, MAIN_TABS, type MainTab } from './src/components/BottomNav';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
 import { Onboarding } from './src/components/Onboarding';
@@ -19,7 +19,7 @@ import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
-import { loadHapticsSetting } from './src/motion';
+import { loadHapticsSetting, TabContent, useTabDirection } from './src/motion';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { Colors } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
@@ -33,6 +33,7 @@ function AppContent() {
   const { colors, isDark } = useTheme();
   const [activeTab, setActiveTab] = useState<MainTab>('create');
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
+  const tabDirection = useTabDirection(MAIN_TABS, activeTab);
   /** Target pack when a sticker is started from a pack's "+ Neu" tile. */
   const [editorPackId, setEditorPackId] = useState<string | null>(null);
 
@@ -303,7 +304,7 @@ function AppContent() {
         />
       ) : (
         <View style={styles.shell}>
-          <View style={styles.body}>
+          <TabContent tabKey={activeTab} direction={tabDirection} style={styles.body}>
             {activeTab === 'create' ? (
               <CreateTab
                 capturedInbox={capturedInbox}
@@ -338,7 +339,7 @@ function AppContent() {
                 onNewSticker={handleNewStickerForPack}
               />
             )}
-          </View>
+          </TabContent>
 
           <BottomNav
             active={activeTab}
