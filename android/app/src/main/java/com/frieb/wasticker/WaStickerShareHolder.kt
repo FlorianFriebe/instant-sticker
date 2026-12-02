@@ -29,6 +29,7 @@ object WaStickerShareHolder {
 
   fun handleIncomingIntent(context: Context, intent: Intent?) {
     if (intent == null) return
+    if (handleIncomingPack(context, intent)) return
     if (intent.action != Intent.ACTION_SEND) return
     val mime = intent.type ?: ""
     if (!mime.startsWith("image/") && !mime.startsWith("video/")) return
@@ -56,6 +57,28 @@ object WaStickerShareHolder {
         activeModule?.emitSharedMedia(info)
       } catch (_: Exception) {}
     }
+  }
+
+  /** "Pack empfangen": a pack file opened (VIEW) or shared (SEND) to the app. */
+  private fun handleIncomingPack(context: Context, intent: Intent): Boolean {
+    val mime = intent.type ?: ""
+    if (mime !in IncomingPack.MIME_TYPES) return false
+    val uri: Uri = when (intent.action) {
+      Intent.ACTION_VIEW -> intent.data
+      Intent.ACTION_SEND -> if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)
+      } else {
+        @Suppress("DEPRECATION")
+        intent.getParcelableExtra(Intent.EXTRA_STREAM)
+      }
+      else -> null
+    } ?: return false
+    val appCtx = context.applicationContext
+    ioExecutor.execute {
+      IncomingPack.stage(appCtx, uri)
+      activeModule?.emitIncomingPack()
+    }
+    return true
   }
 
   private fun copyUriToSharedCache(context: Context, uri: Uri, mime: String): File {

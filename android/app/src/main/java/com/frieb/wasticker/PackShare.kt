@@ -1,0 +1,74 @@
+package com.frieb.wasticker
+
+import android.content.Context
+import android.content.Intent
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
+
+/** "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP). */
+object PackShare {
+
+  enum class Mode {
+    PACK_FILE, ALL_STICKERS, GIF_ZIP;
+
+    companion object {
+      fun from(value: String?): Mode = when (value) {
+        "stickers" -> ALL_STICKERS
+        "gifZip" -> GIF_ZIP
+        else -> PACK_FILE
+      }
+    }
+  }
+
+  /** File-system friendly version of the pack name ("Montag-Mood" stays, "/" etc. become "_"). */
+  fun safeFileName(name: String): String =
+    name.trim().replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").replace(' ', '_').take(40).ifBlank { "Sticker-Pack" }
+
+  /** Exports the pack in [mode] and returns the intent that sends it. Blocking. */
+  fun share(context: Context, packId: String, mode: Mode, withExtras: Boolean, target: String?): Intent {
+    val pack = StickerPackStore.getPackById(context, packId)
+      ?: throw IllegalArgumentException("Pack nicht gefunden.")
+    val stickers = pack.stickers.filter { !it.isPlaceholder }
+    require(stickers.isNotEmpty()) { "Das Pack hat noch keine Sticker." }
+    val srcDir = StickerPackStore.packDir(context, packId)
+    val dir = StickerShare.freshShareDir(context)
+    val base = safeFileName(pack.name)
+
+    return when (mode) {
+      Mode.PACK_FILE -> {
+        val tray = File(srcDir, pack.trayImageFile).takeIf { withExtras && it.exists() }
+        val manifest = PackArchive.Manifest(
+          name = pack.name,
+          animated = pack.animated,
+          stickers = stickers.map { PackArchive.Entry(it.fileName, if (withExtras) it.emojis else emptyList()) },
+          tray = tray?.let { "tray.png" }
+        )
+        val out = File(dir, "$base.stickerpack.zip")
+        out.outputStream().use { os ->
+          PackArchive.write(os, manifest) { name ->
+            if (name == "tray.png" && tray != null) tray.readBytes() else File(srcDir, name).readBytes()
+          }
+        }
+        StickerShare.shareFiles(context, listOf(out), "application/zip", target, "Pack teilen")
+      }
+      Mode.ALL_STICKERS -> {
+        val files = stickers.mapIndexed { i, s ->
+          File(srcDir, s.fileName).copyTo(File(dir, "${base}_${i + 1}.webp"), overwrite = true)
+        }
+        StickerShare.shareFiles(context, files, "image/webp", target, "Pack teilen")
+      }
+      Mode.GIF_ZIP -> {
+        val out = File(dir, "$base-GIFs.zip")
+        ZipOutputStream(out.outputStream()).use { zip ->
+          stickers.forEachIndexed { i, s ->
+            zip.putNextEntry(ZipEntry("${base}_${(i + 1).toString().padStart(2, '0')}.gif"))
+            zip.write(StickerShare.toGif(File(srcDir, s.fileName).readBytes()))
+            zip.closeEntry()
+          }
+        }
+        StickerShare.shareFiles(context, listOf(out), "application/zip", target, "Pack teilen")
+      }
+    }
+  }
+}

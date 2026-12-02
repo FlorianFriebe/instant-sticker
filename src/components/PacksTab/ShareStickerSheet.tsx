@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CaretRight, DotsThree, DownloadSimple, Stack, TelegramLogo, WhatsappLogo } from 'phosphor-react-native';
+import { CaretRight, DownloadSimple, Stack } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { ShareFormat, ShareTarget, StickerItemInfo, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, Chip, SegmentedTabs } from '../ui';
 import { formatKb } from './format';
 import { MAX_STICKERS_PER_PACK } from '../PreviewExportModal/packLimits';
+import { ShareTargets } from './ShareTargets';
 import { sharedStyles } from './sharedStyles';
 
 const FORMATS: { value: ShareFormat; label: string }[] = [
@@ -44,12 +45,6 @@ export const ShareStickerSheet: React.FC<ShareStickerSheetProps> = (props) => {
       p.animated === pack.animated &&
       p.realStickerCount < MAX_STICKERS_PER_PACK
   );
-
-  const targets: { value: ShareTarget; label: string; icon: React.ReactNode }[] = [
-    { value: 'whatsapp', label: 'WhatsApp', icon: <WhatsappLogo size={24} color={colors.textPrimary} /> },
-    { value: 'telegram', label: 'Telegram', icon: <TelegramLogo size={24} color={colors.textPrimary} /> },
-    { value: 'more', label: 'Mehr', icon: <DotsThree size={24} color={colors.textPrimary} weight="bold" /> },
-  ];
 
   const row = (icon: React.ReactNode, title: string, sub: string, onPress: () => void) => (
     <Pressable
@@ -90,28 +85,7 @@ export const ShareStickerSheet: React.FC<ShareStickerSheetProps> = (props) => {
         </Text>
 
         <Text style={[sharedStyles.sectionLabel, { color: colors.textSecondary }]}>SENDEN AN</Text>
-        <View style={styles.targets}>
-          {targets.map((t) => {
-            const on = t.value === target;
-            const available = t.value === 'more' || installed.includes(t.value);
-            return (
-              <Pressable
-                key={t.value}
-                onPress={() => props.onChangeTarget(t.value)}
-                accessibilityRole="radio"
-                accessibilityState={{ selected: on }}
-                style={[
-                  styles.target,
-                  { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' },
-                  !available && styles.dim,
-                ]}
-              >
-                {t.icon}
-                <Text style={[styles.small, { color: colors.textPrimary }]}>{t.label}</Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <ShareTargets value={target} onChange={props.onChangeTarget} installed={installed} />
 
         {row(
           <DownloadSimple size={20} color={colors.textPrimary} />,
@@ -153,16 +127,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1, gap: 2 },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
-  targets: { flexDirection: 'row', gap: Space.sm },
-  target: {
-    flex: 1,
-    alignItems: 'center',
-    gap: Space.xs,
-    paddingVertical: Space.md,
-    borderRadius: Radii.lg,
-    borderWidth: 2,
-  },
-  dim: { opacity: 0.45 },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

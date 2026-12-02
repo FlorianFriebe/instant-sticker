@@ -41,8 +41,7 @@ object StickerShare {
   fun export(context: Context, packId: String, fileName: String, format: Format): File {
     val src = File(StickerPackStore.packDir(context, packId), fileName)
     require(src.exists()) { "Sticker nicht gefunden." }
-    val dir = File(context.cacheDir, "share").apply { mkdirs() }
-    dir.listFiles()?.forEach { it.delete() }
+    val dir = freshShareDir(context)
     val out = File(dir, "sticker_${System.currentTimeMillis()}.${format.ext}")
     when (format) {
       Format.STICKER -> src.copyTo(out, overwrite = true)
@@ -57,7 +56,7 @@ object StickerShare {
     return out
   }
 
-  private fun toGif(webp: ByteArray): ByteArray {
+  fun toGif(webp: ByteArray): ByteArray {
     val decoded = WebpAnimMuxer.decodeAnimatedWebpFrames(webp)
     val frames: List<Pair<Bitmap, Int>> = if (decoded.isNotEmpty()) {
       decoded.map { it.bitmap to it.durationMs }
@@ -83,19 +82,32 @@ object StickerShare {
   }
 
   /** Opens [file] in [target] ("whatsapp", "telegram") or the system chooser. */
-  fun share(context: Context, file: File, format: Format, target: String?): Intent {
-    val uri = FileProvider.getUriForFile(context, authority(context), file)
-    val send = Intent(Intent.ACTION_SEND).apply {
-      type = format.mime
-      putExtra(Intent.EXTRA_STREAM, uri)
-      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+  fun share(context: Context, file: File, format: Format, target: String?): Intent =
+    shareFiles(context, listOf(file), format.mime, target, "Sticker teilen")
+
+  /** ACTION_SEND (one file) or ACTION_SEND_MULTIPLE, sent to [target] if installed, else the chooser. */
+  fun shareFiles(context: Context, files: List<File>, mime: String, target: String?, title: String): Intent {
+    val uris = ArrayList(files.map { FileProvider.getUriForFile(context, authority(context), it) })
+    val send = if (uris.size == 1) {
+      Intent(Intent.ACTION_SEND).putExtra(Intent.EXTRA_STREAM, uris[0])
+    } else {
+      Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
     }
+    send.type = mime
+    send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     val pkg = TARGET_PACKAGES[target]?.firstOrNull { isInstalled(context, it) }
     return if (pkg != null) {
       send.setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     } else {
-      Intent.createChooser(send, "Sticker teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
+  }
+
+  /** Empty share cache folder for a new export. */
+  fun freshShareDir(context: Context): File {
+    val dir = File(context.cacheDir, "share").apply { mkdirs() }
+    dir.listFiles()?.forEach { it.deleteRecursively() }
+    return dir
   }
 
   /** Copies [file] into Pictures/Instant-Sticker and returns its gallery URI. */

@@ -1,6 +1,6 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, PencilSimple, Stack } from 'phosphor-react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { CaretLeft, PencilSimple, ShareNetwork, Stack } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
@@ -9,12 +9,13 @@ import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
 import { PackEditView } from './PackEditView';
 import { SelectionActionBar } from './SelectionActionBar';
-import { ShareStickerSheet } from './ShareStickerSheet';
+import { ShareModals } from './ShareModals';
 import { StickerGrid } from './StickerGrid';
 import { UndoBar } from './UndoBar';
 import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
+import { useSharePack } from './useSharePack';
 import { useShareSticker } from './useShareSticker';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
@@ -39,6 +40,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 }) => {
   const { colors } = useTheme();
   const share = useShareSticker(pack.identifier, onRefresh);
+  const packShare = useSharePack(pack.identifier, share.toast);
   const { multiSelectMode, selectedSticker, selectedFileNames } = state;
   const pending =
     state.pendingDelete?.packId === pack.identifier ? state.pendingDelete : null;
@@ -96,6 +98,14 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               {multiSelectMode ? 'Fertig' : 'Auswählen'}
             </Text>
           </Pressable>
+        )}
+        {!multiSelectMode && realStickers.length > 0 && (
+          <GlassButton
+            icon={<ShareNetwork size={18} color={colors.textPrimary} weight="regular" />}
+            onPress={packShare.open}
+            accessibilityLabel="Pack teilen"
+            size={44}
+          />
         )}
         {!multiSelectMode && (
           <GlassButton
@@ -180,34 +190,12 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           <Toast message={share.message} />
         </View>
       )}
-      <Modal visible={share.sticker != null} transparent animationType="fade" onRequestClose={share.close}>
-        <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-          <Pressable style={styles.flex} onPress={share.close} accessibilityLabel="Schließen" />
-          {share.sticker && (
-            <ShareStickerSheet
-              pack={pack}
-              packs={packs}
-              sticker={share.sticker}
-              format={share.format}
-              onChangeFormat={share.setFormat}
-              target={share.target}
-              onChangeTarget={share.setTarget}
-              installed={share.installed}
-              busy={share.busy}
-              onShare={share.share}
-              onSaveToGallery={share.saveToGallery}
-              onCopyToPack={share.copyToPack}
-            />
-          )}
-        </View>
-      </Modal>
+      <ShareModals pack={pack} packs={packs} sticker={share} packShare={packShare} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  flex: { flex: 1 },
   toast: {
     position: 'absolute',
     left: Space.lg,

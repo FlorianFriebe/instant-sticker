@@ -5,9 +5,11 @@ import type {
   CreateStickerResult,
   GalleryFilter,
   GalleryPageResult,
+  IncomingPackInfo,
   LoadedMedia,
   OverlaySettings,
   PreviewRenderResult,
+  PackShareMode,
   ShareFormat,
   ShareTarget,
   SmartCropResult,
@@ -164,6 +166,15 @@ interface NativeWaStickerModuleType {
     targetPackIdentifier: string
   ): Promise<StickerPackInfo[]>;
   getShareTargets(): Promise<ShareTarget[]>;
+  getIncomingPack(): Promise<IncomingPackInfo | { error: string } | null>;
+  acceptIncomingPack(): Promise<string>;
+  discardIncomingPack(): Promise<boolean>;
+  sharePack(
+    packIdentifier: string,
+    mode: PackShareMode,
+    withExtras: boolean,
+    target: ShareTarget
+  ): Promise<boolean>;
   requestMediaPermissions(): Promise<boolean>;
 }
 
@@ -452,6 +463,32 @@ export const WaStickerBridge = {
     targetPackIdentifier: string
   ): Promise<StickerPackInfo[]> {
     return requireNative().copyStickerToPack(packIdentifier, fileName, targetPackIdentifier);
+  },
+
+  /** Exports the whole pack in [mode] and opens [target] (or the share sheet). */
+  async sharePack(
+    packIdentifier: string,
+    mode: PackShareMode,
+    withExtras: boolean,
+    target: ShareTarget
+  ): Promise<boolean> {
+    return requireNative().sharePack(packIdentifier, mode, withExtras, target);
+  },
+
+  /** Received pack file (or the reason it was rejected); null if none. */
+  async getIncomingPack(): Promise<IncomingPackInfo | { error: string } | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getIncomingPack();
+  },
+
+  /** Imports the received pack as a new pack; returns its identifier. */
+  async acceptIncomingPack(): Promise<string> {
+    return requireNative().acceptIncomingPack();
+  },
+
+  async discardIncomingPack(): Promise<boolean> {
+    if (!NativeWaSticker) return true;
+    return NativeWaSticker.discardIncomingPack();
   },
 
   /** Installed direct targets (WhatsApp, Telegram); off Android none. */
