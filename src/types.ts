@@ -1,5 +1,8 @@
 export type MediaKind = 'static' | 'gif' | 'video';
 
+/** How an animated sticker plays: forever, forward then backward, or once. */
+export type Playback = 'loop' | 'bounce' | 'once';
+
 /** 'custom' uses `StickerStyleConfig.borderColor`. */
 export type BorderStyle = 'none' | 'white' | 'black' | 'custom';
 
@@ -135,6 +138,8 @@ export interface StickerStyleConfig {
   trimStartMs: number;
   trimEndMs: number;
   speedMultiplier: number;
+  /** Animated stickers: repeat, forward-then-backward, or play once. */
+  playback: Playback;
 }
 
 export interface CreateStickerInput extends StickerStyleConfig {

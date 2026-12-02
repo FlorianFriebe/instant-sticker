@@ -115,6 +115,7 @@ interface NativeWaStickerModuleType {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
+    playback: string;
   }): Promise<PreviewRenderResult>;
   getTimelineThumbnails(
     uri: string,
@@ -148,6 +149,7 @@ interface NativeWaStickerModuleType {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
+    playback: string;
     emojis: string[];
     targetPackIdentifier?: string;
     replaceFileName?: string;
@@ -299,6 +301,7 @@ export const WaStickerBridge = {
       trimStartMs: Math.round(cfg.trimStartMs),
       trimEndMs: Math.round(cfg.trimEndMs),
       speedMultiplier: cfg.speedMultiplier,
+      playback: cfg.playback,
     });
   },
 
@@ -397,6 +400,7 @@ export const WaStickerBridge = {
       trimStartMs: Math.round(input.trimStartMs),
       trimEndMs: Math.round(input.trimEndMs),
       speedMultiplier: input.speedMultiplier,
+      playback: input.playback,
       emojis: input.emojis.length > 0 ? input.emojis : ['😂'],
       targetPackIdentifier: input.targetPackIdentifier,
       replaceFileName: input.replaceFileName,

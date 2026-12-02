@@ -377,6 +377,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         val trimStartMs = if (options.hasKey("trimStartMs")) options.getDouble("trimStartMs").toLong() else 0L
         val trimEndMs = if (options.hasKey("trimEndMs")) options.getDouble("trimEndMs").toLong() else 5000L
         val speedMultiplier = if (options.hasKey("speedMultiplier")) options.getDouble("speedMultiplier").toFloat() else 1.0f
+        val playback = options.optString("playback")
         val targetPackId = if (options.hasKey("targetPackIdentifier") && !options.isNull("targetPackIdentifier")) {
           options.getString("targetPackIdentifier")
         } else null
@@ -399,7 +400,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
             spec = specWithText,
             trimStartMs = trimStartMs,
             trimEndMs = trimEndMs,
-            speedMultiplier = speedMultiplier
+            speedMultiplier = speedMultiplier,
+            playback = playback
           )
         } else {
           WebpStickerEngine.createStaticSticker(
@@ -659,6 +661,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         val trimStartMs = if (options.hasKey("trimStartMs")) options.getDouble("trimStartMs").toLong() else 0L
         val trimEndMs = if (options.hasKey("trimEndMs")) options.getDouble("trimEndMs").toLong() else 5000L
         val speedMultiplier = if (options.hasKey("speedMultiplier")) options.getDouble("speedMultiplier").toFloat() else 1.0f
+        val playback = options.optString("playback")
 
         val rendered = WebpStickerEngine.renderPreviewResult(
           context = reactContext,
@@ -667,7 +670,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           spec = spec,
           trimStartMs = trimStartMs,
           trimEndMs = trimEndMs,
-          speedMultiplier = speedMultiplier
+          speedMultiplier = speedMultiplier,
+          playback = playback
         )
         val arr = Arguments.createArray()
         rendered.frameFiles.forEach { arr.pushString(Uri.fromFile(it).toString()) }
