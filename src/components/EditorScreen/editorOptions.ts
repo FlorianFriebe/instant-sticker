@@ -3,7 +3,6 @@ import type {
   AspectLock,
   BorderStyle,
   MemeFont,
-  MemeTextBox,
   MemeTextStyle,
   OutlineWidth,
 } from '../../types';
@@ -76,9 +75,8 @@ export const SPEED_STEP = 0.05;
 export const SPEED_TICKS = [0.5, 1, 1.5, 2];
 
 
-/** Default positions of the two meme texts (centre, fraction of the sticker). */
-export const DEFAULT_TOP_BOX: MemeTextBox = { x: 0.5, y: 0.14, scale: 1 };
-export const DEFAULT_BOTTOM_BOX: MemeTextBox = { x: 0.5, y: 0.86, scale: 1 };
+/** Most texts one sticker can carry. */
+export const MAX_MEME_TEXTS = 5;
 
 /**
  * Sticker outline around a cut-out, as drawn natively: colour from the border

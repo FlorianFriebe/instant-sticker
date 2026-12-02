@@ -21,13 +21,28 @@ export interface MemeTextStyle {
 }
 
 /**
- * Free position of one meme text: centre as a fraction of the sticker (0..1)
- * and a size factor relative to the default meme text size (0.4..3).
+ * Free box of one meme text: centre (x, y) and size (w, h) as fractions of the
+ * sticker image. The text wraps at the box width and grows to fill the box.
  */
 export interface MemeTextBox {
   x: number;
   y: number;
-  scale: number;
+  w: number;
+  h: number;
+}
+
+/** One text on the sticker; `text` may contain line breaks. */
+export interface MemeTextItem {
+  id: string;
+  text: string;
+  style: MemeTextStyle;
+  box: MemeTextBox;
+}
+
+/** Native layout of a meme text: size relative to the image width and the wrapped lines. */
+export interface MemeTextLayout {
+  fontRatio: number;
+  lines: string[];
 }
 
 export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';
@@ -94,11 +109,8 @@ export interface StickerStyleConfig {
   borderWidthPx: number;
   /** "#RRGGBB", used when `borderStyle` is 'custom'. */
   borderColor: string;
-  topText: string;
-  bottomText: string;
-  topBox: MemeTextBox;
-  bottomBox: MemeTextBox;
-  textStyle: MemeTextStyle;
+  /** Meme texts in drawing order. */
+  texts: MemeTextItem[];
   /** "Freistellen": PNG of the subject on transparent background, used instead of the media. */
   cutoutUri: string | null;
   /** With a cut-out: sticker outline around the subject in the border colour. */

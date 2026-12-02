@@ -7,6 +7,9 @@ import type {
   GalleryPageResult,
   IncomingPackInfo,
   LoadedMedia,
+  MemeTextItem,
+  MemeTextLayout,
+  MemeTextStyle,
   OverlaySettings,
   PreviewRenderResult,
   PackShareMode,
@@ -19,9 +22,8 @@ import type {
   BrushStroke,
 } from '../types';
 
-/** Flat style keys read by `withStyleOptions` in WaStickerModule.kt. */
-interface NativeStyleOptions {
-  borderColor: string;
+/** Text look as the flat keys read by `memeTextStyle` in WaStickerModule.kt. */
+interface NativeTextStyleKeys {
   textFont: string;
   textColor: string;
   outlineColor: string;
@@ -31,20 +33,27 @@ interface NativeStyleOptions {
   textUnderline: boolean;
   textStrike: boolean;
   textCaps: boolean;
-  topTextX: number;
-  topTextY: number;
-  topTextScale: number;
-  bottomTextX: number;
-  bottomTextY: number;
-  bottomTextScale: number;
+}
+
+/** One entry of `memeTexts`, read by `memeTextItem` in WaStickerModule.kt. */
+interface NativeMemeText extends NativeTextStyleKeys {
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+
+/** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
+interface NativeStyleOptions {
+  borderColor: string;
+  memeTexts: NativeMemeText[];
   cutout: boolean;
   subjectOutline: boolean;
 }
 
-function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
-  const t = cfg.textStyle;
+function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
   return {
-    borderColor: cfg.borderColor,
     textFont: t.font,
     textColor: t.color,
     outlineColor: t.outlineColor,
@@ -54,12 +63,17 @@ function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     textUnderline: t.underline,
     textStrike: t.strike,
     textCaps: t.caps,
-    topTextX: cfg.topBox.x,
-    topTextY: cfg.topBox.y,
-    topTextScale: cfg.topBox.scale,
-    bottomTextX: cfg.bottomBox.x,
-    bottomTextY: cfg.bottomBox.y,
-    bottomTextScale: cfg.bottomBox.scale,
+  };
+}
+
+function nativeMemeText(item: MemeTextItem): NativeMemeText {
+  return { text: item.text, ...item.box, ...textStyleKeys(item.style) };
+}
+
+function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
+  return {
+    borderColor: cfg.borderColor,
+    memeTexts: cfg.texts.filter((t) => t.text.trim().length > 0).map(nativeMemeText),
     cutout: cfg.cutoutUri !== null,
     subjectOutline: cfg.subjectOutline,
   };
@@ -77,6 +91,7 @@ interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
+  layoutMemeText(options: NativeMemeText & { aspect: number }): Promise<MemeTextLayout>;
   refineCutout(options: {
     sourceUri: string;
     baseCutoutUri: string;
@@ -92,9 +107,6 @@ interface NativeWaStickerModuleType {
     cornerRadiusRatio: number;
     borderStyle: string;
     borderWidthPx: number;
-    topText: string;
-    bottomText: string;
-    textSizeScale: number;
   } & NativeStyleOptions & {
     trimStartMs: number;
     trimEndMs: number;
@@ -128,9 +140,6 @@ interface NativeWaStickerModuleType {
     cornerRadiusRatio: number;
     borderStyle: string;
     borderWidthPx: number;
-    topText: string;
-    bottomText: string;
-    textSizeScale: number;
   } & NativeStyleOptions & {
     trimStartMs: number;
     trimEndMs: number;
@@ -240,6 +249,14 @@ export const WaStickerBridge = {
   },
 
   /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
+  /**
+   * Size and line breaks of one meme text, computed like the export. `aspect` is the
+   * width/height of the cropped image.
+   */
+  async layoutMemeText(item: MemeTextItem, aspect: number): Promise<MemeTextLayout> {
+    return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect });
+  },
+
   async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
     return requireNative().segmentSubject(uri);
   },
@@ -269,10 +286,6 @@ export const WaStickerBridge = {
       cornerRadiusRatio: cfg.cornerRadiusRatio,
       borderStyle: cfg.borderStyle,
       borderWidthPx: cfg.borderWidthPx,
-      topText: cfg.topText,
-      bottomText: cfg.bottomText,
-      // Size now comes from the free text boxes.
-      textSizeScale: 1,
       ...styleOptions(cfg),
       trimStartMs: Math.round(cfg.trimStartMs),
       trimEndMs: Math.round(cfg.trimEndMs),
@@ -371,9 +384,6 @@ export const WaStickerBridge = {
       cornerRadiusRatio: input.cornerRadiusRatio,
       borderStyle: input.borderStyle,
       borderWidthPx: input.borderWidthPx,
-      topText: input.topText,
-      bottomText: input.bottomText,
-      textSizeScale: 1,
       ...styleOptions(input),
       trimStartMs: Math.round(input.trimStartMs),
       trimEndMs: Math.round(input.trimEndMs),

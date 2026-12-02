@@ -110,25 +110,10 @@ class StickerGeometryTest {
     assertEquals(256f * 0.2f, layout(h = 0.5f, radius = 0.2f).cornerRadius, 0.001f)
   }
 
-  // --- memeTextBaseSize ---
-
-  @Test
-  fun memeTextSizeScalesAndClamps() {
-    assertEquals(512f * 0.145f, StickerGeometry.memeTextBaseSize(512f, 512f, 1f), 0.001f)
-    assertEquals(22f, StickerGeometry.memeTextBaseSize(50f, 50f, 1f), 0f)
-    assertEquals(84f, StickerGeometry.memeTextBaseSize(512f, 512f, 10f), 0f)
-    // scale is clamped to 0.65..1.5 before applying
-    assertEquals(
-      StickerGeometry.memeTextBaseSize(400f, 400f, 0.65f),
-      StickerGeometry.memeTextBaseSize(400f, 400f, 0.1f),
-      0f
-    )
-  }
-
-  // --- wrapLines (1 char = 1 px) ---
+  // --- wrapText (1 char = 1 px) ---
 
   private fun wrap(text: String, maxW: Float) =
-    StickerGeometry.wrapLines(text, maxW) { it.length.toFloat() }
+    StickerGeometry.wrapText(text, maxW) { it.length.toFloat() }
 
   @Test
   fun shortTextStaysOnOneLine() {
@@ -141,13 +126,44 @@ class StickerGeometryTest {
   }
 
   @Test
-  fun longTextWrapsIntoTwoLines() {
+  fun longTextWrapsOverAsManyLinesAsNeeded() {
+    assertEquals(listOf("AAA", "BBB", "CCC", "DDD"), wrap("AAA BBB CCC DDD", 4f))
     assertEquals(listOf("AAA BBB", "CCC"), wrap("AAA BBB CCC", 7f))
   }
 
   @Test
-  fun everythingAfterFirstLineGoesOnSecondLine() {
-    assertEquals(listOf("AAA", "BBB CCC DDD"), wrap("AAA BBB CCC DDD", 4f))
+  fun manualLineBreaksAreKept() {
+    assertEquals(listOf("AAA", "BBB"), wrap("AAA\nBBB", 20f))
+    assertEquals(listOf("AAA", "", "BBB"), wrap("AAA\n\nBBB", 20f))
+  }
+
+  // --- fitText (width = chars × size) ---
+
+  private fun fit(text: String, w: Float, h: Float) =
+    StickerGeometry.fitText(text, w, h) { line, size -> line.length * size }
+
+  @Test
+  fun fitTextFillsTheLimitingSide() {
+    // 5 chars in 100 wide: width allows size 20; height 200 allows ~178 -> width wins.
+    val wide = fit("HELLO", 100f, 200f)
+    assertEquals(20f, wide.size, 0.05f)
+    assertEquals(listOf("HELLO"), wide.lines)
+    // Height 11.2 allows size 10 for one line.
+    assertEquals(10f, fit("HELLO", 100f, 11.2f).size, 0.05f)
+  }
+
+  @Test
+  fun narrowBoxWrapsAndGrowsText() {
+    // "AB CD" in a square box: two lines of 2 chars are larger than one line of 5.
+    val result = fit("AB CD", 100f, 100f)
+    assertEquals(listOf("AB", "CD"), result.lines)
+    assertTrue(result.size > 100f / 5f)
+    assertTrue(result.lines.size * result.size * MemeTextBox.LINE_HEIGHT <= 100f)
+  }
+
+  @Test
+  fun fitTextNeverGoesBelowMinimum() {
+    assertEquals(6f, fit("TOO LONG FOR THIS", 1f, 1f).size, 0f)
   }
 
   // --- subsampleFrames ---

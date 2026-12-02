@@ -46,12 +46,12 @@ class MemeTextStyleTest {
 
 class MemeTextBoxTest {
   @Test
-  fun clampsPositionAndScale() {
-    val box = MemeTextBox(x = -0.2f, y = 1.4f, scale = 9f).clamped()
+  fun clampsPositionAndSize() {
+    val box = MemeTextBox(x = -0.2f, y = 1.4f, w = 9f, h = 0f).clamped()
     assertEquals(0f, box.x, 0f)
     assertEquals(1f, box.y, 0f)
-    assertEquals(MemeTextBox.MAX_SCALE, box.scale, 0f)
-    assertEquals(MemeTextBox.MIN_SCALE, MemeTextBox(0.5f, 0.5f, 0f).clamped().scale, 0f)
+    assertEquals(MemeTextBox.MAX_SIZE, box.w, 0f)
+    assertEquals(MemeTextBox.MIN_SIZE, box.h, 0f)
   }
 
   @Test

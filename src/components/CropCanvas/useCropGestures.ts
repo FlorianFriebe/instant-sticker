@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import type { AspectLock, LoadedMedia, NormalizedCrop } from '../../types';
 import {
@@ -7,6 +7,8 @@ import {
   type ViewTransform,
   MAX_VIEW_ZOOM,
   clamp,
+  clampViewPan,
+  fitViewToCrop,
   detectDragMode,
   dragCrop,
   getTargetPixelRatio,
@@ -17,7 +19,13 @@ interface UseCropGesturesArgs {
   crop: NormalizedCrop;
   aspectLock: AspectLock;
   onCommitCrop: (next: NormalizedCrop) => void;
+  /** Outside the crop tab: zoom so the crop fills the canvas. */
+  fitToCrop: boolean;
 }
+
+/** Share of the canvas the crop fills after cropping. */
+const FIT_FILL = 0.9;
+const FIT_MS = 280;
 
 /**
  * Layout, viewport zoom/pan and touch handling of the crop canvas.
@@ -29,6 +37,7 @@ export function useCropGestures({
   crop,
   aspectLock,
   onCommitCrop,
+  fitToCrop,
 }: UseCropGesturesArgs) {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [draftCrop, setDraftCrop] = useState<NormalizedCrop | null>(null);
@@ -64,16 +73,8 @@ export function useCropGestures({
     };
   }, [containerSize, media.width, media.height]);
 
-  const clampPan = (zoom: number, panX: number, panY: number): ViewTransform => {
-    if (zoom <= 1.01) return { zoom: 1, panX: 0, panY: 0 };
-    const maxPanX = Math.max(0, (baseBox.width * zoom - containerSize.width) / 2 + 48);
-    const maxPanY = Math.max(0, (baseBox.height * zoom - containerSize.height) / 2 + 48);
-    return {
-      zoom,
-      panX: clamp(panX, -maxPanX, maxPanX),
-      panY: clamp(panY, -maxPanY, maxPanY),
-    };
-  };
+  const clampPan = (zoom: number, panX: number, panY: number): ViewTransform =>
+    clampViewPan({ zoom, panX, panY }, baseBox, containerSize);
 
   // Displayed media rect in container coordinates after viewport zoom + pan
   const imgBox = useMemo<Box>(() => {
@@ -115,6 +116,29 @@ export function useCropGestures({
     const panY = -cropCenterYNorm * baseBox.height * targetZ;
     applyViewTf(clampPan(targetZ, panX, panY));
   };
+
+  // Leaving the crop tab: glide to a view where the crop fills the canvas.
+  useEffect(() => {
+    if (!fitToCrop || baseBox.width <= 0 || baseBox.height <= 0) return;
+    const from = viewTfRef.current;
+    const to = fitViewToCrop(crop, baseBox, containerSize, FIT_FILL);
+    const startedAt = Date.now();
+    let frame = 0;
+    const step = () => {
+      const t = Math.min(1, (Date.now() - startedAt) / FIT_MS);
+      const k = 1 - (1 - t) * (1 - t) * (1 - t);
+      const next = {
+        zoom: from.zoom + (to.zoom - from.zoom) * k,
+        panX: from.panX + (to.panX - from.panX) * k,
+        panY: from.panY + (to.panY - from.panY) * k,
+      };
+      viewTfRef.current = next;
+      setViewTf(next);
+      if (t < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [fitToCrop, crop, baseBox, containerSize]);
 
   const resetZoom = () => {
     applyViewTf({ zoom: 1, panX: 0, panY: 0 });

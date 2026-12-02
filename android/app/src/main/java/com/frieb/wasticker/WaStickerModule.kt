@@ -59,40 +59,80 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   private fun ReadableMap.optBool(key: String, fallback: Boolean): Boolean =
     if (hasKey(key) && !isNull(key)) getBoolean(key) else fallback
 
-  /** Meme text look and custom border colour; missing keys keep the classic defaults. */
+  /** Meme texts and custom border colour; missing keys keep the classic defaults. */
   private fun WebpStickerEngine.CropStyleSpec.withStyleOptions(options: ReadableMap): WebpStickerEngine.CropStyleSpec {
     StickerFonts.init(reactContext)
-    val defaults = MemeTextStyle()
-    val text = MemeTextStyle(
-      font = MemeTextStyle.normalizeFont(options.optString("textFont")),
-      color = StickerColors.parseHex(options.optString("textColor"), defaults.color),
-      outlineColor = StickerColors.parseHex(options.optString("outlineColor"), defaults.outlineColor),
-      outlineRatio = MemeTextStyle.outlineRatioFor(options.optString("outlineWidth")),
-      bold = options.optBool("textBold", defaults.bold),
-      italic = options.optBool("textItalic", defaults.italic),
-      underline = options.optBool("textUnderline", defaults.underline),
-      strike = options.optBool("textStrike", defaults.strike),
-      caps = options.optBool("textCaps", defaults.caps)
-    )
     return copy(
       borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
-      textStyle = text,
-      topBox = options.optTextBox("topText"),
-      bottomBox = options.optTextBox("bottomText"),
+      texts = options.memeTexts(),
       cutout = options.optBool("cutout", false),
       subjectOutline = options.optBool("subjectOutline", false)
     )
   }
 
-  /** Reads `<prefix>X`, `<prefix>Y`, `<prefix>Scale`; null when the box is not sent. */
-  private fun ReadableMap.optTextBox(prefix: String): MemeTextBox? {
-    val keys = listOf("${prefix}X", "${prefix}Y", "${prefix}Scale")
-    if (keys.any { !hasKey(it) || isNull(it) }) return null
-    return MemeTextBox(
-      x = getDouble(keys[0]).toFloat(),
-      y = getDouble(keys[1]).toFloat(),
-      scale = getDouble(keys[2]).toFloat()
+  /** Text look from the flat keys `textFont`, `textColor`, `outlineColor`, `outlineWidth`, `textBold` … */
+  private fun ReadableMap.memeTextStyle(): MemeTextStyle {
+    val defaults = MemeTextStyle()
+    return MemeTextStyle(
+      font = MemeTextStyle.normalizeFont(optString("textFont")),
+      color = StickerColors.parseHex(optString("textColor"), defaults.color),
+      outlineColor = StickerColors.parseHex(optString("outlineColor"), defaults.outlineColor),
+      outlineRatio = MemeTextStyle.outlineRatioFor(optString("outlineWidth")),
+      bold = optBool("textBold", defaults.bold),
+      italic = optBool("textItalic", defaults.italic),
+      underline = optBool("textUnderline", defaults.underline),
+      strike = optBool("textStrike", defaults.strike),
+      caps = optBool("textCaps", defaults.caps)
     )
+  }
+
+  private fun ReadableMap.optFloat(key: String, fallback: Float): Float =
+    if (hasKey(key) && !isNull(key)) getDouble(key).toFloat() else fallback
+
+  /** One meme text: `text`, box `x`, `y`, `w`, `h` and the style keys. */
+  private fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
+    text = optString("text") ?: "",
+    style = memeTextStyle(),
+    box = MemeTextBox(
+      x = optFloat("x", 0.5f),
+      y = optFloat("y", 0.5f),
+      w = optFloat("w", 0.8f),
+      h = optFloat("h", 0.2f)
+    )
+  )
+
+  /** The `memeTexts` array; texts without visible characters are left out. */
+  private fun ReadableMap.memeTexts(): List<MemeTextItem> {
+    if (!hasKey("memeTexts") || isNull("memeTexts")) return emptyList()
+    val arr = getArray("memeTexts") ?: return emptyList()
+    return (0 until arr.size())
+      .mapNotNull { arr.getMap(it)?.memeTextItem() }
+      .filter { it.text.isNotBlank() }
+  }
+
+  /**
+   * Layout of one meme text for the editor preview, computed exactly like the export: the text
+   * size relative to the sticker image width (`fontRatio`) and the wrapped `lines`. `aspect` is
+   * the width/height of the cropped image.
+   */
+  @ReactMethod
+  fun layoutMemeText(options: ReadableMap, promise: Promise) {
+    try {
+      StickerFonts.init(reactContext)
+      val item = options.memeTextItem()
+      val aspect = options.optFloat("aspect", 1f).coerceIn(0.05f, 20f)
+      val rectW = if (aspect >= 1f) 512f else 512f * aspect
+      val rectH = rectW / aspect
+      val fit = WebpStickerEngine.layoutMemeText(item, rectW, rectH)
+      val lines = Arguments.createArray()
+      fit.lines.forEach { lines.pushString(it) }
+      val result = Arguments.createMap()
+      result.putDouble("fontRatio", (fit.size / rectW).toDouble())
+      result.putArray("lines", lines)
+      promise.resolve(result)
+    } catch (e: Exception) {
+      promise.reject("LAYOUT_TEXT_FAILED", e.message, e)
+    }
   }
 
   override fun invalidate() {
@@ -316,18 +356,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         val trimStartMs = if (options.hasKey("trimStartMs")) options.getDouble("trimStartMs").toLong() else 0L
         val trimEndMs = if (options.hasKey("trimEndMs")) options.getDouble("trimEndMs").toLong() else 5000L
         val speedMultiplier = if (options.hasKey("speedMultiplier")) options.getDouble("speedMultiplier").toFloat() else 1.0f
-        val topText = if (options.hasKey("topText") && !options.isNull("topText")) options.getString("topText") ?: "" else ""
-        val bottomText = if (options.hasKey("bottomText") && !options.isNull("bottomText")) options.getString("bottomText") ?: "" else ""
-        val textSizeScale = if (options.hasKey("textSizeScale")) options.getDouble("textSizeScale").toFloat() else 1.0f
         val targetPackId = if (options.hasKey("targetPackIdentifier") && !options.isNull("targetPackIdentifier")) {
           options.getString("targetPackIdentifier")
         } else null
 
-        val specWithText = spec.copy(
-          topText = topText,
-          bottomText = bottomText,
-          textSizeScale = textSizeScale
-        ).withStyleOptions(options)
+        val specWithText = spec.withStyleOptions(options)
 
         val emojis = mutableListOf<String>()
         val emArr: ReadableArray? = options.getArray("emojis")
@@ -579,10 +612,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           cropHeight = options.getDouble("cropHeight").toFloat(),
           cornerRadiusRatio = options.getDouble("cornerRadiusRatio").toFloat(),
           borderStyle = options.getString("borderStyle") ?: "none",
-          borderWidthPx = options.getInt("borderWidthPx"),
-          topText = if (options.hasKey("topText") && !options.isNull("topText")) options.getString("topText") ?: "" else "",
-          bottomText = if (options.hasKey("bottomText") && !options.isNull("bottomText")) options.getString("bottomText") ?: "" else "",
-          textSizeScale = if (options.hasKey("textSizeScale")) options.getDouble("textSizeScale").toFloat() else 1.0f
+          borderWidthPx = options.getInt("borderWidthPx")
         ).withStyleOptions(options)
         val trimStartMs = if (options.hasKey("trimStartMs")) options.getDouble("trimStartMs").toLong() else 0L
         val trimEndMs = if (options.hasKey("trimEndMs")) options.getDouble("trimEndMs").toLong() else 5000L

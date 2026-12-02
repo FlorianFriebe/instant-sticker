@@ -1,8 +1,7 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Sparkle } from 'phosphor-react-native';
+import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Space } from '../../theme';
 import type { LoadedMedia, StickerPackInfo } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
@@ -12,10 +11,12 @@ import { CutoutTools } from './CutoutTools';
 import { modeLabel, subjectOutlinePreview, type EditorMode } from './editorOptions';
 import { EditorTopBar } from './EditorTopBar';
 import { StyleTools } from './StyleTools';
+import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { ToolSheet } from './ToolSheet';
 import { TrimTools } from './TrimTools';
 import { useEditorSettings } from './useEditorSettings';
+import { useMemeTextLayouts } from './useMemeTextLayouts';
 import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
@@ -64,11 +65,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const cutoutShown = s.cutout.active && !s.cutout.showOriginal;
 
-  const badgeLabel = s.autoDetectedTikTok
-    ? 'TikTok erkannt'
-    : isAnimated
-    ? media.kind.toUpperCase()
-    : 'Bild';
+  const texts = s.memeTexts;
+  // Width/height of the cropped image, for the native text layout.
+  const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
+  const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
+  const editingIndex = texts.texts.findIndex((t) => t.id === texts.editingId);
+  const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -100,14 +102,15 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                 }
               : null
           }
-          topText={s.topText}
-          bottomText={s.bottomText}
-          topBox={s.topBox}
-          bottomBox={s.bottomBox}
+          fitToCrop={s.mode !== 'crop'}
+          texts={texts.texts}
+          textLayouts={textLayouts}
+          selectedTextId={texts.selectedId}
           textEditing={s.mode === 'text'}
-          onChangeTextBox={s.setTextBox}
+          onSelectText={texts.select}
+          onEditText={texts.edit}
+          onChangeTextBox={texts.setBox}
           borderColor={s.borderColor}
-          textStyle={s.textStyle}
           videoRenderer={
             media.kind === 'video'
               ? (box) => (
@@ -125,10 +128,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               : undefined
           }
         />
-        <View pointerEvents="none" style={styles.badge}>
-          {s.autoDetectedTikTok ? <Sparkle size={12} color={Colors.white} weight="fill" /> : null}
-          <Text style={styles.badgeText}>{badgeLabel}</Text>
-        </View>
       </View>
 
       <ToolSheet
@@ -171,13 +170,15 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
         {s.mode === 'text' && (
           <TextTools
-            topText={s.topText}
-            onChangeTopText={s.setTopText}
-            bottomText={s.bottomText}
-            onChangeBottomText={s.setBottomText}
-            onResetPositions={s.resetTextBoxes}
-            textStyle={s.textStyle}
-            onChangeTextStyle={s.updateTextStyle}
+            texts={texts.texts}
+            selectedId={texts.selectedId}
+            canAdd={texts.canAdd}
+            onAdd={texts.add}
+            onSelect={texts.select}
+            onEdit={texts.edit}
+            onRemove={texts.remove}
+            textStyle={texts.activeStyle}
+            onChangeTextStyle={texts.updateStyle}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
           />
@@ -199,6 +200,18 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           />
         )}
       </ToolSheet>
+
+      {s.mode === 'text' && editingItem ? (
+        <TextEditBar
+          key={editingItem.id}
+          number={editingIndex + 1}
+          value={editingItem.text}
+          onChangeText={(t) => texts.setText(editingItem.id, t)}
+          textStyle={editingItem.style}
+          onChangeTextStyle={texts.updateStyle}
+          onDone={texts.finishEditing}
+        />
+      ) : null}
 
       {/* Large 512x512 Preview & Export Sheet */}
       <PreviewExportModal
@@ -263,24 +276,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingTop: Space.xs,
     paddingBottom: Space.lg,
-  },
-  badge: {
-    position: 'absolute',
-    top: Space.md,
-    right: Space.lg + Space.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.xs,
-    paddingHorizontal: Space.sm + 2,
-    paddingVertical: Space.xs,
-    borderRadius: Radii.pill,
-    backgroundColor: Colors.overlaySoft,
-    borderWidth: 1,
-    borderColor: Colors.canvasGridLine,
-  },
-  badgeText: {
-    color: Colors.white,
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.xs,
   },
 });

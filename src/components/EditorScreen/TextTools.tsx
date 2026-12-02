@@ -1,99 +1,87 @@
-import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import type { MemeTextStyle, OutlineWidth } from '../../types';
+import type { MemeTextItem, MemeTextStyle, OutlineWidth } from '../../types';
 import { SegmentedTabs } from '../ui';
 import { ColorRow } from './ColorRow';
-import { FONT_OPTIONS, OUTLINE_WIDTH_OPTIONS } from './editorOptions';
+import { FONT_OPTIONS, MAX_MEME_TEXTS, OUTLINE_WIDTH_OPTIONS } from './editorOptions';
+import { MemeTextRow } from './MemeTextRow';
 import { TextStyleToggles } from './TextStyleToggles';
 import { ToolSection } from './ToolSection';
 
 interface TextToolsProps {
-  topText: string;
-  onChangeTopText: (text: string) => void;
-  bottomText: string;
-  onChangeBottomText: (text: string) => void;
-  /** Puts both texts back to their default place and size. */
-  onResetPositions: () => void;
+  texts: MemeTextItem[];
+  selectedId: string | null;
+  canAdd: boolean;
+  onAdd: () => void;
+  onSelect: (id: string) => void;
+  onEdit: (id: string) => void;
+  onRemove: (id: string) => void;
+  /** Look of the selected text, or of the next new text when none is selected. */
   textStyle: MemeTextStyle;
   onChangeTextStyle: (patch: Partial<MemeTextStyle>) => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
 }
 
-type Field = 'top' | 'bottom';
+const ADD_HEIGHT = 46;
 
-/** Meme text (top/bottom), position hint, font, style toggles, colour and outline. */
+/** List of texts with "+ Text hinzufügen", then font, style toggles, colour and outline of the selected text. */
 export const TextTools: React.FC<TextToolsProps> = ({
-  topText,
-  onChangeTopText,
-  bottomText,
-  onChangeBottomText,
-  onResetPositions,
+  texts,
+  selectedId,
+  canAdd,
+  onAdd,
+  onSelect,
+  onEdit,
+  onRemove,
   textStyle,
   onChangeTextStyle,
   recentColors,
   onRememberColor,
 }) => {
   const { colors } = useTheme();
-  const [focused, setFocused] = useState<Field | null>(null);
-  const hasText = topText.length > 0 || bottomText.length > 0;
-
-  const input = (field: Field, value: string, onChange: (t: string) => void, placeholder: string) => (
-    <TextInput
-      value={value}
-      onChangeText={onChange}
-      placeholder={placeholder}
-      placeholderTextColor={colors.textSecondary}
-      onFocus={() => setFocused(field)}
-      onBlur={() => setFocused((f) => (f === field ? null : f))}
-      maxLength={40}
-      style={[
-        styles.input,
-        {
-          color: colors.textPrimary,
-          backgroundColor: colors.segment,
-          borderColor: focused === field ? colors.accent : 'transparent',
-        },
-      ]}
-    />
-  );
+  const selectedIndex = texts.findIndex((t) => t.id === selectedId);
+  const styleLabel =
+    selectedIndex >= 0 ? `Stil für Text ${selectedIndex + 1}` : 'Stil für neuen Text';
 
   return (
     <View style={styles.stack}>
-      <ToolSection
-        label="Text"
-        value={
-          hasText ? (
-            <Pressable
-              onPress={() => {
-                onChangeTopText('');
-                onChangeBottomText('');
-              }}
-              accessibilityRole="button"
-              hitSlop={8}
-            >
-              <Text style={[styles.clear, { color: colors.accent }]}>Leeren</Text>
-            </Pressable>
-          ) : undefined
-        }
-      >
-        <View style={styles.inputs}>
-          {input('top', topText, onChangeTopText, 'Oben')}
-          {input('bottom', bottomText, onChangeBottomText, 'Unten')}
-        </View>
-        {hasText ? (
-          <View style={styles.hintRow}>
-            <Text style={[styles.hint, { color: colors.textSecondary }]}>
-              Im Bild ziehen zum Verschieben, Ecke ziehen zum Vergrößern.
-            </Text>
-            <Pressable onPress={onResetPositions} accessibilityRole="button" hitSlop={8}>
-              <Text style={[styles.clear, { color: colors.accent }]}>Zurücksetzen</Text>
-            </Pressable>
-          </View>
+      <View style={styles.list}>
+        {texts.map((item, i) => (
+          <MemeTextRow
+            key={item.id}
+            item={item}
+            index={i}
+            selected={item.id === selectedId}
+            onSelect={() => onSelect(item.id)}
+            onEdit={() => onEdit(item.id)}
+            onRemove={() => onRemove(item.id)}
+          />
+        ))}
+        {canAdd ? (
+          <Pressable
+            onPress={onAdd}
+            accessibilityRole="button"
+            style={[styles.add, { borderColor: colors.line }]}
+          >
+            <Plus size={18} color={colors.accent} weight="bold" />
+            <Text style={[styles.addText, { color: colors.textPrimary }]}>Text hinzufügen</Text>
+          </Pressable>
+        ) : (
+          <Text style={[styles.hint, { color: colors.textSecondary }]}>
+            Höchstens {MAX_MEME_TEXTS} Texte pro Sticker.
+          </Text>
+        )}
+        {texts.length > 0 ? (
+          <Text style={[styles.hint, { color: colors.textSecondary }]}>
+            Im Bild ziehen zum Verschieben, doppelt tippen zum Schreiben. Seiten und Ecke ziehen ändert die Box.
+          </Text>
         ) : null}
-      </ToolSection>
+      </View>
+      <Text style={[styles.styleLabel, { color: colors.textSecondary }]}>{styleLabel}</Text>
       <ToolSection label="Schrift">
         <SegmentedTabs
           height={36}
@@ -150,17 +138,18 @@ export const TextTools: React.FC<TextToolsProps> = ({
 
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
-  inputs: { flexDirection: 'row', gap: Space.sm },
-  input: {
-    flex: 1,
-    height: 48,
+  list: { gap: Space.sm },
+  add: {
+    height: ADD_HEIGHT,
     borderRadius: Radii.lg,
-    borderWidth: 2,
-    paddingHorizontal: Space.md,
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.md,
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Space.sm,
   },
-  clear: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  hintRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  hint: { flex: 1, fontFamily: Fonts.regular, fontSize: FontSize.sm },
+  addText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
+  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
+  styleLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, marginBottom: -Space.sm },
 });

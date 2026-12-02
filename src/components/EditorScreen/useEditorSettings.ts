@@ -4,21 +4,13 @@ import type {
   AspectLock,
   BorderStyle,
   LoadedMedia,
-  MemeTextStyle,
   NormalizedCrop,
   StickerStyleConfig,
-  MemeTextBox,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './useCutout';
-import {
-  DEFAULT_BOTTOM_BOX,
-  DEFAULT_TEXT_STYLE,
-  DEFAULT_TOP_BOX,
-  type EditorMode,
-} from './editorOptions';
-
-export type TextField = 'top' | 'bottom';
+import type { EditorMode } from './editorOptions';
+import { useMemeTexts } from './useMemeTexts';
 
 const MAX_RECENT_COLORS = 4;
 
@@ -43,14 +35,10 @@ export function useEditorSettings(media: LoadedMedia) {
   const [borderStyle, setBorderStyle] = useState<BorderStyle>('none');
   const [thickBorder, setThickBorder] = useState(false);
   const [borderColor, setBorderColor] = useState('#FF6117');
-  const [textStyle, setTextStyle] = useState<MemeTextStyle>(DEFAULT_TEXT_STYLE);
   /** Colours picked with "Eigene" in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
-  const [topText, setTopText] = useState('');
-  const [bottomText, setBottomText] = useState('');
-  const [topBox, setTopBox] = useState<MemeTextBox>(DEFAULT_TOP_BOX);
-  const [bottomBox, setBottomBox] = useState<MemeTextBox>(DEFAULT_BOTTOM_BOX);
+  const memeTexts = useMemeTexts();
 
   const [trimStartMs, setTrimStartMs] = useState(0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
@@ -121,17 +109,6 @@ export function useEditorSettings(media: LoadedMedia) {
 
   const cutout = useCutout(media, applyCropPreset);
 
-  const updateTextStyle = (patch: Partial<MemeTextStyle>) =>
-    setTextStyle((prev) => ({ ...prev, ...patch }));
-
-  const setTextBox = (field: TextField, box: MemeTextBox) =>
-    (field === 'top' ? setTopBox : setBottomBox)(box);
-
-  const resetTextBoxes = () => {
-    setTopBox(DEFAULT_TOP_BOX);
-    setBottomBox(DEFAULT_BOTTOM_BOX);
-  };
-
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
       [hex, ...prev.filter((c) => c !== hex)].slice(0, MAX_RECENT_COLORS)
@@ -144,11 +121,7 @@ export function useEditorSettings(media: LoadedMedia) {
     borderStyle,
     borderWidthPx,
     borderColor,
-    topText,
-    bottomText,
-    topBox,
-    bottomBox,
-    textStyle,
+    texts: memeTexts.texts,
     cutoutUri: cutout.activeUri,
     subjectOutline: cutout.outline,
     trimStartMs,
@@ -176,18 +149,9 @@ export function useEditorSettings(media: LoadedMedia) {
     borderWidthPx,
     borderColor,
     setBorderColor,
-    textStyle,
-    updateTextStyle,
     recentColors,
     rememberColor,
-    topText,
-    setTopText,
-    bottomText,
-    setBottomText,
-    topBox,
-    bottomBox,
-    setTextBox,
-    resetTextBoxes,
+    memeTexts,
     trimStartMs,
     trimEndMs,
     setTrimRange: (s: number, e: number) => {

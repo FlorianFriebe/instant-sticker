@@ -275,3 +275,44 @@ export function dragCrop(
     height: bottom - top,
   };
 }
+
+/**
+ * Keeps a zoomed view from panning the media out of sight; at 1× the view is
+ * centred. `base` is the media box at 1×, `size` the canvas size.
+ */
+export function clampViewPan(
+  tf: ViewTransform,
+  base: Box,
+  size: { width: number; height: number }
+): ViewTransform {
+  if (tf.zoom <= 1.01) return { zoom: 1, panX: 0, panY: 0 };
+  const maxPanX = Math.max(0, (base.width * tf.zoom - size.width) / 2 + 48);
+  const maxPanY = Math.max(0, (base.height * tf.zoom - size.height) / 2 + 48);
+  return {
+    zoom: tf.zoom,
+    panX: clamp(tf.panX, -maxPanX, maxPanX),
+    panY: clamp(tf.panY, -maxPanY, maxPanY),
+  };
+}
+
+/**
+ * View that shows `crop` as large as possible, filling `fill` of the canvas
+ * (never zooming out below 1×).
+ */
+export function fitViewToCrop(
+  crop: NormalizedCrop,
+  base: Box,
+  size: { width: number; height: number },
+  fill: number
+): ViewTransform {
+  const cropW = crop.width * base.width;
+  const cropH = crop.height * base.height;
+  const zoom = clamp(
+    Math.min((size.width * fill) / Math.max(12, cropW), (size.height * fill) / Math.max(12, cropH)),
+    1,
+    MAX_VIEW_ZOOM
+  );
+  const panX = -(crop.x + crop.width / 2 - 0.5) * base.width * zoom;
+  const panY = -(crop.y + crop.height / 2 - 0.5) * base.height * zoom;
+  return clampViewPan({ zoom, panX, panY }, base, size);
+}

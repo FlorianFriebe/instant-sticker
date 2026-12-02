@@ -50,15 +50,10 @@ object WebpStickerEngine {
     val cornerRadiusRatio: Float,
     val borderStyle: String,
     val borderWidthPx: Int,
-    val topText: String = "",
-    val bottomText: String = "",
-    val textSizeScale: Float = 1.0f,
     /** Used when [borderStyle] is "custom". */
     val borderColor: Int = Color.WHITE,
-    val textStyle: MemeTextStyle = MemeTextStyle(),
-    /** Free text positions; null keeps the classic top/bottom layout. */
-    val topBox: MemeTextBox? = null,
-    val bottomBox: MemeTextBox? = null,
+    /** Meme texts, drawn in order (later ones on top). */
+    val texts: List<MemeTextItem> = emptyList(),
     /** Source is a transparent cut-out: no corner clip and no frame border. */
     val cutout: Boolean = false,
     /** With [cutout]: sticker outline around the subject in the border colour. */
@@ -169,11 +164,8 @@ object WebpStickerEngine {
       }
     }
 
-    // Draw crisp meme text (top / bottom) with classic white fill + black outline
-    if (spec.topText.isNotBlank() || spec.bottomText.isNotBlank()) {
-      drawMemeText(canvas, dstRect, spec.topText.trim(), isTop = true, scale = spec.textSizeScale, style = spec.textStyle, box = spec.topBox)
-      drawMemeText(canvas, dstRect, spec.bottomText.trim(), isTop = false, scale = spec.textSizeScale, style = spec.textStyle, box = spec.bottomBox)
-    }
+    // Meme texts, each in its own box with its own look.
+    for (item in spec.texts) drawMemeText(canvas, dstRect, item)
 
     return out
   }
@@ -184,79 +176,58 @@ object WebpStickerEngine {
     else -> Color.WHITE
   }
 
-  private fun drawMemeText(
-    canvas: Canvas,
-    rect: RectF,
-    rawText: String,
-    isTop: Boolean,
-    scale: Float,
-    style: MemeTextStyle,
-    box: MemeTextBox?
-  ) {
-    if (rawText.isBlank()) return
-    val text = style.displayText(rawText)
-    val freeBox = box?.clamped()
-    val baseSize = if (freeBox != null) {
-      (StickerGeometry.memeTextBaseSize(rect.width(), rect.height(), 1f) * freeBox.scale).coerceIn(12f, 220f)
-    } else {
-      StickerGeometry.memeTextBaseSize(rect.width(), rect.height(), scale)
-    }
-    val face = StickerFonts.typeface(style)
-
-    fun Paint.applyTextStyle() {
-      textSize = baseSize
+  private fun memePaint(style: MemeTextStyle, size: Float): Paint =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      textSize = size
       textAlign = Paint.Align.CENTER
-      typeface = face
+      typeface = StickerFonts.typeface(style)
       isUnderlineText = style.underline
       isStrikeThruText = style.strike
     }
-    val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-      color = style.color
-      applyTextStyle()
+
+  /**
+   * Size and lines of [item] in a sticker image of [rectW]×[rectH] px: wrapped at the box width
+   * and as large as the box allows. The editor preview asks for the same layout.
+   */
+  fun layoutMemeText(item: MemeTextItem, rectW: Float, rectH: Float): StickerGeometry.TextFit {
+    val text = item.style.displayText(item.text.trim())
+    val box = item.box.clamped()
+    val paint = memePaint(item.style, 100f)
+    val outline = item.style.outlineRatio
+    return StickerGeometry.fitText(text, rectW * box.w, rectH * box.h) { line, size ->
+      paint.textSize = size
+      paint.measureText(line) + size * outline
     }
+  }
+
+  private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem) {
+    if (item.text.isBlank()) return
+    val style = item.style
+    val box = item.box.clamped()
+    val fit = layoutMemeText(item, rect.width(), rect.height())
+    val size = fit.size
+    val fillPaint = memePaint(style, size).apply { color = style.color }
     val strokePaint = if (style.outlineRatio > 0f) {
-      Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      memePaint(style, size).apply {
         color = style.outlineColor
         this.style = Paint.Style.STROKE
-        strokeWidth = max(2f, baseSize * style.outlineRatio)
+        strokeWidth = max(1.5f, size * style.outlineRatio)
         strokeJoin = Paint.Join.ROUND
-        applyTextStyle()
       }
     } else null
 
-    // Fit text cleanly inside rect width (wrap up to 2 lines if needed)
-    val maxTextW = (rect.width() * 0.90f).coerceAtLeast(60f)
-    val lines = StickerGeometry.wrapLines(text, maxTextW) { fillPaint.measureText(it) }
-    val lineHeight = baseSize * 1.12f
-    val cx = if (freeBox != null) rect.left + rect.width() * freeBox.x else rect.centerX()
-
-    if (freeBox != null) {
-      var y = MemeTextBox.firstBaseline(
-        centerY = rect.top + rect.height() * freeBox.y,
-        lineCount = lines.size,
-        textSize = baseSize,
-        lineHeight = lineHeight
-      )
-      for (line in lines) {
-        strokePaint?.let { canvas.drawText(line, cx, y, it) }
-        canvas.drawText(line, cx, y, fillPaint)
-        y += lineHeight
-      }
-    } else if (isTop) {
-      var y = rect.top + baseSize + rect.height() * 0.04f
-      for (line in lines) {
-        strokePaint?.let { canvas.drawText(line, cx, y, it) }
-        canvas.drawText(line, cx, y, fillPaint)
-        y += lineHeight
-      }
-    } else {
-      val totalH = lineHeight * (lines.size - 1)
-      var y = rect.bottom - rect.height() * 0.055f - totalH
-      for (line in lines) {
-        strokePaint?.let { canvas.drawText(line, cx, y, it) }
-        canvas.drawText(line, cx, y, fillPaint)
-        y += lineHeight
-      }
+    val lineHeight = size * MemeTextBox.LINE_HEIGHT
+    val cx = rect.left + rect.width() * box.x
+    var y = MemeTextBox.firstBaseline(
+      centerY = rect.top + rect.height() * box.y,
+      lineCount = fit.lines.size,
+      textSize = size,
+      lineHeight = lineHeight
+    )
+    for (line in fit.lines) {
+      strokePaint?.let { canvas.drawText(line, cx, y, it) }
+      canvas.drawText(line, cx, y, fillPaint)
+      y += lineHeight
     }
   }
 

@@ -4,7 +4,8 @@ import { Colors, Radii } from '../../theme';
 import type {
   BrushStroke,
   MemeTextBox,
-  MemeTextStyle,
+  MemeTextItem,
+  MemeTextLayout,
   AspectLock,
   BorderStyle,
   LoadedMedia,
@@ -14,13 +15,12 @@ import { BrushLayer } from './BrushLayer';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropMasks } from './CropMasks';
-import { MemeTextLayer, type MemeTextField } from './MemeTextLayer';
+import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
 import { useCropGestures } from './useCropGestures';
 
 export { fitCropToAspectLock, getTargetPixelRatio } from './cropMath';
-export type { MemeTextField } from './MemeTextLayer';
 
 interface CropCanvasProps {
   media: LoadedMedia;
@@ -30,16 +30,18 @@ interface CropCanvasProps {
   cornerRadiusRatio: number;
   borderStyle: BorderStyle;
   borderWidthPx: number;
-  topText?: string;
-  bottomText?: string;
-  topBox: MemeTextBox;
-  bottomBox: MemeTextBox;
-  /** Text mode: texts get frames and can be dragged and resized. */
+  /** Outside the crop tab: zoom so the crop fills the canvas. */
+  fitToCrop?: boolean;
+  texts: MemeTextItem[];
+  textLayouts: Record<string, MemeTextLayout>;
+  selectedTextId: string | null;
+  /** Text mode: texts can be selected, dragged and resized. */
   textEditing?: boolean;
-  onChangeTextBox: (field: MemeTextField, box: MemeTextBox) => void;
+  onSelectText: (id: string) => void;
+  onEditText: (id: string) => void;
+  onChangeTextBox: (id: string, box: MemeTextBox) => void;
   /** Used when `borderStyle` is 'custom'. */
   borderColor?: string;
-  textStyle: MemeTextStyle;
   /** Still images: show this cut-out PNG instead of the media. */
   cutoutUri?: string | null;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
@@ -67,14 +69,15 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   cornerRadiusRatio,
   borderStyle,
   borderWidthPx,
-  topText = '',
-  bottomText = '',
-  topBox,
-  bottomBox,
+  fitToCrop = false,
+  texts,
+  textLayouts,
+  selectedTextId,
   textEditing = false,
+  onSelectText,
+  onEditText,
   onChangeTextBox,
   borderColor = '#FFFFFF',
-  textStyle,
   cutoutUri = null,
   subjectOutline = null,
   brush = null,
@@ -88,7 +91,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     zoomToCrop,
     resetZoom,
     responderProps,
-  } = useCropGestures({ media, crop, aspectLock, onCommitCrop });
+  } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop });
 
   const cropPx = {
     left: imgBox.left + activeCrop.x * imgBox.width,
@@ -153,12 +156,12 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {/* Above the crop gestures so the texts can be grabbed in text mode. */}
           <MemeTextLayer
             cropPx={cropPx}
-            topText={topText}
-            bottomText={bottomText}
-            topBox={topBox}
-            bottomBox={bottomBox}
-            textStyle={textStyle}
+            texts={texts}
+            layouts={textLayouts}
+            selectedId={selectedTextId}
             editing={textEditing}
+            onSelect={onSelectText}
+            onEdit={onEditText}
             onChangeBox={onChangeTextBox}
           />
 

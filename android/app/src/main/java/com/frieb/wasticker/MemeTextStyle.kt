@@ -44,19 +44,23 @@ data class MemeTextStyle(
 }
 
 /**
- * Free position of one meme text: centre as a fraction of the sticker image (0..1) and a size factor
- * relative to the default meme text size.
+ * Free box of one meme text: centre ([x], [y]) and size ([w], [h]) as fractions of the sticker
+ * image (0..1). The text is wrapped at the box width and sized to fill the box.
  */
-data class MemeTextBox(val x: Float, val y: Float, val scale: Float) {
+data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
   fun clamped(): MemeTextBox = MemeTextBox(
     x = x.coerceIn(0f, 1f),
     y = y.coerceIn(0f, 1f),
-    scale = scale.coerceIn(MIN_SCALE, MAX_SCALE)
+    w = w.coerceIn(MIN_SIZE, MAX_SIZE),
+    h = h.coerceIn(MIN_SIZE, MAX_SIZE)
   )
 
   companion object {
-    const val MIN_SCALE = 0.4f
-    const val MAX_SCALE = 3f
+    const val MIN_SIZE = 0.06f
+    const val MAX_SIZE = 1.5f
+
+    /** Line height relative to the text size; the preview uses the same factor. */
+    const val LINE_HEIGHT = 1.12f
 
     /**
      * Baseline of the first line so that a block of [lineCount] lines is vertically centred on
@@ -68,6 +72,9 @@ data class MemeTextBox(val x: Float, val y: Float, val scale: Float) {
     }
   }
 }
+
+/** One text on the sticker with its own look and box. [text] may contain line breaks. */
+data class MemeTextItem(val text: String, val style: MemeTextStyle, val box: MemeTextBox)
 
 /** Parses "#RRGGBB" or "#AARRGGBB" into an ARGB int; anything else returns [fallback]. */
 object StickerColors {

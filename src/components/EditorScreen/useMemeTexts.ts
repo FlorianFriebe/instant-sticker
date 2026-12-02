@@ -1,0 +1,88 @@
+import { useRef, useState } from 'react';
+import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../types';
+import { newTextBox } from '../CropCanvas/memeTextMath';
+import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from './editorOptions';
+
+/**
+ * The sticker's meme texts: a list where each text has its own look and box.
+ * Style changes go to the selected text; with nothing selected they set the
+ * look of the next new text. `editingId` is the text whose keyboard is open.
+ */
+export function useMemeTexts() {
+  const [texts, setTexts] = useState<MemeTextItem[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [nextStyle, setNextStyle] = useState<MemeTextStyle>(DEFAULT_TEXT_STYLE);
+  const counter = useRef(0);
+
+  const selected = texts.find((t) => t.id === selectedId) ?? null;
+
+  const patch = (id: string, change: Partial<MemeTextItem>) =>
+    setTexts((prev) => prev.map((t) => (t.id === id ? { ...t, ...change } : t)));
+
+  const add = () => {
+    if (texts.length >= MAX_MEME_TEXTS) return;
+    if (editingId) finishEditing();
+    counter.current += 1;
+    const id = `t${counter.current}`;
+    const item: MemeTextItem = {
+      id,
+      text: '',
+      style: selected?.style ?? nextStyle,
+      box: newTextBox(texts.length),
+    };
+    setTexts((prev) => [...prev, item]);
+    setSelectedId(id);
+    setEditingId(id);
+  };
+
+  const remove = (id: string) => {
+    setTexts((prev) => prev.filter((t) => t.id !== id));
+    setSelectedId((cur) => (cur === id ? null : cur));
+    setEditingId((cur) => (cur === id ? null : cur));
+  };
+
+  /** Ends typing; a text left empty is removed. */
+  const finishEditing = () => {
+    const item = texts.find((t) => t.id === editingId);
+    setEditingId(null);
+    if (item && item.text.trim().length === 0) remove(item.id);
+  };
+
+  const select = (id: string | null) => {
+    if (editingId && editingId !== id) finishEditing();
+    setSelectedId(id);
+  };
+
+  const edit = (id: string) => {
+    setSelectedId(id);
+    setEditingId(id);
+  };
+
+  const updateStyle = (change: Partial<MemeTextStyle>) => {
+    const base = selected?.style ?? nextStyle;
+    const style = { ...base, ...change };
+    setNextStyle(style);
+    if (selected) patch(selected.id, { style });
+  };
+
+  return {
+    texts,
+    selected,
+    selectedId,
+    editingId,
+    canAdd: texts.length < MAX_MEME_TEXTS,
+    /** Look the style controls show: the selected text's, else the next new text's. */
+    activeStyle: selected?.style ?? nextStyle,
+    add,
+    remove,
+    select,
+    edit,
+    finishEditing,
+    setText: (id: string, text: string) => patch(id, { text }),
+    setBox: (id: string, box: MemeTextBox) => patch(id, { box }),
+    updateStyle,
+  };
+}
+
+export type MemeTexts = ReturnType<typeof useMemeTexts>;
