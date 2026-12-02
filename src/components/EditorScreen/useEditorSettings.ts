@@ -2,17 +2,18 @@ import { useEffect, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   AspectLock,
-  BorderStyle,
   LoadedMedia,
   NormalizedCrop,
   StickerStyleConfig,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './useCutout';
-import type { EditorMode } from './editorOptions';
+import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
 import { useMemeTexts } from './useMemeTexts';
+import type { CropTool } from './CropTools';
+import type { TextTab } from './TextTools';
 
-const MAX_RECENT_COLORS = 4;
+const MAX_RECENT_COLORS = 3;
 
 /**
  * Everything the user edits on a sticker (crop, style, text, trim, speed),
@@ -22,6 +23,9 @@ export function useEditorSettings(media: LoadedMedia) {
   const isAnimated = media.kind === 'gif' || media.kind === 'video';
 
   const [mode, setMode] = useState<EditorMode>('crop');
+  /** Open tool of "Zuschnitt" and sub-tab of "Text", kept when switching tabs. */
+  const [cropTool, setCropTool] = useState<CropTool>('format');
+  const [textTab, setTextTab] = useState<TextTab>('font');
   const [aspectLock, setAspectLock] = useState<AspectLock>('free');
   const [crop, setCrop] = useState<NormalizedCrop>({
     x: 0.03,
@@ -32,10 +36,12 @@ export function useEditorSettings(media: LoadedMedia) {
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
 
   const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.105);
-  const [borderStyle, setBorderStyle] = useState<BorderStyle>('none');
-  const [thickBorder, setThickBorder] = useState(false);
-  const [borderColor, setBorderColor] = useState('#FF6117');
-  /** Colours picked with "Eigene" in this session, newest first. */
+  /** Frame thickness in px on the 512 sticker; 0 = no frame. */
+  const [borderWidthPx, setBorderWidthPx] = useState(0);
+  const [borderColor, setBorderColor] = useState('#FFFFFF');
+  /** Last own format ("Eigenes"), kept while the editor is open. */
+  const [customAspect, setCustomAspect] = useState(DEFAULT_CUSTOM_ASPECT);
+  /** Own colours (hex field or picker) in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
   const memeTexts = useMemeTexts();
@@ -83,7 +89,13 @@ export function useEditorSettings(media: LoadedMedia) {
     };
   }, [media.uri, media.kind, isAnimated]);
 
-  const borderWidthPx = borderStyle === 'none' ? 0 : thickBorder ? 16 : 9;
+  const borderStyle = borderStyleFor(borderWidthPx, borderColor);
+
+  /** Picking a colour while the frame is off turns it on. */
+  const selectBorderColor = (hex: string) => {
+    setBorderColor(hex);
+    if (borderWidthPx <= 0) setBorderWidthPx(BORDER_RULER.onDefault);
+  };
 
   const selectAspect = (next: AspectLock) => {
     setAspectLock(next);
@@ -133,6 +145,10 @@ export function useEditorSettings(media: LoadedMedia) {
     isAnimated,
     mode,
     setMode,
+    cropTool,
+    setCropTool,
+    textTab,
+    setTextTab,
     aspectLock,
     selectAspect,
     crop,
@@ -143,12 +159,12 @@ export function useEditorSettings(media: LoadedMedia) {
     cornerRadiusRatio,
     setCornerRadiusRatio,
     borderStyle,
-    setBorderStyle,
-    thickBorder,
-    toggleThickBorder: () => setThickBorder((v) => !v),
     borderWidthPx,
+    setBorderWidthPx,
     borderColor,
-    setBorderColor,
+    selectBorderColor,
+    customAspect,
+    setCustomAspect,
     recentColors,
     rememberColor,
     memeTexts,

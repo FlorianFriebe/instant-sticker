@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
 import { Colors, MemeFonts } from '../../theme';
-import type { MemeTextItem, MemeTextLayout, MemeTextStyle, OutlineWidth } from '../../types';
+import type { MemeTextItem, MemeTextLayout, MemeTextStyle } from '../../types';
 import { TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
 
-/** Outline width relative to the text size, as MemeTextStyle.outlineRatioFor in Kotlin. */
-const OUTLINE_RATIO: Record<OutlineWidth, number> = { none: 0, thin: 0.08, medium: 0.12, thick: 0.16 };
+/** Outline thickness is given in px on a 512 px wide sticker. */
+const STICKER_PX = 512;
 
 /**
  * Fallback look until the native picture arrives (and off Android). No
  * fontWeight / fontStyle: with those React Native drops the custom font.
  */
-function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
-  const outline = OUTLINE_RATIO[style.outlineWidth] * fontSize;
+function previewTextStyle(style: MemeTextStyle, fontSize: number, cropW: number): TextStyle {
+  const outline = (style.outlinePx * cropW) / STICKER_PX;
   return {
     fontSize,
     lineHeight: fontSize * TEXT_LINE_HEIGHT,
@@ -65,7 +65,7 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
             <Text
               key={i}
               numberOfLines={1}
-              style={[styles.line, previewTextStyle(item.style, layout.fontRatio * cropW)]}
+              style={[styles.line, previewTextStyle(item.style, layout.fontRatio * cropW, cropW)]}
             >
               {line.length > 0 ? line : ' '}
             </Text>

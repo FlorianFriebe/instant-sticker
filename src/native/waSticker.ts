@@ -27,7 +27,7 @@ interface NativeTextStyleKeys {
   textFont: string;
   textColor: string;
   outlineColor: string;
-  outlineWidth: string;
+  outlinePx: number;
   textBold: boolean;
   textItalic: boolean;
   textUnderline: boolean;
@@ -59,7 +59,7 @@ function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
     textFont: t.font,
     textColor: t.color,
     outlineColor: t.outlineColor,
-    outlineWidth: t.outlineWidth,
+    outlinePx: t.outlinePx,
     textBold: t.bold,
     textItalic: t.italic,
     textUnderline: t.underline,

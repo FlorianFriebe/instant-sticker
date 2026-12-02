@@ -5,14 +5,14 @@ export type BorderStyle = 'none' | 'white' | 'black' | 'custom';
 
 /** Meme text fonts: Oswald, Inter, Lora, Kalam (see android/app/src/main/assets/fonts). */
 export type MemeFont = 'meme' | 'klar' | 'serif' | 'hand';
-export type OutlineWidth = 'none' | 'thin' | 'medium' | 'thick';
 
 /** Look of the meme text; colours are "#RRGGBB". */
 export interface MemeTextStyle {
   font: MemeFont;
   color: string;
   outlineColor: string;
-  outlineWidth: OutlineWidth;
+  /** Visible outline thickness in px on the 512 sticker; 0 = no outline. */
+  outlinePx: number;
   bold: boolean;
   italic: boolean;
   underline: boolean;
@@ -61,7 +61,8 @@ export interface MemeTextLayout {
   boxH?: number;
 }
 
-export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';
+/** 'free' or a width:height ratio such as '1:1', '4:5' or an own format like '3:2'. */
+export type AspectLock = 'free' | `${number}:${number}`;
 
 export type GalleryFilter = 'all' | 'screenshots' | 'animated' | 'favorites';
 

@@ -39,17 +39,12 @@ export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
+/** Width/height of a locked format ("4:5" → 0.8); null for free or an invalid ratio. */
 export function getTargetPixelRatio(lock: AspectLock): number | null {
-  switch (lock) {
-    case '1:1':
-      return 1;
-    case '4:5':
-      return 4 / 5;
-    case '16:9':
-      return 16 / 9;
-    default:
-      return null;
-  }
+  if (lock === 'free') return null;
+  const [w, h] = lock.split(':').map(Number);
+  if (!(w > 0) || !(h > 0)) return null;
+  return w / h;
 }
 
 export function fitCropToAspectLock(

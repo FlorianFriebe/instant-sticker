@@ -10,7 +10,6 @@ import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
 import { subjectOutlinePreview, type EditorMode } from './editorOptions';
 import { EditorTopBar } from './EditorTopBar';
-import { StyleTools } from './StyleTools';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { ToolSheet } from './ToolSheet';
@@ -149,26 +148,25 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         direction={toolDirection}
       >
         {s.mode === 'crop' && (
-          <View style={styles.cropAndStyle}>
-            <CropTools
-              aspectLock={s.aspectLock}
-              onSelectAspect={s.selectAspect}
-              onAutoCrop={s.runSmartAutoCrop}
-              onApplyPreset={s.applyCropPreset}
-            />
-            <StyleTools
-              cornerRadiusRatio={s.cornerRadiusRatio}
-              onSelectCorner={s.setCornerRadiusRatio}
-              borderStyle={s.borderStyle}
-              onSelectBorder={s.setBorderStyle}
-              borderColor={s.borderColor}
-              onSelectBorderColor={s.setBorderColor}
-              recentColors={s.recentColors}
-              onRememberColor={s.rememberColor}
-              thickBorder={s.thickBorder}
-              onToggleThickBorder={s.toggleThickBorder}
-            />
-          </View>
+          <CropTools
+            tool={s.cropTool}
+            onSelectTool={s.setCropTool}
+            aspectLock={s.aspectLock}
+            crop={s.crop}
+            customAspect={s.customAspect}
+            onChangeCustomAspect={s.setCustomAspect}
+            onSelectAspect={s.selectAspect}
+            onAutoCrop={s.runSmartAutoCrop}
+            onApplyPreset={s.applyCropPreset}
+            cornerRadiusRatio={s.cornerRadiusRatio}
+            onChangeCorner={s.setCornerRadiusRatio}
+            borderWidthPx={s.borderWidthPx}
+            onChangeBorderWidth={s.setBorderWidthPx}
+            borderColor={s.borderColor}
+            onSelectBorderColor={s.selectBorderColor}
+            recentColors={s.recentColors}
+            onRememberColor={s.rememberColor}
+          />
         )}
 
         {s.mode === 'text' && (
@@ -180,6 +178,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelect={texts.select}
             onEdit={texts.edit}
             onRemove={texts.remove}
+            tab={s.textTab}
+            onSelectTab={s.setTextTab}
             textStyle={texts.activeStyle}
             onChangeTextStyle={texts.updateStyle}
             recentColors={s.recentColors}
@@ -281,5 +281,4 @@ const styles = StyleSheet.create({
     paddingTop: Space.xs,
     paddingBottom: Space.lg,
   },
-  cropAndStyle: { gap: Space.lg },
 });

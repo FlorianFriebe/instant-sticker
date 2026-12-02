@@ -78,7 +78,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
         pointerEvents={collapsed ? 'none' : 'auto'}
       >
         <ScrollView
-          style={styles.toolScroll}
+          style={{ height: mode === 'crop' || mode === 'text' ? EditorLayout.toolsHeight : EditorLayout.toolsHeightTall }}
           contentContainerStyle={styles.toolPanel}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
@@ -116,10 +116,6 @@ const styles = StyleSheet.create({
   toolsWrap: {
     // The gap above the tools belongs to the collapsing part.
     paddingTop: Space.md,
-  },
-  // Same height for every tab, so switching tabs never makes the sheet jump.
-  toolScroll: {
-    height: EditorLayout.toolsHeight,
   },
   toolPanel: {
     paddingTop: Space.xs,

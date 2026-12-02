@@ -14,6 +14,6 @@ Willkommen im Wiki von **Instant Sticker** – der schlanken Android-App zum ult
 
 ## Aufbau der App
 * **Tab „Erstellen“:** Schnell-Schalter für den nativen **Sticker-Fang-Modus**, **Aufnahmen-Inbox** (für gefangene Screenshots & Bildschirmaufnahmen) und deine komplette durchscrollbare **In-App Kamera-Roll** mit Filtern (`Alle`, `Screenshots`, `Videos & GIFs`, `Favoriten`).
-* **Vollbild-Editor:** 75 %+ Bildfläche mit 2-Finger-Bildzoom bis `5×`, Format-Sperre (`Frei`, `1:1`, `4:5`, `16:9`), Stil (Ecken & Rahmen), Meme-Texte (bis zu 5, frei verschiebbar, Box in Breite und Höhe ziehen, Umbruch automatisch oder mit Enter, Stil pro Text) und Video-/GIF-Trimmer inklusive Geschwindigkeit (`0.5×` – `2×`).
+* **Vollbild-Editor:** 75 %+ Bildfläche mit 2-Finger-Bildzoom bis `5×`, Zuschnitt mit vier Werkzeugen (Format: `Auto`, `Voll`, `Frei`, `1:1`, `4:5` oder ein eigenes Format wie `3:2`; Rundung in %, Kontur in px, Farbe mit Hex-Code), Meme-Texte (bis zu 5, frei verschiebbar, Box in Breite und Höhe ziehen, Umbruch automatisch oder mit Enter, pro Text Schrift, Farbe und Kontur in px) und Video-/GIF-Trimmer inklusive Geschwindigkeit (`0.5×` – `2×`).
 * **Große Vorschau:** Zeigt das gerenderte `512×512`-Ergebnis vor dem Speichern – mit 1 Tipp zurück zum Nachjustieren.
 * **Tab „Packs“:** Pack-Kartenliste mit Live-WhatsApp-Status und Detailseite (3er-Sticker-Grid, Umbenennen, eigenes Pack-Icon wählen, Löschen, Sync).

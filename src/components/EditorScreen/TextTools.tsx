@@ -1,15 +1,17 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'phosphor-react-native';
+import React, { useState } from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { CaretLeft, CircleIcon, Drop, TextAa } from 'phosphor-react-native';
+import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import type { MemeTextItem, MemeTextStyle, OutlineWidth } from '../../types';
-import { SegmentedTabs } from '../ui';
-import { ColorRow } from './ColorRow';
-import { FONT_OPTIONS, MAX_MEME_TEXTS, OUTLINE_WIDTH_OPTIONS } from './editorOptions';
-import { MemeTextRow } from './MemeTextRow';
+import type { MemeTextItem, MemeTextStyle } from '../../types';
+import { ScrubRuler, SegmentedTabs } from '../ui';
+import { ColorPanel } from './ColorPanel';
+import { FONT_OPTIONS, PALETTE, TEXT_OUTLINE_RULER } from './editorOptions';
+import { TextChips } from './TextChips';
 import { TextStyleToggles } from './TextStyleToggles';
-import { ToolSection } from './ToolSection';
+
+export type TextTab = 'font' | 'color' | 'outline';
 
 interface TextToolsProps {
   texts: MemeTextItem[];
@@ -19,6 +21,8 @@ interface TextToolsProps {
   onSelect: (id: string) => void;
   onEdit: (id: string) => void;
   onRemove: (id: string) => void;
+  tab: TextTab;
+  onSelectTab: (tab: TextTab) => void;
   /** Look of the selected text, or of the next new text when none is selected. */
   textStyle: MemeTextStyle;
   onChangeTextStyle: (patch: Partial<MemeTextStyle>) => void;
@@ -26,9 +30,17 @@ interface TextToolsProps {
   onRememberColor: (hex: string) => void;
 }
 
-const ADD_HEIGHT = 46;
+const ICON = 15;
+/** Text colour: seven dots; outline colour: five next to the back chip. */
+const TEXT_SWATCHES = PALETTE.slice(0, 7);
+const OUTLINE_SWATCHES = PALETTE.slice(0, 6);
+const COLOR_DOT = 24;
 
-/** List of texts with "+ Text hinzufügen", then font, style toggles, colour and outline of the selected text. */
+/**
+ * "Text": chips for the texts, then Schrift / Farbe / Kontur as sub-tabs for
+ * the selected text. Kontur is a px ruler whose "Farbe" button swaps in the
+ * colour dots of the outline.
+ */
 export const TextTools: React.FC<TextToolsProps> = ({
   texts,
   selectedId,
@@ -37,121 +49,160 @@ export const TextTools: React.FC<TextToolsProps> = ({
   onSelect,
   onEdit,
   onRemove,
+  tab,
+  onSelectTab,
   textStyle,
   onChangeTextStyle,
   recentColors,
   onRememberColor,
 }) => {
   const { colors } = useTheme();
-  const selectedIndex = texts.findIndex((t) => t.id === selectedId);
+  const [outlineColorOpen, setOutlineColorOpen] = useState(false);
+  const px = textStyle.outlinePx;
+
+  const icon = (Glyph: typeof TextAa) =>
+    function TabIcon(on: boolean) {
+      return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
+    };
 
   return (
     <View style={styles.stack}>
-      <View style={styles.list}>
-        {texts.map((item, i) => (
-          <MemeTextRow
-            key={item.id}
-            item={item}
-            index={i}
-            selected={item.id === selectedId}
-            onSelect={() => onSelect(item.id)}
-            onEdit={() => onEdit(item.id)}
-            onRemove={() => onRemove(item.id)}
+      <TextChips
+        texts={texts}
+        selectedId={selectedId}
+        canAdd={canAdd}
+        onAdd={onAdd}
+        onSelect={onSelect}
+        onEdit={onEdit}
+        onRemove={onRemove}
+      />
+      <SegmentedTabs<TextTab>
+        height={36}
+        options={[
+          { value: 'font', label: 'Schrift', icon: icon(TextAa) },
+          { value: 'color', label: 'Farbe', icon: icon(Drop) },
+          { value: 'outline', label: 'Kontur', icon: icon(CircleIcon) },
+        ]}
+        value={tab}
+        onChange={(t) => {
+          setOutlineColorOpen(false);
+          onSelectTab(t);
+        }}
+      />
+
+      {tab === 'font' ? (
+        <>
+          <SegmentedTabs
+            height={36}
+            options={FONT_OPTIONS}
+            value={textStyle.font}
+            onChange={(font) => onChangeTextStyle({ font })}
           />
-        ))}
-        {canAdd ? (
-          <Pressable
-            onPress={onAdd}
-            accessibilityRole="button"
-            style={[styles.add, { borderColor: colors.line }]}
-          >
-            <Plus size={18} color={colors.accent} weight="bold" />
-            <Text style={[styles.addText, { color: colors.textPrimary }]}>Text hinzufügen</Text>
-          </Pressable>
-        ) : (
-          <Text style={[styles.hint, { color: colors.textSecondary }]}>
-            Höchstens {MAX_MEME_TEXTS} Texte pro Sticker.
-          </Text>
-        )}
-        {texts.length > 0 ? (
-          <Text style={[styles.hint, { color: colors.textSecondary }]}>
-            Im Bild ziehen zum Verschieben, doppelt tippen zum Schreiben. Seiten und Ecke ziehen ändert die Box.
-          </Text>
-        ) : null}
-      </View>
-      {selectedIndex >= 0 ? (
-        <Text style={[styles.styleLabel, { color: colors.textSecondary }]}>
-          Stil für Text {selectedIndex + 1}
-        </Text>
+          <TextStyleToggles
+            style={textStyle}
+            onToggle={(key) => onChangeTextStyle({ [key]: !textStyle[key] })}
+          />
+        </>
       ) : null}
-      <ToolSection label="Schrift">
-        <SegmentedTabs
-          height={36}
-          options={FONT_OPTIONS}
-          value={textStyle.font}
-          onChange={(font) => onChangeTextStyle({ font })}
-        />
-        <TextStyleToggles
-          style={textStyle}
-          onToggle={(key) => onChangeTextStyle({ [key]: !textStyle[key] })}
-        />
-      </ToolSection>
-      <ToolSection label="Farbe">
-        <ColorRow
+
+      {tab === 'color' ? (
+        <ColorPanel
           id="text-color"
           value={textStyle.color}
           onSelect={(hex) => {
             if (hex) onChangeTextStyle({ color: hex });
           }}
+          swatches={TEXT_SWATCHES}
+          size={28}
           recent={recentColors}
           onRemember={onRememberColor}
         />
-      </ToolSection>
-      <ToolSection label="Kontur">
-        <ColorRow
-          id="outline-color"
-          value={textStyle.outlineWidth === 'none' ? null : textStyle.outlineColor}
-          allowNone
-          onSelect={(hex) =>
-            onChangeTextStyle(
-              hex === null
-                ? { outlineWidth: 'none' }
-                : {
-                    outlineColor: hex,
-                    outlineWidth: textStyle.outlineWidth === 'none' ? 'thick' : textStyle.outlineWidth,
-                  }
-            )
+      ) : null}
+
+      {tab === 'outline' && !outlineColorOpen ? (
+        <ScrubRuler
+          value={px}
+          min={TEXT_OUTLINE_RULER.min}
+          max={TEXT_OUTLINE_RULER.max}
+          step={TEXT_OUTLINE_RULER.step}
+          stops={TEXT_OUTLINE_RULER.stops}
+          resetValue={TEXT_OUTLINE_RULER.reset}
+          onChange={(outlinePx) => onChangeTextStyle({ outlinePx })}
+          format={(v) => (v <= 0 ? 'Aus' : `${v} px`)}
+          caption="Kontur"
+          accessibilityLabel="Dicke der Textkontur"
+          accessory={
+            <PressableScale
+              onPress={() => {
+                haptic('select');
+                setOutlineColorOpen(true);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Farbe der Kontur"
+              style={[styles.colorButton, { backgroundColor: colors.segment }]}
+            >
+              <View
+                style={[styles.colorDot, { backgroundColor: textStyle.outlineColor, borderColor: colors.segmentOn }]}
+              />
+              <Text style={[styles.colorLabel, { color: colors.textPrimary }]}>Farbe</Text>
+            </PressableScale>
           }
+        />
+      ) : null}
+
+      {tab === 'outline' && outlineColorOpen ? (
+        <ColorPanel
+          id="outline-color"
+          value={textStyle.outlineColor}
+          onSelect={(hex) => {
+            if (!hex) return;
+            // Picking a colour for a text without outline gives it the default one.
+            onChangeTextStyle(px > 0 ? { outlineColor: hex } : { outlineColor: hex, outlinePx: TEXT_OUTLINE_RULER.reset });
+          }}
+          swatches={OUTLINE_SWATCHES}
+          size={26}
           recent={recentColors}
           onRemember={onRememberColor}
+          leading={
+            <PressableScale
+              onPress={() => {
+                haptic('select');
+                setOutlineColorOpen(false);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel="Zurück zur Dicke"
+              style={[styles.back, { backgroundColor: colors.segment }]}
+            >
+              <CaretLeft size={14} color={colors.textPrimary} weight="bold" />
+              <Text style={[styles.colorLabel, { color: colors.textPrimary }]}>{px <= 0 ? 'Aus' : `${px} px`}</Text>
+            </PressableScale>
+          }
         />
-        {textStyle.outlineWidth !== 'none' ? (
-          <SegmentedTabs<OutlineWidth>
-            height={36}
-            options={OUTLINE_WIDTH_OPTIONS}
-            value={textStyle.outlineWidth}
-            onChange={(outlineWidth) => onChangeTextStyle({ outlineWidth })}
-          />
-        ) : null}
-      </ToolSection>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
-  list: { gap: Space.sm },
-  add: {
-    height: ADD_HEIGHT,
-    borderRadius: Radii.lg,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
+  colorButton: {
+    height: 32,
+    paddingLeft: Space.xs,
+    paddingRight: Space.md,
+    borderRadius: Radii.pill,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: Space.sm,
   },
-  addText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
-  styleLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, marginBottom: -Space.sm },
+  colorDot: { width: COLOR_DOT, height: COLOR_DOT, borderRadius: Radii.pill, borderWidth: 2 },
+  colorLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  back: {
+    height: 32,
+    paddingLeft: Space.sm,
+    paddingRight: Space.md,
+    borderRadius: Radii.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+  },
 });

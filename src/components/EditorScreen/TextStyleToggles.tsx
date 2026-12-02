@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: Space.sm },
   toggle: {
     flex: 1,
-    height: 40,
+    height: 36,
     borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',

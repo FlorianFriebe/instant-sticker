@@ -65,6 +65,17 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
   nie `expo-haptics` direkt. Tab-/Auswahlwechsel = `select`, Raststufen = `tick`, Speichern = `success`.
 - Shared Values mit `.get()`/`.set()` lesen und schreiben (React-Compiler-Lint).
 
+### Editor-Bausteine (einheitliche Einstellungen)
+- **Zahlenwerte** (Rundung, Kontur, Textkontur …) immer mit `ScrubRuler` aus `src/components/ui`:
+  großer Wert mit Einheit, Skala mit orangem Strich, benannte Stopps darunter. Bereich, Schritt und
+  Stopps stehen als `*_RULER` in `EditorScreen/editorOptions.ts`, nicht in der Komponente.
+- **Farben** immer mit `ColorPanel` (eine Reihe Farbpunkte aus `PALETTE`, Regenbogen-Punkt für eigene
+  Farbe, kleines Hex-Feld, die 3 letzten eigenen Farben).
+- **Werkzeuge eines Tabs**: `ToolDial` (runde Knöpfe mit Name und aktuellem Wert) oder Unter-Tabs mit
+  `SegmentedTabs` (Höhe 36, Icon optional). Inhalt muss in `EditorLayout.toolsHeight` passen, ohne zu scrollen.
+- Einheiten: Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
+  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
+
 ### TypeScript / React
 - Funktionskomponenten mit typisierten Props (`interface XProps`). Kein `any`.
 - Native-Aufrufe nur über `WaStickerBridge`, nie direkt über `NativeModules`.
