@@ -14,7 +14,7 @@ interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   hapticOnPress?: HapticKind;
 }
 
-/** Pressable that springs down while held and back on release. */
+/** Pressable that sinks in slightly while held and glides back on release, without bouncing. */
 export function PressableScale({
   style,
   pressedScale = Motion.pressScale,
@@ -24,17 +24,24 @@ export function PressableScale({
   onPress,
   ...rest
 }: PressableScaleProps) {
-  const scale = useSharedValue(1);
-  const animated = useAnimatedStyle(() => ({ transform: [{ scale: scale.get() }] }));
+  // 0 = resting, 1 = pressed; drives both the scale and the slight darkening.
+  const pressed = useSharedValue(0);
+  const animated = useAnimatedStyle(() => {
+    const p = pressed.get();
+    return {
+      opacity: 1 - (1 - Motion.pressOpacity) * p,
+      transform: [{ scale: 1 - (1 - pressedScale) * p }],
+    };
+  });
   return (
     <AnimatedPressable
       {...rest}
       onPressIn={(e) => {
-        scale.set(withSpring(pressedScale, Motion.press));
+        pressed.set(withSpring(1, Motion.press));
         onPressIn?.(e);
       }}
       onPressOut={(e) => {
-        scale.set(withSpring(1, Motion.press));
+        pressed.set(withSpring(0, Motion.press));
         onPressOut?.(e);
       }}
       onPress={(e) => {

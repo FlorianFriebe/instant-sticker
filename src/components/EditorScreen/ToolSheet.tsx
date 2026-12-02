@@ -4,7 +4,7 @@ import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { TabContent } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Radii, Space } from '../../theme';
+import { EditorLayout, Radii, Space } from '../../theme';
 import type { EditorMode } from './editorOptions';
 import { ModeBar } from './ModeBar';
 
@@ -27,8 +27,7 @@ interface ToolSheetProps {
 
 const HANDLE_WIDTH = 40;
 const HANDLE_HEIGHT = 5;
-/** Long tabs (Text with colour picker) scroll inside the sheet instead of hiding the canvas. */
-const TOOLS_MAX_HEIGHT = 380;
+
 
 /** Editor tools as a bottom sheet with a grab handle; collapses to the tab row. */
 export const ToolSheet: React.FC<ToolSheetProps> = ({
@@ -118,8 +117,9 @@ const styles = StyleSheet.create({
     // The gap above the tools belongs to the collapsing part.
     paddingTop: Space.md,
   },
+  // Same height for every tab, so switching tabs never makes the sheet jump.
   toolScroll: {
-    maxHeight: TOOLS_MAX_HEIGHT,
+    height: EditorLayout.toolsHeight,
   },
   toolPanel: {
     paddingTop: Space.xs,

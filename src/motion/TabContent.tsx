@@ -21,7 +21,7 @@ export function TabContent({ tabKey, direction, style, children }: TabContentPro
       initialValues: { opacity: 0, transform: [{ translateX: shift }] },
       animations: {
         opacity: withTiming(1, { duration: Motion.fadeMs }),
-        transform: [{ translateX: withSpring(0, Motion.soft) }],
+        transform: [{ translateX: withSpring(0, Motion.heavy) }],
       },
     };
   };

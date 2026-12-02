@@ -47,10 +47,8 @@ export function MemeTextRow({ item, index, selected, onSelect, onEdit, onRemove 
           styles.preview,
           { color: shown ? colors.textPrimary : colors.textSecondary },
           shown
-            ? {
-                fontFamily: MemeFonts[item.style.font],
-                fontStyle: item.style.italic ? 'italic' : 'normal',
-              }
+            ? // No fontStyle/fontWeight: React Native would drop the custom font.
+              { fontFamily: MemeFonts[item.style.font] }
             : null,
         ]}
       >

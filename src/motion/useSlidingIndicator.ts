@@ -24,9 +24,8 @@ export interface SlidingIndicator {
 
 /**
  * One indicator (pill, thumb or underline) that glides between items instead of
- * jumping. The leading edge moves with a snappy spring and the trailing edge
- * follows a little slower, so the indicator stretches briefly in the direction
- * of travel, then settles.
+ * jumping. Both edges use the same heavy, non-bouncing curve (`Motion.heavy`),
+ * so a tap and a released swipe end exactly the same way.
  */
 export function useSlidingIndicator(keys: readonly string[], activeKey: string): SlidingIndicator {
   const layouts = useRef(new Map<string, ItemLayout>());
@@ -53,9 +52,8 @@ export function useSlidingIndicator(keys: readonly string[], activeKey: string):
         visible.set(1);
         return;
       }
-      const movingRight = toLeft > left.get();
-      left.set(withSpring(toLeft, movingRight ? Motion.trail : Motion.snappy));
-      right.set(withSpring(toRight, movingRight ? Motion.snappy : Motion.trail));
+      left.set(withSpring(toLeft, Motion.heavy));
+      right.set(withSpring(toRight, Motion.heavy));
     },
     [left, right, visible],
   );

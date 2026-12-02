@@ -19,7 +19,10 @@ interface UseCropGesturesArgs {
   crop: NormalizedCrop;
   aspectLock: AspectLock;
   onCommitCrop: (next: NormalizedCrop) => void;
-  /** Outside the crop tab: zoom so the crop fills the canvas. */
+  /**
+   * Outside the crop tab: zoom so the crop fills the canvas and lock the crop
+   * (one finger only pans a zoomed view, two fingers still zoom).
+   */
   fitToCrop: boolean;
 }
 
@@ -171,7 +174,11 @@ export function useCropGestures({
   }, [aspectLock, media.width, media.height]);
 
   const detectMode = (touchX: number, touchY: number): DragMode =>
-    detectDragMode(
+    fitToCrop
+      ? viewTfRef.current.zoom > 1.01
+        ? 'PAN_VIEW'
+        : 'NONE'
+      : detectDragMode(
       touchX,
       touchY,
       imgBox,

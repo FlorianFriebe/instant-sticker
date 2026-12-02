@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { type GestureResponderEvent, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { type GestureResponderEvent, Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Colors, FontSize, Fonts, MemeFonts, Radii } from '../../theme';
@@ -36,6 +36,10 @@ const CORNER = 26;
 const SIDE_LONG = 24;
 const SIDE_SHORT = 8;
 
+/**
+ * Fallback look until the native picture arrives (and off Android). No
+ * fontWeight / fontStyle: with those React Native drops the custom font.
+ */
 function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
   const outline = OUTLINE_RATIO[style.outlineWidth] * fontSize;
   return {
@@ -43,8 +47,6 @@ function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
     lineHeight: fontSize * TEXT_LINE_HEIGHT,
     fontFamily: MemeFonts[style.font],
     color: style.color,
-    fontWeight: style.bold ? '700' : '400',
-    fontStyle: style.italic ? 'italic' : 'normal',
     textDecorationLine:
       style.underline && style.strike
         ? 'underline line-through'
@@ -171,6 +173,7 @@ const DraggableText: React.FC<DraggableTextProps> = ({
   );
 
   const fontSize = layout.fontRatio * cropW;
+  const pad = (layout.padRatio ?? 0) * cropW;
   const empty = item.text.trim().length === 0;
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
@@ -212,7 +215,7 @@ const DraggableText: React.FC<DraggableTextProps> = ({
       <View pointerEvents="none" style={styles.lines}>
         {empty ? (
           <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
-        ) : (
+        ) : layout.image ? null : (
           layout.lines.map((line, i) => (
             <Text key={i} numberOfLines={1} style={[styles.line, previewTextStyle(style, fontSize)]}>
               {line.length > 0 ? line : ' '}
@@ -220,6 +223,17 @@ const DraggableText: React.FC<DraggableTextProps> = ({
           ))
         )}
       </View>
+      {!empty && layout.image ? (
+        <Image
+          pointerEvents="none"
+          source={{ uri: layout.image }}
+          fadeDuration={0}
+          style={[
+            styles.picture,
+            { left: -pad, top: -pad, width: box.w * cropW + 2 * pad, height: box.h * cropH + 2 * pad },
+          ]}
+        />
+      ) : null}
       {selected ? (
         <>
           {handle('left', [styles.sideV, styles.left, side], 'Breite links ändern')}
@@ -260,6 +274,7 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 0, height: 0 },
     textShadowColor: Colors.black,
   },
+  picture: { position: 'absolute' },
   placeholder: { fontFamily: Fonts.semibold, fontSize: FontSize.xl, opacity: 0.7 },
   sideV: {
     position: 'absolute',
