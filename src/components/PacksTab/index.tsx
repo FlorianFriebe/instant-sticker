@@ -13,13 +13,14 @@ interface PacksTabProps {
   onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
   onActivatePack: (packIdentifier: string) => void;
-  onOpenWhatsApp: () => void;
+  /** Picks media and opens the editor with this pack as the target. */
+  onNewSticker: (packIdentifier: string) => void;
 }
 
 export const PacksTab: React.FC<PacksTabProps> = ({
   packs,
   onActivatePack,
-  onOpenWhatsApp,
+  onNewSticker,
   ...actions
 }) => {
   const state = usePacksTab({ packs, ...actions });
@@ -32,10 +33,10 @@ export const PacksTab: React.FC<PacksTabProps> = ({
         onRefresh={actions.onRefresh}
         state={state}
         onActivatePack={onActivatePack}
-        onOpenWhatsApp={onOpenWhatsApp}
+        onNewSticker={onNewSticker}
       />
     );
   }
 
-  return <PackListView packs={packs} state={state} />;
+  return <PackListView packs={packs} state={state} onActivatePack={onActivatePack} />;
 };

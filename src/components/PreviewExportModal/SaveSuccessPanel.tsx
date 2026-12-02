@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ChatCircle, Check, Trash } from 'phosphor-react-native';
+import { ChatCircle, Check, House, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { CreateStickerResult } from '../../types';
@@ -14,7 +14,8 @@ interface SaveSuccessPanelProps {
   canDeleteOriginal: boolean;
   originalDeleted: boolean;
   onOpenWhatsApp: () => void;
-  onNextSticker: () => void;
+  /** Closes the editor and goes back to the main screen. */
+  onHome: () => void;
   onDeleteOriginal: () => void;
 }
 
@@ -29,7 +30,7 @@ export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
   canDeleteOriginal,
   originalDeleted,
   onOpenWhatsApp,
-  onNextSticker,
+  onHome,
   onDeleteOriginal,
 }) => {
   const { colors } = useTheme();
@@ -74,16 +75,17 @@ export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
       />
       <View style={styles.row}>
         <Button
-          label="Noch einen machen"
+          label="Home"
           variant="secondary"
-          onPress={onNextSticker}
+          onPress={onHome}
+          icon={<House size={14} color={colors.textPrimary} weight="bold" />}
           style={styles.flex}
         />
         {canDeleteOriginal && (
           <Button
             label={originalDeleted ? 'Original gelöscht' : 'Original löschen'}
             variant="secondary"
-              onPress={onDeleteOriginal}
+            onPress={onDeleteOriginal}
             disabled={originalDeleted}
             icon={
               originalDeleted ? (

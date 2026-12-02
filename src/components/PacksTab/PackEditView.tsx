@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-
 import { Lock, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { Card } from '../ui';
 import { StatusPill } from './StatusPill';
@@ -168,7 +169,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: Space.lg,
-    paddingBottom: Space.xl,
+    paddingBottom: BOTTOM_NAV_SPACE + Space.md,
     paddingTop: Space.md,
   },
   deleteBtn: {

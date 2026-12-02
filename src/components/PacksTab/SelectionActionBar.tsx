@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ShareNetwork, Star, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Brand, DarkColors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 
 interface SelectionActionBarProps {
   /** Number of selected stickers. */
@@ -63,7 +64,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: Space.xl,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
     padding: Space.sm,
     borderRadius: Radii.sheet,
     flexDirection: 'row',

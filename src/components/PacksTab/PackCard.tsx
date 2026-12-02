@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CaretRight } from 'phosphor-react-native';
+import { ArrowsClockwise, CaretRight } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
@@ -8,14 +8,17 @@ import { StatusPill } from './StatusPill';
 
 /** WhatsApp allows at most 30 stickers per pack. */
 const MAX_STICKERS = 30;
+const REFRESH_SIZE = 40;
 
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
+  /** Adds or refreshes the pack in WhatsApp without opening it. */
+  onUpdate: () => void;
 }
 
-/** One pack in the list: 2×2 preview, name, type and count, fill bar and WhatsApp status. */
-export const PackCard: React.FC<PackCardProps> = ({ pack, onPress }) => {
+/** One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status. */
+export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onUpdate }) => {
   const { colors } = useTheme();
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4);
   const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
@@ -52,6 +55,20 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress }) => {
             {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von {MAX_STICKERS}
           </Text>
         </View>
+        <Pressable
+          onPress={onUpdate}
+          hitSlop={Space.xs}
+          accessibilityRole="button"
+          accessibilityLabel={
+            pack.addedToWhatsApp ? `${pack.name} in WhatsApp aktualisieren` : `${pack.name} in WhatsApp aktivieren`
+          }
+          style={({ pressed }) => [
+            styles.refresh,
+            { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
+        </Pressable>
         <CaretRight size={18} color={colors.textSecondary} weight="regular" />
       </View>
 
@@ -113,6 +130,13 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: Fonts.regular,
     fontSize: FontSize.sm,
+  },
+  refresh: {
+    width: REFRESH_SIZE,
+    height: REFRESH_SIZE,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   footerRow: {
     flexDirection: 'row',

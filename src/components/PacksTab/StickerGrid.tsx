@@ -1,8 +1,8 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Check } from 'phosphor-react-native';
+import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Check, Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Radii, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 
 const COLUMNS = 4;
@@ -15,6 +15,8 @@ interface StickerGridProps {
   selectedFileName: string | undefined;
   onPressSticker: (sticker: StickerItemInfo, isSelected: boolean) => void;
   onLongPressSticker: (sticker: StickerItemInfo) => void;
+  /** Shows a "+ Neu" tile first that starts a new sticker for this pack. */
+  onAddNew?: () => void;
 }
 
 /** 4-column grid of the pack's stickers with single and multi selection. */
@@ -25,6 +27,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   selectedFileName,
   onPressSticker,
   onLongPressSticker,
+  onAddNew,
 }) => {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -32,6 +35,22 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   const tileSize = Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
   return (
     <View style={styles.grid}>
+      {onAddNew && (
+        <Pressable
+          onPress={onAddNew}
+          accessibilityRole="button"
+          accessibilityLabel="Neuen Sticker für dieses Pack erstellen"
+          style={({ pressed }) => [
+            styles.tile,
+            styles.addTile,
+            { width: tileSize, height: tileSize },
+            { borderColor: colors.accent, backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
+          ]}
+        >
+          <Plus size={24} color={colors.accent} weight="bold" />
+          <Text style={[styles.addLabel, { color: colors.accent }]}>Neu</Text>
+        </Pressable>
+      )}
       {stickers.map((st) => {
         const isMultiSel = selectedFileNames.includes(st.fileName);
         const isSel = multiSelectMode ? isMultiSel : selectedFileName === st.fileName;
@@ -81,6 +100,17 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     borderWidth: 3,
     padding: Space.xs,
+  },
+  addTile: {
+    borderStyle: 'dashed',
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Space.xs,
+  },
+  addLabel: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.sm,
   },
   img: {
     width: '100%',

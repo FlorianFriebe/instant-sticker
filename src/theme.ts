@@ -65,6 +65,8 @@ export interface ThemeColors {
   scrimSoft: string;
   /** Faint track on `inverse` surfaces (countdown ring of the undo bar). */
   inverseTrack: string;
+  /** Soft orange tint behind small accent icon buttons (refresh on the pack card). */
+  accentSurface: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -101,6 +103,7 @@ export const LightColors: ThemeColors = {
   dangerSurface: 'rgba(217, 48, 37, 0.1)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   inverseTrack: 'rgba(255, 255, 255, 0.2)',
+  accentSurface: 'rgba(255, 97, 23, 0.12)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -137,6 +140,7 @@ export const DarkColors: ThemeColors = {
   dangerSurface: 'rgba(239, 68, 68, 0.16)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   inverseTrack: 'rgba(0, 0, 0, 0.12)',
+  accentSurface: 'rgba(255, 97, 23, 0.16)',
 };
 
 /**

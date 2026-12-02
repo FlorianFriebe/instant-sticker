@@ -33,6 +33,8 @@ function AppContent() {
   const { colors, isDark } = useTheme();
   const [activeTab, setActiveTab] = useState<MainTab>('create');
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
+  /** Target pack when a sticker is started from a pack's "+ Neu" tile. */
+  const [editorPackId, setEditorPackId] = useState<string | null>(null);
 
   const [packs, setPacks] = useState<StickerPackInfo[]>([]);
   const [capturedInbox, setCapturedInbox] = useState<LoadedMedia[]>([]);
@@ -150,6 +152,24 @@ function AppContent() {
     } catch (err: any) {
       Alert.alert('Auswahl fehlgeschlagen', err?.message ?? String(err));
     }
+  };
+
+  const handleNewStickerForPack = async (packId: string) => {
+    try {
+      const picked = await WaStickerBridge.pickMedia();
+      if (picked) {
+        setEditorPackId(packId);
+        setEditorMedia(picked);
+      }
+    } catch (err: any) {
+      Alert.alert('Auswahl fehlgeschlagen', err?.message ?? String(err));
+    }
+  };
+
+  const closeEditor = () => {
+    setEditorMedia(null);
+    setEditorPackId(null);
+    refreshInboxAndSettings();
   };
 
   const handleToggleWatcher = async () => {
@@ -271,9 +291,11 @@ function AppContent() {
           key={editorMedia.uri}
           media={editorMedia}
           packs={packs}
-          onBack={() => {
-            setEditorMedia(null);
-            refreshInboxAndSettings();
+          preferredPackId={editorPackId}
+          onBack={closeEditor}
+          onHome={() => {
+            closeEditor();
+            setActiveTab('create');
           }}
           onPacksUpdated={refreshPacks}
           onCreatePack={handleCreatePack}
@@ -313,7 +335,7 @@ function AppContent() {
                 onDeleteSticker={handleDeleteSticker}
                 onSetPackTrayIcon={handleSetPackTrayIcon}
                 onActivatePack={handleActivatePack}
-                onOpenWhatsApp={() => WaStickerBridge.openWhatsApp()}
+                onNewSticker={handleNewStickerForPack}
               />
             )}
           </View>
