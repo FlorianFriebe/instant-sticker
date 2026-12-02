@@ -1,17 +1,21 @@
-import React, { useRef, useState } from 'react';
-import { type GestureResponderEvent, Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import React, { useRef } from 'react';
+import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowCounterClockwise } from 'phosphor-react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Colors, FontSize, Fonts, MemeFonts, Radii } from '../../theme';
-import type { MemeTextBox, MemeTextItem, MemeTextLayout, MemeTextStyle, OutlineWidth } from '../../types';
+import { FontSize, Fonts, Radii } from '../../theme';
+import type { MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
 import type { Box } from './cropMath';
 import {
   estimateTextLayout,
+  isDistorted,
   moveTextBox,
+  pinchTextBox,
   resizeTextBox,
-  TEXT_LINE_HEIGHT,
+  textLayoutSize,
   type TextBoxHandle,
 } from './memeTextMath';
+import { TextContent } from './TextContent';
 
 interface MemeTextLayerProps {
   cropPx: Box;
@@ -19,48 +23,31 @@ interface MemeTextLayerProps {
   /** Native layouts by text id; missing ones are estimated. */
   layouts: Record<string, MemeTextLayout>;
   selectedId: string | null;
-  /** Text mode: texts can be selected, moved and resized. */
+  /** Text mode: texts can be selected, moved, stretched and pinched. */
   editing: boolean;
   onSelect: (id: string) => void;
   /** Double tap: open the keyboard for this text. */
   onEdit: (id: string) => void;
   onChangeBox: (id: string, box: MemeTextBox) => void;
+  /** "Entzerren": the text fills its box again without distortion. */
+  onUnstretch: (id: string) => void;
 }
 
-/** Outline width relative to the text size, as MemeTextStyle.outlineRatioFor in Kotlin. */
-const OUTLINE_RATIO: Record<OutlineWidth, number> = { none: 0, thin: 0.08, medium: 0.12, thick: 0.16 };
 const DOUBLE_TAP_MS = 300;
 /** Movement (dp) below which a touch counts as a tap. */
 const TAP_SLOP = 6;
+/** Text outside the sticker: shown faintly in text mode, cut off in the sticker. */
+const GHOST_OPACITY = 0.35;
 const CORNER = 26;
 const SIDE_LONG = 24;
 const SIDE_SHORT = 8;
+const UNSTRETCH = 30;
 
 /**
- * Fallback look until the native picture arrives (and off Android). No
- * fontWeight / fontStyle: with those React Native drops the custom font.
+ * All meme texts over the crop. The texts are drawn clipped to the crop (as the
+ * sticker cuts them); in text mode the parts outside show faintly and each text
+ * can be selected, moved, stretched with its handles and pinched with two fingers.
  */
-function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
-  const outline = OUTLINE_RATIO[style.outlineWidth] * fontSize;
-  return {
-    fontSize,
-    lineHeight: fontSize * TEXT_LINE_HEIGHT,
-    fontFamily: MemeFonts[style.font],
-    color: style.color,
-    textDecorationLine:
-      style.underline && style.strike
-        ? 'underline line-through'
-        : style.underline
-        ? 'underline'
-        : style.strike
-        ? 'line-through'
-        : 'none',
-    textShadowColor: outline > 0 ? style.outlineColor : 'transparent',
-    textShadowRadius: Math.max(outline > 0 ? 1 : 0, outline * 0.6),
-  };
-}
-
-/** All meme texts over the crop; in text mode each can be selected, moved and resized. */
 export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   cropPx,
   texts,
@@ -70,50 +57,60 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   onSelect,
   onEdit,
   onChangeBox,
+  onUnstretch,
 }) => {
   const aspect = cropPx.width / Math.max(1, cropPx.height);
+  const frame = { left: cropPx.left, top: cropPx.top, width: cropPx.width, height: cropPx.height };
+  const layoutOf = (item: MemeTextItem) =>
+    layouts[item.id] ??
+    estimateTextLayout(item.text, item.style.caps, { ...item.box, ...textLayoutSize(item) }, aspect);
+  const content = texts.map((item) => (
+    <TextContent key={item.id} item={item} layout={layoutOf(item)} cropW={cropPx.width} cropH={cropPx.height} />
+  ));
   return (
-    <View
-      pointerEvents={editing ? 'box-none' : 'none'}
-      style={[
-        styles.layer,
-        { left: cropPx.left, top: cropPx.top, width: cropPx.width, height: cropPx.height },
-      ]}
-    >
-      {texts.map((item) => {
-        const selected = editing && item.id === selectedId;
-        if (item.text.trim().length === 0 && !selected) return null;
-        return (
-          <DraggableText
-            key={item.id}
-            item={item}
-            layout={
-              layouts[item.id] ?? estimateTextLayout(item.text, item.style.caps, item.box, aspect)
-            }
-            cropW={cropPx.width}
-            cropH={cropPx.height}
-            editing={editing}
-            selected={selected}
-            onSelect={() => onSelect(item.id)}
-            onEdit={() => onEdit(item.id)}
-            onChange={(box) => onChangeBox(item.id, box)}
-          />
-        );
-      })}
-    </View>
+    <>
+      {editing ? (
+        <View pointerEvents="none" style={[styles.layer, frame, { opacity: GHOST_OPACITY }]}>
+          {content}
+        </View>
+      ) : null}
+      <View pointerEvents="none" style={[styles.layer, styles.clip, frame]}>
+        {content}
+      </View>
+      {editing ? (
+        <View pointerEvents="box-none" style={[styles.layer, frame]}>
+          {texts.map((item) => {
+            const selected = item.id === selectedId;
+            if (item.text.trim().length === 0 && !selected) return null;
+            return (
+              <DraggableText
+                key={item.id}
+                item={item}
+                cropW={cropPx.width}
+                cropH={cropPx.height}
+                selected={selected}
+                onSelect={() => onSelect(item.id)}
+                onEdit={() => onEdit(item.id)}
+                onChange={(box) => onChangeBox(item.id, box)}
+                onUnstretch={() => onUnstretch(item.id)}
+              />
+            );
+          })}
+        </View>
+      ) : null}
+    </>
   );
 };
 
 interface DraggableTextProps {
   item: MemeTextItem;
-  layout: MemeTextLayout;
   cropW: number;
   cropH: number;
-  editing: boolean;
   selected: boolean;
   onSelect: () => void;
   onEdit: () => void;
   onChange: (box: MemeTextBox) => void;
+  onUnstretch: () => void;
 }
 
 interface DragStart {
@@ -123,24 +120,43 @@ interface DragStart {
   moved: boolean;
 }
 
+interface PinchStart {
+  box: MemeTextBox;
+  dist: number;
+  midX: number;
+  midY: number;
+}
+
+function twoFingers(e: GestureResponderEvent) {
+  const t = e.nativeEvent.touches;
+  if (!t || t.length < 2) return null;
+  return {
+    dist: Math.max(1, Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY)),
+    midX: (t[0].pageX + t[1].pageX) / 2,
+    midY: (t[0].pageY + t[1].pageY) / 2,
+  };
+}
+
+/** Touch area, frame and handles of one text (the text itself is drawn by TextContent). */
 const DraggableText: React.FC<DraggableTextProps> = ({
   item,
-  layout,
   cropW,
   cropH,
-  editing,
   selected,
   onSelect,
   onEdit,
   onChange,
+  onUnstretch,
 }) => {
   const { colors } = useTheme();
   const drag = useRef<DragStart | null>(null);
+  const pinch = useRef<PinchStart | null>(null);
   const lastTap = useRef(0);
-  const { box, style } = item;
+  // Handlers are recreated on every render, so `box` is always the current one.
+  const { box } = item;
 
   const begin = (e: GestureResponderEvent) => {
-    drag.current = { box, pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY, moved: false };
+    drag.current = { box: box, pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY, moved: false };
   };
   const delta = (e: GestureResponderEvent) => {
     const s = drag.current;
@@ -152,6 +168,30 @@ const DraggableText: React.FC<DraggableTextProps> = ({
   };
   const end = () => {
     drag.current = null;
+    pinch.current = null;
+  };
+
+  const onBodyMove = (e: GestureResponderEvent) => {
+    const two = twoFingers(e);
+    if (two) {
+      if (!pinch.current) {
+        pinch.current = { box: box, ...two };
+        if (drag.current) drag.current.moved = true;
+        return;
+      }
+      const p = pinch.current;
+      onChange(pinchTextBox(p.box, two.dist / p.dist, two.midX - p.midX, two.midY - p.midY, cropW, cropH));
+      return;
+    }
+    if (pinch.current) {
+      // Back to one finger: continue moving from here without a jump.
+      pinch.current = null;
+      begin(e);
+      if (drag.current) drag.current.moved = true;
+      return;
+    }
+    const d = delta(e);
+    if (d && d.s.moved) onChange(moveTextBox(d.s.box, d.dx, d.dy, cropW, cropH));
   };
 
   const handle = (kind: TextBoxHandle, handleStyle: object, label: string) => (
@@ -172,13 +212,12 @@ const DraggableText: React.FC<DraggableTextProps> = ({
     />
   );
 
-  const fontSize = layout.fontRatio * cropW;
   const empty = item.text.trim().length === 0;
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
   return (
     <View
-      onStartShouldSetResponder={() => editing}
+      onStartShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(e) => {
         begin(e);
@@ -187,12 +226,9 @@ const DraggableText: React.FC<DraggableTextProps> = ({
           onSelect();
         }
       }}
-      onResponderMove={(e) => {
-        const d = delta(e);
-        if (d && d.s.moved) onChange(moveTextBox(d.s.box, d.dx, d.dy, cropW, cropH));
-      }}
+      onResponderMove={onBodyMove}
       onResponderRelease={() => {
-        const tapped = drag.current !== null && !drag.current.moved;
+        const tapped = drag.current !== null && !drag.current.moved && !pinch.current;
         end();
         if (!tapped) return;
         const now = Date.now();
@@ -211,19 +247,10 @@ const DraggableText: React.FC<DraggableTextProps> = ({
         },
       ]}
     >
-      <View pointerEvents="none" style={styles.lines}>
-        {empty ? (
+      {empty ? (
+        <View pointerEvents="none" style={styles.center}>
           <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
-        ) : layout.image ? null : (
-          layout.lines.map((line, i) => (
-            <Text key={i} numberOfLines={1} style={[styles.line, previewTextStyle(style, fontSize)]}>
-              {line.length > 0 ? line : ' '}
-            </Text>
-          ))
-        )}
-      </View>
-      {!empty && layout.image ? (
-        <TextPicture layout={layout} box={box} cropW={cropW} cropH={cropH} />
+        </View>
       ) : null}
       {selected ? (
         <>
@@ -236,87 +263,36 @@ const DraggableText: React.FC<DraggableTextProps> = ({
             [styles.corner, { backgroundColor: colors.accent, borderColor: colors.accentOn }],
             'Breite und Höhe ändern'
           )}
+          {!empty && isDistorted(item) ? (
+            <Pressable
+              onPress={() => {
+                haptic('tick');
+                onUnstretch();
+              }}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Entzerren"
+              style={[styles.unstretch, { backgroundColor: colors.accentOn, borderColor: colors.accent }]}
+            >
+              <ArrowCounterClockwise size={16} color={colors.accent} weight="bold" />
+            </Pressable>
+          ) : null}
         </>
       ) : null}
     </View>
   );
 };
 
-interface TextPictureProps {
-  layout: MemeTextLayout;
-  box: MemeTextBox;
-  cropW: number;
-  cropH: number;
-}
-
-/** Where a picture rendered for `layout`'s box sits inside the current box (scaled to fit, centred). */
-function pictureFrame(layout: MemeTextLayout, box: MemeTextBox, cropW: number, cropH: number) {
-  const pad = (layout.padRatio ?? 0) * cropW;
-  const renderedW = (layout.boxW ?? box.w) * cropW;
-  const renderedH = (layout.boxH ?? box.h) * cropH;
-  const scale = Math.min((box.w * cropW) / Math.max(1, renderedW), (box.h * cropH) / Math.max(1, renderedH));
-  const width = (renderedW + 2 * pad) * scale;
-  const height = (renderedH + 2 * pad) * scale;
-  return { left: (box.w * cropW - width) / 2, top: (box.h * cropH - height) / 2, width, height };
-}
-
-/**
- * The natively drawn text. A new picture is decoded invisibly and only replaces
- * the shown one once loaded, so nothing blinks while a box is resized; until
- * then the old picture is scaled into the new box.
- */
-const TextPicture: React.FC<TextPictureProps> = ({ layout, box, cropW, cropH }) => {
-  const [shown, setShown] = useState<MemeTextLayout | null>(null);
-  const current = shown ?? layout;
-  const pending = shown && shown.image !== layout.image ? layout : null;
-  return (
-    <>
-      <Image
-        pointerEvents="none"
-        source={{ uri: current.image }}
-        fadeDuration={0}
-        onLoad={shown ? undefined : () => setShown(layout)}
-        style={[styles.picture, pictureFrame(current, box, cropW, cropH)]}
-      />
-      {pending ? (
-        <Image
-          key={pending.image}
-          pointerEvents="none"
-          source={{ uri: pending.image }}
-          fadeDuration={0}
-          onLoad={() => setShown(pending)}
-          style={[styles.picture, styles.hidden, pictureFrame(pending, box, cropW, cropH)]}
-        />
-      ) : null}
-    </>
-  );
-};
-
 const styles = StyleSheet.create({
-  hidden: { opacity: 0 },
   layer: { position: 'absolute' },
+  clip: { overflow: 'hidden' },
   box: {
     position: 'absolute',
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderRadius: Radii.sm,
   },
-  // Wider than the box so a line that measures a bit wider here is never cut off.
-  lines: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    left: '-50%',
-    right: '-50%',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  line: {
-    textAlign: 'center',
-    textShadowOffset: { width: 0, height: 0 },
-    textShadowColor: Colors.black,
-  },
-  picture: { position: 'absolute' },
+  center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
   placeholder: { fontFamily: Fonts.semibold, fontSize: FontSize.xl, opacity: 0.7 },
   sideV: {
     position: 'absolute',
@@ -348,5 +324,16 @@ const styles = StyleSheet.create({
     height: CORNER,
     borderRadius: CORNER / 2,
     borderWidth: 2,
+  },
+  unstretch: {
+    position: 'absolute',
+    left: -UNSTRETCH / 2,
+    top: -UNSTRETCH / 2,
+    width: UNSTRETCH,
+    height: UNSTRETCH,
+    borderRadius: UNSTRETCH / 2,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

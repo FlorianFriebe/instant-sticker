@@ -37,6 +37,11 @@ export interface MemeTextItem {
   text: string;
   style: MemeTextStyle;
   box: MemeTextBox;
+  /**
+   * Size (fractions of the image) the text is wrapped and sized in; it is then
+   * stretched to `box`, so dragging a handle distorts the text. Missing = `box`.
+   */
+  stretch?: { w: number; h: number };
 }
 
 /**

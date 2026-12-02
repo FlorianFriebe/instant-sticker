@@ -92,7 +92,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   private fun ReadableMap.optFloat(key: String, fallback: Float): Float =
     if (hasKey(key) && !isNull(key)) getDouble(key).toFloat() else fallback
 
-  /** One meme text: `text`, box `x`, `y`, `w`, `h` and the style keys. */
+  /** One meme text: `text`, box `x`, `y`, `w`, `h`, optional `stretchW`/`stretchH` and the style keys. */
   private fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
     text = optString("text") ?: "",
     style = memeTextStyle(),
@@ -101,7 +101,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       y = optFloat("y", 0.5f),
       w = optFloat("w", 0.8f),
       h = optFloat("h", 0.2f)
-    )
+    ),
+    stretch = if (hasKey("stretchW") && !isNull("stretchW") && hasKey("stretchH") && !isNull("stretchH")) {
+      TextStretch(optFloat("stretchW", 1f), optFloat("stretchH", 1f))
+    } else null
   )
 
   /** The `memeTexts` array; texts without visible characters are left out. */

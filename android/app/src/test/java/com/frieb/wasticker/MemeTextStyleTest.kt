@@ -67,3 +67,27 @@ class MemeTextBoxTest {
     assertEquals(28f, one - two, 0.001f)
   }
 }
+
+class MemeTextItemTest {
+  private val style = MemeTextStyle()
+
+  @Test
+  fun notDistortedLaysOutInItsBox() {
+    val item = MemeTextItem("hi", style, MemeTextBox(0.5f, 0.5f, 0.8f, 0.2f))
+    assertEquals(TextStretch(0.8f, 0.2f), item.layoutSize())
+    assertEquals(TextStretch(1f, 1f), item.stretchScale())
+  }
+
+  @Test
+  fun distortedScalesFrozenLayoutToBox() {
+    val item = MemeTextItem("hi", style, MemeTextBox(0.5f, 0.5f, 1.2f, 0.1f), TextStretch(0.6f, 0.2f))
+    assertEquals(TextStretch(0.6f, 0.2f), item.layoutSize())
+    assertEquals(2f, item.stretchScale().w, 0.0001f)
+    assertEquals(0.5f, item.stretchScale().h, 0.0001f)
+  }
+
+  @Test
+  fun boxMayBeLargerThanTheSticker() {
+    assertEquals(2.5f, MemeTextBox(0.5f, 0.5f, 2.5f, 0.2f).clamped().w, 0f)
+  }
+}

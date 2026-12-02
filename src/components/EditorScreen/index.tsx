@@ -113,6 +113,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           onSelectText={texts.select}
           onEditText={texts.edit}
           onChangeTextBox={texts.setBox}
+          onUnstretchText={texts.unstretch}
           borderColor={s.borderColor}
           videoRenderer={
             media.kind === 'video'

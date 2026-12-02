@@ -193,10 +193,10 @@ object WebpStickerEngine {
    */
   fun layoutMemeText(item: MemeTextItem, rectW: Float, rectH: Float): StickerGeometry.TextFit {
     val text = item.style.displayText(item.text.trim())
-    val box = item.box.clamped()
+    val layout = item.layoutSize()
     val paint = memePaint(item.style, 100f)
     val outline = item.style.outlineRatio
-    return StickerGeometry.fitText(text, rectW * box.w, rectH * box.h) { line, size ->
+    return StickerGeometry.fitText(text, rectW * layout.w, rectH * layout.h) { line, size ->
       paint.textSize = size
       paint.measureText(line) + size * outline
     }
@@ -206,13 +206,13 @@ object WebpStickerEngine {
     if (item.text.isBlank()) return
     val box = item.box.clamped()
     val fit = layoutMemeText(item, rect.width(), rect.height())
-    drawMemeLines(
-      canvas,
-      item.style,
-      fit,
-      centerX = rect.left + rect.width() * box.x,
-      centerY = rect.top + rect.height() * box.y
-    )
+    val centerX = rect.left + rect.width() * box.x
+    val centerY = rect.top + rect.height() * box.y
+    val scale = item.stretchScale()
+    canvas.save()
+    canvas.scale(scale.w, scale.h, centerX, centerY)
+    drawMemeLines(canvas, item.style, fit, centerX, centerY)
+    canvas.restore()
   }
 
   /** Draws laid-out meme text lines centred on ([centerX], [centerY]). */
@@ -260,11 +260,18 @@ object WebpStickerEngine {
     val boxW = rectW * box.w
     val boxH = rectH * box.h
     val fit = layoutMemeText(item, rectW, rectH)
-    val pad = max(fit.size, 0.25f * max(boxW, boxH))
+    val scale = item.stretchScale()
+    var pad = max(fit.size * max(scale.w, scale.h), 0.25f * max(boxW, boxH))
+    // Large boxes: keep the bitmap within 4096 px by shrinking the margin, not the text.
+    pad = pad.coerceAtMost(max(0f, (4096f - max(boxW, boxH)) / 2f))
     val w = (boxW + 2f * pad).roundToInt().coerceIn(1, 4096)
     val h = (boxH + 2f * pad).roundToInt().coerceIn(1, 4096)
     val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-    if (item.text.isNotBlank()) drawMemeLines(Canvas(bitmap), item.style, fit, w / 2f, h / 2f)
+    if (item.text.isNotBlank()) {
+      val canvas = Canvas(bitmap)
+      canvas.scale(scale.w, scale.h, w / 2f, h / 2f)
+      drawMemeLines(canvas, item.style, fit, w / 2f, h / 2f)
+    }
     return MemeTextImage(bitmap, fit, pad)
   }
 

@@ -57,7 +57,8 @@ data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
 
   companion object {
     const val MIN_SIZE = 0.06f
-    const val MAX_SIZE = 1.5f
+    /** Boxes may be larger than the sticker; whatever lies outside is cut off. */
+    const val MAX_SIZE = 3f
 
     /** Line height relative to the text size; the preview uses the same factor. */
     const val LINE_HEIGHT = 1.12f
@@ -73,8 +74,37 @@ data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
   }
 }
 
-/** One text on the sticker with its own look and box. [text] may contain line breaks. */
-data class MemeTextItem(val text: String, val style: MemeTextStyle, val box: MemeTextBox)
+/**
+ * One text on the sticker with its own look and box. [text] may contain line breaks.
+ * With [stretch] the text is distorted: it is laid out (wrapped and sized) in a box of the frozen
+ * size [stretch] and then scaled to [box], so width and height can be pulled apart.
+ */
+data class MemeTextItem(
+  val text: String,
+  val style: MemeTextStyle,
+  val box: MemeTextBox,
+  val stretch: TextStretch? = null
+) {
+  /** Width and height the text is laid out in (fractions of the image). */
+  fun layoutSize(): TextStretch {
+    val b = box.clamped()
+    val s = stretch ?: return TextStretch(b.w, b.h)
+    return TextStretch(
+      s.w.coerceIn(MemeTextBox.MIN_SIZE, MemeTextBox.MAX_SIZE),
+      s.h.coerceIn(MemeTextBox.MIN_SIZE, MemeTextBox.MAX_SIZE)
+    )
+  }
+
+  /** Horizontal and vertical scale from the layout box to the shown box (1, 1 when not distorted). */
+  fun stretchScale(): TextStretch {
+    val b = box.clamped()
+    val l = layoutSize()
+    return TextStretch(b.w / l.w, b.h / l.h)
+  }
+}
+
+/** A width and height as fractions of the image (or a pair of scale factors). */
+data class TextStretch(val w: Float, val h: Float)
 
 /** Parses "#RRGGBB" or "#AARRGGBB" into an ARGB int; anything else returns [fallback]. */
 object StickerColors {
