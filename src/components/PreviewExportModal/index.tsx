@@ -36,6 +36,7 @@ interface PreviewExportModalProps {
   onSave: () => void;
   onDeleteOriginal: () => void;
   onOpenWhatsApp: () => void;
+  onActivatePack: (packId: string) => void;
   onDoneHome: () => void;
   /** Chosen pack is full: show "Pack voll" with these actions. */
   fullPack: StickerPackInfo | null;
@@ -77,6 +78,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onSave,
   onDeleteOriginal,
   onOpenWhatsApp,
+  onActivatePack,
   onDoneHome,
   fullPack,
   followUpPackName,
@@ -209,6 +211,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                 canDeleteOriginal={canDeleteOriginal}
                 originalDeleted={originalDeleted}
                 onOpenWhatsApp={onOpenWhatsApp}
+                onUpdateWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
                 onHome={onDoneHome}
                 onDeleteOriginal={onDeleteOriginal}
               />

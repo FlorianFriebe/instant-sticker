@@ -1,6 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { ChatCircle, Check, House, Trash } from 'phosphor-react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowsClockwise, ChatCircle, Check, House, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { CreateStickerResult } from '../../types';
@@ -14,6 +14,8 @@ interface SaveSuccessPanelProps {
   canDeleteOriginal: boolean;
   originalDeleted: boolean;
   onOpenWhatsApp: () => void;
+  /** Opens WhatsApp's "add / update pack" dialog (as the refresh button on a pack card). */
+  onUpdateWhatsApp: () => void;
   /** Closes the editor and goes back to the main screen. */
   onHome: () => void;
   onDeleteOriginal: () => void;
@@ -30,6 +32,7 @@ export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
   canDeleteOriginal,
   originalDeleted,
   onOpenWhatsApp,
+  onUpdateWhatsApp,
   onHome,
   onDeleteOriginal,
 }) => {
@@ -61,9 +64,19 @@ export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
               <Check size={12} color={colors.success} weight="bold" />
               <Text style={[styles.pillText, { color: colors.success }]}>In WhatsApp aktualisiert</Text>
             </View>
-            <Text style={[styles.note, { color: colors.textSecondary }]}>
-              Nicht sichtbar? In WhatsApp kurz Sticker → „+“ tippen
-            </Text>
+            <Pressable
+              onPress={onUpdateWhatsApp}
+              hitSlop={Space.xs}
+              accessibilityRole="button"
+              accessibilityLabel="Pack erneut an WhatsApp senden"
+              style={({ pressed }) => [
+                styles.resend,
+                { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
+              ]}
+            >
+              <ArrowsClockwise size={14} color={colors.accent} weight="bold" />
+              <Text style={[styles.pillText, { color: colors.accent }]}>Nicht sichtbar? Erneut an WhatsApp senden</Text>
+            </Pressable>
           </>
         )}
       </View>
@@ -150,6 +163,14 @@ const styles = StyleSheet.create({
   pillText: {
     fontFamily: Fonts.semibold,
     fontSize: FontSize.sm,
+  },
+  resend: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+    paddingHorizontal: Space.md,
+    paddingVertical: Space.sm,
+    borderRadius: Radii.pill,
   },
   note: {
     fontFamily: Fonts.regular,
