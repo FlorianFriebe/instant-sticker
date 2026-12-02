@@ -1,0 +1,302 @@
+import React, { useRef } from 'react';
+import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ArrowCounterClockwise } from 'phosphor-react-native';
+import { haptic } from '../../motion';
+import { useTheme } from '../../ThemeContext';
+import { FontSize, Fonts, Radii } from '../../theme';
+import type { MemeTextBox, MemeTextItem } from '../../types';
+import {
+  isDistorted,
+  moveTextBox,
+  pinchTextBox,
+  resizeRotatedTextBox,
+  snapAngle,
+  snapCenter,
+  type TextBoxHandle,
+} from './memeTextMath';
+
+const DOUBLE_TAP_MS = 300;
+/** Movement (dp) below which a touch counts as a tap. */
+const TAP_SLOP = 6;
+const CORNER = 26;
+const SIDE_LONG = 24;
+const SIDE_SHORT = 8;
+const UNSTRETCH = 30;
+
+export /** Help lines while a text is moved or turned: middle of the sticker, snapped angle. */
+interface Guides {
+  midX: boolean;
+  midY: boolean;
+  /** Snapped angle of the text and its centre (fractions of the crop), or null. */
+  angle: { deg: number; x: number; y: number } | null;
+}
+
+interface DraggableTextProps {
+  item: MemeTextItem;
+  cropW: number;
+  cropH: number;
+  selected: boolean;
+  onSelect: () => void;
+  onEdit: () => void;
+  onChange: (box: MemeTextBox) => void;
+  onUnstretch: () => void;
+  onGuides: (guides: Guides | null) => void;
+}
+
+interface DragStart {
+  box: MemeTextBox;
+  pageX: number;
+  pageY: number;
+  moved: boolean;
+}
+
+interface PinchStart {
+  box: MemeTextBox;
+  dist: number;
+  angle: number;
+  midX: number;
+  midY: number;
+}
+
+function twoFingers(e: GestureResponderEvent) {
+  const t = e.nativeEvent.touches;
+  if (!t || t.length < 2) return null;
+  return {
+    dist: Math.max(1, Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY)),
+    angle: (Math.atan2(t[1].pageY - t[0].pageY, t[1].pageX - t[0].pageX) * 180) / Math.PI,
+    midX: (t[0].pageX + t[1].pageX) / 2,
+    midY: (t[0].pageY + t[1].pageY) / 2,
+  };
+}
+
+/** Touch area, frame and handles of one text (the text itself is drawn by TextContent). */
+export const DraggableText: React.FC<DraggableTextProps> = ({
+  item,
+  cropW,
+  cropH,
+  selected,
+  onSelect,
+  onEdit,
+  onChange,
+  onUnstretch,
+  onGuides,
+}) => {
+  const { colors } = useTheme();
+  const drag = useRef<DragStart | null>(null);
+  const snapKey = useRef('');
+  const pinched = useRef(false);
+  const pinch = useRef<PinchStart | null>(null);
+  const lastTap = useRef(0);
+  // Handlers are recreated on every render, so `box` is always the current one.
+  const { box } = item;
+
+  const begin = (e: GestureResponderEvent) => {
+    drag.current = { box: box, pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY, moved: false };
+  };
+  const delta = (e: GestureResponderEvent) => {
+    const s = drag.current;
+    if (!s) return null;
+    const dx = e.nativeEvent.pageX - s.pageX;
+    const dy = e.nativeEvent.pageY - s.pageY;
+    if (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP) s.moved = true;
+    return { s, dx, dy };
+  };
+  const end = () => {
+    drag.current = null;
+    pinch.current = null;
+    pinched.current = false;
+    snapKey.current = '';
+    onGuides(null);
+  };
+
+  /** Snaps to the middle (and, when turned, to 0°/45°/90°…), shows the help lines and ticks on a new snap. */
+  const commit = (next: MemeTextBox, turning: boolean) => {
+    const c = snapCenter(next, cropW, cropH);
+    let out = c.box;
+    let angle: Guides['angle'] = null;
+    if (turning) {
+      const a = snapAngle(next.r ?? 0);
+      out = { ...out, r: a.angle };
+      if (a.snapped) angle = { deg: a.angle, x: out.x, y: out.y };
+    }
+    const key = `${c.midX}|${c.midY}|${angle?.deg ?? ''}`;
+    if (key !== snapKey.current) {
+      if (c.midX || c.midY || angle) haptic('tick');
+      snapKey.current = key;
+    }
+    onGuides(c.midX || c.midY || angle ? { midX: c.midX, midY: c.midY, angle } : null);
+    onChange(out);
+  };
+
+  const onBodyMove = (e: GestureResponderEvent) => {
+    const two = twoFingers(e);
+    if (two) {
+      if (!pinch.current) {
+        pinch.current = { box: box, ...two };
+        if (drag.current) drag.current.moved = true;
+        return;
+      }
+      const p = pinch.current;
+      const scaled = pinchTextBox(p.box, two.dist / p.dist, two.midX - p.midX, two.midY - p.midY, cropW, cropH);
+      commit({ ...scaled, r: (p.box.r ?? 0) + two.angle - p.angle }, true);
+      return;
+    }
+    if (pinch.current) {
+      // Back to one finger: continue moving from here without a jump.
+      pinch.current = null;
+      begin(e);
+      if (drag.current) drag.current.moved = true;
+      return;
+    }
+    const d = delta(e);
+    if (d && d.s.moved) commit(moveTextBox(d.s.box, d.dx, d.dy, cropW, cropH), false);
+  };
+
+  const handle = (kind: TextBoxHandle, handleStyle: object, label: string) => (
+    <View
+      key={kind}
+      accessibilityLabel={label}
+      hitSlop={14}
+      onStartShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={begin}
+      onResponderMove={(e) => {
+        // A second finger turns a handle drag into the two-finger gesture for the rest of the touch.
+        if (pinched.current || twoFingers(e)) {
+          pinched.current = true;
+          onBodyMove(e);
+          return;
+        }
+        const d = delta(e);
+        if (d) onChange(resizeRotatedTextBox(d.s.box, kind, d.dx, d.dy, cropW, cropH));
+      }}
+      onResponderRelease={end}
+      onResponderTerminate={end}
+      style={handleStyle}
+    />
+  );
+
+  const empty = item.text.trim().length === 0;
+  const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
+
+  return (
+    <View
+      onStartShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(e) => {
+        begin(e);
+        if (!selected) {
+          haptic('select');
+          onSelect();
+        }
+      }}
+      onResponderMove={onBodyMove}
+      onResponderRelease={() => {
+        const tapped = drag.current !== null && !drag.current.moved && !pinch.current;
+        end();
+        if (!tapped) return;
+        const now = Date.now();
+        if (now - lastTap.current < DOUBLE_TAP_MS) onEdit();
+        lastTap.current = now;
+      }}
+      onResponderTerminate={end}
+      style={[
+        styles.box,
+        {
+          left: (box.x - box.w / 2) * cropW,
+          top: (box.y - box.h / 2) * cropH,
+          width: box.w * cropW,
+          height: box.h * cropH,
+          transform: [{ rotate: `${box.r ?? 0}deg` }],
+          borderColor: selected ? colors.accent : 'transparent',
+        },
+      ]}
+    >
+      {empty ? (
+        <View pointerEvents="none" style={styles.center}>
+          <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
+        </View>
+      ) : null}
+      {selected ? (
+        <>
+          {handle('left', [styles.sideV, styles.left, side], 'Breite links ändern')}
+          {handle('right', [styles.sideV, styles.right, side], 'Breite rechts ändern')}
+          {handle('top', [styles.sideH, styles.top, side], 'Höhe oben ändern')}
+          {handle('bottom', [styles.sideH, styles.bottom, side], 'Höhe unten ändern')}
+          {handle(
+            'corner',
+            [styles.corner, { backgroundColor: colors.accent, borderColor: colors.accentOn }],
+            'Breite und Höhe ändern'
+          )}
+          {!empty && isDistorted(item) ? (
+            <Pressable
+              onPress={() => {
+                haptic('tick');
+                onUnstretch();
+              }}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Entzerren"
+              style={[styles.unstretch, { backgroundColor: colors.accentOn, borderColor: colors.accent }]}
+            >
+              <ArrowCounterClockwise size={16} color={colors.accent} weight="bold" />
+            </Pressable>
+          ) : null}
+        </>
+      ) : null}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  box: {
+    position: 'absolute',
+    borderWidth: 1.5,
+    borderStyle: 'dashed',
+    borderRadius: Radii.sm,
+  },
+  center: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' },
+  placeholder: { fontFamily: Fonts.semibold, fontSize: FontSize.xl, opacity: 0.7 },
+  sideV: {
+    position: 'absolute',
+    top: '50%',
+    marginTop: -SIDE_LONG / 2,
+    width: SIDE_SHORT,
+    height: SIDE_LONG,
+    borderRadius: SIDE_SHORT / 2,
+    borderWidth: 2,
+  },
+  sideH: {
+    position: 'absolute',
+    left: '50%',
+    marginLeft: -SIDE_LONG / 2,
+    width: SIDE_LONG,
+    height: SIDE_SHORT,
+    borderRadius: SIDE_SHORT / 2,
+    borderWidth: 2,
+  },
+  left: { left: -SIDE_SHORT / 2 - 1 },
+  right: { right: -SIDE_SHORT / 2 - 1 },
+  top: { top: -SIDE_SHORT / 2 - 1 },
+  bottom: { bottom: -SIDE_SHORT / 2 - 1 },
+  corner: {
+    position: 'absolute',
+    right: -CORNER / 2,
+    bottom: -CORNER / 2,
+    width: CORNER,
+    height: CORNER,
+    borderRadius: CORNER / 2,
+    borderWidth: 2,
+  },
+  unstretch: {
+    position: 'absolute',
+    left: -UNSTRETCH / 2,
+    top: -UNSTRETCH / 2,
+    width: UNSTRETCH,
+    height: UNSTRETCH,
+    borderRadius: UNSTRETCH / 2,
+    borderWidth: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

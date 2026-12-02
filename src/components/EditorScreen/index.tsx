@@ -35,6 +35,8 @@ interface EditorScreenProps {
   onPacksUpdated: () => Promise<void>;
   onCreatePack: (name: string, animated: boolean) => Promise<void>;
   onOpenWhatsApp: () => void;
+  /** Opens WhatsApp's "add / update pack" dialog for this pack. */
+  onActivatePack: (packId: string) => void;
 }
 
 export const EditorScreen: React.FC<EditorScreenProps> = ({
@@ -46,6 +48,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onPacksUpdated,
   onCreatePack,
   onOpenWhatsApp,
+  onActivatePack,
 }) => {
   const { colors } = useTheme();
   const s = useEditorSettings(media);
@@ -110,6 +113,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           onSelectText={texts.select}
           onEditText={texts.edit}
           onChangeTextBox={texts.setBox}
+          onUnstretchText={texts.unstretch}
           borderColor={s.borderColor}
           videoRenderer={
             media.kind === 'video'
@@ -258,6 +262,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onCloseWhatsAppMissing={ex.closeWhatsAppMissing}
         onDeleteOriginal={ex.deleteOriginal}
         onOpenWhatsApp={onOpenWhatsApp}
+        onActivatePack={onActivatePack}
         onDoneHome={() => {
           ex.closePreview();
           onHome();

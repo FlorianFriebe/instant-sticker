@@ -1,0 +1,153 @@
+import React, { useState } from 'react';
+import { Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { Colors, MemeFonts } from '../../theme';
+import type { MemeTextItem, MemeTextLayout, MemeTextStyle, OutlineWidth } from '../../types';
+import { TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
+
+/** Outline width relative to the text size, as MemeTextStyle.outlineRatioFor in Kotlin. */
+const OUTLINE_RATIO: Record<OutlineWidth, number> = { none: 0, thin: 0.08, medium: 0.12, thick: 0.16 };
+
+/**
+ * Fallback look until the native picture arrives (and off Android). No
+ * fontWeight / fontStyle: with those React Native drops the custom font.
+ */
+function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
+  const outline = OUTLINE_RATIO[style.outlineWidth] * fontSize;
+  return {
+    fontSize,
+    lineHeight: fontSize * TEXT_LINE_HEIGHT,
+    fontFamily: MemeFonts[style.font],
+    color: style.color,
+    textDecorationLine:
+      style.underline && style.strike
+        ? 'underline line-through'
+        : style.underline
+        ? 'underline'
+        : style.strike
+        ? 'line-through'
+        : 'none',
+    textShadowColor: outline > 0 ? style.outlineColor : 'transparent',
+    textShadowRadius: Math.max(outline > 0 ? 1 : 0, outline * 0.6),
+  };
+}
+
+interface TextContentProps {
+  item: MemeTextItem;
+  layout: MemeTextLayout;
+  cropW: number;
+  cropH: number;
+}
+
+/** The drawn text of one meme text at its box (no touch handling). */
+export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH }) => {
+  const { box } = item;
+  if (item.text.trim().length === 0) return null;
+  const { sx, sy } = textStretchScale(item);
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.box,
+        {
+          left: (box.x - box.w / 2) * cropW,
+          top: (box.y - box.h / 2) * cropH,
+          width: box.w * cropW,
+          height: box.h * cropH,
+          transform: [{ rotate: `${box.r ?? 0}deg` }],
+        },
+      ]}
+    >
+      {layout.image ? (
+        <TextPicture layout={layout} item={item} cropW={cropW} cropH={cropH} />
+      ) : (
+        <View style={[styles.lines, { transform: [{ scaleX: sx }, { scaleY: sy }] }]}>
+          {layout.lines.map((line, i) => (
+            <Text
+              key={i}
+              numberOfLines={1}
+              style={[styles.line, previewTextStyle(item.style, layout.fontRatio * cropW)]}
+            >
+              {line.length > 0 ? line : ' '}
+            </Text>
+          ))}
+        </View>
+      )}
+    </View>
+  );
+};
+
+/**
+ * Where a picture rendered for `layout`'s box sits inside the current box. The
+ * text is frozen in its layout size and only stretched, so an old picture
+ * stretched to the new box already looks like the new one.
+ */
+function pictureFrame(layout: MemeTextLayout, item: MemeTextItem, cropW: number, cropH: number) {
+  const { box } = item;
+  const pad = (layout.padRatio ?? 0) * cropW;
+  const renderedW = Math.max(1, (layout.boxW ?? box.w) * cropW);
+  const renderedH = Math.max(1, (layout.boxH ?? box.h) * cropH);
+  const sx = (box.w * cropW) / renderedW;
+  const sy = (box.h * cropH) / renderedH;
+  const width = (renderedW + 2 * pad) * sx;
+  const height = (renderedH + 2 * pad) * sy;
+  return { left: (box.w * cropW - width) / 2, top: (box.h * cropH - height) / 2, width, height };
+}
+
+interface TextPictureProps {
+  layout: MemeTextLayout;
+  item: MemeTextItem;
+  cropW: number;
+  cropH: number;
+}
+
+/**
+ * The natively drawn text. A new picture is decoded invisibly and only replaces
+ * the shown one once loaded, so nothing blinks while a box is resized.
+ */
+const TextPicture: React.FC<TextPictureProps> = ({ layout, item, cropW, cropH }) => {
+  const [shown, setShown] = useState<MemeTextLayout | null>(null);
+  const current = shown ?? layout;
+  const pending = shown && shown.image !== layout.image ? layout : null;
+  return (
+    <>
+      <Image
+        source={{ uri: current.image }}
+        fadeDuration={0}
+        resizeMode="stretch"
+        onLoad={shown ? undefined : () => setShown(layout)}
+        style={[styles.picture, pictureFrame(current, item, cropW, cropH)]}
+      />
+      {pending ? (
+        <Image
+          key={pending.image}
+          source={{ uri: pending.image }}
+          fadeDuration={0}
+          resizeMode="stretch"
+          onLoad={() => setShown(pending)}
+          style={[styles.picture, styles.hidden, pictureFrame(pending, item, cropW, cropH)]}
+        />
+      ) : null}
+    </>
+  );
+};
+
+const styles = StyleSheet.create({
+  box: { position: 'absolute' },
+  hidden: { opacity: 0 },
+  // Wider than the box so a line that measures a bit wider here is never cut off.
+  lines: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: '-50%',
+    right: '-50%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  line: {
+    textAlign: 'center',
+    textShadowOffset: { width: 0, height: 0 },
+    textShadowColor: Colors.black,
+  },
+  picture: { position: 'absolute' },
+});

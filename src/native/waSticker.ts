@@ -42,6 +42,8 @@ interface NativeMemeText extends NativeTextStyleKeys {
   y: number;
   w: number;
   h: number;
+  stretchW?: number;
+  stretchH?: number;
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -67,7 +69,8 @@ function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
 }
 
 function nativeMemeText(item: MemeTextItem): NativeMemeText {
-  return { text: item.text, ...item.box, ...textStyleKeys(item.style) };
+  const stretch = item.stretch ? { stretchW: item.stretch.w, stretchH: item.stretch.h } : {};
+  return { text: item.text, ...item.box, ...stretch, ...textStyleKeys(item.style) };
 }
 
 function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {

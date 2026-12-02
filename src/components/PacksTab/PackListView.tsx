@@ -1,6 +1,18 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import React, { useState } from 'react';
+import {
+  ActivityIndicator,
+  Alert,
+  KeyboardAvoidingView,
+  Modal,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { ArrowsClockwise, Plus } from 'phosphor-react-native';
+import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -9,8 +21,11 @@ import { Toast } from '../ui';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
+import { PackMenuSheet } from './PackMenuSheet';
+import { SharePackSheet } from './SharePackSheet';
 import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
+import { useSharePack } from './useSharePack';
 
 interface PackListViewProps {
   packs: StickerPackInfo[];
@@ -22,6 +37,12 @@ interface PackListViewProps {
 export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActivatePack }) => {
   const { colors } = useTheme();
   const { creating, refreshing, toastMsg } = state;
+  const [menuPackId, setMenuPackId] = useState<string | null>(null);
+  const [sharePackId, setSharePackId] = useState<string | null>(null);
+  const menuPack = packs.find((p) => p.identifier === menuPackId) ?? null;
+  const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
+  const packShare = useSharePack(sharePackId ?? '', (msg) => Alert.alert('Teilen', msg));
+  const closeMenu = () => setMenuPackId(null);
 
   return (
     <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
@@ -67,6 +88,10 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
               key={pack.identifier}
               pack={pack}
               onPress={() => state.openPack(pack.identifier)}
+              onLongPress={() => {
+                haptic('select');
+                setMenuPackId(pack.identifier);
+              }}
               onUpdate={() => onActivatePack(pack.identifier)}
             />
           ))}
@@ -78,6 +103,42 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
           <Toast message={toastMsg} />
         </View>
       )}
+
+      <Modal visible={menuPack != null} transparent animationType="fade" onRequestClose={closeMenu}>
+        <KeyboardAvoidingView behavior="padding" style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+          <Pressable style={styles.flex} onPress={closeMenu} accessibilityLabel="Schließen" />
+          {menuPack && (
+            <PackMenuSheet
+              key={menuPack.identifier}
+              pack={menuPack}
+              onRename={(name) => {
+                closeMenu();
+                state.renamePack(menuPack.identifier, name);
+              }}
+              onShare={() => {
+                closeMenu();
+                setSharePackId(menuPack.identifier);
+                packShare.open();
+              }}
+              onUpdateWhatsApp={() => {
+                closeMenu();
+                onActivatePack(menuPack.identifier);
+              }}
+              onDelete={() => {
+                closeMenu();
+                state.confirmDeletePack(menuPack);
+              }}
+            />
+          )}
+        </KeyboardAvoidingView>
+      </Modal>
+
+      <Modal visible={packShare.visible && sharePack != null} transparent animationType="fade" onRequestClose={packShare.close}>
+        <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+          <Pressable style={styles.flex} onPress={packShare.close} accessibilityLabel="Schließen" />
+          {sharePack && <SharePackSheet pack={sharePack} state={packShare} />}
+        </View>
+      </Modal>
 
       <CreatePackSheet
         visible={creating}
@@ -93,6 +154,8 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
 };
 
 const styles = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  flex: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
