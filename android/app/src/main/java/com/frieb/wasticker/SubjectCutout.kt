@@ -47,7 +47,15 @@ object SubjectCutout {
     val options = SubjectSegmenterOptions.Builder()
       .enableForegroundBitmap()
       .build()
-    val segmenter = SubjectSegmentation.getClient(options)
+    val segmenter = try {
+      SubjectSegmentation.getClient(options)
+    } catch (e: Exception) {
+      source.recycle()
+      throw CutoutException(
+        "CUTOUT_UNAVAILABLE",
+        "Freistellen ist auf diesem Gerät gerade nicht verfügbar (${e.javaClass.simpleName})."
+      )
+    }
     val foreground: Bitmap = try {
       val result = Tasks.await(
         segmenter.process(InputImage.fromBitmap(source, 0)),
