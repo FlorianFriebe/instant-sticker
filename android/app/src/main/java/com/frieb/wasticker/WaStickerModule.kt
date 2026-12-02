@@ -682,6 +682,17 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun isOnboardingDone(promise: Promise) {
+    promise.resolve(OverlayPrefs.isOnboardingDone(reactContext))
+  }
+
+  @ReactMethod
+  fun setOnboardingDone(done: Boolean, promise: Promise) {
+    OverlayPrefs.setOnboardingDone(reactContext, done)
+    promise.resolve(true)
+  }
+
+  @ReactMethod
   fun setAppearanceMode(mode: String, promise: Promise) {
     OverlayPrefs.setAppearanceMode(reactContext, mode)
     promise.resolve(true)

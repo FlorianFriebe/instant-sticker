@@ -230,6 +230,8 @@ export const FontSize = {
   display: 22,
   /** Screen titles in the header ("Packs", "Einstellungen"). */
   headline: 26,
+  /** Big onboarding titles. */
+  hero: 30,
 } as const;
 
 export const FontWeight = {
@@ -256,4 +258,21 @@ export const MemeFonts = {
   klar: 'Inter-SemiBold',
   serif: 'Lora-SemiBold',
   hand: 'Kalam-Bold',
+} as const;
+
+/**
+ * Fixed colours of the onboarding and empty-state illustrations (a stylised
+ * screenshot with an orange subject). Same in light and dark mode.
+ */
+export const Illustration = {
+  screen: '#2B2B2B',
+  screenBar: '#1E1E1E',
+  screenDot: '#4A4A4A',
+  subject: '#FFB48F',
+  subjectHead: '#FF8A55',
+  subjectBody: '#FF7A3D',
+  stickerRing: Brand.white,
+  peach: '#FFC9AE',
+  /** Thumbnail tiles of the gallery card, in order. */
+  tiles: ['#FFC9AE', '#D6D6D6', '#FFE3D4', '#C4C4C4', '#FF9A6B', '#DEDEDE', '#3A3A3A', '#FFD2BC'],
 } as const;

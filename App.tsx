@@ -11,6 +11,7 @@ import {
 import { BottomNav, type MainTab } from './src/components/BottomNav';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
+import { Onboarding } from './src/components/Onboarding';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
@@ -34,6 +35,8 @@ function AppContent() {
     autoOpenEnabled: false,
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** Null until the saved flag is read, so the intro never flashes for returning users. */
+  const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
   const refreshPacks = useCallback(async () => {
     try {
@@ -63,6 +66,9 @@ function AppContent() {
     let mounted = true;
 
     const bootstrap = async () => {
+      WaStickerBridge.isOnboardingDone()
+        .then((done) => mounted && setShowOnboarding(!done))
+        .catch(() => mounted && setShowOnboarding(false));
       await Promise.all([refreshPacks(), refreshInboxAndSettings()]);
       try {
         const shared = await WaStickerBridge.getInitialSharedMedia();
@@ -214,8 +220,10 @@ function AppContent() {
 
   // The main view and the Packs tab draw their headers behind the status bar
   // themselves; the editor still gets the top inset from here.
-  const headerUnderStatusBar = !editorMedia;
-  const lightStatusBar = Boolean(editorMedia) || isDark || activeTab === 'create';
+  const onboarding = showOnboarding === true && !editorMedia;
+  const headerUnderStatusBar = !editorMedia && !onboarding;
+  const lightStatusBar =
+    Boolean(editorMedia) || isDark || (activeTab === 'create' && !onboarding);
 
   return (
     <SafeAreaView
@@ -227,7 +235,12 @@ function AppContent() {
     >
       <StatusBar barStyle={lightStatusBar ? 'light-content' : 'dark-content'} />
 
-      {editorMedia ? (
+      {showOnboarding === null && !editorMedia ? null : onboarding ? (
+        <Onboarding
+          onDone={() => setShowOnboarding(false)}
+          onWatcherChanged={setWatcherRunning}
+        />
+      ) : editorMedia ? (
         <EditorScreen
           key={editorMedia.uri}
           media={editorMedia}
