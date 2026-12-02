@@ -40,7 +40,7 @@ class StickerCaptureWatcherService : Service() {
     private const val CHANNEL_STATUS = "sticker_watcher_status"
     private const val CHANNEL_CAUGHT = "sticker_watcher_caught"
     private const val NOTIF_STATUS_ID = 49301
-    private const val NOTIF_CAUGHT_ID = 49302
+    const val NOTIF_CAUGHT_ID = 49302
     private const val ACTION_STOP = "com.frieb.wasticker.STOP_WATCHER"
 
     fun start(context: Context) {
@@ -297,7 +297,8 @@ class StickerCaptureWatcherService : Service() {
         }
       }
     } else {
-      mainHandler.post { showCaughtNotification(uri, mimeType, isVideo) }
+      // Called on the IO thread, so the thumbnail can load here; posting a notification is thread-safe.
+      showCaughtNotification(uri, mimeType, isVideo)
     }
   }
 
@@ -324,23 +325,51 @@ class StickerCaptureWatcherService : Service() {
 
     val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       Notification.Builder(this, CHANNEL_CAUGHT)
-        .setTimeoutAfter(9000L)
     } else {
       @Suppress("DEPRECATION")
       Notification.Builder(this)
     }
 
-    val title = if (isVideo) "Bildschirmaufnahme bereit" else "Screenshot bereit"
-    val notif = builder
+    val title = if (isVideo) "Neue Bildschirmaufnahme erkannt" else "Neuer Screenshot erkannt"
+    builder
       .setContentTitle(title)
-      .setContentText("Tippen zum Zuschneiden als WhatsApp-Sticker")
+      .setContentText("Als Sticker zuschneiden oder für später aufheben")
       .setSmallIcon(R.drawable.ic_qs_sticker)
+      .setColor(getColor(R.color.colorPrimary))
       .setContentIntent(pending)
       .setAutoCancel(true)
-      .build()
+      .addAction(Notification.Action.Builder(null, "Sticker machen", pending).build())
+      .addAction(Notification.Action.Builder(null, "Später", actionIntent(CaptureActionReceiver.ACTION_LATER, uri)).build())
+      .addAction(Notification.Action.Builder(null, "Verwerfen", actionIntent(CaptureActionReceiver.ACTION_DISCARD, uri)).build())
+    loadThumbnail(uri)?.let { builder.setLargeIcon(it) }
+    val notif = builder.build()
 
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     nm.notify(NOTIF_CAUGHT_ID, notif)
+  }
+
+  private fun actionIntent(action: String, uri: Uri): PendingIntent {
+    val intent = Intent(this, CaptureActionReceiver::class.java).apply {
+      this.action = action
+      putExtra(CaptureActionReceiver.EXTRA_URI, uri.toString())
+      putExtra(CaptureActionReceiver.EXTRA_NOTIFICATION_ID, NOTIF_CAUGHT_ID)
+    }
+    return PendingIntent.getBroadcast(
+      this,
+      action.hashCode(),
+      intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+  }
+
+  /** Small preview for the notification; null if the system can't make one. */
+  private fun loadThumbnail(uri: Uri): android.graphics.Bitmap? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return null
+    return try {
+      contentResolver.loadThumbnail(uri, android.util.Size(256, 256), null)
+    } catch (_: Exception) {
+      null
+    }
   }
 
   private fun syncQuickTileAndJs() {
@@ -351,6 +380,7 @@ class StickerCaptureWatcherService : Service() {
       )
     } catch (_: Exception) {}
     WaStickerShareHolder.activeModule?.emitWatcherStateChanged(isRunning)
+    StickerWidgets.updateAll(applicationContext)
   }
 
   override fun onDestroy() {

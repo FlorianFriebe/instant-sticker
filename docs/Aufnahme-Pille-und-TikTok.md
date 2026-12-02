@@ -14,7 +14,7 @@ Der **Sticker-Fang-Modus** verzichtet komplett auf nervige Android-*„Eine App 
 2. **Nativ aufnehmen:** Mache in TikTok oder jeder anderen App einfach wie gewohnt deine **Screenshots** (Power + Leiser) oder kurze **Bildschirmaufnahmen** über die native Samsung-Kachel.
    * **Kein Kamera-Chaos:** Normale Fotos aus deiner Kamera (`DCIM/Camera`) werden bewusst ignoriert – es werden nur Screenshots und Bildschirmaufnahmen gefangen.
 3. **Direkt zuschneiden oder sammeln:**
-   * **Standard (Benachrichtigung + Inbox):** Zu jedem neuen Screenshot / Clip erscheint kurz eine dezente Benachrichtigung (*„Screenshot bereit – Tippen zum Zuschneiden“*) und die Aufnahme landet gleichzeitig in deiner **Aufnahmen-Inbox** oben im Tab **Erstellen**. So kannst du in TikTok erst in Ruhe mehrere Memes sammeln.
+   * **Standard (Benachrichtigung + Inbox):** Zu jedem neuen Screenshot / Clip erscheint eine Mitteilung (*„Neuer Screenshot erkannt“*) mit Vorschau und drei Knöpfen: **Sticker machen** öffnet den Editor, **Später** hebt die Aufnahme in deiner **Aufnahmen-Inbox** oben im Tab **Erstellen** auf, **Verwerfen** nimmt sie aus der Inbox (der Screenshot selbst bleibt in der Galerie). So kannst du in TikTok erst in Ruhe mehrere Memes sammeln.
    * **Optional „Sofort automatisch öffnen“:** In den App-Einstellungen (`Sliders`) kannst du aktivieren, dass neue Screenshots/Aufnahmen sofort im Editor aufgehen.
 4. **Ausschalten:** Der Modus bleibt aktiv, bis du die Kachel **„Sticker-Fang“** (oder die Benachrichtigung → *Beenden*) wieder ausschaltest.
 

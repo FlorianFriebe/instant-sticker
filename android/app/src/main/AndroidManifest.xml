@@ -74,6 +74,30 @@
       </intent-filter>
     </service>
 
+    <receiver
+      android:name=".RecentStickersWidget"
+      android:exported="true"
+      android:label="@string/widget_recent_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_recent_info"/>
+    </receiver>
+
+    <receiver
+      android:name=".StickerCatchWidget"
+      android:exported="true"
+      android:label="@string/widget_catch_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_catch_info"/>
+    </receiver>
+
+    <receiver
+      android:name=".CaptureActionReceiver"
+      android:exported="false"/>
+
     <activity
       android:name=".WatcherToggleActivity"
       android:exported="false"

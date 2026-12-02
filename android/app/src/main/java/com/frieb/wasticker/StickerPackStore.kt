@@ -455,6 +455,7 @@ object StickerPackStore {
   }
 
   private fun notifyProviderChanged(context: Context, packId: String) {
+    StickerWidgets.updateAll(context)
     try {
       val authority = StickerContentProvider.AUTHORITY
       context.contentResolver.notifyChange(Uri.parse("content://$authority/metadata"), null)

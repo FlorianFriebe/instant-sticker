@@ -1,0 +1,7 @@
+<resources>
+  <!-- Homescreen widget, dark theme -->
+  <color name="widget_bg">#252525</color>
+  <color name="widget_surface">#333333</color>
+  <color name="widget_text">#FFFFFF</color>
+  <color name="widget_text_secondary">#A0A0A0</color>
+</resources>

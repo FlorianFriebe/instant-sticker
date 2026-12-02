@@ -16,6 +16,7 @@ import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
+import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { Colors } from './src/theme';
@@ -121,6 +122,15 @@ function AppContent() {
       appStateSub.remove();
     };
   }, [refreshPacks, refreshInboxAndSettings]);
+
+  const openTabFromWidget = useCallback(
+    (tab: MainTab) => {
+      setActiveTab(tab);
+      if (tab === 'packs') refreshPacks();
+    },
+    [refreshPacks]
+  );
+  useWidgetTabRequests(openTabFromWidget);
 
   const incomingPack = useIncomingPack({
     onImported: async (packId, addToWhatsApp) => {

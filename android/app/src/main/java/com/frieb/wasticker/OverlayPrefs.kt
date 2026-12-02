@@ -132,5 +132,6 @@ object OverlayPrefs {
       )
     }
     prefs(context).edit().putString(KEY_INBOX, arr.toString()).apply()
+    StickerWidgets.updateAll(context)
   }
 }
