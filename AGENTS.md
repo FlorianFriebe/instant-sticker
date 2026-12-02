@@ -13,6 +13,7 @@ src/
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
   native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter)
+  motion/                    Bewegung und Haptik: haptic(), PressableScale, useSlidingIndicator, useDragToSelect, TabContent
   components/                Screens und UI-Bausteine
 android/app/src/main/java/com/frieb/wasticker/
   WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte
@@ -56,6 +57,13 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
 - Fehlt ein Wert, einen **semantisch benannten** Token in `theme.ts` ergänzen (z. B. `Colors.overlay`),
   nicht einen Einzelwert inline schreiben.
 - Ausnahmen: Geometrie, die sich aus Bildgrößen/Gesten berechnet (Crop-Rechteck, Handles), und `0`/`1`/`StyleSheet.hairlineWidth`.
+
+### Bewegung und Haptik
+- Animationen mit `react-native-reanimated`, Gesten mit `react-native-gesture-handler` (v3-Hooks wie `usePanGesture`).
+- Federwerte und Gesten-Schwellen nur aus `Motion` in `src/theme.ts`.
+- Haptik nur über `haptic('select' | 'tick' | …)` aus `src/motion` (respektiert den Schalter „Vibration“),
+  nie `expo-haptics` direkt. Tab-/Auswahlwechsel = `select`, Raststufen = `tick`, Speichern = `success`.
+- Shared Values mit `.get()`/`.set()` lesen und schreiben (React-Compiler-Lint).
 
 ### TypeScript / React
 - Funktionskomponenten mit typisierten Props (`interface XProps`). Kein `any`.

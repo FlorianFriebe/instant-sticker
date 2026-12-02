@@ -732,6 +732,17 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun isHapticsEnabled(promise: Promise) {
+    promise.resolve(OverlayPrefs.isHapticsEnabled(reactContext))
+  }
+
+  @ReactMethod
+  fun setHapticsEnabled(enabled: Boolean, promise: Promise) {
+    OverlayPrefs.setHapticsEnabled(reactContext, enabled)
+    promise.resolve(true)
+  }
+
+  @ReactMethod
   fun setPackTrayIcon(packIdentifier: String, fileName: String, promise: Promise) {
     worker.execute {
       try {

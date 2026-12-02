@@ -1,6 +1,9 @@
 import React from 'react';
-import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, StyleSheet, Text, View } from 'react-native';
 import { PlusSquare, Stack } from 'phosphor-react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
+import { haptic, PressableScale, useDragToSelect, useSlidingIndicator } from '../motion';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../theme';
 
@@ -28,32 +31,56 @@ const TABS: { id: MainTab; label: string; Icon: typeof PlusSquare }[] = [
   { id: 'create', label: 'Erstellen', Icon: PlusSquare },
   { id: 'packs', label: 'Packs', Icon: Stack },
 ];
+/** Left-to-right order of the main tabs (also used for the content slide direction). */
+export const MAIN_TABS: MainTab[] = TABS.map((t) => t.id);
 
-/** Dark pill with the two main tabs, floating over the content (no background strip). */
+/**
+ * Dark pill with the two main tabs, floating over the content (no background strip).
+ * The orange selection glides (and stretches) to the new tab with a spring and a
+ * tick; it can also be dragged across, with resistance past the ends.
+ */
 export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect }) => {
   const { colors } = useTheme();
+  const selection = useSlidingIndicator(MAIN_TABS, active);
+  const drag = useDragToSelect({
+    indicator: selection,
+    keys: MAIN_TABS,
+    activeKey: active,
+    onSelect: (key) => onSelect(key as MainTab),
+  });
   return (
     <View style={styles.bar} pointerEvents="box-none">
-      <View style={[styles.pill, { backgroundColor: colors.nav }]}>
-        {TABS.map(({ id, label, Icon }) => {
-          const on = active === id;
-          const fg = on ? colors.accentOn : colors.navText;
-          return (
-            <Pressable
-              key={id}
-              onPress={() => onSelect(id)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: on }}
-              style={[styles.item, on && { backgroundColor: colors.accent }]}
-            >
-              <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
-              <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
-                {label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <GestureDetector gesture={drag}>
+        <View style={[styles.pill, { backgroundColor: colors.nav }]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.selection, { backgroundColor: colors.accent }, selection.style]}
+          />
+          {TABS.map(({ id, label, Icon }) => {
+            const on = active === id;
+            const fg = on ? colors.accentOn : colors.navText;
+            return (
+              <PressableScale
+                key={id}
+                onLayout={selection.onItemLayout(id)}
+                onPress={() => {
+                  if (on) return;
+                  onSelect(id);
+                  haptic('select');
+                }}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: on }}
+                style={styles.item}
+              >
+                <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
+                <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
+                  {label}
+                </Text>
+              </PressableScale>
+            );
+          })}
+        </View>
+      </GestureDetector>
     </View>
   );
 };
@@ -74,6 +101,13 @@ const styles = StyleSheet.create({
     padding: PILL_PADDING,
     borderRadius: Radii.pill,
     elevation: 8,
+  },
+  selection: {
+    position: 'absolute',
+    top: PILL_PADDING,
+    left: 0,
+    height: ITEM_HEIGHT,
+    borderRadius: Radii.pill,
   },
   item: {
     height: ITEM_HEIGHT,

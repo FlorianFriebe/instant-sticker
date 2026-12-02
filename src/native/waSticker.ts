@@ -114,6 +114,8 @@ interface NativeWaStickerModuleType {
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   isOnboardingDone(): Promise<boolean>;
   setOnboardingDone(done: boolean): Promise<boolean>;
+  isHapticsEnabled(): Promise<boolean>;
+  setHapticsEnabled(enabled: boolean): Promise<boolean>;
   pickMedia(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createAndAddSticker(options: {
@@ -324,6 +326,17 @@ export const WaStickerBridge = {
   async setAppearanceMode(mode: AppearanceMode): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.setAppearanceMode(mode);
+  },
+
+  /** "Vibration" setting; true outside Android or when nothing is saved. */
+  async isHapticsEnabled(): Promise<boolean> {
+    if (!NativeWaSticker) return true;
+    return NativeWaSticker.isHapticsEnabled();
+  },
+
+  async setHapticsEnabled(enabled: boolean): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setHapticsEnabled(enabled);
   },
 
   /** True once the intro was finished or skipped; also true outside Android. */

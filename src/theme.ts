@@ -224,6 +224,35 @@ export const Space = {
   xl: 24,
 } as const;
 
+/**
+ * Motion tokens for Reanimated (see src/motion). Spring configs are passed to
+ * `withSpring`; Reanimated honours the system "remove animations" setting.
+ */
+export const Motion = {
+  /** Tab indicators and pills: quick, with a small overshoot. */
+  snappy: { damping: 18, stiffness: 280, mass: 0.9 },
+  /** Trailing edge of a sliding indicator: a bit slower, so it stretches. */
+  trail: { damping: 20, stiffness: 190, mass: 1 },
+  /** Content, sheets and toggles: softer settle. */
+  soft: { damping: 22, stiffness: 200, mass: 1 },
+  /** Press-in / release feedback. */
+  press: { damping: 16, stiffness: 420, mass: 0.6 },
+  /** Scale of a pressed button, tab or chip. */
+  pressScale: 0.95,
+  /** Rubber-band stiffness past an edge (0..1, lower = more resistance). */
+  rubberBand: 0.5,
+  /** A swipe commits after this share of the target distance … */
+  swipeCommitFraction: 0.35,
+  /** … or when released faster than this (dp/s). */
+  swipeCommitVelocity: 500,
+  /** Horizontal travel (dp) before a swipe takes over from a tap. */
+  swipeActivate: 12,
+  /** Distance (dp) new tab content slides in from. */
+  contentShift: 24,
+  /** Cross-fade of tab content and colours (ms). */
+  fadeMs: 180,
+} as const;
+
 /** Font sizes in use across the app (dp). */
 export const FontSize = {
   micro: 9,
