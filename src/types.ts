@@ -39,10 +39,19 @@ export interface MemeTextItem {
   box: MemeTextBox;
 }
 
-/** Native layout of a meme text: size relative to the image width and the wrapped lines. */
+/**
+ * Native layout of a meme text: size relative to the image width, the wrapped
+ * lines and, on Android, the text drawn exactly like the export (`image`, a PNG
+ * data URI of the box plus `padRatio` × image width on every side).
+ */
 export interface MemeTextLayout {
   fontRatio: number;
   lines: string[];
+  image?: string;
+  padRatio?: number;
+  /** Box size (fractions of the image) this layout was made for. */
+  boxW?: number;
+  boxH?: number;
 }
 
 export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';

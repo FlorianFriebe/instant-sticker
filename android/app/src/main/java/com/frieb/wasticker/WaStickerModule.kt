@@ -8,11 +8,13 @@ import android.content.ComponentName
 import android.content.ContentUris
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Bitmap
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
 import android.provider.MediaStore
 import android.provider.Settings
+import android.util.Base64
 import androidx.core.content.ContextCompat
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
@@ -26,6 +28,7 @@ import com.facebook.react.bridge.WritableMap
 import com.facebook.react.modules.core.DeviceEventManagerModule
 import com.facebook.react.modules.core.PermissionAwareActivity
 import com.facebook.react.modules.core.PermissionListener
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.util.concurrent.Executors
 
@@ -111,27 +114,41 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   /**
-   * Layout of one meme text for the editor preview, computed exactly like the export: the text
-   * size relative to the sticker image width (`fontRatio`) and the wrapped `lines`. `aspect` is
-   * the width/height of the cropped image.
+   * One meme text for the editor preview, drawn exactly like the export: a PNG (`image`, data URI)
+   * of the box plus `padRatio` on every side, the text size `fontRatio` and the wrapped `lines`.
+   * Ratios are relative to the image width. `aspect` is the width/height of the cropped image,
+   * `pixelWidth` the width of the crop on screen in px (for a sharp image).
    */
   @ReactMethod
   fun layoutMemeText(options: ReadableMap, promise: Promise) {
-    try {
-      StickerFonts.init(reactContext)
-      val item = options.memeTextItem()
-      val aspect = options.optFloat("aspect", 1f).coerceIn(0.05f, 20f)
-      val rectW = if (aspect >= 1f) 512f else 512f * aspect
-      val rectH = rectW / aspect
-      val fit = WebpStickerEngine.layoutMemeText(item, rectW, rectH)
-      val lines = Arguments.createArray()
-      fit.lines.forEach { lines.pushString(it) }
-      val result = Arguments.createMap()
-      result.putDouble("fontRatio", (fit.size / rectW).toDouble())
-      result.putArray("lines", lines)
-      promise.resolve(result)
-    } catch (e: Exception) {
-      promise.reject("LAYOUT_TEXT_FAILED", e.message, e)
+    worker.execute {
+      try {
+        StickerFonts.init(reactContext)
+        val item = options.memeTextItem()
+        val aspect = options.optFloat("aspect", 1f).coerceIn(0.05f, 20f)
+        val pixelWidth = options.optFloat("pixelWidth", 512f)
+        // Screen resolution, but the longer side at most 1400 px so the bitmap stays small.
+        var rectW = pixelWidth.coerceIn(256f, 1400f)
+        if (rectW / aspect > 1400f) rectW = 1400f * aspect
+        val rectH = rectW / aspect
+        val rendered = WebpStickerEngine.renderMemeTextImage(item, rectW, rectH)
+        val png = ByteArrayOutputStream()
+        rendered.bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)
+        rendered.bitmap.recycle()
+        val lines = Arguments.createArray()
+        rendered.fit.lines.forEach { lines.pushString(it) }
+        val result = Arguments.createMap()
+        result.putDouble("fontRatio", (rendered.fit.size / rectW).toDouble())
+        result.putDouble("padRatio", (rendered.pad / rectW).toDouble())
+        result.putArray("lines", lines)
+        result.putString(
+          "image",
+          "data:image/png;base64," + Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)
+        )
+        promise.resolve(result)
+      } catch (e: Exception) {
+        promise.reject("LAYOUT_TEXT_FAILED", e.message, e)
+      }
     }
   }
 

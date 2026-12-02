@@ -91,7 +91,7 @@ interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
-  layoutMemeText(options: NativeMemeText & { aspect: number }): Promise<MemeTextLayout>;
+  layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;
   refineCutout(options: {
     sourceUri: string;
     baseCutoutUri: string;
@@ -250,11 +250,11 @@ export const WaStickerBridge = {
 
   /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
   /**
-   * Size and line breaks of one meme text, computed like the export. `aspect` is the
-   * width/height of the cropped image.
+   * One meme text drawn like the export, with its size and line breaks. `aspect` is the
+   * width/height of the cropped image, `pixelWidth` its width on screen in px.
    */
-  async layoutMemeText(item: MemeTextItem, aspect: number): Promise<MemeTextLayout> {
-    return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect });
+  async layoutMemeText(item: MemeTextItem, aspect: number, pixelWidth: number): Promise<MemeTextLayout> {
+    return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect, pixelWidth });
   },
 
   async segmentSubject(uri: string): Promise<SubjectCutoutResult> {

@@ -26,7 +26,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
   const fg = running ? colors.accent : colors.headerText;
   const on = useSharedValue(running ? 1 : 0);
   useEffect(() => {
-    on.set(withSpring(running ? 1 : 0, Motion.soft));
+    on.set(withSpring(running ? 1 : 0, Motion.heavy));
   }, [running, on]);
   const pillStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccent, colors.headerButton]),

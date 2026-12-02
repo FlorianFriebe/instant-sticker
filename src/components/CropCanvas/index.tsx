@@ -148,7 +148,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             borderColor={borderColor}
           />
 
-          <CropHandles cropPx={cropPx} />
+          {/* Handles only where the crop can be changed. */}
+          {fitToCrop ? null : <CropHandles cropPx={cropPx} />}
 
           {/* Full Gesture Touch Capture Layer (1-finger crop/pan + 2-finger image zoom) */}
           <View style={StyleSheet.absoluteFill} {...responderProps} />

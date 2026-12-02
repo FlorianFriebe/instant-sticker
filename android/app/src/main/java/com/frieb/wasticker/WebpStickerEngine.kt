@@ -181,6 +181,8 @@ object WebpStickerEngine {
       textSize = size
       textAlign = Paint.Align.CENTER
       typeface = StickerFonts.typeface(style)
+      // The bundled fonts have no bold file, and Typeface.BOLD on them does not embolden.
+      isFakeBoldText = style.bold
       isUnderlineText = style.underline
       isStrikeThruText = style.strike
     }
@@ -202,9 +204,25 @@ object WebpStickerEngine {
 
   private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem) {
     if (item.text.isBlank()) return
-    val style = item.style
     val box = item.box.clamped()
     val fit = layoutMemeText(item, rect.width(), rect.height())
+    drawMemeLines(
+      canvas,
+      item.style,
+      fit,
+      centerX = rect.left + rect.width() * box.x,
+      centerY = rect.top + rect.height() * box.y
+    )
+  }
+
+  /** Draws laid-out meme text lines centred on ([centerX], [centerY]). */
+  private fun drawMemeLines(
+    canvas: Canvas,
+    style: MemeTextStyle,
+    fit: StickerGeometry.TextFit,
+    centerX: Float,
+    centerY: Float
+  ) {
     val size = fit.size
     val fillPaint = memePaint(style, size).apply { color = style.color }
     val strokePaint = if (style.outlineRatio > 0f) {
@@ -217,18 +235,37 @@ object WebpStickerEngine {
     } else null
 
     val lineHeight = size * MemeTextBox.LINE_HEIGHT
-    val cx = rect.left + rect.width() * box.x
     var y = MemeTextBox.firstBaseline(
-      centerY = rect.top + rect.height() * box.y,
+      centerY = centerY,
       lineCount = fit.lines.size,
       textSize = size,
       lineHeight = lineHeight
     )
     for (line in fit.lines) {
-      strokePaint?.let { canvas.drawText(line, cx, y, it) }
-      canvas.drawText(line, cx, y, fillPaint)
+      strokePaint?.let { canvas.drawText(line, centerX, y, it) }
+      canvas.drawText(line, centerX, y, fillPaint)
       y += lineHeight
     }
+  }
+
+  /** Meme text drawn on its own: [bitmap] is the box plus [pad] px on every side. */
+  class MemeTextImage(val bitmap: Bitmap, val fit: StickerGeometry.TextFit, val pad: Float)
+
+  /**
+   * Renders [item] exactly as the export does, for the editor preview, in a sticker image of
+   * [rectW]×[rectH] px. The padding leaves room for outlines and words wider than the box.
+   */
+  fun renderMemeTextImage(item: MemeTextItem, rectW: Float, rectH: Float): MemeTextImage {
+    val box = item.box.clamped()
+    val boxW = rectW * box.w
+    val boxH = rectH * box.h
+    val fit = layoutMemeText(item, rectW, rectH)
+    val pad = max(fit.size, 0.25f * max(boxW, boxH))
+    val w = (boxW + 2f * pad).roundToInt().coerceIn(1, 4096)
+    val h = (boxH + 2f * pad).roundToInt().coerceIn(1, 4096)
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    if (item.text.isNotBlank()) drawMemeLines(Canvas(bitmap), item.style, fit, w / 2f, h / 2f)
+    return MemeTextImage(bitmap, fit, pad)
   }
 
   data class PreviewRenderResult(
