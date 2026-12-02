@@ -166,6 +166,7 @@ interface NativeWaStickerModuleType {
     targetPackIdentifier: string
   ): Promise<StickerPackInfo[]>;
   getShareTargets(): Promise<ShareTarget[]>;
+  consumePendingTab(): Promise<string | null>;
   getIncomingPack(): Promise<IncomingPackInfo | { error: string } | null>;
   acceptIncomingPack(): Promise<string>;
   discardIncomingPack(): Promise<boolean>;
@@ -489,6 +490,12 @@ export const WaStickerBridge = {
   async discardIncomingPack(): Promise<boolean> {
     if (!NativeWaSticker) return true;
     return NativeWaSticker.discardIncomingPack();
+  },
+
+  /** Tab a homescreen-widget tap asked for ("create" / "packs"); cleared on read. */
+  async consumePendingTab(): Promise<string | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.consumePendingTab();
   },
 
   /** Installed direct targets (WhatsApp, Telegram); off Android none. */

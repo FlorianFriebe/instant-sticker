@@ -7,14 +7,22 @@ import android.os.Bundle
 import android.service.quicksettings.TileService
 
 /**
- * Invisible 1-frame foreground trampoline used ONLY as a fallback when Android 14–16
- * blocks starting StickerCaptureWatcherService directly from a background Quick Settings Tile.
+ * Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting
+ * StickerCaptureWatcherService from a background Quick Settings Tile, and the widget's on/off switch.
  */
 class WatcherToggleActivity : Activity() {
+  companion object {
+    /** Set by the homescreen widget: stop the watcher if it runs, otherwise start it. */
+    const val EXTRA_TOGGLE = "com.frieb.wasticker.TOGGLE_WATCHER"
+  }
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     try {
-      if (!StickerCaptureWatcherService.isRunning) {
+      val toggle = intent?.getBooleanExtra(EXTRA_TOGGLE, false) == true
+      if (toggle && StickerCaptureWatcherService.isRunning) {
+        StickerCaptureWatcherService.stop(this)
+      } else if (!StickerCaptureWatcherService.isRunning) {
         StickerCaptureWatcherService.start(this)
       }
       TileService.requestListeningState(

@@ -14,6 +14,10 @@ object WaStickerShareHolder {
   @Volatile
   var activeModule: WaStickerModule? = null
 
+  /** Tab requested by a widget tap ("create" / "packs"), until JS picks it up. */
+  @Volatile
+  var pendingTab: String? = null
+
   private val ioExecutor = Executors.newSingleThreadExecutor()
 
   fun deliverCapturedUri(context: Context, uri: Uri, mimeType: String) {
@@ -29,6 +33,12 @@ object WaStickerShareHolder {
 
   fun handleIncomingIntent(context: Context, intent: Intent?) {
     if (intent == null) return
+    intent.getStringExtra(StickerWidgets.EXTRA_OPEN_TAB)?.let { tab ->
+      intent.removeExtra(StickerWidgets.EXTRA_OPEN_TAB)
+      pendingTab = tab
+      activeModule?.emitOpenTab(tab)
+      return
+    }
     if (handleIncomingPack(context, intent)) return
     if (intent.action != Intent.ACTION_SEND) return
     val mime = intent.type ?: ""
@@ -44,6 +54,11 @@ object WaStickerShareHolder {
     if (streamUri == null) return
 
     val fromWatcher = intent.getBooleanExtra("com.frieb.wasticker.FROM_WATCHER", false)
+    if (fromWatcher) {
+      // "Sticker machen" is a notification action, which does not dismiss the notification by itself.
+      (context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager)
+        .cancel(StickerCaptureWatcherService.NOTIF_CAUGHT_ID)
+    }
     val appCtx = context.applicationContext
     ioExecutor.execute {
       try {

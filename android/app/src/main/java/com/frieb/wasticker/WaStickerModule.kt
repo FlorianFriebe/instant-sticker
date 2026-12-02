@@ -115,6 +115,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     } catch (_: Exception) {}
   }
 
+  fun emitOpenTab(tab: String) {
+    try {
+      if (reactContext.hasActiveReactInstance()) {
+        reactContext
+          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          .emit("onOpenTab", tab)
+      }
+    } catch (_: Exception) {}
+  }
+
   fun emitIncomingPack() {
     try {
       if (reactContext.hasActiveReactInstance()) {
@@ -970,6 +980,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun discardIncomingPack(promise: Promise) {
     IncomingPack.discard(reactContext)
     promise.resolve(true)
+  }
+
+  /** Tab a widget asked for ("create" / "packs"), cleared on read; null if none. */
+  @ReactMethod
+  fun consumePendingTab(promise: Promise) {
+    val tab = WaStickerShareHolder.pendingTab
+    WaStickerShareHolder.pendingTab = null
+    promise.resolve(tab)
   }
 
   @ReactMethod
