@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, ChatCircle } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
@@ -7,6 +7,7 @@ import type { CreateStickerResult, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, GlassButton } from '../ui';
 import { EmojiPicker } from './EmojiPicker';
 import { ExportProgressSheet } from './ExportProgressSheet';
+import { PackFullSheet } from './PackFullSheet';
 import { PackPicker } from './PackPicker';
 import { PreviewStage } from './PreviewStage';
 import { SaveSuccessPanel } from './SaveSuccessPanel';
@@ -33,6 +34,12 @@ interface PreviewExportModalProps {
   onDeleteOriginal: () => void;
   onOpenWhatsApp: () => void;
   onDoneNextSticker: () => void;
+  /** Chosen pack is full: show "Pack voll" with these actions. */
+  fullPack: StickerPackInfo | null;
+  followUpPackName: string;
+  onReplaceInFullPack: (fileName: string) => void;
+  onNewPackFromFull: () => void;
+  onCloseFullPack: () => void;
 }
 
 const HEADER_BTN = 44;
@@ -58,6 +65,11 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onDeleteOriginal,
   onOpenWhatsApp,
   onDoneNextSticker,
+  fullPack,
+  followUpPackName,
+  onReplaceInFullPack,
+  onNewPackFromFull,
+  onCloseFullPack,
 }) => {
   const { colors } = useTheme();
   const [creatingPack, setCreatingPack] = useState(false);
@@ -77,7 +89,11 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   };
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onBackToEdit}>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      onRequestClose={fullPack ? onCloseFullPack : onBackToEdit}
+    >
       <View style={[styles.root, { backgroundColor: colors.bg }]}>
         <View style={styles.header}>
           <GlassButton
@@ -119,6 +135,20 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
             icon={<ChatCircle size={20} color={colors.accentOn} weight="bold" />}
           />
         </BottomSheet>
+
+        {fullPack && !saving && !saveResult && (
+          <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+            <Pressable style={styles.flex} onPress={onCloseFullPack} accessibilityLabel="Schließen" />
+            <PackFullSheet
+              key={fullPack.identifier}
+              pack={fullPack}
+              newPackName={followUpPackName}
+              onReplace={onReplaceInFullPack}
+              onNewPack={onNewPackFromFull}
+              onOtherPack={onCloseFullPack}
+            />
+          </View>
+        )}
 
         {(saving || saveResult) && (
           <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>

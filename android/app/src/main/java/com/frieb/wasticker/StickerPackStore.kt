@@ -222,12 +222,24 @@ object StickerPackStore {
     preview512: Bitmap,
     animated: Boolean,
     emojis: List<String>,
-    preferredPackId: String? = null
+    preferredPackId: String? = null,
+    /** "Pack voll": put the new sticker in place of this one in [preferredPackId]. */
+    replaceFileName: String? = null
   ): AddedStickerOutcome {
     val packs = loadPacks(context)
 
+    val replacePack = if (!replaceFileName.isNullOrBlank() && !preferredPackId.isNullOrBlank()) {
+      packs.firstOrNull { p ->
+        p.identifier == preferredPackId &&
+          p.animated == animated &&
+          p.stickers.any { !it.isPlaceholder && it.fileName == replaceFileName }
+      }
+    } else null
+
     // 1. Try user-selected target pack if compatible and has room (< 30 real stickers)
-    var targetPack = if (!preferredPackId.isNullOrBlank()) {
+    var targetPack = if (replacePack != null) {
+      replacePack
+    } else if (!preferredPackId.isNullOrBlank()) {
       packs.firstOrNull { p ->
         p.identifier == preferredPackId &&
           p.animated == animated &&
@@ -267,8 +279,15 @@ object StickerPackStore {
     )
 
     val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }
+    val replaceIdx = if (replacePack != null) {
+      targetPack.stickers.indexOfFirst { it.fileName == replaceFileName }
+    } else -1
     val placeholderIdx = targetPack.stickers.indexOfFirst { it.isPlaceholder }
-    if (placeholderIdx >= 0) {
+    if (replaceIdx >= 0) {
+      val removed = targetPack.stickers.removeAt(replaceIdx)
+      File(dir, removed.fileName).delete()
+      targetPack.stickers.add(replaceIdx, newEntry)
+    } else if (placeholderIdx >= 0) {
       val removed = targetPack.stickers.removeAt(placeholderIdx)
       File(dir, removed.fileName).delete()
       // Insert real sticker before remaining placeholders

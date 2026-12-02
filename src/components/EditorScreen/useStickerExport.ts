@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { WaStickerBridge } from '../../native/waSticker';
+import { isPackFull, nextPackName } from '../PreviewExportModal/packLimits';
 import type {
   CreateStickerResult,
   LoadedMedia,
@@ -34,6 +35,8 @@ export function useStickerExport({
   );
   const [originalDeleted, setOriginalDeleted] = useState(false);
   const [selectedEmoji, setSelectedEmoji] = useState('😂');
+  /** Set when the chosen pack already holds 30 stickers ("Pack voll"). */
+  const [fullPack, setFullPack] = useState<StickerPackInfo | null>(null);
   const [selectedPackId, setSelectedPackId] = useState<string | null>(
     () => packs.find((p) => p.animated === isAnimated)?.identifier ?? null
   );
@@ -61,11 +64,12 @@ export function useStickerExport({
     }
   };
 
-  const saveSticker = async () => {
+  const save = async (opts: { targetId?: string; replaceFileName?: string } = {}) => {
     if (saving) return;
     setSaving(true);
     try {
       const targetId =
+        opts.targetId ??
         selectedPackId ??
         packs.find((p) => p.animated === isAnimated)?.identifier;
       const res = await WaStickerBridge.createAndAddSticker({
@@ -74,6 +78,7 @@ export function useStickerExport({
         ...styleConfig,
         emojis: [selectedEmoji],
         targetPackIdentifier: targetId,
+        replaceFileName: opts.replaceFileName,
       });
       setSaveResult(res);
       setSelectedPackId(res.packIdentifier);
@@ -85,6 +90,42 @@ export function useStickerExport({
       );
     } finally {
       setSaving(false);
+    }
+  };
+
+  const saveSticker = async () => {
+    const target = packs.find((p) => p.identifier === selectedPackId);
+    if (target && target.animated === isAnimated && isPackFull(target)) {
+      setFullPack(target);
+      return;
+    }
+    await save();
+  };
+
+  /** "Pack voll" → "Ersetzen": the new sticker takes the place of `fileName`. */
+  const replaceAndSave = async (fileName: string) => {
+    if (!fullPack) return;
+    const packId = fullPack.identifier;
+    setFullPack(null);
+    await save({ targetId: packId, replaceFileName: fileName });
+  };
+
+  const followUpPackName = fullPack
+    ? nextPackName(fullPack.name, packs.map((p) => p.name))
+    : '';
+
+  /** "Pack voll" → new pack "<Name> 2" that starts with this sticker. */
+  const newPackAndSave = async () => {
+    if (!fullPack) return;
+    const name = followUpPackName;
+    setFullPack(null);
+    try {
+      const list = await WaStickerBridge.createPack(name, isAnimated);
+      const created = [...list].reverse().find((p) => p.name === name && p.animated === isAnimated);
+      if (created) setSelectedPackId(created.identifier);
+      await save({ targetId: created?.identifier });
+    } catch (err: any) {
+      Alert.alert('Pack anlegen fehlgeschlagen', err?.message ?? String(err));
     }
   };
 
@@ -119,5 +160,10 @@ export function useStickerExport({
     setSelectedEmoji,
     selectedPackId,
     setSelectedPackId,
+    fullPack,
+    followUpPackName,
+    closeFullPack: () => setFullPack(null),
+    replaceAndSave,
+    newPackAndSave,
   };
 }
