@@ -80,7 +80,11 @@ export function usePacksTab({
   const confirmDeletePack = (pack: StickerPackInfo) => {
     Alert.alert(
       'Pack löschen?',
-      `„${pack.name}“ inklusive aller ${pack.realStickerCount} Sticker dauerhaft entfernen?`,
+      pack.realStickerCount === 1
+        ? `„${pack.name}“ mit seinem Sticker dauerhaft entfernen?`
+        : pack.realStickerCount === 0
+          ? `„${pack.name}“ dauerhaft entfernen?`
+          : `„${pack.name}“ mit allen ${pack.realStickerCount} Stickern dauerhaft entfernen?`,
       [
         { text: 'Abbrechen', style: 'cancel' },
         {

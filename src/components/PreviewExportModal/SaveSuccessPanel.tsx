@@ -38,6 +38,21 @@ export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
 }) => {
   const { colors } = useTheme();
   const sizeKb = Math.max(1, Math.round(result.sizeBytes / 1024));
+  const resend = (label: string) => (
+    <Pressable
+      onPress={onUpdateWhatsApp}
+      hitSlop={Space.xs}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [
+        styles.resend,
+        { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
+      ]}
+    >
+      <ArrowsClockwise size={14} color={colors.accent} weight="bold" />
+      <Text style={[styles.pillText, { color: colors.accent }]}>{label}</Text>
+    </Pressable>
+  );
   return (
     <BottomSheet style={styles.sheet}>
       <View style={styles.hero}>
@@ -55,28 +70,19 @@ export const SaveSuccessPanel: React.FC<SaveSuccessPanelProps> = ({
           {result.animated ? ` · ${result.frameCount} Frames` : ''}
         </Text>
         {result.needsWhatsAppActivation ? (
-          <Text style={[styles.note, { color: colors.textSecondary }]}>
-            In WhatsApp kurz „Hinzufügen“ bestätigen
-          </Text>
+          <>
+            <Text style={[styles.note, { color: colors.textSecondary }]}>
+              In WhatsApp kurz „Hinzufügen“ bestätigen
+            </Text>
+            {resend('Kein Dialog? Erneut an WhatsApp senden')}
+          </>
         ) : (
           <>
             <View style={[styles.pill, { backgroundColor: colors.successSurface }]}>
               <Check size={12} color={colors.success} weight="bold" />
               <Text style={[styles.pillText, { color: colors.success }]}>In WhatsApp aktualisiert</Text>
             </View>
-            <Pressable
-              onPress={onUpdateWhatsApp}
-              hitSlop={Space.xs}
-              accessibilityRole="button"
-              accessibilityLabel="Pack erneut an WhatsApp senden"
-              style={({ pressed }) => [
-                styles.resend,
-                { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
-              ]}
-            >
-              <ArrowsClockwise size={14} color={colors.accent} weight="bold" />
-              <Text style={[styles.pillText, { color: colors.accent }]}>Nicht sichtbar? Erneut an WhatsApp senden</Text>
-            </Pressable>
+            {resend('Nicht sichtbar? Erneut an WhatsApp senden')}
           </>
         )}
       </View>

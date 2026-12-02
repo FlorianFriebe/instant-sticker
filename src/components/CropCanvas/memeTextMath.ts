@@ -98,10 +98,13 @@ export function textStretchScale(item: Pick<MemeTextItem, 'box' | 'stretch'>): {
   return { sx: item.box.w / l.w, sy: item.box.h / l.h };
 }
 
-/** True when the handles pulled the text out of its natural shape (more than 2 %). */
+/**
+ * True when the handles pulled the text out of its natural shape (more than 2 %).
+ * Growing or shrinking evenly (pinch) is no distortion.
+ */
 export function isDistorted(item: Pick<MemeTextItem, 'box' | 'stretch'>): boolean {
   const { sx, sy } = textStretchScale(item);
-  return Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02;
+  return Math.abs(sx / sy - 1) > 0.02;
 }
 
 const RAD = Math.PI / 180;
@@ -133,7 +136,7 @@ export function resizeRotatedTextBox(
 
 /** Angles a turned text snaps to, and how close (degrees) it has to come. */
 const SNAP_EVERY_DEG = 45;
-const SNAP_ANGLE_DEG = 5;
+const SNAP_ANGLE_DEG = 7;
 
 /** Angle in (-180, 180]; snapped to 0°, ±45°, ±90° … when close. */
 export function snapAngle(deg: number): { angle: number; snapped: boolean } {

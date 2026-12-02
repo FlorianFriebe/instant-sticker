@@ -84,6 +84,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const { colors } = useTheme();
   const drag = useRef<DragStart | null>(null);
   const snapKey = useRef('');
+  const pinched = useRef(false);
   const pinch = useRef<PinchStart | null>(null);
   const lastTap = useRef(0);
   // Handlers are recreated on every render, so `box` is always the current one.
@@ -103,6 +104,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const end = () => {
     drag.current = null;
     pinch.current = null;
+    pinched.current = false;
     snapKey.current = '';
     onGuides(null);
   };
@@ -159,6 +161,12 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
       onResponderTerminationRequest={() => false}
       onResponderGrant={begin}
       onResponderMove={(e) => {
+        // A second finger turns a handle drag into the two-finger gesture for the rest of the touch.
+        if (pinched.current || twoFingers(e)) {
+          pinched.current = true;
+          onBodyMove(e);
+          return;
+        }
         const d = delta(e);
         if (d) onChange(resizeRotatedTextBox(d.s.box, kind, d.dx, d.dy, cropW, cropH));
       }}
