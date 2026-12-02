@@ -132,6 +132,18 @@ export type ShareFormat = 'sticker' | 'gif' | 'image';
 /** Direct share targets; 'more' opens the Android share sheet. */
 export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
 
+/** "Pack teilen": pack file for Instant-Sticker, all stickers into one chat, or GIFs as ZIP. */
+export type PackShareMode = 'packFile' | 'stickers' | 'gifZip';
+
+/** "Pack empfangen": a received pack file waiting for the user's decision. */
+export interface IncomingPackInfo {
+  name: string;
+  animated: boolean;
+  stickerCount: number;
+  totalBytes: number;
+  previewUris: string[];
+}
+
 export interface StickerPackInfo {
   identifier: string;
   name: string;

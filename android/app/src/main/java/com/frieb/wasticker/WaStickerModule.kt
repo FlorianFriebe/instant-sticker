@@ -115,6 +115,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     } catch (_: Exception) {}
   }
 
+  fun emitIncomingPack() {
+    try {
+      if (reactContext.hasActiveReactInstance()) {
+        reactContext
+          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          .emit("onIncomingPack", null)
+      }
+    } catch (_: Exception) {}
+  }
+
   fun emitWatcherStateChanged(running: Boolean) {
     try {
       if (reactContext.hasActiveReactInstance()) {
@@ -910,6 +920,56 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         promise.reject("COPY_ERR", e.message, e)
       }
     }
+  }
+
+  @ReactMethod
+  fun sharePack(packIdentifier: String, mode: String, withExtras: Boolean, target: String, promise: Promise) {
+    worker.execute {
+      try {
+        val intent = PackShare.share(reactContext, packIdentifier, PackShare.Mode.from(mode), withExtras, target)
+        reactContext.startActivity(intent)
+        promise.resolve(true)
+      } catch (e: Exception) {
+        promise.reject("SHARE_PACK_ERR", e.message, e)
+      }
+    }
+  }
+
+  /** The staged received pack, `{ error }` if the last file was invalid, or null. */
+  @ReactMethod
+  fun getIncomingPack(promise: Promise) {
+    val staged = IncomingPack.staged
+    val error = IncomingPack.lastError
+    when {
+      staged != null -> promise.resolve(Arguments.createMap().apply {
+        putString("name", staged.manifest.name)
+        putBoolean("animated", staged.manifest.animated)
+        putInt("stickerCount", staged.manifest.stickers.size)
+        putDouble("totalBytes", staged.totalBytes.toDouble())
+        putArray("previewUris", Arguments.createArray().apply {
+          staged.manifest.stickers.forEach { pushString(Uri.fromFile(File(staged.dir, it.fileName)).toString()) }
+        })
+      })
+      error != null -> promise.resolve(Arguments.createMap().apply { putString("error", error) })
+      else -> promise.resolve(null)
+    }
+  }
+
+  @ReactMethod
+  fun acceptIncomingPack(promise: Promise) {
+    worker.execute {
+      try {
+        promise.resolve(IncomingPack.accept(reactContext))
+      } catch (e: Exception) {
+        promise.reject("IMPORT_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun discardIncomingPack(promise: Promise) {
+    IncomingPack.discard(reactContext)
+    promise.resolve(true)
   }
 
   @ReactMethod

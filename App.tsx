@@ -12,6 +12,8 @@ import { BottomNav, type MainTab } from './src/components/BottomNav';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
 import { Onboarding } from './src/components/Onboarding';
+import { PackReceive } from './src/components/PackReceive';
+import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
@@ -119,6 +121,14 @@ function AppContent() {
       appStateSub.remove();
     };
   }, [refreshPacks, refreshInboxAndSettings]);
+
+  const incomingPack = useIncomingPack({
+    onImported: async (packId, addToWhatsApp) => {
+      await refreshPacks();
+      setActiveTab('packs');
+      if (addToWhatsApp) handleActivatePack(packId);
+    },
+  });
 
   const handleOpenSystemPicker = async () => {
     try {
@@ -303,6 +313,15 @@ function AppContent() {
             }}
           />
         </View>
+      )}
+
+      {incomingPack.incoming && (
+        <PackReceive
+          pack={incomingPack.incoming}
+          busy={incomingPack.busy}
+          onAccept={incomingPack.accept}
+          onClose={incomingPack.discard}
+        />
       )}
 
       <WhatsAppMissingDialog

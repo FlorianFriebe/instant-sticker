@@ -202,6 +202,61 @@ object StickerPackStore {
     return packs
   }
 
+  /**
+   * "Pack empfangen": creates a new pack from a validated [PackArchive] whose files lie in [srcDir].
+   * Returns the new pack's identifier.
+   */
+  @Synchronized
+  fun importPack(context: Context, manifest: PackArchive.Manifest, srcDir: File): String {
+    val packs = loadPacks(context)
+    val now = System.currentTimeMillis()
+    val id = "pack_${if (manifest.animated) "gif" else "img"}_$now"
+    val dir = packDir(context, id)
+    val entries = manifest.stickers.mapIndexed { i, s ->
+      val fn = "sticker_${now}_$i.webp"
+      val out = File(srcDir, s.fileName).copyTo(File(dir, fn), overwrite = true)
+      StickerEntry(
+        fileName = fn,
+        emojis = s.emojis.ifEmpty { listOf("😂") },
+        isPlaceholder = false,
+        sizeBytes = out.length(),
+        createdAt = now + i
+      )
+    }
+    val trayFile = File(dir, "tray.png")
+    val trayIn = manifest.tray?.let { File(srcDir, it) }
+    if (trayIn != null && trayIn.exists()) {
+      trayIn.copyTo(trayFile, overwrite = true)
+    } else {
+      val bmp = android.graphics.BitmapFactory.decodeFile(File(dir, entries[0].fileName).absolutePath)
+      if (bmp != null) {
+        WebpStickerEngine.generateTrayIconPng(bmp, trayFile)
+        bmp.recycle()
+      } else {
+        WebpStickerEngine.generateDefaultTrayIconPng(trayFile, manifest.animated)
+      }
+    }
+    val existing = packs.map { it.name }.toSet()
+    var name = manifest.name
+    var n = 2
+    while (name in existing) name = "${manifest.name.take(29)} ${n++}"
+    packs.add(
+      PackRecord(
+        identifier = id,
+        name = name,
+        publisher = "Instant Sticker",
+        trayImageFile = "tray.png",
+        animated = manifest.animated,
+        imageDataVersion = 1L,
+        addedToWhatsApp = false,
+        stickers = entries.toMutableList()
+      )
+    )
+    savePacks(context, packs)
+    notifyProviderChanged(context, id)
+    return id
+  }
+
   @Synchronized
   fun deletePack(context: Context, packId: String): List<PackRecord> {
     val packs = loadPacks(context)

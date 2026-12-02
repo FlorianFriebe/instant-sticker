@@ -84,6 +84,7 @@ export function useShareSticker(packId: string | null, onRefresh: () => Promise<
     share,
     saveToGallery,
     copyToPack,
+    toast,
   };
 }
 
