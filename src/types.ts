@@ -49,6 +49,9 @@ export interface MemeTextLayout {
   lines: string[];
   image?: string;
   padRatio?: number;
+  /** Box size (fractions of the image) this layout was made for. */
+  boxW?: number;
+  boxH?: number;
 }
 
 export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';

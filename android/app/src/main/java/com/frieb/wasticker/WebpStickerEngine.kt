@@ -181,6 +181,8 @@ object WebpStickerEngine {
       textSize = size
       textAlign = Paint.Align.CENTER
       typeface = StickerFonts.typeface(style)
+      // The bundled fonts have no bold file, and Typeface.BOLD on them does not embolden.
+      isFakeBoldText = style.bold
       isUnderlineText = style.underline
       isStrikeThruText = style.strike
     }

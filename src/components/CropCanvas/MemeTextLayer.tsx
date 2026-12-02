@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { type GestureResponderEvent, Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
@@ -173,7 +173,6 @@ const DraggableText: React.FC<DraggableTextProps> = ({
   );
 
   const fontSize = layout.fontRatio * cropW;
-  const pad = (layout.padRatio ?? 0) * cropW;
   const empty = item.text.trim().length === 0;
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
@@ -224,15 +223,7 @@ const DraggableText: React.FC<DraggableTextProps> = ({
         )}
       </View>
       {!empty && layout.image ? (
-        <Image
-          pointerEvents="none"
-          source={{ uri: layout.image }}
-          fadeDuration={0}
-          style={[
-            styles.picture,
-            { left: -pad, top: -pad, width: box.w * cropW + 2 * pad, height: box.h * cropH + 2 * pad },
-          ]}
-        />
+        <TextPicture layout={layout} box={box} cropW={cropW} cropH={cropH} />
       ) : null}
       {selected ? (
         <>
@@ -251,7 +242,58 @@ const DraggableText: React.FC<DraggableTextProps> = ({
   );
 };
 
+interface TextPictureProps {
+  layout: MemeTextLayout;
+  box: MemeTextBox;
+  cropW: number;
+  cropH: number;
+}
+
+/** Where a picture rendered for `layout`'s box sits inside the current box (scaled to fit, centred). */
+function pictureFrame(layout: MemeTextLayout, box: MemeTextBox, cropW: number, cropH: number) {
+  const pad = (layout.padRatio ?? 0) * cropW;
+  const renderedW = (layout.boxW ?? box.w) * cropW;
+  const renderedH = (layout.boxH ?? box.h) * cropH;
+  const scale = Math.min((box.w * cropW) / Math.max(1, renderedW), (box.h * cropH) / Math.max(1, renderedH));
+  const width = (renderedW + 2 * pad) * scale;
+  const height = (renderedH + 2 * pad) * scale;
+  return { left: (box.w * cropW - width) / 2, top: (box.h * cropH - height) / 2, width, height };
+}
+
+/**
+ * The natively drawn text. A new picture is decoded invisibly and only replaces
+ * the shown one once loaded, so nothing blinks while a box is resized; until
+ * then the old picture is scaled into the new box.
+ */
+const TextPicture: React.FC<TextPictureProps> = ({ layout, box, cropW, cropH }) => {
+  const [shown, setShown] = useState<MemeTextLayout | null>(null);
+  const current = shown ?? layout;
+  const pending = shown && shown.image !== layout.image ? layout : null;
+  return (
+    <>
+      <Image
+        pointerEvents="none"
+        source={{ uri: current.image }}
+        fadeDuration={0}
+        onLoad={shown ? undefined : () => setShown(layout)}
+        style={[styles.picture, pictureFrame(current, box, cropW, cropH)]}
+      />
+      {pending ? (
+        <Image
+          key={pending.image}
+          pointerEvents="none"
+          source={{ uri: pending.image }}
+          fadeDuration={0}
+          onLoad={() => setShown(pending)}
+          style={[styles.picture, styles.hidden, pictureFrame(pending, box, cropW, cropH)]}
+        />
+      ) : null}
+    </>
+  );
+};
+
 const styles = StyleSheet.create({
+  hidden: { opacity: 0 },
   layer: { position: 'absolute' },
   box: {
     position: 'absolute',

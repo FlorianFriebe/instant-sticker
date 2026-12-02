@@ -3,6 +3,9 @@ import type { LayoutChangeEvent } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { Motion } from '../theme';
 
+/** Layout changes (dp) smaller than this don't move the indicator. */
+const RELAYOUT_PX = 6;
+
 export interface ItemLayout {
   x: number;
   width: number;
@@ -66,9 +69,14 @@ export function useSlidingIndicator(keys: readonly string[], activeKey: string):
   const onItemLayout = useCallback(
     (key: string) => (e: LayoutChangeEvent) => {
       const { x, width } = e.nativeEvent.layout;
+      const before = layouts.current.get(key);
       layouts.current.set(key, { x, width });
       items.set(keysRef.current.map((k) => layouts.current.get(k) ?? { x: 0, width: 0 }));
-      if (key === activeRef.current) {
+      // Small changes come from the label turning bold/regular while the tab changes; this
+      // event can arrive before activeRef is updated, so jumping then would snap the
+      // indicator back to the old tab.
+      const moved = !before || Math.abs(before.x - x) > RELAYOUT_PX || Math.abs(before.width - width) > RELAYOUT_PX;
+      if (key === activeRef.current && moved) {
         // Re-measure (rotation, font scale): jump without animation.
         left.set(x);
         right.set(x + width);

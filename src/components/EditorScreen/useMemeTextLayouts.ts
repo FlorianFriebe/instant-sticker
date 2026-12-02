@@ -38,7 +38,7 @@ export function useMemeTextLayouts(
       WaStickerBridge.layoutMemeText(item, latest.current.aspect, PIXEL_WIDTH)
         .then((layout) => {
           done.current.set(id, key);
-          setLayouts((prev) => ({ ...prev, [id]: layout }));
+          setLayouts((prev) => ({ ...prev, [id]: { ...layout, boxW: item.box.w, boxH: item.box.h } }));
         })
         .catch(() => {
           // Off Android: the canvas falls back to an estimate.
