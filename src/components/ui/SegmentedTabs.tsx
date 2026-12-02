@@ -4,12 +4,13 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { haptic, PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 
 export interface SegmentOption<T extends string> {
   value: T;
   label: string;
-  icon?: React.ReactNode;
+  /** Icon before the label; a function gets whether the segment is selected. */
+  icon?: React.ReactNode | ((selected: boolean) => React.ReactNode);
 }
 
 interface SegmentedTabsProps<T extends string> {
@@ -59,7 +60,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, heig
               accessibilityState={{ selected: on }}
               style={styles.cell}
             >
-              {opt.icon}
+              {typeof opt.icon === 'function' ? opt.icon(on) : opt.icon}
               <Text
                 numberOfLines={1}
                 style={[
@@ -99,7 +100,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
-    gap: 4,
+    gap: Space.xs,
   },
   label: { fontSize: FontSize.body },
 });

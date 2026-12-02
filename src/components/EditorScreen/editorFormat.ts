@@ -24,3 +24,8 @@ export function formatClock(ms: number): string {
 export function playbackLengthMs(startMs: number, endMs: number, speed: number): number {
   return speed > 0 ? Math.max(0, endMs - startMs) / speed : 0;
 }
+
+/** 10.5 → "10,5", 24 → "24" (one decimal at most). */
+export function formatNumber(value: number): string {
+  return trimZeros(value.toFixed(1)).replace('.', ',');
+}

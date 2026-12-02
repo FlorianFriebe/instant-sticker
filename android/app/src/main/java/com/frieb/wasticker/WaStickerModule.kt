@@ -73,14 +73,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     )
   }
 
-  /** Text look from the flat keys `textFont`, `textColor`, `outlineColor`, `outlineWidth`, `textBold` … */
+  /** Text look from the flat keys `textFont`, `textColor`, `outlineColor`, `outlinePx`, `textBold` … */
   private fun ReadableMap.memeTextStyle(): MemeTextStyle {
     val defaults = MemeTextStyle()
     return MemeTextStyle(
       font = MemeTextStyle.normalizeFont(optString("textFont")),
       color = StickerColors.parseHex(optString("textColor"), defaults.color),
       outlineColor = StickerColors.parseHex(optString("outlineColor"), defaults.outlineColor),
-      outlineRatio = MemeTextStyle.outlineRatioFor(optString("outlineWidth")),
+      outlinePx = MemeTextStyle.normalizeOutlinePx(optFloat("outlinePx", defaults.outlinePx)),
       bold = optBool("textBold", defaults.bold),
       italic = optBool("textItalic", defaults.italic),
       underline = optBool("textUnderline", defaults.underline),

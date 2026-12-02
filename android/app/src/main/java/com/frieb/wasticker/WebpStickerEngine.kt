@@ -195,10 +195,9 @@ object WebpStickerEngine {
     val text = item.style.displayText(item.text.trim())
     val layout = item.layoutSize()
     val paint = memePaint(item.style, 100f)
-    val outline = item.style.outlineRatio
     return StickerGeometry.fitText(text, rectW * layout.w, rectH * layout.h) { line, size ->
       paint.textSize = size
-      paint.measureText(line) + size * outline
+      paint.measureText(line) + item.style.strokeWidth(size, rectW, rectH)
     }
   }
 
@@ -212,7 +211,7 @@ object WebpStickerEngine {
     canvas.save()
     canvas.rotate(item.rotation, centerX, centerY)
     canvas.scale(scale.w, scale.h, centerX, centerY)
-    drawMemeLines(canvas, item.style, fit, centerX, centerY)
+    drawMemeLines(canvas, item.style, fit, centerX, centerY, rect.width(), rect.height())
     canvas.restore()
   }
 
@@ -222,15 +221,18 @@ object WebpStickerEngine {
     style: MemeTextStyle,
     fit: StickerGeometry.TextFit,
     centerX: Float,
-    centerY: Float
+    centerY: Float,
+    rectW: Float,
+    rectH: Float
   ) {
     val size = fit.size
     val fillPaint = memePaint(style, size).apply { color = style.color }
-    val strokePaint = if (style.outlineRatio > 0f) {
+    val stroke = style.strokeWidth(size, rectW, rectH)
+    val strokePaint = if (stroke > 0f) {
       memePaint(style, size).apply {
         color = style.outlineColor
         this.style = Paint.Style.STROKE
-        strokeWidth = max(1.5f, size * style.outlineRatio)
+        strokeWidth = stroke
         strokeJoin = Paint.Join.ROUND
       }
     } else null
@@ -271,7 +273,7 @@ object WebpStickerEngine {
     if (item.text.isNotBlank()) {
       val canvas = Canvas(bitmap)
       canvas.scale(scale.w, scale.h, w / 2f, h / 2f)
-      drawMemeLines(canvas, item.style, fit, w / 2f, h / 2f)
+      drawMemeLines(canvas, item.style, fit, w / 2f, h / 2f, rectW, rectH)
     }
     return MemeTextImage(bitmap, fit, pad)
   }

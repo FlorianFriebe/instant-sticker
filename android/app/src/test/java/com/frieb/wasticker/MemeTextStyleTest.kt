@@ -24,7 +24,7 @@ class MemeTextStyleTest {
     val style = MemeTextStyle()
     assertEquals(MemeTextStyle.WHITE, style.color)
     assertEquals(MemeTextStyle.BLACK, style.outlineColor)
-    assertEquals(MemeTextStyle.OUTLINE_THICK, style.outlineRatio, 0f)
+    assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, style.outlinePx, 0f)
     assertEquals("MONTAG", style.displayText("Montag"))
   }
 
@@ -34,13 +34,36 @@ class MemeTextStyleTest {
   }
 
   @Test
-  fun outlineLevelsAndFonts() {
-    assertEquals(0f, MemeTextStyle.outlineRatioFor("none"), 0f)
-    assertEquals(MemeTextStyle.OUTLINE_THIN, MemeTextStyle.outlineRatioFor("thin"), 0f)
-    assertEquals(MemeTextStyle.OUTLINE_MEDIUM, MemeTextStyle.outlineRatioFor("medium"), 0f)
-    assertEquals(MemeTextStyle.OUTLINE_THICK, MemeTextStyle.outlineRatioFor(null), 0f)
+  fun outlinePxIsClampedAndFonts() {
+    assertEquals(0f, MemeTextStyle.normalizeOutlinePx(0f), 0f)
+    assertEquals(0f, MemeTextStyle.normalizeOutlinePx(-3f), 0f)
+    assertEquals(7f, MemeTextStyle.normalizeOutlinePx(7f), 0f)
+    assertEquals(MemeTextStyle.MAX_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(99f), 0f)
+    assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(null), 0f)
+    assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(Float.NaN), 0f)
     assertEquals("serif", MemeTextStyle.normalizeFont("serif"))
     assertEquals("meme", MemeTextStyle.normalizeFont("comic"))
+  }
+}
+
+class MemeTextStrokeTest {
+  @Test
+  fun noOutlineDrawsNoStroke() {
+    assertEquals(0f, MemeTextStyle(outlinePx = 0f).strokeWidth(60f, 512f, 512f), 0f)
+  }
+
+  @Test
+  fun strokeIsTwiceTheOutlineOnTheStickerAndScalesWithTheImage() {
+    val style = MemeTextStyle(outlinePx = 4f)
+    assertEquals(8f, style.strokeWidth(60f, 512f, 512f), 0.0001f)
+    // Same look in a 1024 px preview, and in a wide image the longer side counts.
+    assertEquals(16f, style.strokeWidth(120f, 1024f, 512f), 0.0001f)
+  }
+
+  @Test
+  fun strokeStaysReadableOnSmallText() {
+    assertEquals(1.5f, MemeTextStyle(outlinePx = 0.2f).strokeWidth(60f, 512f, 512f), 0f)
+    assertEquals(10f, MemeTextStyle(outlinePx = 12f).strokeWidth(20f, 512f, 512f), 0f)
   }
 }
 

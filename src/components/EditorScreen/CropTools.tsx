@@ -1,63 +1,116 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Sparkle } from 'phosphor-react-native';
-import { useTheme } from '../../ThemeContext';
+import { CircleIcon, Crop, Drop, Square } from 'phosphor-react-native';
 import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
-import { Button, SegmentedTabs } from '../ui';
-import { FORMAT_OPTIONS } from './editorOptions';
-import { ToolSection } from './ToolSection';
+import { ScrubRuler } from '../ui';
+import { ColorPanel } from './ColorPanel';
+import { BORDER_RULER, colorName, CORNER_RULER, PALETTE } from './editorOptions';
+import { formatNumber } from './editorFormat';
+import { FormatTiles, isFullCrop } from './FormatTiles';
+import { ToolDial, type DialItem } from './ToolDial';
+
+export type CropTool = 'format' | 'corner' | 'border' | 'color';
 
 interface CropToolsProps {
+  tool: CropTool;
+  onSelectTool: (tool: CropTool) => void;
   aspectLock: AspectLock;
+  crop: NormalizedCrop;
+  customAspect: { w: number; h: number };
+  onChangeCustomAspect: (next: { w: number; h: number }) => void;
   onSelectAspect: (next: AspectLock) => void;
   onAutoCrop: () => void;
   onApplyPreset: (preset: NormalizedCrop) => void;
+  cornerRadiusRatio: number;
+  onChangeCorner: (ratio: number) => void;
+  borderWidthPx: number;
+  onChangeBorderWidth: (px: number) => void;
+  borderColor: string;
+  onSelectBorderColor: (hex: string) => void;
+  recentColors: string[];
+  onRememberColor: (hex: string) => void;
 }
 
 const FULL_PRESET: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
+const ICON = 20;
 
-/** "Format" (Frei/1:1/4:5/16:9) and "Schnell" (Auto / Voll). */
-export const CropTools: React.FC<CropToolsProps> = ({
-  aspectLock,
-  onSelectAspect,
-  onAutoCrop,
-  onApplyPreset,
-}) => {
-  const { colors } = useTheme();
+const percent = (ratio: number) => `${formatNumber(ratio * 100)} %`;
+const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
+
+/**
+ * "Zuschnitt": a dial of four tools (Format, Rundung, Kontur, Farbe), each
+ * showing its value, with the active tool's controls below.
+ */
+export const CropTools: React.FC<CropToolsProps> = (p) => {
+  const formatValue =
+    p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
+  const items: DialItem<CropTool>[] = [
+    { key: 'format', label: 'Format', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
+    { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <Square size={ICON} color={c} weight="bold" /> },
+    { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <CircleIcon size={ICON} color={c} weight="bold" /> },
+    { key: 'color', label: 'Farbe', value: colorName(p.borderColor), icon: (c) => <Drop size={ICON} color={c} weight="bold" /> },
+  ];
+
   return (
     <View style={styles.stack}>
-      <ToolSection label="Format">
-        <SegmentedTabs
-          options={FORMAT_OPTIONS.map((o) => ({ value: o.value, label: o.label }))}
-          value={aspectLock}
-          onChange={onSelectAspect}
+      <ToolDial items={items} active={p.tool} onSelect={p.onSelectTool} />
+      {p.tool === 'format' ? (
+        <FormatTiles
+          aspectLock={p.aspectLock}
+          crop={p.crop}
+          customAspect={p.customAspect}
+          onChangeCustomAspect={p.onChangeCustomAspect}
+          onSelectAspect={p.onSelectAspect}
+          onAutoCrop={p.onAutoCrop}
+          onFull={() => p.onApplyPreset(FULL_PRESET)}
         />
-      </ToolSection>
-      <ToolSection label="Schnell">
-        <View style={styles.row}>
-          <Button
-            label="Auto"
-            icon={<Sparkle size={14} color={colors.accentOn} weight="fill" />}
-            onPress={onAutoCrop}
-            height={40}
-            style={styles.flex}
-          />
-          <Button
-            label="Voll"
-            variant="secondary"
-            onPress={() => onApplyPreset(FULL_PRESET)}
-            height={40}
-            style={styles.flex}
-          />
-        </View>
-      </ToolSection>
+      ) : null}
+      {p.tool === 'corner' ? (
+        <ScrubRuler
+          value={Math.round(p.cornerRadiusRatio * 1000) / 10}
+          min={CORNER_RULER.min}
+          max={CORNER_RULER.max}
+          step={CORNER_RULER.step}
+          stops={CORNER_RULER.stops}
+          resetValue={CORNER_RULER.reset}
+          onChange={(v) => p.onChangeCorner(v / 100)}
+          format={(v) => `${formatNumber(v)} %`}
+          caption="Rundung"
+          accessibilityLabel="Rundung der Ecken"
+        />
+      ) : null}
+      {p.tool === 'border' ? (
+        <ScrubRuler
+          value={p.borderWidthPx}
+          min={BORDER_RULER.min}
+          max={BORDER_RULER.max}
+          step={BORDER_RULER.step}
+          stops={BORDER_RULER.stops}
+          resetValue={BORDER_RULER.onDefault}
+          onChange={p.onChangeBorderWidth}
+          format={(v) => `${v} px`}
+          caption="Dicke"
+          accessibilityLabel="Dicke der Kontur"
+        />
+      ) : null}
+      {p.tool === 'color' ? (
+        <ColorPanel
+          id="border"
+          value={p.borderColor}
+          onSelect={(hex) => {
+            if (hex) p.onSelectBorderColor(hex);
+          }}
+          swatches={PALETTE}
+          size={32}
+          recent={p.recentColors}
+          onRemember={p.onRememberColor}
+        />
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
-  row: { flexDirection: 'row', gap: Space.sm },
-  flex: { flex: 1 },
 });
