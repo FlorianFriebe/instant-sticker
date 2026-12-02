@@ -874,6 +874,52 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun shareSticker(packIdentifier: String, fileName: String, format: String, target: String, promise: Promise) {
+    worker.execute {
+      try {
+        val fmt = StickerShare.Format.from(format)
+        val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
+        reactContext.startActivity(StickerShare.share(reactContext, file, fmt, target))
+        promise.resolve(true)
+      } catch (e: Exception) {
+        promise.reject("SHARE_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun saveStickerToGallery(packIdentifier: String, fileName: String, format: String, promise: Promise) {
+    worker.execute {
+      try {
+        val fmt = StickerShare.Format.from(format)
+        val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
+        promise.resolve(StickerShare.saveToGallery(reactContext, file, fmt).toString())
+      } catch (e: Exception) {
+        promise.reject("GALLERY_SAVE_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun copyStickerToPack(packIdentifier: String, fileName: String, targetPackIdentifier: String, promise: Promise) {
+    worker.execute {
+      try {
+        StickerShare.copyToPack(reactContext, packIdentifier, fileName, targetPackIdentifier)
+        promise.resolve(serializePacks(StickerPackStore.loadPacks(reactContext)))
+      } catch (e: Exception) {
+        promise.reject("COPY_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
+  fun getShareTargets(promise: Promise) {
+    val arr = Arguments.createArray()
+    StickerShare.installedTargets(reactContext).forEach { arr.pushString(it) }
+    promise.resolve(arr)
+  }
+
+  @ReactMethod
   fun openWhatsApp(promise: Promise) {
     val pm = reactContext.packageManager
     val launch = pm.getLaunchIntentForPackage("com.whatsapp")

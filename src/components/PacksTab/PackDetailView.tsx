@@ -1,25 +1,29 @@
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, PencilSimple, Stack } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { Card, GlassButton } from '../ui';
+import { Card, GlassButton, Toast } from '../ui';
 import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
 import { PackEditView } from './PackEditView';
 import { SelectionActionBar } from './SelectionActionBar';
+import { ShareStickerSheet } from './ShareStickerSheet';
 import { StickerGrid } from './StickerGrid';
 import { UndoBar } from './UndoBar';
 import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
+import { useShareSticker } from './useShareSticker';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
 const ACTION_BAR_SPACE = 96;
 
 interface PackDetailViewProps {
   pack: StickerPackInfo;
+  packs: StickerPackInfo[];
+  onRefresh: () => Promise<void> | void;
   state: PacksTabState;
   onActivatePack: (packIdentifier: string) => void;
   onOpenWhatsApp: () => void;
@@ -27,11 +31,14 @@ interface PackDetailViewProps {
 
 export const PackDetailView: React.FC<PackDetailViewProps> = ({
   pack,
+  packs,
+  onRefresh,
   state,
   onActivatePack,
   onOpenWhatsApp,
 }) => {
   const { colors } = useTheme();
+  const share = useShareSticker(pack.identifier, onRefresh);
   const { multiSelectMode, selectedSticker, selectedFileNames } = state;
   const pending =
     state.pendingDelete?.packId === pack.identifier ? state.pendingDelete : null;
@@ -151,6 +158,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         <SelectionActionBar
           count={1}
           onSetTrayIcon={() => state.setSelectedAsTrayIcon(pack.identifier)}
+          onShare={() => selectedSticker && share.open(selectedSticker)}
           onDelete={() => state.deleteSelectedSticker(pack.identifier)}
         />
       )}
@@ -167,11 +175,45 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           onUndo={state.undoDelete}
         />
       )}
+      {share.message && !pending && (
+        <View style={styles.toast} pointerEvents="none">
+          <Toast message={share.message} />
+        </View>
+      )}
+      <Modal visible={share.sticker != null} transparent animationType="fade" onRequestClose={share.close}>
+        <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+          <Pressable style={styles.flex} onPress={share.close} accessibilityLabel="Schließen" />
+          {share.sticker && (
+            <ShareStickerSheet
+              pack={pack}
+              packs={packs}
+              sticker={share.sticker}
+              format={share.format}
+              onChangeFormat={share.setFormat}
+              target={share.target}
+              onChangeTarget={share.setTarget}
+              installed={share.installed}
+              busy={share.busy}
+              onShare={share.share}
+              onSaveToGallery={share.saveToGallery}
+              onCopyToPack={share.copyToPack}
+            />
+          )}
+        </View>
+      </Modal>
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  flex: { flex: 1 },
+  toast: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    bottom: ACTION_BAR_SPACE + Space.md,
+  },
   glass: {
     borderWidth: 1,
   },

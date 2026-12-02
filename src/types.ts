@@ -126,6 +126,12 @@ export interface StickerItemInfo {
   createdAt: number;
 }
 
+/** "Sticker teilen": sticker (WebP), GIF (animated everywhere) or image (PNG, first frame). */
+export type ShareFormat = 'sticker' | 'gif' | 'image';
+
+/** Direct share targets; 'more' opens the Android share sheet. */
+export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
+
 export interface StickerPackInfo {
   identifier: string;
   name: string;
