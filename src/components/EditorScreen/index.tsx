@@ -8,7 +8,8 @@ import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import { subjectOutlinePreview, type EditorMode } from './editorOptions';
+import type { EditorMode } from './editorOptions';
+import { CutoutCanvasBar } from './CutoutCanvasBar';
 import { EditorTopBar } from './EditorTopBar';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
@@ -79,58 +80,64 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       <EditorTopBar onBack={onBack} onDone={ex.openPreview} />
 
       <View style={[styles.canvasWrap, { paddingBottom: sheet.reservedBottom + Space.lg }]}>
-        <CropCanvas
-          key={media.uri}
-          media={media}
-          crop={s.crop}
-          aspectLock={s.aspectLock}
-          onCommitCrop={s.setCrop}
-          cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
-          borderStyle={cutoutShown ? 'none' : s.borderStyle}
-          borderWidthPx={s.borderWidthPx}
-          cutoutUri={cutoutShown ? s.cutout.activeUri : null}
-          subjectOutline={
-            cutoutShown && s.cutout.outline
-              ? subjectOutlinePreview(s.borderStyle, s.borderColor, s.borderWidthPx)
-              : null
-          }
-          brush={
-            s.mode === 'cutout' && s.cutout.brushing
-              ? {
-                  size: s.cutout.brushSize,
-                  erase: s.cutout.tool === 'erase',
-                  pendingStrokes: s.cutout.pendingStrokes,
-                  onStroke: s.cutout.addStroke,
-                }
-              : null
-          }
-          fitToCrop={s.mode !== 'crop'}
-          texts={texts.texts}
-          textLayouts={textLayouts}
-          selectedTextId={texts.selectedId}
-          textEditing={s.mode === 'text'}
-          onSelectText={texts.select}
-          onEditText={texts.edit}
-          onChangeTextBox={texts.setBox}
-          onUnstretchText={texts.unstretch}
-          borderColor={s.borderColor}
-          videoRenderer={
-            media.kind === 'video'
-              ? (box) => (
-                  <LoopingVideoPreview
-                    uri={media.uri}
-                    startMs={s.trimStartMs}
-                    endMs={s.trimEndMs}
-                    speedMultiplier={s.speedMultiplier}
-                    paused={ex.previewOpen}
-                    scrubMs={s.scrubMs}
-                    onProgressMs={s.setPlayheadMs}
-                    box={box}
-                  />
-                )
-              : undefined
-          }
-        />
+        <View style={styles.canvas}>
+          <CropCanvas
+            key={media.uri}
+            media={media}
+            crop={s.crop}
+            aspectLock={s.aspectLock}
+            onCommitCrop={s.setCrop}
+            cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
+            borderStyle={cutoutShown ? 'none' : s.borderStyle}
+            borderWidthPx={s.borderWidthPx}
+            cutoutUri={cutoutShown ? s.cutout.activeUri : null}
+            subjectOutline={
+              cutoutShown && s.cutout.outlinePx > 0
+                ? { color: s.cutout.outlineColor, radius512: s.cutout.outlinePx }
+                : null
+            }
+            cutoutBackdrop={
+              cutoutShown ? { opacity: s.cutout.backdropOpacity, tint: s.cutout.backdropTint } : null
+            }
+            brush={
+              s.mode === 'cutout' && s.cutout.brushing
+                ? {
+                    size: s.cutout.brushSize,
+                    erase: s.cutout.brushTool === 'erase',
+                    pendingStrokes: s.cutout.pendingStrokes,
+                    onStroke: s.cutout.addStroke,
+                  }
+                : null
+            }
+            fitToCrop={s.mode !== 'crop'}
+            texts={texts.texts}
+            textLayouts={textLayouts}
+            selectedTextId={texts.selectedId}
+            textEditing={s.mode === 'text'}
+            onSelectText={texts.select}
+            onEditText={texts.edit}
+            onChangeTextBox={texts.setBox}
+            onUnstretchText={texts.unstretch}
+            borderColor={s.borderColor}
+            videoRenderer={
+              media.kind === 'video'
+                ? (box) => (
+                    <LoopingVideoPreview
+                      uri={media.uri}
+                      startMs={s.trimStartMs}
+                      endMs={s.trimEndMs}
+                      speedMultiplier={s.speedMultiplier}
+                      paused={ex.previewOpen}
+                      scrubMs={s.scrubMs}
+                      onProgressMs={s.setPlayheadMs}
+                      box={box}
+                    />
+                  )
+                : undefined
+            }
+          />
+          {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
+        </View>
       </View>
 
       <ToolSheet
@@ -187,7 +194,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           />
         )}
 
-        {s.mode === 'cutout' && s.cutout.available && <CutoutTools cutout={s.cutout} />}
+        {s.mode === 'cutout' && s.cutout.available && (
+          <CutoutTools cutout={s.cutout} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
+        )}
 
         {s.mode === 'trim' && isAnimated && (
           <TrimTools
@@ -275,6 +284,7 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  canvas: { flex: 1 },
   canvasWrap: {
     flex: 1,
     paddingHorizontal: Space.lg,

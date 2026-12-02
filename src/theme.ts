@@ -260,11 +260,11 @@ export const Motion = {
 /** Editor layout. */
 export const EditorLayout = {
   /**
-   * Height of the tool area under the editor tabs. "Zuschnitt" and "Text" share
-   * it, so switching between them never makes the sheet jump.
+   * Height of the tool area under the editor tabs. "Zuschnitt", "Text" and
+   * "Freistellen" share it, so switching between them never makes the sheet jump.
    */
   toolsHeight: 224,
-  /** "Freistellen" and "Trimmen" keep their taller layout until they are redesigned. */
+  /** "Trimmen" keeps its taller layout until it is redesigned. */
   toolsHeightTall: 300,
 } as const;
 

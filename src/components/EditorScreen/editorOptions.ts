@@ -66,6 +66,45 @@ export const TEXT_OUTLINE_RULER = {
   ],
 };
 
+/** "Freistellen → Kontur": outline around the subject in px on the 512 sticker (0 = none). */
+export const CUTOUT_OUTLINE_RULER = {
+  min: 0,
+  max: 24,
+  step: 1,
+  reset: 8,
+  stops: [
+    { value: 0, label: 'Aus' },
+    { value: 12, label: 'Mittel' },
+    { value: 24, label: 'Dick' },
+  ],
+};
+
+/** "Freistellen → Hintergrund": how visible the removed part is in the editor, in %. */
+export const CUTOUT_BACKDROP_RULER = {
+  min: 0,
+  max: 100,
+  step: 5,
+  reset: 30,
+  stops: [
+    { value: 0, label: 'Weg' },
+    { value: 30, label: 'Leicht' },
+    { value: 100, label: 'Voll' },
+  ],
+};
+
+/** "Freistellen → Pinsel": brush diameter in dp on screen. */
+export const BRUSH_RULER = {
+  min: 8,
+  max: 60,
+  step: 1,
+  reset: 28,
+  stops: [
+    { value: 8, label: 'Fein' },
+    { value: 34, label: 'Mittel' },
+    { value: 60, label: 'Grob' },
+  ],
+};
+
 export interface SwatchColor {
   label: string;
   hex: string;
@@ -122,30 +161,6 @@ export const SPEED_TICKS = [0.5, 1, 1.5, 2];
 
 /** Most texts one sticker can carry. */
 export const MAX_MEME_TEXTS = 5;
-
-/**
- * Sticker outline around a cut-out, as drawn natively (CutoutGeometry.outlineRadius):
- * colour from the frame setting ("Aus" falls back to white), radius from its thickness.
- */
-export function subjectOutlinePreview(
-  borderStyle: BorderStyle,
-  borderColor: string,
-  borderWidthPx: number
-): { color: string; radius512: number } {
-  const color =
-    borderStyle === 'black'
-      ? Colors.stickerBorderBlack
-      : borderStyle === 'custom'
-      ? borderColor
-      : Colors.stickerBorderWhite;
-  return { color, radius512: cutoutOutlineRadius(borderWidthPx) };
-}
-
-/** Same as CutoutGeometry.outlineRadius in Kotlin: 9 px without frame, else grows with it. */
-export function cutoutOutlineRadius(borderWidthPx: number): number {
-  if (borderWidthPx <= 0) return 9;
-  return Math.min(24, Math.max(3, borderWidthPx * 0.85 + 1.5));
-}
 
 /** Frame style the native renderer expects, derived from thickness and colour. */
 export function borderStyleFor(widthPx: number, hex: string): BorderStyle {

@@ -15,12 +15,14 @@ object CutoutGeometry {
   /** Pixels with alpha at or below this count as background. */
   const val ALPHA_THRESHOLD = 24
 
+  /** Largest outline around a cut-out, in px on the 512 canvas. */
+  const val MAX_OUTLINE_PX = 24
+
   /**
-   * Outline radius on the 512 canvas: 9 px without a frame, otherwise it grows with the frame
-   * thickness (3..24 px). The editor preview uses the same formula (cutoutOutlineRadius).
+   * Outline radius on the 512 canvas: the "Kontur" value of "Freistellen" in px, which the app
+   * sends as `borderWidthPx` with a cut-out (0..24).
    */
-  fun outlineRadius(borderWidthPx: Int): Float =
-    if (borderWidthPx <= 0) 9f else (borderWidthPx * 0.85f + 1.5f).coerceIn(3f, 24f)
+  fun outlineRadius(borderWidthPx: Int): Float = borderWidthPx.coerceIn(0, MAX_OUTLINE_PX).toFloat()
 
   /**
    * Offsets at which the tinted subject is stamped to build an outline of [radius]:

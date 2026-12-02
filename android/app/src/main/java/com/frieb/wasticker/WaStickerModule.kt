@@ -588,6 +588,27 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Empty (fully transparent) cut-out for painting the subject in by hand ("Selbst"). */
+  @ReactMethod
+  fun createBlankCutout(uriString: String, promise: Promise) {
+    worker.execute {
+      try {
+        val res = SubjectCutout.blank(reactContext, Uri.parse(uriString))
+        promise.resolve(
+          Arguments.createMap().apply {
+            putString("cutoutUri", Uri.fromFile(res.file).toString())
+            putInt("width", res.width)
+            putInt("height", res.height)
+          }
+        )
+      } catch (e: SubjectCutout.CutoutException) {
+        promise.reject(e.code, e.message, e)
+      } catch (e: Exception) {
+        promise.reject("CUTOUT_ERR", e.message, e)
+      }
+    }
+  }
+
   /** Brush corrections on a cut-out; returns a new PNG each time. */
   @ReactMethod
   fun refineCutout(options: ReadableMap, promise: Promise) {

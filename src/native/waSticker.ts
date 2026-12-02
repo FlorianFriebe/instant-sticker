@@ -94,6 +94,7 @@ interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
+  createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
   layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;
   refineCutout(options: {
     sourceUri: string;
@@ -262,6 +263,11 @@ export const WaStickerBridge = {
 
   async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
     return requireNative().segmentSubject(uri);
+  },
+
+  /** Transparent cut-out of the image's size, to paint the subject in by hand. */
+  async createBlankCutout(uri: string): Promise<SubjectCutoutResult> {
+    return requireNative().createBlankCutout(uri);
   },
 
   /** Replays brush strokes on the ML cut-out and returns a new PNG. */
