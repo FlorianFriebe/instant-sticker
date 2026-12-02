@@ -7,11 +7,11 @@ import type {
   OutlineWidth,
 } from '../../types';
 
-export type EditorMode = 'crop' | 'style' | 'text' | 'cutout' | 'trim';
+/** "Zuschnitt" holds the crop and the sticker style (corners, border). */
+export type EditorMode = 'crop' | 'text' | 'cutout' | 'trim';
 
 const MODE_LABELS: Record<EditorMode, string> = {
   crop: 'Zuschnitt',
-  style: 'Stil',
   text: 'Text',
   cutout: 'Freistellen',
   trim: 'Trimmen',

@@ -24,8 +24,8 @@ const UNDERLINE_HEIGHT = 3;
 export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, isAnimated }) => {
   const { colors } = useTheme();
   const modes: EditorMode[] = isAnimated
-    ? ['crop', 'style', 'text', 'trim']
-    : ['crop', 'style', 'text', 'cutout'];
+    ? ['crop', 'text', 'trim']
+    : ['crop', 'text', 'cutout'];
   const underline = useSlidingIndicator(modes, mode);
   const drag = useDragToSelect({
     indicator: underline,
