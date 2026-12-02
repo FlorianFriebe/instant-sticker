@@ -202,6 +202,11 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onSelectEmoji={ex.setSelectedEmoji}
         onBackToEdit={ex.closePreview}
         onSave={ex.saveSticker}
+        fullPack={ex.fullPack}
+        followUpPackName={ex.followUpPackName}
+        onReplaceInFullPack={ex.replaceAndSave}
+        onNewPackFromFull={ex.newPackAndSave}
+        onCloseFullPack={ex.closeFullPack}
         onDeleteOriginal={ex.deleteOriginal}
         onOpenWhatsApp={onOpenWhatsApp}
         onDoneNextSticker={() => {

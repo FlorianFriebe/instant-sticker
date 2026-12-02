@@ -131,6 +131,7 @@ interface NativeWaStickerModuleType {
     speedMultiplier: number;
     emojis: string[];
     targetPackIdentifier?: string;
+    replaceFileName?: string;
   }): Promise<CreateStickerResult>;
   getPacks(): Promise<StickerPackInfo[]>;
   createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;
@@ -338,6 +339,7 @@ export const WaStickerBridge = {
       speedMultiplier: input.speedMultiplier,
       emojis: input.emojis.length > 0 ? input.emojis : ['😂'],
       targetPackIdentifier: input.targetPackIdentifier,
+      replaceFileName: input.replaceFileName,
     });
   },
 

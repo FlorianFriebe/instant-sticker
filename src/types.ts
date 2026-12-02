@@ -113,6 +113,8 @@ export interface CreateStickerInput extends StickerStyleConfig {
   kind: MediaKind;
   emojis: string[];
   targetPackIdentifier?: string;
+  /** "Pack voll": replace this sticker of the target pack instead of adding. */
+  replaceFileName?: string;
 }
 
 export interface StickerItemInfo {

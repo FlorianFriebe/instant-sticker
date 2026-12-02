@@ -342,7 +342,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
             preview512 = encoded.previewBitmap,
             animated = encoded.animated,
             emojis = emojis,
-            preferredPackId = targetPackId
+            preferredPackId = targetPackId,
+            replaceFileName = if (options.hasKey("replaceFileName") && !options.isNull("replaceFileName")) {
+              options.getString("replaceFileName")
+            } else null
           )
         } finally {
           if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
