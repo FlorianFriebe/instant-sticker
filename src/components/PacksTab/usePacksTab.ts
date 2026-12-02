@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
+import { usePendingDelete } from './usePendingDelete';
 
 interface UsePacksTabArgs {
   packs: StickerPackInfo[];
@@ -36,6 +37,8 @@ export function usePacksTab({
   const [refreshing, setRefreshing] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
+  const pendingDelete = usePendingDelete(onDeleteSticker);
+
   const activePack = packs.find((p) => p.identifier === selectedPackId) ?? null;
 
   const handleManualRefresh = async () => {
@@ -58,28 +61,12 @@ export function usePacksTab({
     );
   };
 
-  const confirmDeleteSelectedStickers = (packId: string) => {
+  /** Deletes the marked stickers; "Rückgängig" in the undo bar brings them back. */
+  const deleteSelectedStickers = (packId: string) => {
     if (selectedFileNames.length === 0) return;
-    const count = selectedFileNames.length;
-    Alert.alert(
-      `${count} Sticker löschen?`,
-      `Die ${count} markierten Sticker dauerhaft aus diesem Pack entfernen?`,
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        {
-          text: `${count} löschen`,
-          style: 'destructive',
-          onPress: async () => {
-            const toDelete = [...selectedFileNames];
-            setSelectedFileNames([]);
-            setMultiSelectMode(false);
-            for (const fn of toDelete) {
-              await onDeleteSticker(packId, fn);
-            }
-          },
-        },
-      ]
-    );
+    pendingDelete.schedule(packId, [...selectedFileNames]);
+    setSelectedFileNames([]);
+    setMultiSelectMode(false);
   };
 
   const handleSaveNewPack = () => {
@@ -109,6 +96,7 @@ export function usePacksTab({
   };
 
   const closePack = () => {
+    void pendingDelete.commit();
     setSelectedPackId(null);
     setRenaming(false);
     setSelectedSticker(null);
@@ -144,7 +132,7 @@ export function usePacksTab({
 
   const deleteSelectedSticker = (packId: string) => {
     if (!selectedSticker) return;
-    onDeleteSticker(packId, selectedSticker.fileName);
+    pendingDelete.schedule(packId, [selectedSticker.fileName]);
     setSelectedSticker(null);
   };
 
@@ -194,7 +182,9 @@ export function usePacksTab({
     selectedFileNames,
     pressSticker,
     longPressSticker,
-    confirmDeleteSelectedStickers,
+    deleteSelectedStickers,
+    pendingDelete: pendingDelete.pending,
+    undoDelete: pendingDelete.undo,
   };
 }
 

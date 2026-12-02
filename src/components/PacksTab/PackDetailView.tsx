@@ -10,6 +10,8 @@ import { PackDetailHero } from './PackDetailHero';
 import { PackEditView } from './PackEditView';
 import { SelectionActionBar } from './SelectionActionBar';
 import { StickerGrid } from './StickerGrid';
+import { UndoBar } from './UndoBar';
+import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 
@@ -31,7 +33,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 }) => {
   const { colors } = useTheme();
   const { multiSelectMode, selectedSticker, selectedFileNames } = state;
-  const realStickers = pack.stickers.filter((s) => !s.isPlaceholder);
+  const pending =
+    state.pendingDelete?.packId === pack.identifier ? state.pendingDelete : null;
+  const realStickers = pack.stickers.filter(
+    (s) => !s.isPlaceholder && !pending?.fileNames.includes(s.fileName)
+  );
   const showSingleBar = !multiSelectMode && selectedSticker != null;
 
   if (state.renaming) {
@@ -138,7 +144,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       {multiSelectMode && (
         <SelectionActionBar
           count={selectedFileNames.length}
-          onDelete={() => state.confirmDeleteSelectedStickers(pack.identifier)}
+          onDelete={() => state.deleteSelectedStickers(pack.identifier)}
         />
       )}
       {showSingleBar && (
@@ -146,6 +152,19 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           count={1}
           onSetTrayIcon={() => state.setSelectedAsTrayIcon(pack.identifier)}
           onDelete={() => state.deleteSelectedSticker(pack.identifier)}
+        />
+      )}
+      {pending && (
+        <UndoBar
+          key={pending.startedAt}
+          message={
+            pending.fileNames.length === 1
+              ? 'Sticker gelöscht'
+              : `${pending.fileNames.length} Sticker gelöscht`
+          }
+          startedAt={pending.startedAt}
+          durationMs={UNDO_MS}
+          onUndo={state.undoDelete}
         />
       )}
     </View>
