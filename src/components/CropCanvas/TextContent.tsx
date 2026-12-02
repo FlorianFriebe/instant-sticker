@@ -53,6 +53,7 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
           top: (box.y - box.h / 2) * cropH,
           width: box.w * cropW,
           height: box.h * cropH,
+          transform: [{ rotate: `${box.r ?? 0}deg` }],
         },
       ]}
     >

@@ -29,6 +29,8 @@ export interface MemeTextBox {
   y: number;
   w: number;
   h: number;
+  /** Rotation in degrees, clockwise, around the centre. */
+  r?: number;
 }
 
 /** One text on the sticker; `text` may contain line breaks. */

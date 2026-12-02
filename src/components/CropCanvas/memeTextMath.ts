@@ -62,7 +62,7 @@ export function resizeTextBox(
     y = edge.center;
     h = edge.size;
   }
-  return { x, y, w, h };
+  return { ...start, x, y, w, h };
 }
 
 /**
@@ -82,7 +82,7 @@ export function pinchTextBox(
   const hi = Math.min(TEXT_BOX_MAX / start.w, TEXT_BOX_MAX / start.h);
   const f = clamp(factor, lo, Math.max(lo, hi));
   const moved = moveTextBox(start, dx, dy, cropW, cropH);
-  return { ...moved, w: start.w * f, h: start.h * f };
+  return { ...moved, w: start.w * f, h: start.h * f, r: start.r };
 }
 
 /** Size the text is wrapped and sized in before it is stretched to its box. */
@@ -102,6 +102,60 @@ export function textStretchScale(item: Pick<MemeTextItem, 'box' | 'stretch'>): {
 export function isDistorted(item: Pick<MemeTextItem, 'box' | 'stretch'>): boolean {
   const { sx, sy } = textStretchScale(item);
   return Math.abs(sx - 1) > 0.02 || Math.abs(sy - 1) > 0.02;
+}
+
+const RAD = Math.PI / 180;
+
+/**
+ * Like resizeTextBox, for a box turned by `box.r` degrees: the drag is turned
+ * into the box's own axes and the opposite edge stays put on screen.
+ */
+export function resizeRotatedTextBox(
+  start: MemeTextBox,
+  handle: TextBoxHandle,
+  dx: number,
+  dy: number,
+  cropW: number,
+  cropH: number
+): MemeTextBox {
+  const a = (start.r ?? 0) * RAD;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const local = resizeTextBox(start, handle, dx * cos + dy * sin, -dx * sin + dy * cos, cropW, cropH);
+  const cx = (local.x - start.x) * cropW;
+  const cy = (local.y - start.y) * cropH;
+  return {
+    ...local,
+    x: start.x + (cx * cos - cy * sin) / Math.max(1, cropW),
+    y: start.y + (cx * sin + cy * cos) / Math.max(1, cropH),
+  };
+}
+
+/** Angles a turned text snaps to, and how close (degrees) it has to come. */
+const SNAP_EVERY_DEG = 45;
+const SNAP_ANGLE_DEG = 5;
+
+/** Angle in (-180, 180]; snapped to 0°, ±45°, ±90° … when close. */
+export function snapAngle(deg: number): { angle: number; snapped: boolean } {
+  let a = ((deg % 360) + 360) % 360;
+  if (a > 180) a -= 360;
+  const nearest = Math.round(a / SNAP_EVERY_DEG) * SNAP_EVERY_DEG;
+  if (Math.abs(a - nearest) <= SNAP_ANGLE_DEG) return { angle: nearest === -180 ? 180 : nearest, snapped: true };
+  return { angle: a, snapped: false };
+}
+
+/** Distance (dp) at which a moved text snaps to the middle of the sticker. */
+export const SNAP_CENTER_DP = 8;
+
+/** Snaps the box centre to the vertical / horizontal middle of the crop when close. */
+export function snapCenter(
+  box: MemeTextBox,
+  cropW: number,
+  cropH: number
+): { box: MemeTextBox; midX: boolean; midY: boolean } {
+  const midX = Math.abs(box.x - 0.5) * cropW <= SNAP_CENTER_DP;
+  const midY = Math.abs(box.y - 0.5) * cropH <= SNAP_CENTER_DP;
+  return { box: { ...box, x: midX ? 0.5 : box.x, y: midY ? 0.5 : box.y }, midX, midY };
 }
 
 /** Where the n-th new text appears: top, bottom, middle, then in between. */

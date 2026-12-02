@@ -78,12 +78,15 @@ data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
  * One text on the sticker with its own look and box. [text] may contain line breaks.
  * With [stretch] the text is distorted: it is laid out (wrapped and sized) in a box of the frozen
  * size [stretch] and then scaled to [box], so width and height can be pulled apart.
+ * The whole text is then turned by [rotation].
  */
 data class MemeTextItem(
   val text: String,
   val style: MemeTextStyle,
   val box: MemeTextBox,
-  val stretch: TextStretch? = null
+  val stretch: TextStretch? = null,
+  /** Clockwise rotation in degrees around the box centre. */
+  val rotation: Float = 0f
 ) {
   /** Width and height the text is laid out in (fractions of the image). */
   fun layoutSize(): TextStretch {

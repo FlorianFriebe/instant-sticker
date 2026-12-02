@@ -210,6 +210,7 @@ object WebpStickerEngine {
     val centerY = rect.top + rect.height() * box.y
     val scale = item.stretchScale()
     canvas.save()
+    canvas.rotate(item.rotation, centerX, centerY)
     canvas.scale(scale.w, scale.h, centerX, centerY)
     drawMemeLines(canvas, item.style, fit, centerX, centerY)
     canvas.restore()
