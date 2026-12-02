@@ -1,8 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Radii } from '../../theme';
-import { fractionFromValue, valueFromPosition } from './sliderMath';
+import { Motion, Radii } from '../../theme';
+import { crossesDetent, fractionFromValue, valueFromPosition } from './sliderMath';
 
 interface SliderProps {
   value: number;
@@ -21,8 +23,13 @@ interface SliderProps {
 
 const THUMB = 28;
 const DOUBLE_TAP_MS = 280;
+/** Thumb grows a little while held. */
+const THUMB_HELD_SCALE = 1.15;
 
-/** Continuous slider with an orange fill and a white thumb. */
+/**
+ * Continuous slider with an orange fill and a white thumb. The thumb grows while
+ * held, and the slider ticks at both ends and on each tick mark.
+ */
 export function Slider({
   value,
   min,
@@ -38,22 +45,36 @@ export function Slider({
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
   const lastTap = useRef(0);
+  const lastValue = useRef(value);
+  const thumbScale = useSharedValue(1);
+  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ scale: thumbScale.get() }] }));
+
+  const emit = (next: number) => {
+    if (crossesDetent(lastValue.current, next, [min, max, ...ticks])) haptic('tick');
+    lastValue.current = next;
+    onChange(next);
+  };
 
   const toValue = (x: number) =>
     valueFromPosition(x - THUMB / 2, widthRef.current - THUMB, min, max, step);
   const grant = (x: number) => {
+    thumbScale.set(withSpring(THUMB_HELD_SCALE, Motion.press));
+    lastValue.current = value;
     const now = Date.now();
     if (resetValue !== undefined && now - lastTap.current < DOUBLE_TAP_MS) {
       lastTap.current = 0;
-      onChange(resetValue);
+      emit(resetValue);
       onChangeEnd?.(resetValue);
       return;
     }
     lastTap.current = now;
-    onChange(toValue(x));
+    emit(toValue(x));
   };
-  const move = (x: number) => onChange(toValue(x));
-  const release = () => onChangeEnd?.(value);
+  const move = (x: number) => emit(toValue(x));
+  const release = () => {
+    thumbScale.set(withSpring(1, Motion.press));
+    onChangeEnd?.(value);
+  };
 
   const onLayout = (e: LayoutChangeEvent) => {
     widthRef.current = e.nativeEvent.layout.width;
@@ -75,6 +96,7 @@ export function Slider({
       onResponderGrant={(e) => grant(e.nativeEvent.locationX)}
       onResponderMove={(e) => move(e.nativeEvent.locationX)}
       onResponderRelease={release}
+      onResponderTerminate={release}
     >
       <View pointerEvents="none" style={[styles.track, { backgroundColor: colors.segment }]}>
         <View style={[styles.fill, { width: left + THUMB / 2, backgroundColor: colors.accent }]} />
@@ -89,9 +111,9 @@ export function Slider({
           ]}
         />
       ))}
-      <View
+      <Animated.View
         pointerEvents="none"
-        style={[styles.thumb, { left, borderColor: colors.accent, backgroundColor: colors.sheet }]}
+        style={[styles.thumb, { left, borderColor: colors.accent, backgroundColor: colors.sheet }, thumbStyle]}
       />
     </View>
   );

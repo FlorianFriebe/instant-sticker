@@ -1,6 +1,7 @@
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun } from 'phosphor-react-native';
+import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
 import type { OverlaySettings } from '../types';
@@ -50,6 +51,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onAddQuickTile,
 }) => {
   const { colors, mode, setMode } = useTheme();
+  const [hapticsOn, setHapticsOn] = useHapticsSetting();
   const iconColor = colors.textPrimary;
   const appearanceOptions: SegmentOption<AppearanceMode>[] = [
     { value: 'system', label: 'System', icon: <CircleHalf size={14} color={iconColor} weight="bold" /> },
@@ -76,6 +78,21 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <Card style={styles.card}>
               <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Erscheinungsbild</Text>
               <SegmentedTabs options={appearanceOptions} value={mode} onChange={setMode} height={36} />
+            </Card>
+            <Card style={styles.listCard}>
+              <SettingsRow
+                icon={<Vibrate size={18} color={iconColor} weight="bold" />}
+                title="Vibration"
+                subtitle="Leichtes Feedback beim Wechseln von Tabs, Ziehen und Speichern."
+                right={
+                  <Switch
+                    value={hapticsOn}
+                    onValueChange={setHapticsOn}
+                    trackColor={{ false: colors.segment, true: colors.accent }}
+                    thumbColor={Brand.white}
+                  />
+                }
+              />
             </Card>
           </View>
 

@@ -23,3 +23,14 @@ export function fractionFromValue(value: number, min: number, max: number): numb
   if (max <= min) return 0;
   return (clamp(value, min, max) - min) / (max - min);
 }
+
+/**
+ * True when moving from `prev` to `next` lands on or crosses one of the
+ * `detents` (ends, tick marks), i.e. when the slider should tick.
+ */
+export function crossesDetent(prev: number, next: number, detents: number[]): boolean {
+  if (prev === next) return false;
+  const lo = Math.min(prev, next);
+  const hi = Math.max(prev, next);
+  return detents.some((d) => d !== prev && d >= lo && d <= hi);
+}

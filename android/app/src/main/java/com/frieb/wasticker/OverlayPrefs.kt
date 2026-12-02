@@ -16,6 +16,7 @@ object OverlayPrefs {
   private const val KEY_INBOX = "captured_inbox_json"
   private const val KEY_APPEARANCE = "appearance_mode"
   private const val KEY_ONBOARDING_DONE = "onboarding_done"
+  private const val KEY_HAPTICS = "haptics_enabled"
   private val APPEARANCE_MODES = setOf("system", "light", "dark")
 
   data class CapturedItem(
@@ -47,6 +48,14 @@ object OverlayPrefs {
 
   fun setOnboardingDone(context: Context, done: Boolean) {
     prefs(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
+  }
+
+  /** "Vibration" setting for haptic feedback in the UI; on by default. */
+  fun isHapticsEnabled(context: Context): Boolean =
+    prefs(context).getBoolean(KEY_HAPTICS, true)
+
+  fun setHapticsEnabled(context: Context, enabled: Boolean) {
+    prefs(context).edit().putBoolean(KEY_HAPTICS, enabled).apply()
   }
 
   fun normalizeAppearanceMode(mode: String?): String =

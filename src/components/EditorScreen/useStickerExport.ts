@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import { isPackFull, nextPackName } from '../PreviewExportModal/packLimits';
 import type {
@@ -92,6 +93,7 @@ export function useStickerExport({
         replaceFileName: opts.replaceFileName,
       });
       setSaveResult(res);
+      haptic('success');
       setSelectedPackId(res.packIdentifier);
       await onPacksUpdated();
       if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);

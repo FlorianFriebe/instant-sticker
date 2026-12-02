@@ -1,0 +1,97 @@
+import { useEffect, useRef } from 'react';
+import { usePanGesture } from 'react-native-gesture-handler';
+import { useSharedValue } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { Motion } from '../theme';
+import { haptic } from './haptics';
+import { rubberBand } from './rubberBand';
+import type { ItemLayout, SlidingIndicator } from './useSlidingIndicator';
+
+interface DragToSelectOptions {
+  indicator: SlidingIndicator;
+  keys: readonly string[];
+  activeKey: string;
+  onSelect: (key: string) => void;
+}
+
+/** Index of the item whose centre is closest to `x`. */
+function nearestItem(items: ItemLayout[], x: number): number {
+  'worklet';
+  let best = 0;
+  let bestDist = Number.MAX_VALUE;
+  for (let i = 0; i < items.length; i++) {
+    const d = Math.abs(items[i].x + items[i].width / 2 - x);
+    if (d < bestDist) {
+      bestDist = d;
+      best = i;
+    }
+  }
+  return best;
+}
+
+/**
+ * Horizontal drag across a tab row: the indicator follows the finger, resists
+ * past the first/last item (rubber band), ticks when it crosses onto another
+ * item and snaps there on release. A quick flick moves one item further.
+ * Taps still go to the items; the pan only activates after `Motion.swipeActivate`.
+ */
+export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragToSelectOptions) {
+  const { items, left, right } = indicator;
+  const startLeft = useSharedValue(0);
+  const width = useSharedValue(0);
+  const hovered = useSharedValue(0);
+  const activeIndex = Math.max(0, keys.indexOf(activeKey));
+
+  // Latest values for the JS-side callbacks.
+  const latest = useRef({ keys, activeKey, onSelect, settle: indicator.settle });
+  useEffect(() => {
+    latest.current = { keys, activeKey, onSelect, settle: indicator.settle };
+  });
+
+  const finish = (index: number) => {
+    const { keys: k, activeKey: current, onSelect: select, settle } = latest.current;
+    const key = k[index];
+    if (key === undefined) return;
+    if (key !== current) select(key);
+    // Same key: the effect in useSlidingIndicator won't fire, so settle here.
+    settle(key);
+  };
+
+  return usePanGesture({
+    activeOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
+    failOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
+    onActivate: () => {
+      'worklet';
+      startLeft.set(left.get());
+      width.set(right.get() - left.get());
+      hovered.set(activeIndex);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      const list = items.get();
+      if (list.length === 0) return;
+      const first = list[0].x;
+      const last = list[list.length - 1].x + list[list.length - 1].width - width.get();
+      const span = list[list.length - 1].x + list[list.length - 1].width - first;
+      const x = rubberBand(startLeft.get() + e.translationX, first, last, span, Motion.rubberBand);
+      left.set(x);
+      right.set(x + width.get());
+      const idx = nearestItem(list, x + width.get() / 2);
+      if (idx !== hovered.get()) {
+        hovered.set(idx);
+        scheduleOnRN(haptic, 'tick');
+      }
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      const list = items.get();
+      if (list.length === 0) return;
+      let idx = hovered.get();
+      const flick = Math.abs(e.velocityX) > Motion.swipeCommitVelocity * 2;
+      if (flick && idx === activeIndex) {
+        idx = Math.min(list.length - 1, Math.max(0, idx + (e.velocityX > 0 ? 1 : -1)));
+      }
+      scheduleOnRN(finish, idx);
+    },
+  });
+}

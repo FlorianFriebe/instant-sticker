@@ -1,7 +1,9 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import React, { useEffect } from 'react';
+import { StyleSheet, Text } from 'react-native';
+import { interpolateColor, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 
 interface ChipProps {
   label: string;
@@ -10,22 +12,33 @@ interface ChipProps {
   icon?: React.ReactNode;
 }
 
-/** Filter or option chip; selected chips are anthracite (light) / white (dark). */
+/**
+ * Filter or option chip; selected chips are anthracite (light) / white (dark).
+ * Springs down on press, ticks, and cross-fades its fill when selected.
+ */
 export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
   const { colors } = useTheme();
+  const on = useSharedValue(selected ? 1 : 0);
+  useEffect(() => {
+    on.set(withTiming(selected ? 1 : 0, { duration: Motion.fadeMs }));
+  }, [selected, on]);
+  const fill = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(on.get(), [0, 1], [colors.card, colors.inverse]),
+  }));
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={!onPress}
+      hapticOnPress="select"
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      style={[styles.chip, { backgroundColor: selected ? colors.inverse : colors.card }]}
+      style={[styles.chip, fill]}
     >
       {icon}
       <Text style={[styles.label, { color: selected ? colors.inverseText : colors.textPrimary }]}>
         {label}
       </Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

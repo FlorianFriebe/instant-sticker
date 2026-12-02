@@ -8,6 +8,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BottomNav, type MainTab } from './src/components/BottomNav';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
@@ -18,6 +19,7 @@ import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
+import { loadHapticsSetting } from './src/motion';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { Colors } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
@@ -71,6 +73,7 @@ function AppContent() {
     let mounted = true;
 
     const bootstrap = async () => {
+      loadHapticsSetting();
       WaStickerBridge.isOnboardingDone()
         .then((done) => mounted && setShowOnboarding(!done))
         .catch(() => mounted && setShowOnboarding(false));
@@ -352,13 +355,18 @@ function AppContent() {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AppContent />
-    </ThemeProvider>
+    <GestureHandlerRootView style={styles.root}>
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 
 const styles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
   safe: {
     flex: 1,
     paddingTop:

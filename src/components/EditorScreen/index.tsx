@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { Sparkle } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
@@ -7,17 +7,21 @@ import type { LoadedMedia, StickerPackInfo } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
-import { BottomSheet } from '../ui';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import { modeLabel, subjectOutlinePreview } from './editorOptions';
+import { modeLabel, subjectOutlinePreview, type EditorMode } from './editorOptions';
 import { EditorTopBar } from './EditorTopBar';
-import { ModeBar } from './ModeBar';
 import { StyleTools } from './StyleTools';
 import { TextTools } from './TextTools';
+import { ToolSheet } from './ToolSheet';
 import { TrimTools } from './TrimTools';
 import { useEditorSettings } from './useEditorSettings';
 import { useStickerExport } from './useStickerExport';
+import { useToolSheet } from './useToolSheet';
+import { useTabDirection } from '../../motion';
+
+/** Left-to-right order of all editor tabs, for the slide direction. */
+const MODE_ORDER: EditorMode[] = ['crop', 'style', 'text', 'cutout', 'trim'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -47,6 +51,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     onPacksUpdated,
   });
 
+  const sheet = useToolSheet();
+  const toolDirection = useTabDirection(MODE_ORDER, s.mode);
+
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const cutoutShown = s.cutout.active && !s.cutout.showOriginal;
 
@@ -60,7 +67,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <EditorTopBar title={modeLabel(s.mode)} onBack={onBack} onDone={ex.openPreview} />
 
-      <View style={styles.canvasWrap}>
+      <View style={[styles.canvasWrap, { paddingBottom: sheet.reservedBottom + Space.lg }]}>
         <CropCanvas
           key={media.uri}
           media={media}
@@ -117,69 +124,74 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         </View>
       </View>
 
-      <BottomSheet>
-        <ModeBar mode={s.mode} onSelectMode={s.setMode} isAnimated={isAnimated} />
-        <ScrollView
-          style={styles.toolScroll}
-          contentContainerStyle={styles.toolPanel}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {s.mode === 'crop' && (
-            <CropTools
-              aspectLock={s.aspectLock}
-              onSelectAspect={s.selectAspect}
-              onAutoCrop={s.runSmartAutoCrop}
-              onApplyPreset={s.applyCropPreset}
-            />
-          )}
+      <ToolSheet
+        mode={s.mode}
+        onSelectMode={s.setMode}
+        isAnimated={isAnimated}
+        collapsed={sheet.collapsed}
+        onToggle={sheet.toggle}
+        onExpand={sheet.expand}
+        drag={sheet.drag}
+        sheetStyle={sheet.sheetStyle}
+        toolsStyle={sheet.toolsStyle}
+        onSheetLayout={sheet.onSheetLayout}
+        onToolsLayout={sheet.onToolsLayout}
+        direction={toolDirection}
+      >
+        {s.mode === 'crop' && (
+          <CropTools
+            aspectLock={s.aspectLock}
+            onSelectAspect={s.selectAspect}
+            onAutoCrop={s.runSmartAutoCrop}
+            onApplyPreset={s.applyCropPreset}
+          />
+        )}
 
-          {s.mode === 'style' && (
-            <StyleTools
-              cornerRadiusRatio={s.cornerRadiusRatio}
-              onSelectCorner={s.setCornerRadiusRatio}
-              borderStyle={s.borderStyle}
-              onSelectBorder={s.setBorderStyle}
-              borderColor={s.borderColor}
-              onSelectBorderColor={s.setBorderColor}
-              recentColors={s.recentColors}
-              onRememberColor={s.rememberColor}
-              thickBorder={s.thickBorder}
-              onToggleThickBorder={s.toggleThickBorder}
-            />
-          )}
+        {s.mode === 'style' && (
+          <StyleTools
+            cornerRadiusRatio={s.cornerRadiusRatio}
+            onSelectCorner={s.setCornerRadiusRatio}
+            borderStyle={s.borderStyle}
+            onSelectBorder={s.setBorderStyle}
+            borderColor={s.borderColor}
+            onSelectBorderColor={s.setBorderColor}
+            recentColors={s.recentColors}
+            onRememberColor={s.rememberColor}
+            thickBorder={s.thickBorder}
+            onToggleThickBorder={s.toggleThickBorder}
+          />
+        )}
 
-          {s.mode === 'text' && (
-            <TextTools
-              topText={s.topText}
-              onChangeTopText={s.setTopText}
-              bottomText={s.bottomText}
-              onChangeBottomText={s.setBottomText}
-              onResetPositions={s.resetTextBoxes}
-              textStyle={s.textStyle}
-              onChangeTextStyle={s.updateTextStyle}
-              recentColors={s.recentColors}
-              onRememberColor={s.rememberColor}
-            />
-          )}
+        {s.mode === 'text' && (
+          <TextTools
+            topText={s.topText}
+            onChangeTopText={s.setTopText}
+            bottomText={s.bottomText}
+            onChangeBottomText={s.setBottomText}
+            onResetPositions={s.resetTextBoxes}
+            textStyle={s.textStyle}
+            onChangeTextStyle={s.updateTextStyle}
+            recentColors={s.recentColors}
+            onRememberColor={s.rememberColor}
+          />
+        )}
 
-          {s.mode === 'cutout' && s.cutout.available && <CutoutTools cutout={s.cutout} />}
+        {s.mode === 'cutout' && s.cutout.available && <CutoutTools cutout={s.cutout} />}
 
-          {s.mode === 'trim' && isAnimated && (
-            <TrimTools
-              durationMs={media.durationMs}
-              trimStartMs={s.trimStartMs}
-              trimEndMs={s.trimEndMs}
-              playheadMs={s.playheadMs}
-              thumbnails={s.timelineThumbs}
-              onChangeRange={s.setTrimRange}
-              onScrubChange={s.setScrubMs}
-              speedMultiplier={s.speedMultiplier}
-              onSelectSpeed={s.setSpeedMultiplier}
-            />
-          )}
-        </ScrollView>
-      </BottomSheet>
+        {s.mode === 'trim' && isAnimated && (
+          <TrimTools
+            durationMs={media.durationMs}
+            trimStartMs={s.trimStartMs}
+            trimEndMs={s.trimEndMs}
+            playheadMs={s.playheadMs}
+            thumbnails={s.timelineThumbs}
+            onChangeRange={s.setTrimRange}
+            onScrubChange={s.setScrubMs}
+            speedMultiplier={s.speedMultiplier}
+            onSelectSpeed={s.setSpeedMultiplier}
+          />
+        )}
+      </ToolSheet>
 
       {/* Large 512x512 Preview & Export Sheet */}
       <PreviewExportModal
@@ -263,12 +275,5 @@ const styles = StyleSheet.create({
     color: Colors.white,
     fontFamily: Fonts.semibold,
     fontSize: FontSize.xs,
-  },
-  /** Long tabs (Text with colour picker) scroll inside the sheet instead of hiding the canvas. */
-  toolScroll: {
-    maxHeight: 380,
-  },
-  toolPanel: {
-    paddingTop: Space.xs,
   },
 });
