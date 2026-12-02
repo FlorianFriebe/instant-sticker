@@ -9,16 +9,12 @@ import kotlin.math.hypot
 class CutoutGeometryTest {
 
   @Test
-  fun outlineRadiusFollowsBorderThickness() {
-    assertEquals(9f, CutoutGeometry.outlineRadius(0), 0f)
-    assertEquals(9.15f, CutoutGeometry.outlineRadius(9), 0.001f)
-    assertEquals(15.1f, CutoutGeometry.outlineRadius(16), 0.001f)
-    assertEquals(3f, CutoutGeometry.outlineRadius(1), 0f)
-    assertEquals(21.9f, CutoutGeometry.outlineRadius(24), 0.001f)
-    // Thicker frames never give a thinner outline.
-    for (px in 1 until 28) {
-      assert(CutoutGeometry.outlineRadius(px + 1) >= CutoutGeometry.outlineRadius(px))
-    }
+  fun outlineRadiusIsTheKonturValue() {
+    assertEquals(0f, CutoutGeometry.outlineRadius(0), 0f)
+    assertEquals(0f, CutoutGeometry.outlineRadius(-4), 0f)
+    assertEquals(8f, CutoutGeometry.outlineRadius(8), 0f)
+    assertEquals(24f, CutoutGeometry.outlineRadius(24), 0f)
+    assertEquals(24f, CutoutGeometry.outlineRadius(40), 0f)
   }
 
   @Test

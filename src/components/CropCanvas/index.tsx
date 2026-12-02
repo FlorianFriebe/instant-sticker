@@ -47,6 +47,11 @@ interface CropCanvasProps {
   cutoutUri?: string | null;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
   subjectOutline?: { color: string; radius512: number } | null;
+  /**
+   * With a cut-out: the removed background stays faintly visible in the editor
+   * (`opacity` 0..1, optional `tint` laid over it). Never part of the sticker.
+   */
+  cutoutBackdrop?: { opacity: number; tint: string | null } | null;
   /** "Freistellen" brush: when set, touches paint instead of cropping. */
   brush?: {
     size: number;
@@ -82,6 +87,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   borderColor = '#FFFFFF',
   cutoutUri = null,
   subjectOutline = null,
+  cutoutBackdrop = null,
   brush = null,
   videoRenderer,
 }) => {
@@ -116,6 +122,26 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             videoRenderer(imgBox)
           ) : (
             <>
+              {cutoutUri && cutoutBackdrop && cutoutBackdrop.opacity > 0 ? (
+                <View
+                  pointerEvents="none"
+                  style={[
+                    styles.media,
+                    {
+                      left: imgBox.left,
+                      top: imgBox.top,
+                      width: imgBox.width,
+                      height: imgBox.height,
+                      opacity: cutoutBackdrop.opacity,
+                    },
+                  ]}
+                >
+                  <Image source={{ uri: media.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+                  {cutoutBackdrop.tint ? (
+                    <View style={[StyleSheet.absoluteFill, styles.tint, { backgroundColor: cutoutBackdrop.tint }]} />
+                  ) : null}
+                </View>
+              ) : null}
               {cutoutUri && subjectOutline ? (
                 <SubjectOutline
                   uri={cutoutUri}
@@ -204,4 +230,6 @@ const styles = StyleSheet.create({
   media: {
     position: 'absolute',
   },
+  /** Tint over the faint background of a cut-out. */
+  tint: { opacity: 0.5 },
 });

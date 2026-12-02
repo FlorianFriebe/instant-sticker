@@ -1,138 +1,211 @@
-import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { Sparkle } from 'phosphor-react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { CaretLeft, CircleIcon, Eye, PaintBrush } from 'phosphor-react-native';
+import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { SegmentedTabs, Slider } from '../ui';
-import { ToolSection } from './ToolSection';
-import { BRUSH_MAX, BRUSH_MIN, type CutoutState } from './useCutout';
+import { ScrubRuler, SegmentedTabs } from '../ui';
+import { ColorPanel } from './ColorPanel';
+import { CutoutModeTiles } from './CutoutModeTiles';
+import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from './editorOptions';
+import type { CutoutMethod, CutoutState } from './useCutout';
 
 interface CutoutToolsProps {
   cutout: CutoutState;
+  recentColors: string[];
+  onRememberColor: (hex: string) => void;
 }
 
-type CutoutMode = 'off' | 'auto' | 'keep' | 'erase';
+type CutoutTab = 'brush' | 'backdrop' | 'outline';
 
-const MODE_OPTIONS: { value: CutoutMode; label: string }[] = [
-  { value: 'off', label: 'Aus' },
-  { value: 'auto', label: 'Auto' },
-  { value: 'keep', label: 'Behalten' },
-  { value: 'erase', label: 'Entfernen' },
-];
+const ICON = 15;
+const COLOR_DOT = 24;
+const SWATCHES = PALETTE.slice(0, 6);
 
 /**
- * "Freistellen" tab: background removal on/off, brush to keep or erase areas,
- * sticker outline and "Vorher" peek.
+ * "Freistellen": three ways to cut out (Auto, Auto + Pinsel, Selbst), then
+ * sub-tabs for the brush size, how the removed background shows in the editor
+ * (visibility and tint) and the outline around the subject (px and colour).
  */
-export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout }) => {
+export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, onRememberColor }) => {
   const { colors } = useTheme();
+  const [tab, setTab] = useState<CutoutTab>('outline');
+  const [colorOpen, setColorOpen] = useState(false);
+  const [pending, setPending] = useState<CutoutMethod | null>(null);
   const loading = cutout.status === 'loading';
-  const mode: CutoutMode = cutout.active || loading ? cutout.tool : 'off';
+  const shownTab: CutoutTab = tab === 'brush' && !cutout.brushing ? 'outline' : tab;
 
-  const selectMode = (m: CutoutMode) => {
-    if (m === 'off') {
-      cutout.setActive(false);
-      return;
-    }
-    if (!cutout.active) cutout.setActive(true);
-    cutout.setTool(m);
+  const select = async (m: CutoutMethod) => {
+    const turningOff = cutout.active && m === cutout.method;
+    setPending(turningOff ? null : m);
+    setColorOpen(false);
+    await cutout.selectMethod(m);
+    setPending(null);
+    if (!turningOff && m !== 'auto') setTab('brush');
   };
 
-  const status = loading ? (
-    <View style={styles.statusRow}>
-      <ActivityIndicator size="small" color={colors.accent} />
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>Motiv wird erkannt …</Text>
-    </View>
-  ) : cutout.status === 'error' && cutout.error ? (
-    <Text style={[styles.hint, { color: colors.danger }]}>{cutout.error}</Text>
-  ) : cutout.brushing ? (
-    <Text style={[styles.hint, { color: colors.textSecondary }]}>
-      Mit dem Finger übers Bild malen. Der Pinsel korrigiert die Auswahl.
-    </Text>
-  ) : cutout.active ? (
-    <View style={styles.statusRow}>
-      <Sparkle size={14} color={colors.accent} weight="fill" />
-      <Text style={[styles.status, { color: colors.textPrimary }]}>Motiv erkannt</Text>
-    </View>
-  ) : (
-    <Text style={[styles.hint, { color: colors.textSecondary }]}>
-      Entfernt den Hintergrund direkt auf dem Handy. Kostenlos, ohne Upload.
-    </Text>
+  const icon = (Glyph: typeof Eye) =>
+    function TabIcon(on: boolean) {
+      return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
+    };
+
+  const colorButton = (hex: string | null, label: string) => (
+    <PressableScale
+      onPress={() => {
+        haptic('select');
+        setColorOpen(true);
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[styles.chip, { backgroundColor: colors.segment }]}
+    >
+      <View
+        style={[
+          styles.colorDot,
+          { backgroundColor: hex ?? colors.segment, borderColor: colors.segmentOn },
+        ]}
+      />
+      <Text style={[styles.chipLabel, { color: colors.textPrimary }]}>Farbe</Text>
+    </PressableScale>
   );
+
+  const backChip = (label: string) => (
+    <PressableScale
+      onPress={() => {
+        haptic('select');
+        setColorOpen(false);
+      }}
+      accessibilityRole="button"
+      accessibilityLabel="Zurück"
+      style={[styles.chip, styles.back, { backgroundColor: colors.segment }]}
+    >
+      <CaretLeft size={14} color={colors.textPrimary} weight="bold" />
+      <Text style={[styles.chipLabel, { color: colors.textPrimary }]}>{label}</Text>
+    </PressableScale>
+  );
+
+  const percent = Math.round(cutout.backdropOpacity * 100);
+  const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
+
+  let body: React.ReactNode = null;
+  if (loading) {
+    body = (
+      <View style={styles.statusRow}>
+        <ActivityIndicator size="small" color={colors.accent} />
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>
+          {pending === 'manual' ? 'Bild wird vorbereitet …' : 'Motiv wird erkannt …'}
+        </Text>
+      </View>
+    );
+  } else if (cutout.status === 'error' && cutout.error && !cutout.active) {
+    body = <Text style={[styles.hint, { color: colors.danger }]}>{cutout.error}</Text>;
+  } else if (!cutout.active) {
+    body = (
+      <Text style={[styles.hint, { color: colors.textSecondary }]}>
+        Entfernt den Hintergrund direkt auf dem Handy. Kostenlos, ohne Upload.
+      </Text>
+    );
+  } else if (shownTab === 'brush') {
+    body = (
+      <ScrubRuler
+        value={cutout.brushSize}
+        min={BRUSH_RULER.min}
+        max={BRUSH_RULER.max}
+        step={BRUSH_RULER.step}
+        stops={BRUSH_RULER.stops}
+        resetValue={BRUSH_RULER.reset}
+        onChange={cutout.setBrushSize}
+        format={(v) => `${v} px`}
+        caption="Pinsel"
+        accessibilityLabel="Pinselgröße"
+      />
+    );
+  } else if (shownTab === 'backdrop' && colorOpen) {
+    body = (
+      <ColorPanel
+        id="cutout-backdrop"
+        value={cutout.backdropTint}
+        onSelect={cutout.setBackdropTint}
+        allowNone
+        swatches={SWATCHES.slice(0, 5)}
+        size={26}
+        recent={recentColors}
+        onRemember={onRememberColor}
+        leading={backChip(`${percent} %`)}
+      />
+    );
+  } else if (shownTab === 'backdrop') {
+    body = (
+      <ScrubRuler
+        value={percent}
+        min={CUTOUT_BACKDROP_RULER.min}
+        max={CUTOUT_BACKDROP_RULER.max}
+        step={CUTOUT_BACKDROP_RULER.step}
+        stops={CUTOUT_BACKDROP_RULER.stops}
+        resetValue={CUTOUT_BACKDROP_RULER.reset}
+        onChange={(v) => cutout.setBackdropOpacity(v / 100)}
+        format={(v) => `${v} %`}
+        caption="sichtbar"
+        accessibilityLabel="Sichtbarkeit des entfernten Hintergrunds"
+        accessory={colorButton(cutout.backdropTint, 'Farbe des Hintergrunds')}
+      />
+    );
+  } else if (colorOpen) {
+    body = (
+      <ColorPanel
+        id="cutout-outline"
+        value={cutout.outlineColor}
+        onSelect={(hex) => {
+          if (!hex) return;
+          cutout.setOutlineColor(hex);
+          if (cutout.outlinePx <= 0) cutout.setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
+        }}
+        swatches={SWATCHES}
+        size={26}
+        recent={recentColors}
+        onRemember={onRememberColor}
+        leading={backChip(pxLabel(cutout.outlinePx))}
+      />
+    );
+  } else {
+    body = (
+      <ScrubRuler
+        value={cutout.outlinePx}
+        min={CUTOUT_OUTLINE_RULER.min}
+        max={CUTOUT_OUTLINE_RULER.max}
+        step={CUTOUT_OUTLINE_RULER.step}
+        stops={CUTOUT_OUTLINE_RULER.stops}
+        resetValue={CUTOUT_OUTLINE_RULER.reset}
+        onChange={cutout.setOutlinePx}
+        format={pxLabel}
+        caption="Kontur"
+        accessibilityLabel="Dicke der Kontur ums Motiv"
+        accessory={colorButton(cutout.outlineColor, 'Farbe der Kontur')}
+      />
+    );
+  }
+
+  const tabs = [
+    ...(cutout.brushing ? [{ value: 'brush' as const, label: 'Pinsel', icon: icon(PaintBrush) }] : []),
+    { value: 'backdrop' as const, label: 'Hintergrund', icon: icon(Eye) },
+    { value: 'outline' as const, label: 'Kontur', icon: icon(CircleIcon) },
+  ];
 
   return (
     <View style={styles.stack}>
-      <ToolSection label="Modus">
-        <SegmentedTabs<CutoutMode>
+      <CutoutModeTiles method={cutout.active ? cutout.method : null} pending={pending} onSelect={select} />
+      {cutout.active && !loading ? (
+        <SegmentedTabs<CutoutTab>
           height={36}
-          options={MODE_OPTIONS}
-          value={mode}
-          onChange={selectMode}
+          options={tabs}
+          value={shownTab}
+          onChange={(t) => {
+            setColorOpen(false);
+            setTab(t);
+          }}
         />
-        {status}
-      </ToolSection>
-
-      {cutout.brushing ? (
-        <ToolSection label="Pinselgröße" value={`${Math.round(cutout.brushSize)} px`}>
-          <Slider
-            value={cutout.brushSize}
-            min={BRUSH_MIN}
-            max={BRUSH_MAX}
-            step={1}
-            onChange={cutout.setBrushSize}
-            accessibilityLabel="Pinselgröße"
-          />
-        </ToolSection>
       ) : null}
-
-      {cutout.active && cutout.strokes.length > 0 ? (
-        <View style={styles.linkRow}>
-          <Pressable onPress={cutout.undoStroke} accessibilityRole="button" hitSlop={8}>
-            <Text style={[styles.link, { color: colors.accent }]}>Rückgängig</Text>
-          </Pressable>
-          <Pressable onPress={cutout.resetStrokes} accessibilityRole="button" hitSlop={8}>
-            <Text style={[styles.link, { color: colors.textSecondary }]}>
-              Korrekturen verwerfen
-            </Text>
-          </Pressable>
-        </View>
-      ) : null}
-
-      {cutout.active ? (
-        <>
-          <ToolSection label="Sticker-Umriss">
-            <View style={styles.switchRow}>
-              <Text style={[styles.hint, styles.grow, { color: colors.textSecondary }]}>
-                Rand ums Motiv. Farbe und Dicke unter „Zuschnitt“.
-              </Text>
-              <Switch
-                value={cutout.outline}
-                onValueChange={cutout.setOutline}
-                trackColor={{ true: colors.accent, false: colors.segment }}
-                thumbColor={colors.accentOn}
-              />
-            </View>
-          </ToolSection>
-          <Pressable
-            onPressIn={() => cutout.setShowOriginal(true)}
-            onPressOut={() => cutout.setShowOriginal(false)}
-            accessibilityRole="button"
-            accessibilityHint="Gedrückt halten zeigt das Original"
-            style={({ pressed }) => [
-              styles.peek,
-              { backgroundColor: pressed ? colors.inverse : colors.segment },
-            ]}
-          >
-            {({ pressed }) => (
-              <Text
-                style={[styles.peekLabel, { color: pressed ? colors.inverseText : colors.textPrimary }]}
-              >
-                Gedrückt halten: Vorher
-              </Text>
-            )}
-          </Pressable>
-        </>
-      ) : null}
+      {body}
     </View>
   );
 };
@@ -140,17 +213,17 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout }) => {
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  status: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
-  grow: { flex: 1 },
-  linkRow: { flexDirection: 'row', justifyContent: 'space-between' },
-  link: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  switchRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
-  peek: {
-    height: 40,
+  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
+  chip: {
+    height: 32,
+    paddingLeft: Space.xs,
+    paddingRight: Space.md,
     borderRadius: Radii.pill,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
+    gap: Space.sm,
   },
-  peekLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
+  back: { paddingLeft: Space.sm, gap: Space.xs },
+  colorDot: { width: COLOR_DOT, height: COLOR_DOT, borderRadius: Radii.pill, borderWidth: 2 },
+  chipLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });
