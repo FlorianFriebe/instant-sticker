@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Linking } from 'react-native';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   GalleryFilter,
@@ -6,6 +7,9 @@ import type {
   LoadedMedia,
 } from '../../types';
 import { PAGE_SIZE } from './galleryLayout';
+
+/** A permission answer faster than this means Android showed no dialog. */
+const NO_DIALOG_MS = 400;
 
 interface UseGalleryArgs {
   onSelectMedia: (media: LoadedMedia) => void;
@@ -98,6 +102,21 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     };
   }, [filter, sortAsc]);
 
+  /**
+   * Asks again; when Android answers at once (no dialog after "Nicht mehr fragen"),
+   * opens the app settings so the user can allow access there.
+   */
+  const retryPermission = async () => {
+    const asked = Date.now();
+    const granted = await WaStickerBridge.requestMediaPermissions().catch(() => false);
+    if (granted) {
+      setLoading(true);
+      await loadPage(filter, sortAsc, 0);
+    } else if (Date.now() - asked < NO_DIALOG_MS) {
+      Linking.openSettings().catch(() => {});
+    }
+  };
+
   const handleManualRefresh = async () => {
     if (refreshing) return;
     setRefreshing(true);
@@ -154,7 +173,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     refreshing,
     toastMsg,
     permissionDenied,
-    retryPermission: () => loadPage(filter, sortAsc, 0),
+    retryPermission,
     handleManualRefresh,
     handleEndReached,
     handleTapGalleryItem,

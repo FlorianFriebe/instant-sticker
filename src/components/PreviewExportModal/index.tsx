@@ -7,7 +7,9 @@ import type { CreateStickerResult, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, GlassButton } from '../ui';
 import { EmojiPicker } from './EmojiPicker';
 import { ExportProgressSheet } from './ExportProgressSheet';
+import { WhatsAppMissingDialog } from '../WhatsAppMissingDialog';
 import { PackFullSheet } from './PackFullSheet';
+import { TooLargeSheet } from './TooLargeSheet';
 import { PackPicker } from './PackPicker';
 import { PreviewStage } from './PreviewStage';
 import { SaveSuccessPanel } from './SaveSuccessPanel';
@@ -40,6 +42,14 @@ interface PreviewExportModalProps {
   onReplaceInFullPack: (fileName: string) => void;
   onNewPackFromFull: () => void;
   onCloseFullPack: () => void;
+  /** "Zu groß": size in KB, current playback length and the two fixes. */
+  tooLargeKb: number | null;
+  playbackMs: number;
+  onShorten: (ratio: number) => void;
+  onTrimManually: () => void;
+  onCloseTooLarge: () => void;
+  whatsAppMissing: boolean;
+  onCloseWhatsAppMissing: () => void;
 }
 
 const HEADER_BTN = 44;
@@ -70,6 +80,13 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onReplaceInFullPack,
   onNewPackFromFull,
   onCloseFullPack,
+  tooLargeKb,
+  playbackMs,
+  onShorten,
+  onTrimManually,
+  onCloseTooLarge,
+  whatsAppMissing,
+  onCloseWhatsAppMissing,
 }) => {
   const { colors } = useTheme();
   const [creatingPack, setCreatingPack] = useState(false);
@@ -92,7 +109,9 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     <Modal
       visible={visible}
       animationType="slide"
-      onRequestClose={fullPack ? onCloseFullPack : onBackToEdit}
+      onRequestClose={
+        fullPack ? onCloseFullPack : tooLargeKb !== null ? onCloseTooLarge : onBackToEdit
+      }
     >
       <View style={[styles.root, { backgroundColor: colors.bg }]}>
         <View style={styles.header}>
@@ -149,6 +168,20 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
             />
           </View>
         )}
+
+        {tooLargeKb !== null && !saving && (
+          <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+            <Pressable style={styles.flex} onPress={onCloseTooLarge} accessibilityLabel="Schließen" />
+            <TooLargeSheet
+              sizeKb={tooLargeKb}
+              durationMs={playbackMs}
+              onShorten={onShorten}
+              onTrimManually={onTrimManually}
+            />
+          </View>
+        )}
+
+        <WhatsAppMissingDialog visible={whatsAppMissing} onClose={onCloseWhatsAppMissing} />
 
         {(saving || saveResult) && (
           <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>

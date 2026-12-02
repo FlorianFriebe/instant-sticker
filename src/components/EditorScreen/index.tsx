@@ -207,6 +207,23 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onReplaceInFullPack={ex.replaceAndSave}
         onNewPackFromFull={ex.newPackAndSave}
         onCloseFullPack={ex.closeFullPack}
+        tooLargeKb={ex.tooLargeKb}
+        playbackMs={(s.trimEndMs - s.trimStartMs) / s.speedMultiplier}
+        onShorten={(ratio) => {
+          const length = Math.round((s.trimEndMs - s.trimStartMs) * ratio);
+          s.setTrimRange(s.trimStartMs, s.trimStartMs + length);
+          ex.closeTooLarge();
+          ex.closePreview();
+          s.setMode('trim');
+        }}
+        onTrimManually={() => {
+          ex.closeTooLarge();
+          ex.closePreview();
+          s.setMode('trim');
+        }}
+        onCloseTooLarge={ex.closeTooLarge}
+        whatsAppMissing={ex.whatsAppMissing}
+        onCloseWhatsAppMissing={ex.closeWhatsAppMissing}
         onDeleteOriginal={ex.deleteOriginal}
         onOpenWhatsApp={onOpenWhatsApp}
         onDoneNextSticker={() => {

@@ -30,6 +30,11 @@ import kotlin.math.roundToInt
  * - Static: <= 100 KB (512x512 WebP)
  * - Animated: <= 500 KB, <= 10s (512x512 Animated WebP)
  */
+/** Animated sticker stays above WhatsApp's 500 KB even at the strongest preset. */
+class StickerTooLargeException(val sizeBytes: Int) : IllegalStateException(
+  "Das GIF ist selbst bei maximaler Kompression über 500 KB (${sizeBytes / 1024} KB). Bitte kürze den Zeitraum etwas."
+)
+
 object WebpStickerEngine {
 
   private const val STICKER_SIZE = StickerGeometry.STICKER_SIZE
@@ -564,9 +569,7 @@ object WebpStickerEngine {
     val finalBytes = chosenBytes
       ?: throw IllegalStateException("Animierter Sticker konnte nicht kodiert werden.")
     if (finalBytes.size > 500 * 1024) {
-      throw IllegalStateException(
-        "Das GIF ist selbst bei maximaler Kompression über 500 KB (${finalBytes.size / 1024} KB). Bitte kürze den Zeitraum etwas."
-      )
+      throw StickerTooLargeException(finalBytes.size)
     }
 
     return EncodedStickerOutput(

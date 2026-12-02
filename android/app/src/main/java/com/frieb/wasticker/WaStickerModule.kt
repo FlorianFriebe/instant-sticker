@@ -370,6 +370,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           putBoolean("whatsAppPromptLaunched", promptLaunched)
         }
         promise.resolve(res)
+      } catch (e: StickerTooLargeException) {
+        promise.reject(
+          "STICKER_TOO_LARGE",
+          e.message,
+          e,
+          Arguments.createMap().apply {
+            putInt("sizeKb", e.sizeBytes / 1024)
+            putInt("limitKb", 500)
+          }
+        )
       } catch (e: Exception) {
         promise.reject("CREATE_STICKER_ERR", e.message ?: "Konvertierungsfehler", e)
       }
@@ -851,6 +861,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       pendingDeleteUri = null
       promise.reject("DELETE_MEDIA_ERR", e.message, e)
     }
+  }
+
+  /** True when WhatsApp or WhatsApp Business is installed. */
+  @ReactMethod
+  fun isWhatsAppInstalled(promise: Promise) {
+    val pm = reactContext.packageManager
+    promise.resolve(
+      pm.getLaunchIntentForPackage("com.whatsapp") != null ||
+        pm.getLaunchIntentForPackage("com.whatsapp.w4b") != null
+    )
   }
 
   @ReactMethod

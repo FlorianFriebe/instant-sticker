@@ -1,12 +1,13 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Broadcast, Image as ImageIcon, Images } from 'phosphor-react-native';
+import { Broadcast, Images } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
 import { Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
 import { EmptyState } from './EmptyState';
+import { NoAccessCard } from './NoAccessCard';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { MainHeader } from './MainHeader';
@@ -101,13 +102,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       {g.permissionDenied ? (
         <View style={styles.content}>
           {listHeader}
-          <EmptyState
-            icon={<ImageIcon size={ICON_LG} color={colors.accent} weight="regular" />}
-            title="Kein Zugriff auf Fotos"
-            text="Erlaube den Zugriff auf Fotos und Videos, dann siehst du sie hier."
-            actionLabel="Zugriff erlauben"
-            onAction={g.retryPermission}
-          />
+          <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
         <FlatList
