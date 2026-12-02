@@ -1,12 +1,16 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { ArrowsClockwise, Gauge } from 'phosphor-react-native';
+import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { Slider } from '../ui';
-import { VideoTrimmer } from '../VideoTrimmer';
-import { formatClock, formatSeconds, formatSpeed, playbackLengthMs } from './editorFormat';
-import { SPEED_MAX, SPEED_MIN, SPEED_STEP, SPEED_TICKS } from './editorOptions';
-import { ToolSection } from './ToolSection';
+import type { Playback } from '../../types';
+import { ScrubRuler, SegmentedTabs } from '../ui';
+import { formatSpeed } from './editorFormat';
+import { PLAYBACK_OPTIONS, SPEED_RULER } from './editorOptions';
+import { TrimStrip, type TrimEdge } from './TrimStrip';
+
+export type TrimTab = 'speed' | 'playback';
 
 interface TrimToolsProps {
   durationMs: number;
@@ -18,81 +22,116 @@ interface TrimToolsProps {
   onScrubChange: (ms: number | null) => void;
   speedMultiplier: number;
   onSelectSpeed: (speed: number) => void;
+  playback: Playback;
+  onSelectPlayback: (playback: Playback) => void;
+  tab: TrimTab;
+  onSelectTab: (tab: TrimTab) => void;
+  fine: TrimEdge | null;
+  onFineChange: (edge: TrimEdge | null) => void;
 }
 
-/** "Ausschnitt" filmstrip (clips > 0.5 s) and a continuous "Tempo" slider 0.5–2×. */
-export const TrimTools: React.FC<TrimToolsProps> = ({
-  durationMs,
-  trimStartMs,
-  trimEndMs,
-  playheadMs,
-  thumbnails,
-  onChangeRange,
-  onScrubChange,
-  speedMultiplier,
-  onSelectSpeed,
-}) => {
+const ICON = 15;
+
+/**
+ * "Trimmen": filmstrip with handles (hold one for frame-by-frame), then
+ * sub-tabs Tempo (ruler 0.5–2×) and Abspielen (loop, bounce, once).
+ */
+export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
-  const showTrimmer = durationMs > 500;
-  const lengthMs = showTrimmer ? trimEndMs - trimStartMs : durationMs;
+  const showStrip = p.durationMs > 500;
+
+  const icon = (Glyph: typeof Gauge) =>
+    function TabIcon(on: boolean) {
+      return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
+    };
 
   return (
     <View style={styles.stack}>
-      {showTrimmer ? (
-        <ToolSection
-          label="Ausschnitt"
-          value={`${formatClock(trimStartMs)} – ${formatClock(trimEndMs)} · ${formatSeconds(lengthMs)}`}
-        >
-          <VideoTrimmer
-            durationMs={durationMs}
-            startMs={trimStartMs}
-            endMs={trimEndMs}
-            playheadMs={playheadMs}
-            thumbnails={thumbnails}
-            onChangeRange={onChangeRange}
-            onScrubChange={onScrubChange}
-          />
-        </ToolSection>
+      {showStrip ? (
+        <TrimStrip
+          durationMs={p.durationMs}
+          startMs={p.trimStartMs}
+          endMs={p.trimEndMs}
+          playheadMs={p.playheadMs}
+          thumbnails={p.thumbnails}
+          onChangeRange={p.onChangeRange}
+          onScrubChange={p.onScrubChange}
+          fine={p.fine}
+          onFineChange={p.onFineChange}
+        />
       ) : null}
 
-      <ToolSection
-        label="Tempo"
-        value={
-          <View style={[styles.badge, { backgroundColor: colors.segment }]}>
-            <Text style={[styles.badgeText, { color: colors.accent }]}>{formatSpeed(speedMultiplier)}</Text>
-          </View>
-        }
-      >
-        <Slider
-          value={speedMultiplier}
-          min={SPEED_MIN}
-          max={SPEED_MAX}
-          step={SPEED_STEP}
-          resetValue={1}
-          ticks={SPEED_TICKS}
-          onChange={onSelectSpeed}
-          accessibilityLabel="Tempo"
-        />
-        <View style={styles.tickLabels}>
-          {SPEED_TICKS.map((t) => (
-            <Text key={t} style={[styles.tick, { color: colors.textSecondary }]}>
-              {formatSpeed(t)}
-            </Text>
-          ))}
+      {p.fine ? (
+        <View style={[styles.banner, { backgroundColor: colors.accentSurface }]}>
+          <Text style={[styles.bannerText, { color: colors.textPrimary }]}>
+            Griff schieben oder ‹ › für ein Bild
+          </Text>
+          <PressableScale
+            onPress={() => {
+              haptic('success');
+              p.onScrubChange(null);
+              p.onFineChange(null);
+            }}
+            accessibilityRole="button"
+            style={[styles.done, { backgroundColor: colors.accent }]}
+          >
+            <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
+          </PressableScale>
         </View>
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          Länge danach {formatSeconds(playbackLengthMs(0, lengthMs, speedMultiplier))} · Doppeltippen setzt auf 1×
-        </Text>
-      </ToolSection>
+      ) : (
+        <>
+          <SegmentedTabs<TrimTab>
+            height={36}
+            options={[
+              { value: 'speed', label: 'Tempo', icon: icon(Gauge) },
+              { value: 'playback', label: 'Abspielen', icon: icon(ArrowsClockwise) },
+            ]}
+            value={p.tab}
+            onChange={p.onSelectTab}
+          />
+          {p.tab === 'speed' ? (
+            <ScrubRuler
+              value={p.speedMultiplier}
+              min={SPEED_RULER.min}
+              max={SPEED_RULER.max}
+              step={SPEED_RULER.step}
+              stops={SPEED_RULER.stops}
+              resetValue={SPEED_RULER.reset}
+              onChange={p.onSelectSpeed}
+              format={formatSpeed}
+              caption="Tempo"
+              accessibilityLabel="Tempo"
+            />
+          ) : (
+            <>
+              <SegmentedTabs<Playback>
+                height={36}
+                options={PLAYBACK_OPTIONS}
+                value={p.playback}
+                onChange={p.onSelectPlayback}
+              />
+              <Text style={[styles.hint, { color: colors.textSecondary }]}>Wie der Sticker in WhatsApp abläuft</Text>
+            </>
+          )}
+        </>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
-  badge: { paddingHorizontal: Space.sm + 2, paddingVertical: 3, borderRadius: Radii.pill },
-  badgeText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  tickLabels: { flexDirection: 'row', justifyContent: 'space-between', marginTop: -Space.xs },
-  tick: { fontFamily: Fonts.medium, fontSize: FontSize.xs },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.xs },
+  banner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+    paddingLeft: Space.md,
+    paddingRight: Space.xs,
+    paddingVertical: Space.xs,
+    borderRadius: Radii.lg,
+  },
+  bannerText: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  done: { height: 36, paddingHorizontal: Space.lg, borderRadius: Radii.pill, justifyContent: 'center' },
+  doneText: { fontFamily: Fonts.bold, fontSize: FontSize.body },
+  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });

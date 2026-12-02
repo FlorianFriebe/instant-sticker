@@ -290,7 +290,8 @@ object WebpStickerEngine {
     spec: CropStyleSpec,
     trimStartMs: Long,
     trimEndMs: Long,
-    speedMultiplier: Float = 1.0f
+    speedMultiplier: Float = 1.0f,
+    playback: String? = null
   ): PreviewRenderResult {
     val previewDir = File(context.cacheDir, "sticker_preview_frames").apply {
       if (exists()) listFiles()?.forEach { it.delete() } else mkdirs()
@@ -357,7 +358,7 @@ object WebpStickerEngine {
       sourceFrames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
 
-    return PreviewRenderResult(outFiles, perFrameMs)
+    return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback), perFrameMs)
   }
 
   fun extractTimelineThumbnails(
@@ -503,7 +504,8 @@ object WebpStickerEngine {
     spec: CropStyleSpec,
     trimStartMs: Long,
     trimEndMs: Long,
-    speedMultiplier: Float = 1.0f
+    speedMultiplier: Float = 1.0f,
+    playback: String? = null
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
     val rawBytes = if (kind == "gif") {
@@ -561,17 +563,20 @@ object WebpStickerEngine {
       AnimPreset(maxFrames = 12, quality = 18)
     )
 
+    // "Hin und her" repeats the rendered bitmaps backwards; "Einmal" stops after one run.
+    val played = StickerGeometry.playbackFrames(stickerFrames, playback)
+    val loopCount = StickerGeometry.loopCountFor(playback)
     var chosenBytes: ByteArray? = null
-    var chosenCount = stickerFrames.size
+    var chosenCount = played.size
 
     try {
       for (preset in presets) {
-        val subsampled = StickerGeometry.subsampleFrames(stickerFrames, preset.maxFrames)
+        val subsampled = StickerGeometry.subsampleFrames(played, preset.maxFrames)
         val payloads = subsampled.map { (bmp, durMs) ->
           val single = compressSingleWebp(bmp, preset.quality)
           WebpAnimMuxer.extractFrameSubChunks(single, durMs)
         }
-        val muxed = WebpAnimMuxer.muxAnimatedWebp(payloads, STICKER_SIZE, STICKER_SIZE, 0)
+        val muxed = WebpAnimMuxer.muxAnimatedWebp(payloads, STICKER_SIZE, STICKER_SIZE, loopCount)
         chosenBytes = muxed
         chosenCount = payloads.size
         if (muxed.size <= MAX_ANIMATED_BYTES) {

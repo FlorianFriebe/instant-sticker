@@ -10,6 +10,9 @@ import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
 import type { EditorMode } from './editorOptions';
 import { CutoutCanvasBar } from './CutoutCanvasBar';
+import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
+import { TrimBadge } from './TrimBadge';
+import { frameNumber } from './trimMath';
 import { EditorTopBar } from './EditorTopBar';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
@@ -137,6 +140,20 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             }
           />
           {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
+          {s.mode === 'trim' && isAnimated ? (
+            <TrimBadge
+              label={
+                s.trimFine
+                  ? `Bild ${frameNumber(s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs)} · ${formatTime(
+                      s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
+                      2
+                    )}`
+                  : `${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
+                      playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
+                    )}`
+              }
+            />
+          ) : null}
         </View>
       </View>
 
@@ -209,6 +226,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onScrubChange={s.setScrubMs}
             speedMultiplier={s.speedMultiplier}
             onSelectSpeed={s.setSpeedMultiplier}
+            playback={s.playback}
+            onSelectPlayback={s.setPlayback}
+            tab={s.trimTab}
+            onSelectTab={s.setTrimTab}
+            fine={s.trimFine}
+            onFineChange={s.setTrimFine}
           />
         )}
       </ToolSheet>

@@ -4,6 +4,7 @@ import type {
   AspectLock,
   LoadedMedia,
   NormalizedCrop,
+  Playback,
   StickerStyleConfig,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
@@ -12,6 +13,8 @@ import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } 
 import { useMemeTexts } from './useMemeTexts';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
+import type { TrimTab } from './TrimTools';
+import type { TrimEdge } from './TrimStrip';
 
 const MAX_RECENT_COLORS = 3;
 
@@ -51,6 +54,10 @@ export function useEditorSettings(media: LoadedMedia) {
     media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000
   );
   const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
+  const [playback, setPlayback] = useState<Playback>('loop');
+  /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
+  const [trimTab, setTrimTab] = useState<TrimTab>('speed');
+  const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
   const [scrubMs, setScrubMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
@@ -143,6 +150,7 @@ export function useEditorSettings(media: LoadedMedia) {
     trimStartMs,
     trimEndMs,
     speedMultiplier,
+    playback,
   };
 
   return {
@@ -180,6 +188,12 @@ export function useEditorSettings(media: LoadedMedia) {
     },
     speedMultiplier,
     setSpeedMultiplier,
+    playback,
+    setPlayback,
+    trimTab,
+    setTrimTab,
+    trimFine,
+    setTrimFine,
     scrubMs,
     setScrubMs,
     playheadMs,

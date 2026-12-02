@@ -166,6 +166,28 @@ class StickerGeometryTest {
     assertEquals(6f, fit("TOO LONG FOR THIS", 1f, 1f).size, 0f)
   }
 
+  // --- playback ---
+  @Test
+  fun bouncePlaysForwardThenBackwardWithoutRepeatingTheEnds() {
+    assertEquals(listOf(1, 2, 3, 4, 3, 2), StickerGeometry.playbackFrames(listOf(1, 2, 3, 4), "bounce"))
+  }
+
+  @Test
+  fun loopOnceAndShortClipsKeepTheirFrames() {
+    assertEquals(listOf(1, 2, 3), StickerGeometry.playbackFrames(listOf(1, 2, 3), "loop"))
+    assertEquals(listOf(1, 2, 3), StickerGeometry.playbackFrames(listOf(1, 2, 3), "once"))
+    assertEquals(listOf(1, 2, 3), StickerGeometry.playbackFrames(listOf(1, 2, 3), null))
+    assertEquals(listOf(1, 2), StickerGeometry.playbackFrames(listOf(1, 2), "bounce"))
+  }
+
+  @Test
+  fun onlyOncePlaysASingleTime() {
+    assertEquals(1, StickerGeometry.loopCountFor("once"))
+    assertEquals(0, StickerGeometry.loopCountFor("loop"))
+    assertEquals(0, StickerGeometry.loopCountFor("bounce"))
+    assertEquals(0, StickerGeometry.loopCountFor(null))
+  }
+
   // --- subsampleFrames ---
 
   @Test

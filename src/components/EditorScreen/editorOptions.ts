@@ -1,5 +1,5 @@
 import { Colors } from '../../theme';
-import type { AspectLock, BorderStyle, MemeFont, MemeTextStyle } from '../../types';
+import type { AspectLock, BorderStyle, MemeFont, MemeTextStyle, Playback } from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
 export type EditorMode = 'crop' | 'text' | 'cutout' | 'trim';
@@ -152,12 +152,25 @@ export const DEFAULT_TEXT_STYLE: MemeTextStyle = {
   caps: true,
 };
 
-/** Tempo slider range; double tap resets to 1×. */
-export const SPEED_MIN = 0.5;
-export const SPEED_MAX = 2;
-export const SPEED_STEP = 0.05;
-export const SPEED_TICKS = [0.5, 1, 1.5, 2];
+/** "Trimmen → Tempo" ruler; double tap resets to 1×. */
+export const SPEED_RULER = {
+  min: 0.5,
+  max: 2,
+  step: 0.05,
+  reset: 1,
+  stops: [
+    { value: 0.5, label: '0,5×' },
+    { value: 1, label: '1×' },
+    { value: 2, label: '2×' },
+  ],
+};
 
+/** "Trimmen → Abspielen". */
+export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [
+  { value: 'loop', label: 'Schleife' },
+  { value: 'bounce', label: 'Hin und her' },
+  { value: 'once', label: 'Einmal' },
+];
 
 /** Most texts one sticker can carry. */
 export const MAX_MEME_TEXTS = 5;

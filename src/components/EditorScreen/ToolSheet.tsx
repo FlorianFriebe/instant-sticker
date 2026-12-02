@@ -78,7 +78,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
         pointerEvents={collapsed ? 'none' : 'auto'}
       >
         <ScrollView
-          style={{ height: mode === 'trim' ? EditorLayout.toolsHeightTall : EditorLayout.toolsHeight }}
+          style={{ height: EditorLayout.toolsHeight }}
           contentContainerStyle={styles.toolPanel}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
