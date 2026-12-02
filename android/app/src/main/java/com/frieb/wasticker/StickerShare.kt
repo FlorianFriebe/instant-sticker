@@ -1,0 +1,159 @@
+package com.frieb.wasticker
+
+import android.content.ContentValues
+import android.content.Context
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import androidx.core.content.FileProvider
+import java.io.File
+
+/** "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG). */
+object StickerShare {
+
+  enum class Format(val ext: String, val mime: String) {
+    STICKER("webp", "image/webp"),
+    GIF("gif", "image/gif"),
+    IMAGE("png", "image/png");
+
+    companion object {
+      fun from(value: String?): Format = when (value) {
+        "gif" -> GIF
+        "image" -> IMAGE
+        else -> STICKER
+      }
+    }
+  }
+
+  /** Share targets by key; "more" opens the system chooser. */
+  val TARGET_PACKAGES = mapOf(
+    "whatsapp" to listOf("com.whatsapp", "com.whatsapp.w4b"),
+    "telegram" to listOf("org.telegram.messenger", "org.telegram.messenger.web")
+  )
+
+  private fun authority(context: Context) = "${context.packageName}.share"
+
+  /** Writes the sticker in [format] to the share cache and returns the file. Blocking. */
+  fun export(context: Context, packId: String, fileName: String, format: Format): File {
+    val src = File(StickerPackStore.packDir(context, packId), fileName)
+    require(src.exists()) { "Sticker nicht gefunden." }
+    val dir = File(context.cacheDir, "share").apply { mkdirs() }
+    dir.listFiles()?.forEach { it.delete() }
+    val out = File(dir, "sticker_${System.currentTimeMillis()}.${format.ext}")
+    when (format) {
+      Format.STICKER -> src.copyTo(out, overwrite = true)
+      Format.IMAGE -> {
+        val bmp = BitmapFactory.decodeFile(src.absolutePath)
+          ?: throw IllegalStateException("Sticker konnte nicht gelesen werden.")
+        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        bmp.recycle()
+      }
+      Format.GIF -> out.writeBytes(toGif(src.readBytes()))
+    }
+    return out
+  }
+
+  private fun toGif(webp: ByteArray): ByteArray {
+    val decoded = WebpAnimMuxer.decodeAnimatedWebpFrames(webp)
+    val frames: List<Pair<Bitmap, Int>> = if (decoded.isNotEmpty()) {
+      decoded.map { it.bitmap to it.durationMs }
+    } else {
+      val single = BitmapFactory.decodeByteArray(webp, 0, webp.size)
+        ?: throw IllegalStateException("Sticker konnte nicht gelesen werden.")
+      listOf(single to 1000)
+    }
+    try {
+      val w = frames[0].first.width
+      val h = frames[0].first.height
+      // Recycle each bitmap right after reading it so pixels and bitmaps are not both held.
+      val pixels = frames.map { (bmp, _) ->
+        IntArray(w * h).also {
+          bmp.getPixels(it, 0, w, 0, 0, w, h)
+          bmp.recycle()
+        }
+      }
+      return GifEncoder.encode(w, h, pixels, frames.map { it.second })
+    } finally {
+      frames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
+    }
+  }
+
+  /** Opens [file] in [target] ("whatsapp", "telegram") or the system chooser. */
+  fun share(context: Context, file: File, format: Format, target: String?): Intent {
+    val uri = FileProvider.getUriForFile(context, authority(context), file)
+    val send = Intent(Intent.ACTION_SEND).apply {
+      type = format.mime
+      putExtra(Intent.EXTRA_STREAM, uri)
+      addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    val pkg = TARGET_PACKAGES[target]?.firstOrNull { isInstalled(context, it) }
+    return if (pkg != null) {
+      send.setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    } else {
+      Intent.createChooser(send, "Sticker teilen").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    }
+  }
+
+  /** Copies [file] into Pictures/Instant-Sticker and returns its gallery URI. */
+  fun saveToGallery(context: Context, file: File, format: Format): Uri {
+    val values = ContentValues().apply {
+      put(MediaStore.Images.Media.DISPLAY_NAME, file.name)
+      put(MediaStore.Images.Media.MIME_TYPE, format.mime)
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Instant-Sticker")
+        put(MediaStore.Images.Media.IS_PENDING, 1)
+      }
+    }
+    val resolver = context.contentResolver
+    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+      ?: throw IllegalStateException("Galerie nicht erreichbar.")
+    resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+      ?: throw IllegalStateException("Galerie nicht erreichbar.")
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+    }
+    return uri
+  }
+
+  /**
+   * "In anderes Pack": copies a sticker into [toPackId]; the original stays where it is.
+   * Returns the identifier of the pack that received the copy.
+   */
+  fun copyToPack(context: Context, fromPackId: String, fileName: String, toPackId: String): String {
+    val packs = StickerPackStore.loadPacks(context)
+    val from = packs.firstOrNull { it.identifier == fromPackId }
+      ?: throw IllegalArgumentException("Pack nicht gefunden.")
+    val entry = from.stickers.firstOrNull { it.fileName == fileName && !it.isPlaceholder }
+      ?: throw IllegalArgumentException("Sticker nicht gefunden.")
+    val to = packs.firstOrNull { it.identifier == toPackId }
+      ?: throw IllegalArgumentException("Ziel-Pack nicht gefunden.")
+    require(to.animated == from.animated) { "Animierte und statische Sticker passen nicht in dasselbe Pack." }
+    val bytes = File(StickerPackStore.packDir(context, fromPackId), fileName).readBytes()
+    val preview = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
+      ?: throw IllegalStateException("Sticker konnte nicht gelesen werden.")
+    try {
+      val outcome = StickerPackStore.addEncodedSticker(
+        context = context,
+        stickerBytes = bytes,
+        preview512 = preview,
+        animated = from.animated,
+        emojis = entry.emojis,
+        preferredPackId = toPackId
+      )
+      return outcome.pack.identifier
+    } finally {
+      if (!preview.isRecycled) preview.recycle()
+    }
+  }
+
+  /** Keys of [TARGET_PACKAGES] whose app is installed. */
+  fun installedTargets(context: Context): List<String> =
+    TARGET_PACKAGES.filter { (_, pkgs) -> pkgs.any { isInstalled(context, it) } }.keys.toList()
+
+  private fun isInstalled(context: Context, pkg: String): Boolean =
+    context.packageManager.getLaunchIntentForPackage(pkg) != null
+}

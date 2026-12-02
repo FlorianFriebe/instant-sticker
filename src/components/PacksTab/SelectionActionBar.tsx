@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Star, Trash } from 'phosphor-react-native';
+import { ShareNetwork, Star, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Brand, DarkColors, Fonts, FontSize, Radii, Space } from '../../theme';
 
@@ -9,15 +9,27 @@ interface SelectionActionBarProps {
   count: number;
   /** Shown only for a single selected sticker. */
   onSetTrayIcon?: () => void;
+  /** Shown only for a single selected sticker. */
+  onShare?: () => void;
   onDelete: () => void;
 }
 
 /** Floating dark bar at the bottom with the actions for the selected stickers. */
-export const SelectionActionBar: React.FC<SelectionActionBarProps> = ({ count, onSetTrayIcon, onDelete }) => {
+export const SelectionActionBar: React.FC<SelectionActionBarProps> = ({ count, onSetTrayIcon, onShare, onDelete }) => {
   const { colors } = useTheme();
   // The bar is always dark, so it uses the dark glass values in both themes.
   return (
     <View style={[styles.bar, { backgroundColor: colors.nav }]}>
+      {onShare && (
+        <Pressable
+          onPress={onShare}
+          accessibilityRole="button"
+          accessibilityLabel="Sticker teilen"
+          style={({ pressed }) => [styles.iconBtn, styles.glassBtn, { opacity: pressed ? 0.7 : 1 }]}
+        >
+          <ShareNetwork size={18} color={Brand.white} weight="bold" />
+        </Pressable>
+      )}
       {onSetTrayIcon && (
         <Pressable
           onPress={onSetTrayIcon}
@@ -66,6 +78,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: Space.sm,
+  },
+  iconBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   glassBtn: {
     borderWidth: 1,

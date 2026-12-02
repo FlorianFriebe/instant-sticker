@@ -8,6 +8,8 @@ import type {
   LoadedMedia,
   OverlaySettings,
   PreviewRenderResult,
+  ShareFormat,
+  ShareTarget,
   SmartCropResult,
   StickerPackInfo,
   StickerStyleConfig,
@@ -149,6 +151,19 @@ interface NativeWaStickerModuleType {
   requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
   openWhatsApp(): Promise<boolean>;
   isWhatsAppInstalled(): Promise<boolean>;
+  shareSticker(
+    packIdentifier: string,
+    fileName: string,
+    format: ShareFormat,
+    target: ShareTarget
+  ): Promise<boolean>;
+  saveStickerToGallery(packIdentifier: string, fileName: string, format: ShareFormat): Promise<string>;
+  copyStickerToPack(
+    packIdentifier: string,
+    fileName: string,
+    targetPackIdentifier: string
+  ): Promise<StickerPackInfo[]>;
+  getShareTargets(): Promise<ShareTarget[]>;
   requestMediaPermissions(): Promise<boolean>;
 }
 
@@ -409,5 +424,39 @@ export const WaStickerBridge = {
   async isWhatsAppInstalled(): Promise<boolean> {
     if (!NativeWaSticker) return true;
     return NativeWaSticker.isWhatsAppInstalled();
+  },
+
+  /** Exports the sticker in [format] and opens [target] (or the share sheet). */
+  async shareSticker(
+    packIdentifier: string,
+    fileName: string,
+    format: ShareFormat,
+    target: ShareTarget
+  ): Promise<boolean> {
+    return requireNative().shareSticker(packIdentifier, fileName, format, target);
+  },
+
+  /** Saves the sticker to Pictures/Instant-Sticker; returns the gallery URI. */
+  async saveStickerToGallery(
+    packIdentifier: string,
+    fileName: string,
+    format: ShareFormat
+  ): Promise<string> {
+    return requireNative().saveStickerToGallery(packIdentifier, fileName, format);
+  },
+
+  /** Copies a sticker into another pack; the original stays. Returns all packs. */
+  async copyStickerToPack(
+    packIdentifier: string,
+    fileName: string,
+    targetPackIdentifier: string
+  ): Promise<StickerPackInfo[]> {
+    return requireNative().copyStickerToPack(packIdentifier, fileName, targetPackIdentifier);
+  },
+
+  /** Installed direct targets (WhatsApp, Telegram); off Android none. */
+  async getShareTargets(): Promise<ShareTarget[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getShareTargets();
   },
 };

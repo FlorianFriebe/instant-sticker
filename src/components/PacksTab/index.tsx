@@ -28,6 +28,8 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     return (
       <PackDetailView
         pack={state.activePack}
+        packs={packs}
+        onRefresh={actions.onRefresh}
         state={state}
         onActivatePack={onActivatePack}
         onOpenWhatsApp={onOpenWhatsApp}
