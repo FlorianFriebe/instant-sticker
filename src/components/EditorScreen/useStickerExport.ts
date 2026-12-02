@@ -9,6 +9,14 @@ import type {
   StickerStyleConfig,
 } from '../../types';
 
+/** KB from a STICKER_TOO_LARGE rejection of createAndAddSticker, else null. */
+function tooLargeSizeKb(err: unknown): number | null {
+  if (typeof err !== 'object' || err === null) return null;
+  const e = err as { code?: string; userInfo?: { sizeKb?: number } | null };
+  if (e.code !== 'STICKER_TOO_LARGE') return null;
+  return e.userInfo?.sizeKb ?? 0;
+}
+
 interface UseStickerExportArgs {
   media: LoadedMedia;
   packs: StickerPackInfo[];
@@ -35,6 +43,9 @@ export function useStickerExport({
   );
   const [originalDeleted, setOriginalDeleted] = useState(false);
   const [selectedEmoji, setSelectedEmoji] = useState('😂');
+  /** Size in KB when the animated sticker is over WhatsApp's limit ("Zu groß"). */
+  const [tooLargeKb, setTooLargeKb] = useState<number | null>(null);
+  const [whatsAppMissing, setWhatsAppMissing] = useState(false);
   /** Set when the chosen pack already holds 30 stickers ("Pack voll"). */
   const [fullPack, setFullPack] = useState<StickerPackInfo | null>(null);
   const [selectedPackId, setSelectedPackId] = useState<string | null>(
@@ -83,11 +94,17 @@ export function useStickerExport({
       setSaveResult(res);
       setSelectedPackId(res.packIdentifier);
       await onPacksUpdated();
-    } catch (err: any) {
-      Alert.alert(
-        'Speichern fehlgeschlagen',
-        err?.message ?? 'Sticker konnte nicht erstellt werden.'
-      );
+      if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);
+    } catch (err: unknown) {
+      const tooLarge = tooLargeSizeKb(err);
+      if (tooLarge !== null) {
+        setTooLargeKb(tooLarge);
+      } else {
+        Alert.alert(
+          'Speichern fehlgeschlagen',
+          err instanceof Error ? err.message : 'Sticker konnte nicht erstellt werden.'
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -160,6 +177,10 @@ export function useStickerExport({
     setSelectedEmoji,
     selectedPackId,
     setSelectedPackId,
+    tooLargeKb,
+    closeTooLarge: () => setTooLargeKb(null),
+    whatsAppMissing,
+    closeWhatsAppMissing: () => setWhatsAppMissing(false),
     fullPack,
     followUpPackName,
     closeFullPack: () => setFullPack(null),

@@ -14,6 +14,7 @@ import { EditorScreen } from './src/components/EditorScreen';
 import { Onboarding } from './src/components/Onboarding';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
+import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { Colors } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
@@ -35,6 +36,7 @@ function AppContent() {
     autoOpenEnabled: false,
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [whatsAppMissing, setWhatsAppMissing] = useState(false);
   /** Null until the saved flag is read, so the intro never flashes for returning users. */
   const [showOnboarding, setShowOnboarding] = useState<boolean | null>(null);
 
@@ -211,10 +213,11 @@ function AppContent() {
       await WaStickerBridge.activatePackInWhatsApp(packId);
       await refreshPacks();
     } catch (err: any) {
-      Alert.alert(
-        'WhatsApp nicht gefunden',
-        err?.message ?? 'Stelle sicher, dass WhatsApp installiert ist.'
-      );
+      if (!(await WaStickerBridge.isWhatsAppInstalled())) {
+        setWhatsAppMissing(true);
+      } else {
+        Alert.alert('WhatsApp', err?.message ?? 'Das Pack konnte nicht hinzugefügt werden.');
+      }
     }
   };
 
@@ -301,6 +304,11 @@ function AppContent() {
           />
         </View>
       )}
+
+      <WhatsAppMissingDialog
+        visible={whatsAppMissing}
+        onClose={() => setWhatsAppMissing(false)}
+      />
 
       <SettingsModal
         visible={settingsOpen}

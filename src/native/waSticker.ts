@@ -148,6 +148,7 @@ interface NativeWaStickerModuleType {
   deleteGalleryMedia(uri: string): Promise<boolean>;
   requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
   openWhatsApp(): Promise<boolean>;
+  isWhatsAppInstalled(): Promise<boolean>;
   requestMediaPermissions(): Promise<boolean>;
 }
 
@@ -402,5 +403,11 @@ export const WaStickerBridge = {
 
   async openWhatsApp(): Promise<boolean> {
     return requireNative().openWhatsApp();
+  },
+
+  /** True outside Android so no "WhatsApp nicht gefunden" shows in development. */
+  async isWhatsAppInstalled(): Promise<boolean> {
+    if (!NativeWaSticker) return true;
+    return NativeWaSticker.isWhatsAppInstalled();
   },
 };
