@@ -174,6 +174,7 @@ export function usePacksTab({
     toggleRenaming,
     saveRename,
     confirmDeletePack,
+    renamePack: onRenamePack,
     selectedSticker,
     setSelectedAsTrayIcon,
     deleteSelectedSticker,

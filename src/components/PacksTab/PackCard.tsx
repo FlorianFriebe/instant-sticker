@@ -13,12 +13,14 @@ const REFRESH_SIZE = 40;
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
+  /** Opens the pack menu (rename, share, update, delete). */
+  onLongPress: () => void;
   /** Adds or refreshes the pack in WhatsApp without opening it. */
   onUpdate: () => void;
 }
 
 /** One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status. */
-export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onUpdate }) => {
+export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, onUpdate }) => {
   const { colors } = useTheme();
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4);
   const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
@@ -26,8 +28,10 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onUpdate }) =
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={`Pack ${pack.name} öffnen`}
+      accessibilityHint="Lange drücken für Umbenennen, Teilen und Löschen"
       style={({ pressed }) => [styles.card, { backgroundColor: colors.card, opacity: pressed ? 0.8 : 1 }]}
     >
       <View style={styles.headerRow}>
