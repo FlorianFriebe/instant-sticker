@@ -16,6 +16,8 @@ interface PackMenuSheetProps {
   onShare: () => void;
   onUpdateWhatsApp: () => void;
   onDelete: () => void;
+  /** Swipe down closes the menu. */
+  onClose: () => void;
 }
 
 interface RowProps {
@@ -49,6 +51,7 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
   onShare,
   onUpdateWhatsApp,
   onDelete,
+  onClose,
 }) => {
   const { colors } = useTheme();
   const [renaming, setRenaming] = useState(false);
@@ -58,7 +61,7 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
   const clean = name.trim();
 
   return (
-    <BottomSheet>
+    <BottomSheet onDismiss={onClose}>
       <View style={styles.header}>
         <View style={[styles.thumb, { backgroundColor: colors.segment }]}>
           {cover ? (

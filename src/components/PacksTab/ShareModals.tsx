@@ -36,6 +36,7 @@ export const ShareModals: React.FC<ShareModalsProps> = ({ pack, packs, sticker, 
               onShare={sticker.share}
               onSaveToGallery={sticker.saveToGallery}
               onCopyToPack={sticker.copyToPack}
+              onClose={sticker.close}
             />
           )}
         </View>
