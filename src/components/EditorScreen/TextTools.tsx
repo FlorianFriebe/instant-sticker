@@ -44,8 +44,6 @@ export const TextTools: React.FC<TextToolsProps> = ({
 }) => {
   const { colors } = useTheme();
   const selectedIndex = texts.findIndex((t) => t.id === selectedId);
-  const styleLabel =
-    selectedIndex >= 0 ? `Stil für Text ${selectedIndex + 1}` : 'Stil für neuen Text';
 
   return (
     <View style={styles.stack}>
@@ -81,7 +79,11 @@ export const TextTools: React.FC<TextToolsProps> = ({
           </Text>
         ) : null}
       </View>
-      <Text style={[styles.styleLabel, { color: colors.textSecondary }]}>{styleLabel}</Text>
+      {selectedIndex >= 0 ? (
+        <Text style={[styles.styleLabel, { color: colors.textSecondary }]}>
+          Stil für Text {selectedIndex + 1}
+        </Text>
+      ) : null}
       <ToolSection label="Schrift">
         <SegmentedTabs
           height={36}

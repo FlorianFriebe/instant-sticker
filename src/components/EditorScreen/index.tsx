@@ -8,7 +8,7 @@ import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import { modeLabel, subjectOutlinePreview, type EditorMode } from './editorOptions';
+import { subjectOutlinePreview, type EditorMode } from './editorOptions';
 import { EditorTopBar } from './EditorTopBar';
 import { StyleTools } from './StyleTools';
 import { TextEditBar } from './TextEditBar';
@@ -77,7 +77,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      <EditorTopBar title={modeLabel(s.mode)} onBack={onBack} onDone={ex.openPreview} />
+      <EditorTopBar onBack={onBack} onDone={ex.openPreview} />
 
       <View style={[styles.canvasWrap, { paddingBottom: sheet.reservedBottom + Space.lg }]}>
         <CropCanvas

@@ -1,9 +1,8 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CaretDown, CaretUp } from 'phosphor-react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Svg, { Defs, Circle, LinearGradient, Stop } from 'react-native-svg';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Space } from '../../theme';
 import { ColorPicker } from './ColorPicker';
 import { SWATCH_COLORS } from './editorOptions';
 
@@ -22,7 +21,10 @@ interface ColorRowProps {
 
 const SIZE = 34;
 
-/** Colour swatches plus "Eigene", which expands the custom picker only when tapped. */
+/**
+ * Colour swatches spread over the full width; the last (rainbow) dot is the own
+ * colour and expands the custom picker only when tapped.
+ */
 export function ColorRow({ value, onSelect, allowNone = false, recent, onRemember, id, trailing }: ColorRowProps) {
   const { colors } = useTheme();
   const [open, setOpen] = useState(false);
@@ -70,12 +72,9 @@ export function ColorRow({ value, onSelect, allowNone = false, recent, onRemembe
           }}
           accessibilityRole="button"
           accessibilityLabel="Eigene Farbe"
-          style={[
-            styles.custom,
-            { backgroundColor: colors.segment, borderColor: customActive ? colors.accent : 'transparent' },
-          ]}
+          style={ring(customActive)}
         >
-          <Svg width={18} height={18}>
+          <Svg width={SIZE} height={SIZE}>
             <Defs>
               <LinearGradient id={`${id}-dot`} x1="0" y1="0" x2="1" y2="1">
                 <Stop offset="0" stopColor="#FF3B3B" />
@@ -83,14 +82,8 @@ export function ColorRow({ value, onSelect, allowNone = false, recent, onRemembe
                 <Stop offset="1" stopColor="#3D7BFF" />
               </LinearGradient>
             </Defs>
-            <Circle cx={9} cy={9} r={9} fill={!isPreset && value ? value : `url(#${id}-dot)`} />
+            <Circle cx={SIZE / 2} cy={SIZE / 2} r={SIZE / 2} fill={!isPreset && value ? value : `url(#${id}-dot)`} />
           </Svg>
-          <Text style={[styles.customText, { color: colors.textPrimary }]}>Eigene</Text>
-          {open ? (
-            <CaretUp size={12} color={colors.textSecondary} weight="bold" />
-          ) : (
-            <CaretDown size={12} color={colors.textSecondary} weight="bold" />
-          )}
         </Pressable>
         {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       </View>
@@ -103,7 +96,7 @@ export function ColorRow({ value, onSelect, allowNone = false, recent, onRemembe
 
 const styles = StyleSheet.create({
   stack: { gap: Space.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   ring: {
     width: SIZE + 6,
     height: SIZE + 6,
@@ -122,15 +115,5 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   slash: { width: SIZE, height: 2, transform: [{ rotate: '-45deg' }] },
-  custom: {
-    height: SIZE,
-    borderRadius: Radii.pill,
-    borderWidth: 2,
-    paddingHorizontal: Space.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.xs,
-  },
-  customText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   trailing: { flex: 1, marginLeft: Space.xs },
 });
