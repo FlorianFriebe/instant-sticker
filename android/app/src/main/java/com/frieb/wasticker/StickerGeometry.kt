@@ -90,38 +90,60 @@ object StickerGeometry {
     )
   }
 
-  /** Meme text size for a frame of [rectWidth]×[rectHeight] (22..84 px). */
-  fun memeTextBaseSize(rectWidth: Float, rectHeight: Float, scale: Float): Float =
-    (min(rectWidth, rectHeight) * 0.145f * scale.coerceIn(0.65f, 1.5f))
-      .coerceIn(22f, 84f)
-
   /**
-   * Splits [text] into at most 2 lines no wider than [maxW]; everything that
-   * does not fit on line 1 goes on line 2. [measure] returns a string's width.
+   * Wraps [text] word by word so no line is wider than [maxW]. Line breaks in the text are kept
+   * (an empty line stays empty); a single word wider than [maxW] gets its own line.
    */
-  fun wrapLines(text: String, maxW: Float, measure: (String) -> Float): List<String> {
-    if (measure(text) <= maxW) return listOf(text)
-    val words = text.split(Regex("\\s+"))
-    if (words.size <= 1) return listOf(text)
+  fun wrapText(text: String, maxW: Float, measure: (String) -> Float): List<String> {
     val lines = mutableListOf<String>()
-    var current = words[0]
-    for (i in 1 until words.size) {
-      val candidate = "$current ${words[i]}"
-      if (measure(candidate) <= maxW) {
-        current = candidate
-      } else {
-        lines.add(current)
-        current = words[i]
-        if (lines.size == 1 && i < words.size - 1) {
-          // Put remainder on 2nd line
-          val rest = words.subList(i, words.size).joinToString(" ")
-          lines.add(rest)
-          return lines
+    for (paragraph in text.split('\n')) {
+      val words = paragraph.split(' ').filter { it.isNotEmpty() }
+      if (words.isEmpty()) {
+        lines.add("")
+        continue
+      }
+      var current = words[0]
+      for (word in words.drop(1)) {
+        val candidate = "$current $word"
+        if (measure(candidate) <= maxW) {
+          current = candidate
+        } else {
+          lines.add(current)
+          current = word
         }
       }
+      lines.add(current)
     }
-    lines.add(current)
-    return lines.take(2)
+    return lines
+  }
+
+  /** Text size and wrapped lines of a meme text that fills its box. */
+  data class TextFit(val size: Float, val lines: List<String>)
+
+  /**
+   * Largest text size (between [minSize] and [maxSize]) at which [text], wrapped at [boxW], fits
+   * into [boxW]×[boxH]. [measure] returns a string's width at a given text size.
+   */
+  fun fitText(
+    text: String,
+    boxW: Float,
+    boxH: Float,
+    minSize: Float = 6f,
+    maxSize: Float = 400f,
+    measure: (String, Float) -> Float
+  ): TextFit {
+    fun layout(size: Float): List<String> = wrapText(text, boxW) { measure(it, size) }
+    fun fits(size: Float, lines: List<String>): Boolean =
+      lines.size * size * MemeTextBox.LINE_HEIGHT <= boxH && lines.all { measure(it, size) <= boxW }
+
+    var lo = minSize
+    var hi = maxSize
+    if (!fits(lo, layout(lo))) return TextFit(lo, layout(lo))
+    repeat(24) {
+      val mid = (lo + hi) / 2f
+      if (fits(mid, layout(mid))) lo = mid else hi = mid
+    }
+    return TextFit(lo, layout(lo))
   }
 
   /**

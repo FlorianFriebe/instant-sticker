@@ -25,7 +25,7 @@
 * **Präziser Vollbild-Editor (Figma-Clean Dark Mode):**
   * **Zuschnitt:** Ruckelfreies 120-Hz-Ziehen, echte Format-Sperre (`Frei`, `1:1`, `4:5`, `16:9`), 2-Finger-Bildzoom bis `5×` und `Ran`-Button für kleine Ausschnitte.
   * **Stil:** Abgerundete Ecken (`Eckig`, `Soft`, `Rund`, `Stark`) & optionaler Rahmen (`Weiß`, `Schwarz`, dünn/dick).
-  * **Text:** Klassischer Meme-Text (oben & unten mit Outline, `S / M / L`) – für Bilder & animierte GIFs.
+  * **Text:** Bis zu 5 Texte pro Sticker, jeder mit eigener Schrift, Farbe und Kontur. Box frei ziehen (Breite und Höhe), die Schrift füllt die Box und bricht automatisch um, Enter macht einen eigenen Umbruch – für Bilder & animierte GIFs.
   * **Trimmen:** Start-/Ende-Trimmer (max. 10 Sek.) mit Live-Loop-Vorschau und **Geschwindigkeit (`0.5×` – `2×`)**.
 * **Große 512×512-Vorschau & WhatsApp Rolling-Packs:** Kontrolliere deinen fertigen Sticker vor dem Speichern in Großansicht, verwalte beliebig viele eigene Packs (inkl. eigenem Pack-Icon) und starte ab dem **1. Sticker** ohne 3-Sticker-Mindestzwang.
 

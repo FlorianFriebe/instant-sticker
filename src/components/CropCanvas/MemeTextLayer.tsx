@@ -1,36 +1,46 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { type GestureResponderEvent, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Colors, MemeFonts, Radii, Space } from '../../theme';
-import type { MemeTextBox, MemeTextStyle, OutlineWidth } from '../../types';
+import { Colors, FontSize, Fonts, MemeFonts, Radii } from '../../theme';
+import type { MemeTextBox, MemeTextItem, MemeTextLayout, MemeTextStyle, OutlineWidth } from '../../types';
 import type { Box } from './cropMath';
-import { moveTextBox, previewFontSize, scaleTextBox } from './memeTextMath';
-
-export type MemeTextField = 'top' | 'bottom';
+import {
+  estimateTextLayout,
+  moveTextBox,
+  resizeTextBox,
+  TEXT_LINE_HEIGHT,
+  type TextBoxHandle,
+} from './memeTextMath';
 
 interface MemeTextLayerProps {
   cropPx: Box;
-  topText: string;
-  bottomText: string;
-  topBox: MemeTextBox;
-  bottomBox: MemeTextBox;
-  textStyle: MemeTextStyle;
-  /** Shows frames and handles and makes the texts draggable. */
+  texts: MemeTextItem[];
+  /** Native layouts by text id; missing ones are estimated. */
+  layouts: Record<string, MemeTextLayout>;
+  selectedId: string | null;
+  /** Text mode: texts can be selected, moved and resized. */
   editing: boolean;
-  onChangeBox: (field: MemeTextField, box: MemeTextBox) => void;
+  onSelect: (id: string) => void;
+  /** Double tap: open the keyboard for this text. */
+  onEdit: (id: string) => void;
+  onChangeBox: (id: string, box: MemeTextBox) => void;
 }
 
-/** Text-shadow radius approximating the native outline width (preview only). */
-const OUTLINE_SHADOW: Record<OutlineWidth, number> = { none: 0, thin: 2, medium: 3.5, thick: 5 };
-/** Same wrap width as the native renderer (90 % of the sticker). */
-const WRAP_RATIO = 0.9;
-const HANDLE = 22;
+/** Outline width relative to the text size, as MemeTextStyle.outlineRatioFor in Kotlin. */
+const OUTLINE_RATIO: Record<OutlineWidth, number> = { none: 0, thin: 0.08, medium: 0.12, thick: 0.16 };
+const DOUBLE_TAP_MS = 300;
+/** Movement (dp) below which a touch counts as a tap. */
+const TAP_SLOP = 6;
+const CORNER = 26;
+const SIDE_LONG = 24;
+const SIDE_SHORT = 8;
 
 function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
-  const shadow = OUTLINE_SHADOW[style.outlineWidth];
+  const outline = OUTLINE_RATIO[style.outlineWidth] * fontSize;
   return {
     fontSize,
-    lineHeight: fontSize * 1.12,
+    lineHeight: fontSize * TEXT_LINE_HEIGHT,
     fontFamily: MemeFonts[style.font],
     color: style.color,
     fontWeight: style.bold ? '700' : '400',
@@ -43,36 +53,23 @@ function previewTextStyle(style: MemeTextStyle, fontSize: number): TextStyle {
         : style.strike
         ? 'line-through'
         : 'none',
-    textShadowColor: shadow > 0 ? style.outlineColor : 'transparent',
-    textShadowRadius: shadow,
+    textShadowColor: outline > 0 ? style.outlineColor : 'transparent',
+    textShadowRadius: Math.max(outline > 0 ? 1 : 0, outline * 0.6),
   };
 }
 
-/** Both meme texts over the crop; in text mode each can be moved and resized. */
+/** All meme texts over the crop; in text mode each can be selected, moved and resized. */
 export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   cropPx,
-  topText,
-  bottomText,
-  topBox,
-  bottomBox,
-  textStyle,
+  texts,
+  layouts,
+  selectedId,
   editing,
+  onSelect,
+  onEdit,
   onChangeBox,
 }) => {
-  const item = (field: MemeTextField, text: string, box: MemeTextBox) =>
-    text.trim().length > 0 ? (
-      <DraggableText
-        key={field}
-        text={textStyle.caps ? text.trim().toUpperCase() : text.trim()}
-        box={box}
-        cropW={cropPx.width}
-        cropH={cropPx.height}
-        textStyle={textStyle}
-        editing={editing}
-        onChange={(next) => onChangeBox(field, next)}
-      />
-    ) : null;
-
+  const aspect = cropPx.width / Math.max(1, cropPx.height);
   return (
     <View
       pointerEvents={editing ? 'box-none' : 'none'}
@@ -81,19 +78,39 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
         { left: cropPx.left, top: cropPx.top, width: cropPx.width, height: cropPx.height },
       ]}
     >
-      {item('top', topText, topBox)}
-      {item('bottom', bottomText, bottomBox)}
+      {texts.map((item) => {
+        const selected = editing && item.id === selectedId;
+        if (item.text.trim().length === 0 && !selected) return null;
+        return (
+          <DraggableText
+            key={item.id}
+            item={item}
+            layout={
+              layouts[item.id] ?? estimateTextLayout(item.text, item.style.caps, item.box, aspect)
+            }
+            cropW={cropPx.width}
+            cropH={cropPx.height}
+            editing={editing}
+            selected={selected}
+            onSelect={() => onSelect(item.id)}
+            onEdit={() => onEdit(item.id)}
+            onChange={(box) => onChangeBox(item.id, box)}
+          />
+        );
+      })}
     </View>
   );
 };
 
 interface DraggableTextProps {
-  text: string;
-  box: MemeTextBox;
+  item: MemeTextItem;
+  layout: MemeTextLayout;
   cropW: number;
   cropH: number;
-  textStyle: MemeTextStyle;
   editing: boolean;
+  selected: boolean;
+  onSelect: () => void;
+  onEdit: () => void;
   onChange: (box: MemeTextBox) => void;
 }
 
@@ -101,107 +118,178 @@ interface DragStart {
   box: MemeTextBox;
   pageX: number;
   pageY: number;
-  width: number;
+  moved: boolean;
 }
 
 const DraggableText: React.FC<DraggableTextProps> = ({
-  text,
-  box,
+  item,
+  layout,
   cropW,
   cropH,
-  textStyle,
   editing,
+  selected,
+  onSelect,
+  onEdit,
   onChange,
 }) => {
   const { colors } = useTheme();
-  const [size, setSize] = useState({ width: 0, height: 0 });
   const drag = useRef<DragStart | null>(null);
+  const lastTap = useRef(0);
+  const { box, style } = item;
 
   const begin = (e: GestureResponderEvent) => {
-    drag.current = {
-      box,
-      pageX: e.nativeEvent.pageX,
-      pageY: e.nativeEvent.pageY,
-      width: size.width,
-    };
+    drag.current = { box, pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY, moved: false };
   };
   const delta = (e: GestureResponderEvent) => {
     const s = drag.current;
-    return s ? { s, dx: e.nativeEvent.pageX - s.pageX, dy: e.nativeEvent.pageY - s.pageY } : null;
+    if (!s) return null;
+    const dx = e.nativeEvent.pageX - s.pageX;
+    const dy = e.nativeEvent.pageY - s.pageY;
+    if (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP) s.moved = true;
+    return { s, dx, dy };
   };
   const end = () => {
     drag.current = null;
   };
 
-  const wrapW = cropW * WRAP_RATIO;
-  const fontSize = previewFontSize(cropW, cropH, box.scale);
+  const handle = (kind: TextBoxHandle, handleStyle: object, label: string) => (
+    <View
+      key={kind}
+      accessibilityLabel={label}
+      hitSlop={14}
+      onStartShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={begin}
+      onResponderMove={(e) => {
+        const d = delta(e);
+        if (d) onChange(resizeTextBox(d.s.box, kind, d.dx, d.dy, cropW, cropH));
+      }}
+      onResponderRelease={end}
+      onResponderTerminate={end}
+      style={handleStyle}
+    />
+  );
+
+  const fontSize = layout.fontRatio * cropW;
+  const empty = item.text.trim().length === 0;
+  const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
   return (
     <View
-      pointerEvents="box-none"
+      onStartShouldSetResponder={() => editing}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(e) => {
+        begin(e);
+        if (!selected) {
+          haptic('select');
+          onSelect();
+        }
+      }}
+      onResponderMove={(e) => {
+        const d = delta(e);
+        if (d && d.s.moved) onChange(moveTextBox(d.s.box, d.dx, d.dy, cropW, cropH));
+      }}
+      onResponderRelease={() => {
+        const tapped = drag.current !== null && !drag.current.moved;
+        end();
+        if (!tapped) return;
+        const now = Date.now();
+        if (now - lastTap.current < DOUBLE_TAP_MS) onEdit();
+        lastTap.current = now;
+      }}
+      onResponderTerminate={end}
       style={[
-        styles.anchor,
-        { left: box.x * cropW - wrapW / 2, top: box.y * cropH - size.height / 2, width: wrapW },
+        styles.box,
+        {
+          left: (box.x - box.w / 2) * cropW,
+          top: (box.y - box.h / 2) * cropH,
+          width: box.w * cropW,
+          height: box.h * cropH,
+          borderColor: selected ? colors.accent : 'transparent',
+        },
       ]}
     >
-      <View
-        onLayout={(e) => setSize(e.nativeEvent.layout)}
-        onStartShouldSetResponder={() => editing}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={begin}
-        onResponderMove={(e) => {
-          const d = delta(e);
-          if (d) onChange(moveTextBox(d.s.box, d.dx, d.dy, cropW, cropH));
-        }}
-        onResponderRelease={end}
-        onResponderTerminate={end}
-        style={[styles.frame, { borderColor: editing ? colors.accent : 'transparent' }]}
-      >
-        <Text numberOfLines={2} style={[styles.text, previewTextStyle(textStyle, fontSize)]}>
-          {text}
-        </Text>
-        {editing ? (
-          <View
-            accessibilityLabel="Textgröße ändern"
-            hitSlop={Space.md}
-            onStartShouldSetResponder={() => true}
-            onResponderTerminationRequest={() => false}
-            onResponderGrant={begin}
-            onResponderMove={(e) => {
-              const d = delta(e);
-              if (d) onChange(scaleTextBox(d.s.box, d.dx, d.dy, d.s.width));
-            }}
-            onResponderRelease={end}
-            onResponderTerminate={end}
-            style={[styles.handle, { backgroundColor: colors.accent, borderColor: colors.accentOn }]}
-          />
-        ) : null}
+      <View pointerEvents="none" style={styles.lines}>
+        {empty ? (
+          <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
+        ) : (
+          layout.lines.map((line, i) => (
+            <Text key={i} numberOfLines={1} style={[styles.line, previewTextStyle(style, fontSize)]}>
+              {line.length > 0 ? line : ' '}
+            </Text>
+          ))
+        )}
       </View>
+      {selected ? (
+        <>
+          {handle('left', [styles.sideV, styles.left, side], 'Breite links ändern')}
+          {handle('right', [styles.sideV, styles.right, side], 'Breite rechts ändern')}
+          {handle('top', [styles.sideH, styles.top, side], 'Höhe oben ändern')}
+          {handle('bottom', [styles.sideH, styles.bottom, side], 'Höhe unten ändern')}
+          {handle(
+            'corner',
+            [styles.corner, { backgroundColor: colors.accent, borderColor: colors.accentOn }],
+            'Breite und Höhe ändern'
+          )}
+        </>
+      ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   layer: { position: 'absolute' },
-  anchor: { position: 'absolute', alignItems: 'center' },
-  frame: {
-    paddingHorizontal: Space.xs,
+  box: {
+    position: 'absolute',
     borderWidth: 1.5,
     borderStyle: 'dashed',
     borderRadius: Radii.sm,
   },
-  text: {
+  // Wider than the box so a line that measures a bit wider here is never cut off.
+  lines: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: '-50%',
+    right: '-50%',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  line: {
     textAlign: 'center',
     textShadowOffset: { width: 0, height: 0 },
     textShadowColor: Colors.black,
   },
-  handle: {
+  placeholder: { fontFamily: Fonts.semibold, fontSize: FontSize.xl, opacity: 0.7 },
+  sideV: {
     position: 'absolute',
-    right: -HANDLE / 2,
-    bottom: -HANDLE / 2,
-    width: HANDLE,
-    height: HANDLE,
-    borderRadius: HANDLE / 2,
+    top: '50%',
+    marginTop: -SIDE_LONG / 2,
+    width: SIDE_SHORT,
+    height: SIDE_LONG,
+    borderRadius: SIDE_SHORT / 2,
+    borderWidth: 2,
+  },
+  sideH: {
+    position: 'absolute',
+    left: '50%',
+    marginLeft: -SIDE_LONG / 2,
+    width: SIDE_LONG,
+    height: SIDE_SHORT,
+    borderRadius: SIDE_SHORT / 2,
+    borderWidth: 2,
+  },
+  left: { left: -SIDE_SHORT / 2 - 1 },
+  right: { right: -SIDE_SHORT / 2 - 1 },
+  top: { top: -SIDE_SHORT / 2 - 1 },
+  bottom: { bottom: -SIDE_SHORT / 2 - 1 },
+  corner: {
+    position: 'absolute',
+    right: -CORNER / 2,
+    bottom: -CORNER / 2,
+    width: CORNER,
+    height: CORNER,
+    borderRadius: CORNER / 2,
     borderWidth: 2,
   },
 });
