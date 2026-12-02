@@ -22,7 +22,7 @@ import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
-const MODE_ORDER: EditorMode[] = ['crop', 'style', 'text', 'cutout', 'trim'];
+const MODE_ORDER: EditorMode[] = ['crop', 'text', 'cutout', 'trim'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -149,27 +149,26 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         direction={toolDirection}
       >
         {s.mode === 'crop' && (
-          <CropTools
-            aspectLock={s.aspectLock}
-            onSelectAspect={s.selectAspect}
-            onAutoCrop={s.runSmartAutoCrop}
-            onApplyPreset={s.applyCropPreset}
-          />
-        )}
-
-        {s.mode === 'style' && (
-          <StyleTools
-            cornerRadiusRatio={s.cornerRadiusRatio}
-            onSelectCorner={s.setCornerRadiusRatio}
-            borderStyle={s.borderStyle}
-            onSelectBorder={s.setBorderStyle}
-            borderColor={s.borderColor}
-            onSelectBorderColor={s.setBorderColor}
-            recentColors={s.recentColors}
-            onRememberColor={s.rememberColor}
-            thickBorder={s.thickBorder}
-            onToggleThickBorder={s.toggleThickBorder}
-          />
+          <View style={styles.cropAndStyle}>
+            <CropTools
+              aspectLock={s.aspectLock}
+              onSelectAspect={s.selectAspect}
+              onAutoCrop={s.runSmartAutoCrop}
+              onApplyPreset={s.applyCropPreset}
+            />
+            <StyleTools
+              cornerRadiusRatio={s.cornerRadiusRatio}
+              onSelectCorner={s.setCornerRadiusRatio}
+              borderStyle={s.borderStyle}
+              onSelectBorder={s.setBorderStyle}
+              borderColor={s.borderColor}
+              onSelectBorderColor={s.setBorderColor}
+              recentColors={s.recentColors}
+              onRememberColor={s.rememberColor}
+              thickBorder={s.thickBorder}
+              onToggleThickBorder={s.toggleThickBorder}
+            />
+          </View>
         )}
 
         {s.mode === 'text' && (
@@ -282,4 +281,5 @@ const styles = StyleSheet.create({
     paddingTop: Space.xs,
     paddingBottom: Space.lg,
   },
+  cropAndStyle: { gap: Space.lg },
 });

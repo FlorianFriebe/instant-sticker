@@ -103,7 +103,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout }) => {
           <ToolSection label="Sticker-Umriss">
             <View style={styles.switchRow}>
               <Text style={[styles.hint, styles.grow, { color: colors.textSecondary }]}>
-                Rand ums Motiv. Farbe und Dicke unter „Stil“.
+                Rand ums Motiv. Farbe und Dicke unter „Zuschnitt“.
               </Text>
               <Switch
                 value={cutout.outline}

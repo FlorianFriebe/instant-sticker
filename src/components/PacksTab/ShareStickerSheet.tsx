@@ -32,6 +32,8 @@ interface ShareStickerSheetProps {
   onShare: () => void;
   onSaveToGallery: () => void;
   onCopyToPack: (packId: string, name: string) => void;
+  /** Swipe down closes the sheet. */
+  onClose: () => void;
 }
 
 /** "Sticker teilen": format, target, save to gallery, copy into another pack. */
@@ -63,7 +65,7 @@ export const ShareStickerSheet: React.FC<ShareStickerSheetProps> = (props) => {
   );
 
   return (
-    <BottomSheet style={styles.frame}>
+    <BottomSheet style={styles.frame} onDismiss={props.onClose}>
       <ScrollView contentContainerStyle={styles.sheet} bounces={false}>
         <View style={styles.head}>
           <View style={[styles.thumb, { backgroundColor: colors.thumb }]}>

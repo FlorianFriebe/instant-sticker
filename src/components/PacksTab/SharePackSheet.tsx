@@ -43,7 +43,7 @@ export const SharePackSheet: React.FC<SharePackSheetProps> = ({ pack, state }) =
   ];
 
   return (
-    <BottomSheet>
+    <BottomSheet onDismiss={state.close}>
       <View style={styles.headText}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>Pack teilen</Text>
         <Text style={[styles.sub, { color: colors.textSecondary }]}>
