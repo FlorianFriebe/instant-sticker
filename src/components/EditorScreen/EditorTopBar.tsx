@@ -6,14 +6,12 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';
 
 interface EditorTopBarProps {
-  /** Name of the active tab, e.g. "Zuschnitt". */
-  title: string;
   onBack: () => void;
   onDone: () => void;
 }
 
-/** Back (glass), tab title, and the orange "Fertig" button that opens the preview. */
-export const EditorTopBar: React.FC<EditorTopBarProps> = ({ title, onBack, onDone }) => {
+/** Back (glass) and the orange "Fertig" button that opens the preview; the tab names sit in the sheet below. */
+export const EditorTopBar: React.FC<EditorTopBarProps> = ({ onBack, onDone }) => {
   const { colors } = useTheme();
   return (
     <View style={styles.bar}>
@@ -24,7 +22,6 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({ title, onBack, onDon
         size={44}
         style={{ backgroundColor: colors.card }}
       />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Pressable
         onPress={onDone}
         accessibilityRole="button"
@@ -47,7 +44,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingVertical: Space.sm,
   },
-  title: { fontFamily: Fonts.semibold, fontSize: FontSize.xl },
   done: {
     height: 44,
     paddingHorizontal: Space.lg + 2,
