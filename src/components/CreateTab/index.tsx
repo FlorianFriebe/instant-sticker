@@ -3,6 +3,7 @@ import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } f
 import { Broadcast, Images } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { LoadedMedia } from '../../types';
 import { Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
@@ -150,7 +151,7 @@ const styles = StyleSheet.create({
   content: {
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
-    paddingBottom: Space.xl,
+    paddingBottom: BOTTOM_NAV_SPACE + Space.md,
   },
   listHeader: { gap: Space.md, marginBottom: Space.md },
   columnWrap: { gap: TILE_GAP, marginBottom: TILE_GAP },
@@ -166,6 +167,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: Space.lg,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
   },
 });

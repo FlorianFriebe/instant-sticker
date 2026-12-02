@@ -1,10 +1,13 @@
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun } from 'phosphor-react-native';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
+
+/** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
+const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 
 interface SettingsModalProps {
   visible: boolean;
@@ -120,7 +123,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
     paddingHorizontal: Space.lg,
-    paddingTop: Space.xl,
+    paddingTop: STATUS_BAR_INSET + Space.lg,
     paddingBottom: Space.md,
   },
   title: {

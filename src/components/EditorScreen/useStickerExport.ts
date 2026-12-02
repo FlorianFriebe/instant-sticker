@@ -23,6 +23,8 @@ interface UseStickerExportArgs {
   isAnimated: boolean;
   styleConfig: StickerStyleConfig;
   onPacksUpdated: () => Promise<void>;
+  /** Pack to save into first (sticker started from a pack's "+ Neu"), if its type fits. */
+  preferredPackId?: string | null;
 }
 
 /** State of the 512×512 preview sheet: rendering, target pack, emoji, saving. */
@@ -32,6 +34,7 @@ export function useStickerExport({
   isAnimated,
   styleConfig,
   onPacksUpdated,
+  preferredPackId,
 }: UseStickerExportArgs) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
@@ -49,7 +52,10 @@ export function useStickerExport({
   /** Set when the chosen pack already holds 30 stickers ("Pack voll"). */
   const [fullPack, setFullPack] = useState<StickerPackInfo | null>(null);
   const [selectedPackId, setSelectedPackId] = useState<string | null>(
-    () => packs.find((p) => p.animated === isAnimated)?.identifier ?? null
+    () =>
+      packs.find((p) => p.identifier === preferredPackId && p.animated === isAnimated)?.identifier ??
+      packs.find((p) => p.animated === isAnimated)?.identifier ??
+      null
   );
 
   const openPreview = async () => {
