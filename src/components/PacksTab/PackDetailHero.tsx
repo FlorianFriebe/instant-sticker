@@ -1,21 +1,19 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { ArrowSquareOut, ArrowsClockwise, Plus } from 'phosphor-react-native';
+import { ArrowsClockwise, Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { Button, Card, GlassButton } from '../ui';
+import { Button, Card } from '../ui';
 import { StatusPill } from './StatusPill';
-import { sharedStyles } from './sharedStyles';
 
 interface PackDetailHeroProps {
   pack: StickerPackInfo;
   onActivate: () => void;
-  onOpenWhatsApp: () => void;
 }
 
 /** Pack card on top of the detail view: preview, name, meta, WhatsApp status and sync actions. */
-export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate, onOpenWhatsApp }) => {
+export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate }) => {
   const { colors } = useTheme();
   const cover = pack.stickers.find((s) => !s.isPlaceholder);
 
@@ -42,32 +40,18 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
         <StatusPill active={pack.addedToWhatsApp} activeLabel="Aktiv in WA" pendingLabel="Ausstehend" />
       </View>
 
-      <View style={styles.actionRow}>
-        <Button
-          label={pack.addedToWhatsApp ? 'In WhatsApp aktualisieren' : 'In WhatsApp aktivieren'}
-          onPress={onActivate}
-          height={40}
-          icon={
-            pack.addedToWhatsApp ? (
-              <ArrowsClockwise size={16} color={colors.accentOn} weight="bold" />
-            ) : (
-              <Plus size={16} color={colors.accentOn} weight="bold" />
-            )
-          }
-          style={styles.mainBtn}
-        />
-        <GlassButton
-          icon={<ArrowSquareOut size={18} color={colors.textPrimary} weight="regular" />}
-          onPress={onOpenWhatsApp}
-          accessibilityLabel="WhatsApp öffnen"
-          style={{ backgroundColor: colors.segment, borderColor: colors.segment }}
-        />
-      </View>
-
-      <Text style={[sharedStyles.hint, { color: colors.textSecondary }]}>
-        Neuer Sticker fehlt im Chat? Im WhatsApp-Sticker-Menü kurz auf „+“ tippen, dann lädt WhatsApp das
-        Pack neu.
-      </Text>
+      <Button
+        label={pack.addedToWhatsApp ? 'In WhatsApp aktualisieren' : 'In WhatsApp aktivieren'}
+        onPress={onActivate}
+        height={40}
+        icon={
+          pack.addedToWhatsApp ? (
+            <ArrowsClockwise size={16} color={colors.accentOn} weight="bold" />
+          ) : (
+            <Plus size={16} color={colors.accentOn} weight="bold" />
+          )
+        }
+      />
     </Card>
   );
 };
@@ -105,13 +89,5 @@ const styles = StyleSheet.create({
   sub: {
     fontFamily: Fonts.regular,
     fontSize: FontSize.body,
-  },
-  actionRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-  },
-  mainBtn: {
-    flex: 1,
   },
 });

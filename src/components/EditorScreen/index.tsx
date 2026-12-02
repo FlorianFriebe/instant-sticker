@@ -23,6 +23,10 @@ interface EditorScreenProps {
   media: LoadedMedia;
   packs: StickerPackInfo[];
   onBack: () => void;
+  /** Leaves the editor to the main screen ("Home" after saving). */
+  onHome: () => void;
+  /** Pack chosen when the editor was opened from a pack's "+ Neu" tile. */
+  preferredPackId?: string | null;
   onPacksUpdated: () => Promise<void>;
   onCreatePack: (name: string, animated: boolean) => Promise<void>;
   onOpenWhatsApp: () => void;
@@ -32,6 +36,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   media,
   packs,
   onBack,
+  onHome,
+  preferredPackId,
   onPacksUpdated,
   onCreatePack,
   onOpenWhatsApp,
@@ -45,6 +51,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     isAnimated,
     styleConfig: s.styleConfig,
     onPacksUpdated,
+    preferredPackId,
   });
 
   // Cut-outs have no frame: corners and border become the outline around the subject.
@@ -226,9 +233,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onCloseWhatsAppMissing={ex.closeWhatsAppMissing}
         onDeleteOriginal={ex.deleteOriginal}
         onOpenWhatsApp={onOpenWhatsApp}
-        onDoneNextSticker={() => {
+        onDoneHome={() => {
           ex.closePreview();
-          onBack();
+          onHome();
         }}
       />
     </View>

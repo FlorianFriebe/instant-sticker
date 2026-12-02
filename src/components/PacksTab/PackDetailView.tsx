@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, PencilSimple, ShareNetwork, Stack } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { Card, GlassButton, Toast } from '../ui';
 import { formatKb } from './format';
@@ -20,6 +21,8 @@ import { useShareSticker } from './useShareSticker';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
 const ACTION_BAR_SPACE = 96;
+/** WhatsApp allows at most 30 stickers per pack. */
+const MAX_STICKERS = 30;
 
 interface PackDetailViewProps {
   pack: StickerPackInfo;
@@ -27,7 +30,8 @@ interface PackDetailViewProps {
   onRefresh: () => Promise<void> | void;
   state: PacksTabState;
   onActivatePack: (packIdentifier: string) => void;
-  onOpenWhatsApp: () => void;
+  /** Picks media and opens the editor with this pack as the target. */
+  onNewSticker: (packIdentifier: string) => void;
 }
 
 export const PackDetailView: React.FC<PackDetailViewProps> = ({
@@ -36,7 +40,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   onRefresh,
   state,
   onActivatePack,
-  onOpenWhatsApp,
+  onNewSticker,
 }) => {
   const { colors } = useTheme();
   const share = useShareSticker(pack.identifier, onRefresh);
@@ -48,6 +52,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     (s) => !s.isPlaceholder && !pending?.fileNames.includes(s.fileName)
   );
   const showSingleBar = !multiSelectMode && selectedSticker != null;
+  const canAddSticker = !multiSelectMode && realStickers.length < MAX_STICKERS;
 
   if (state.renaming) {
     return (
@@ -120,22 +125,32 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          (multiSelectMode || showSingleBar) && { paddingBottom: ACTION_BAR_SPACE },
+          (multiSelectMode || showSingleBar) && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE },
         ]}
       >
         <PackDetailHero
           pack={pack}
           onActivate={() => onActivatePack(pack.identifier)}
-          onOpenWhatsApp={onOpenWhatsApp}
         />
 
         {realStickers.length === 0 ? (
-          <Card style={styles.empty}>
-            <Stack size={26} color={colors.textSecondary} weight="regular" />
-            <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
-              Noch keine Sticker in diesem Pack.
-            </Text>
-          </Card>
+          <>
+            <Card style={styles.empty}>
+              <Stack size={26} color={colors.textSecondary} weight="regular" />
+              <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
+                Noch keine Sticker in diesem Pack.
+              </Text>
+            </Card>
+            <StickerGrid
+              stickers={[]}
+              multiSelectMode={false}
+              selectedFileNames={[]}
+              selectedFileName={undefined}
+              onPressSticker={state.pressSticker}
+              onLongPressSticker={state.longPressSticker}
+              onAddNew={() => onNewSticker(pack.identifier)}
+            />
+          </>
         ) : (
           <>
             <View style={styles.selectionRow}>
@@ -153,6 +168,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               selectedFileName={selectedSticker?.fileName}
               onPressSticker={state.pressSticker}
               onLongPressSticker={state.longPressSticker}
+              onAddNew={canAddSticker ? () => onNewSticker(pack.identifier) : undefined}
             />
           </>
         )}
@@ -200,14 +216,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: ACTION_BAR_SPACE + Space.md,
+    bottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE + Space.md,
   },
   glass: {
     borderWidth: 1,
   },
   content: {
     paddingHorizontal: Space.lg,
-    paddingBottom: Space.xl,
+    paddingBottom: BOTTOM_NAV_SPACE + Space.md,
     gap: Space.md,
   },
   selectionRow: {

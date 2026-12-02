@@ -11,15 +11,14 @@ interface StickerFangToggleProps {
 
 const HEIGHT = 60;
 const BADGE = 44;
-const TRACK_W = 52;
-const TRACK_H = 32;
-const KNOB = 26;
-/** Gap around the knob inside the 1px track border. */
-const KNOB_INSET = (TRACK_H - 2 - KNOB) / 2;
 
-/** Large glass pill in the header that switches "Sticker-Fang" on and off. */
+/**
+ * Large pill in the header that switches "Sticker-Fang" on and off.
+ * The whole pill is the switch: glass while off, solid white with orange content while on.
+ */
 export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, onToggle }) => {
   const { colors } = useTheme();
+  const fg = running ? colors.accent : colors.headerText;
   return (
     <Pressable
       onPress={onToggle}
@@ -28,51 +27,34 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
       accessibilityLabel="Sticker-Fang"
       style={({ pressed }) => [
         styles.pill,
-        {
-          backgroundColor: colors.glassOnAccent,
-          borderColor: colors.glassOnAccentBorder,
-          opacity: pressed ? 0.85 : 1,
-        },
+        running
+          ? { backgroundColor: colors.headerButton, borderColor: colors.headerButton }
+          : { backgroundColor: colors.glassOnAccent, borderColor: colors.glassOnAccentBorder },
+        { opacity: pressed ? 0.85 : 1 },
       ]}
     >
       <View
         style={[
           styles.badge,
           running
-            ? { backgroundColor: colors.accentOn }
+            ? { backgroundColor: colors.accent }
             : { borderWidth: 1, borderColor: colors.glassOnAccentBorder },
         ]}
       >
         <Broadcast
           size={22}
-          color={running ? colors.accent : colors.headerText}
+          color={running ? colors.accentOn : colors.headerText}
           weight={running ? 'bold' : 'regular'}
         />
       </View>
 
       <View style={styles.texts}>
-        <Text style={[styles.title, { color: colors.headerText }]} numberOfLines={1}>
+        <Text style={[styles.title, { color: fg }]} numberOfLines={1}>
           Sticker-Fang
         </Text>
-        <Text style={[styles.state, { color: colors.headerText }]}>{running ? 'AN' : 'AUS'}</Text>
-      </View>
-
-      <View
-        style={[
-          styles.track,
-          running
-            ? { backgroundColor: colors.accentOn, borderColor: colors.accentOn }
-            : { backgroundColor: colors.glassOnAccent, borderColor: colors.glassOnAccentBorder },
-        ]}
-      >
-        <View
-          style={[
-            styles.knob,
-            running
-              ? { right: KNOB_INSET, backgroundColor: colors.accent }
-              : { left: KNOB_INSET, backgroundColor: colors.headerText },
-          ]}
-        />
+        <Text style={[styles.state, { color: fg }]} numberOfLines={1}>
+          {running ? 'AN · tippen zum Stoppen' : 'AUS · tippen zum Starten'}
+        </Text>
       </View>
     </Pressable>
   );
@@ -88,6 +70,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
     paddingHorizontal: Space.sm,
+    paddingRight: Space.lg,
   },
   badge: {
     width: BADGE,
@@ -99,17 +82,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1 },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
   state: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, opacity: 0.85 },
-  track: {
-    width: TRACK_W,
-    height: TRACK_H,
-    borderRadius: Radii.pill,
-    borderWidth: 1,
-  },
-  knob: {
-    position: 'absolute',
-    top: KNOB_INSET,
-    width: KNOB,
-    height: KNOB,
-    borderRadius: Radii.pill,
-  },
 });

@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, ScrollView, StatusBar, StyleSheet, Text, 
 import { ArrowsClockwise, Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { Toast } from '../ui';
 import { CreatePackSheet } from './CreatePackSheet';
@@ -14,9 +15,11 @@ import type { PacksTabState } from './usePacksTab';
 interface PackListViewProps {
   packs: StickerPackInfo[];
   state: PacksTabState;
+  /** Adds or refreshes a pack in WhatsApp straight from its card. */
+  onActivatePack: (packIdentifier: string) => void;
 }
 
-export const PackListView: React.FC<PackListViewProps> = ({ packs, state }) => {
+export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActivatePack }) => {
   const { colors } = useTheme();
   const { creating, refreshing, toastMsg } = state;
 
@@ -60,7 +63,12 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state }) => {
       ) : (
         <ScrollView contentContainerStyle={styles.list}>
           {packs.map((pack) => (
-            <PackCard key={pack.identifier} pack={pack} onPress={() => state.openPack(pack.identifier)} />
+            <PackCard
+              key={pack.identifier}
+              pack={pack}
+              onPress={() => state.openPack(pack.identifier)}
+              onUpdate={() => onActivatePack(pack.identifier)}
+            />
           ))}
         </ScrollView>
       )}
@@ -112,12 +120,13 @@ const styles = StyleSheet.create({
   list: {
     padding: Space.lg,
     paddingTop: Space.md,
+    paddingBottom: BOTTOM_NAV_SPACE + Space.md,
     gap: Space.sm + 2,
   },
   toast: {
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: Space.lg,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
   },
 });

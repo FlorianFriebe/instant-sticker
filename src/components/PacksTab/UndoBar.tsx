@@ -4,6 +4,7 @@ import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import { ArrowUUpLeft } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 
 interface UndoBarProps {
   message: string;
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: Space.xl + Space.xs,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
     paddingVertical: Space.sm,
     paddingRight: Space.sm,
     paddingLeft: Space.lg,
