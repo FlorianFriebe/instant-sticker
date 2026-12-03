@@ -1,9 +1,9 @@
 import React from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { X } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { BottomSheet, Button, SegmentedTabs, type SegmentOption } from '../ui';
+import { BottomSheet, Button, SegmentedTabs, SheetModal, type SegmentOption } from '../ui';
 import { sharedStyles } from './sharedStyles';
 
 type PackKind = 'static' | 'animated';
@@ -35,61 +35,53 @@ export const CreatePackSheet: React.FC<CreatePackSheetProps> = ({
 }) => {
   const { colors } = useTheme();
   return (
-    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={styles.flex}>
-        <Pressable
-          style={[styles.flex, { backgroundColor: colors.backdrop }]}
-          onPress={onClose}
-          accessibilityLabel="Schließen"
+    <SheetModal visible={visible} onClose={onClose} animationType="slide" avoidKeyboard>
+      <BottomSheet style={styles.sheet} onDismiss={onClose}>
+        <View style={styles.titleRow}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Neues Pack</Text>
+          <Pressable
+            onPress={onClose}
+            accessibilityRole="button"
+            accessibilityLabel="Schließen"
+            hitSlop={4}
+            style={[styles.closeBtn, { backgroundColor: colors.segment }]}
+          >
+            <X size={16} color={colors.textPrimary} weight="bold" />
+          </Pressable>
+        </View>
+
+        <TextInput
+          value={name}
+          onChangeText={onChangeName}
+          placeholder="Pack-Name"
+          placeholderTextColor={colors.textSecondary}
+          maxLength={32}
+          autoFocus
+          style={[
+            styles.input,
+            { backgroundColor: colors.segment, borderColor: colors.accent, color: colors.textPrimary },
+          ]}
         />
-        <BottomSheet style={styles.sheet} onDismiss={onClose}>
-          <View style={styles.titleRow}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Neues Pack</Text>
-            <Pressable
-              onPress={onClose}
-              accessibilityRole="button"
-              accessibilityLabel="Schließen"
-              hitSlop={4}
-              style={[styles.closeBtn, { backgroundColor: colors.segment }]}
-            >
-              <X size={16} color={colors.textPrimary} weight="bold" />
-            </Pressable>
-          </View>
 
-          <TextInput
-            value={name}
-            onChangeText={onChangeName}
-            placeholder="Pack-Name"
-            placeholderTextColor={colors.textSecondary}
-            maxLength={32}
-            autoFocus
-            style={[
-              styles.input,
-              { backgroundColor: colors.segment, borderColor: colors.accent, color: colors.textPrimary },
-            ]}
+        <View style={styles.kindBlock}>
+          <Text style={[styles.label, { color: colors.textPrimary }]}>Art</Text>
+          <SegmentedTabs
+            options={KIND_OPTIONS}
+            value={animated ? 'animated' : 'static'}
+            onChange={(v) => onChangeAnimated(v === 'animated')}
           />
+          <Text style={[sharedStyles.hint, { color: colors.textSecondary }]}>
+            WhatsApp erlaubt pro Pack nur eine Art. Bis zu 30 Sticker.
+          </Text>
+        </View>
 
-          <View style={styles.kindBlock}>
-            <Text style={[styles.label, { color: colors.textPrimary }]}>Art</Text>
-            <SegmentedTabs
-              options={KIND_OPTIONS}
-              value={animated ? 'animated' : 'static'}
-              onChange={(v) => onChangeAnimated(v === 'animated')}
-            />
-            <Text style={[sharedStyles.hint, { color: colors.textSecondary }]}>
-              WhatsApp erlaubt pro Pack nur eine Art. Bis zu 30 Sticker.
-            </Text>
-          </View>
-
-          <Button label="Anlegen" onPress={onSave} disabled={!name.trim()} />
-        </BottomSheet>
-      </KeyboardAvoidingView>
-    </Modal>
+        <Button label="Anlegen" onPress={onSave} disabled={!name.trim()} />
+      </BottomSheet>
+    </SheetModal>
   );
 };
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   sheet: {
     gap: Space.md + 2,
   },

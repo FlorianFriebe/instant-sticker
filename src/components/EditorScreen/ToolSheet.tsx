@@ -1,8 +1,9 @@
 import React from 'react';
-import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
-import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
+import { type LayoutChangeEvent, StyleSheet, View, type ViewStyle } from 'react-native';
+import { GestureDetector, type PanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import { TabContent } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { EditorLayout, Radii, SheetLayout, Space } from '../../theme';
@@ -45,6 +46,14 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
 }) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  // The handle is part of the drag area; a tap on it (no movement) toggles.
+  // RNGH handles both, so the tap never fights the drag.
+  const tap = useTapGesture({
+    onActivate: () => {
+      'worklet';
+      scheduleOnRN(onToggle);
+    },
+  });
   return (
     <Animated.View
       onLayout={onSheetLayout}
@@ -52,15 +61,18 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
     >
       <GestureDetector gesture={drag}>
         <View>
-          <Pressable
-            onPress={onToggle}
-            accessibilityRole="button"
-            accessibilityLabel={collapsed ? 'Werkzeuge aufklappen' : 'Werkzeuge einklappen'}
-            hitSlop={Space.md}
-            style={styles.handleZone}
-          >
-            <View style={[styles.handle, { backgroundColor: colors.handle }]} />
-          </Pressable>
+          <GestureDetector gesture={tap}>
+            <View
+              accessible
+              accessibilityRole="button"
+              accessibilityLabel={collapsed ? 'Werkzeuge aufklappen' : 'Werkzeuge einklappen'}
+              accessibilityActions={[{ name: 'activate' }]}
+              onAccessibilityAction={onToggle}
+              style={styles.handleZone}
+            >
+              <View style={[styles.handle, { backgroundColor: colors.handle }]} />
+            </View>
+          </GestureDetector>
           <ModeBar
             mode={mode}
             onSelectMode={(m) => {
@@ -76,16 +88,12 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
         style={[styles.toolsWrap, toolsStyle]}
         pointerEvents={collapsed ? 'none' : 'auto'}
       >
-        <ScrollView
-          style={{ height: EditorLayout.toolsHeight }}
-          contentContainerStyle={styles.toolPanel}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
+        {/* Never scrolls: a tab with more tools makes the sheet taller. */}
+        <View style={styles.toolPanel}>
           <TabContent tabKey={mode} direction={direction}>
             {children}
           </TabContent>
-        </ScrollView>
+        </View>
       </Animated.View>
       <View pointerEvents="none" style={[styles.filler, { backgroundColor: colors.sheet }]} />
     </Animated.View>
@@ -104,8 +112,13 @@ const styles = StyleSheet.create({
     paddingTop: Space.sm,
   },
   handleZone: {
+    // Full-width strip so the handle is easy to hit.
+    height: SheetLayout.grabZone,
+    marginTop: -Space.sm,
+    marginBottom: -Space.sm,
+    marginHorizontal: -Space.lg,
     alignItems: 'center',
-    paddingBottom: Space.md + Space.xs,
+    justifyContent: 'center',
   },
   handle: {
     width: SheetLayout.handleWidth,
@@ -117,6 +130,7 @@ const styles = StyleSheet.create({
     paddingTop: Space.md,
   },
   toolPanel: {
+    minHeight: EditorLayout.toolsHeight,
     paddingTop: Space.xs,
   },
   filler: {

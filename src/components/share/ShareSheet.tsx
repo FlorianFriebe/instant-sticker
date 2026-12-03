@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { FileZip, Package, Stack } from 'phosphor-react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
@@ -55,83 +55,79 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
   };
 
   return (
-    <BottomSheet style={styles.frame} onDismiss={state.close}>
-      <ScrollView contentContainerStyle={styles.body} bounces={false}>
-        <View style={styles.head}>
-          <View style={[styles.fan, { width: THUMB + (previews.length - 1) * Space.lg }]}>
-            {previews.map((s, i) => (
-              <View
-                key={s.fileName}
-                style={[styles.thumb, { left: i * Space.lg, backgroundColor: colors.thumb, borderColor: colors.sheet }]}
-              >
-                <Image source={{ uri: s.fileUri }} style={styles.thumbImg} />
-              </View>
-            ))}
-          </View>
-          <View style={styles.grow}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>{sheetTitle(subject, count)}</Text>
-            <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={1}>
-              {isPack ? `${pack.name} · ${count} Sticker` : pack.name} · {pack.animated ? 'animiert' : 'statisch'}
-            </Text>
-          </View>
+    <BottomSheet onDismiss={state.close}>
+      <View style={styles.head}>
+        <View style={[styles.fan, { width: THUMB + (previews.length - 1) * Space.lg }]}>
+          {previews.map((s, i) => (
+            <View
+              key={s.fileName}
+              style={[styles.thumb, { left: i * Space.lg, backgroundColor: colors.thumb, borderColor: colors.sheet }]}
+            >
+              <Image source={{ uri: s.fileUri }} style={styles.thumbImg} />
+            </View>
+          ))}
         </View>
+        <View style={styles.grow}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>{sheetTitle(subject, count)}</Text>
+          <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={1}>
+            {isPack ? `${pack.name} · ${count} Sticker` : pack.name} · {pack.animated ? 'animiert' : 'statisch'}
+          </Text>
+        </View>
+      </View>
 
-        <Text style={[styles.label, { color: colors.textSecondary }]}>ALS</Text>
-        {isPack && (
-          <View style={styles.modes}>
-            {modes.map((m) => {
-              const on = mode === m.value;
-              return (
-                <Pressable
-                  key={m.value}
-                  onPress={() => pickMode(m.value)}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected: on }}
-                  style={[
-                    styles.mode,
-                    { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' },
-                  ]}
-                >
-                  {m.icon}
-                  <Text style={[styles.modeText, { color: colors.textPrimary }]}>{m.title}</Text>
-                </Pressable>
-              );
-            })}
-          </View>
-        )}
-        {single && <SegmentedTabs options={FORMATS} value={state.format} onChange={state.setFormat} height={36} />}
-        {isPack && mode === 'packFile' && (
-          <View style={styles.toggleRow}>
-            <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Tags und Icon mitgeben</Text>
-            <Switch
-              value={state.withExtras}
-              onValueChange={state.setWithExtras}
-              trackColor={{ false: colors.segment, true: colors.accent }}
-              thumbColor={Brand.white}
-            />
-          </View>
-        )}
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          {shareHint(subject, state.packMode, state.format, dest, count)}
-        </Text>
+      <Text style={[styles.label, { color: colors.textSecondary }]}>ALS</Text>
+      {isPack && (
+        <View style={styles.modes}>
+          {modes.map((m) => {
+            const on = mode === m.value;
+            return (
+              <Pressable
+                key={m.value}
+                onPress={() => pickMode(m.value)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: on }}
+                style={[
+                  styles.mode,
+                  { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' },
+                ]}
+              >
+                {m.icon}
+                <Text style={[styles.modeText, { color: colors.textPrimary }]}>{m.title}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      )}
+      {single && <SegmentedTabs options={FORMATS} value={state.format} onChange={state.setFormat} height={36} />}
+      {isPack && mode === 'packFile' && (
+        <View style={styles.toggleRow}>
+          <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Tags und Icon mitgeben</Text>
+          <Switch
+            value={state.withExtras}
+            onValueChange={state.setWithExtras}
+            trackColor={{ false: colors.segment, true: colors.accent }}
+            thumbColor={Brand.white}
+          />
+        </View>
+      )}
+      <Text style={[styles.hint, { color: colors.textSecondary }]}>
+        {shareHint(subject, state.packMode, state.format, dest, count)}
+      </Text>
 
-        <Text style={[styles.label, { color: colors.textSecondary }]}>SENDEN AN</Text>
-        <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
+      <Text style={[styles.label, { color: colors.textSecondary }]}>SENDEN AN</Text>
+      <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
 
-        <Button
-          label={mainLabel(dest, count, isPack && mode === 'packFile')}
-          onPress={state.send}
-          loading={state.busy}
-          disabled={state.busy || count === 0}
-        />
-      </ScrollView>
+      <Button
+        label={mainLabel(dest, count, isPack && mode === 'packFile')}
+        onPress={state.send}
+        loading={state.busy}
+        disabled={state.busy || count === 0}
+      />
     </BottomSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  frame: { maxHeight: '92%' },
-  body: { gap: Space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   fan: { height: THUMB },
   thumb: {

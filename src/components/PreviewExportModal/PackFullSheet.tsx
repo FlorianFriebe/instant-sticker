@@ -42,7 +42,7 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
   ];
 
   return (
-    <BottomSheet style={styles.sheet}>
+    <BottomSheet style={styles.sheet} onDismiss={onOtherPack}>
       <View style={styles.head}>
         <View style={styles.headIcon}>
           <Stack size={24} color={colors.accent} />

@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { BottomSheet, Button } from '../ui';
+import { BottomSheet, Button, SheetModal } from '../ui';
 import { ColorPicker } from './ColorPicker';
 import { normalizeHex } from './colorMath';
 import { OWN_COLOR_HUES, type SwatchColor } from './editorOptions';
@@ -161,8 +161,7 @@ export function ColorPanel({
         ) : null}
       </View>
 
-      <Modal visible={pickerOpen} transparent animationType="fade" onRequestClose={() => setPickerOpen(false)}>
-        <Pressable style={[styles.backdrop, { backgroundColor: colors.backdrop }]} onPress={() => setPickerOpen(false)} />
+      <SheetModal visible={pickerOpen} onClose={() => setPickerOpen(false)}>
         <BottomSheet onDismiss={() => setPickerOpen(false)} style={styles.sheet}>
           <Text style={[styles.sheetTitle, { color: colors.textPrimary }]}>Eigene Farbe</Text>
           <ColorPicker
@@ -180,7 +179,7 @@ export function ColorPanel({
             }}
           />
         </BottomSheet>
-      </Modal>
+      </SheetModal>
     </View>
   );
 }
@@ -206,7 +205,6 @@ const styles = StyleSheet.create({
   hexInput: { flex: 1, padding: 0, fontFamily: Fonts.semibold, fontSize: FontSize.md },
   recentLabel: { flex: 1, textAlign: 'right', fontFamily: Fonts.medium, fontSize: FontSize.xs },
   recent: { borderWidth: StyleSheet.hairlineWidth },
-  backdrop: { ...StyleSheet.absoluteFill },
-  sheet: { position: 'absolute', left: 0, right: 0, bottom: 0, gap: Space.md },
+  sheet: { gap: Space.md },
   sheetTitle: { fontFamily: Fonts.semibold, fontSize: FontSize.xl },
 });

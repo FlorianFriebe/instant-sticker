@@ -54,7 +54,7 @@ Der Linter verbietet `expo-haptics` außerhalb von `src/motion`.
 | Zahlenwert einstellen | `ScrubRuler` | `src/components/ui` |
 | Farbe wählen | `ColorPanel` | `src/components/EditorScreen` |
 | Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |
-| Unten eingeblendete Fläche | `BottomSheet` | `src/components/ui` |
+| Unten eingeblendete Fläche | `BottomSheet` (in einem Modal: `SheetModal`) | `src/components/ui` |
 | Sticker als Kachel | `StickerTile` | `src/components/ui` |
 | Teilen (Sticker, Auswahl, Pack) | `ShareSheetModal` + `useShareSheet` | `src/components/share` |
 | Aktionen auf Stickern | `StickerActionBar` | `src/components/PacksTab` |
@@ -76,10 +76,19 @@ Der Linter verbietet `expo-haptics` außerhalb von `src/motion`.
 
 ### BottomSheet
 
-1. Handle tippen = auf/zu (Griffbereich 48 dp über die ganze Breite).
-2. Herunterziehen nur am Kopf (Griffbereich), nie am Inhalt.
+1. Handle tippen = auf/zu (Griffbereich 48 dp über die ganze Breite, nichts liegt darüber).
+2. Herunterziehen nur am Kopf (Griffbereich), nie am Inhalt. Weit oder schnell genug losgelassen = zu.
 3. Nach oben ziehen: das Sheet gibt mit Widerstand nach, darunter bleibt alles in Sheet-Farbe gefüllt.
 4. Unten bündig: Abstand = Navigationsleiste + `Space.xl`.
+5. **Sheets scrollen nie.** Sie sind so hoch wie ihr Inhalt und wachsen nach oben; keine `maxHeight`.
+   Waagerecht scrollen (Pack-Karten, Chips) ist erlaubt. Einzige Ausnahme: das Fotoraster der Galerie.
+   Das gilt auch für die Werkzeug-Tabs im Editor: `EditorLayout.toolsHeight` ist nur die Mindesthöhe.
+6. Einen Griff gibt es nur, wenn Ziehen das Sheet auch schließt (`onDismiss`).
+7. In einem Modal immer `SheetModal`: es zeichnet randlos unter Status- und Navigationsleiste und
+   misst die Ränder im eigenen Fenster, sonst rutscht das Sheet unten unter die Navigationsleiste.
+   Jedes andere `<Modal>` braucht `statusBarTranslucent`, `navigationBarTranslucent` und einen `SafeAreaProvider`.
+
+Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 ### StickerTile
 

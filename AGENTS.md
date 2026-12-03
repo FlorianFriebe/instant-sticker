@@ -40,7 +40,8 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
 
 **Vor jeder UI-Änderung `docs/Design-Regeln.md` lesen.** Dort stehen Farben, Bewegung (`Motion.heavy` /
 `snap` / `press`), die Haptik-Tabelle und welche Bausteine (`ScrubRuler`, `BottomSheet`, `StickerTile`,
-`useBackLayer` …) für welche Aufgabe zu verwenden sind. Der Linter prüft einen Teil davon.
+`useBackLayer` …) für welche Aufgabe zu verwenden sind. Der Linter prüft einen Teil davon
+(u. a. `eslint/sheetRules.js`: Sheets scrollen nie, jedes `<Modal>` ist randlos; Sheets im Modal über `SheetModal`).
 
 ### Dateigröße und Aufteilung
 - Ziel: **unter ~300 Zeilen pro Datei**. Große Screens werden aufgeteilt in
@@ -73,7 +74,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet.
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
 - **Auswahl, die man vergleicht** (z. B. Schriften): `SegmentedTabs` mit `inactiveTone="primary"`.
-- **Höhe:** der Werkzeugbereich ist für alle Tabs `EditorLayout.toolsHeight`; mehr Inhalt scrollt.
+- **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
+  nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
 - **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
 
 ### Bewegung und Haptik
@@ -90,7 +92,7 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Farben** immer mit `ColorPanel` (eine Reihe Farbpunkte aus `PALETTE`, Regenbogen-Punkt für eigene
   Farbe, kleines Hex-Feld, die 3 letzten eigenen Farben).
 - **Werkzeuge eines Tabs**: `ToolDial` (runde Knöpfe mit Name und aktuellem Wert) oder Unter-Tabs mit
-  `SegmentedTabs` (Höhe 36, Icon optional). Inhalt muss in `EditorLayout.toolsHeight` passen, ohne zu scrollen.
+  `SegmentedTabs` (Höhe 36, Icon optional). Mindesthöhe `EditorLayout.toolsHeight`; mehr Inhalt wächst, scrollt nie.
 - Einheiten: Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
   der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
 

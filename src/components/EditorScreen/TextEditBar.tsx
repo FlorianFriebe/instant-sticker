@@ -106,6 +106,8 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     minHeight: INPUT_MIN,
+    // Caps the multi-line text field above the keyboard, not a sheet.
+    // eslint-disable-next-line sheets/sheet-no-scroll
     maxHeight: INPUT_MAX,
     borderRadius: Radii.lg,
     borderWidth: 2,

@@ -1,6 +1,7 @@
 // https://docs.expo.dev/guides/using-eslint/
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+const sheetRules = require('./eslint/sheetRules');
 
 // Design rules (docs/Design-Regeln.md) that the linter can check.
 const designRules = {
@@ -34,5 +35,14 @@ module.exports = defineConfig([
     files: ['src/**/*.{ts,tsx}', 'App.tsx'],
     ignores: ['src/motion/**', 'src/theme.ts'],
     rules: designRules,
+  },
+  {
+    // "Test" for sheets: they never scroll, and every Modal is edge to edge.
+    files: ['src/**/*.tsx', 'App.tsx'],
+    plugins: { sheets: sheetRules },
+    rules: {
+      'sheets/modal-edge-to-edge': 'error',
+      'sheets/sheet-no-scroll': 'error',
+    },
   },
 ]);

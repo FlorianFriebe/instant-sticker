@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { FlatList, Image, Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { X } from 'phosphor-react-native';
 import { haptic } from '../../motion';
@@ -35,8 +35,17 @@ interface StickerViewerProps {
 export const StickerViewer: React.FC<StickerViewerProps> = ({ stickers, fileName, onClose, ...actions }) => {
   const start = stickers.findIndex((s) => s.fileName === fileName);
   return (
-    <Modal visible={start >= 0} transparent animationType="fade" statusBarTranslucent onRequestClose={onClose}>
-      {start >= 0 && <ViewerBody key={fileName} stickers={stickers} start={start} onClose={onClose} {...actions} />}
+    <Modal
+      visible={start >= 0}
+      transparent
+      animationType="fade"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <SafeAreaProvider>
+        {start >= 0 && <ViewerBody key={fileName} stickers={stickers} start={start} onClose={onClose} {...actions} />}
+      </SafeAreaProvider>
     </Modal>
   );
 };
