@@ -14,9 +14,9 @@ class CrashLogModule(private val reactContext: ReactApplicationContext) :
 
   /** JS errors (error boundary, global handler) land in the same log as native crashes. */
   @ReactMethod
-  fun recordJsError(kind: String, message: String?, stack: String?, promise: Promise) {
+  fun recordJsError(kind: String, message: String?, stack: String?, markUnseen: Boolean, promise: Promise) {
     try {
-      CrashLog.record(reactContext, kind, message, stack)
+      CrashLog.record(reactContext, kind, message, stack, markUnseen)
       promise.resolve(true)
     } catch (e: Exception) {
       promise.reject("CRASH_LOG_ERR", e.message, e)

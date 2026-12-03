@@ -24,7 +24,8 @@ import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { loadHapticsSetting, TabContent, useTabDirection } from './src/motion';
-import { installJsErrorLogging } from './src/native/crashLog';
+import { errorMessage } from './src/errorMessage';
+import { installJsErrorLogging, logHandledError } from './src/native/crashLog';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
 import { Colors } from './src/theme';
@@ -62,8 +63,11 @@ function AppContent() {
     try {
       const list = await WaStickerBridge.getPacks();
       setPacks(list);
-    } catch {
-      // ignore outside Android runtime
+    } catch (e) {
+      // Outside Android the bridge throws on purpose; on a phone tell the person.
+      if (Platform.OS !== 'android') return;
+      logHandledError('Packs laden', e);
+      Alert.alert('Packs konnten nicht geladen werden', 'Deine Sticker sind noch da. Zieh die Liste nach unten, um es nochmal zu versuchen.');
     }
   }, []);
 
@@ -77,8 +81,9 @@ function AppContent() {
       setCapturedInbox(inbox);
       setOverlaySettings(settings);
       setWatcherRunning(running);
-    } catch {
+    } catch (e) {
       // ignore outside Android runtime
+      logHandledError('Inbox und Einstellungen laden', e);
     }
   }, []);
 
@@ -97,8 +102,8 @@ function AppContent() {
           setEditorMedia(shared);
           await WaStickerBridge.clearSharedMedia();
         }
-      } catch {
-        // ignore
+      } catch (e) {
+        logHandledError('Geteiltes Bild öffnen', e);
       }
     };
 
@@ -171,8 +176,8 @@ function AppContent() {
     try {
       const picked = await WaStickerBridge.pickMedia();
       if (picked) setEditorMedia(picked);
-    } catch (err: any) {
-      Alert.alert('Auswahl fehlgeschlagen', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Auswahl fehlgeschlagen', errorMessage(err));
     }
   };
 
@@ -183,8 +188,8 @@ function AppContent() {
         setEditorPackId(packId);
         setEditorMedia(picked);
       }
-    } catch (err: any) {
-      Alert.alert('Auswahl fehlgeschlagen', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Auswahl fehlgeschlagen', errorMessage(err));
     }
   };
 
@@ -194,8 +199,8 @@ function AppContent() {
       const media = await WaStickerBridge.inspectMedia(sticker.fileUri);
       setEditorPackId(packId);
       setEditorMedia(media);
-    } catch (err: any) {
-      Alert.alert('Öffnen fehlgeschlagen', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Öffnen fehlgeschlagen', errorMessage(err));
     }
   };
 
@@ -210,8 +215,8 @@ function AppContent() {
       const next = !watcherRunning;
       const actual = await WaStickerBridge.setWatcherRunning(next);
       setWatcherRunning(actual);
-    } catch (err: any) {
-      Alert.alert('Sticker-Fang', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Sticker-Fang', errorMessage(err));
     }
   };
 
@@ -229,8 +234,8 @@ function AppContent() {
           'Die Kachel „Sticker-Fang“ ist schon in deiner Schnellstartleiste.'
         );
       }
-    } catch (err: any) {
-      Alert.alert('Kachel-Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Kachel-Fehler', errorMessage(err));
     }
   };
 
@@ -243,8 +248,8 @@ function AppContent() {
     try {
       const updated = await WaStickerBridge.createPack(name, animated);
       setPacks(updated);
-    } catch (err: any) {
-      Alert.alert('Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Fehler', errorMessage(err));
     }
   };
 
@@ -252,8 +257,8 @@ function AppContent() {
     try {
       const updated = await WaStickerBridge.renamePack(packId, newName);
       setPacks(updated);
-    } catch (err: any) {
-      Alert.alert('Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Fehler', errorMessage(err));
     }
   };
 
@@ -261,8 +266,8 @@ function AppContent() {
     try {
       const updated = await WaStickerBridge.deletePack(packId);
       setPacks(updated);
-    } catch (err: any) {
-      Alert.alert('Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Fehler', errorMessage(err));
     }
   };
 
@@ -270,8 +275,8 @@ function AppContent() {
     try {
       const updated = await WaStickerBridge.deleteSticker(packId, fileName);
       setPacks(updated);
-    } catch (err: any) {
-      Alert.alert('Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Fehler', errorMessage(err));
     }
   };
 
@@ -279,8 +284,8 @@ function AppContent() {
     try {
       const updated = await WaStickerBridge.setPackTrayIcon(packId, fileName);
       setPacks(updated);
-    } catch (err: any) {
-      Alert.alert('Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Fehler', errorMessage(err));
     }
   };
 
@@ -290,11 +295,11 @@ function AppContent() {
       const added = await WaStickerBridge.activatePackInWhatsApp(packId);
       await refreshPacks();
       return added;
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {
         setWhatsAppMissing(true);
       } else {
-        Alert.alert('WhatsApp', err?.message ?? 'Das Pack konnte nicht hinzugefügt werden.');
+        Alert.alert('WhatsApp', err instanceof Error && err.message ? err.message : 'Das Pack konnte nicht hinzugefügt werden.');
       }
       return false;
     }

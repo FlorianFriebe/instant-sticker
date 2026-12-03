@@ -7,6 +7,7 @@ import type {
   LoadedMedia,
 } from '../../types';
 import { PAGE_SIZE } from './galleryLayout';
+import { logHandledError } from '../../native/crashLog';
 
 /** A permission answer faster than this means Android showed no dialog. */
 const NO_DIALOG_MS = 400;
@@ -57,8 +58,9 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
           });
         }
         setHasMore(page.hasMore);
-      } catch {
-        // ignore transient query issues
+      } catch (e) {
+        // Transient query issues: keep what is shown, but note it for the report.
+        logHandledError('Galerie laden', e);
       } finally {
         setLoading(false);
         setLoadingMore(false);
@@ -88,8 +90,9 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
         if (cancelled) return;
         setItems(page.items);
         setHasMore(page.hasMore);
-      } catch {
-        // ignore transient query issues
+      } catch (e) {
+        // Transient query issues: keep what is shown, but note it for the report.
+        logHandledError('Galerie laden', e);
       } finally {
         if (!cancelled) {
           setLoading(false);

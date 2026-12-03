@@ -37,13 +37,14 @@ object CrashLog {
     "Paket" to context.packageName
   )
 
+  /** [markUnseen] = false for handled errors: logged for the report, but no "abgestürzt" hint. */
   @Synchronized
-  fun record(context: Context, kind: String, message: String?, stack: String?) {
+  fun record(context: Context, kind: String, message: String?, stack: String?, markUnseen: Boolean = true) {
     val entry = CrashReport.format(kind, message, stack, meta(context), System.currentTimeMillis())
     val file = logFile(context)
     val existing = if (file.exists()) file.readText() else null
     file.writeText(CrashReport.prepend(existing, entry))
-    unseenFlag(context).writeText("1")
+    if (markUnseen) unseenFlag(context).writeText("1")
   }
 
   fun read(context: Context): String? = logFile(context).takeIf { it.exists() }?.readText()

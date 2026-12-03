@@ -9,7 +9,7 @@ export interface CrashLogStatus {
 }
 
 interface NativeCrashLogModuleType {
-  recordJsError(kind: string, message: string | null, stack: string | null): Promise<boolean>;
+  recordJsError(kind: string, message: string | null, stack: string | null, markUnseen: boolean): Promise<boolean>;
   getStatus(): Promise<CrashLogStatus>;
   markSeen(): Promise<boolean>;
   clear(): Promise<boolean>;
@@ -24,13 +24,14 @@ const NativeCrashLog: NativeCrashLogModuleType | undefined = NativeModules.Crash
  * runs inside error handlers.
  */
 export const CrashLogBridge = {
-  async record(kind: string, error: unknown, extraStack?: string): Promise<void> {
+  /** `crashed` = true shows the "Die App ist abgestürzt" hint on the next start. */
+  async record(kind: string, error: unknown, extraStack?: string, crashed = true): Promise<void> {
     if (!NativeCrashLog) return;
     const err = error instanceof Error ? error : null;
     const message = err ? `${err.name}: ${err.message}` : String(error);
     const stack = [err?.stack, extraStack].filter(Boolean).join('\n\nKomponenten:') || null;
     try {
-      await NativeCrashLog.recordJsError(kind, message, stack);
+      await NativeCrashLog.recordJsError(kind, message, stack, crashed);
     } catch {
       // Logging must never throw from an error handler.
     }
@@ -58,6 +59,15 @@ export const CrashLogBridge = {
   },
 };
 
+/**
+ * For errors the app catches and survives (e.g. a list that failed to load):
+ * kept in the report so a later "Fehlerbericht senden" explains odd behaviour,
+ * without the crash hint.
+ */
+export function logHandledError(where: string, error: unknown): void {
+  void CrashLogBridge.record(`Abgefangen: ${where}`, error, undefined, false);
+}
+
 interface GlobalErrorUtils {
   getGlobalHandler(): (error: unknown, isFatal?: boolean) => void;
   setGlobalHandler(handler: (error: unknown, isFatal?: boolean) => void): void;
@@ -72,7 +82,7 @@ export function installJsErrorLogging(): void {
   installed = true;
   const previous = utils.getGlobalHandler();
   utils.setGlobalHandler((error, isFatal) => {
-    void CrashLogBridge.record(isFatal ? 'JS-Fehler (fatal)' : 'JS-Fehler', error);
+    void CrashLogBridge.record(isFatal ? 'JS-Fehler (fatal)' : 'JS-Fehler', error, undefined, Boolean(isFatal));
     previous(error, isFatal);
   });
 }
