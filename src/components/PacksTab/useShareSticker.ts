@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { ShareFormat, ShareTarget, StickerItemInfo } from '../../types';
 
@@ -66,6 +67,7 @@ export function useShareSticker(packId: string | null, onRefresh: () => Promise<
   const copyToPack = (targetPackId: string, targetName: string) =>
     run(async (pack, file) => {
       await WaStickerBridge.copyStickerToPack(pack, file, targetPackId);
+      haptic('add');
       await onRefresh();
       return `Kopie in „${targetName}“ gespeichert`;
     });

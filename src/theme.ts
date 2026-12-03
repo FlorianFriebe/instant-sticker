@@ -243,6 +243,11 @@ const HEAVY = { damping: 46, stiffness: 210, mass: 1.6, overshootClamping: true 
 export const Motion = {
   /** Every movement in the app uses the same heavy, non-bouncing curve. */
   heavy: HEAVY,
+  /**
+   * Snapping onto a detent (ruler stop, sheet open/closed, trim handle): firm and
+   * short (~120 ms). Clamped, so it lands hard without any wobble.
+   */
+  snap: { damping: 40, stiffness: 900, mass: 1, overshootClamping: true },
   /** Press-in / release feedback. */
   press: { damping: 40, stiffness: 400, mass: 1, overshootClamping: true },
   /** Scale of a pressed button, tab or chip: barely smaller. */
