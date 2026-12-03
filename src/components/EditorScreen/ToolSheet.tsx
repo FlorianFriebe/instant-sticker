@@ -2,9 +2,10 @@ import React from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureDetector, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TabContent } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { EditorLayout, Radii, Space } from '../../theme';
+import { EditorLayout, Radii, SheetLayout, Space } from '../../theme';
 import type { EditorMode } from './editorOptions';
 import { ModeBar } from './ModeBar';
 
@@ -25,9 +26,6 @@ interface ToolSheetProps {
   children: React.ReactNode;
 }
 
-const HANDLE_WIDTH = 40;
-const HANDLE_HEIGHT = 5;
-
 
 /** Editor tools as a bottom sheet with a grab handle; collapses to the tab row. */
 export const ToolSheet: React.FC<ToolSheetProps> = ({
@@ -46,10 +44,11 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   children,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   return (
     <Animated.View
       onLayout={onSheetLayout}
-      style={[styles.sheet, { backgroundColor: colors.sheet }, sheetStyle]}
+      style={[styles.sheet, { backgroundColor: colors.sheet, paddingBottom: insets.bottom + Space.xl }, sheetStyle]}
     >
       <GestureDetector gesture={drag}>
         <View>
@@ -88,6 +87,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
           </TabContent>
         </ScrollView>
       </Animated.View>
+      <View pointerEvents="none" style={[styles.filler, { backgroundColor: colors.sheet }]} />
     </Animated.View>
   );
 };
@@ -102,15 +102,14 @@ const styles = StyleSheet.create({
     borderTopRightRadius: Radii.sheet,
     paddingHorizontal: Space.lg,
     paddingTop: Space.sm,
-    paddingBottom: Space.xl,
   },
   handleZone: {
     alignItems: 'center',
     paddingBottom: Space.md + Space.xs,
   },
   handle: {
-    width: HANDLE_WIDTH,
-    height: HANDLE_HEIGHT,
+    width: SheetLayout.handleWidth,
+    height: SheetLayout.handleHeight,
     borderRadius: Radii.pill,
   },
   toolsWrap: {
@@ -119,5 +118,13 @@ const styles = StyleSheet.create({
   },
   toolPanel: {
     paddingTop: Space.xs,
+  },
+  filler: {
+    // Pulled up past "open", the sheet colour continues instead of showing the canvas.
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '100%',
+    height: SheetLayout.filler,
   },
 });

@@ -276,6 +276,16 @@ export const Elevation = {
   handleRing: '0px 0px 0px 4px rgba(255, 97, 23, 0.35)',
 } as const;
 
+/** Bottom sheets (src/components/ui/BottomSheet). */
+export const SheetLayout = {
+  /** Height of the strip at the top that closes on tap and drags the sheet. */
+  grabZone: 48,
+  handleWidth: 40,
+  handleHeight: 5,
+  /** Sheet-coloured area below a sheet, shown when it is pulled up. */
+  filler: 1200,
+} as const;
+
 /** Editor layout. */
 export const EditorLayout = {
   /**
