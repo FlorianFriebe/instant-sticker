@@ -55,7 +55,12 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
         </View>
       </View>
 
-      <Pressable onPress={() => setChoice('replace')} style={option(choice === 'replace')}>
+      <Pressable
+        onPress={() => setChoice('replace')}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: choice === 'replace' }}
+        style={option(choice === 'replace')}
+      >
         <View style={styles.optionHead}>
           <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>Einen Sticker ersetzen</Text>
           <Text style={[styles.small, { color: colors.textSecondary }]}>
@@ -63,7 +68,7 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
           </Text>
         </View>
         <View style={styles.grid} onLayout={(e) => setGridW(e.nativeEvent.layout.width)}>
-          {stickers.map((s) => {
+          {stickers.map((s, index) => {
             const on = picked === s.fileName;
             return (
               <Pressable
@@ -73,6 +78,7 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
                   setPicked(s.fileName);
                 }}
                 accessibilityRole="button"
+                accessibilityLabel={`Sticker ${index + 1} ersetzen`}
                 accessibilityState={{ selected: on }}
                 style={[
                   styles.tile,
@@ -92,7 +98,12 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
         </View>
       </Pressable>
 
-      <Pressable onPress={() => setChoice('new')} style={option(choice === 'new')}>
+      <Pressable
+        onPress={() => setChoice('new')}
+        accessibilityRole="radio"
+        accessibilityState={{ checked: choice === 'new' }}
+        style={option(choice === 'new')}
+      >
         <View style={styles.row}>
           <View style={[styles.rowIcon, { backgroundColor: colors.card }]}>
             <Plus size={20} color={colors.textPrimary} />
