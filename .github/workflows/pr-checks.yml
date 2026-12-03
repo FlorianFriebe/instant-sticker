@@ -33,6 +33,9 @@ jobs:
       - name: Lint
         run: npx expo lint
 
+      - name: JS unit tests
+        run: npm test -- --ci
+
   kotlin:
     name: Kotlin unit tests
     runs-on: ubuntu-latest

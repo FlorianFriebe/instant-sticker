@@ -116,12 +116,14 @@ npm ci                       # Abhängigkeiten
 npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
+npm test                     # JS-Unit-Tests (Jest, src/__tests__/*.test.ts)
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
 cd android && ./gradlew :app:assembleDebug       # Debug-APK
 ```
 
-Vor jedem PR: Typecheck und Lint lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
-prüft bei jedem Pull Request Typecheck, Lint und die Kotlin-Unit-Tests.
+Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
+prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests und die Kotlin-Unit-Tests.
+Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
 
 ## Git und Releases
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht

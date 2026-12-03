@@ -1,0 +1,66 @@
+import { describe, expect, it } from '@jest/globals';
+import { BackStack } from '../navigation/backStack';
+import { nearestIndex, rubberBand, swipeTarget } from '../motion/rubberBand';
+import { sheetRelease } from '../components/ui/sheetMath';
+
+describe('rubberBand', () => {
+  it('passes values inside the range through', () => {
+    expect(rubberBand(50, 0, 100, 300, 0.55)).toBe(50);
+  });
+
+  it('resists more the further it is pulled', () => {
+    const a = rubberBand(120, 0, 100, 300, 0.55) - 100;
+    const b = rubberBand(200, 0, 100, 300, 0.55) - 100;
+    expect(a).toBeGreaterThan(0);
+    expect(a).toBeLessThan(20);
+    expect(b).toBeLessThan(100);
+    expect(b).toBeGreaterThan(a);
+    expect(rubberBand(-20, 0, 100, 300, 0.55)).toBeLessThan(0);
+  });
+});
+
+describe('swipeTarget / nearestIndex', () => {
+  it('commits far or fast swipes and clamps', () => {
+    expect(swipeTarget(1, 3, -10, 0, 100, 0.3, 500)).toBe(1);
+    expect(swipeTarget(1, 3, 40, 0, 100, 0.3, 500)).toBe(2);
+    expect(swipeTarget(1, 3, -10, -800, 100, 0.3, 500)).toBe(0);
+    expect(swipeTarget(1, 3, 10, -800, 100, 0.3, 500)).toBe(1);
+    expect(swipeTarget(2, 3, 80, 0, 100, 0.3, 500)).toBe(2);
+  });
+
+  it('finds the nearest index', () => {
+    expect(nearestIndex(149, 100, 3)).toBe(1);
+    expect(nearestIndex(999, 100, 3)).toBe(2);
+    expect(nearestIndex(10, 0, 3)).toBe(0);
+  });
+});
+
+describe('sheetRelease', () => {
+  it('closes on a fast fling down or a long pull', () => {
+    expect(sheetRelease(10, 2000, 400, 0.3, 800)).toBe(true);
+    expect(sheetRelease(300, -2000, 400, 0.3, 800)).toBe(false);
+    expect(sheetRelease(150, 0, 400, 0.3, 800)).toBe(true);
+    expect(sheetRelease(50, 0, 400, 0.3, 800)).toBe(false);
+  });
+});
+
+describe('BackStack', () => {
+  it('closes the newest layer of the highest level first', () => {
+    const stack = new BackStack();
+    const calls: string[] = [];
+    stack.push(() => (calls.push('screen'), true), 0);
+    const removeSheet = stack.push(() => (calls.push('sheet'), true), 2);
+    stack.push(() => (calls.push('mode'), true), 1);
+    expect(stack.handleBack()).toBe(true);
+    removeSheet();
+    stack.handleBack();
+    expect(calls).toEqual(['sheet', 'mode']);
+    expect(stack.size).toBe(2);
+  });
+
+  it('falls through layers that do not handle back', () => {
+    const stack = new BackStack();
+    stack.push(() => false);
+    expect(stack.handleBack()).toBe(false);
+  });
+});
