@@ -1,7 +1,7 @@
 import React from 'react';
 import { Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
-import { useHapticsSetting } from '../motion';
+import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -94,7 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <SettingsRow
                   icon={<Vibrate size={18} color={iconColor} weight="bold" />}
                   title="Vibration"
-                  subtitle="Leichtes Feedback beim Wechseln von Tabs, Ziehen und Speichern."
+                  subtitle="Dezentes Feedback beim Ziehen, Einrasten und Speichern. Nutzt die Berührungs-Vibration von Android."
                   right={
                     <Switch
                       value={hapticsOn}
@@ -117,7 +117,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   right={
                     <Switch
                       value={settings.autoOpenEnabled}
-                      onValueChange={(v) => onChangeSettings({ ...settings, autoOpenEnabled: v })}
+                      onValueChange={(v) => {
+                      toggleHaptic(v);
+                      onChangeSettings({ ...settings, autoOpenEnabled: v });
+                    }}
                       trackColor={{ false: colors.segment, true: colors.accent }}
                       thumbColor={Brand.white}
                     />

@@ -58,7 +58,6 @@ export function FormatTiles({
     <PressableScale
       key={key}
       onPress={() => {
-        haptic('select');
         onPress();
       }}
       accessibilityRole="button"
@@ -113,7 +112,6 @@ export function FormatTiles({
       <View style={styles.row}>
         <PressableScale
           onPress={() => {
-            haptic('select');
             setEditing(false);
             onAutoCrop();
           }}

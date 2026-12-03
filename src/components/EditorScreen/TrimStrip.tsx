@@ -126,7 +126,7 @@ export function TrimStrip({
     timer.current = setTimeout(() => {
       const d = drag.current;
       if (d.moved || !d.edge) return;
-      haptic('select');
+      haptic('dragStart');
       drag.current = { ...d, x: d.lastX, ms: edgeMs(d.edge), fine: true };
       onFineChange(d.edge);
     }, LONG_PRESS_MS);
@@ -167,7 +167,7 @@ export function TrimStrip({
     snapped.current = false;
     drag.current = { ...d, edge: null };
     if (scrubbing.current && dragMs !== null) {
-      haptic('select');
+      haptic('snap');
       onPark(dragMs);
     }
     scrubbing.current = false;

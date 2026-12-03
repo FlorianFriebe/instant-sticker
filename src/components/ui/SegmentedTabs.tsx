@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { haptic, PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
+import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 
@@ -70,7 +70,6 @@ export function SegmentedTabs<T extends string>({
               onPress={() => {
                 if (on) return;
                 onChange(opt.value);
-                haptic('select');
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: on }}

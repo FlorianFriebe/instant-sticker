@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { FileZip, Package, Stack } from 'phosphor-react-native';
-import { haptic } from '../../motion';
+import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { PackShareMode, ShareFormat, StickerPackInfo } from '../../types';
@@ -48,7 +48,6 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
 
   const pickMode = (m: PackShareMode) => {
     if (m === mode) return;
-    haptic('select');
     state.setPackMode(m);
     // A pack file or ZIP cannot go to the gallery: switch to the first real target.
     if (m !== 'stickers' && dest === 'gallery') state.setDest(state.installed[0] ?? 'more');
@@ -104,7 +103,10 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
           <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Tags und Icon mitgeben</Text>
           <Switch
             value={state.withExtras}
-            onValueChange={state.setWithExtras}
+            onValueChange={(v) => {
+              toggleHaptic(v);
+              state.setWithExtras(v);
+            }}
             trackColor={{ false: colors.segment, true: colors.accent }}
             thumbColor={Brand.white}
           />

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, Drop, TextAa } from 'phosphor-react-native';
-import { haptic, PressableScale } from '../../motion';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { MemeTextItem, MemeTextStyle } from '../../types';
@@ -140,7 +140,6 @@ export const TextTools: React.FC<TextToolsProps> = ({
           accessory={
             <PressableScale
               onPress={() => {
-                haptic('select');
                 setOutlineColorOpen(true);
               }}
               accessibilityRole="button"
@@ -172,7 +171,6 @@ export const TextTools: React.FC<TextToolsProps> = ({
           leading={
             <PressableScale
               onPress={() => {
-                haptic('select');
                 setOutlineColorOpen(false);
               }}
               accessibilityRole="button"

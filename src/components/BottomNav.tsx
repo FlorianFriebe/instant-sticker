@@ -3,7 +3,7 @@ import { Platform, StyleSheet, Text, View } from 'react-native';
 import { PlusSquare, Stack } from 'phosphor-react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { haptic, PressableScale, useDragToSelect, useSlidingIndicator } from '../motion';
+import { PressableScale, useDragToSelect, useSlidingIndicator } from '../motion';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../theme';
 
@@ -66,7 +66,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect }) => {
                 onPress={() => {
                   if (on) return;
                   onSelect(id);
-                  haptic('select');
                 }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}

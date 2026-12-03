@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { haptic, PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
+import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { modeLabel, type EditorMode } from './editorOptions';
@@ -46,7 +46,6 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, isAnimated
               onPress={() => {
                 if (active) return;
                 onSelectMode(id);
-                haptic('select');
               }}
               accessibilityRole="tab"
               accessibilityState={{ selected: active }}

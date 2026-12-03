@@ -23,7 +23,7 @@ export function useHapticsSetting(): [boolean, (next: boolean) => void] {
   const change = useCallback((next: boolean) => {
     setHapticsEnabled(next);
     setOn(next);
-    // Let the user feel what they just switched on.
+    // Let the user feel what they just switched on (a quick test, too).
     if (next) haptic('toggleOn');
     WaStickerBridge.setHapticsEnabled(next).catch(() => {});
   }, []);

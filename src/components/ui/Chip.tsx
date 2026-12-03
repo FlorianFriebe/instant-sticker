@@ -29,7 +29,6 @@ export function Chip({ label, selected = false, onPress, icon }: ChipProps) {
     <PressableScale
       onPress={onPress}
       disabled={!onPress}
-      hapticOnPress="select"
       accessibilityRole="button"
       accessibilityState={{ selected }}
       style={[styles.chip, fill]}

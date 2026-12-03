@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, Eye, PaintBrush } from 'phosphor-react-native';
-import { haptic, PressableScale } from '../../motion';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { ScrubRuler, SegmentedTabs } from '../ui';
@@ -53,7 +53,6 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
   const colorButton = (hex: string | null, label: string) => (
     <PressableScale
       onPress={() => {
-        haptic('select');
         setColorOpen(true);
       }}
       accessibilityRole="button"
@@ -73,7 +72,6 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
   const backChip = (label: string) => (
     <PressableScale
       onPress={() => {
-        haptic('select');
         setColorOpen(false);
       }}
       accessibilityRole="button"

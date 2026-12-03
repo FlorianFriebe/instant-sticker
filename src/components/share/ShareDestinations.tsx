@@ -1,7 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { DotsThree, DownloadSimple, TelegramLogo, WhatsappLogo } from 'phosphor-react-native';
-import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { ShareDestination } from '../../types';
@@ -32,7 +31,6 @@ export const ShareDestinations: React.FC<ShareDestinationsProps> = ({ value, onC
           <Pressable
             key={t.value}
             onPress={() => {
-              if (!on) haptic('select');
               onChange(t.value);
             }}
             accessibilityRole="radio"

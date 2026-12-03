@@ -81,8 +81,9 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 ### Bewegung und Haptik
 - Animationen mit `react-native-reanimated`, Gesten mit `react-native-gesture-handler` (v3-Hooks wie `usePanGesture`).
 - Federwerte und Gesten-Schwellen nur aus `Motion` in `src/theme.ts`.
-- Haptik nur über `haptic('select' | 'tick' | …)` aus `src/motion` (respektiert den Schalter „Vibration“),
-  nie `expo-haptics` direkt. Tab-/Auswahlwechsel = `select`, Raststufen = `tick`, Speichern = `success`.
+- Haptik nur über `haptic('tick' | 'snap' | …)` aus `src/motion` (respektiert den Schalter „Vibration“),
+  nie `expo-haptics` direkt. Nur körperliche Momente vibrieren (kein Haptik auf normalen Taps):
+  Regler-Schritt = `tick`, Einrasten = `snap`, langes Drücken = `dragStart`, Speichern = `success`.
 - Shared Values mit `.get()`/`.set()` lesen und schreiben (React-Compiler-Lint).
 
 ### Editor-Bausteine (einheitliche Einstellungen)
