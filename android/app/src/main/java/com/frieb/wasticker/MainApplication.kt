@@ -32,8 +32,6 @@ class MainApplication : Application(), ReactApplication {
     } catch (e: IllegalArgumentException) {
       ReleaseLevel.STABLE
     }
-    // Before any text renders: meme fonts keep their face when the preview sets bold/italic.
-    StickerFonts.registerWithReactNative(this)
     loadReactNative(this)
     ApplicationLifecycleDispatcher.onApplicationCreate(this)
   }
