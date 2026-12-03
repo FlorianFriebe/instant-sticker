@@ -318,7 +318,7 @@ object WebpStickerEngine {
       val rawBytes = openInputBytes(context, uri)
       val decoded = when {
         rawBytes != null && isGifHeader(rawBytes) ->
-          extractGifFrames(rawBytes, trimStartMs, trimEndMs, onRead)
+          extractGifFrames(rawBytes, trimStartMs, trimEndMs)
         rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
           extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
         else -> emptyList()
@@ -519,7 +519,7 @@ object WebpStickerEngine {
 
     val sourceFrames: List<Pair<Bitmap, Int>> = when {
       rawBytes != null && isGifHeader(rawBytes) ->
-        extractGifFrames(rawBytes, trimStartMs, trimEndMs)
+        extractGifFrames(rawBytes, trimStartMs, trimEndMs, onRead)
       rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
         extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
       else ->
