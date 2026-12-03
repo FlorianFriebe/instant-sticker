@@ -46,8 +46,12 @@ object StickerWidgets {
     else -> "An"
   }
 
-  /** Redraws all placed widgets; cheap no-op when none are placed. Safe from any thread. */
-  fun updateAll(context: Context) {
+  /**
+   * Redraws all placed widgets; cheap no-op when none are placed. Safe from any
+   * thread. From a widget's onUpdate pass [done] (goAsync's finish), so the
+   * process stays alive until the click targets are set.
+   */
+  fun updateAll(context: Context, done: (() -> Unit)? = null) {
     val app = context.applicationContext
     executor.execute {
       try {
@@ -56,7 +60,10 @@ object StickerWidgets {
         val catchIds = mgr.getAppWidgetIds(ComponentName(app, StickerCatchWidget::class.java))
         if (recentIds.isNotEmpty()) mgr.updateAppWidget(recentIds, recentViews(app))
         if (catchIds.isNotEmpty()) mgr.updateAppWidget(catchIds, catchViews(app))
-      } catch (_: Exception) {}
+      } catch (_: Exception) {
+      } finally {
+        done?.invoke()
+      }
     }
   }
 
@@ -124,12 +131,14 @@ object StickerWidgets {
 
 class RecentStickersWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-    StickerWidgets.updateAll(context)
+    val pending = goAsync()
+    StickerWidgets.updateAll(context) { pending.finish() }
   }
 }
 
 class StickerCatchWidget : AppWidgetProvider() {
   override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-    StickerWidgets.updateAll(context)
+    val pending = goAsync()
+    StickerWidgets.updateAll(context) { pending.finish() }
   }
 }
