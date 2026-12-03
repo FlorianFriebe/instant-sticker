@@ -418,6 +418,7 @@ function AppContent() {
         onClose={() => setSettingsOpen(false)}
         onChangeSettings={handleChangeSettings}
         onAddQuickTile={handleAddQuickTile}
+        onPacksRestored={refreshPacks}
       />
 
       <CrashNoticeDialog />

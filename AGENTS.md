@@ -22,6 +22,8 @@ android/app/src/main/java/com/frieb/wasticker/
   WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
   SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
   StickerPackStore.kt        Pack-Verwaltung (JSON auf Disk)
+  PackBackup.kt / PackBackupModule.kt
+                             „Alle Packs sichern“ / „Packs wiederherstellen“ (Bridge: src/native/packBackup.ts)
   CrashLog.kt / CrashReport.kt / CrashLogModule.kt
                              Lokales Absturz-Protokoll; verlässt das Handy nur über „Fehlerbericht senden“
   StickerContentProvider.kt  ContentProvider, den WhatsApp abfragt

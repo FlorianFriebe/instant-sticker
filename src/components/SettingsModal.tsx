@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { ArrowSquareOut, Bug, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { ArrowSquareOut, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
@@ -8,6 +8,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 import { useCrashLogStatus } from './useCrashLogStatus';
+import { usePackBackup } from './usePackBackup';
 
 const PRIVACY_URL = 'https://github.com/FlorianFriebe/instant-sticker/wiki/Datenschutz';
 
@@ -20,6 +21,8 @@ interface SettingsModalProps {
   onClose: () => void;
   onChangeSettings: (next: OverlaySettings) => void;
   onAddQuickTile: () => void;
+  /** Packs were restored from a backup: reload the pack list. */
+  onPacksRestored: () => void;
 }
 
 interface SettingsRowProps {
@@ -56,10 +59,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   onChangeSettings,
   onAddQuickTile,
+  onPacksRestored,
 }) => {
   const { colors, mode, setMode } = useTheme();
   const [hapticsOn, setHapticsOn] = useHapticsSetting();
   const crashLog = useCrashLogStatus(visible);
+  const backup = usePackBackup(onPacksRestored);
   const crashSubtitle =
     crashLog.status.count === 0
       ? 'Kein Absturz gespeichert.'
@@ -141,6 +146,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   subtitle="Sticker-Fang per Kachel ein- und ausschalten."
                   right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
                   onPress={onAddQuickTile}
+                />
+              </Card>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>PACKS</Text>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<CloudArrowUp size={18} color={iconColor} weight="bold" />}
+                  title="Alle Packs sichern"
+                  subtitle={backup.busy === 'export' ? 'Wird gesichert …' : 'Eine Datei mit allen Packs, z. B. für Google Drive oder ein neues Handy.'}
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={backup.busy ? undefined : () => void backup.exportAll()}
+                />
+                <View style={[styles.divider, { backgroundColor: colors.line }]} />
+                <SettingsRow
+                  icon={<CloudArrowDown size={18} color={iconColor} weight="bold" />}
+                  title="Packs wiederherstellen"
+                  subtitle={backup.busy === 'import' ? 'Wird wiederhergestellt …' : 'Sicherung oder Pack-Datei wählen. Kommt als neue Packs dazu.'}
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={backup.busy ? undefined : () => void backup.restore()}
                 />
               </Card>
             </View>

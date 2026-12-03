@@ -210,7 +210,11 @@ object StickerPackStore {
   fun importPack(context: Context, manifest: PackArchive.Manifest, srcDir: File): String {
     val packs = loadPacks(context)
     val now = System.currentTimeMillis()
-    val id = "pack_${if (manifest.animated) "gif" else "img"}_$now"
+    // Unique even when a backup imports several packs within one millisecond.
+    val baseId = "pack_${if (manifest.animated) "gif" else "img"}_$now"
+    var id = baseId
+    var suffix = 2
+    while (packs.any { it.identifier == id }) id = "${baseId}_${suffix++}"
     val dir = packDir(context, id)
     val entries = manifest.stickers.mapIndexed { i, s ->
       val fn = "sticker_${now}_$i.webp"
