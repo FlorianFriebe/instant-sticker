@@ -262,6 +262,12 @@ export const Motion = {
   swipeCommitVelocity: 500,
   /** Horizontal travel (dp) before a swipe takes over from a tap. */
   swipeActivate: 12,
+  /** Ruler: a named stop holds the value while the finger is within this distance (dp). */
+  rulerMagnet: 10,
+  /** Ruler: how quickly a flung scale slows down (Reanimated `withDecay`, 0..1). */
+  rulerDeceleration: 0.996,
+  /** Ruler: the needle widens for this long when the value snaps onto a stop (ms). */
+  snapPulseMs: 70,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
