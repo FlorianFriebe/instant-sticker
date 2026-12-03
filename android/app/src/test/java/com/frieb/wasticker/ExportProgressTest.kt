@@ -8,8 +8,10 @@ class ExportProgressTest {
 
   @Test
   fun phasesFollowEachOther() {
-    assertEquals(0.4f, ExportProgress.cropFraction(10, 10), 1e-4f)
-    assertEquals(0.4f, ExportProgress.encodeFraction(0, 0, 10), 1e-4f)
+    assertEquals(0f, ExportProgress.readFraction(0, 10), 1e-4f)
+    assertEquals(ExportProgress.readFraction(10, 10), ExportProgress.cropFraction(0, 10), 1e-4f)
+    assertEquals(0.55f, ExportProgress.cropFraction(10, 10), 1e-4f)
+    assertEquals(0.55f, ExportProgress.encodeFraction(0, 0, 10), 1e-4f)
     assertEquals(0.92f, ExportProgress.encodeFraction(0, 10, 10), 1e-4f)
   }
 

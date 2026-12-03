@@ -43,6 +43,7 @@ module.exports = defineConfig([
     rules: {
       'sheets/modal-edge-to-edge': 'error',
       'sheets/sheet-no-scroll': 'error',
+      'sheets/sheet-no-percent-inset': 'error',
     },
   },
 ]);

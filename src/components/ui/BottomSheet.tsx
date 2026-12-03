@@ -166,7 +166,9 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
-    top: '100%',
+    // Not `top: '100%'`: React Native resolves that against the height minus
+    // padding, so the filler covered the bottom of the content.
+    bottom: -SheetLayout.filler,
     height: SheetLayout.filler,
   },
 });
