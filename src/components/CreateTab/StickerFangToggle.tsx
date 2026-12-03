@@ -1,10 +1,10 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Broadcast } from 'phosphor-react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { StickerFangIcon } from '../ui';
 
 interface StickerFangToggleProps {
   running: boolean;
@@ -49,10 +49,10 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
       style={[styles.pill, pillStyle]}
     >
       <Animated.View style={[styles.badge, badgeStyle]}>
-        <Broadcast
+        <StickerFangIcon
           size={22}
           color={running ? colors.accentOn : colors.headerText}
-          weight={running ? 'bold' : 'regular'}
+          strokeWidth={running ? 2 : 1.6}
         />
       </Animated.View>
 

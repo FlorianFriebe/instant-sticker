@@ -1,16 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sticker-Fang: radio waves (same motif as the Broadcast icon in the app header). -->
+<!-- Sticker-Fang (S2): sticker with a peeled corner and a lightning bolt. Same shape as StickerFangIcon in the app. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M12,10a2,2 0,1 0,0 4a2,2 0,1 0,0 -4z" />
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M6,3.5h12a2.5,2.5 0,0 1,2.5 2.5v8l-6.5,6.5H6a2.5,2.5 0,0 1,-2.5 -2.5V6A2.5,2.5 0,0 1,6 3.5z" />
     <path
         android:strokeColor="#FFFFFFFF"
         android:strokeWidth="2"
         android:strokeLineCap="round"
-        android:pathData="M8.5,15.5a5,5 0,0 1,0 -7M15.5,8.5a5,5 0,0 1,0 7M5.6,18.4a9,9 0,0 1,0 -12.8M18.4,5.6a9,9 0,0 1,0 12.8" />
+        android:strokeLineJoin="round"
+        android:pathData="M20.5,14h-4a2.5,2.5 0,0 0,-2.5 2.5v4" />
+    <path
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M12.5,7l-3,4.5h3.5l-2,3.5" />
 </vector>

@@ -5,7 +5,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 
-/** "Später" / "Verwerfen" buttons on the Sticker-Fang notification. */
+/**
+ * "Später" / "Verwerfen" buttons of older Sticker-Fang notifications. The compact
+ * notification has only "Sticker erstellen"; this stays for ones already posted.
+ */
 class CaptureActionReceiver : BroadcastReceiver() {
 
   companion object {
