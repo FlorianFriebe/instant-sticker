@@ -134,8 +134,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                       startMs={s.trimStartMs}
                       endMs={s.trimEndMs}
                       speedMultiplier={s.speedMultiplier}
+                      playback={s.playback}
                       paused={ex.previewOpen}
-                      scrubMs={s.scrubMs}
+                      scrubMs={s.scrubMs ?? s.parkedMs}
                       onProgressMs={s.setPlayheadMs}
                       box={box}
                     />
@@ -236,6 +237,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectTab={s.setTrimTab}
             fine={s.trimFine}
             onFineChange={s.setTrimFine}
+            parkedMs={s.parkedMs}
+            onPark={s.setParkedMs}
+            canPlay={media.kind === 'video'}
           />
         )}
       </ToolSheet>
@@ -256,6 +260,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       <PreviewExportModal
         visible={ex.previewOpen}
         previewFrames={ex.previewFrames}
+        playback={s.playback}
         previewFrameDurationMs={ex.previewFrameDurationMs}
         loadingPreview={ex.loadingPreview}
         isAnimated={isAnimated}

@@ -3,7 +3,7 @@ import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'r
 import { CaretLeft, Check, House } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
-import type { CreateStickerResult, StickerPackInfo } from '../../types';
+import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, GlassButton } from '../ui';
 import { DiscardDialog } from './DiscardDialog';
 import { EmojiPicker } from './EmojiPicker';
@@ -22,6 +22,8 @@ interface PreviewExportModalProps {
   previewFrameDurationMs: number;
   loadingPreview: boolean;
   isAnimated: boolean;
+  /** "Einmal" holds the last frame in the preview loop. */
+  playback: Playback;
   packs: StickerPackInfo[];
   selectedPackId: string | null;
   selectedEmoji: string;
@@ -65,6 +67,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   previewFrameDurationMs,
   loadingPreview,
   isAnimated,
+  playback,
   packs,
   selectedPackId,
   selectedEmoji,
@@ -98,7 +101,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs);
+  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playback === 'once');
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
 

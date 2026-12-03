@@ -280,6 +280,10 @@ export const Motion = {
   minProgressMs: 400,
   /** Each step of the progress ring glides this long. */
   progressStepMs: 150,
+  /** A trim handle closer than this to the parked playhead jumps onto it. */
+  trimSnapMs: 150,
+  /** "Einmal" in the preview: how long the last frame stays before it starts again. */
+  playbackHoldMs: 1200,
 } as const;
 
 /** Shadows (`boxShadow` strings). */

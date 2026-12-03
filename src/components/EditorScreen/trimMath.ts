@@ -49,3 +49,33 @@ export function fineZoom(durationMs: number, stripWidth: number): number {
   const framePx = (FRAME_MS / durationMs) * stripWidth;
   return clamp(FINE_FRAME_DP / framePx, 1, 60);
 }
+
+/** Handle time pulled onto the parked playhead when it comes within `snapMs`. */
+export function snapToPlayhead(ms: number, parkedMs: number | null, snapMs: number): number {
+  return parkedMs !== null && Math.abs(ms - parkedMs) <= snapMs ? parkedMs : ms;
+}
+
+/**
+ * "Anfang hier" / "Ende hier": puts one edge on the playhead. When the other
+ * edge would end up on the wrong side, it moves along and keeps the clip length.
+ */
+export function edgeAtPlayhead(
+  edge: Edge,
+  playheadMs: number,
+  startMs: number,
+  endMs: number,
+  durationMs: number
+): [number, number] {
+  const dur = Math.max(MIN_CLIP_MS, durationMs);
+  const length = Math.max(MIN_CLIP_MS, endMs - startMs);
+  if (edge === 'start') {
+    const s = clamp(playheadMs, 0, dur - MIN_CLIP_MS);
+    let e = endMs < s + MIN_CLIP_MS ? Math.min(dur, s + length) : endMs;
+    e = Math.min(e, s + MAX_CLIP_MS);
+    return [s, Math.max(e, s + MIN_CLIP_MS)];
+  }
+  const e = clamp(playheadMs, MIN_CLIP_MS, dur);
+  let s = startMs > e - MIN_CLIP_MS ? Math.max(0, e - length) : startMs;
+  s = Math.max(s, e - MAX_CLIP_MS);
+  return [Math.min(s, e - MIN_CLIP_MS), e];
+}

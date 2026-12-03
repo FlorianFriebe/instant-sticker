@@ -59,6 +59,8 @@ export function useEditorSettings(media: LoadedMedia) {
   const [trimTab, setTrimTab] = useState<TrimTab>('speed');
   const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
   const [scrubMs, setScrubMs] = useState<number | null>(null);
+  /** Playhead stopped by the user (pause or dragged); null while playing. */
+  const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
 
@@ -156,7 +158,11 @@ export function useEditorSettings(media: LoadedMedia) {
   return {
     isAnimated,
     mode,
-    setMode,
+    setMode: (next: EditorMode) => {
+      // A paused playhead only belongs to "Trimmen"; other tools see the video play.
+      if (next !== 'trim') setParkedMs(null);
+      setMode(next);
+    },
     cropTool,
     setCropTool,
     textTab,
@@ -196,6 +202,8 @@ export function useEditorSettings(media: LoadedMedia) {
     setTrimFine,
     scrubMs,
     setScrubMs,
+    parkedMs,
+    setParkedMs,
     playheadMs,
     setPlayheadMs,
     timelineThumbs,
