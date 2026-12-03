@@ -4,6 +4,7 @@
 * [🎯 Aufnahme-Pille & TikTok](Aufnahme-Pille-und-TikTok)
 * [💬 WhatsApp-Sync & FAQ](WhatsApp-Sync-FAQ)
 * [🛠️ Build & Entwicklung](Build-und-Entwicklung)
+* [🎨 Design-Regeln](Design-Regeln)
 
 ---
 **[⬇️ Instant-Sticker.apk laden](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**
