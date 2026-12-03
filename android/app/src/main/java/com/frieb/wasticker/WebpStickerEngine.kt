@@ -505,9 +505,11 @@ object WebpStickerEngine {
     trimStartMs: Long,
     trimEndMs: Long,
     speedMultiplier: Float = 1.0f,
-    playback: String? = null
+    playback: String? = null,
+    onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
+    onProgress.report(0f, "read", 0, 0)
     val rawBytes = if (kind == "gif") {
       context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
     } else null
@@ -541,8 +543,10 @@ object WebpStickerEngine {
 
     // Render all extracted frames to 512x512 cropped sticker bitmaps
     val stickerFrames: List<Pair<Bitmap, Int>> = try {
-      normalizedSource.map { (bmp, dur) ->
-        renderCroppedStickerFrame(bmp, spec) to dur
+      normalizedSource.mapIndexed { i, (bmp, dur) ->
+        val frame = renderCroppedStickerFrame(bmp, spec) to dur
+        onProgress.report(ExportProgress.cropFraction(i + 1, normalizedSource.size), "crop", i + 1, normalizedSource.size)
+        frame
       }
     } finally {
       normalizedSource.forEach { (bmp, _) ->
@@ -570,10 +574,12 @@ object WebpStickerEngine {
     var chosenCount = played.size
 
     try {
-      for (preset in presets) {
+      for ((attempt, preset) in presets.withIndex()) {
         val subsampled = StickerGeometry.subsampleFrames(played, preset.maxFrames)
-        val payloads = subsampled.map { (bmp, durMs) ->
+        val phase = if (attempt == 0) "encode" else "shrink"
+        val payloads = subsampled.mapIndexed { i, (bmp, durMs) ->
           val single = compressSingleWebp(bmp, preset.quality)
+          onProgress.report(ExportProgress.encodeFraction(attempt, i + 1, subsampled.size), phase, i + 1, subsampled.size)
           WebpAnimMuxer.extractFrameSubChunks(single, durMs)
         }
         val muxed = WebpAnimMuxer.muxAnimatedWebp(payloads, STICKER_SIZE, STICKER_SIZE, loopCount)

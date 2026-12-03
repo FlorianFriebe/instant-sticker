@@ -198,6 +198,16 @@ export interface StickerPackInfo {
   stickers: StickerItemInfo[];
 }
 
+/** "onExportProgress" event while an animated sticker is encoded. */
+export interface ExportProgressEvent {
+  /** 0–1 over the whole export. */
+  fraction: number;
+  phase: 'read' | 'crop' | 'encode' | 'shrink';
+  /** Frames done and total in this phase (0 while reading). */
+  done: number;
+  total: number;
+}
+
 export interface CreateStickerResult {
   packIdentifier: string;
   packName: string;

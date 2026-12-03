@@ -41,7 +41,8 @@ interface EditorScreenProps {
   onCreatePack: (name: string, animated: boolean) => Promise<void>;
   onOpenWhatsApp: () => void;
   /** Opens WhatsApp's "add / update pack" dialog for this pack. */
-  onActivatePack: (packId: string) => void;
+  /** Resolves true once WhatsApp confirms the pack. */
+  onActivatePack: (packId: string) => Promise<boolean>;
 }
 
 export const EditorScreen: React.FC<EditorScreenProps> = ({

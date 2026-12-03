@@ -269,16 +269,19 @@ function AppContent() {
     }
   };
 
-  const handleActivatePack = async (packId: string) => {
+  /** Opens WhatsApp's "add pack" dialog; true once WhatsApp confirms. */
+  const handleActivatePack = async (packId: string): Promise<boolean> => {
     try {
-      await WaStickerBridge.activatePackInWhatsApp(packId);
+      const added = await WaStickerBridge.activatePackInWhatsApp(packId);
       await refreshPacks();
+      return added;
     } catch (err: any) {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {
         setWhatsAppMissing(true);
       } else {
         Alert.alert('WhatsApp', err?.message ?? 'Das Pack konnte nicht hinzugefügt werden.');
       }
+      return false;
     }
   };
 

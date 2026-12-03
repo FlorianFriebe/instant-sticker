@@ -196,6 +196,33 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     } catch (_: Exception) {}
   }
 
+  /** Export progress for the ring in "Sticker wird erstellt", at most every 2 %. */
+  private fun throttledProgress(): ExportProgress {
+    var lastPercent = -1
+    return ExportProgress { fraction, phase, done, total ->
+      val percent = (fraction * 100).toInt()
+      if (percent - lastPercent >= 2 || phase == "read") {
+        lastPercent = percent
+        emitExportProgress(fraction, phase, done, total)
+      }
+    }
+  }
+
+  private fun emitExportProgress(fraction: Float, phase: String, done: Int, total: Int) {
+    try {
+      if (reactContext.hasActiveReactInstance()) {
+        reactContext
+          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          .emit("onExportProgress", Arguments.createMap().apply {
+            putDouble("fraction", fraction.toDouble())
+            putString("phase", phase)
+            putInt("done", done)
+            putInt("total", total)
+          })
+      }
+    } catch (_: Exception) {}
+  }
+
   fun emitWatcherStateChanged(running: Boolean) {
     try {
       if (reactContext.hasActiveReactInstance()) {
@@ -401,7 +428,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
             trimStartMs = trimStartMs,
             trimEndMs = trimEndMs,
             speedMultiplier = speedMultiplier,
-            playback = playback
+            playback = playback,
+            onProgress = throttledProgress()
           )
         } else {
           WebpStickerEngine.createStaticSticker(
@@ -427,12 +455,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
         }
 
-        val whitelistedNow = WhatsAppWhitelistCheck.isWhitelisted(reactContext, outcome.pack.identifier)
-        val needsActivation = !whitelistedNow
-        var promptLaunched = false
-        if (needsActivation) {
-          promptLaunched = launchWhatsAppEnablePack(outcome.pack.identifier, outcome.pack.name)
-        }
+        // WhatsApp is not asked here: the preview first shows the sticker,
+        // then "In WhatsApp hinzufügen" calls activatePackInWhatsApp.
+        val needsActivation = !WhatsAppWhitelistCheck.isWhitelisted(reactContext, outcome.pack.identifier)
+        val promptLaunched = false
 
         val res = Arguments.createMap().apply {
           putString("packIdentifier", outcome.pack.identifier)
