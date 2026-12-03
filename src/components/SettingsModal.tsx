@@ -1,6 +1,6 @@
 import React from 'react';
-import { Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { Bug, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { Linking, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
+import { ArrowSquareOut, Bug, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
@@ -8,6 +8,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 import { useCrashLogStatus } from './useCrashLogStatus';
+
+const PRIVACY_URL = 'https://github.com/FlorianFriebe/instant-sticker/wiki/Datenschutz';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
@@ -152,6 +154,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   subtitle={crashSubtitle}
                   right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
                   onPress={crashLog.status.count > 0 ? () => void crashLog.share() : undefined}
+                />
+                <View style={[styles.divider, { backgroundColor: colors.line }]} />
+                <SettingsRow
+                  icon={<ShieldCheck size={18} color={iconColor} weight="bold" />}
+                  title="Datenschutz"
+                  subtitle="Kein Konto, kein Tracking. Deine Bilder bleiben auf dem Handy."
+                  right={<ArrowSquareOut size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={() => void Linking.openURL(PRIVACY_URL).catch(() => {})}
                 />
               </Card>
             </View>
