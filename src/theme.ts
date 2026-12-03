@@ -198,6 +198,8 @@ export const Colors = {
   canvasBg: '#0F0F0F',
   canvasMask: 'rgba(8, 8, 8, 0.72)',
   canvasGridLine: 'rgba(255, 255, 255, 0.2)',
+  /** Frame numbers on the zoomed Trimmen strip ("Bild für Bild"). */
+  frameNumber: 'rgba(255, 255, 255, 0.75)',
   /** Crop handles and the default crop frame. */
   whatsapp: Brand.orange,
   /** Lighter accent for a pressed/dragged accent element. */
@@ -265,6 +267,8 @@ export const Motion = {
 export const Elevation = {
   /** Orange glow under the active round tool button of the editor. */
   accentGlow: '0px 6px 16px rgba(255, 97, 23, 0.35)',
+  /** Ring around a handle that is being held (Trimmen, Bild für Bild). */
+  handleRing: '0px 0px 0px 4px rgba(255, 97, 23, 0.35)',
 } as const;
 
 /** Editor layout. */

@@ -5,8 +5,8 @@ export const FRAME_MS = 1000 / 30;
 /** Shortest and longest clip WhatsApp accepts (ms). */
 export const MIN_CLIP_MS = 400;
 export const MAX_CLIP_MS = 10_000;
-/** Frame ticks are this far apart (dp) on the zoomed strip. */
-export const FINE_FRAME_DP = 12;
+/** Width (dp) of one frame on the zoomed strip: wide enough for its frame number (about 8 frames visible). */
+export const FINE_FRAME_DP = 36;
 
 export type Edge = 'start' | 'end';
 
