@@ -161,11 +161,14 @@ class StickerCaptureWatcherService : Service() {
       .setOngoing(true)
       .build()
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+    // specialUse, not dataSync: since Android 15 dataSync services are stopped after
+    // 6 hours a day (the app crashes if they keep running), and watching for new
+    // screenshots is no data transfer. Below Android 14 the manifest type applies.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
       startForeground(
         NOTIF_STATUS_ID,
         notif,
-        ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
       )
     } else {
       startForeground(NOTIF_STATUS_ID, notif)
