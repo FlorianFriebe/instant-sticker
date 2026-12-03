@@ -19,7 +19,9 @@
         android:importantForAccessibility="no"/>
   </FrameLayout>
 
-  <View
+  <!-- Spacer. Not a plain <View>: home screens refuse to inflate it in a
+       widget ("Problem loading widget"); only RemoteViews classes work. -->
+  <FrameLayout
       android:layout_width="match_parent"
       android:layout_height="0dp"
       android:layout_weight="1"/>
