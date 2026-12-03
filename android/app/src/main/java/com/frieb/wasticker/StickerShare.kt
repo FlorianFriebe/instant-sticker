@@ -38,12 +38,19 @@ object StickerShare {
 
   private fun authority(context: Context) = "${context.packageName}.share"
 
-  /** Writes the sticker in [format] to the share cache and returns the file. Blocking. */
-  fun export(context: Context, packId: String, fileName: String, format: Format): File {
-    val src = File(StickerPackStore.packDir(context, packId), fileName)
-    require(src.exists()) { "Sticker nicht gefunden." }
+  /** Writes each sticker in [format] to a fresh share cache folder, in order. Blocking. */
+  fun exportAll(context: Context, packId: String, fileNames: List<String>, format: Format): List<File> {
+    require(fileNames.isNotEmpty()) { "Keine Sticker ausgewählt." }
     val dir = freshShareDir(context)
-    val out = File(dir, "sticker_${System.currentTimeMillis()}.${format.ext}")
+    val stamp = System.currentTimeMillis()
+    return fileNames.mapIndexed { i, name ->
+      val suffix = if (fileNames.size == 1) "" else "_${i + 1}"
+      exportTo(File(StickerPackStore.packDir(context, packId), name), File(dir, "sticker_$stamp$suffix.${format.ext}"), format)
+    }
+  }
+
+  private fun exportTo(src: File, out: File, format: Format): File {
+    require(src.exists()) { "Sticker nicht gefunden." }
     when (format) {
       Format.STICKER -> src.copyTo(out, overwrite = true)
       Format.IMAGE -> {
@@ -82,9 +89,9 @@ object StickerShare {
     }
   }
 
-  /** Opens [file] in [target] ("whatsapp", "telegram") or the system chooser. */
-  fun share(context: Context, file: File, format: Format, target: String?): Intent =
-    shareFiles(context, listOf(file), format.mime, target, "Sticker teilen")
+  /** Opens [files] in [target] ("whatsapp", "telegram") or the system chooser. */
+  fun share(context: Context, files: List<File>, format: Format, target: String?): Intent =
+    shareFiles(context, files, format.mime, target, "Sticker teilen")
 
   /** ACTION_SEND (one file) or ACTION_SEND_MULTIPLE, sent to [target] if installed, else the chooser. */
   fun shareFiles(context: Context, files: List<File>, mime: String, target: String?, title: String): Intent {

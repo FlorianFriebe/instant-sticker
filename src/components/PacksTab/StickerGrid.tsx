@@ -12,20 +12,17 @@ interface StickerGridProps {
   stickers: StickerItemInfo[];
   multiSelectMode: boolean;
   selectedFileNames: string[];
-  /** File name of the single selected sticker (single-select mode). */
-  selectedFileName: string | undefined;
-  onPressSticker: (sticker: StickerItemInfo, isSelected: boolean) => void;
+  onPressSticker: (sticker: StickerItemInfo) => void;
   onLongPressSticker: (sticker: StickerItemInfo) => void;
   /** Shows a "+ Neu" tile first that starts a new sticker for this pack. */
   onAddNew?: () => void;
 }
 
-/** 4-column grid of the pack's stickers with single and multi selection. */
+/** 4-column grid of the pack's stickers; tap opens the large view, in the action mode it selects. */
 export const StickerGrid: React.FC<StickerGridProps> = ({
   stickers,
   multiSelectMode,
   selectedFileNames,
-  selectedFileName,
   onPressSticker,
   onLongPressSticker,
   onAddNew,
@@ -53,25 +50,24 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
         </Pressable>
       )}
       {stickers.map((st) => {
-        const isMultiSel = selectedFileNames.includes(st.fileName);
-        const isSel = multiSelectMode ? isMultiSel : selectedFileName === st.fileName;
+        const isSel = multiSelectMode && selectedFileNames.includes(st.fileName);
         return (
           <StickerTile
             key={st.fileName}
             uri={`${st.fileUri}?v=${st.createdAt}`}
             size={tileSize}
             selected={isSel}
-            onPress={() => onPressSticker(st, isSel)}
+            onPress={() => onPressSticker(st)}
             onLongPress={() => onLongPressSticker(st)}
           >
             {multiSelectMode && (
               <View
                 style={[
                   styles.check,
-                  { backgroundColor: isMultiSel ? colors.accent : colors.scrimSoft },
+                  { backgroundColor: isSel ? colors.accent : colors.scrimSoft },
                 ]}
               >
-                {isMultiSel && <Check size={12} color={Brand.white} weight="bold" />}
+                {isSel && <Check size={12} color={Brand.white} weight="bold" />}
               </View>
             )}
           </StickerTile>

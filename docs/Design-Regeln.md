@@ -56,6 +56,11 @@ Der Linter verbietet `expo-haptics` außerhalb von `src/motion`.
 | Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |
 | Unten eingeblendete Fläche | `BottomSheet` | `src/components/ui` |
 | Sticker als Kachel | `StickerTile` | `src/components/ui` |
+| Teilen (Sticker, Auswahl, Pack) | `ShareSheetModal` + `useShareSheet` | `src/components/share` |
+| Aktionen auf Stickern | `StickerActionBar` | `src/components/PacksTab` |
+| Sticker groß ansehen | `StickerViewer` | `src/components/PacksTab` |
+| Fortschritt | `ProgressRing` | `src/components/PreviewExportModal` |
+| Sticker-Fang-Symbol | `StickerFangIcon` (Android: `ic_qs_sticker`) | `src/components/ui` |
 | Knopf | `Button`, `GlassButton`, `PressableScale` | `ui`, `motion` |
 | Zurück-Taste / -Geste | `useBackLayer` | `src/navigation` |
 
@@ -81,6 +86,24 @@ Der Linter verbietet `expo-haptics` außerhalb von `src/motion`.
 - Der Sticker füllt die Kachel ganz aus.
 - Der Rand liegt innen über dem Sticker-Rand, nie außen: nicht gewählt dünn in Kachel-Rahmenfarbe,
   gewählt breiter in Orange. Das Raster springt beim Wählen nicht.
+
+### Teilen
+
+- Es gibt nur ein Teilen-Sheet: Vorschau oben, „ALS“ (Format, beim Pack Pack-Datei / Einzeln / GIF-ZIP),
+  „SENDEN AN“ (WhatsApp, Telegram, Galerie, Mehr) und genau ein Hauptknopf, dessen Text sagt, was passiert.
+- Galerie nimmt nur einzelne Dateien; beim Pack schaltet sie auf „Einzeln“.
+
+### Sticker im Pack
+
+- Kurz tippen = groß ansehen (seitlich wischen, nach unten ziehen oder Zurück schließt).
+- Lange halten = Aktionsmodus: Teilen, Kopieren, Bearbeiten (Emojis, Pack-Icon), Anpassen (im Editor), Löschen.
+  Bei mehreren nur Teilen, Kopieren, Löschen.
+
+### Nach dem Speichern
+
+- Ein Sheet, drei Schritte: Ring mit echtem Fortschritt (mindestens `Motion.minProgressMs`),
+  dann Sticker groß mit „In WhatsApp hinzufügen“, „WhatsApp öffnen“ erst nach Bestätigung aus WhatsApp.
+- Keine KB- oder Frame-Angaben.
 
 ## 5 · Zurück
 

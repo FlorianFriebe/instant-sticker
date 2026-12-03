@@ -1,14 +1,15 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, Gauge } from 'phosphor-react-native';
+import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Pause, Play } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { Playback } from '../../types';
 import { ScrubRuler, SegmentedTabs } from '../ui';
-import { formatSpeed } from './editorFormat';
+import { formatSpeed, formatTime } from './editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from './editorOptions';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
+import { edgeAtPlayhead } from './trimMath';
 
 export type TrimTab = 'speed' | 'playback';
 
@@ -28,6 +29,11 @@ interface TrimToolsProps {
   onSelectTab: (tab: TrimTab) => void;
   fine: TrimEdge | null;
   onFineChange: (edge: TrimEdge | null) => void;
+  /** Playhead stopped by the user; null while playing. */
+  parkedMs: number | null;
+  onPark: (ms: number | null) => void;
+  /** Only videos can be paused in the editor (GIFs just loop). */
+  canPlay: boolean;
 }
 
 const ICON = 15;
@@ -60,8 +66,11 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
           onScrubChange={p.onScrubChange}
           fine={p.fine}
           onFineChange={p.onFineChange}
+          parkedMs={p.parkedMs}
+          onPark={p.onPark}
         />
       ) : null}
+      {showStrip && !p.fine ? <PlayheadRow {...p} /> : null}
 
       {p.fine ? (
         <View style={[styles.banner, { backgroundColor: colors.accentSurface }]}>
@@ -122,7 +131,81 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   );
 };
 
+/**
+ * Under the strip: play / pause, and while the playhead is stopped the chips
+ * that put the start or the end right there.
+ */
+function PlayheadRow(p: TrimToolsProps) {
+  const { colors } = useTheme();
+  const parked = p.parkedMs;
+  const toggle = () => {
+    haptic('select');
+    p.onPark(parked === null ? p.playheadMs : null);
+  };
+  const setEdge = (edge: TrimEdge) => {
+    if (parked === null) return;
+    const [s, e] = edgeAtPlayhead(edge, parked, p.trimStartMs, p.trimEndMs, p.durationMs);
+    haptic('snap');
+    p.onChangeRange(s, e);
+    p.onPark(null);
+  };
+  const chip = (edge: TrimEdge) => (
+    <PressableScale
+      onPress={() => setEdge(edge)}
+      accessibilityRole="button"
+      style={[styles.chip, { backgroundColor: colors.accentSurface }]}
+    >
+      {edge === 'start' ? <ArrowLineLeft size={ICON} color={colors.accent} weight="bold" /> : null}
+      <Text style={[styles.chipText, { color: colors.accent }]}>{edge === 'start' ? 'Anfang hier' : 'Ende hier'}</Text>
+      {edge === 'end' ? <ArrowLineRight size={ICON} color={colors.accent} weight="bold" /> : null}
+    </PressableScale>
+  );
+  return (
+    <View style={styles.playRow}>
+      {p.canPlay ? (
+        <PressableScale
+          onPress={toggle}
+          accessibilityRole="button"
+          accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
+          style={[styles.play, { backgroundColor: colors.segment }]}
+        >
+          {parked === null ? (
+            <Pause size={16} color={colors.textPrimary} weight="fill" />
+          ) : (
+            <Play size={16} color={colors.textPrimary} weight="fill" />
+          )}
+        </PressableScale>
+      ) : null}
+      {parked !== null ? (
+        <>
+          {chip('start')}
+          <Text style={[styles.time, { color: colors.textSecondary }]}>{formatTime(parked, 1)}</Text>
+          {chip('end')}
+        </>
+      ) : (
+        <Text style={[styles.hint, styles.grow, { color: colors.textSecondary }]}>
+          Weiße Linie ziehen, um eine Stelle zu suchen
+        </Text>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  playRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: -Space.sm },
+  play: { width: 36, height: 36, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
+  chip: {
+    flex: 1,
+    height: 36,
+    borderRadius: Radii.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: Space.xs,
+  },
+  chipText: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
+  time: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  grow: { flex: 1, textAlign: 'left' },
   stack: { gap: Space.lg },
   banner: {
     flexDirection: 'row',

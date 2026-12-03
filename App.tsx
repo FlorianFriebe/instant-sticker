@@ -19,6 +19,7 @@ import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
+import type { WidgetRequest } from './src/components/widgetRequest';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { loadHapticsSetting, TabContent, useTabDirection } from './src/motion';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
@@ -28,6 +29,8 @@ import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type {
   LoadedMedia,
   OverlaySettings,
+  StickerItemInfo,
+  StickerOpenRequest,
   StickerPackInfo,
 } from './src/types';
 
@@ -131,10 +134,18 @@ function AppContent() {
     };
   }, [refreshPacks, refreshInboxAndSettings]);
 
+  /** Sticker a widget asked to show large; `at` tells repeated taps apart. */
+  const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
   const openTabFromWidget = useCallback(
-    (tab: MainTab) => {
-      setActiveTab(tab);
-      if (tab === 'packs') refreshPacks();
+    (request: WidgetRequest) => {
+      if (request.kind === 'sticker') {
+        setWidgetSticker({ packId: request.packId, fileName: request.fileName, at: Date.now() });
+        setActiveTab('packs');
+        refreshPacks();
+        return;
+      }
+      setActiveTab(request.tab);
+      if (request.tab === 'packs') refreshPacks();
     },
     [refreshPacks]
   );
@@ -169,6 +180,17 @@ function AppContent() {
       }
     } catch (err: any) {
       Alert.alert('Auswahl fehlgeschlagen', err?.message ?? String(err));
+    }
+  };
+
+  /** "Anpassen": opens a pack sticker in the editor; saving adds the new version to the pack. */
+  const handleAdjustSticker = async (packId: string, sticker: StickerItemInfo) => {
+    try {
+      const media = await WaStickerBridge.inspectMedia(sticker.fileUri);
+      setEditorPackId(packId);
+      setEditorMedia(media);
+    } catch (err: any) {
+      Alert.alert('Öffnen fehlgeschlagen', err?.message ?? String(err));
     }
   };
 
@@ -257,16 +279,19 @@ function AppContent() {
     }
   };
 
-  const handleActivatePack = async (packId: string) => {
+  /** Opens WhatsApp's "add pack" dialog; true once WhatsApp confirms. */
+  const handleActivatePack = async (packId: string): Promise<boolean> => {
     try {
-      await WaStickerBridge.activatePackInWhatsApp(packId);
+      const added = await WaStickerBridge.activatePackInWhatsApp(packId);
       await refreshPacks();
+      return added;
     } catch (err: any) {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {
         setWhatsAppMissing(true);
       } else {
         Alert.alert('WhatsApp', err?.message ?? 'Das Pack konnte nicht hinzugefügt werden.');
       }
+      return false;
     }
   };
 
@@ -343,6 +368,12 @@ function AppContent() {
                 onSetPackTrayIcon={handleSetPackTrayIcon}
                 onActivatePack={handleActivatePack}
                 onNewSticker={handleNewStickerForPack}
+                onAdjustSticker={handleAdjustSticker}
+                openRequest={widgetSticker}
+                onStartSticker={(packId, media) => {
+                  setEditorPackId(packId);
+                  setEditorMedia(media);
+                }}
               />
             )}
           </TabContent>

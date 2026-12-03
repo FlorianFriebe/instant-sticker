@@ -1,8 +1,9 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Broadcast, PlusSquare } from 'phosphor-react-native';
+import { PlusSquare } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { StickerFangIcon } from '../ui';
 
 /** Onboarding 3: notification for a new screenshot plus the two quick-settings tiles. */
 export function CatchArt() {
@@ -11,7 +12,7 @@ export function CatchArt() {
     <View style={styles.wrap}>
       <View style={[styles.notice, { backgroundColor: colors.card }]}>
         <View style={[styles.noticeIcon, { backgroundColor: colors.accent }]}>
-          <Broadcast size={20} color={colors.accentOn} weight="bold" />
+          <StickerFangIcon size={20} color={colors.accentOn} />
         </View>
         <View style={styles.noticeText}>
           <Text style={[styles.noticeTitle, { color: colors.textPrimary }]}>Neuer Screenshot</Text>
@@ -22,7 +23,7 @@ export function CatchArt() {
       </View>
       <View style={styles.tiles}>
         <View style={[styles.tile, { backgroundColor: colors.accent }]}>
-          <Broadcast size={22} color={colors.accentOn} weight="bold" />
+          <StickerFangIcon size={22} color={colors.accentOn} />
           <Text style={[styles.tileTitle, { color: colors.accentOn }]}>Sticker-Fang</Text>
           <Text style={[styles.tiny, { color: colors.accentOn }]}>An</Text>
         </View>

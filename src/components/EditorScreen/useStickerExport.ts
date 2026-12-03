@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import { haptic } from '../../motion';
+import { Motion } from '../../theme';
 import { WaStickerBridge } from '../../native/waSticker';
 import { isPackFull, nextPackName } from '../PreviewExportModal/packLimits';
 import type {
@@ -85,6 +86,7 @@ export function useStickerExport({
   const save = async (opts: { targetId?: string; replaceFileName?: string } = {}) => {
     if (saving) return;
     setSaving(true);
+    const startedAt = Date.now();
     try {
       const targetId =
         opts.targetId ??
@@ -98,6 +100,9 @@ export function useStickerExport({
         targetPackIdentifier: targetId,
         replaceFileName: opts.replaceFileName,
       });
+      // Let the progress ring finish where people can see it.
+      const left = Motion.minProgressMs - (Date.now() - startedAt);
+      if (left > 0) await new Promise((r) => setTimeout(r, left));
       setSaveResult(res);
       haptic('success');
       setSelectedPackId(res.packIdentifier);

@@ -1,19 +1,19 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, ChatCircle, House } from 'phosphor-react-native';
+import { CaretLeft, Check, House } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
-import type { CreateStickerResult, StickerPackInfo } from '../../types';
+import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, GlassButton } from '../ui';
 import { DiscardDialog } from './DiscardDialog';
 import { EmojiPicker } from './EmojiPicker';
-import { ExportProgressSheet } from './ExportProgressSheet';
+import { ExportProgressContent } from './ExportProgressContent';
 import { WhatsAppMissingDialog } from '../WhatsAppMissingDialog';
 import { PackFullSheet } from './PackFullSheet';
 import { TooLargeSheet } from './TooLargeSheet';
 import { PackPicker } from './PackPicker';
 import { PreviewStage } from './PreviewStage';
-import { SaveSuccessPanel } from './SaveSuccessPanel';
+import { SaveSuccessContent } from './SaveSuccessContent';
 import { useFrameLoop } from './useFrameLoop';
 
 interface PreviewExportModalProps {
@@ -22,6 +22,8 @@ interface PreviewExportModalProps {
   previewFrameDurationMs: number;
   loadingPreview: boolean;
   isAnimated: boolean;
+  /** "Einmal" holds the last frame in the preview loop. */
+  playback: Playback;
   packs: StickerPackInfo[];
   selectedPackId: string | null;
   selectedEmoji: string;
@@ -36,7 +38,8 @@ interface PreviewExportModalProps {
   onSave: () => void;
   onDeleteOriginal: () => void;
   onOpenWhatsApp: () => void;
-  onActivatePack: (packId: string) => void;
+  /** Resolves true once WhatsApp confirms the pack. */
+  onActivatePack: (packId: string) => Promise<boolean>;
   onDoneHome: () => void;
   /** Chosen pack is full: show "Pack voll" with these actions. */
   fullPack: StickerPackInfo | null;
@@ -64,6 +67,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   previewFrameDurationMs,
   loadingPreview,
   isAnimated,
+  playback,
   packs,
   selectedPackId,
   selectedEmoji,
@@ -97,11 +101,9 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
-  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs);
+  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playback === 'once');
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
-  const selectedPackName =
-    matchingPacks.find((p) => p.identifier === selectedPackId)?.name ?? null;
 
   const handleCreate = () => {
     const clean = newPackName.trim();
@@ -157,10 +159,10 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
           />
           <EmojiPicker selectedEmoji={selectedEmoji} onSelectEmoji={onSelectEmoji} />
           <Button
-            label="In WhatsApp speichern"
+            label="Sticker speichern"
             onPress={onSave}
             disabled={saving}
-            icon={<ChatCircle size={20} color={colors.accentOn} weight="bold" />}
+            icon={<Check size={20} color={colors.accentOn} weight="bold" />}
           />
         </BottomSheet>
 
@@ -203,21 +205,24 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 
         {(saving || saveResult) && (
           <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-            {saveResult ? (
-              <SaveSuccessPanel
-                result={saveResult}
-                frames={previewFrames}
-                activeFrameIdx={activeFrameIdx}
-                canDeleteOriginal={canDeleteOriginal}
-                originalDeleted={originalDeleted}
-                onOpenWhatsApp={onOpenWhatsApp}
-                onUpdateWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
-                onHome={onDoneHome}
-                onDeleteOriginal={onDeleteOriginal}
-              />
-            ) : (
-              <ExportProgressSheet isAnimated={isAnimated} packName={selectedPackName} />
-            )}
+            {/* One sheet for all steps: progress, saved, in WhatsApp. */}
+            <BottomSheet style={styles.saveSheet}>
+              {saveResult ? (
+                <SaveSuccessContent
+                  result={saveResult}
+                  frames={previewFrames}
+                  activeFrameIdx={activeFrameIdx}
+                  canDeleteOriginal={canDeleteOriginal}
+                  originalDeleted={originalDeleted}
+                  onOpenWhatsApp={onOpenWhatsApp}
+                  onAddToWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
+                  onHome={onDoneHome}
+                  onDeleteOriginal={onDeleteOriginal}
+                />
+              ) : (
+                <ExportProgressContent isAnimated={isAnimated} frames={previewFrames} activeFrameIdx={activeFrameIdx} />
+              )}
+            </BottomSheet>
           </View>
         )}
       </View>
@@ -245,6 +250,9 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  saveSheet: {
+    gap: Space.md + 2,
   },
   overlay: {
     ...StyleSheet.absoluteFill,

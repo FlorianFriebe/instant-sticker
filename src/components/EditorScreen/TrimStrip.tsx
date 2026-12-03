@@ -3,9 +3,10 @@ import { Image, type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, 
 import { CaretLeft, CaretRight, MagnifyingGlassPlus } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Motion, Space } from '../../theme';
+import { HANDLE, styles } from './trimStripStyles';
 import { formatTime } from './editorFormat';
-import { type Edge, FRAME_MS, fineZoom, frameNumber, moveEdge, snapToFrame } from './trimMath';
+import { type Edge, FRAME_MS, fineZoom, frameNumber, moveEdge, snapToFrame, snapToPlayhead } from './trimMath';
 
 export type TrimEdge = Edge;
 
@@ -21,15 +22,17 @@ interface TrimStripProps {
   /** Handle being set frame by frame, or null. */
   fine: TrimEdge | null;
   onFineChange: (edge: TrimEdge | null) => void;
+  /** Playhead the user stopped or dragged (null while playing); handles snap onto it. */
+  parkedMs: number | null;
+  /** Dragging the white playhead parks it where the finger lets go. */
+  onPark: (ms: number) => void;
 }
 
 const STRIP = 56;
 const FINE_STRIP = 64;
-const HANDLE = 18;
 const GRAB_SLOP = 28;
 const MOVE_SLOP = 6;
 const LONG_PRESS_MS = 350;
-const STEP_BUTTON = 40;
 
 /**
  * Filmstrip with orange start and end handles. Holding a handle still for a
@@ -46,10 +49,16 @@ export function TrimStrip({
   onScrubChange,
   fine,
   onFineChange,
+  parkedMs,
+  onPark,
 }: TrimStripProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const [held, setHeld] = useState<Edge | null>(null);
+  /** Playhead under the finger while it is dragged. */
+  const [dragMs, setDragMs] = useState<number | null>(null);
+  const snapped = useRef(false);
+  const scrubbing = useRef(false);
   const dur = Math.max(1, durationMs);
   const drag = useRef<{ edge: Edge | null; x: number; ms: number; lastX: number; moved: boolean; fine: boolean }>({
     edge: null,
@@ -75,8 +84,12 @@ export function TrimStrip({
   const shownMs = (edge: Edge) => (edge === 'start' ? startMs : endMs);
   const zoom = fineZoom(dur, width);
 
-  const setEdge = (edge: Edge, ms: number) => {
+  const setEdge = (edge: Edge, raw: number) => {
     const { startMs: s, endMs: e } = range.current;
+    const ms = fine ? raw : snapToPlayhead(raw, parkedMs, Motion.trimSnapMs);
+    const onPlayhead = !fine && parkedMs !== null && ms === parkedMs;
+    if (onPlayhead && !snapped.current) haptic('snap');
+    snapped.current = onPlayhead;
     const [ns, ne] = moveEdge(edge, ms, s, e, dur);
     const next = edge === 'start' ? ns : ne;
     if (fine && frameNumber(next) !== frameNumber(edgeMs(edge))) haptic('tick');
@@ -102,7 +115,11 @@ export function TrimStrip({
     const de = Math.abs(x - ex);
     const edge: Edge | null = Math.min(ds, de) > GRAB_SLOP ? null : ds <= de ? 'start' : 'end';
     drag.current = { edge, x, ms: edge ? edgeMs(edge) : 0, lastX: x, moved: false, fine: false };
-    if (!edge) return;
+    if (!edge) {
+      // Anywhere else on the strip: drag the playhead.
+      scrubPlayhead(x);
+      return;
+    }
     setHeld(edge);
     onScrubChange(edgeMs(edge));
     clearTimer();
@@ -115,10 +132,22 @@ export function TrimStrip({
     }, LONG_PRESS_MS);
   };
 
+  const scrubPlayhead = (x: number) => {
+    if (width <= 0) return;
+    const ms = Math.min(dur, Math.max(0, (x / width) * dur));
+    scrubbing.current = true;
+    setDragMs(ms);
+    onScrubChange(ms);
+  };
+
   const move = (e: GestureResponderEvent) => {
     const d = drag.current;
-    if (!d.edge || width <= 0) return;
     const x = e.nativeEvent.locationX;
+    if (!d.edge && !d.fine && scrubbing.current) {
+      scrubPlayhead(x);
+      return;
+    }
+    if (!d.edge || width <= 0) return;
     d.lastX = x;
     if (d.fine) {
       setEdge(d.edge, snapToFrame(d.ms + ((x - d.x) / (width * zoom)) * dur));
@@ -135,7 +164,14 @@ export function TrimStrip({
     clearTimer();
     const d = drag.current;
     setHeld(null);
+    snapped.current = false;
     drag.current = { ...d, edge: null };
+    if (scrubbing.current && dragMs !== null) {
+      haptic('select');
+      onPark(dragMs);
+    }
+    scrubbing.current = false;
+    setDragMs(null);
     if (!d.fine) onScrubChange(null);
   };
 
@@ -206,14 +242,18 @@ export function TrimStrip({
   } else if (width > 0) {
     const sx = (startMs / dur) * width;
     const ex = (endMs / dur) * width;
-    const px = (Math.min(Math.max(playheadMs, startMs), endMs) / dur) * width;
+    const shownPlayhead = dragMs ?? parkedMs ?? Math.min(Math.max(playheadMs, startMs), endMs);
+    const px = (shownPlayhead / dur) * width;
+    const stopped = dragMs !== null || parkedMs !== null;
     content = (
       <>
         {thumbs(width, 0)}
         <View pointerEvents="none" style={[styles.dim, { left: 0, width: sx }]} />
         <View pointerEvents="none" style={[styles.dim, { left: ex, right: 0 }]} />
         <View pointerEvents="none" style={[styles.selection, { left: sx, width: ex - sx, borderColor: colors.accent }]} />
-        <View pointerEvents="none" style={[styles.playhead, { left: px - 1.5 }]} />
+        <View pointerEvents="none" style={[styles.playhead, { left: px - 1.5 }]}>
+          {stopped ? <View style={styles.playheadKnob} /> : null}
+        </View>
         {grip(held === 'start', { left: Math.max(0, sx - HANDLE / 2) })}
         {grip(held === 'end', { left: Math.min(width - HANDLE, ex - HANDLE / 2) })}
       </>
@@ -254,7 +294,7 @@ export function TrimStrip({
           onLayout={onLayout}
           style={[styles.strip, { height: fine ? FINE_STRIP : STRIP, backgroundColor: colors.thumb }]}
           accessibilityLabel="Ausschnitt"
-          accessibilityHint="Griffe ziehen. Lange halten für Bild für Bild."
+          accessibilityHint="Griffe ziehen, lange halten für Bild für Bild. Daneben ziehen bewegt die Abspielposition."
           onStartShouldSetResponder={() => true}
           onMoveShouldSetResponder={() => true}
           onResponderTerminationRequest={() => false}
@@ -270,47 +310,3 @@ export function TrimStrip({
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  stack: { gap: Space.sm },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  headLeft: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
-  headAccent: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  headValue: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  strip: { flex: 1, borderRadius: Radii.md, overflow: 'hidden' },
-  thumbs: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
-  thumb: { flex: 1, height: '100%' },
-  frameTick: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: Colors.white },
-  frameNumber: {
-    position: 'absolute',
-    bottom: 3,
-    fontFamily: Fonts.bold,
-    fontSize: FontSize.micro,
-    color: Colors.frameNumber,
-  },
-  dim: { position: 'absolute', top: 0, bottom: 0, backgroundColor: Colors.overlay },
-  selection: { position: 'absolute', top: 0, bottom: 0, borderTopWidth: 3, borderBottomWidth: 3 },
-  playhead: { position: 'absolute', top: 0, bottom: 0, width: 3, borderRadius: 2, backgroundColor: Colors.white },
-  handle: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    width: HANDLE,
-    borderRadius: Radii.sm,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-  },
-  handleHeld: { backgroundColor: Colors.accentActive },
-  handleRing: { boxShadow: Elevation.handleRing },
-  gripLine: { width: 2, height: 14, borderRadius: 1, backgroundColor: Colors.white },
-  step: {
-    width: STEP_BUTTON,
-    height: STEP_BUTTON,
-    borderRadius: Radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

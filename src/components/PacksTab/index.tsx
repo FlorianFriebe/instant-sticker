@@ -1,5 +1,5 @@
 import React from 'react';
-import type { StickerPackInfo } from '../../types';
+import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
 import { usePacksTab } from './usePacksTab';
@@ -13,17 +13,26 @@ interface PacksTabProps {
   onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
   onActivatePack: (packIdentifier: string) => void;
-  /** Picks media and opens the editor with this pack as the target. */
+  /** "Dateien": Android's picker, then the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;
+  /** Opens the editor with media from the in-app gallery, this pack as the target. */
+  onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
+  /** Opens a pack sticker again in the editor ("Anpassen"). */
+  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
+  /** Opens a sticker's large view (homescreen widget). */
+  openRequest?: StickerOpenRequest | null;
 }
 
 export const PacksTab: React.FC<PacksTabProps> = ({
   packs,
   onActivatePack,
   onNewSticker,
+  onAdjustSticker,
+  onStartSticker,
+  openRequest = null,
   ...actions
 }) => {
-  const state = usePacksTab({ packs, ...actions });
+  const state = usePacksTab({ packs, openRequest, ...actions });
 
   if (state.activePack) {
     return (
@@ -34,6 +43,8 @@ export const PacksTab: React.FC<PacksTabProps> = ({
         state={state}
         onActivatePack={onActivatePack}
         onNewSticker={onNewSticker}
+        onAdjustSticker={onAdjustSticker}
+        onStartSticker={onStartSticker}
       />
     );
   }

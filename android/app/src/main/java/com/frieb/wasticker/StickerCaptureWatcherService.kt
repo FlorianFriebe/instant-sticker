@@ -152,8 +152,7 @@ class StickerCaptureWatcherService : Service() {
     }
 
     val notif = builder
-      .setContentTitle("Sticker-Fang aktiv")
-      .setContentText("Erkennt neue Screenshots & Bildschirmaufnahmen")
+      .setContentTitle("Sticker-Fang an")
       .setSmallIcon(R.drawable.ic_qs_sticker)
       .setContentIntent(openPending)
       .addAction(
@@ -330,36 +329,21 @@ class StickerCaptureWatcherService : Service() {
       Notification.Builder(this)
     }
 
-    val title = if (isVideo) "Neue Bildschirmaufnahme erkannt" else "Neuer Screenshot erkannt"
+    // Compact (M2): one line and one button. Swiping it away means "later":
+    // the capture already waits in the app's inbox.
+    val title = if (isVideo) "Aufnahme als Sticker?" else "Screenshot als Sticker?"
     builder
       .setContentTitle(title)
-      .setContentText("Als Sticker zuschneiden oder für später aufheben")
       .setSmallIcon(R.drawable.ic_qs_sticker)
       .setColor(getColor(R.color.colorPrimary))
       .setContentIntent(pending)
       .setAutoCancel(true)
-      .addAction(Notification.Action.Builder(null, "Sticker machen", pending).build())
-      .addAction(Notification.Action.Builder(null, "Später", actionIntent(CaptureActionReceiver.ACTION_LATER, uri)).build())
-      .addAction(Notification.Action.Builder(null, "Verwerfen", actionIntent(CaptureActionReceiver.ACTION_DISCARD, uri)).build())
+      .addAction(Notification.Action.Builder(null, "Sticker erstellen", pending).build())
     loadThumbnail(uri)?.let { builder.setLargeIcon(it) }
     val notif = builder.build()
 
     val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
     nm.notify(NOTIF_CAUGHT_ID, notif)
-  }
-
-  private fun actionIntent(action: String, uri: Uri): PendingIntent {
-    val intent = Intent(this, CaptureActionReceiver::class.java).apply {
-      this.action = action
-      putExtra(CaptureActionReceiver.EXTRA_URI, uri.toString())
-      putExtra(CaptureActionReceiver.EXTRA_NOTIFICATION_ID, NOTIF_CAUGHT_ID)
-    }
-    return PendingIntent.getBroadcast(
-      this,
-      action.hashCode(),
-      intent,
-      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-    )
   }
 
   /** Small preview for the notification; null if the system can't make one. */

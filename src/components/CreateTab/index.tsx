@@ -1,11 +1,11 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Broadcast, Images } from 'phosphor-react-native';
+import { Images } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { LoadedMedia } from '../../types';
-import { Toast } from '../ui';
+import { StickerFangIcon, Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
 import { EmptyState } from './EmptyState';
 import { NoAccessCard } from './NoAccessCard';
@@ -80,7 +80,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     </View>
   ) : nothingAtAll ? (
     <EmptyState
-      icon={<Broadcast size={ICON_LG} color={colors.accent} weight="regular" />}
+      icon={<StickerFangIcon size={ICON_LG} color={colors.accent} strokeWidth={1.6} />}
       title="Noch keine Aufnahmen"
       text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Fang legt sie hier ab."
       {...galleryButton}

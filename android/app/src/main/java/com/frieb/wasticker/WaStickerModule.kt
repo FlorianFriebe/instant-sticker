@@ -196,6 +196,33 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     } catch (_: Exception) {}
   }
 
+  /** Export progress for the ring in "Sticker wird erstellt", at most every 2 %. */
+  private fun throttledProgress(): ExportProgress {
+    var lastPercent = -1
+    return ExportProgress { fraction, phase, done, total ->
+      val percent = (fraction * 100).toInt()
+      if (percent - lastPercent >= 2 || phase == "read") {
+        lastPercent = percent
+        emitExportProgress(fraction, phase, done, total)
+      }
+    }
+  }
+
+  private fun emitExportProgress(fraction: Float, phase: String, done: Int, total: Int) {
+    try {
+      if (reactContext.hasActiveReactInstance()) {
+        reactContext
+          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
+          .emit("onExportProgress", Arguments.createMap().apply {
+            putDouble("fraction", fraction.toDouble())
+            putString("phase", phase)
+            putInt("done", done)
+            putInt("total", total)
+          })
+      }
+    } catch (_: Exception) {}
+  }
+
   fun emitWatcherStateChanged(running: Boolean) {
     try {
       if (reactContext.hasActiveReactInstance()) {
@@ -401,7 +428,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
             trimStartMs = trimStartMs,
             trimEndMs = trimEndMs,
             speedMultiplier = speedMultiplier,
-            playback = playback
+            playback = playback,
+            onProgress = throttledProgress()
           )
         } else {
           WebpStickerEngine.createStaticSticker(
@@ -427,12 +455,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
         }
 
-        val whitelistedNow = WhatsAppWhitelistCheck.isWhitelisted(reactContext, outcome.pack.identifier)
-        val needsActivation = !whitelistedNow
-        var promptLaunched = false
-        if (needsActivation) {
-          promptLaunched = launchWhatsAppEnablePack(outcome.pack.identifier, outcome.pack.name)
-        }
+        // WhatsApp is not asked here: the preview first shows the sticker,
+        // then "In WhatsApp hinzufügen" calls activatePackInWhatsApp.
+        val needsActivation = !WhatsAppWhitelistCheck.isWhitelisted(reactContext, outcome.pack.identifier)
+        val promptLaunched = false
 
         val res = Arguments.createMap().apply {
           putString("packIdentifier", outcome.pack.identifier)
@@ -831,6 +857,18 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun setStickerEmojis(packIdentifier: String, fileName: String, emojis: ReadableArray, promise: Promise) {
+    worker.execute {
+      try {
+        val updated = StickerPackStore.setStickerEmojis(reactContext, packIdentifier, fileName, stringList(emojis))
+        promise.resolve(serializePacks(updated))
+      } catch (e: Exception) {
+        promise.reject("EMOJI_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
   fun deletePack(packIdentifier: String, promise: Promise) {
     worker.execute {
       try {
@@ -980,13 +1018,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     )
   }
 
+  /** Exports the stickers in [format] and opens [target] (or the system chooser). */
   @ReactMethod
-  fun shareSticker(packIdentifier: String, fileName: String, format: String, target: String, promise: Promise) {
+  fun shareStickers(packIdentifier: String, fileNames: ReadableArray, format: String, target: String, promise: Promise) {
     worker.execute {
       try {
         val fmt = StickerShare.Format.from(format)
-        val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
-        startShareIntent(StickerShare.share(reactContext, file, fmt, target))
+        val files = StickerShare.exportAll(reactContext, packIdentifier, stringList(fileNames), fmt)
+        startShareIntent(StickerShare.share(reactContext, files, fmt, target))
         promise.resolve(true)
       } catch (e: Exception) {
         promise.reject("SHARE_ERR", e.message, e)
@@ -994,18 +1033,23 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Saves the stickers in [format] to Pictures/Instant-Sticker; resolves the number saved. */
   @ReactMethod
-  fun saveStickerToGallery(packIdentifier: String, fileName: String, format: String, promise: Promise) {
+  fun saveStickersToGallery(packIdentifier: String, fileNames: ReadableArray, format: String, promise: Promise) {
     worker.execute {
       try {
         val fmt = StickerShare.Format.from(format)
-        val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
-        promise.resolve(StickerShare.saveToGallery(reactContext, file, fmt).toString())
+        val files = StickerShare.exportAll(reactContext, packIdentifier, stringList(fileNames), fmt)
+        files.forEach { StickerShare.saveToGallery(reactContext, it, fmt) }
+        promise.resolve(files.size)
       } catch (e: Exception) {
         promise.reject("GALLERY_SAVE_ERR", e.message, e)
       }
     }
   }
+
+  private fun stringList(arr: ReadableArray): List<String> =
+    (0 until arr.size()).mapNotNull { arr.getString(it) }
 
   @ReactMethod
   fun copyStickerToPack(packIdentifier: String, fileName: String, targetPackIdentifier: String, promise: Promise) {

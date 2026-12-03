@@ -69,6 +69,8 @@ export interface ThemeColors {
   inverseTrack: string;
   /** Soft orange tint behind small accent icon buttons (refresh on the pack card). */
   accentSurface: string;
+  /** Near-black background of the full-screen sticker view. */
+  viewer: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -107,6 +109,7 @@ export const LightColors: ThemeColors = {
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   inverseTrack: 'rgba(255, 255, 255, 0.2)',
   accentSurface: 'rgba(255, 97, 23, 0.12)',
+  viewer: 'rgba(12, 12, 12, 0.94)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -145,6 +148,7 @@ export const DarkColors: ThemeColors = {
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   inverseTrack: 'rgba(0, 0, 0, 0.12)',
   accentSurface: 'rgba(255, 97, 23, 0.16)',
+  viewer: 'rgba(8, 8, 8, 0.96)',
 };
 
 /**
@@ -272,6 +276,14 @@ export const Motion = {
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
   fadeMs: 180,
+  /** "Sticker wird erstellt" stays at least this long, so it never just flashes. */
+  minProgressMs: 400,
+  /** Each step of the progress ring glides this long. */
+  progressStepMs: 150,
+  /** A trim handle closer than this to the parked playhead jumps onto it. */
+  trimSnapMs: 150,
+  /** "Einmal" in the preview: how long the last frame stays before it starts again. */
+  playbackHoldMs: 1200,
 } as const;
 
 /** Shadows (`boxShadow` strings). */

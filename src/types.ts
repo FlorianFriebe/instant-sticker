@@ -169,6 +169,22 @@ export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
 /** "Pack teilen": pack file for Instant-Sticker, all stickers into one chat, or GIFs as ZIP. */
 export type PackShareMode = 'packFile' | 'stickers' | 'gifZip';
 
+/** Ask the Packs tab to show one sticker large (homescreen widget); `at` makes each tap new. */
+export interface StickerOpenRequest {
+  packId: string;
+  fileName: string;
+  at: number;
+}
+
+/** Where the share sheet sends to: a share target, or "In Galerie sichern". */
+export type ShareDestination = ShareTarget | 'gallery';
+
+/** What the share sheet shares: one sticker, a selection, or the whole pack. */
+export type ShareSubject =
+  | { kind: 'sticker'; fileName: string }
+  | { kind: 'selection'; fileNames: string[] }
+  | { kind: 'pack' };
+
 /** "Pack empfangen": a received pack file waiting for the user's decision. */
 export interface IncomingPackInfo {
   name: string;
@@ -187,6 +203,16 @@ export interface StickerPackInfo {
   realStickerCount: number;
   totalStickerCount: number;
   stickers: StickerItemInfo[];
+}
+
+/** "onExportProgress" event while an animated sticker is encoded. */
+export interface ExportProgressEvent {
+  /** 0–1 over the whole export. */
+  fraction: number;
+  phase: 'read' | 'crop' | 'encode' | 'shrink';
+  /** Frames done and total in this phase (0 while reading). */
+  done: number;
+  total: number;
 }
 
 export interface CreateStickerResult {

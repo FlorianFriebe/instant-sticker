@@ -161,6 +161,7 @@ interface NativeWaStickerModuleType {
     packIdentifier: string,
     fileName: string
   ): Promise<StickerPackInfo[]>;
+  setStickerEmojis(packIdentifier: string, fileName: string, emojis: string[]): Promise<StickerPackInfo[]>;
   deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
   activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
   deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
@@ -170,13 +171,13 @@ interface NativeWaStickerModuleType {
   requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
   openWhatsApp(): Promise<boolean>;
   isWhatsAppInstalled(): Promise<boolean>;
-  shareSticker(
+  shareStickers(
     packIdentifier: string,
-    fileName: string,
+    fileNames: string[],
     format: ShareFormat,
     target: ShareTarget
   ): Promise<boolean>;
-  saveStickerToGallery(packIdentifier: string, fileName: string, format: ShareFormat): Promise<string>;
+  saveStickersToGallery(packIdentifier: string, fileNames: string[], format: ShareFormat): Promise<number>;
   copyStickerToPack(
     packIdentifier: string,
     fileName: string,
@@ -430,6 +431,11 @@ export const WaStickerBridge = {
     return requireNative().setPackTrayIcon(packIdentifier, fileName);
   },
 
+  /** Replaces a sticker's emoji tags (1–3); returns all packs. */
+  async setStickerEmojis(packIdentifier: string, fileName: string, emojis: string[]): Promise<StickerPackInfo[]> {
+    return requireNative().setStickerEmojis(packIdentifier, fileName, emojis);
+  },
+
   async deletePack(packIdentifier: string): Promise<StickerPackInfo[]> {
     return requireNative().deletePack(packIdentifier);
   },
@@ -474,23 +480,23 @@ export const WaStickerBridge = {
     return NativeWaSticker.isWhatsAppInstalled();
   },
 
-  /** Exports the sticker in [format] and opens [target] (or the share sheet). */
-  async shareSticker(
+  /** Exports the stickers in [format] and opens [target] (or the share sheet). */
+  async shareStickers(
     packIdentifier: string,
-    fileName: string,
+    fileNames: string[],
     format: ShareFormat,
     target: ShareTarget
   ): Promise<boolean> {
-    return requireNative().shareSticker(packIdentifier, fileName, format, target);
+    return requireNative().shareStickers(packIdentifier, fileNames, format, target);
   },
 
-  /** Saves the sticker to Pictures/Instant-Sticker; returns the gallery URI. */
-  async saveStickerToGallery(
+  /** Saves the stickers to Pictures/Instant-Sticker; returns how many were saved. */
+  async saveStickersToGallery(
     packIdentifier: string,
-    fileName: string,
+    fileNames: string[],
     format: ShareFormat
-  ): Promise<string> {
-    return requireNative().saveStickerToGallery(packIdentifier, fileName, format);
+  ): Promise<number> {
+    return requireNative().saveStickersToGallery(packIdentifier, fileNames, format);
   },
 
   /** Copies a sticker into another pack; the original stays. Returns all packs. */
