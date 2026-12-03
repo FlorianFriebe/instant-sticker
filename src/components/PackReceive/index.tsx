@@ -5,7 +5,7 @@ import { useTheme } from '../../ThemeContext';
 import { Brand, Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { IncomingPackInfo } from '../../types';
 import { formatMb } from '../PacksTab/format';
-import { Button, GlassButton } from '../ui';
+import { Button, GlassButton, StickerTile } from '../ui';
 import { STATUS_BAR_INSET } from '../PacksTab/sharedStyles';
 
 const PREVIEW_COUNT = 8;
@@ -57,9 +57,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
             onLayout={(e) => setGridW(e.nativeEvent.layout.width - Space.md * 2)}
           >
             {shown.map((uri) => (
-              <View key={uri} style={[styles.tile, { width: tile, height: tile, backgroundColor: colors.thumb }]}>
-                <Image source={{ uri }} style={styles.tileImg} />
-              </View>
+              <StickerTile key={uri} uri={uri} size={tile} />
             ))}
           </View>
           {more > 0 && (
@@ -135,8 +133,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: Space.sm,
   },
-  tile: { borderRadius: Radii.lg, overflow: 'hidden' },
-  tileImg: { width: '100%', height: '100%' },
   more: { marginTop: Space.sm + 2, textAlign: 'center', fontFamily: Fonts.regular, fontSize: FontSize.body },
   footer: { paddingHorizontal: Space.lg, paddingBottom: Space.xl + 4, gap: Space.sm + 2 },
   toggle: {

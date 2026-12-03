@@ -292,6 +292,14 @@ export const SheetLayout = {
   filler: 1200,
 } as const;
 
+/** Sticker tiles (src/components/ui/StickerTile). */
+export const TileLayout = {
+  /** Ring inside the tile edge, not selected. */
+  ring: 2,
+  /** Ring inside the tile edge, selected (orange). */
+  ringSelected: 3,
+} as const;
+
 /** Editor layout. */
 export const EditorLayout = {
   /**

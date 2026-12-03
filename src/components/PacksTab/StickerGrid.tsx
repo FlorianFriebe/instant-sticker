@@ -1,9 +1,10 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Check, Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
+import { StickerTile } from '../ui';
 
 const COLUMNS = 4;
 
@@ -55,24 +56,14 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
         const isMultiSel = selectedFileNames.includes(st.fileName);
         const isSel = multiSelectMode ? isMultiSel : selectedFileName === st.fileName;
         return (
-          <Pressable
+          <StickerTile
             key={st.fileName}
+            uri={`${st.fileUri}?v=${st.createdAt}`}
+            size={tileSize}
+            selected={isSel}
             onPress={() => onPressSticker(st, isSel)}
             onLongPress={() => onLongPressSticker(st)}
-            accessibilityRole="button"
-            accessibilityState={{ selected: isSel }}
-            accessibilityLabel="Sticker"
-            style={[
-              styles.tile,
-              { width: tileSize, height: tileSize },
-              { backgroundColor: colors.card, borderColor: isSel ? colors.accent : colors.card },
-            ]}
           >
-            <Image
-              source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
-              style={styles.img}
-              resizeMode="contain"
-            />
             {multiSelectMode && (
               <View
                 style={[
@@ -83,7 +74,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
                 {isMultiSel && <Check size={12} color={Brand.white} weight="bold" />}
               </View>
             )}
-          </Pressable>
+          </StickerTile>
         );
       })}
     </View>
@@ -98,8 +89,6 @@ const styles = StyleSheet.create({
   },
   tile: {
     borderRadius: Radii.lg,
-    borderWidth: 3,
-    padding: Space.xs,
   },
   addTile: {
     borderStyle: 'dashed',
@@ -111,10 +100,6 @@ const styles = StyleSheet.create({
   addLabel: {
     fontFamily: Fonts.semibold,
     fontSize: FontSize.sm,
-  },
-  img: {
-    width: '100%',
-    height: '100%',
   },
   check: {
     position: 'absolute',
