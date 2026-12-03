@@ -58,6 +58,20 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
   nicht einen Einzelwert inline schreiben.
 - Ausnahmen: Geometrie, die sich aus Bildgrößen/Gesten berechnet (Crop-Rechteck, Handles), und `0`/`1`/`StyleSheet.hairlineWidth`.
 
+### Editor-Bausteine (für alle Werkzeug-Tabs gleich)
+Neue oder überarbeitete Editor-Tabs setzen sich nur aus diesen Bausteinen zusammen, damit Zuschnitt,
+Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
+- **Werkzeugwahl:** `ToolDial` (runde 50-px-Knöpfe mit Name und Wert, aktiv orange mit `Elevation.accentGlow`)
+  oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36).
+- **Zahlenwerte:** immer `ScrubRuler` (großer Wert, Strichskala mit auslaufenden Enden, benannte Stufen,
+  ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Stufen und Grenzen stehen in `editorOptions.ts`.
+- **Farben:** immer `ColorPanel` (Farbpunkte, Farbkreis „Eigene Farbe“, Hex-Feld, „Zuletzt“).
+  Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet.
+- **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
+- **Auswahl, die man vergleicht** (z. B. Schriften): `SegmentedTabs` mit `inactiveTone="primary"`.
+- **Höhe:** der Werkzeugbereich ist für alle Tabs `EditorLayout.toolsHeight`; mehr Inhalt scrollt.
+- **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
+
 ### Bewegung und Haptik
 - Animationen mit `react-native-reanimated`, Gesten mit `react-native-gesture-handler` (v3-Hooks wie `usePanGesture`).
 - Federwerte und Gesten-Schwellen nur aus `Motion` in `src/theme.ts`.

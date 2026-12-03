@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, CircleIcon, Drop, TextAa } from 'phosphor-react-native';
+import { CaretLeft, Drop, TextAa } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -10,6 +10,7 @@ import { ColorPanel } from './ColorPanel';
 import { FONT_OPTIONS, PALETTE, TEXT_OUTLINE_RULER } from './editorOptions';
 import { TextChips } from './TextChips';
 import { TextStyleToggles } from './TextStyleToggles';
+import { RingIcon } from './ToolIcons';
 
 export type TextTab = 'font' | 'color' | 'outline';
 
@@ -81,7 +82,11 @@ export const TextTools: React.FC<TextToolsProps> = ({
         options={[
           { value: 'font', label: 'Schrift', icon: icon(TextAa) },
           { value: 'color', label: 'Farbe', icon: icon(Drop) },
-          { value: 'outline', label: 'Kontur', icon: icon(CircleIcon) },
+          {
+            value: 'outline',
+            label: 'Kontur',
+            icon: (on: boolean) => <RingIcon size={ICON} color={on ? colors.accent : colors.textSecondary} />,
+          },
         ]}
         value={tab}
         onChange={(t) => {
@@ -94,6 +99,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
         <>
           <SegmentedTabs
             height={36}
+            inactiveTone="primary"
             options={FONT_OPTIONS}
             value={textStyle.font}
             onChange={(font) => onChangeTextStyle({ font })}

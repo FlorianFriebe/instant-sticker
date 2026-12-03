@@ -159,9 +159,8 @@ export function FormatTiles({
             <Text style={[styles.keepLabel, { color: colors.accentOn }]}>Merken</Text>
           </PressableScale>
         </View>
-      ) : (
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>Im Bild die Ecken ziehen · zwei Finger zoomen</Text>
-      )}
+      ) : null}
+      <Text style={[styles.hint, { color: colors.textSecondary }]}>Im Bild die Ecken ziehen · zwei Finger zoomen</Text>
     </View>
   );
 }

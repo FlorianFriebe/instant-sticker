@@ -127,6 +127,9 @@ export const PALETTE: SwatchColor[] = [
   { label: 'Lila', hex: '#8B5CF6' },
 ];
 
+/** Hues of the colour wheel on the "Eigene Farbe" dot, clockwise from the top. */
+export const OWN_COLOR_HUES = ['#FF3B3B', '#FFD21F', '#3DDC84', '#3DD8E0', '#3D7BFF', '#8B5CF6'];
+
 /** Name of a colour for the tool values ("Weiß"), or its hex. */
 export function colorName(hex: string): string {
   return PALETTE.find((c) => c.hex === hex)?.label ?? hex;

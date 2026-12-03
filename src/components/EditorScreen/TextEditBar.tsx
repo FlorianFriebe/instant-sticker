@@ -64,6 +64,7 @@ export function TextEditBar({ number, value, onChangeText, textStyle, onChangeTe
         </View>
         <SegmentedTabs
           height={36}
+          inactiveTone="primary"
           options={FONT_OPTIONS}
           value={textStyle.font}
           onChange={(font) => onChangeTextStyle({ font })}
