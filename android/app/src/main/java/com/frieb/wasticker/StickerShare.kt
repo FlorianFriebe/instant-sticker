@@ -1,5 +1,6 @@
 package com.frieb.wasticker
 
+import android.content.ClipData
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -94,13 +95,26 @@ object StickerShare {
       Intent(Intent.ACTION_SEND_MULTIPLE).putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
     }
     send.type = mime
+    // ClipData carries the read grant for every file, also through the chooser
+    // (EXTRA_STREAM alone is not enough for SEND_MULTIPLE on newer Android).
+    send.clipData = clipDataOf(uris)
     send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
     val pkg = TARGET_PACKAGES[target]?.firstOrNull { isInstalled(context, it) }
     return if (pkg != null) {
       send.setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     } else {
-      Intent.createChooser(send, title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      Intent.createChooser(send, title).apply {
+        clipData = send.clipData
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
     }
+  }
+
+  private fun clipDataOf(uris: List<Uri>): ClipData? {
+    if (uris.isEmpty()) return null
+    val clip = ClipData.newRawUri(null, uris[0])
+    uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }
+    return clip
   }
 
   /** Empty share cache folder for a new export. */

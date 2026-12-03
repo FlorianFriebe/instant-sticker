@@ -30,8 +30,8 @@ export const SharePackSheet: React.FC<SharePackSheetProps> = ({ pack, state }) =
     },
     {
       value: 'stickers',
-      title: 'Alle Sticker in einen Chat',
-      sub: `Schickt die ${stickers.length} Sticker nacheinander an einen Kontakt.`,
+      title: 'Als Bilder in einen Chat',
+      sub: `Kommen als ${stickers.length} einzelne Bilder an, nicht als Sticker. Als Sticker: Pack-Datei teilen.`,
       icon: <ChatsCircle size={20} color={colors.textPrimary} />,
     },
     {
