@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
-import { Image, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { CaretRight, Star } from 'phosphor-react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
-import { BottomSheet, Button } from '../ui';
+import { BottomSheet, Button, SheetModal } from '../ui';
 import { EMOJI_CHOICES, MAX_EMOJI_TAGS, toggleEmoji } from './emojiTags';
 
 const EMOJI_CELL = 40;
@@ -22,9 +22,9 @@ interface EditStickerSheetProps {
 
 /** "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon". */
 export const EditStickerSheet: React.FC<EditStickerSheetProps> = ({ sticker, onClose, ...rest }) => (
-  <Modal visible={sticker != null} transparent animationType="fade" onRequestClose={onClose}>
+  <SheetModal visible={sticker != null} onClose={onClose}>
     {sticker && <EditBody key={sticker.fileName} sticker={sticker} onClose={onClose} {...rest} />}
-  </Modal>
+  </SheetModal>
 );
 
 function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditStickerSheetProps & { sticker: StickerItemInfo }) {
@@ -33,63 +33,58 @@ function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditSticke
   const choices = [...sticker.emojis.filter((e) => !EMOJI_CHOICES.includes(e)), ...EMOJI_CHOICES];
 
   return (
-    <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-      <Pressable style={styles.flex} onPress={onClose} accessibilityLabel="Schließen" />
-      <BottomSheet onDismiss={onClose}>
-        <View style={styles.head}>
-          <View style={[styles.thumb, { backgroundColor: colors.thumb }]}>
-            <Image source={{ uri: `${sticker.fileUri}?v=${sticker.createdAt}` }} style={styles.thumbImg} />
-          </View>
-          <View style={styles.grow}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker bearbeiten</Text>
-            <Text style={[styles.sub, { color: colors.textSecondary }]}>
-              Bis zu {MAX_EMOJI_TAGS} Emojis. WhatsApp findet den Sticker darüber.
-            </Text>
-          </View>
+    <BottomSheet onDismiss={onClose}>
+      <View style={styles.head}>
+        <View style={[styles.thumb, { backgroundColor: colors.thumb }]}>
+          <Image source={{ uri: `${sticker.fileUri}?v=${sticker.createdAt}` }} style={styles.thumbImg} />
         </View>
-
-        <View style={styles.grid}>
-          {choices.map((e) => {
-            const on = tags.includes(e);
-            return (
-              <Pressable
-                key={e}
-                onPress={() => {
-                  haptic('select');
-                  setTags((t) => toggleEmoji(t, e));
-                }}
-                accessibilityRole="checkbox"
-                accessibilityState={{ checked: on }}
-                style={[
-                  styles.cell,
-                  { backgroundColor: on ? colors.accentSurface : colors.segment, borderColor: on ? colors.accent : 'transparent' },
-                ]}
-              >
-                <Text style={styles.emoji}>{e}</Text>
-              </Pressable>
-            );
-          })}
+        <View style={styles.grow}>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker bearbeiten</Text>
+          <Text style={[styles.sub, { color: colors.textSecondary }]}>
+            Bis zu {MAX_EMOJI_TAGS} Emojis. WhatsApp findet den Sticker darüber.
+          </Text>
         </View>
+      </View>
 
-        <Pressable
-          onPress={onMakeTrayIcon}
-          accessibilityRole="button"
-          style={({ pressed }) => [styles.row, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
-        >
-          <Star size={20} color={colors.textPrimary} />
-          <Text style={[styles.rowTitle, styles.grow, { color: colors.textPrimary }]}>Als Pack-Icon verwenden</Text>
-          <CaretRight size={18} color={colors.textSecondary} />
-        </Pressable>
+      <View style={styles.grid}>
+        {choices.map((e) => {
+          const on = tags.includes(e);
+          return (
+            <Pressable
+              key={e}
+              onPress={() => {
+                haptic('select');
+                setTags((t) => toggleEmoji(t, e));
+              }}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: on }}
+              style={[
+                styles.cell,
+                { backgroundColor: on ? colors.accentSurface : colors.segment, borderColor: on ? colors.accent : 'transparent' },
+              ]}
+            >
+              <Text style={styles.emoji}>{e}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
 
-        <Button label="Speichern" onPress={() => onSave(tags)} loading={busy} disabled={busy || tags.length === 0} />
-      </BottomSheet>
-    </View>
+      <Pressable
+        onPress={onMakeTrayIcon}
+        accessibilityRole="button"
+        style={({ pressed }) => [styles.row, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
+      >
+        <Star size={20} color={colors.textPrimary} />
+        <Text style={[styles.rowTitle, styles.grow, { color: colors.textPrimary }]}>Als Pack-Icon verwenden</Text>
+        <CaretRight size={18} color={colors.textSecondary} />
+      </Pressable>
+
+      <Button label="Speichern" onPress={() => onSave(tags)} loading={busy} disabled={busy || tags.length === 0} />
+    </BottomSheet>
   );
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  flex: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   thumb: { width: THUMB, height: THUMB, borderRadius: Radii.md, padding: Space.xs },
   thumbImg: { width: '100%', height: '100%' },

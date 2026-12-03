@@ -1,10 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { FolderOpen } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
-import { BottomSheet } from '../ui';
+import { BottomSheet, SheetModal } from '../ui';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { NoAccessCard } from './NoAccessCard';
@@ -26,17 +26,11 @@ const noop = async () => {};
 const SHEET_SHARE = 0.88;
 
 /** The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker. */
-export const GalleryPickerSheet: React.FC<GalleryPickerSheetProps> = ({ visible, onClose, ...rest }) => {
-  const { colors } = useTheme();
-  return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-        <Pressable style={styles.top} onPress={onClose} accessibilityLabel="Schließen" />
-        {visible && <PickerBody onClose={onClose} {...rest} />}
-      </View>
-    </Modal>
-  );
-};
+export const GalleryPickerSheet: React.FC<GalleryPickerSheetProps> = ({ visible, onClose, ...rest }) => (
+  <SheetModal visible={visible} onClose={onClose}>
+    {visible && <PickerBody onClose={onClose} {...rest} />}
+  </SheetModal>
+);
 
 function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPickerSheetProps, 'visible'>) {
   const { colors } = useTheme();
@@ -79,6 +73,8 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
             sortAsc={g.sortAsc}
             onToggleSort={g.toggleSort}
           />
+          {/* The photo grid is the one list in a sheet: a whole gallery cannot grow the sheet. */}
+          {/* eslint-disable-next-line sheets/sheet-no-scroll */}
           <FlatList
             style={styles.list}
             data={g.items}
@@ -106,8 +102,6 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
 }
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  top: { flex: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { flex: 1, fontFamily: Fonts.bold, fontSize: FontSize.title },
   files: {

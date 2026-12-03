@@ -315,8 +315,9 @@ export const TileLayout = {
 /** Editor layout. */
 export const EditorLayout = {
   /**
-   * Height of the tool area under the editor tabs. All tabs share it, so
-   * switching between them never makes the sheet jump.
+   * Minimum height of the tool area under the editor tabs. Tabs with less
+   * content keep this height; a tab with more grows the sheet upward, it
+   * never scrolls.
    */
   toolsHeight: 224,
 } as const;

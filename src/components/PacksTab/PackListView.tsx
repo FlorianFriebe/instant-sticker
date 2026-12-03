@@ -1,8 +1,5 @@
 import React, { useState } from 'react';
 import {
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
   RefreshControl,
   ScrollView,
   StatusBar,
@@ -17,7 +14,7 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
-import { GlassButton, Toast } from '../ui';
+import { GlassButton, SheetModal, Toast } from '../ui';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
@@ -96,35 +93,32 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
         </View>
       )}
 
-      <Modal visible={menuPack != null} transparent animationType="fade" onRequestClose={closeMenu}>
-        <KeyboardAvoidingView behavior="padding" style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-          <Pressable style={styles.flex} onPress={closeMenu} accessibilityLabel="Schließen" />
-          {menuPack && (
-            <PackMenuSheet
-              key={menuPack.identifier}
-              pack={menuPack}
-              onClose={closeMenu}
-              onRename={(name) => {
-                closeMenu();
-                state.renamePack(menuPack.identifier, name);
-              }}
-              onShare={() => {
-                closeMenu();
-                setSharePackId(menuPack.identifier);
-                packShare.open({ kind: 'pack' });
-              }}
-              onUpdateWhatsApp={() => {
-                closeMenu();
-                onActivatePack(menuPack.identifier);
-              }}
-              onDelete={() => {
-                closeMenu();
-                state.confirmDeletePack(menuPack);
-              }}
-            />
-          )}
-        </KeyboardAvoidingView>
-      </Modal>
+      <SheetModal visible={menuPack != null} onClose={closeMenu} avoidKeyboard>
+        {menuPack && (
+          <PackMenuSheet
+            key={menuPack.identifier}
+            pack={menuPack}
+            onClose={closeMenu}
+            onRename={(name) => {
+              closeMenu();
+              state.renamePack(menuPack.identifier, name);
+            }}
+            onShare={() => {
+              closeMenu();
+              setSharePackId(menuPack.identifier);
+              packShare.open({ kind: 'pack' });
+            }}
+            onUpdateWhatsApp={() => {
+              closeMenu();
+              onActivatePack(menuPack.identifier);
+            }}
+            onDelete={() => {
+              closeMenu();
+              state.confirmDeletePack(menuPack);
+            }}
+          />
+        )}
+      </SheetModal>
 
       <ShareSheetModal pack={sharePack} state={packShare} />
 
@@ -142,8 +136,6 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
 };
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  flex: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

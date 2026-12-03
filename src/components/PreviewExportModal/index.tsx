@@ -3,6 +3,8 @@ import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'r
 import { CaretLeft, Check, House } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, GlassButton } from '../ui';
 import { DiscardDialog } from './DiscardDialog';
@@ -117,115 +119,120 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     <Modal
       visible={visible}
       animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
       onRequestClose={
         fullPack ? onCloseFullPack : tooLargeKb !== null ? onCloseTooLarge : onBackToEdit
       }
     >
-      <View style={[styles.root, { backgroundColor: colors.bg }]}>
-        <View style={styles.header}>
-          <GlassButton
-            icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-            onPress={onBackToEdit}
-            accessibilityLabel="Zurück zum Bearbeiten"
-            size={HEADER_BTN}
-          />
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Vorschau</Text>
-          <GlassButton
-            icon={<House size={20} color={colors.textPrimary} weight="bold" />}
-            onPress={() => setConfirmDiscard(true)}
-            accessibilityLabel="Zur Startseite"
-            size={HEADER_BTN}
-          />
-        </View>
+      <SafeAreaProvider>
+        <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.bg }]}>
+          <View style={styles.header}>
+            <GlassButton
+              icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+              onPress={onBackToEdit}
+              accessibilityLabel="Zurück zum Bearbeiten"
+              size={HEADER_BTN}
+            />
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Vorschau</Text>
+            <GlassButton
+              icon={<House size={20} color={colors.textPrimary} weight="bold" />}
+              onPress={() => setConfirmDiscard(true)}
+              accessibilityLabel="Zur Startseite"
+              size={HEADER_BTN}
+            />
+          </View>
 
-        <PreviewStage
-          frames={previewFrames}
-          activeFrameIdx={activeFrameIdx}
-          loading={loadingPreview}
-          isAnimated={isAnimated}
-        />
-
-        <BottomSheet>
-          <PackPicker
-            packs={matchingPacks}
+          <PreviewStage
+            frames={previewFrames}
+            activeFrameIdx={activeFrameIdx}
+            loading={loadingPreview}
             isAnimated={isAnimated}
-            selectedPackId={selectedPackId}
-            onSelectPack={onSelectPack}
-            creatingPack={creatingPack}
-            onToggleCreating={() => setCreatingPack((v) => !v)}
-            newPackName={newPackName}
-            onChangeNewPackName={setNewPackName}
-            onCreate={handleCreate}
           />
-          <EmojiPicker selectedEmoji={selectedEmoji} onSelectEmoji={onSelectEmoji} />
-          <Button
-            label="Sticker speichern"
-            onPress={onSave}
-            disabled={saving}
-            icon={<Check size={20} color={colors.accentOn} weight="bold" />}
+
+          <BottomSheet>
+            <PackPicker
+              packs={matchingPacks}
+              isAnimated={isAnimated}
+              selectedPackId={selectedPackId}
+              onSelectPack={onSelectPack}
+              creatingPack={creatingPack}
+              onToggleCreating={() => setCreatingPack((v) => !v)}
+              newPackName={newPackName}
+              onChangeNewPackName={setNewPackName}
+              onCreate={handleCreate}
+            />
+            <EmojiPicker selectedEmoji={selectedEmoji} onSelectEmoji={onSelectEmoji} />
+            <Button
+              label="Sticker speichern"
+              onPress={onSave}
+              disabled={saving}
+              icon={<Check size={20} color={colors.accentOn} weight="bold" />}
+            />
+          </BottomSheet>
+
+          {fullPack && !saving && !saveResult && (
+            <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+              <Pressable style={styles.flex} onPress={onCloseFullPack} accessibilityLabel="Schließen" />
+              <PackFullSheet
+                key={fullPack.identifier}
+                pack={fullPack}
+                newPackName={followUpPackName}
+                onReplace={onReplaceInFullPack}
+                onNewPack={onNewPackFromFull}
+                onOtherPack={onCloseFullPack}
+              />
+            </View>
+          )}
+
+          {tooLargeKb !== null && !saving && (
+            <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+              <Pressable style={styles.flex} onPress={onCloseTooLarge} accessibilityLabel="Schließen" />
+              <TooLargeSheet
+                sizeKb={tooLargeKb}
+                durationMs={playbackMs}
+                onShorten={onShorten}
+                onTrimManually={onTrimManually}
+                onClose={onCloseTooLarge}
+              />
+            </View>
+          )}
+
+          <WhatsAppMissingDialog visible={whatsAppMissing} onClose={onCloseWhatsAppMissing} />
+
+          <DiscardDialog
+            visible={confirmDiscard}
+            onCancel={() => setConfirmDiscard(false)}
+            onDiscard={() => {
+              setConfirmDiscard(false);
+              onDoneHome();
+            }}
           />
-        </BottomSheet>
 
-        {fullPack && !saving && !saveResult && (
-          <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-            <Pressable style={styles.flex} onPress={onCloseFullPack} accessibilityLabel="Schließen" />
-            <PackFullSheet
-              key={fullPack.identifier}
-              pack={fullPack}
-              newPackName={followUpPackName}
-              onReplace={onReplaceInFullPack}
-              onNewPack={onNewPackFromFull}
-              onOtherPack={onCloseFullPack}
-            />
-          </View>
-        )}
-
-        {tooLargeKb !== null && !saving && (
-          <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-            <Pressable style={styles.flex} onPress={onCloseTooLarge} accessibilityLabel="Schließen" />
-            <TooLargeSheet
-              sizeKb={tooLargeKb}
-              durationMs={playbackMs}
-              onShorten={onShorten}
-              onTrimManually={onTrimManually}
-            />
-          </View>
-        )}
-
-        <WhatsAppMissingDialog visible={whatsAppMissing} onClose={onCloseWhatsAppMissing} />
-
-        <DiscardDialog
-          visible={confirmDiscard}
-          onCancel={() => setConfirmDiscard(false)}
-          onDiscard={() => {
-            setConfirmDiscard(false);
-            onDoneHome();
-          }}
-        />
-
-        {(saving || saveResult) && (
-          <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-            {/* One sheet for all steps: progress, saved, in WhatsApp. */}
-            <BottomSheet style={styles.saveSheet}>
-              {saveResult ? (
-                <SaveSuccessContent
-                  result={saveResult}
-                  frames={previewFrames}
-                  activeFrameIdx={activeFrameIdx}
-                  canDeleteOriginal={canDeleteOriginal}
-                  originalDeleted={originalDeleted}
-                  onOpenWhatsApp={onOpenWhatsApp}
-                  onAddToWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
-                  onHome={onDoneHome}
-                  onDeleteOriginal={onDeleteOriginal}
-                />
-              ) : (
-                <ExportProgressContent isAnimated={isAnimated} frames={previewFrames} activeFrameIdx={activeFrameIdx} />
-              )}
-            </BottomSheet>
-          </View>
-        )}
-      </View>
+          {(saving || saveResult) && (
+            <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+              {/* One sheet for all steps: progress, saved, in WhatsApp. */}
+              <BottomSheet style={styles.saveSheet}>
+                {saveResult ? (
+                  <SaveSuccessContent
+                    result={saveResult}
+                    frames={previewFrames}
+                    activeFrameIdx={activeFrameIdx}
+                    canDeleteOriginal={canDeleteOriginal}
+                    originalDeleted={originalDeleted}
+                    onOpenWhatsApp={onOpenWhatsApp}
+                    onAddToWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
+                    onHome={onDoneHome}
+                    onDeleteOriginal={onDeleteOriginal}
+                  />
+                ) : (
+                  <ExportProgressContent isAnimated={isAnimated} frames={previewFrames} activeFrameIdx={activeFrameIdx} />
+                )}
+              </BottomSheet>
+            </View>
+          )}
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
     </Modal>
   );
 };

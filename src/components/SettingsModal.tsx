@@ -4,6 +4,7 @@ import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, V
 import { useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 
@@ -63,70 +64,78 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   ];
 
   return (
-    <Modal visible={visible} animationType="slide" onRequestClose={onClose}>
-      <View style={[styles.root, { backgroundColor: colors.bg }]}>
-        <View style={styles.header}>
-          <GlassButton
-            icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-            onPress={onClose}
-            accessibilityLabel="Zurück"
-            size={44}
-          />
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Einstellungen</Text>
-        </View>
-
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.section}>
-            <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>DESIGN</Text>
-            <Card style={styles.card}>
-              <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Erscheinungsbild</Text>
-              <SegmentedTabs options={appearanceOptions} value={mode} onChange={setMode} height={36} />
-            </Card>
-            <Card style={styles.listCard}>
-              <SettingsRow
-                icon={<Vibrate size={18} color={iconColor} weight="bold" />}
-                title="Vibration"
-                subtitle="Leichtes Feedback beim Wechseln von Tabs, Ziehen und Speichern."
-                right={
-                  <Switch
-                    value={hapticsOn}
-                    onValueChange={setHapticsOn}
-                    trackColor={{ false: colors.segment, true: colors.accent }}
-                    thumbColor={Brand.white}
-                  />
-                }
-              />
-            </Card>
+    <Modal
+      visible={visible}
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={onClose}
+    >
+      <SafeAreaProvider>
+        <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
+          <View style={styles.header}>
+            <GlassButton
+              icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+              onPress={onClose}
+              accessibilityLabel="Zurück"
+              size={44}
+            />
+            <Text style={[styles.title, { color: colors.textPrimary }]}>Einstellungen</Text>
           </View>
 
-          <View style={styles.section}>
-            <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>STICKER-FANG</Text>
-            <Card style={styles.listCard}>
-              <SettingsRow
-                icon={<Lightning size={18} color={iconColor} weight="bold" />}
-                title="Sofort im Editor öffnen"
-                subtitle="Wenn aus: dezente Mitteilung, die Aufnahme landet in deiner Inbox."
-                right={
-                  <Switch
-                    value={settings.autoOpenEnabled}
-                    onValueChange={(v) => onChangeSettings({ ...settings, autoOpenEnabled: v })}
-                    trackColor={{ false: colors.segment, true: colors.accent }}
-                    thumbColor={Brand.white}
-                  />
-                }
-              />
-              <View style={[styles.divider, { backgroundColor: colors.line }]} />
-              <SettingsRow
-                icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
-                title="In Schnellstartleiste legen"
-                subtitle="Sticker-Fang per Kachel ein- und ausschalten."
-                right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
-                onPress={onAddQuickTile}
-              />
-            </Card>
-          </View>
-        </ScrollView>
-      </View>
+          <ScrollView contentContainerStyle={styles.content}>
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>DESIGN</Text>
+              <Card style={styles.card}>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Erscheinungsbild</Text>
+                <SegmentedTabs options={appearanceOptions} value={mode} onChange={setMode} height={36} />
+              </Card>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<Vibrate size={18} color={iconColor} weight="bold" />}
+                  title="Vibration"
+                  subtitle="Leichtes Feedback beim Wechseln von Tabs, Ziehen und Speichern."
+                  right={
+                    <Switch
+                      value={hapticsOn}
+                      onValueChange={setHapticsOn}
+                      trackColor={{ false: colors.segment, true: colors.accent }}
+                      thumbColor={Brand.white}
+                    />
+                  }
+                />
+              </Card>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>STICKER-FANG</Text>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<Lightning size={18} color={iconColor} weight="bold" />}
+                  title="Sofort im Editor öffnen"
+                  subtitle="Wenn aus: dezente Mitteilung, die Aufnahme landet in deiner Inbox."
+                  right={
+                    <Switch
+                      value={settings.autoOpenEnabled}
+                      onValueChange={(v) => onChangeSettings({ ...settings, autoOpenEnabled: v })}
+                      trackColor={{ false: colors.segment, true: colors.accent }}
+                      thumbColor={Brand.white}
+                    />
+                  }
+                />
+                <View style={[styles.divider, { backgroundColor: colors.line }]} />
+                <SettingsRow
+                  icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
+                  title="In Schnellstartleiste legen"
+                  subtitle="Sticker-Fang per Kachel ein- und ausschalten."
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={onAddQuickTile}
+                />
+              </Card>
+            </View>
+          </ScrollView>
+        </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 };

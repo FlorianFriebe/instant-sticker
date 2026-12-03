@@ -7,5 +7,6 @@ export { GlassButton } from './GlassButton';
 export { SegmentedTabs, type SegmentOption } from './SegmentedTabs';
 export { ScrubRuler, type RulerStop } from './ScrubRuler';
 export { StickerFangIcon } from './StickerFangIcon';
+export { SheetModal } from './SheetModal';
 export { StickerTile } from './StickerTile';
 export { Toast } from './Toast';

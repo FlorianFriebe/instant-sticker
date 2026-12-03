@@ -13,6 +13,8 @@ interface TooLargeSheetProps {
   /** Keep this share of the trim range. */
   onShorten: (ratio: number) => void;
   onTrimManually: () => void;
+  /** Handle and backdrop: back to the preview. */
+  onClose: () => void;
 }
 
 /** "Zu groß für WhatsApp": size bar against the 500 KB limit and a one-tap fix. */
@@ -21,13 +23,14 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
   durationMs,
   onShorten,
   onTrimManually,
+  onClose,
 }) => {
   const { colors } = useTheme();
   const ratio = shortenRatio(sizeKb);
   const limitShare = Math.min(1, ANIMATED_LIMIT_KB / Math.max(sizeKb, ANIMATED_LIMIT_KB));
 
   return (
-    <BottomSheet style={styles.sheet}>
+    <BottomSheet style={styles.sheet} onDismiss={onClose}>
       <View style={styles.head}>
         <View style={styles.headIcon}>
           <Warning size={24} color={colors.danger} />

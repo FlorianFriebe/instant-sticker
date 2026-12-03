@@ -1,11 +1,11 @@
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CaretRight } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { MAX_STICKERS_PER_PACK } from '../PreviewExportModal/packLimits';
-import { BottomSheet } from '../ui';
+import { BottomSheet, SheetModal } from '../ui';
 
 interface CopyToPackSheetProps {
   pack: StickerPackInfo;
@@ -23,54 +23,49 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({ pack, packs, f
   const count = fileNames?.length ?? 0;
   const targets = packs.filter((p) => p.identifier !== pack.identifier && p.animated === pack.animated);
   return (
-    <Modal visible={fileNames != null} transparent animationType="fade" onRequestClose={onClose}>
-      <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-        <Pressable style={styles.flex} onPress={onClose} accessibilityLabel="Schließen" />
-        <BottomSheet onDismiss={onClose}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>
-            {count === 1 ? 'Sticker kopieren' : `${count} Sticker kopieren`}
-          </Text>
+    <SheetModal visible={fileNames != null} onClose={onClose}>
+      <BottomSheet onDismiss={onClose}>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>
+          {count === 1 ? 'Sticker kopieren' : `${count} Sticker kopieren`}
+        </Text>
+        <Text style={[styles.sub, { color: colors.textSecondary }]}>
+          In welches Pack? Bleibt auch in „{pack.name}“.
+        </Text>
+        {targets.length === 0 && (
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            In welches Pack? Bleibt auch in „{pack.name}“.
+            Es gibt noch kein anderes {pack.animated ? 'animiertes' : 'statisches'} Pack.
           </Text>
-          {targets.length === 0 && (
-            <Text style={[styles.sub, { color: colors.textSecondary }]}>
-              Es gibt noch kein anderes {pack.animated ? 'animiertes' : 'statisches'} Pack.
-            </Text>
-          )}
-          {targets.map((p) => {
-            const free = MAX_STICKERS_PER_PACK - p.realStickerCount;
-            const fits = free >= count;
-            return (
-              <Pressable
-                key={p.identifier}
-                onPress={() => onPick(p)}
-                disabled={!fits || busy}
-                accessibilityRole="button"
-                style={({ pressed }) => [
-                  styles.row,
-                  { backgroundColor: colors.segment, opacity: !fits ? 0.45 : pressed ? 0.7 : 1 },
-                ]}
-              >
-                <View style={styles.grow}>
-                  <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{p.name}</Text>
-                  <Text style={[styles.small, { color: colors.textSecondary }]}>
-                    {fits ? `${p.realStickerCount} Sticker` : `Voll (${p.realStickerCount} von ${MAX_STICKERS_PER_PACK})`}
-                  </Text>
-                </View>
-                <CaretRight size={18} color={colors.textSecondary} />
-              </Pressable>
-            );
-          })}
-        </BottomSheet>
-      </View>
-    </Modal>
+        )}
+        {targets.map((p) => {
+          const free = MAX_STICKERS_PER_PACK - p.realStickerCount;
+          const fits = free >= count;
+          return (
+            <Pressable
+              key={p.identifier}
+              onPress={() => onPick(p)}
+              disabled={!fits || busy}
+              accessibilityRole="button"
+              style={({ pressed }) => [
+                styles.row,
+                { backgroundColor: colors.segment, opacity: !fits ? 0.45 : pressed ? 0.7 : 1 },
+              ]}
+            >
+              <View style={styles.grow}>
+                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{p.name}</Text>
+                <Text style={[styles.small, { color: colors.textSecondary }]}>
+                  {fits ? `${p.realStickerCount} Sticker` : `Voll (${p.realStickerCount} von ${MAX_STICKERS_PER_PACK})`}
+                </Text>
+              </View>
+              <CaretRight size={18} color={colors.textSecondary} />
+            </Pressable>
+          );
+        })}
+      </BottomSheet>
+    </SheetModal>
   );
 };
 
 const styles = StyleSheet.create({
-  overlay: { flex: 1, justifyContent: 'flex-end' },
-  flex: { flex: 1 },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
   row: {

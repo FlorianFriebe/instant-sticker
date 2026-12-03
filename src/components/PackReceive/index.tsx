@@ -3,6 +3,7 @@ import { Image, Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-
 import { DownloadSimple, X } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { IncomingPackInfo } from '../../types';
 import { formatMb } from '../PacksTab/format';
 import { Button, GlassButton, StickerTile } from '../ui';
@@ -29,65 +30,67 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
   const more = pack.previewUris.length - shown.length;
 
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
-      <View style={[styles.root, { backgroundColor: colors.bg }]}>
-        <View style={styles.header}>
-          <GlassButton
-            icon={<X size={20} color={colors.textPrimary} weight="bold" />}
-            onPress={onClose}
-            accessibilityLabel="Schließen"
-            size={44}
-          />
-        </View>
-        <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.hero}>
-            <View style={[styles.cover, { backgroundColor: colors.card }]}>
-              {pack.previewUris.slice(0, 4).map((uri) => (
-                <Image key={uri} source={{ uri }} style={styles.coverImg} />
-              ))}
-            </View>
-            <Text style={[styles.badge, { color: colors.accent }]}>Geteiltes Pack</Text>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>{pack.name}</Text>
-            <Text style={[styles.meta, { color: colors.textSecondary }]}>
-              {pack.stickerCount} Sticker · {pack.animated ? 'animiert' : 'statisch'} · {formatMb(pack.totalBytes)} MB
-            </Text>
-          </View>
-          <View
-            style={[styles.grid, { backgroundColor: colors.card }]}
-            onLayout={(e) => setGridW(e.nativeEvent.layout.width - Space.md * 2)}
-          >
-            {shown.map((uri) => (
-              <StickerTile key={uri} uri={uri} size={tile} />
-            ))}
-          </View>
-          {more > 0 && (
-            <Text style={[styles.more, { color: colors.textSecondary }]}>+ {more} weitere</Text>
-          )}
-        </ScrollView>
-        <View style={styles.footer}>
-          <View style={[styles.toggle, { backgroundColor: colors.card }]}>
-            <Text style={[styles.toggleText, { color: colors.textPrimary }]}>
-              Danach direkt zu WhatsApp hinzufügen
-            </Text>
-            <Switch
-              value={addToWhatsApp}
-              onValueChange={setAddToWhatsApp}
-              trackColor={{ false: colors.segment, true: colors.accent }}
-              thumbColor={Brand.white}
+    <Modal visible animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+      <SafeAreaProvider>
+        <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
+          <View style={styles.header}>
+            <GlassButton
+              icon={<X size={20} color={colors.textPrimary} weight="bold" />}
+              onPress={onClose}
+              accessibilityLabel="Schließen"
+              size={44}
             />
           </View>
-          <Button
-            label="Pack übernehmen"
-            icon={<DownloadSimple size={20} color={colors.accentOn} weight="bold" />}
-            onPress={() => onAccept(addToWhatsApp)}
-            loading={busy}
-            disabled={busy}
-          />
-          {!showAll && more > 0 && (
-            <Button label="Nur ansehen" variant="text" onPress={() => setShowAll(true)} />
-          )}
-        </View>
-      </View>
+          <ScrollView contentContainerStyle={styles.content}>
+            <View style={styles.hero}>
+              <View style={[styles.cover, { backgroundColor: colors.card }]}>
+                {pack.previewUris.slice(0, 4).map((uri) => (
+                  <Image key={uri} source={{ uri }} style={styles.coverImg} />
+                ))}
+              </View>
+              <Text style={[styles.badge, { color: colors.accent }]}>Geteiltes Pack</Text>
+              <Text style={[styles.title, { color: colors.textPrimary }]}>{pack.name}</Text>
+              <Text style={[styles.meta, { color: colors.textSecondary }]}>
+                {pack.stickerCount} Sticker · {pack.animated ? 'animiert' : 'statisch'} · {formatMb(pack.totalBytes)} MB
+              </Text>
+            </View>
+            <View
+              style={[styles.grid, { backgroundColor: colors.card }]}
+              onLayout={(e) => setGridW(e.nativeEvent.layout.width - Space.md * 2)}
+            >
+              {shown.map((uri) => (
+                <StickerTile key={uri} uri={uri} size={tile} />
+              ))}
+            </View>
+            {more > 0 && (
+              <Text style={[styles.more, { color: colors.textSecondary }]}>+ {more} weitere</Text>
+            )}
+          </ScrollView>
+          <View style={styles.footer}>
+            <View style={[styles.toggle, { backgroundColor: colors.card }]}>
+              <Text style={[styles.toggleText, { color: colors.textPrimary }]}>
+                Danach direkt zu WhatsApp hinzufügen
+              </Text>
+              <Switch
+                value={addToWhatsApp}
+                onValueChange={setAddToWhatsApp}
+                trackColor={{ false: colors.segment, true: colors.accent }}
+                thumbColor={Brand.white}
+              />
+            </View>
+            <Button
+              label="Pack übernehmen"
+              icon={<DownloadSimple size={20} color={colors.accentOn} weight="bold" />}
+              onPress={() => onAccept(addToWhatsApp)}
+              loading={busy}
+              disabled={busy}
+            />
+            {!showAll && more > 0 && (
+              <Button label="Nur ansehen" variant="text" onPress={() => setShowAll(true)} />
+            )}
+          </View>
+        </SafeAreaView>
+      </SafeAreaProvider>
     </Modal>
   );
 };
