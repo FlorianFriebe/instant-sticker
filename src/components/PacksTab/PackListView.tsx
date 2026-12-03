@@ -17,7 +17,7 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
-import { Toast } from '../ui';
+import { GlassButton, Toast } from '../ui';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
@@ -27,8 +27,9 @@ import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 import { useSharePack } from './useSharePack';
 
-/** Round icon button in the header. */
+/** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
+const ICON_SIZE = 20;
 
 interface PackListViewProps {
   packs: StickerPackInfo[];
@@ -53,17 +54,13 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
       <StatusBar barStyle="light-content" />
       <View style={[styles.header, { backgroundColor: colors.header }]}>
         <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
-        <Pressable
-          onPress={state.toggleCreating}
-          accessibilityRole="button"
+        <GlassButton
+          onAccent
+          size={ICON_BTN}
           accessibilityLabel="Neues Pack"
-          style={({ pressed }) => [
-            styles.iconBtn,
-            { backgroundColor: colors.headerButton, opacity: pressed ? 0.8 : 1 },
-          ]}
-        >
-          <Plus size={22} color={colors.accent} weight="bold" />
-        </Pressable>
+          onPress={state.toggleCreating}
+          icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+        />
       </View>
 
       {packs.length === 0 ? (
@@ -170,13 +167,6 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: FontSize.headline,
     letterSpacing: -0.6,
-  },
-  iconBtn: {
-    width: ICON_BTN,
-    height: ICON_BTN,
-    borderRadius: ICON_BTN / 2,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   list: {
     padding: Space.lg,
