@@ -69,6 +69,8 @@ export interface ThemeColors {
   inverseTrack: string;
   /** Soft orange tint behind small accent icon buttons (refresh on the pack card). */
   accentSurface: string;
+  /** Near-black background of the full-screen sticker view. */
+  viewer: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -107,6 +109,7 @@ export const LightColors: ThemeColors = {
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   inverseTrack: 'rgba(255, 255, 255, 0.2)',
   accentSurface: 'rgba(255, 97, 23, 0.12)',
+  viewer: 'rgba(12, 12, 12, 0.94)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -145,6 +148,7 @@ export const DarkColors: ThemeColors = {
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   inverseTrack: 'rgba(0, 0, 0, 0.12)',
   accentSurface: 'rgba(255, 97, 23, 0.16)',
+  viewer: 'rgba(8, 8, 8, 0.96)',
 };
 
 /**

@@ -32,8 +32,8 @@ export function usePacksTab({
 
   const [renaming, setRenaming] = useState(false);
   const [renameText, setRenameText] = useState('');
-  const [selectedSticker, setSelectedSticker] =
-    useState<StickerItemInfo | null>(null);
+  /** Sticker shown in the full-screen view (short tap), by file name. */
+  const [viewing, setViewing] = useState<string | null>(null);
   const [multiSelectMode, setMultiSelectMode] = useState(false);
   const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -63,12 +63,17 @@ export function usePacksTab({
     );
   };
 
-  /** Deletes the marked stickers; "Rückgängig" in the undo bar brings them back. */
-  const deleteSelectedStickers = (packId: string) => {
-    if (selectedFileNames.length === 0) return;
-    pendingDelete.schedule(packId, [...selectedFileNames]);
-    setSelectedFileNames([]);
+  const exitSelection = () => {
     setMultiSelectMode(false);
+    setSelectedFileNames([]);
+  };
+
+  /** Deletes stickers; "Rückgängig" in the undo bar brings them back. */
+  const deleteStickers = (packId: string, fileNames: string[]) => {
+    if (fileNames.length === 0) return;
+    pendingDelete.schedule(packId, [...fileNames]);
+    exitSelection();
+    setViewing(null);
   };
 
   const handleSaveNewPack = () => {
@@ -105,24 +110,19 @@ export function usePacksTab({
     void pendingDelete.commit();
     setSelectedPackId(null);
     setRenaming(false);
-    setSelectedSticker(null);
-    setMultiSelectMode(false);
-    setSelectedFileNames([]);
+    setViewing(null);
+    exitSelection();
   };
 
   // System back: selection / rename first, then the pack itself.
+  // The full-screen view is a Modal and closes itself on back.
   useBackLayer(activePack != null, closePack, BackLevels.screen);
-  useBackLayer(multiSelectMode, () => {
-    setMultiSelectMode(false);
-    setSelectedFileNames([]);
-  }, BackLevels.mode);
-  useBackLayer(selectedSticker != null, () => setSelectedSticker(null), BackLevels.mode);
+  useBackLayer(multiSelectMode, exitSelection, BackLevels.mode);
   useBackLayer(renaming, () => setRenaming(false), BackLevels.mode);
 
   const toggleMultiSelectMode = () => {
     setMultiSelectMode((v) => !v);
     setSelectedFileNames([]);
-    setSelectedSticker(null);
   };
 
   const toggleRenaming = (currentName: string) => {
@@ -135,35 +135,21 @@ export function usePacksTab({
     setRenaming(false);
   };
 
-  const setSelectedAsTrayIcon = (packId: string) => {
-    if (!selectedSticker) return;
-    onSetPackTrayIcon(packId, selectedSticker.fileName);
-    setSelectedSticker(null);
-    Alert.alert(
-      'Pack-Icon aktualisiert',
-      'Dieser Sticker ist jetzt das neue Icon für dieses Pack in WhatsApp.'
-    );
-  };
-
-  const deleteSelectedSticker = (packId: string) => {
-    if (!selectedSticker) return;
-    pendingDelete.schedule(packId, [selectedSticker.fileName]);
-    setSelectedSticker(null);
-  };
-
-  const pressSticker = (sticker: StickerItemInfo, isSelected: boolean) => {
+  /** Short tap: toggles in the action mode, otherwise opens the full-screen view. */
+  const pressSticker = (sticker: StickerItemInfo) => {
     if (multiSelectMode) {
+      haptic('select');
       toggleMultiFile(sticker.fileName);
     } else {
-      setSelectedSticker(isSelected ? null : sticker);
+      setViewing(sticker.fileName);
     }
   };
 
+  /** Long press: starts the action mode with this sticker selected. */
   const longPressSticker = (sticker: StickerItemInfo) => {
     if (!multiSelectMode) {
       haptic('dragStart');
       setMultiSelectMode(true);
-      setSelectedSticker(null);
       setSelectedFileNames([sticker.fileName]);
     }
   };
@@ -191,15 +177,16 @@ export function usePacksTab({
     saveRename,
     confirmDeletePack,
     renamePack: onRenamePack,
-    selectedSticker,
-    setSelectedAsTrayIcon,
-    deleteSelectedSticker,
+    setTrayIcon: onSetPackTrayIcon,
+    viewing,
+    setViewing,
     multiSelectMode,
     toggleMultiSelectMode,
+    exitSelection,
     selectedFileNames,
     pressSticker,
     longPressSticker,
-    deleteSelectedStickers,
+    deleteStickers,
     pendingDelete: pendingDelete.pending,
     undoDelete: pendingDelete.undo,
   };

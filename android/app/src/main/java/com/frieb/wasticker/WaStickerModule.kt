@@ -831,6 +831,18 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun setStickerEmojis(packIdentifier: String, fileName: String, emojis: ReadableArray, promise: Promise) {
+    worker.execute {
+      try {
+        val updated = StickerPackStore.setStickerEmojis(reactContext, packIdentifier, fileName, stringList(emojis))
+        promise.resolve(serializePacks(updated))
+      } catch (e: Exception) {
+        promise.reject("EMOJI_ERR", e.message, e)
+      }
+    }
+  }
+
+  @ReactMethod
   fun deletePack(packIdentifier: String, promise: Promise) {
     worker.execute {
       try {
@@ -980,13 +992,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     )
   }
 
+  /** Exports the stickers in [format] and opens [target] (or the system chooser). */
   @ReactMethod
-  fun shareSticker(packIdentifier: String, fileName: String, format: String, target: String, promise: Promise) {
+  fun shareStickers(packIdentifier: String, fileNames: ReadableArray, format: String, target: String, promise: Promise) {
     worker.execute {
       try {
         val fmt = StickerShare.Format.from(format)
-        val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
-        startShareIntent(StickerShare.share(reactContext, file, fmt, target))
+        val files = StickerShare.exportAll(reactContext, packIdentifier, stringList(fileNames), fmt)
+        startShareIntent(StickerShare.share(reactContext, files, fmt, target))
         promise.resolve(true)
       } catch (e: Exception) {
         promise.reject("SHARE_ERR", e.message, e)
@@ -994,18 +1007,23 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Saves the stickers in [format] to Pictures/Instant-Sticker; resolves the number saved. */
   @ReactMethod
-  fun saveStickerToGallery(packIdentifier: String, fileName: String, format: String, promise: Promise) {
+  fun saveStickersToGallery(packIdentifier: String, fileNames: ReadableArray, format: String, promise: Promise) {
     worker.execute {
       try {
         val fmt = StickerShare.Format.from(format)
-        val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
-        promise.resolve(StickerShare.saveToGallery(reactContext, file, fmt).toString())
+        val files = StickerShare.exportAll(reactContext, packIdentifier, stringList(fileNames), fmt)
+        files.forEach { StickerShare.saveToGallery(reactContext, it, fmt) }
+        promise.resolve(files.size)
       } catch (e: Exception) {
         promise.reject("GALLERY_SAVE_ERR", e.message, e)
       }
     }
   }
+
+  private fun stringList(arr: ReadableArray): List<String> =
+    (0 until arr.size()).mapNotNull { arr.getString(it) }
 
   @ReactMethod
   fun copyStickerToPack(packIdentifier: String, fileName: String, targetPackIdentifier: String, promise: Promise) {

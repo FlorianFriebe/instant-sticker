@@ -169,6 +169,15 @@ export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
 /** "Pack teilen": pack file for Instant-Sticker, all stickers into one chat, or GIFs as ZIP. */
 export type PackShareMode = 'packFile' | 'stickers' | 'gifZip';
 
+/** Where the share sheet sends to: a share target, or "In Galerie sichern". */
+export type ShareDestination = ShareTarget | 'gallery';
+
+/** What the share sheet shares: one sticker, a selection, or the whole pack. */
+export type ShareSubject =
+  | { kind: 'sticker'; fileName: string }
+  | { kind: 'selection'; fileNames: string[] }
+  | { kind: 'pack' };
+
 /** "Pack empfangen": a received pack file waiting for the user's decision. */
 export interface IncomingPackInfo {
   name: string;

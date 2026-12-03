@@ -1,5 +1,5 @@
 import React from 'react';
-import type { StickerPackInfo } from '../../types';
+import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
 import { usePacksTab } from './usePacksTab';
@@ -15,12 +15,15 @@ interface PacksTabProps {
   onActivatePack: (packIdentifier: string) => void;
   /** Picks media and opens the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;
+  /** Opens a pack sticker again in the editor ("Anpassen"). */
+  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
 }
 
 export const PacksTab: React.FC<PacksTabProps> = ({
   packs,
   onActivatePack,
   onNewSticker,
+  onAdjustSticker,
   ...actions
 }) => {
   const state = usePacksTab({ packs, ...actions });
@@ -34,6 +37,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
         state={state}
         onActivatePack={onActivatePack}
         onNewSticker={onNewSticker}
+        onAdjustSticker={onAdjustSticker}
       />
     );
   }

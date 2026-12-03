@@ -4,20 +4,19 @@ import { CaretLeft, PencilSimple, ShareNetwork, Stack } from 'phosphor-react-nat
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
-import type { StickerPackInfo } from '../../types';
+import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { Card, GlassButton, Toast } from '../ui';
 import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
 import { PackEditView } from './PackEditView';
-import { SelectionActionBar } from './SelectionActionBar';
-import { ShareModals } from './ShareModals';
+import { PackDetailOverlays } from './PackDetailOverlays';
+import { StickerActionBar } from './StickerActionBar';
 import { StickerGrid } from './StickerGrid';
 import { UndoBar } from './UndoBar';
 import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
-import { useSharePack } from './useSharePack';
-import { useShareSticker } from './useShareSticker';
+import { useStickerActions } from './useStickerActions';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
 const ACTION_BAR_SPACE = 96;
@@ -32,6 +31,8 @@ interface PackDetailViewProps {
   onActivatePack: (packIdentifier: string) => void;
   /** Picks media and opens the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;
+  /** Opens a sticker of this pack again in the editor ("Anpassen"). */
+  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
 }
 
 export const PackDetailView: React.FC<PackDetailViewProps> = ({
@@ -41,17 +42,25 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   state,
   onActivatePack,
   onNewSticker,
+  onAdjustSticker,
 }) => {
   const { colors } = useTheme();
-  const share = useShareSticker(pack.identifier, onRefresh);
-  const packShare = useSharePack(pack.identifier, share.toast);
-  const { multiSelectMode, selectedSticker, selectedFileNames } = state;
+  const actions = useStickerActions({
+    pack,
+    onRefresh,
+    onSetTrayIcon: state.setTrayIcon,
+    onAdjustSticker,
+    onDone: () => {
+      state.exitSelection();
+      state.setViewing(null);
+    },
+  });
+  const { multiSelectMode, selectedFileNames } = state;
   const pending =
     state.pendingDelete?.packId === pack.identifier ? state.pendingDelete : null;
   const realStickers = pack.stickers.filter(
     (s) => !s.isPlaceholder && !pending?.fileNames.includes(s.fileName)
   );
-  const showSingleBar = !multiSelectMode && selectedSticker != null;
   const canAddSticker = !multiSelectMode && realStickers.length < MAX_STICKERS;
 
   if (state.renaming) {
@@ -67,11 +76,13 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     );
   }
 
+  const selected = realStickers.filter((s) => selectedFileNames.includes(s.fileName));
   const selectionLabel = multiSelectMode
-    ? `${selectedFileNames.length} ausgewählt`
-    : selectedSticker
-      ? `1 ausgewählt · ${formatKb(selectedSticker.sizeBytes)} KB`
-      : `${realStickers.length} Sticker`;
+    ? selected.length === 1
+      ? `1 ausgewählt · ${formatKb(selected[0].sizeBytes)} KB`
+      : `${selected.length} ausgewählt`
+    : `${realStickers.length} Sticker`;
+  const selectedNames = selected.map((s) => s.fileName);
 
   return (
     <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
@@ -107,7 +118,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         {!multiSelectMode && realStickers.length > 0 && (
           <GlassButton
             icon={<ShareNetwork size={18} color={colors.textPrimary} weight="regular" />}
-            onPress={packShare.open}
+            onPress={() => actions.share.open({ kind: 'pack' })}
             accessibilityLabel="Pack teilen"
             size={44}
           />
@@ -125,7 +136,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       <ScrollView
         contentContainerStyle={[
           styles.content,
-          (multiSelectMode || showSingleBar) && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE },
+          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE },
         ]}
       >
         <PackDetailHero
@@ -145,7 +156,6 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               stickers={[]}
               multiSelectMode={false}
               selectedFileNames={[]}
-              selectedFileName={undefined}
               onPressSticker={state.pressSticker}
               onLongPressSticker={state.longPressSticker}
               onAddNew={() => onNewSticker(pack.identifier)}
@@ -157,7 +167,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
               {!multiSelectMode && (
                 <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
-                  Halten für Mehrfachauswahl
+                  Halten zum Auswählen
                 </Text>
               )}
             </View>
@@ -165,7 +175,6 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               stickers={realStickers}
               multiSelectMode={multiSelectMode}
               selectedFileNames={selectedFileNames}
-              selectedFileName={selectedSticker?.fileName}
               onPressSticker={state.pressSticker}
               onLongPressSticker={state.longPressSticker}
               onAddNew={canAddSticker ? () => onNewSticker(pack.identifier) : undefined}
@@ -175,17 +184,14 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       </ScrollView>
 
       {multiSelectMode && (
-        <SelectionActionBar
-          count={selectedFileNames.length}
-          onDelete={() => state.deleteSelectedStickers(pack.identifier)}
-        />
-      )}
-      {showSingleBar && (
-        <SelectionActionBar
-          count={1}
-          onSetTrayIcon={() => state.setSelectedAsTrayIcon(pack.identifier)}
-          onShare={() => selectedSticker && share.open(selectedSticker)}
-          onDelete={() => state.deleteSelectedSticker(pack.identifier)}
+        <StickerActionBar
+          count={selected.length}
+          onShare={() => actions.shareStickers(selectedNames)}
+          onCopy={() => actions.startCopy(selectedNames)}
+          onEdit={() => actions.startEdit(selected[0])}
+          onAdjust={() => actions.adjust(selected[0])}
+          onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
+          style={styles.actionBar}
         />
       )}
       {pending && (
@@ -201,17 +207,23 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           onUndo={state.undoDelete}
         />
       )}
-      {share.message && !pending && (
+      {actions.share.message && !pending && (
         <View style={styles.toast} pointerEvents="none">
-          <Toast message={share.message} />
+          <Toast message={actions.share.message} />
         </View>
       )}
-      <ShareModals pack={pack} packs={packs} sticker={share} packShare={packShare} />
+      <PackDetailOverlays pack={pack} packs={packs} stickers={realStickers} state={state} actions={actions} />
     </View>
   );
 };
 
 const styles = StyleSheet.create({
+  actionBar: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
+  },
   toast: {
     position: 'absolute',
     left: Space.lg,

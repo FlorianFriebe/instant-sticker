@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import {
-  Alert,
   KeyboardAvoidingView,
   Modal,
   Pressable,
@@ -17,15 +16,14 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
+import { ShareSheetModal, useShareSheet } from '../share';
 import { GlassButton, Toast } from '../ui';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
-import { SharePackSheet } from './SharePackSheet';
 import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
-import { useSharePack } from './useSharePack';
 
 /** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
@@ -45,7 +43,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
   const [sharePackId, setSharePackId] = useState<string | null>(null);
   const menuPack = packs.find((p) => p.identifier === menuPackId) ?? null;
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
-  const packShare = useSharePack(sharePackId ?? '', (msg) => Alert.alert('Teilen', msg));
+  const packShare = useShareSheet(sharePack);
   const closeMenu = () => setMenuPackId(null);
 
   return (
@@ -92,9 +90,9 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
         </ScrollView>
       )}
 
-      {toastMsg && (
+      {(toastMsg ?? packShare.message) && (
         <View style={styles.toast} pointerEvents="none">
-          <Toast message={toastMsg} />
+          <Toast message={toastMsg ?? packShare.message ?? ''} />
         </View>
       )}
 
@@ -113,7 +111,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
               onShare={() => {
                 closeMenu();
                 setSharePackId(menuPack.identifier);
-                packShare.open();
+                packShare.open({ kind: 'pack' });
               }}
               onUpdateWhatsApp={() => {
                 closeMenu();
@@ -128,12 +126,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
         </KeyboardAvoidingView>
       </Modal>
 
-      <Modal visible={packShare.visible && sharePack != null} transparent animationType="fade" onRequestClose={packShare.close}>
-        <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
-          <Pressable style={styles.flex} onPress={packShare.close} accessibilityLabel="Schließen" />
-          {sharePack && <SharePackSheet pack={sharePack} state={packShare} />}
-        </View>
-      </Modal>
+      <ShareSheetModal pack={sharePack} state={packShare} />
 
       <CreatePackSheet
         visible={creating}

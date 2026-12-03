@@ -28,6 +28,7 @@ import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type {
   LoadedMedia,
   OverlaySettings,
+  StickerItemInfo,
   StickerPackInfo,
 } from './src/types';
 
@@ -169,6 +170,17 @@ function AppContent() {
       }
     } catch (err: any) {
       Alert.alert('Auswahl fehlgeschlagen', err?.message ?? String(err));
+    }
+  };
+
+  /** "Anpassen": opens a pack sticker in the editor; saving adds the new version to the pack. */
+  const handleAdjustSticker = async (packId: string, sticker: StickerItemInfo) => {
+    try {
+      const media = await WaStickerBridge.inspectMedia(sticker.fileUri);
+      setEditorPackId(packId);
+      setEditorMedia(media);
+    } catch (err: any) {
+      Alert.alert('Öffnen fehlgeschlagen', err?.message ?? String(err));
     }
   };
 
@@ -343,6 +355,7 @@ function AppContent() {
                 onSetPackTrayIcon={handleSetPackTrayIcon}
                 onActivatePack={handleActivatePack}
                 onNewSticker={handleNewStickerForPack}
+                onAdjustSticker={handleAdjustSticker}
               />
             )}
           </TabContent>

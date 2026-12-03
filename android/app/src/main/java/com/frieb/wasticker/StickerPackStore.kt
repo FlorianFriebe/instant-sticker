@@ -370,6 +370,25 @@ object StickerPackStore {
     )
   }
 
+  /** "Bearbeiten": replaces a sticker's emoji tags (1–3, WhatsApp search uses them). */
+  @Synchronized
+  fun setStickerEmojis(context: Context, packId: String, fileName: String, emojis: List<String>): List<PackRecord> {
+    val packs = loadPacks(context)
+    val pack = packs.firstOrNull { it.identifier == packId } ?: return packs
+    val idx = pack.stickers.indexOfFirst { it.fileName == fileName && !it.isPlaceholder }
+    if (idx >= 0) {
+      pack.stickers[idx] = pack.stickers[idx].copy(emojis = cleanEmojis(emojis))
+      pack.imageDataVersion += 1L
+      savePacks(context, packs)
+      notifyProviderChanged(context, pack.identifier)
+    }
+    return packs
+  }
+
+  /** 1–3 non-blank emojis; WhatsApp needs at least one. */
+  fun cleanEmojis(emojis: List<String>): List<String> =
+    emojis.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3).ifEmpty { listOf("😂") }
+
   @Synchronized
   fun deleteSticker(context: Context, packId: String, fileName: String): List<PackRecord> {
     val packs = loadPacks(context)
