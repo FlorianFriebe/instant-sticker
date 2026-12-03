@@ -1,0 +1,95 @@
+# Design-Regeln
+
+Verbindliche Regeln für alles, was man in Instant-Sticker sieht, spürt und anfasst.
+Jede UI-Änderung (auch von KI-Agenten) hält sich daran und benutzt die hier genannten
+Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und diese Seite ergänzt.
+
+## 1 · Farben, Abstände, Schrift
+
+- Alle Werte kommen aus `src/theme.ts`. Farben über `useTheme().colors` (Hell und Dunkel),
+  Abstände `Space`, Radien `Radii`, Schrift `Fonts` + `FontSize`.
+- Marke: Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`. Keine Verläufe.
+- Schrift Inter, Gewicht über `fontFamily: Fonts.semibold` usw., nie `fontWeight`.
+- Neuer Wert nötig → semantisch benannten Token in `theme.ts` ergänzen.
+- Android-Teile (Widgets, Mitteilung, Schnelleinstellung) nutzen dieselben Farben aus
+  `res/values/colors.xml` und `res/values-night/colors.xml`.
+- Der Linter verbietet Farbwerte in `StyleSheet.create` außerhalb von `theme.ts`.
+
+## 2 · Bewegung
+
+Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Federwerte.
+
+| Kurve | Wofür | Gefühl |
+| --- | --- | --- |
+| `Motion.heavy` | Flächen bewegen: Tabs, Sheets mitziehen, Inhalte wechseln | schwerer Stein, ca. 0,3 s, kein Überschwingen |
+| `Motion.snap` | Einrasten: Slider auf Stufe, Sheet auf/zu, Griff an Abspielkopf | straff, ca. 120 ms, kein Nachwippen |
+| `Motion.press` | Drücken und Loslassen von Knöpfen | kaum kleiner (`pressScale`), etwas dunkler |
+
+- Nichts federt nach, nichts dauert länger als 300 ms.
+- Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).
+- „Animationen entfernen“ im System wird respektiert (Reanimated macht das automatisch).
+- Shared Values nur mit `.get()` / `.set()`.
+
+## 3 · Haptik
+
+Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Ein Ereignis = eine Haptik:
+
+| Ereignis | Haptik |
+| --- | --- |
+| Slider überquert einen Teilstrich | `tick` (sehr leicht) |
+| Slider rastet auf benannter Stufe ein, Sheet rastet auf/zu | `snap` (straffer Klick) |
+| Tab, Segment, Chip wechseln | `select` |
+| Geste über Schwelle (Sheet schließt gleich, Slider-Ende) | `threshold` |
+| Lange drücken startet Auswahl / Ziehen | `dragStart` |
+| Sticker zum Pack hinzugefügt | `add` |
+| Sticker gespeichert | `success` |
+| Schalter an / aus | `toggleOn` / `toggleOff` |
+
+Der Linter verbietet `expo-haptics` außerhalb von `src/motion`.
+
+## 4 · Bausteine
+
+| Aufgabe | Baustein | Wo |
+| --- | --- | --- |
+| Zahlenwert einstellen | `ScrubRuler` | `src/components/ui` |
+| Farbe wählen | `ColorPanel` | `src/components/EditorScreen` |
+| Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |
+| Unten eingeblendete Fläche | `BottomSheet` | `src/components/ui` |
+| Sticker als Kachel | `StickerTile` | `src/components/ui` |
+| Knopf | `Button`, `GlassButton`, `PressableScale` | `ui`, `motion` |
+| Zurück-Taste / -Geste | `useBackLayer` | `src/navigation` |
+
+### ScrubRuler (alle Zahlenwerte)
+
+- Die orange Nadel steht fest in der Mitte, die Skala gleitet unter dem Finger.
+- Jeder Schritt ist ein Teilstrich (`tick`), jede fünfte Linie ist lang.
+- Benannte Stufen sind Magnete: in der Nähe bleibt der Wert auf der Stufe stehen und rastet
+  straff ein (`Motion.snap` + `snap`-Haptik); die Nadel wird kurz breiter, der Name der Stufe orange.
+- Loslassen mit Schwung: die Skala läuft aus und rastet am Ende auf einen Schritt ein.
+- Tippen links/rechts der Nadel = ein Schritt, Doppeltipp = Standardwert.
+- Bereich, Schritt und Stufen stehen als `*_RULER` in `EditorScreen/editorOptions.ts`.
+
+### BottomSheet
+
+1. Handle tippen = auf/zu (Griffbereich 48 dp über die ganze Breite).
+2. Herunterziehen nur am Kopf (Griffbereich), nie am Inhalt.
+3. Nach oben ziehen: das Sheet gibt mit Widerstand nach, darunter bleibt alles in Sheet-Farbe gefüllt.
+4. Unten bündig: Abstand = Navigationsleiste + `Space.xl`.
+
+### StickerTile
+
+- Der Sticker füllt die Kachel ganz aus.
+- Der Rand liegt innen über dem Sticker-Rand, nie außen: nicht gewählt dünn in Kachel-Rahmenfarbe,
+  gewählt breiter in Orange. Das Raster springt beim Wählen nicht.
+
+## 5 · Zurück
+
+- Jede Ebene, die sich öffnet (Sheet, Menü, Auswahlmodus, Editor, Pack-Detail, Einstellungen),
+  meldet sich mit `useBackLayer(offen, schließen)` an.
+- Zurück schließt immer nur die oberste Ebene. Auf der Startseite geht die App in den Hintergrund.
+- Editor mit Änderungen fragt vorher „Sticker verwerfen?“.
+
+## 6 · Texte
+
+- UI-Texte Deutsch, kurz, ohne Fachbegriffe. Code und Kommentare Englisch.
+- Ehrlich beschriften, was passiert (z. B. „Als Bilder in einen Chat“, wenn Sticker als Bilder ankommen).

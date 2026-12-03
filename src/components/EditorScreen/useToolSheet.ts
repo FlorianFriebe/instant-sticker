@@ -32,8 +32,8 @@ export function useToolSheet() {
   const snapTo = useCallback(
     (nextCollapsed: boolean) => {
       setCollapsed(nextCollapsed);
-      offset.set(withSpring(nextCollapsed ? travel.get() : 0, Motion.heavy));
-      haptic('tick');
+      offset.set(withSpring(nextCollapsed ? travel.get() : 0, Motion.snap));
+      haptic('snap');
     },
     [offset, travel],
   );

@@ -986,7 +986,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       try {
         val fmt = StickerShare.Format.from(format)
         val file = StickerShare.export(reactContext, packIdentifier, fileName, fmt)
-        reactContext.startActivity(StickerShare.share(reactContext, file, fmt, target))
+        startShareIntent(StickerShare.share(reactContext, file, fmt, target))
         promise.resolve(true)
       } catch (e: Exception) {
         promise.reject("SHARE_ERR", e.message, e)
@@ -1024,11 +1024,40 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     worker.execute {
       try {
         val intent = PackShare.share(reactContext, packIdentifier, PackShare.Mode.from(mode), withExtras, target)
-        reactContext.startActivity(intent)
+        startShareIntent(intent)
         promise.resolve(true)
       } catch (e: Exception) {
         promise.reject("SHARE_PACK_ERR", e.message, e)
       }
+    }
+  }
+
+  /**
+   * Starts a share intent from the visible Activity on the UI thread (the
+   * system chooser did not open reliably from the app context on a worker
+   * thread). Falls back to the app context when no Activity is attached.
+   */
+  private fun startShareIntent(intent: Intent) {
+    val act = reactContext.currentActivity
+    if (act == null) {
+      reactContext.startActivity(intent)
+      return
+    }
+    intent.removeFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+    val failure = arrayOfNulls<Exception>(1)
+    val done = java.util.concurrent.CountDownLatch(1)
+    act.runOnUiThread {
+      try {
+        act.startActivity(intent)
+      } catch (e: Exception) {
+        failure[0] = e
+      } finally {
+        done.countDown()
+      }
+    }
+    done.await(5, java.util.concurrent.TimeUnit.SECONDS)
+    failure[0]?.let {
+      throw if (it is ActivityNotFoundException) IllegalStateException("Keine App zum Teilen gefunden.") else it
     }
   }
 

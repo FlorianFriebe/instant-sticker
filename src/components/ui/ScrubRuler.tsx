@@ -1,10 +1,22 @@
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
+import Animated, {
+  cancelAnimation,
+  useAnimatedReaction,
+  useAnimatedStyle,
+  useSharedValue,
+  withDecay,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { haptic } from '../../motion';
+import { scheduleOnRN } from 'react-native-worklets';
+import { haptic, rubberBand } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
-import { crossesDetent, fractionFromValue, valueFromPosition } from './sliderMath';
+import { Fonts, FontSize, Motion, Space } from '../../theme';
+import { feedbackFor, magnetize, posFromValue, scaleLength, settlePos, stepCount, valueFromPos, type RulerGeometry } from './rulerMath';
 
 export interface RulerStop {
   value: number;
@@ -17,13 +29,13 @@ interface ScrubRulerProps {
   max: number;
   step: number;
   onChange: (value: number) => void;
-  /** Called when the finger lifts. */
+  /** Called when the scale has settled after a drag, fling or tap. */
   onChangeEnd?: (value: number) => void;
   /** Big value above the ruler, e.g. "10 px" or "24 %". */
   format: (value: number) => string;
   /** Small caption next to the value, e.g. "Dicke". */
   caption?: string;
-  /** Named values under the ruler ("Aus", "Mittel", "Dick"); the ruler ticks on them. */
+  /** Named values on the scale ("Aus", "Mittel", "Dick"); the value snaps onto them. */
   stops: RulerStop[];
   /** Double tap jumps here. */
   resetValue?: number;
@@ -32,22 +44,30 @@ interface ScrubRulerProps {
   accessibilityLabel: string;
 }
 
-const TICKS = 41;
+/** Distance between two steps on screen (dp). */
+const PITCH = 12;
 const RULER_HEIGHT = 30;
 const TICK_SMALL = 10;
 const TICK_BIG = 18;
-const INDICATOR_WIDTH = 4;
+const TICK_WIDTH = 2;
+const NEEDLE = 4;
+/** Needle width for a moment after snapping onto a stop. */
+const NEEDLE_SNAP = 6;
+const LABEL_WIDTH = 72;
+const LABEL_HEIGHT = 16;
+/** Every n-th step gets a long tick. */
+const BIG_EVERY = 5;
 const DOUBLE_TAP_MS = 280;
 /** Share of the ruler width that fades out at each end. */
-const FADE = 0.18;
-/** Marker after the stop nearest to the value. */
-const NEAREST_MARK = ' ▲';
+const FADE = 0.22;
 
 /**
- * The editor's control for every numeric value (Rundung, Kontur, text outline):
- * the value in large type, a tick ruler with an orange marker (its ends fade
- * into the sheet) and named stops below; the stop nearest to the value carries
- * a ▲. Tap or drag anywhere on the ruler; it ticks on the stops and at both ends.
+ * The control for every numeric value (Rundung, Kontur, Textkontur, Tempo,
+ * Pinsel): the value in large type and a scale that slides under a fixed orange
+ * needle. Each step ticks lightly; named stops are magnets the value snaps onto
+ * firmly (`Motion.snap`, `snap` haptic, needle pulse, label turns orange). A
+ * fling coasts and settles on a step. Tap left/right of the needle = one step,
+ * double tap = reset. See docs/Design-Regeln.md.
  */
 export function ScrubRuler({
   value,
@@ -66,41 +86,136 @@ export function ScrubRuler({
   const { colors } = useTheme();
   const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [width, setWidth] = useState(0);
-  const widthRef = useRef(0);
-  const lastValue = useRef(value);
+  const geometry = useMemo<RulerGeometry>(() => ({ min, max, step, pitch: PITCH }), [min, max, step]);
+  const stopValues = useMemo(() => stops.map((s) => s.value), [stops]);
+  const stopPositions = useMemo(() => stopValues.map((v) => posFromValue(v, geometry)), [stopValues, geometry]);
+  const length = scaleLength(geometry);
+
+  const pos = useSharedValue(posFromValue(value, geometry));
+  const startPos = useSharedValue(0);
+  /** True while the user moves the scale (drag, fling, tap); then values flow out. */
+  const driving = useSharedValue(false);
+  const needleWidth = useSharedValue(NEEDLE);
+  const lastEmitted = useRef(value);
   const lastTap = useRef(0);
-  const detents = [min, max, ...stops.map((s) => s.value)];
 
   const emit = (next: number) => {
-    if (next === lastValue.current) return;
-    if (crossesDetent(lastValue.current, next, detents)) haptic('tick');
-    lastValue.current = next;
+    if (next === lastEmitted.current) return;
+    lastEmitted.current = next;
+    const kind = feedbackFor(next, stopValues, min, max);
+    haptic(kind);
+    if (kind === 'snap') {
+      needleWidth.set(
+        withSequence(
+          withTiming(NEEDLE_SNAP, { duration: Motion.snapPulseMs }),
+          withTiming(NEEDLE, { duration: Motion.snapPulseMs })
+        )
+      );
+    }
     onChange(next);
   };
-  const toValue = (x: number) => valueFromPosition(x, widthRef.current, min, max, step);
+  const settled = (final: number) => {
+    driving.set(false);
+    onChangeEnd?.(final);
+  };
 
-  const grant = (x: number) => {
-    lastValue.current = value;
+  // Values follow the scale while the user drives it.
+  useAnimatedReaction(
+    () => valueFromPos(pos.get(), geometry),
+    (next, prev) => {
+      if (driving.get() && prev !== null && next !== prev) scheduleOnRN(emit, next);
+    }
+  );
+
+  // Outside changes (double tap, other controls) move the scale to the value.
+  useEffect(() => {
+    lastEmitted.current = value;
+    if (driving.get()) return;
+    const target = posFromValue(value, geometry);
+    if (Math.abs(pos.get() - target) > 0.5) pos.set(withSpring(target, Motion.snap));
+  }, [value, geometry, pos, driving]);
+
+  const settleTo = (target: number) => {
+    'worklet';
+    const final = valueFromPos(target, geometry);
+    pos.set(
+      withSpring(target, Motion.snap, (done) => {
+        if (done) scheduleOnRN(settled, final);
+      })
+    );
+  };
+
+  const pan = usePanGesture({
+    activeOffsetX: [-Motion.swipeActivate / 2, Motion.swipeActivate / 2],
+    onBegin: () => {
+      'worklet';
+      cancelAnimation(pos);
+    },
+    onActivate: () => {
+      'worklet';
+      driving.set(true);
+      startPos.set(pos.get());
+    },
+    onUpdate: (e) => {
+      'worklet';
+      const raw = rubberBand(startPos.get() - e.translationX, 0, length, Math.max(1, length), Motion.rubberBand);
+      pos.set(magnetize(raw, stopPositions, Motion.rulerMagnet));
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      const out = pos.get() < 0 || pos.get() > length;
+      // Hold on a stop the finger left it on; otherwise coast with the fling.
+      if (out || magnetize(pos.get(), stopPositions, Motion.rulerMagnet) !== pos.get() || Math.abs(e.velocityX) < 50) {
+        settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
+        return;
+      }
+      pos.set(
+        withDecay(
+          { velocity: -e.velocityX, deceleration: Motion.rulerDeceleration, clamp: [0, length] },
+          (done) => {
+            if (done) settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
+          }
+        )
+      );
+    },
+  });
+
+  const tapAt = (x: number) => {
     const now = Date.now();
     if (resetValue !== undefined && now - lastTap.current < DOUBLE_TAP_MS) {
       lastTap.current = 0;
-      emit(resetValue);
+      driving.set(true);
+      settleTo(posFromValue(resetValue, geometry));
       return;
     }
     lastTap.current = now;
-    emit(toValue(x));
+    const dir = x < width / 2 ? -1 : 1;
+    driving.set(true);
+    settleTo(Math.min(length, Math.max(0, Math.round(pos.get() / PITCH + dir) * PITCH)));
   };
-  const release = () => onChangeEnd?.(lastValue.current);
+  const tap = useTapGesture({
+    onActivate: (e) => {
+      'worklet';
+      scheduleOnRN(tapAt, e.x);
+    },
+  });
+  const gesture = useCompetingGestures(pan, tap);
 
-  const onLayout = (e: LayoutChangeEvent) => {
-    widthRef.current = e.nativeEvent.layout.width;
-    setWidth(e.nativeEvent.layout.width);
+  const scaleStyle = useAnimatedStyle(() => ({ transform: [{ translateX: width / 2 - pos.get() }] }));
+  const needleStyle = useAnimatedStyle(() => ({
+    width: needleWidth.get(),
+    marginLeft: -needleWidth.get() / 2,
+  }));
+
+  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  const nudge = (dir: number) => {
+    const next = Math.min(max, Math.max(min, Number((value + dir * step).toFixed(4))));
+    emit(next);
+    onChangeEnd?.(next);
   };
-  const at = (v: number) => fractionFromValue(v, min, max) * width;
-  const nearest = stops.reduce<RulerStop | null>(
-    (best, s) => (best === null || Math.abs(s.value - value) < Math.abs(best.value - value) ? s : best),
-    null
-  );
+
+  const count = stepCount(geometry);
+  const stopSet = new Set(stopValues.map((v) => Math.round(posFromValue(v, geometry) / PITCH)));
 
   return (
     <View style={styles.root}>
@@ -111,86 +226,85 @@ export function ScrubRuler({
         </Text>
         {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
       </View>
-      <View
-        onLayout={onLayout}
-        style={styles.ruler}
-        accessibilityRole="adjustable"
-        accessibilityLabel={accessibilityLabel}
-        accessibilityValue={{ text: format(value) }}
-        onStartShouldSetResponder={() => true}
-        onMoveShouldSetResponder={() => true}
-        onResponderTerminationRequest={() => false}
-        onResponderGrant={(e) => grant(e.nativeEvent.locationX)}
-        onResponderMove={(e) => emit(toValue(e.nativeEvent.locationX))}
-        onResponderRelease={release}
-        onResponderTerminate={release}
-      >
-        {width > 0
-          ? Array.from({ length: TICKS }, (_, k) => {
-              const big = k % 5 === 0;
-              return (
-                <View
-                  key={k}
-                  pointerEvents="none"
-                  style={[
-                    styles.tick,
-                    {
-                      left: (k / (TICKS - 1)) * width - 1,
-                      height: big ? TICK_BIG : TICK_SMALL,
-                      backgroundColor: big ? colors.textSecondary : colors.handle,
-                    },
-                  ]}
-                />
-              );
-            })
-          : null}
-        {width > 0 ? (
-          <Svg pointerEvents="none" width={width} height={RULER_HEIGHT} style={StyleSheet.absoluteFill}>
-            <Defs>
-              <LinearGradient id={`${fadeId}-l`} x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor={colors.sheet} stopOpacity={1} />
-                <Stop offset="1" stopColor={colors.sheet} stopOpacity={0} />
-              </LinearGradient>
-              <LinearGradient id={`${fadeId}-r`} x1="0" y1="0" x2="1" y2="0">
-                <Stop offset="0" stopColor={colors.sheet} stopOpacity={0} />
-                <Stop offset="1" stopColor={colors.sheet} stopOpacity={1} />
-              </LinearGradient>
-            </Defs>
-            <Rect x={0} y={0} width={width * FADE} height={RULER_HEIGHT} fill={`url(#${fadeId}-l)`} />
-            <Rect x={width * (1 - FADE)} y={0} width={width * FADE} height={RULER_HEIGHT} fill={`url(#${fadeId}-r)`} />
-          </Svg>
-        ) : null}
+      <GestureDetector gesture={gesture}>
         <View
-          pointerEvents="none"
-          style={[styles.indicator, { left: at(value) - INDICATOR_WIDTH / 2, backgroundColor: colors.accent }]}
-        />
-      </View>
-      <View style={styles.stops}>
-        {width > 0
-          ? stops.map((s) => {
-              const on = s === nearest && Math.abs(s.value - value) < step / 2 + 1e-6;
-              const frac = fractionFromValue(s.value, min, max);
-              return (
-                <Text
-                  key={s.value}
-                  numberOfLines={1}
-                  style={[
-                    styles.stop,
-                    frac <= 0 ? styles.stopStart : frac >= 1 ? styles.stopEnd : { left: at(s.value) - STOP_WIDTH / 2 },
-                    { color: on ? colors.textPrimary : colors.textSecondary, fontFamily: on ? Fonts.semibold : Fonts.medium },
-                  ]}
-                >
-                  {s === nearest ? `${s.label}${NEAREST_MARK}` : s.label}
-                </Text>
-              );
-            })
-          : null}
-      </View>
+          onLayout={onLayout}
+          style={styles.ruler}
+          accessible
+          accessibilityRole="adjustable"
+          accessibilityLabel={accessibilityLabel}
+          accessibilityValue={{ text: format(value) }}
+          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+          onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+        >
+          {width > 0 ? (
+            <Animated.View pointerEvents="none" style={[styles.scale, { width: length }, scaleStyle]}>
+              {Array.from({ length: count + 1 }, (_, k) => {
+                const named = stopSet.has(k);
+                const big = named || k % BIG_EVERY === 0;
+                return (
+                  <View
+                    key={k}
+                    style={[
+                      styles.tick,
+                      {
+                        left: k * PITCH - TICK_WIDTH / 2,
+                        height: big ? TICK_BIG : TICK_SMALL,
+                        backgroundColor: big ? colors.textSecondary : colors.handle,
+                      },
+                    ]}
+                  />
+                );
+              })}
+              {stops.map((s) => {
+                const on = Math.abs(s.value - value) < 1e-6;
+                return (
+                  <Text
+                    key={s.value}
+                    numberOfLines={1}
+                    style={[
+                      styles.stop,
+                      {
+                        left: posFromValue(s.value, geometry) - LABEL_WIDTH / 2,
+                        color: on ? colors.accent : colors.textSecondary,
+                        fontFamily: on ? Fonts.semibold : Fonts.medium,
+                      },
+                    ]}
+                  >
+                    {s.label}
+                  </Text>
+                );
+              })}
+            </Animated.View>
+          ) : null}
+          {width > 0 ? (
+            <Svg pointerEvents="none" width={width} height={RULER_HEIGHT + LABEL_HEIGHT} style={StyleSheet.absoluteFill}>
+              <Defs>
+                <LinearGradient id={`${fadeId}-l`} x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.sheet} stopOpacity={1} />
+                  <Stop offset="1" stopColor={colors.sheet} stopOpacity={0} />
+                </LinearGradient>
+                <LinearGradient id={`${fadeId}-r`} x1="0" y1="0" x2="1" y2="0">
+                  <Stop offset="0" stopColor={colors.sheet} stopOpacity={0} />
+                  <Stop offset="1" stopColor={colors.sheet} stopOpacity={1} />
+                </LinearGradient>
+              </Defs>
+              <Rect x={0} y={0} width={width * FADE} height={RULER_HEIGHT + LABEL_HEIGHT} fill={`url(#${fadeId}-l)`} />
+              <Rect
+                x={width * (1 - FADE)}
+                y={0}
+                width={width * FADE}
+                height={RULER_HEIGHT + LABEL_HEIGHT}
+                fill={`url(#${fadeId}-r)`}
+              />
+            </Svg>
+          ) : null}
+          <Animated.View pointerEvents="none" style={[styles.needle, { backgroundColor: colors.accent }, needleStyle]} />
+        </View>
+      </GestureDetector>
     </View>
   );
 }
-
-const STOP_WIDTH = 72;
 
 const styles = StyleSheet.create({
   root: { gap: Space.xs },
@@ -198,11 +312,21 @@ const styles = StyleSheet.create({
   value: { fontFamily: Fonts.bold, fontSize: FontSize.display },
   caption: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   accessory: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
-  ruler: { height: RULER_HEIGHT, marginHorizontal: Space.sm },
-  tick: { position: 'absolute', bottom: 0, width: 2, borderRadius: 1 },
-  indicator: { position: 'absolute', bottom: 0, width: INDICATOR_WIDTH, height: RULER_HEIGHT, borderRadius: 2 },
-  stops: { height: 16, marginHorizontal: Space.sm },
-  stop: { position: 'absolute', top: 0, width: STOP_WIDTH, textAlign: 'center', fontSize: FontSize.xs },
-  stopStart: { left: -Space.sm, textAlign: 'left' },
-  stopEnd: { right: -Space.sm, textAlign: 'right' },
+  ruler: { height: RULER_HEIGHT + LABEL_HEIGHT, marginHorizontal: Space.sm, overflow: 'hidden' },
+  scale: { position: 'absolute', left: 0, top: 0, bottom: 0 },
+  tick: { position: 'absolute', bottom: LABEL_HEIGHT, width: TICK_WIDTH, borderRadius: 1 },
+  needle: {
+    position: 'absolute',
+    left: '50%',
+    top: 0,
+    height: RULER_HEIGHT,
+    borderRadius: NEEDLE / 2,
+  },
+  stop: {
+    position: 'absolute',
+    top: RULER_HEIGHT + 2,
+    width: LABEL_WIDTH,
+    textAlign: 'center',
+    fontSize: FontSize.xs,
+  },
 });

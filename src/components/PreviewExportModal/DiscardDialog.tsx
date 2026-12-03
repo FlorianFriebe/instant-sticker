@@ -10,12 +10,19 @@ interface DiscardDialogProps {
   /** Leave to the main screen without saving. */
   onDiscard: () => void;
   onCancel: () => void;
+  /** Line under the title; defaults to the preview's "to the main screen" text. */
+  message?: string;
 }
 
 const ICON = 64;
 
 /** "Sticker verwerfen?" before leaving the preview with the home button. */
-export const DiscardDialog: React.FC<DiscardDialogProps> = ({ visible, onDiscard, onCancel }) => {
+export const DiscardDialog: React.FC<DiscardDialogProps> = ({
+  visible,
+  onDiscard,
+  onCancel,
+  message = 'Du gehst zur Startseite. Der Sticker wird nicht gespeichert.',
+}) => {
   const { colors } = useTheme();
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
@@ -26,7 +33,7 @@ export const DiscardDialog: React.FC<DiscardDialogProps> = ({ visible, onDiscard
           </View>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker verwerfen?</Text>
           <Text style={[styles.text, { color: colors.textSecondary }]}>
-            Du gehst zur Startseite. Der Sticker wird nicht gespeichert.
+            {message}
           </Text>
           <View style={styles.actions}>
             <Button label="Verwerfen" onPress={onDiscard} />

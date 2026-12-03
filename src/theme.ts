@@ -243,6 +243,11 @@ const HEAVY = { damping: 46, stiffness: 210, mass: 1.6, overshootClamping: true 
 export const Motion = {
   /** Every movement in the app uses the same heavy, non-bouncing curve. */
   heavy: HEAVY,
+  /**
+   * Snapping onto a detent (ruler stop, sheet open/closed, trim handle): firm and
+   * short (~120 ms). Clamped, so it lands hard without any wobble.
+   */
+  snap: { damping: 40, stiffness: 900, mass: 1, overshootClamping: true },
   /** Press-in / release feedback. */
   press: { damping: 40, stiffness: 400, mass: 1, overshootClamping: true },
   /** Scale of a pressed button, tab or chip: barely smaller. */
@@ -257,6 +262,12 @@ export const Motion = {
   swipeCommitVelocity: 500,
   /** Horizontal travel (dp) before a swipe takes over from a tap. */
   swipeActivate: 12,
+  /** Ruler: a named stop holds the value while the finger is within this distance (dp). */
+  rulerMagnet: 10,
+  /** Ruler: how quickly a flung scale slows down (Reanimated `withDecay`, 0..1). */
+  rulerDeceleration: 0.996,
+  /** Ruler: the needle widens for this long when the value snaps onto a stop (ms). */
+  snapPulseMs: 70,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
@@ -269,6 +280,24 @@ export const Elevation = {
   accentGlow: '0px 6px 16px rgba(255, 97, 23, 0.35)',
   /** Ring around a handle that is being held (Trimmen, Bild für Bild). */
   handleRing: '0px 0px 0px 4px rgba(255, 97, 23, 0.35)',
+} as const;
+
+/** Bottom sheets (src/components/ui/BottomSheet). */
+export const SheetLayout = {
+  /** Height of the strip at the top that closes on tap and drags the sheet. */
+  grabZone: 48,
+  handleWidth: 40,
+  handleHeight: 5,
+  /** Sheet-coloured area below a sheet, shown when it is pulled up. */
+  filler: 1200,
+} as const;
+
+/** Sticker tiles (src/components/ui/StickerTile). */
+export const TileLayout = {
+  /** Ring inside the tile edge, not selected. */
+  ring: 2,
+  /** Ring inside the tile edge, selected (orange). */
+  ringSelected: 3,
 } as const;
 
 /** Editor layout. */

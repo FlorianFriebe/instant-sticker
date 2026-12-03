@@ -38,6 +38,10 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
 
 ## Konventionen
 
+**Vor jeder UI-Änderung `docs/Design-Regeln.md` lesen.** Dort stehen Farben, Bewegung (`Motion.heavy` /
+`snap` / `press`), die Haptik-Tabelle und welche Bausteine (`ScrubRuler`, `BottomSheet`, `StickerTile`,
+`useBackLayer` …) für welche Aufgabe zu verwenden sind. Der Linter prüft einen Teil davon.
+
 ### Dateigröße und Aufteilung
 - Ziel: **unter ~300 Zeilen pro Datei**. Große Screens werden aufgeteilt in
   - einen Ordner `src/components/<Feature>/` mit `index.tsx` (schlanker Screen, setzt nur zusammen),

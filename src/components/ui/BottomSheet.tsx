@@ -1,19 +1,21 @@
 import React from 'react';
-import { type LayoutChangeEvent, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { type LayoutChangeEvent, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic, rubberBand } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Motion, Radii, Space } from '../../theme';
+import { Motion, Radii, SheetLayout, Space } from '../../theme';
+import { sheetRelease } from './sheetMath';
 
 interface BottomSheetProps {
   children: React.ReactNode;
   /** Show the small drag handle at the top. */
   handle?: boolean;
   /**
-   * When set, the sheet can be pulled down and closes when released far or fast
-   * enough (the caller closes its modal here).
+   * When set, the sheet closes when its handle is tapped, or pulled down by the
+   * handle and released far or fast enough (the caller closes its modal here).
    */
   onDismiss?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -21,22 +23,33 @@ interface BottomSheetProps {
 
 /**
  * Docked sheet at the bottom of a screen (editor tools, pack picker, share).
- * Layout only: the screen decides when it is shown. With `onDismiss` it can be
- * swiped down to close.
+ * Layout only: the screen decides when it is shown. Rules (docs/Design-Regeln.md):
+ * the handle closes on tap, only the handle area drags, pulling up never shows
+ * a gap below the sheet, and the content clears the navigation bar.
  */
 export function BottomSheet({ children, handle = true, onDismiss, style }: BottomSheetProps) {
   const { colors } = useTheme();
-  const sheetStyle = [styles.sheet, { backgroundColor: colors.sheet }, style];
-  const content = (
-    <>
-      {handle ? <View style={[styles.handle, { backgroundColor: colors.handle }]} /> : null}
-      {children}
-    </>
-  );
-  if (!onDismiss) return <View style={sheetStyle}>{content}</View>;
+  const insets = useSafeAreaInsets();
+  const sheetStyle = [
+    styles.sheet,
+    { backgroundColor: colors.sheet, paddingBottom: insets.bottom + Space.xl },
+    style,
+  ];
+  const filler = <View pointerEvents="none" style={[styles.filler, { backgroundColor: colors.sheet }]} />;
+  const handleBar = handle ? <View style={[styles.handle, { backgroundColor: colors.handle }]} /> : null;
+
+  if (!onDismiss) {
+    return (
+      <View style={sheetStyle}>
+        {handleBar}
+        {children}
+        {filler}
+      </View>
+    );
+  }
   return (
-    <SwipeDownSheet onDismiss={onDismiss} style={sheetStyle}>
-      {content}
+    <SwipeDownSheet onDismiss={onDismiss} style={sheetStyle} handleBar={handleBar} filler={filler}>
+      {children}
     </SwipeDownSheet>
   );
 }
@@ -45,15 +58,25 @@ interface SwipeDownSheetProps {
   children: React.ReactNode;
   onDismiss: () => void;
   style: StyleProp<ViewStyle>;
+  handleBar: React.ReactNode;
+  filler: React.ReactNode;
 }
 
-function SwipeDownSheet({ children, onDismiss, style }: SwipeDownSheetProps) {
+function SwipeDownSheet({ children, onDismiss, style, handleBar, filler }: SwipeDownSheetProps) {
   const offset = useSharedValue(0);
   const travel = useSharedValue(0);
   const passed = useSharedValue(false);
 
   const onLayout = (e: LayoutChangeEvent) => {
     travel.set(e.nativeEvent.layout.height);
+  };
+
+  const close = () => {
+    offset.set(
+      withSpring(travel.get(), Motion.snap, (done) => {
+        if (done) scheduleOnRN(onDismiss);
+      })
+    );
   };
 
   const pan = usePanGesture({
@@ -66,7 +89,7 @@ function SwipeDownSheet({ children, onDismiss, style }: SwipeDownSheetProps) {
     onUpdate: (e) => {
       'worklet';
       const max = travel.get();
-      // Down follows the finger; up resists.
+      // Down follows the finger; up resists (the filler keeps the bottom covered).
       offset.set(rubberBand(e.translationY, 0, max, Math.max(1, max), Motion.rubberBand));
       const past = offset.get() > max * Motion.swipeCommitFraction;
       if (past !== passed.get()) {
@@ -77,17 +100,15 @@ function SwipeDownSheet({ children, onDismiss, style }: SwipeDownSheetProps) {
     onDeactivate: (e) => {
       'worklet';
       const max = travel.get();
-      const close =
-        e.velocityY > Motion.swipeCommitVelocity ||
-        (e.velocityY > -Motion.swipeCommitVelocity && offset.get() > max * Motion.swipeCommitFraction);
-      if (close) {
+      if (sheetRelease(offset.get(), e.velocityY, max, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
         offset.set(
-          withSpring(max, Motion.heavy, (done) => {
+          withSpring(max, Motion.snap, (done) => {
             if (done) scheduleOnRN(onDismiss);
           })
         );
       } else {
-        offset.set(withSpring(0, Motion.heavy));
+        offset.set(withSpring(0, Motion.snap));
+        scheduleOnRN(haptic, 'snap');
       }
     },
   });
@@ -97,11 +118,20 @@ function SwipeDownSheet({ children, onDismiss, style }: SwipeDownSheetProps) {
   return (
     // Modals on Android need their own gesture root.
     <GestureHandlerRootView style={styles.root}>
-      <GestureDetector gesture={pan}>
-        <Animated.View onLayout={onLayout} style={[style, animated]}>
-          {children}
-        </Animated.View>
-      </GestureDetector>
+      <Animated.View onLayout={onLayout} style={[style, animated]}>
+        <GestureDetector gesture={pan}>
+          <Pressable
+            onPress={close}
+            accessibilityRole="button"
+            accessibilityLabel="Schließen"
+            style={styles.grabZone}
+          >
+            {handleBar}
+          </Pressable>
+        </GestureDetector>
+        {children}
+        {filler}
+      </Animated.View>
     </GestureHandlerRootView>
   );
 }
@@ -113,14 +143,31 @@ const styles = StyleSheet.create({
     borderTopRightRadius: Radii.sheet,
     paddingHorizontal: Space.lg,
     paddingTop: Space.sm,
-    paddingBottom: Space.xl,
     gap: Space.md,
+  },
+  grabZone: {
+    // Full-width strip above the content: tap closes, drag pulls the sheet.
+    // The content below overlaps its lower part, so the layout matches a plain handle.
+    height: SheetLayout.grabZone,
+    marginTop: -Space.sm,
+    marginBottom: -Space.xl,
+    marginHorizontal: -Space.lg,
+    paddingTop: Space.sm,
+    alignItems: 'center',
   },
   handle: {
     alignSelf: 'center',
-    width: 40,
-    height: 5,
-    borderRadius: 3,
+    width: SheetLayout.handleWidth,
+    height: SheetLayout.handleHeight,
+    borderRadius: Radii.pill,
     marginBottom: Space.xs,
+  },
+  filler: {
+    // Sheet colour below the sheet, so pulling it up never shows what is behind.
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    top: '100%',
+    height: SheetLayout.filler,
   },
 });

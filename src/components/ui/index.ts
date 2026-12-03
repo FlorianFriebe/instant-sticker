@@ -6,5 +6,5 @@ export { Chip } from './Chip';
 export { GlassButton } from './GlassButton';
 export { SegmentedTabs, type SegmentOption } from './SegmentedTabs';
 export { ScrubRuler, type RulerStop } from './ScrubRuler';
-export { Slider } from './Slider';
+export { StickerTile } from './StickerTile';
 export { Toast } from './Toast';

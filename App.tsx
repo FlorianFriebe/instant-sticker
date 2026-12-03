@@ -9,6 +9,7 @@ import {
   View,
 } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomNav, MAIN_TABS, type MainTab } from './src/components/BottomNav';
 import { CreateTab } from './src/components/CreateTab';
 import { EditorScreen } from './src/components/EditorScreen';
@@ -21,6 +22,7 @@ import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { loadHapticsSetting, TabContent, useTabDirection } from './src/motion';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
+import { BackLevels, useBackLayer } from './src/navigation';
 import { Colors } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type {
@@ -137,6 +139,9 @@ function AppContent() {
     [refreshPacks]
   );
   useWidgetTabRequests(openTabFromWidget);
+
+  // System back on the Packs tab returns to "Erstellen"; there it leaves the app.
+  useBackLayer(activeTab === 'packs' && !editorMedia, () => setActiveTab('create'), BackLevels.tab);
 
   const incomingPack = useIncomingPack({
     onImported: async (packId, addToWhatsApp) => {
@@ -380,9 +385,11 @@ function AppContent() {
 export default function App() {
   return (
     <GestureHandlerRootView style={styles.root}>
-      <ThemeProvider>
-        <AppContent />
-      </ThemeProvider>
+      <SafeAreaProvider>
+        <ThemeProvider>
+          <AppContent />
+        </ThemeProvider>
+      </SafeAreaProvider>
     </GestureHandlerRootView>
   );
 }
