@@ -13,7 +13,10 @@ import android.widget.RemoteViews
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Homescreen widgets: "Zuletzt gemacht" (4×2) and the "Sticker-Fang" switch (2×2). */
+/**
+ * Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one
+ * "Neuer Sticker" button) and the "Sticker-Fang" switch (2×2).
+ */
 object StickerWidgets {
   const val RECENT_COUNT = 4
   private const val THUMB_PX = 160
@@ -32,6 +35,9 @@ object StickerWidgets {
     packs.flatMap { p -> p.stickers.filter { !it.isPlaceholder }.map { p.identifier to it } }
       .sortedByDescending { it.second.createdAt }
       .take(count)
+
+  /** Open-request for one sticker's large view in the app ("sticker:<pack>:<file>"). Pure, for tests. */
+  fun stickerRequest(packId: String, fileName: String): String = "sticker:$packId:$fileName"
 
   /** Status line of the Sticker-Fang widget, e.g. "An · 3 neue". Pure, for tests. */
   fun catchStatus(running: Boolean, newCount: Int): String = when {
@@ -82,7 +88,8 @@ object StickerWidgets {
       val bmp = item?.let { (packId, s) -> loadThumb(File(StickerPackStore.packDir(context, packId), s.fileName)) }
       if (bmp != null) views.setImageViewBitmap(id, bmp) else views.setImageViewResource(id, android.R.color.transparent)
       views.setViewVisibility(id, if (recent.isEmpty()) View.GONE else View.VISIBLE)
-      views.setOnClickPendingIntent(id, openApp(context, "packs", 7310 + i))
+      val request = item?.let { (packId, s) -> stickerRequest(packId, s.fileName) } ?: "packs"
+      views.setOnClickPendingIntent(id, openApp(context, request, 7310 + i))
     }
     views.setViewVisibility(R.id.widget_empty, if (recent.isEmpty()) View.VISIBLE else View.GONE)
     views.setTextViewText(
@@ -90,8 +97,8 @@ object StickerWidgets {
       if (StickerCaptureWatcherService.isRunning) "Fang an" else "Fang aus"
     )
     views.setOnClickPendingIntent(R.id.widget_catch_pill, toggleCatch(context))
-    views.setOnClickPendingIntent(R.id.widget_gallery, openApp(context, "create", 7302))
-    views.setOnClickPendingIntent(R.id.widget_packs, openApp(context, "packs", 7303))
+    // "Neuer Sticker" opens the app's own gallery (the "Erstellen" tab).
+    views.setOnClickPendingIntent(R.id.widget_new, openApp(context, "create", 7302))
     views.setOnClickPendingIntent(R.id.widget_empty, openApp(context, "create", 7304))
     return views
   }

@@ -28,4 +28,9 @@ class StickerWidgetsTest {
     assertEquals("An", StickerWidgets.catchStatus(true, 0))
     assertEquals("An · 3 neue", StickerWidgets.catchStatus(true, 3))
   }
+
+  @Test
+  fun stickerRequestNamesPackAndFile() {
+    assertEquals("sticker:pack_img_1:sticker_2.webp", StickerWidgets.stickerRequest("pack_img_1", "sticker_2.webp"))
+  }
 }

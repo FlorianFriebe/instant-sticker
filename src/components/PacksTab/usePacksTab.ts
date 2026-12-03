@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 import { haptic } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
-import type { StickerItemInfo, StickerPackInfo } from '../../types';
+import type { StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { usePendingDelete } from './usePendingDelete';
 
 interface UsePacksTabArgs {
@@ -13,6 +13,8 @@ interface UsePacksTabArgs {
   onDeletePack: (packIdentifier: string) => void;
   onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
+  /** Opens a sticker's large view (homescreen widget). */
+  openRequest: StickerOpenRequest | null;
 }
 
 /** All state and actions of the Packs tab (list view + pack detail view). */
@@ -24,6 +26,7 @@ export function usePacksTab({
   onDeletePack,
   onDeleteSticker,
   onSetPackTrayIcon,
+  openRequest,
 }: UsePacksTabArgs) {
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -40,6 +43,16 @@ export function usePacksTab({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const pendingDelete = usePendingDelete(onDeleteSticker);
+
+  // A new widget request opens its pack and the sticker large (state from props, no effect).
+  const [handledRequest, setHandledRequest] = useState<number | null>(null);
+  if (openRequest && openRequest.at !== handledRequest) {
+    setHandledRequest(openRequest.at);
+    setSelectedPackId(openRequest.packId);
+    setViewing(openRequest.fileName);
+    setMultiSelectMode(false);
+    setRenaming(false);
+  }
 
   const activePack = packs.find((p) => p.identifier === selectedPackId) ?? null;
 

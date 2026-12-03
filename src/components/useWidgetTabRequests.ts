@@ -1,23 +1,23 @@
 import { useEffect } from 'react';
 import { WaStickerBridge, waStickerEmitter } from '../native/waSticker';
-import type { MainTab } from './BottomNav';
+import { parseWidgetRequest, type WidgetRequest } from './widgetRequest';
 
-const isTab = (value: unknown): value is MainTab => value === 'create' || value === 'packs';
-
-/** Switches tabs when the app is opened from a homescreen-widget button. */
-export function useWidgetTabRequests(onOpenTab: (tab: MainTab) => void) {
+/** Opens a tab or a sticker when the app is opened from a homescreen widget. */
+export function useWidgetTabRequests(onRequest: (request: WidgetRequest) => void) {
   useEffect(() => {
     WaStickerBridge.consumePendingTab()
-      .then((tab) => {
-        if (isTab(tab)) onOpenTab(tab);
+      .then((raw) => {
+        const request = parseWidgetRequest(raw);
+        if (request) onRequest(request);
       })
       .catch(() => {});
-    const sub = waStickerEmitter?.addListener('onOpenTab', (tab: unknown) => {
-      if (isTab(tab)) {
-        onOpenTab(tab);
+    const sub = waStickerEmitter?.addListener('onOpenTab', (raw: unknown) => {
+      const request = parseWidgetRequest(raw);
+      if (request) {
+        onRequest(request);
         WaStickerBridge.consumePendingTab().catch(() => {});
       }
     });
     return () => sub?.remove();
-  }, [onOpenTab]);
+  }, [onRequest]);
 }

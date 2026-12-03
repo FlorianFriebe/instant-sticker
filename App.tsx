@@ -19,6 +19,7 @@ import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
+import type { WidgetRequest } from './src/components/widgetRequest';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { loadHapticsSetting, TabContent, useTabDirection } from './src/motion';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
@@ -29,6 +30,7 @@ import type {
   LoadedMedia,
   OverlaySettings,
   StickerItemInfo,
+  StickerOpenRequest,
   StickerPackInfo,
 } from './src/types';
 
@@ -132,10 +134,18 @@ function AppContent() {
     };
   }, [refreshPacks, refreshInboxAndSettings]);
 
+  /** Sticker a widget asked to show large; `at` tells repeated taps apart. */
+  const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
   const openTabFromWidget = useCallback(
-    (tab: MainTab) => {
-      setActiveTab(tab);
-      if (tab === 'packs') refreshPacks();
+    (request: WidgetRequest) => {
+      if (request.kind === 'sticker') {
+        setWidgetSticker({ packId: request.packId, fileName: request.fileName, at: Date.now() });
+        setActiveTab('packs');
+        refreshPacks();
+        return;
+      }
+      setActiveTab(request.tab);
+      if (request.tab === 'packs') refreshPacks();
     },
     [refreshPacks]
   );
@@ -359,6 +369,7 @@ function AppContent() {
                 onActivatePack={handleActivatePack}
                 onNewSticker={handleNewStickerForPack}
                 onAdjustSticker={handleAdjustSticker}
+                openRequest={widgetSticker}
                 onStartSticker={(packId, media) => {
                   setEditorPackId(packId);
                   setEditorMedia(media);

@@ -51,7 +51,6 @@
         android:layout_width="0dp"
         android:layout_height="56dp"
         android:layout_weight="1"
-        
         android:padding="4dp"
         android:scaleType="fitCenter"
         android:background="@drawable/widget_thumb"
@@ -104,41 +103,20 @@
       android:textColor="@color/widget_text_secondary"
       android:textSize="13sp"/>
 
-  <LinearLayout
+  <!-- W1: one main button; the stickers themselves open large in the app. -->
+  <TextView
+      android:id="@+id/widget_new"
       android:layout_width="match_parent"
-      android:layout_height="wrap_content"
+      android:layout_height="40dp"
       android:layout_marginTop="10dp"
-      android:orientation="horizontal">
-    <TextView
-        android:id="@+id/widget_gallery"
-        android:layout_width="0dp"
-        android:layout_height="40dp"
-        android:layout_weight="1"
-        android:gravity="center"
-        android:background="@drawable/widget_button"
-        android:drawableStart="@drawable/ic_widget_gallery"
-        android:drawablePadding="6dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:text="Aus Galerie"
-        android:textColor="@color/widget_text"
-        android:textSize="13sp"
-        android:fontFamily="sans-serif-medium"/>
-    <TextView
-        android:id="@+id/widget_packs"
-        android:layout_width="0dp"
-        android:layout_height="40dp"
-        android:layout_weight="1"
-        android:layout_marginStart="8dp"
-        android:gravity="center"
-        android:background="@drawable/widget_button"
-        android:drawableStart="@drawable/ic_widget_packs"
-        android:drawablePadding="6dp"
-        android:paddingStart="16dp"
-        android:paddingEnd="16dp"
-        android:text="Packs"
-        android:textColor="@color/widget_text"
-        android:textSize="13sp"
-        android:fontFamily="sans-serif-medium"/>
-  </LinearLayout>
+      android:gravity="center"
+      android:background="@drawable/widget_button_accent"
+      android:drawableStart="@drawable/ic_widget_plus"
+      android:drawablePadding="6dp"
+      android:paddingStart="16dp"
+      android:paddingEnd="16dp"
+      android:text="Neuer Sticker"
+      android:textColor="@color/widget_on_accent"
+      android:textSize="14sp"
+      android:fontFamily="sans-serif-medium"/>
 </LinearLayout>
