@@ -9,10 +9,12 @@ import kotlin.math.hypot
 class CutoutGeometryTest {
 
   @Test
-  fun outlineRadiusFollowsBorderThickness() {
-    assertEquals(9f, CutoutGeometry.outlineRadius(0), 0f)
-    assertEquals(9f, CutoutGeometry.outlineRadius(9), 0f)
-    assertEquals(14f, CutoutGeometry.outlineRadius(16), 0f)
+  fun outlineRadiusIsTheKonturValue() {
+    assertEquals(0f, CutoutGeometry.outlineRadius(0), 0f)
+    assertEquals(0f, CutoutGeometry.outlineRadius(-4), 0f)
+    assertEquals(8f, CutoutGeometry.outlineRadius(8), 0f)
+    assertEquals(24f, CutoutGeometry.outlineRadius(24), 0f)
+    assertEquals(24f, CutoutGeometry.outlineRadius(40), 0f)
   }
 
   @Test

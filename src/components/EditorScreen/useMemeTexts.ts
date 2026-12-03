@@ -25,11 +25,13 @@ export function useMemeTexts() {
     if (editingId) finishEditing();
     counter.current += 1;
     const id = `t${counter.current}`;
+    const box = newTextBox(texts.length);
     const item: MemeTextItem = {
       id,
       text: '',
       style: selected?.style ?? nextStyle,
-      box: newTextBox(texts.length),
+      box,
+      stretch: { w: box.w, h: box.h },
     };
     setTexts((prev) => [...prev, item]);
     setSelectedId(id);
@@ -81,6 +83,9 @@ export function useMemeTexts() {
     finishEditing,
     setText: (id: string, text: string) => patch(id, { text }),
     setBox: (id: string, box: MemeTextBox) => patch(id, { box }),
+    /** "Entzerren": the text fills its current box again, wrapped at its width. */
+    unstretch: (id: string) =>
+      setTexts((prev) => prev.map((t) => (t.id === id ? { ...t, stretch: { w: t.box.w, h: t.box.h } } : t))),
     updateStyle,
   };
 }

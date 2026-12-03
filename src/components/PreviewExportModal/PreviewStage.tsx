@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -12,10 +12,15 @@ interface PreviewStageProps {
   isAnimated: boolean;
 }
 
-const STAGE = 250;
-const STICKER = 212;
+/** Stage size limits (dp); in between it fills the free space above the sheet. */
+const STAGE_MIN = 200;
+const STAGE_MAX = 420;
+/** Sticker inside the stage, as before (212 in 250). */
+const STICKER_RATIO = 0.85;
+/** Room kept for the info pills under the stage. */
+const PILLS_SPACE = 44;
 
-/** Large 512×512 preview with two info pills underneath. */
+/** Large 512×512 preview with two info pills underneath; grows into the free space. */
 export const PreviewStage: React.FC<PreviewStageProps> = ({
   frames,
   activeFrameIdx,
@@ -25,9 +30,13 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
   const { colors } = useTheme();
   const pill = [styles.pill, { backgroundColor: colors.card }];
   const pillText = [styles.pillText, { color: colors.textPrimary }];
+  const [area, setArea] = useState({ width: 0, height: 0 });
+  const stage = Math.round(
+    Math.min(STAGE_MAX, Math.max(STAGE_MIN, Math.min(area.width - 2 * Space.lg, area.height - PILLS_SPACE - Space.lg)))
+  );
   return (
-    <View style={styles.wrap}>
-      <View style={[styles.stage, { backgroundColor: colors.segment }]}>
+    <View style={styles.wrap} onLayout={(e) => setArea(e.nativeEvent.layout)}>
+      <View style={[styles.stage, { width: stage, height: stage, backgroundColor: colors.segment }]}>
         {loading || frames.length === 0 ? (
           <View style={styles.loadingWrap}>
             <ActivityIndicator color={colors.accent} size="large" />
@@ -38,7 +47,7 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
             )}
           </View>
         ) : (
-          <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={STICKER} />
+          <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={Math.round(stage * STICKER_RATIO)} />
         )}
       </View>
       <View style={styles.pills}>
@@ -57,12 +66,12 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
 
 const styles = StyleSheet.create({
   wrap: {
+    flex: 1,
     alignItems: 'center',
+    justifyContent: 'center',
     gap: Space.sm + 2,
   },
   stage: {
-    width: STAGE,
-    height: STAGE,
     borderRadius: Radii.card,
     alignItems: 'center',
     justifyContent: 'center',

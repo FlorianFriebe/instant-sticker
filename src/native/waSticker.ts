@@ -27,7 +27,7 @@ interface NativeTextStyleKeys {
   textFont: string;
   textColor: string;
   outlineColor: string;
-  outlineWidth: string;
+  outlinePx: number;
   textBold: boolean;
   textItalic: boolean;
   textUnderline: boolean;
@@ -42,6 +42,8 @@ interface NativeMemeText extends NativeTextStyleKeys {
   y: number;
   w: number;
   h: number;
+  stretchW?: number;
+  stretchH?: number;
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -57,7 +59,7 @@ function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
     textFont: t.font,
     textColor: t.color,
     outlineColor: t.outlineColor,
-    outlineWidth: t.outlineWidth,
+    outlinePx: t.outlinePx,
     textBold: t.bold,
     textItalic: t.italic,
     textUnderline: t.underline,
@@ -67,7 +69,8 @@ function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
 }
 
 function nativeMemeText(item: MemeTextItem): NativeMemeText {
-  return { text: item.text, ...item.box, ...textStyleKeys(item.style) };
+  const stretch = item.stretch ? { stretchW: item.stretch.w, stretchH: item.stretch.h } : {};
+  return { text: item.text, ...item.box, ...stretch, ...textStyleKeys(item.style) };
 }
 
 function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
@@ -91,7 +94,8 @@ interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
-  layoutMemeText(options: NativeMemeText & { aspect: number }): Promise<MemeTextLayout>;
+  createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
+  layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;
   refineCutout(options: {
     sourceUri: string;
     baseCutoutUri: string;
@@ -111,6 +115,7 @@ interface NativeWaStickerModuleType {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
+    playback: string;
   }): Promise<PreviewRenderResult>;
   getTimelineThumbnails(
     uri: string,
@@ -144,6 +149,7 @@ interface NativeWaStickerModuleType {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
+    playback: string;
     emojis: string[];
     targetPackIdentifier?: string;
     replaceFileName?: string;
@@ -250,15 +256,20 @@ export const WaStickerBridge = {
 
   /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
   /**
-   * Size and line breaks of one meme text, computed like the export. `aspect` is the
-   * width/height of the cropped image.
+   * One meme text drawn like the export, with its size and line breaks. `aspect` is the
+   * width/height of the cropped image, `pixelWidth` its width on screen in px.
    */
-  async layoutMemeText(item: MemeTextItem, aspect: number): Promise<MemeTextLayout> {
-    return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect });
+  async layoutMemeText(item: MemeTextItem, aspect: number, pixelWidth: number): Promise<MemeTextLayout> {
+    return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect, pixelWidth });
   },
 
   async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
     return requireNative().segmentSubject(uri);
+  },
+
+  /** Transparent cut-out of the image's size, to paint the subject in by hand. */
+  async createBlankCutout(uri: string): Promise<SubjectCutoutResult> {
+    return requireNative().createBlankCutout(uri);
   },
 
   /** Replays brush strokes on the ML cut-out and returns a new PNG. */
@@ -290,6 +301,7 @@ export const WaStickerBridge = {
       trimStartMs: Math.round(cfg.trimStartMs),
       trimEndMs: Math.round(cfg.trimEndMs),
       speedMultiplier: cfg.speedMultiplier,
+      playback: cfg.playback,
     });
   },
 
@@ -388,6 +400,7 @@ export const WaStickerBridge = {
       trimStartMs: Math.round(input.trimStartMs),
       trimEndMs: Math.round(input.trimEndMs),
       speedMultiplier: input.speedMultiplier,
+      playback: input.playback,
       emojis: input.emojis.length > 0 ? input.emojis : ['😂'],
       targetPackIdentifier: input.targetPackIdentifier,
       replaceFileName: input.replaceFileName,

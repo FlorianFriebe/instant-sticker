@@ -1,0 +1,67 @@
+import React from 'react';
+import { Modal, StyleSheet, Text, View } from 'react-native';
+import { House } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Button } from '../ui';
+
+interface DiscardDialogProps {
+  visible: boolean;
+  /** Leave to the main screen without saving. */
+  onDiscard: () => void;
+  onCancel: () => void;
+}
+
+const ICON = 64;
+
+/** "Sticker verwerfen?" before leaving the preview with the home button. */
+export const DiscardDialog: React.FC<DiscardDialogProps> = ({ visible, onDiscard, onCancel }) => {
+  const { colors } = useTheme();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onCancel}>
+      <View style={[styles.backdrop, { backgroundColor: colors.backdrop }]}>
+        <View style={[styles.card, { backgroundColor: colors.card }]}>
+          <View style={styles.icon}>
+            <House size={30} color={colors.accent} />
+          </View>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker verwerfen?</Text>
+          <Text style={[styles.text, { color: colors.textSecondary }]}>
+            Du gehst zur Startseite. Der Sticker wird nicht gespeichert.
+          </Text>
+          <View style={styles.actions}>
+            <Button label="Verwerfen" onPress={onDiscard} />
+            <Button label="Weiter bearbeiten" variant="secondary" onPress={onCancel} />
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+};
+
+const styles = StyleSheet.create({
+  backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: Space.xl },
+  card: {
+    paddingTop: Space.xl,
+    paddingHorizontal: Space.lg + Space.xs,
+    paddingBottom: Space.lg + Space.xs,
+    borderRadius: Radii.sheet + 2,
+    alignItems: 'center',
+    gap: Space.md,
+  },
+  icon: {
+    width: ICON,
+    height: ICON,
+    borderRadius: Radii.pill,
+    backgroundColor: Colors.accentSurface,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  title: { fontFamily: Fonts.bold, fontSize: FontSize.title, textAlign: 'center' },
+  text: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.md,
+    lineHeight: FontSize.md * 1.45,
+    textAlign: 'center',
+  },
+  actions: { alignSelf: 'stretch', gap: Space.sm, marginTop: Space.xs },
+});

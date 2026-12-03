@@ -228,17 +228,21 @@ export const Space = {
  * Motion tokens for Reanimated (see src/motion). Spring configs are passed to
  * `withSpring`; Reanimated honours the system "remove animations" setting.
  */
+/**
+ * "Heavy stone": over-damped and clamped, so nothing ever overshoots or wobbles.
+ * Starts with the gesture's speed and slows down evenly (~0.3 s).
+ */
+const HEAVY = { damping: 46, stiffness: 210, mass: 1.6, overshootClamping: true } as const;
+
 export const Motion = {
-  /** Tab indicators and pills: quick, with a small overshoot. */
-  snappy: { damping: 18, stiffness: 280, mass: 0.9 },
-  /** Trailing edge of a sliding indicator: a bit slower, so it stretches. */
-  trail: { damping: 20, stiffness: 190, mass: 1 },
-  /** Content, sheets and toggles: softer settle. */
-  soft: { damping: 22, stiffness: 200, mass: 1 },
+  /** Every movement in the app uses the same heavy, non-bouncing curve. */
+  heavy: HEAVY,
   /** Press-in / release feedback. */
-  press: { damping: 16, stiffness: 420, mass: 0.6 },
-  /** Scale of a pressed button, tab or chip. */
-  pressScale: 0.95,
+  press: { damping: 40, stiffness: 400, mass: 1, overshootClamping: true },
+  /** Scale of a pressed button, tab or chip: barely smaller. */
+  pressScale: 0.98,
+  /** Opacity of a pressed button, so it looks pushed in. */
+  pressOpacity: 0.85,
   /** Rubber-band stiffness past an edge (0..1, lower = more resistance). */
   rubberBand: 0.5,
   /** A swipe commits after this share of the target distance … */
@@ -251,6 +255,15 @@ export const Motion = {
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
   fadeMs: 180,
+} as const;
+
+/** Editor layout. */
+export const EditorLayout = {
+  /**
+   * Height of the tool area under the editor tabs. All tabs share it, so
+   * switching between them never makes the sheet jump.
+   */
+  toolsHeight: 224,
 } as const;
 
 /** Font sizes in use across the app (dp). */

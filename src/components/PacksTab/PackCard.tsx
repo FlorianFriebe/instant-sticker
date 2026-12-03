@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, CaretRight } from 'phosphor-react-native';
+import { ArrowsClockwise, DotsThreeVertical } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
@@ -9,16 +9,19 @@ import { StatusPill } from './StatusPill';
 /** WhatsApp allows at most 30 stickers per pack. */
 const MAX_STICKERS = 30;
 const REFRESH_SIZE = 40;
+const MORE_W = 28;
 
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
+  /** Opens the pack menu (rename, share, update, delete): long press or the ⋮ button. */
+  onLongPress: () => void;
   /** Adds or refreshes the pack in WhatsApp without opening it. */
   onUpdate: () => void;
 }
 
 /** One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status. */
-export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onUpdate }) => {
+export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, onUpdate }) => {
   const { colors } = useTheme();
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4);
   const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
@@ -26,8 +29,10 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onUpdate }) =
   return (
     <Pressable
       onPress={onPress}
+      onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={`Pack ${pack.name} öffnen`}
+      accessibilityHint="Lange drücken für Umbenennen, Teilen und Löschen"
       style={({ pressed }) => [styles.card, { backgroundColor: colors.card, opacity: pressed ? 0.8 : 1 }]}
     >
       <View style={styles.headerRow}>
@@ -69,7 +74,15 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onUpdate }) =
         >
           <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
         </Pressable>
-        <CaretRight size={18} color={colors.textSecondary} weight="regular" />
+        <Pressable
+          onPress={onLongPress}
+          hitSlop={Space.xs}
+          accessibilityRole="button"
+          accessibilityLabel={`Einstellungen für ${pack.name}`}
+          style={({ pressed }) => [styles.more, { backgroundColor: pressed ? colors.segment : 'transparent' }]}
+        >
+          <DotsThreeVertical size={22} color={colors.textSecondary} weight="bold" />
+        </Pressable>
       </View>
 
       <View style={styles.footerRow}>
@@ -135,6 +148,13 @@ const styles = StyleSheet.create({
     width: REFRESH_SIZE,
     height: REFRESH_SIZE,
     borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  more: {
+    width: MORE_W,
+    height: REFRESH_SIZE,
+    borderRadius: Radii.md,
     alignItems: 'center',
     justifyContent: 'center',
   },

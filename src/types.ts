@@ -1,18 +1,21 @@
 export type MediaKind = 'static' | 'gif' | 'video';
 
+/** How an animated sticker plays: forever, forward then backward, or once. */
+export type Playback = 'loop' | 'bounce' | 'once';
+
 /** 'custom' uses `StickerStyleConfig.borderColor`. */
 export type BorderStyle = 'none' | 'white' | 'black' | 'custom';
 
 /** Meme text fonts: Oswald, Inter, Lora, Kalam (see android/app/src/main/assets/fonts). */
 export type MemeFont = 'meme' | 'klar' | 'serif' | 'hand';
-export type OutlineWidth = 'none' | 'thin' | 'medium' | 'thick';
 
 /** Look of the meme text; colours are "#RRGGBB". */
 export interface MemeTextStyle {
   font: MemeFont;
   color: string;
   outlineColor: string;
-  outlineWidth: OutlineWidth;
+  /** Visible outline thickness in px on the 512 sticker; 0 = no outline. */
+  outlinePx: number;
   bold: boolean;
   italic: boolean;
   underline: boolean;
@@ -29,6 +32,8 @@ export interface MemeTextBox {
   y: number;
   w: number;
   h: number;
+  /** Rotation in degrees, clockwise, around the centre. */
+  r?: number;
 }
 
 /** One text on the sticker; `text` may contain line breaks. */
@@ -37,15 +42,30 @@ export interface MemeTextItem {
   text: string;
   style: MemeTextStyle;
   box: MemeTextBox;
+  /**
+   * Size (fractions of the image) the text is wrapped and sized in; it is then
+   * stretched to `box`, so dragging a handle distorts the text. Missing = `box`.
+   */
+  stretch?: { w: number; h: number };
 }
 
-/** Native layout of a meme text: size relative to the image width and the wrapped lines. */
+/**
+ * Native layout of a meme text: size relative to the image width, the wrapped
+ * lines and, on Android, the text drawn exactly like the export (`image`, a PNG
+ * data URI of the box plus `padRatio` × image width on every side).
+ */
 export interface MemeTextLayout {
   fontRatio: number;
   lines: string[];
+  image?: string;
+  padRatio?: number;
+  /** Box size (fractions of the image) this layout was made for. */
+  boxW?: number;
+  boxH?: number;
 }
 
-export type AspectLock = 'free' | '1:1' | '4:5' | '16:9';
+/** 'free' or a width:height ratio such as '1:1', '4:5' or an own format like '3:2'. */
+export type AspectLock = 'free' | `${number}:${number}`;
 
 export type GalleryFilter = 'all' | 'screenshots' | 'animated' | 'favorites';
 
@@ -118,6 +138,8 @@ export interface StickerStyleConfig {
   trimStartMs: number;
   trimEndMs: number;
   speedMultiplier: number;
+  /** Animated stickers: repeat, forward-then-backward, or play once. */
+  playback: Playback;
 }
 
 export interface CreateStickerInput extends StickerStyleConfig {

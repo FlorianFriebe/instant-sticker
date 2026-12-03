@@ -8,9 +8,12 @@ import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import { modeLabel, subjectOutlinePreview, type EditorMode } from './editorOptions';
+import type { EditorMode } from './editorOptions';
+import { CutoutCanvasBar } from './CutoutCanvasBar';
+import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
+import { TrimBadge } from './TrimBadge';
+import { frameNumber } from './trimMath';
 import { EditorTopBar } from './EditorTopBar';
-import { StyleTools } from './StyleTools';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { ToolSheet } from './ToolSheet';
@@ -22,7 +25,7 @@ import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
-const MODE_ORDER: EditorMode[] = ['crop', 'style', 'text', 'cutout', 'trim'];
+const MODE_ORDER: EditorMode[] = ['crop', 'text', 'cutout', 'trim'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -35,6 +38,8 @@ interface EditorScreenProps {
   onPacksUpdated: () => Promise<void>;
   onCreatePack: (name: string, animated: boolean) => Promise<void>;
   onOpenWhatsApp: () => void;
+  /** Opens WhatsApp's "add / update pack" dialog for this pack. */
+  onActivatePack: (packId: string) => void;
 }
 
 export const EditorScreen: React.FC<EditorScreenProps> = ({
@@ -46,6 +51,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onPacksUpdated,
   onCreatePack,
   onOpenWhatsApp,
+  onActivatePack,
 }) => {
   const { colors } = useTheme();
   const s = useEditorSettings(media);
@@ -74,60 +80,81 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      <EditorTopBar title={modeLabel(s.mode)} onBack={onBack} onDone={ex.openPreview} />
+      <EditorTopBar onBack={onBack} onDone={ex.openPreview} />
 
       <View style={[styles.canvasWrap, { paddingBottom: sheet.reservedBottom + Space.lg }]}>
-        <CropCanvas
-          key={media.uri}
-          media={media}
-          crop={s.crop}
-          aspectLock={s.aspectLock}
-          onCommitCrop={s.setCrop}
-          cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
-          borderStyle={cutoutShown ? 'none' : s.borderStyle}
-          borderWidthPx={s.borderWidthPx}
-          cutoutUri={cutoutShown ? s.cutout.activeUri : null}
-          subjectOutline={
-            cutoutShown && s.cutout.outline
-              ? subjectOutlinePreview(s.borderStyle, s.borderColor, s.borderWidthPx)
-              : null
-          }
-          brush={
-            s.mode === 'cutout' && s.cutout.brushing
-              ? {
-                  size: s.cutout.brushSize,
-                  erase: s.cutout.tool === 'erase',
-                  pendingStrokes: s.cutout.pendingStrokes,
-                  onStroke: s.cutout.addStroke,
-                }
-              : null
-          }
-          fitToCrop={s.mode !== 'crop'}
-          texts={texts.texts}
-          textLayouts={textLayouts}
-          selectedTextId={texts.selectedId}
-          textEditing={s.mode === 'text'}
-          onSelectText={texts.select}
-          onEditText={texts.edit}
-          onChangeTextBox={texts.setBox}
-          borderColor={s.borderColor}
-          videoRenderer={
-            media.kind === 'video'
-              ? (box) => (
-                  <LoopingVideoPreview
-                    uri={media.uri}
-                    startMs={s.trimStartMs}
-                    endMs={s.trimEndMs}
-                    speedMultiplier={s.speedMultiplier}
-                    paused={ex.previewOpen}
-                    scrubMs={s.scrubMs}
-                    onProgressMs={s.setPlayheadMs}
-                    box={box}
-                  />
-                )
-              : undefined
-          }
-        />
+        <View style={styles.canvas}>
+          <CropCanvas
+            key={media.uri}
+            media={media}
+            crop={s.crop}
+            aspectLock={s.aspectLock}
+            onCommitCrop={s.setCrop}
+            cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
+            borderStyle={cutoutShown ? 'none' : s.borderStyle}
+            borderWidthPx={s.borderWidthPx}
+            cutoutUri={cutoutShown ? s.cutout.activeUri : null}
+            subjectOutline={
+              cutoutShown && s.cutout.outlinePx > 0
+                ? { color: s.cutout.outlineColor, radius512: s.cutout.outlinePx }
+                : null
+            }
+            cutoutBackdrop={
+              cutoutShown ? { opacity: s.cutout.backdropOpacity, tint: s.cutout.backdropTint } : null
+            }
+            brush={
+              s.mode === 'cutout' && s.cutout.brushing
+                ? {
+                    size: s.cutout.brushSize,
+                    erase: s.cutout.brushTool === 'erase',
+                    pendingStrokes: s.cutout.pendingStrokes,
+                    onStroke: s.cutout.addStroke,
+                  }
+                : null
+            }
+            fitToCrop={s.mode !== 'crop'}
+            texts={texts.texts}
+            textLayouts={textLayouts}
+            selectedTextId={texts.selectedId}
+            textEditing={s.mode === 'text'}
+            onSelectText={texts.select}
+            onEditText={texts.edit}
+            onChangeTextBox={texts.setBox}
+            onUnstretchText={texts.unstretch}
+            borderColor={s.borderColor}
+            videoRenderer={
+              media.kind === 'video'
+                ? (box) => (
+                    <LoopingVideoPreview
+                      uri={media.uri}
+                      startMs={s.trimStartMs}
+                      endMs={s.trimEndMs}
+                      speedMultiplier={s.speedMultiplier}
+                      paused={ex.previewOpen}
+                      scrubMs={s.scrubMs}
+                      onProgressMs={s.setPlayheadMs}
+                      box={box}
+                    />
+                  )
+                : undefined
+            }
+          />
+          {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
+          {s.mode === 'trim' && isAnimated ? (
+            <TrimBadge
+              label={
+                s.trimFine
+                  ? `Bild ${frameNumber(s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs)} · ${formatTime(
+                      s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
+                      2
+                    )}`
+                  : `${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
+                      playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
+                    )}`
+              }
+            />
+          ) : null}
+        </View>
       </View>
 
       <ToolSheet
@@ -146,25 +173,23 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       >
         {s.mode === 'crop' && (
           <CropTools
+            tool={s.cropTool}
+            onSelectTool={s.setCropTool}
             aspectLock={s.aspectLock}
+            crop={s.crop}
+            customAspect={s.customAspect}
+            onChangeCustomAspect={s.setCustomAspect}
             onSelectAspect={s.selectAspect}
             onAutoCrop={s.runSmartAutoCrop}
             onApplyPreset={s.applyCropPreset}
-          />
-        )}
-
-        {s.mode === 'style' && (
-          <StyleTools
             cornerRadiusRatio={s.cornerRadiusRatio}
-            onSelectCorner={s.setCornerRadiusRatio}
-            borderStyle={s.borderStyle}
-            onSelectBorder={s.setBorderStyle}
+            onChangeCorner={s.setCornerRadiusRatio}
+            borderWidthPx={s.borderWidthPx}
+            onChangeBorderWidth={s.setBorderWidthPx}
             borderColor={s.borderColor}
-            onSelectBorderColor={s.setBorderColor}
+            onSelectBorderColor={s.selectBorderColor}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
-            thickBorder={s.thickBorder}
-            onToggleThickBorder={s.toggleThickBorder}
           />
         )}
 
@@ -177,6 +202,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelect={texts.select}
             onEdit={texts.edit}
             onRemove={texts.remove}
+            tab={s.textTab}
+            onSelectTab={s.setTextTab}
             textStyle={texts.activeStyle}
             onChangeTextStyle={texts.updateStyle}
             recentColors={s.recentColors}
@@ -184,7 +211,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           />
         )}
 
-        {s.mode === 'cutout' && s.cutout.available && <CutoutTools cutout={s.cutout} />}
+        {s.mode === 'cutout' && s.cutout.available && (
+          <CutoutTools cutout={s.cutout} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
+        )}
 
         {s.mode === 'trim' && isAnimated && (
           <TrimTools
@@ -197,6 +226,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onScrubChange={s.setScrubMs}
             speedMultiplier={s.speedMultiplier}
             onSelectSpeed={s.setSpeedMultiplier}
+            playback={s.playback}
+            onSelectPlayback={s.setPlayback}
+            tab={s.trimTab}
+            onSelectTab={s.setTrimTab}
+            fine={s.trimFine}
+            onFineChange={s.setTrimFine}
           />
         )}
       </ToolSheet>
@@ -258,6 +293,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onCloseWhatsAppMissing={ex.closeWhatsAppMissing}
         onDeleteOriginal={ex.deleteOriginal}
         onOpenWhatsApp={onOpenWhatsApp}
+        onActivatePack={onActivatePack}
         onDoneHome={() => {
           ex.closePreview();
           onHome();
@@ -271,6 +307,7 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  canvas: { flex: 1 },
   canvasWrap: {
     flex: 1,
     paddingHorizontal: Space.lg,

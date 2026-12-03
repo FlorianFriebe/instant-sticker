@@ -3,6 +3,9 @@ import type { LayoutChangeEvent } from 'react-native';
 import { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { Motion } from '../theme';
 
+/** Layout changes (dp) smaller than this don't move the indicator. */
+const RELAYOUT_PX = 6;
+
 export interface ItemLayout {
   x: number;
   width: number;
@@ -24,9 +27,8 @@ export interface SlidingIndicator {
 
 /**
  * One indicator (pill, thumb or underline) that glides between items instead of
- * jumping. The leading edge moves with a snappy spring and the trailing edge
- * follows a little slower, so the indicator stretches briefly in the direction
- * of travel, then settles.
+ * jumping. Both edges use the same heavy, non-bouncing curve (`Motion.heavy`),
+ * so a tap and a released swipe end exactly the same way.
  */
 export function useSlidingIndicator(keys: readonly string[], activeKey: string): SlidingIndicator {
   const layouts = useRef(new Map<string, ItemLayout>());
@@ -53,9 +55,8 @@ export function useSlidingIndicator(keys: readonly string[], activeKey: string):
         visible.set(1);
         return;
       }
-      const movingRight = toLeft > left.get();
-      left.set(withSpring(toLeft, movingRight ? Motion.trail : Motion.snappy));
-      right.set(withSpring(toRight, movingRight ? Motion.snappy : Motion.trail));
+      left.set(withSpring(toLeft, Motion.heavy));
+      right.set(withSpring(toRight, Motion.heavy));
     },
     [left, right, visible],
   );
@@ -68,9 +69,14 @@ export function useSlidingIndicator(keys: readonly string[], activeKey: string):
   const onItemLayout = useCallback(
     (key: string) => (e: LayoutChangeEvent) => {
       const { x, width } = e.nativeEvent.layout;
+      const before = layouts.current.get(key);
       layouts.current.set(key, { x, width });
       items.set(keysRef.current.map((k) => layouts.current.get(k) ?? { x: 0, width: 0 }));
-      if (key === activeRef.current) {
+      // Small changes come from the label turning bold/regular while the tab changes; this
+      // event can arrive before activeRef is updated, so jumping then would snap the
+      // indicator back to the old tab.
+      const moved = !before || Math.abs(before.x - x) > RELAYOUT_PX || Math.abs(before.width - width) > RELAYOUT_PX;
+      if (key === activeRef.current && moved) {
         // Re-measure (rotation, font scale): jump without animation.
         left.set(x);
         right.set(x + width);

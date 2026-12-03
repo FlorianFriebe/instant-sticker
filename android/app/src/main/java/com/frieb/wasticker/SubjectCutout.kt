@@ -47,7 +47,15 @@ object SubjectCutout {
     val options = SubjectSegmenterOptions.Builder()
       .enableForegroundBitmap()
       .build()
-    val segmenter = SubjectSegmentation.getClient(options)
+    val segmenter = try {
+      SubjectSegmentation.getClient(options)
+    } catch (e: Exception) {
+      source.recycle()
+      throw CutoutException(
+        "CUTOUT_UNAVAILABLE",
+        "Freistellen ist auf diesem Gerät gerade nicht verfügbar (${e.javaClass.simpleName})."
+      )
+    }
     val foreground: Bitmap = try {
       val result = Tasks.await(
         segmenter.process(InputImage.fromBitmap(source, 0)),
@@ -82,6 +90,26 @@ object SubjectCutout {
     FileOutputStream(out).use { foreground.compress(Bitmap.CompressFormat.PNG, 100, it) }
     foreground.recycle()
     return Result(out, w, h, bounds)
+  }
+
+  /**
+   * Fully transparent cut-out of the image's size, for "Selbst": the user paints the subject
+   * in with the brush ("Behalten"). Cached per source URI. Blocking.
+   */
+  fun blank(context: Context, uri: Uri): Result {
+    val dir = File(context.cacheDir, "cutouts").apply { mkdirs() }
+    val out = File(dir, "blank_${hash(uri.toString())}.png")
+    val source = WebpStickerEngine.decodeOrientedBitmap(context, uri)
+      ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
+    val w = source.width
+    val h = source.height
+    source.recycle()
+    if (!out.exists()) {
+      val empty = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+      FileOutputStream(out).use { empty.compress(Bitmap.CompressFormat.PNG, 100, it) }
+      empty.recycle()
+    }
+    return Result(out, w, h, null)
   }
 
   /**

@@ -1,17 +1,11 @@
 import { Colors } from '../../theme';
-import type {
-  AspectLock,
-  BorderStyle,
-  MemeFont,
-  MemeTextStyle,
-  OutlineWidth,
-} from '../../types';
+import type { AspectLock, BorderStyle, MemeFont, MemeTextStyle, Playback } from '../../types';
 
-export type EditorMode = 'crop' | 'style' | 'text' | 'cutout' | 'trim';
+/** "Zuschnitt" holds the crop and the sticker style (corners, border). */
+export type EditorMode = 'crop' | 'text' | 'cutout' | 'trim';
 
 const MODE_LABELS: Record<EditorMode, string> = {
   crop: 'Zuschnitt',
-  style: 'Stil',
   text: 'Text',
   cutout: 'Freistellen',
   trim: 'Trimmen',
@@ -19,28 +13,124 @@ const MODE_LABELS: Record<EditorMode, string> = {
 
 export const modeLabel = (mode: EditorMode): string => MODE_LABELS[mode];
 
-export const FORMAT_OPTIONS: { label: string; value: AspectLock }[] = [
-  { label: 'Frei', value: 'free' },
-  { label: '1:1', value: '1:1' },
-  { label: '4:5', value: '4:5' },
-  { label: '16:9', value: '16:9' },
+/** Fixed formats of "Zuschnitt → Format" (besides Auto, Voll and Eigenes). */
+export const FORMAT_PRESETS: { label: string; value: AspectLock; iconW: number; iconH: number }[] = [
+  { label: 'Frei', value: 'free', iconW: 18, iconH: 18 },
+  { label: '1:1', value: '1:1', iconW: 18, iconH: 18 },
+  { label: '4:5', value: '4:5', iconW: 16, iconH: 20 },
 ];
 
-export const CORNER_OPTIONS: { id: string; label: string; value: number; iconRadius: number }[] = [
-  { id: 'sharp', label: 'Eckig', value: 0, iconRadius: 0 },
-  { id: 'soft', label: 'Leicht', value: 0.06, iconRadius: 2.5 },
-  { id: 'tiktok', label: 'TikTok', value: 0.105, iconRadius: 4.5 },
-  { id: 'round', label: 'Rund', value: 0.18, iconRadius: 7 },
-  { id: 'pill', label: 'Kreis', value: 0.3, iconRadius: 10 },
-];
+/** Start value of "Eigenes" format. */
+export const DEFAULT_CUSTOM_ASPECT = { w: 3, h: 2 };
+/** Each side of the own format is 1..CUSTOM_ASPECT_MAX. */
+export const CUSTOM_ASPECT_MAX = 21;
 
-/** Quick colour swatches next to "Eigene" (sticker colours, not UI theme colours). */
-export const SWATCH_COLORS: { label: string; hex: string }[] = [
+/** "Rundung" ruler in percent of the shorter crop side (cornerRadiusRatio × 100). */
+export const CORNER_RULER = {
+  min: 0,
+  max: 30,
+  step: 0.5,
+  reset: 10.5,
+  stops: [
+    { value: 0, label: 'Eckig' },
+    { value: 10.5, label: 'TikTok' },
+    { value: 30, label: 'Kreis' },
+  ],
+};
+
+/** "Kontur" ruler of the sticker frame in px on the 512 sticker (0 = no frame). */
+export const BORDER_RULER = {
+  min: 0,
+  max: 24,
+  step: 1,
+  /** Thickness a frame gets when a colour is picked while it is off. */
+  onDefault: 10,
+  stops: [
+    { value: 0, label: 'Aus' },
+    { value: 12, label: 'Mittel' },
+    { value: 24, label: 'Dick' },
+  ],
+};
+
+/** Text "Kontur" ruler: visible outline in px on the 512 sticker (0 = none). */
+export const TEXT_OUTLINE_RULER = {
+  min: 0,
+  max: 12,
+  step: 1,
+  reset: 4,
+  stops: [
+    { value: 0, label: '0 px' },
+    { value: 4, label: '4 px' },
+    { value: 8, label: '8 px' },
+    { value: 12, label: '12 px' },
+  ],
+};
+
+/** "Freistellen → Kontur": outline around the subject in px on the 512 sticker (0 = none). */
+export const CUTOUT_OUTLINE_RULER = {
+  min: 0,
+  max: 24,
+  step: 1,
+  reset: 8,
+  stops: [
+    { value: 0, label: 'Aus' },
+    { value: 12, label: 'Mittel' },
+    { value: 24, label: 'Dick' },
+  ],
+};
+
+/** "Freistellen → Hintergrund": how visible the removed part is in the editor, in %. */
+export const CUTOUT_BACKDROP_RULER = {
+  min: 0,
+  max: 100,
+  step: 5,
+  reset: 30,
+  stops: [
+    { value: 0, label: 'Weg' },
+    { value: 30, label: 'Leicht' },
+    { value: 100, label: 'Voll' },
+  ],
+};
+
+/** "Freistellen → Pinsel": brush diameter in dp on screen. */
+export const BRUSH_RULER = {
+  min: 8,
+  max: 60,
+  step: 1,
+  reset: 28,
+  stops: [
+    { value: 8, label: 'Fein' },
+    { value: 34, label: 'Mittel' },
+    { value: 60, label: 'Grob' },
+  ],
+};
+
+export interface SwatchColor {
+  label: string;
+  hex: string;
+}
+
+/** Quick colour swatches (sticker colours, not UI theme colours). */
+export const SWATCH_COLORS: SwatchColor[] = [
   { label: 'Weiß', hex: '#FFFFFF' },
   { label: 'Schwarz', hex: '#111111' },
   { label: 'Orange', hex: '#FF6117' },
   { label: 'Gelb', hex: '#FFD21F' },
 ];
+
+/** All colour dots of the colour panels, in order; each panel shows as many as fit its row. */
+export const PALETTE: SwatchColor[] = [
+  ...SWATCH_COLORS,
+  { label: 'Blau', hex: '#2F80ED' },
+  { label: 'Grün', hex: '#16A34A' },
+  { label: 'Rot', hex: '#E11D48' },
+  { label: 'Lila', hex: '#8B5CF6' },
+];
+
+/** Name of a colour for the tool values ("Weiß"), or its hex. */
+export function colorName(hex: string): string {
+  return PALETTE.find((c) => c.hex === hex)?.label ?? hex;
+}
 
 export const FONT_OPTIONS: { label: string; value: MemeFont }[] = [
   { label: 'Meme', value: 'meme' },
@@ -49,18 +139,12 @@ export const FONT_OPTIONS: { label: string; value: MemeFont }[] = [
   { label: 'Hand', value: 'hand' },
 ];
 
-export const OUTLINE_WIDTH_OPTIONS: { label: string; value: Exclude<OutlineWidth, 'none'> }[] = [
-  { label: 'Dünn', value: 'thin' },
-  { label: 'Mittel', value: 'medium' },
-  { label: 'Dick', value: 'thick' },
-];
-
 /** Classic meme look: white caps with a thick black outline. */
 export const DEFAULT_TEXT_STYLE: MemeTextStyle = {
   font: 'meme',
   color: '#FFFFFF',
   outlineColor: '#000000',
-  outlineWidth: 'thick',
+  outlinePx: 4,
   bold: true,
   italic: false,
   underline: false,
@@ -68,30 +152,33 @@ export const DEFAULT_TEXT_STYLE: MemeTextStyle = {
   caps: true,
 };
 
-/** Tempo slider range; double tap resets to 1×. */
-export const SPEED_MIN = 0.5;
-export const SPEED_MAX = 2;
-export const SPEED_STEP = 0.05;
-export const SPEED_TICKS = [0.5, 1, 1.5, 2];
+/** "Trimmen → Tempo" ruler; double tap resets to 1×. */
+export const SPEED_RULER = {
+  min: 0.5,
+  max: 2,
+  step: 0.05,
+  reset: 1,
+  stops: [
+    { value: 0.5, label: '0,5×' },
+    { value: 1, label: '1×' },
+    { value: 2, label: '2×' },
+  ],
+};
 
+/** "Trimmen → Abspielen". */
+export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [
+  { value: 'loop', label: 'Schleife' },
+  { value: 'bounce', label: 'Hin und her' },
+  { value: 'once', label: 'Einmal' },
+];
 
 /** Most texts one sticker can carry. */
 export const MAX_MEME_TEXTS = 5;
 
-/**
- * Sticker outline around a cut-out, as drawn natively: colour from the border
- * setting ("Ohne" falls back to white), radius 9 px or 14 px with thick border.
- */
-export function subjectOutlinePreview(
-  borderStyle: BorderStyle,
-  borderColor: string,
-  borderWidthPx: number
-): { color: string; radius512: number } {
-  const color =
-    borderStyle === 'black'
-      ? Colors.stickerBorderBlack
-      : borderStyle === 'custom'
-      ? borderColor
-      : Colors.stickerBorderWhite;
-  return { color, radius512: borderWidthPx >= 16 ? 14 : 9 };
+/** Frame style the native renderer expects, derived from thickness and colour. */
+export function borderStyleFor(widthPx: number, hex: string): BorderStyle {
+  if (widthPx <= 0) return 'none';
+  if (hex === Colors.stickerBorderWhite) return 'white';
+  if (hex === Colors.stickerBorderBlack) return 'black';
+  return 'custom';
 }

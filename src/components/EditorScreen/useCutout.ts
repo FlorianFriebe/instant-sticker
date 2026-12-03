@@ -1,48 +1,59 @@
 import { useRef, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { BrushStroke, LoadedMedia, NormalizedCrop, SubjectCutoutResult } from '../../types';
+import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER } from './editorOptions';
 
 export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
-/** "Auto" keeps the ML result; "keep"/"erase" turn the canvas into a brush. */
-export type CutoutTool = 'auto' | 'keep' | 'erase';
-
-export const BRUSH_MIN = 8;
-export const BRUSH_MAX = 60;
-const BRUSH_DEFAULT = 22;
+/**
+ * How the subject is found: "auto" keeps the ML result, "adjust" starts from it
+ * with the brush, "manual" starts empty and the subject is painted in.
+ */
+export type CutoutMethod = 'auto' | 'adjust' | 'manual';
+/** Brush on the canvas: paint the original back in, or clear it. */
+export type BrushTool = 'keep' | 'erase';
 
 /**
- * "Freistellen": runs ML Kit subject segmentation once per media, keeps the
- * cut-out PNG and whether it is used, brush corrections, the outline toggle
- * and the "Vorher" peek.
+ * "Freistellen": runs ML Kit subject segmentation once per media (or starts
+ * from an empty cut-out for "Selbst"), brush corrections, the outline around the
+ * subject and how the removed background shows in the editor.
  */
 export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCrop) => void) {
-  const [result, setResult] = useState<SubjectCutoutResult | null>(null);
-  const [enabled, setEnabled] = useState(false);
+  const [mlResult, setMlResult] = useState<SubjectCutoutResult | null>(null);
+  const [blankResult, setBlankResult] = useState<SubjectCutoutResult | null>(null);
+  const [method, setMethodState] = useState<CutoutMethod | null>(null);
   const [status, setStatus] = useState<CutoutStatus>('idle');
   const [error, setError] = useState<string | null>(null);
-  const [outline, setOutline] = useState(true);
+  /** Outline around the subject in px on the 512 sticker; 0 = none. */
+  const [outlinePx, setOutlinePx] = useState(CUTOUT_OUTLINE_RULER.reset);
+  const [outlineColor, setOutlineColor] = useState('#FFFFFF');
+  /** Editor only: how visible the removed background is (0..1) and its tint (null = none). */
+  const [backdropOpacity, setBackdropOpacity] = useState(CUTOUT_BACKDROP_RULER.reset / 100);
+  const [backdropTint, setBackdropTint] = useState<string | null>('#111111');
   const [showOriginal, setShowOriginal] = useState(false);
-  const [tool, setTool] = useState<CutoutTool>('auto');
-  const [brushSize, setBrushSize] = useState(BRUSH_DEFAULT);
+  const [brushTool, setBrushTool] = useState<BrushTool>('keep');
+  const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
   const [strokes, setStrokes] = useState<BrushStroke[]>([]);
   /** Strokes already baked into `refinedUri`. */
   const [appliedCount, setAppliedCount] = useState(0);
   const [refinedUri, setRefinedUri] = useState<string | null>(null);
   const refineRequest = useRef(0);
+  const strokesBase = useRef<'ml' | 'blank' | null>(null);
 
   const available = media.kind === 'static';
+  const base = method === 'manual' ? blankResult : method ? mlResult : null;
 
-  const enable = async () => {
-    if (result) {
-      setEnabled(true);
-      return;
-    }
+  const fail = (e: unknown, fallback: string) => {
+    setStatus('error');
+    setError(e instanceof Error ? e.message : fallback);
+  };
+
+  const loadMl = async (): Promise<boolean> => {
+    if (mlResult) return true;
     setStatus('loading');
     setError(null);
     try {
       const res = await WaStickerBridge.segmentSubject(media.uri);
-      setResult(res);
-      setEnabled(true);
+      setMlResult(res);
       setStatus('ready');
       if (
         res.subjectX !== undefined &&
@@ -50,30 +61,55 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
         res.subjectWidth !== undefined &&
         res.subjectHeight !== undefined
       ) {
-        onSubjectCrop({
-          x: res.subjectX,
-          y: res.subjectY,
-          width: res.subjectWidth,
-          height: res.subjectHeight,
-        });
+        onSubjectCrop({ x: res.subjectX, y: res.subjectY, width: res.subjectWidth, height: res.subjectHeight });
       }
+      return true;
     } catch (e) {
-      setStatus('error');
-      setError(e instanceof Error ? e.message : 'Freistellen hat nicht geklappt.');
+      fail(e, 'Freistellen hat nicht geklappt.');
+      return false;
     }
   };
 
-  const setActive = (on: boolean) => {
-    if (on) void enable();
-    else {
-      setEnabled(false);
-      setTool('auto');
+  const loadBlank = async (): Promise<boolean> => {
+    if (blankResult) return true;
+    setStatus('loading');
+    setError(null);
+    try {
+      setBlankResult(await WaStickerBridge.createBlankCutout(media.uri));
+      setStatus('ready');
+      return true;
+    } catch (e) {
+      fail(e, 'Freistellen hat nicht geklappt.');
+      return false;
     }
+  };
+
+  const clearStrokes = () => {
+    refineRequest.current += 1;
+    setStrokes([]);
+    setAppliedCount(0);
+    setRefinedUri(null);
+  };
+
+  /** Picks a method; picking the active one again (or null) turns cutting out off. */
+  const selectMethod = async (next: CutoutMethod | null) => {
+    if (next === null || next === method) {
+      setMethodState(null);
+      return;
+    }
+    // Brush strokes belong to their starting picture (ML result or empty); "Auto" drops them.
+    const startsEmpty = next === 'manual';
+    const kind = startsEmpty ? 'blank' : 'ml';
+    if (next === 'auto' || strokesBase.current !== kind) clearStrokes();
+    strokesBase.current = kind;
+    setBrushTool('keep');
+    const ok = startsEmpty ? await loadBlank() : await loadMl();
+    if (ok) setMethodState(next);
   };
 
   /** Bakes `list` into a new PNG; only the newest request wins. */
   const refine = async (list: BrushStroke[]) => {
-    if (!result) return;
+    if (!base) return;
     const id = ++refineRequest.current;
     if (list.length === 0) {
       setRefinedUri(null);
@@ -81,7 +117,7 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
       return;
     }
     try {
-      const uri = await WaStickerBridge.refineCutout(media.uri, result.cutoutUri, list);
+      const uri = await WaStickerBridge.refineCutout(media.uri, base.cutoutUri, list);
       if (id !== refineRequest.current) return;
       setRefinedUri(uri);
       setAppliedCount(list.length);
@@ -105,36 +141,36 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     void refine(next);
   };
 
-  const resetStrokes = () => {
-    setStrokes([]);
-    void refine([]);
-  };
-
-  const activeUri =
-    available && enabled && result ? refinedUri ?? result.cutoutUri : null;
+  const activeUri = available && base ? refinedUri ?? base.cutoutUri : null;
 
   return {
     available,
+    method,
+    selectMethod,
     active: activeUri !== null,
     activeUri,
     status,
     error,
-    setActive,
-    outline,
-    setOutline,
+    outlinePx,
+    setOutlinePx,
+    outlineColor,
+    setOutlineColor,
+    backdropOpacity,
+    setBackdropOpacity,
+    backdropTint,
+    setBackdropTint,
     showOriginal,
     setShowOriginal,
-    tool,
-    setTool,
-    /** Canvas acts as a brush (cut-out on and "Behalten"/"Entfernen" picked). */
-    brushing: activeUri !== null && tool !== 'auto',
+    brushTool,
+    setBrushTool,
+    /** Canvas acts as a brush ("Auto + Pinsel" or "Selbst"). */
+    brushing: activeUri !== null && method !== 'auto',
     brushSize,
     setBrushSize,
     strokes,
     pendingStrokes: strokes.slice(appliedCount),
     addStroke,
     undoStroke,
-    resetStrokes,
   };
 }
 

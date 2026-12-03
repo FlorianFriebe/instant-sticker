@@ -181,6 +181,8 @@ object WebpStickerEngine {
       textSize = size
       textAlign = Paint.Align.CENTER
       typeface = StickerFonts.typeface(style)
+      // The bundled fonts have no bold file, and Typeface.BOLD on them does not embolden.
+      isFakeBoldText = style.bold
       isUnderlineText = style.underline
       isStrikeThruText = style.strike
     }
@@ -191,44 +193,89 @@ object WebpStickerEngine {
    */
   fun layoutMemeText(item: MemeTextItem, rectW: Float, rectH: Float): StickerGeometry.TextFit {
     val text = item.style.displayText(item.text.trim())
-    val box = item.box.clamped()
+    val layout = item.layoutSize()
     val paint = memePaint(item.style, 100f)
-    val outline = item.style.outlineRatio
-    return StickerGeometry.fitText(text, rectW * box.w, rectH * box.h) { line, size ->
+    return StickerGeometry.fitText(text, rectW * layout.w, rectH * layout.h) { line, size ->
       paint.textSize = size
-      paint.measureText(line) + size * outline
+      paint.measureText(line) + item.style.strokeWidth(size, rectW, rectH)
     }
   }
 
   private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem) {
     if (item.text.isBlank()) return
-    val style = item.style
     val box = item.box.clamped()
     val fit = layoutMemeText(item, rect.width(), rect.height())
+    val centerX = rect.left + rect.width() * box.x
+    val centerY = rect.top + rect.height() * box.y
+    val scale = item.stretchScale()
+    canvas.save()
+    canvas.rotate(item.rotation, centerX, centerY)
+    canvas.scale(scale.w, scale.h, centerX, centerY)
+    drawMemeLines(canvas, item.style, fit, centerX, centerY, rect.width(), rect.height())
+    canvas.restore()
+  }
+
+  /** Draws laid-out meme text lines centred on ([centerX], [centerY]). */
+  private fun drawMemeLines(
+    canvas: Canvas,
+    style: MemeTextStyle,
+    fit: StickerGeometry.TextFit,
+    centerX: Float,
+    centerY: Float,
+    rectW: Float,
+    rectH: Float
+  ) {
     val size = fit.size
     val fillPaint = memePaint(style, size).apply { color = style.color }
-    val strokePaint = if (style.outlineRatio > 0f) {
+    val stroke = style.strokeWidth(size, rectW, rectH)
+    val strokePaint = if (stroke > 0f) {
       memePaint(style, size).apply {
         color = style.outlineColor
         this.style = Paint.Style.STROKE
-        strokeWidth = max(1.5f, size * style.outlineRatio)
+        strokeWidth = stroke
         strokeJoin = Paint.Join.ROUND
       }
     } else null
 
     val lineHeight = size * MemeTextBox.LINE_HEIGHT
-    val cx = rect.left + rect.width() * box.x
     var y = MemeTextBox.firstBaseline(
-      centerY = rect.top + rect.height() * box.y,
+      centerY = centerY,
       lineCount = fit.lines.size,
       textSize = size,
       lineHeight = lineHeight
     )
     for (line in fit.lines) {
-      strokePaint?.let { canvas.drawText(line, cx, y, it) }
-      canvas.drawText(line, cx, y, fillPaint)
+      strokePaint?.let { canvas.drawText(line, centerX, y, it) }
+      canvas.drawText(line, centerX, y, fillPaint)
       y += lineHeight
     }
+  }
+
+  /** Meme text drawn on its own: [bitmap] is the box plus [pad] px on every side. */
+  class MemeTextImage(val bitmap: Bitmap, val fit: StickerGeometry.TextFit, val pad: Float)
+
+  /**
+   * Renders [item] exactly as the export does, for the editor preview, in a sticker image of
+   * [rectW]×[rectH] px. The padding leaves room for outlines and words wider than the box.
+   */
+  fun renderMemeTextImage(item: MemeTextItem, rectW: Float, rectH: Float): MemeTextImage {
+    val box = item.box.clamped()
+    val boxW = rectW * box.w
+    val boxH = rectH * box.h
+    val fit = layoutMemeText(item, rectW, rectH)
+    val scale = item.stretchScale()
+    var pad = max(fit.size * max(scale.w, scale.h), 0.25f * max(boxW, boxH))
+    // Large boxes: keep the bitmap within 4096 px by shrinking the margin, not the text.
+    pad = pad.coerceAtMost(max(0f, (4096f - max(boxW, boxH)) / 2f))
+    val w = (boxW + 2f * pad).roundToInt().coerceIn(1, 4096)
+    val h = (boxH + 2f * pad).roundToInt().coerceIn(1, 4096)
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    if (item.text.isNotBlank()) {
+      val canvas = Canvas(bitmap)
+      canvas.scale(scale.w, scale.h, w / 2f, h / 2f)
+      drawMemeLines(canvas, item.style, fit, w / 2f, h / 2f, rectW, rectH)
+    }
+    return MemeTextImage(bitmap, fit, pad)
   }
 
   data class PreviewRenderResult(
@@ -243,7 +290,8 @@ object WebpStickerEngine {
     spec: CropStyleSpec,
     trimStartMs: Long,
     trimEndMs: Long,
-    speedMultiplier: Float = 1.0f
+    speedMultiplier: Float = 1.0f,
+    playback: String? = null
   ): PreviewRenderResult {
     val previewDir = File(context.cacheDir, "sticker_preview_frames").apply {
       if (exists()) listFiles()?.forEach { it.delete() } else mkdirs()
@@ -310,7 +358,7 @@ object WebpStickerEngine {
       sourceFrames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
 
-    return PreviewRenderResult(outFiles, perFrameMs)
+    return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback), perFrameMs)
   }
 
   fun extractTimelineThumbnails(
@@ -456,7 +504,8 @@ object WebpStickerEngine {
     spec: CropStyleSpec,
     trimStartMs: Long,
     trimEndMs: Long,
-    speedMultiplier: Float = 1.0f
+    speedMultiplier: Float = 1.0f,
+    playback: String? = null
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
     val rawBytes = if (kind == "gif") {
@@ -514,17 +563,20 @@ object WebpStickerEngine {
       AnimPreset(maxFrames = 12, quality = 18)
     )
 
+    // "Hin und her" repeats the rendered bitmaps backwards; "Einmal" stops after one run.
+    val played = StickerGeometry.playbackFrames(stickerFrames, playback)
+    val loopCount = StickerGeometry.loopCountFor(playback)
     var chosenBytes: ByteArray? = null
-    var chosenCount = stickerFrames.size
+    var chosenCount = played.size
 
     try {
       for (preset in presets) {
-        val subsampled = StickerGeometry.subsampleFrames(stickerFrames, preset.maxFrames)
+        val subsampled = StickerGeometry.subsampleFrames(played, preset.maxFrames)
         val payloads = subsampled.map { (bmp, durMs) ->
           val single = compressSingleWebp(bmp, preset.quality)
           WebpAnimMuxer.extractFrameSubChunks(single, durMs)
         }
-        val muxed = WebpAnimMuxer.muxAnimatedWebp(payloads, STICKER_SIZE, STICKER_SIZE, 0)
+        val muxed = WebpAnimMuxer.muxAnimatedWebp(payloads, STICKER_SIZE, STICKER_SIZE, loopCount)
         chosenBytes = muxed
         chosenCount = payloads.size
         if (muxed.size <= MAX_ANIMATED_BYTES) {

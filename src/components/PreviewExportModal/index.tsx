@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, ChatCircle } from 'phosphor-react-native';
+import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { CaretLeft, ChatCircle, House } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import type { CreateStickerResult, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, GlassButton } from '../ui';
+import { DiscardDialog } from './DiscardDialog';
 import { EmojiPicker } from './EmojiPicker';
 import { ExportProgressSheet } from './ExportProgressSheet';
 import { WhatsAppMissingDialog } from '../WhatsAppMissingDialog';
@@ -35,6 +36,7 @@ interface PreviewExportModalProps {
   onSave: () => void;
   onDeleteOriginal: () => void;
   onOpenWhatsApp: () => void;
+  onActivatePack: (packId: string) => void;
   onDoneHome: () => void;
   /** Chosen pack is full: show "Pack voll" with these actions. */
   fullPack: StickerPackInfo | null;
@@ -53,6 +55,8 @@ interface PreviewExportModalProps {
 }
 
 const HEADER_BTN = 44;
+/** The modal draws under the status bar (edge to edge). */
+const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 
 export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   visible,
@@ -74,6 +78,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onSave,
   onDeleteOriginal,
   onOpenWhatsApp,
+  onActivatePack,
   onDoneHome,
   fullPack,
   followUpPackName,
@@ -91,6 +96,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   const { colors } = useTheme();
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
+  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs);
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
@@ -122,7 +128,12 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
             size={HEADER_BTN}
           />
           <Text style={[styles.title, { color: colors.textPrimary }]}>Vorschau</Text>
-          <View style={styles.headerSpacer} />
+          <GlassButton
+            icon={<House size={20} color={colors.textPrimary} weight="bold" />}
+            onPress={() => setConfirmDiscard(true)}
+            accessibilityLabel="Zur Startseite"
+            size={HEADER_BTN}
+          />
         </View>
 
         <PreviewStage
@@ -131,8 +142,6 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
           loading={loadingPreview}
           isAnimated={isAnimated}
         />
-
-        <View style={styles.flex} />
 
         <BottomSheet>
           <PackPicker
@@ -183,6 +192,15 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 
         <WhatsAppMissingDialog visible={whatsAppMissing} onClose={onCloseWhatsAppMissing} />
 
+        <DiscardDialog
+          visible={confirmDiscard}
+          onCancel={() => setConfirmDiscard(false)}
+          onDiscard={() => {
+            setConfirmDiscard(false);
+            onDoneHome();
+          }}
+        />
+
         {(saving || saveResult) && (
           <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
             {saveResult ? (
@@ -193,6 +211,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                 canDeleteOriginal={canDeleteOriginal}
                 originalDeleted={originalDeleted}
                 onOpenWhatsApp={onOpenWhatsApp}
+                onUpdateWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
                 onHome={onDoneHome}
                 onDeleteOriginal={onDeleteOriginal}
               />
@@ -215,7 +234,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
     paddingHorizontal: Space.lg,
-    paddingTop: Space.md,
+    paddingTop: STATUS_BAR_INSET + Space.md,
     paddingBottom: Space.md,
   },
   title: {
@@ -223,9 +242,6 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontFamily: Fonts.semibold,
     fontSize: FontSize.xl,
-  },
-  headerSpacer: {
-    width: HEADER_BTN,
   },
   flex: {
     flex: 1,

@@ -1,14 +1,17 @@
 package com.frieb.wasticker
 
+import kotlin.math.max
+
 /**
  * Look of the meme text, independent of Android so it can be unit tested.
- * Colours are ARGB ints. [outlineRatio] is the stroke width relative to the text size (0 = no outline).
+ * Colours are ARGB ints. [outlinePx] is the visible outline thickness in px on the 512 px sticker
+ * (0 = no outline); see [strokeWidth].
  */
 data class MemeTextStyle(
   val font: String = FONT_MEME,
   val color: Int = WHITE,
   val outlineColor: Int = BLACK,
-  val outlineRatio: Float = OUTLINE_THICK,
+  val outlinePx: Float = DEFAULT_OUTLINE_PX,
   val bold: Boolean = true,
   val italic: Boolean = false,
   val underline: Boolean = false,
@@ -16,6 +19,17 @@ data class MemeTextStyle(
   val caps: Boolean = true
 ) {
   fun displayText(raw: String): String = if (caps) raw.uppercase() else raw
+
+  /**
+   * Stroke width in px for text of [textSize] in an image of [rectW]×[rectH] px. The stroke is
+   * centred on the glyph edge, so it is twice the visible outline, scaled from the 512 px sticker
+   * to the image's longer side; at least 1.5 px, at most half the text size so letters stay readable.
+   */
+  fun strokeWidth(textSize: Float, rectW: Float, rectH: Float): Float {
+    if (outlinePx <= 0f) return 0f
+    val scale = max(rectW, rectH) / STICKER_PX
+    return (2f * outlinePx * scale).coerceIn(1.5f, max(1.5f, textSize * 0.5f))
+  }
 
   companion object {
     const val FONT_MEME = "meme"
@@ -27,19 +41,18 @@ data class MemeTextStyle(
     const val WHITE = 0xFFFFFFFF.toInt()
     const val BLACK = 0xFF000000.toInt()
 
-    const val OUTLINE_THIN = 0.08f
-    const val OUTLINE_MEDIUM = 0.12f
-    const val OUTLINE_THICK = 0.16f
+    /** Outline of the classic meme look; the editor's "Kontur" ruler starts here. */
+    const val DEFAULT_OUTLINE_PX = 4f
+    /** Editor ruler goes to 12 px; anything above is clamped. */
+    const val MAX_OUTLINE_PX = 24f
+    /** Outline thickness is given for a sticker this wide. */
+    const val STICKER_PX = 512f
 
     fun normalizeFont(font: String?): String = if (font != null && font in FONTS) font else FONT_MEME
 
-    /** Outline level from the UI ("none", "thin", "medium", "thick") to a stroke ratio. */
-    fun outlineRatioFor(level: String?): Float = when (level) {
-      "none" -> 0f
-      "thin" -> OUTLINE_THIN
-      "medium" -> OUTLINE_MEDIUM
-      else -> OUTLINE_THICK
-    }
+    /** Outline px from the UI; missing or invalid values give the default. */
+    fun normalizeOutlinePx(px: Float?): Float =
+      if (px == null || px.isNaN()) DEFAULT_OUTLINE_PX else px.coerceIn(0f, MAX_OUTLINE_PX)
   }
 }
 
@@ -57,7 +70,8 @@ data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
 
   companion object {
     const val MIN_SIZE = 0.06f
-    const val MAX_SIZE = 1.5f
+    /** Boxes may be larger than the sticker; whatever lies outside is cut off. */
+    const val MAX_SIZE = 3f
 
     /** Line height relative to the text size; the preview uses the same factor. */
     const val LINE_HEIGHT = 1.12f
@@ -73,8 +87,40 @@ data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
   }
 }
 
-/** One text on the sticker with its own look and box. [text] may contain line breaks. */
-data class MemeTextItem(val text: String, val style: MemeTextStyle, val box: MemeTextBox)
+/**
+ * One text on the sticker with its own look and box. [text] may contain line breaks.
+ * With [stretch] the text is distorted: it is laid out (wrapped and sized) in a box of the frozen
+ * size [stretch] and then scaled to [box], so width and height can be pulled apart.
+ * The whole text is then turned by [rotation].
+ */
+data class MemeTextItem(
+  val text: String,
+  val style: MemeTextStyle,
+  val box: MemeTextBox,
+  val stretch: TextStretch? = null,
+  /** Clockwise rotation in degrees around the box centre. */
+  val rotation: Float = 0f
+) {
+  /** Width and height the text is laid out in (fractions of the image). */
+  fun layoutSize(): TextStretch {
+    val b = box.clamped()
+    val s = stretch ?: return TextStretch(b.w, b.h)
+    return TextStretch(
+      s.w.coerceIn(MemeTextBox.MIN_SIZE, MemeTextBox.MAX_SIZE),
+      s.h.coerceIn(MemeTextBox.MIN_SIZE, MemeTextBox.MAX_SIZE)
+    )
+  }
+
+  /** Horizontal and vertical scale from the layout box to the shown box (1, 1 when not distorted). */
+  fun stretchScale(): TextStretch {
+    val b = box.clamped()
+    val l = layoutSize()
+    return TextStretch(b.w / l.w, b.h / l.h)
+  }
+}
+
+/** A width and height as fractions of the image (or a pair of scale factors). */
+data class TextStretch(val w: Float, val h: Float)
 
 /** Parses "#RRGGBB" or "#AARRGGBB" into an ARGB int; anything else returns [fallback]. */
 object StickerColors {

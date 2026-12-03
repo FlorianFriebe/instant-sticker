@@ -24,3 +24,17 @@ export function formatClock(ms: number): string {
 export function playbackLengthMs(startMs: number, endMs: number, speed: number): number {
   return speed > 0 ? Math.max(0, endMs - startMs) / speed : 0;
 }
+
+/** 10.5 → "10,5", 24 → "24" (one decimal at most). */
+export function formatNumber(value: number): string {
+  return trimZeros(value.toFixed(1)).replace('.', ',');
+}
+
+/** 1270 → "0:01,27" (2 decimals) or "0:01,3" (1 decimal). */
+export function formatTime(ms: number, decimals: 1 | 2): string {
+  const total = Math.max(0, ms) / 1000;
+  const m = Math.floor(total / 60);
+  const sec = (total - m * 60).toFixed(decimals);
+  const [whole, frac] = sec.split('.');
+  return `${m}:${whole.padStart(2, '0')},${frac}`;
+}
