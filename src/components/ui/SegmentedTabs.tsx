@@ -19,6 +19,11 @@ interface SegmentedTabsProps<T extends string> {
   onChange: (value: T) => void;
   /** 44 for editor tabs, 36 for inline choices (formats, presets). */
   height?: 44 | 36;
+  /**
+   * Colour of the labels that are not selected: `secondary` for tabs, `primary`
+   * when every segment is a real choice to compare (fonts).
+   */
+  inactiveTone?: 'secondary' | 'primary';
 }
 
 const TRACK_PADDING = 3;
@@ -28,7 +33,13 @@ const TRACK_PADDING = 3;
  * The selected thumb glides between segments with a spring; a change ticks.
  * The thumb can also be dragged across the segments (rubber band at the ends).
  */
-export function SegmentedTabs<T extends string>({ options, value, onChange, height = 44 }: SegmentedTabsProps<T>) {
+export function SegmentedTabs<T extends string>({
+  options,
+  value,
+  onChange,
+  height = 44,
+  inactiveTone = 'secondary',
+}: SegmentedTabsProps<T>) {
   const { colors } = useTheme();
   const keys = options.map((o) => o.value);
   const thumb = useSlidingIndicator(keys, value);
@@ -43,7 +54,12 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, heig
       <View style={[styles.track, { height, backgroundColor: colors.segment }]} accessibilityRole="tablist">
         <Animated.View
           pointerEvents="none"
-          style={[styles.thumb, { backgroundColor: colors.segmentOn }, thumb.style]}
+          style={[
+            styles.thumb,
+            { backgroundColor: colors.segmentOn },
+            colors.segmentShadow ? { boxShadow: colors.segmentShadow } : null,
+            thumb.style,
+          ]}
         />
         {options.map((opt) => {
           const on = opt.value === value;
@@ -66,7 +82,7 @@ export function SegmentedTabs<T extends string>({ options, value, onChange, heig
                 style={[
                   styles.label,
                   {
-                    color: on ? colors.textPrimary : colors.textSecondary,
+                    color: on || inactiveTone === 'primary' ? colors.textPrimary : colors.textSecondary,
                     fontFamily: on ? Fonts.semibold : Fonts.medium,
                   },
                 ]}

@@ -31,6 +31,8 @@ interface TrimToolsProps {
 }
 
 const ICON = 15;
+/** Frame rate of "Bild für Bild" (trimMath.FRAME_MS). */
+const FPS_LABEL = '30 fps';
 
 /**
  * "Trimmen": filmstrip with handles (hold one for frame-by-frame), then
@@ -64,8 +66,9 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
       {p.fine ? (
         <View style={[styles.banner, { backgroundColor: colors.accentSurface }]}>
           <Text style={[styles.bannerText, { color: colors.textPrimary }]}>
-            Griff schieben oder ‹ › für ein Bild
+            Finger halten und schieben · ‹ › ein Bild
           </Text>
+          <Text style={[styles.fps, { color: colors.accent }]}>{FPS_LABEL}</Text>
           <PressableScale
             onPress={() => {
               haptic('success');
@@ -131,6 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
   },
   bannerText: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  fps: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
   done: { height: 36, paddingHorizontal: Space.lg, borderRadius: Radii.pill, justifyContent: 'center' },
   doneText: { fontFamily: Fonts.bold, fontSize: FontSize.body },
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },

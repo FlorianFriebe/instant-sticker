@@ -1,5 +1,6 @@
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { StyleSheet, Text, View, type LayoutChangeEvent } from 'react-native';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
@@ -37,11 +38,16 @@ const TICK_SMALL = 10;
 const TICK_BIG = 18;
 const INDICATOR_WIDTH = 4;
 const DOUBLE_TAP_MS = 280;
+/** Share of the ruler width that fades out at each end. */
+const FADE = 0.18;
+/** Marker after the stop nearest to the value. */
+const NEAREST_MARK = ' ▲';
 
 /**
  * The editor's control for every numeric value (Rundung, Kontur, text outline):
- * the value in large type, a tick ruler with an orange marker and named stops
- * below. Tap or drag anywhere on the ruler; it ticks on the stops and at both ends.
+ * the value in large type, a tick ruler with an orange marker (its ends fade
+ * into the sheet) and named stops below; the stop nearest to the value carries
+ * a ▲. Tap or drag anywhere on the ruler; it ticks on the stops and at both ends.
  */
 export function ScrubRuler({
   value,
@@ -58,6 +64,7 @@ export function ScrubRuler({
   accessibilityLabel,
 }: ScrubRulerProps) {
   const { colors } = useTheme();
+  const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [width, setWidth] = useState(0);
   const widthRef = useRef(0);
   const lastValue = useRef(value);
@@ -137,6 +144,22 @@ export function ScrubRuler({
               );
             })
           : null}
+        {width > 0 ? (
+          <Svg pointerEvents="none" width={width} height={RULER_HEIGHT} style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id={`${fadeId}-l`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={colors.sheet} stopOpacity={1} />
+                <Stop offset="1" stopColor={colors.sheet} stopOpacity={0} />
+              </LinearGradient>
+              <LinearGradient id={`${fadeId}-r`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={colors.sheet} stopOpacity={0} />
+                <Stop offset="1" stopColor={colors.sheet} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect x={0} y={0} width={width * FADE} height={RULER_HEIGHT} fill={`url(#${fadeId}-l)`} />
+            <Rect x={width * (1 - FADE)} y={0} width={width * FADE} height={RULER_HEIGHT} fill={`url(#${fadeId}-r)`} />
+          </Svg>
+        ) : null}
         <View
           pointerEvents="none"
           style={[styles.indicator, { left: at(value) - INDICATOR_WIDTH / 2, backgroundColor: colors.accent }]}
@@ -157,7 +180,7 @@ export function ScrubRuler({
                     { color: on ? colors.textPrimary : colors.textSecondary, fontFamily: on ? Fonts.semibold : Fonts.medium },
                   ]}
                 >
-                  {s.label}
+                  {s === nearest ? `${s.label}${NEAREST_MARK}` : s.label}
                 </Text>
               );
             })

@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 
 export interface DialItem<K extends string> {
   key: K;
@@ -22,7 +22,7 @@ const BUTTON = 50;
 
 /**
  * Row of round tool buttons, each with its name and current value. The active
- * tool is orange; its controls show below the row.
+ * tool is orange with a soft orange glow; its controls show below the row.
  */
 export function ToolDial<K extends string>({ items, active, onSelect }: ToolDialProps<K>) {
   const { colors } = useTheme();
@@ -43,7 +43,13 @@ export function ToolDial<K extends string>({ items, active, onSelect }: ToolDial
             accessibilityState={{ selected: on }}
             style={styles.item}
           >
-            <View style={[styles.button, { backgroundColor: on ? colors.accent : colors.segment }]}>
+            <View
+              style={[
+                styles.button,
+                { backgroundColor: on ? colors.accent : colors.segment },
+                on ? styles.glow : null,
+              ]}
+            >
               {it.icon(on ? colors.accentOn : colors.textPrimary)}
             </View>
             <Text style={[styles.label, { color: on ? colors.textPrimary : colors.textSecondary }]}>{it.label}</Text>
@@ -68,6 +74,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: Space.xs,
   },
+  glow: { boxShadow: Elevation.accentGlow },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
   value: { fontFamily: Fonts.semibold, fontSize: FontSize.tiny },
 });

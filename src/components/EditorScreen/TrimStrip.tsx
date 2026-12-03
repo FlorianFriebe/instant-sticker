@@ -3,7 +3,7 @@ import { Image, type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, 
 import { CaretLeft, CaretRight, MagnifyingGlassPlus } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Colors, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 import { formatTime } from './editorFormat';
 import { type Edge, FRAME_MS, fineZoom, frameNumber, moveEdge, snapToFrame } from './trimMath';
 
@@ -156,8 +156,11 @@ export function TrimStrip({
     </View>
   );
 
-  const grip = (on: boolean, style: object) => (
-    <View pointerEvents="none" style={[styles.handle, { backgroundColor: colors.accent }, on ? styles.handleHeld : null, style]}>
+  const grip = (on: boolean, style: object, ring = false) => (
+    <View
+      pointerEvents="none"
+      style={[styles.handle, { backgroundColor: colors.accent }, on ? styles.handleHeld : null, ring ? styles.handleRing : null, style]}
+    >
       <View style={styles.gripLine} />
       <View style={styles.gripLine} />
     </View>
@@ -174,7 +177,12 @@ export function TrimStrip({
     const last = Math.floor((width - offset) / framePx);
     const ticks = [];
     for (let k = first; k <= last && ticks.length < 200; k++) {
-      ticks.push(<View key={k} style={[styles.frameTick, { left: offset + k * framePx }]} />);
+      ticks.push(<View key={`t${k}`} style={[styles.frameTick, { left: offset + k * framePx - 1 }]} />);
+      ticks.push(
+        <Text key={`n${k}`} style={[styles.frameNumber, { left: offset + k * framePx + Space.xs }]}>
+          {k + 1}
+        </Text>
+      );
     }
     content = (
       <>
@@ -192,7 +200,7 @@ export function TrimStrip({
             fine === 'start' ? { left: center, right: 0 } : { left: 0, width: center },
           ]}
         />
-        {grip(true, { left: center - HANDLE / 2 })}
+        {grip(true, { left: center - HANDLE / 2 }, true)}
       </>
     );
   } else if (width > 0) {
@@ -273,7 +281,14 @@ const styles = StyleSheet.create({
   strip: { flex: 1, borderRadius: Radii.md, overflow: 'hidden' },
   thumbs: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
   thumb: { flex: 1, height: '100%' },
-  frameTick: { position: 'absolute', top: 0, bottom: 0, width: 1, backgroundColor: Colors.canvasGridLine },
+  frameTick: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: Colors.white },
+  frameNumber: {
+    position: 'absolute',
+    bottom: 3,
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.micro,
+    color: Colors.frameNumber,
+  },
   dim: { position: 'absolute', top: 0, bottom: 0, backgroundColor: Colors.overlay },
   selection: { position: 'absolute', top: 0, bottom: 0, borderTopWidth: 3, borderBottomWidth: 3 },
   playhead: { position: 'absolute', top: 0, bottom: 0, width: 3, borderRadius: 2, backgroundColor: Colors.white },
@@ -289,6 +304,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   handleHeld: { backgroundColor: Colors.accentActive },
+  handleRing: { boxShadow: Elevation.handleRing },
   gripLine: { width: 2, height: 14, borderRadius: 1, backgroundColor: Colors.white },
   step: {
     width: STEP_BUTTON,

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, CircleIcon, Eye, PaintBrush } from 'phosphor-react-native';
+import { CaretLeft, Eye, PaintBrush } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -8,6 +8,7 @@ import { ScrubRuler, SegmentedTabs } from '../ui';
 import { ColorPanel } from './ColorPanel';
 import { CutoutModeTiles } from './CutoutModeTiles';
 import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from './editorOptions';
+import { RingIcon } from './ToolIcons';
 import type { CutoutMethod, CutoutState } from './useCutout';
 
 interface CutoutToolsProps {
@@ -188,7 +189,11 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
   const tabs = [
     ...(cutout.brushing ? [{ value: 'brush' as const, label: 'Pinsel', icon: icon(PaintBrush) }] : []),
     { value: 'backdrop' as const, label: 'Hintergrund', icon: icon(Eye) },
-    { value: 'outline' as const, label: 'Kontur', icon: icon(CircleIcon) },
+    {
+      value: 'outline' as const,
+      label: 'Kontur',
+      icon: (on: boolean) => <RingIcon size={ICON} color={on ? colors.accent : colors.textSecondary} />,
+    },
   ];
 
   return (

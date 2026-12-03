@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CircleIcon, Crop, Drop, Square } from 'phosphor-react-native';
+import { Crop, Drop } from 'phosphor-react-native';
 import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
 import { ScrubRuler } from '../ui';
@@ -9,6 +9,7 @@ import { BORDER_RULER, colorName, CORNER_RULER, PALETTE } from './editorOptions'
 import { formatNumber } from './editorFormat';
 import { FormatTiles, isFullCrop } from './FormatTiles';
 import { ToolDial, type DialItem } from './ToolDial';
+import { CornerIcon, RingIcon } from './ToolIcons';
 
 export type CropTool = 'format' | 'corner' | 'border' | 'color';
 
@@ -47,8 +48,8 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
   const items: DialItem<CropTool>[] = [
     { key: 'format', label: 'Format', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
-    { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <Square size={ICON} color={c} weight="bold" /> },
-    { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <CircleIcon size={ICON} color={c} weight="bold" /> },
+    { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={ICON} color={c} /> },
+    { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={ICON} color={c} /> },
     { key: 'color', label: 'Farbe', value: colorName(p.borderColor), icon: (c) => <Drop size={ICON} color={c} weight="bold" /> },
   ];
 

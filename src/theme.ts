@@ -23,6 +23,8 @@ export interface ThemeColors {
   /** Segmented control track and its selected segment. */
   segment: string;
   segmentOn: string;
+  /** Soft shadow under the selected segment (`boxShadow`); empty where the theme needs none. */
+  segmentShadow: string;
   textPrimary: string;
   textSecondary: string;
   /** Hairlines and dividers. */
@@ -75,6 +77,7 @@ export const LightColors: ThemeColors = {
   card: Brand.white,
   segment: Brand.grey,
   segmentOn: Brand.white,
+  segmentShadow: '0px 1px 3px rgba(0, 0, 0, 0.12)',
   textPrimary: Brand.anthracite,
   textSecondary: '#7A7A7A',
   line: Brand.grey,
@@ -112,6 +115,7 @@ export const DarkColors: ThemeColors = {
   card: '#222222',
   segment: '#2E2E2E',
   segmentOn: '#454545',
+  segmentShadow: '',
   textPrimary: '#F2F2F2',
   textSecondary: '#9A9A9A',
   line: '#333333',
@@ -194,6 +198,8 @@ export const Colors = {
   canvasBg: '#0F0F0F',
   canvasMask: 'rgba(8, 8, 8, 0.72)',
   canvasGridLine: 'rgba(255, 255, 255, 0.2)',
+  /** Frame numbers on the zoomed Trimmen strip ("Bild für Bild"). */
+  frameNumber: 'rgba(255, 255, 255, 0.75)',
   /** Crop handles and the default crop frame. */
   whatsapp: Brand.orange,
   /** Lighter accent for a pressed/dragged accent element. */
@@ -255,6 +261,14 @@ export const Motion = {
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
   fadeMs: 180,
+} as const;
+
+/** Shadows (`boxShadow` strings). */
+export const Elevation = {
+  /** Orange glow under the active round tool button of the editor. */
+  accentGlow: '0px 6px 16px rgba(255, 97, 23, 0.35)',
+  /** Ring around a handle that is being held (Trimmen, Bild für Bild). */
+  handleRing: '0px 0px 0px 4px rgba(255, 97, 23, 0.35)',
 } as const;
 
 /** Editor layout. */

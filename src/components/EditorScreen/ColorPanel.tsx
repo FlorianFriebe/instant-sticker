@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Modal, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Path } from 'react-native-svg';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, Button } from '../ui';
 import { ColorPicker } from './ColorPicker';
 import { normalizeHex } from './colorMath';
-import type { SwatchColor } from './editorOptions';
+import { OWN_COLOR_HUES, type SwatchColor } from './editorOptions';
 
 interface ColorPanelProps {
   /** Selected colour, or null for "none" (only with `allowNone`). */
@@ -28,6 +28,13 @@ interface ColorPanelProps {
 }
 
 const RECENT_SHOWN = 3;
+
+/** Pie slice of a circle of radius r around (r, r), from angle a0 to a1 (radians, 0 = top). */
+function slice(r: number, a0: number, a1: number): string {
+  const x = (a: number) => r + r * Math.sin(a);
+  const y = (a: number) => r - r * Math.cos(a);
+  return `M${r} ${r} L${x(a0)} ${y(a0)} A${r} ${r} 0 0 1 ${x(a1)} ${y(a1)} Z`;
+}
 const HEX_WIDTH = 118;
 const HEX_HEIGHT = 32;
 const RING = 3;
@@ -94,14 +101,17 @@ export function ColorPanel({
           {swatches.map((c) => dot(c.hex, c.label, value === c.hex, () => pick(c.hex), fill(c.hex)))}
           {dot('own', 'Eigene Farbe', !isPreset, () => setPickerOpen(true), (
             <Svg width={inner} height={inner}>
-              <Defs>
-                <LinearGradient id={`${id}-own`} x1="0" y1="0" x2="1" y2="1">
-                  <Stop offset="0" stopColor="#FF3B3B" />
-                  <Stop offset="0.5" stopColor="#3DDC84" />
-                  <Stop offset="1" stopColor="#3D7BFF" />
-                </LinearGradient>
-              </Defs>
-              <Circle cx={inner / 2} cy={inner / 2} r={inner / 2} fill={!isPreset && value ? value : `url(#${id}-own)`} />
+              {!isPreset && value ? (
+                <Circle cx={inner / 2} cy={inner / 2} r={inner / 2} fill={value} />
+              ) : (
+                OWN_COLOR_HUES.map((hue, i) => (
+                  <Path
+                    key={hue}
+                    d={slice(inner / 2, (i / OWN_COLOR_HUES.length) * 2 * Math.PI, ((i + 1) / OWN_COLOR_HUES.length) * 2 * Math.PI)}
+                    fill={hue}
+                  />
+                ))
+              )}
             </Svg>
           ))}
         </View>
