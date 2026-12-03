@@ -11,7 +11,9 @@ import {
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BottomNav, MAIN_TABS, type MainTab } from './src/components/BottomNav';
+import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
+import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { EditorScreen } from './src/components/EditorScreen';
 import { Onboarding } from './src/components/Onboarding';
 import { PackReceive } from './src/components/PackReceive';
@@ -22,6 +24,7 @@ import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { loadHapticsSetting, TabContent, useTabDirection } from './src/motion';
+import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge, waStickerEmitter } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
 import { Colors } from './src/theme';
@@ -33,6 +36,8 @@ import type {
   StickerOpenRequest,
   StickerPackInfo,
 } from './src/types';
+
+installJsErrorLogging();
 
 function AppContent() {
   const { colors, isDark } = useTheme();
@@ -409,6 +414,8 @@ function AppContent() {
         onChangeSettings={handleChangeSettings}
         onAddQuickTile={handleAddQuickTile}
       />
+
+      <CrashNoticeDialog />
     </SafeAreaView>
   );
 }
@@ -418,7 +425,9 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <AppContent />
+          <ErrorBoundary>
+            <AppContent />
+          </ErrorBoundary>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

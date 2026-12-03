@@ -1,12 +1,13 @@
 import React from 'react';
 import { Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { Bug, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
+import { useCrashLogStatus } from './useCrashLogStatus';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
@@ -56,6 +57,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { colors, mode, setMode } = useTheme();
   const [hapticsOn, setHapticsOn] = useHapticsSetting();
+  const crashLog = useCrashLogStatus(visible);
+  const crashSubtitle =
+    crashLog.status.count === 0
+      ? 'Kein Absturz gespeichert.'
+      : `${crashLog.status.count === 1 ? '1 Bericht' : `${crashLog.status.count} Berichte`} auf deinem Handy. Wird nur gesendet, wenn du ihn teilst.`;
   const iconColor = colors.textPrimary;
   const appearanceOptions: SegmentOption<AppearanceMode>[] = [
     { value: 'system', label: 'System', icon: <CircleHalf size={14} color={iconColor} weight="bold" /> },
@@ -133,6 +139,19 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   subtitle="Sticker-Fang per Kachel ein- und ausschalten."
                   right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
                   onPress={onAddQuickTile}
+                />
+              </Card>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>HILFE</Text>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<Bug size={18} color={iconColor} weight="bold" />}
+                  title="Fehlerbericht senden"
+                  subtitle={crashSubtitle}
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={crashLog.status.count > 0 ? () => void crashLog.share() : undefined}
                 />
               </Card>
             </View>

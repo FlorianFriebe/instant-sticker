@@ -7,7 +7,7 @@ import com.facebook.react.uimanager.ViewManager
 
 class WaStickerPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-    listOf(WaStickerModule(reactContext))
+    listOf(WaStickerModule(reactContext), CrashLogModule(reactContext))
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
     emptyList()
