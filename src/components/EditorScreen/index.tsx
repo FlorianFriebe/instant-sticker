@@ -6,6 +6,7 @@ import type { LoadedMedia, StickerPackInfo } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { PreviewExportModal } from '../PreviewExportModal';
+import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
 import type { EditorMode } from './editorOptions';
@@ -18,6 +19,7 @@ import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { ToolSheet } from './ToolSheet';
 import { TrimTools } from './TrimTools';
+import { useEditorBack } from './useEditorBack';
 import { useEditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './useMemeTextLayouts';
 import { useStickerExport } from './useStickerExport';
@@ -77,6 +79,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
   const editingIndex = texts.texts.findIndex((t) => t.id === texts.editingId);
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
+  const back = useEditorBack(editingItem != null, texts.finishEditing, onBack);
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
@@ -298,6 +301,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           ex.closePreview();
           onHome();
         }}
+      />
+      <DiscardDialog
+        visible={back.confirmVisible}
+        onCancel={back.cancel}
+        onDiscard={back.discard}
+        message="Der Editor wird geschlossen. Der Sticker wird nicht gespeichert."
       />
     </View>
   );

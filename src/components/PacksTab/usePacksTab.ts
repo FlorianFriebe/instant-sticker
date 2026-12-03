@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
+import { BackLevels, useBackLayer } from '../../navigation';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { usePendingDelete } from './usePendingDelete';
 
@@ -107,6 +108,15 @@ export function usePacksTab({
     setMultiSelectMode(false);
     setSelectedFileNames([]);
   };
+
+  // System back: selection / rename first, then the pack itself.
+  useBackLayer(activePack != null, closePack, BackLevels.screen);
+  useBackLayer(multiSelectMode, () => {
+    setMultiSelectMode(false);
+    setSelectedFileNames([]);
+  }, BackLevels.mode);
+  useBackLayer(selectedSticker != null, () => setSelectedSticker(null), BackLevels.mode);
+  useBackLayer(renaming, () => setRenaming(false), BackLevels.mode);
 
   const toggleMultiSelectMode = () => {
     setMultiSelectMode((v) => !v);
