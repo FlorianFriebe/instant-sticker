@@ -10,7 +10,7 @@ interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<AnimatedStyle<ViewStyle>>;
   /** Scale while pressed; defaults to `Motion.pressScale`. */
   pressedScale?: number;
-  /** Haptic fired on press (after the action), e.g. 'select' for tabs. */
+  /** Haptic fired on press (after the action); plain taps usually have none. */
   hapticOnPress?: HapticKind;
 }
 

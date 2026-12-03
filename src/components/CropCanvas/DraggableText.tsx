@@ -186,7 +186,6 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
       onResponderGrant={(e) => {
         begin(e);
         if (!selected) {
-          haptic('select');
           onSelect();
         }
       }}

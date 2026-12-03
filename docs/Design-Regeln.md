@@ -32,20 +32,22 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 
 ## 3 · Haptik
 
-Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Ein Ereignis = eine Haptik:
+Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Dezent: Es vibrieren nur
+„körperliche“ Momente. Ein normaler Tipp auf Tab, Chip, Segment oder Knopf vibriert nicht, die Animation
+antwortet schon. Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.kt`, Stärken in
+`HapticSpecs.kt`) als Berührungs-Feedback, also gilt auch die Android-Einstellung dafür. Ein Ereignis = eine Haptik:
 
 | Ereignis | Haptik |
 | --- | --- |
-| Slider überquert einen Teilstrich | `tick` (sehr leicht) |
+| Slider überquert einen Teilstrich, Seite in der Großansicht gewechselt | `tick` (sehr leicht) |
 | Slider rastet auf benannter Stufe ein, Sheet rastet auf/zu | `snap` (straffer Klick) |
-| Tab, Segment, Chip wechseln | `select` |
 | Geste über Schwelle (Sheet schließt gleich, Slider-Ende) | `threshold` |
 | Lange drücken startet Auswahl / Ziehen | `dragStart` |
 | Sticker zum Pack hinzugefügt | `add` |
 | Sticker gespeichert | `success` |
-| Schalter an / aus | `toggleOn` / `toggleOff` |
+| Schalter an / aus | `toggleOn` / `toggleOff` (aus leiser), über `toggleHaptic(v)` |
 
-Der Linter verbietet `expo-haptics` außerhalb von `src/motion`.
+Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`.
 
 ## 4 · Bausteine
 

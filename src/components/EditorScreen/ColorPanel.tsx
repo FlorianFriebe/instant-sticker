@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, Button, SheetModal } from '../ui';
@@ -62,7 +61,6 @@ export function ColorPanel({
 
   const pick = (hex: string | null) => {
     setDraft(null);
-    if (hex !== value) haptic('select');
     onSelect(hex);
   };
 

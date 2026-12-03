@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { haptic, PressableScale } from '../../motion';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 
@@ -35,7 +35,6 @@ export function ToolDial<K extends string>({ items, active, onSelect }: ToolDial
             key={it.key}
             onPress={() => {
               if (on) return;
-              haptic('select');
               onSelect(it.key);
             }}
             accessibilityRole="tab"

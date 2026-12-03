@@ -1,7 +1,7 @@
 import React from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Plus, Trash } from 'phosphor-react-native';
-import { haptic, PressableScale } from '../../motion';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, MemeFonts, Radii, Space } from '../../theme';
 import type { MemeTextItem } from '../../types';
@@ -38,7 +38,6 @@ export function TextChips({ texts, selectedId, canAdd, onAdd, onSelect, onEdit, 
               onPress={() => {
                 if (on) onEdit(t.id);
                 else {
-                  haptic('select');
                   onSelect(t.id);
                 }
               }}
@@ -66,7 +65,6 @@ export function TextChips({ texts, selectedId, canAdd, onAdd, onSelect, onEdit, 
         {canAdd ? (
           <PressableScale
             onPress={onAdd}
-            hapticOnPress="select"
             accessibilityRole="button"
             accessibilityLabel="Text hinzufügen"
             style={[styles.add, empty ? styles.addWide : null, { borderColor: colors.handle }]}
@@ -80,7 +78,6 @@ export function TextChips({ texts, selectedId, canAdd, onAdd, onSelect, onEdit, 
         <PressableScale
           onPress={() => {
             if (!selectedId) return;
-            haptic('select');
             onRemove(selectedId);
           }}
           disabled={!selectedId}

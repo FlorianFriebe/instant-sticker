@@ -844,6 +844,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(true)
   }
 
+  private val haptics by lazy { StickerHaptics(reactContext) }
+
+  /** Fire-and-forget haptic (see HapticSpecs); the JS side checks the "Vibration" switch. */
+  @ReactMethod
+  fun haptic(kind: String) {
+    haptics.play(kind)
+  }
+
   @ReactMethod
   fun setPackTrayIcon(packIdentifier: String, fileName: String, promise: Promise) {
     worker.execute {

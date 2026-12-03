@@ -151,7 +151,6 @@ export function usePacksTab({
   /** Short tap: toggles in the action mode, otherwise opens the full-screen view. */
   const pressSticker = (sticker: StickerItemInfo) => {
     if (multiSelectMode) {
-      haptic('select');
       toggleMultiFile(sticker.fileName);
     } else {
       setViewing(sticker.fileName);

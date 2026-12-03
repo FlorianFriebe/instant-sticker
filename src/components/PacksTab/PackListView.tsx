@@ -78,7 +78,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
               pack={pack}
               onPress={() => state.openPack(pack.identifier)}
               onLongPress={() => {
-                haptic('select');
+                haptic('dragStart');
                 setMenuPackId(pack.identifier);
               }}
               onUpdate={() => onActivatePack(pack.identifier)}

@@ -116,7 +116,7 @@ function ViewerBody({ stickers, start, onClose, onShare, onCopy, onEdit, onAdjus
             onMomentumScrollEnd={(e) => {
               const next = Math.round(e.nativeEvent.contentOffset.x / width);
               if (next !== index) {
-                haptic('select');
+                haptic('tick');
                 setIndex(next);
               }
             }}

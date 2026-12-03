@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { DownloadSimple, X } from 'phosphor-react-native';
+import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
@@ -73,7 +74,10 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
               </Text>
               <Switch
                 value={addToWhatsApp}
-                onValueChange={setAddToWhatsApp}
+                onValueChange={(v) => {
+                  toggleHaptic(v);
+                  setAddToWhatsApp(v);
+                }}
                 trackColor={{ false: colors.segment, true: colors.accent }}
                 thumbColor={Brand.white}
               />

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PaintBrush, Sparkle } from 'phosphor-react-native';
-import { haptic, PressableScale } from '../../motion';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { CutoutMethod } from './useCutout';
@@ -38,7 +38,6 @@ export function CutoutModeTiles({ method, pending, onSelect }: CutoutModeTilesPr
           <PressableScale
             key={m.key}
             onPress={() => {
-              haptic('select');
               onSelect(m.key);
             }}
             accessibilityRole="button"

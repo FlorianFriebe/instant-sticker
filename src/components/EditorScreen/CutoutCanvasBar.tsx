@@ -25,7 +25,6 @@ export function CutoutCanvasBar({ cutout }: CutoutCanvasBarProps) {
         key={key}
         onPress={() => {
           if (on) return;
-          haptic('select');
           cutout.setBrushTool(key);
         }}
         accessibilityRole="button"
@@ -42,7 +41,6 @@ export function CutoutCanvasBar({ cutout }: CutoutCanvasBarProps) {
     <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
       <Pressable
         onPressIn={() => {
-          haptic('select');
           cutout.setShowOriginal(true);
         }}
         onPressOut={() => cutout.setShowOriginal(false)}

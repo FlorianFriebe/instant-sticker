@@ -139,7 +139,6 @@ function PlayheadRow(p: TrimToolsProps) {
   const { colors } = useTheme();
   const parked = p.parkedMs;
   const toggle = () => {
-    haptic('select');
     p.onPark(parked === null ? p.playheadMs : null);
   };
   const setEdge = (edge: TrimEdge) => {

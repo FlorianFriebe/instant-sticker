@@ -1,4 +1,4 @@
-export { haptic, isHapticsEnabled, setHapticsEnabled, type HapticKind } from './haptics';
+export { haptic, isHapticsEnabled, setHapticsEnabled, toggleHaptic, type HapticKind } from './haptics';
 export { PressableScale } from './PressableScale';
 export { nearestIndex, rubberBand, swipeTarget } from './rubberBand';
 export { TabContent } from './TabContent';

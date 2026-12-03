@@ -133,6 +133,7 @@ interface NativeWaStickerModuleType {
   setOnboardingDone(done: boolean): Promise<boolean>;
   isHapticsEnabled(): Promise<boolean>;
   setHapticsEnabled(enabled: boolean): Promise<boolean>;
+  haptic(kind: string): void;
   pickMedia(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createAndAddSticker(options: {
@@ -363,6 +364,11 @@ export const WaStickerBridge = {
   async setHapticsEnabled(enabled: boolean): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.setHapticsEnabled(enabled);
+  },
+
+  /** Plays one haptic on the vibration motor; no-op outside Android. Use `haptic()` from src/motion. */
+  haptic(kind: string): void {
+    NativeWaSticker?.haptic(kind);
   },
 
   /** True once the intro was finished or skipped; also true outside Android. */
