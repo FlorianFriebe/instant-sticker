@@ -7,13 +7,13 @@ import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
-import android.provider.Settings
 
 /**
  * Plays [HapticSpecs] on the vibration motor. Unlike View.performHapticFeedback
  * this does not depend on which window has focus (sheets are separate
  * windows) or on which feedback constants a manufacturer implements.
- * Runs as touch feedback, so Android's own touch vibration setting applies.
+ * Runs with media usage, not touch: it plays even when Android's touch
+ * vibration is off; only the app's own "Vibration" switch turns it off.
  */
 class StickerHaptics(private val context: Context) {
 
@@ -29,17 +29,17 @@ class StickerHaptics(private val context: Context) {
   fun play(kind: String) {
     val spec = HapticSpecs.of(kind) ?: return
     val v = vibrator ?: return
-    if (!v.hasVibrator() || !systemTouchFeedbackOn()) return
+    if (!v.hasVibrator()) return
     try {
       val effect = effectFor(v, spec)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_TOUCH))
+        v.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_MEDIA))
       } else {
         @Suppress("DEPRECATION")
         v.vibrate(
           effect,
           AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
+            .setUsage(AudioAttributes.USAGE_MEDIA)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
             .build()
         )
@@ -48,14 +48,6 @@ class StickerHaptics(private val context: Context) {
       // Haptics are a nicety; never let them break an action.
     }
   }
-
-  /** Android's "touch feedback" switch; respected like the system does. */
-  private fun systemTouchFeedbackOn(): Boolean =
-    try {
-      Settings.System.getInt(context.contentResolver, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1) != 0
-    } catch (_: Exception) {
-      true
-    }
 
   private fun effectFor(v: Vibrator, spec: HapticSpecs.Spec): VibrationEffect {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

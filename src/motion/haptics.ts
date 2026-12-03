@@ -14,8 +14,8 @@ import { WaStickerBridge } from '../native/waSticker';
  * - `add`       a sticker was added to a pack (click + light echo)
  * - `success`   a long task finished (sticker saved)
  *
- * Played natively on the vibration motor (StickerHaptics.kt, HapticSpecs.kt) as
- * touch feedback, so Android's touch vibration setting applies too.
+ * Played natively on the vibration motor (StickerHaptics.kt, HapticSpecs.kt),
+ * independent of Android's touch vibration setting; only this switch counts.
  */
 export type HapticKind = 'tick' | 'snap' | 'threshold' | 'dragStart' | 'toggleOn' | 'toggleOff' | 'add' | 'success';
 

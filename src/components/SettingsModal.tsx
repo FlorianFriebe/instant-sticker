@@ -94,7 +94,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <SettingsRow
                   icon={<Vibrate size={18} color={iconColor} weight="bold" />}
                   title="Vibration"
-                  subtitle="Dezentes Feedback beim Ziehen, Einrasten und Speichern. Nutzt die Berührungs-Vibration von Android."
+                  subtitle="Dezentes Feedback beim Ziehen, Einrasten und Speichern."
                   right={
                     <Switch
                       value={hapticsOn}

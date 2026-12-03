@@ -35,7 +35,7 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Dezent: Es vibrieren nur
 „körperliche“ Momente. Ein normaler Tipp auf Tab, Chip, Segment oder Knopf vibriert nicht, die Animation
 antwortet schon. Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.kt`, Stärken in
-`HapticSpecs.kt`) als Berührungs-Feedback, also gilt auch die Android-Einstellung dafür. Ein Ereignis = eine Haptik:
+`HapticSpecs.kt`), unabhängig von Androids Berührungs-Vibration: es gilt nur der App-Schalter. Ein Ereignis = eine Haptik:
 
 | Ereignis | Haptik |
 | --- | --- |
