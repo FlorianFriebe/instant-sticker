@@ -1,5 +1,5 @@
 import React from 'react';
-import type { StickerItemInfo, StickerPackInfo } from '../../types';
+import type { LoadedMedia, StickerItemInfo, StickerPackInfo } from '../../types';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
 import { usePacksTab } from './usePacksTab';
@@ -13,8 +13,10 @@ interface PacksTabProps {
   onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
   onActivatePack: (packIdentifier: string) => void;
-  /** Picks media and opens the editor with this pack as the target. */
+  /** "Dateien": Android's picker, then the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;
+  /** Opens the editor with media from the in-app gallery, this pack as the target. */
+  onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
   /** Opens a pack sticker again in the editor ("Anpassen"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
 }
@@ -24,6 +26,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   onActivatePack,
   onNewSticker,
   onAdjustSticker,
+  onStartSticker,
   ...actions
 }) => {
   const state = usePacksTab({ packs, ...actions });
@@ -38,6 +41,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
         onActivatePack={onActivatePack}
         onNewSticker={onNewSticker}
         onAdjustSticker={onAdjustSticker}
+        onStartSticker={onStartSticker}
       />
     );
   }

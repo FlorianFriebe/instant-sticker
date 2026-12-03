@@ -1,0 +1,126 @@
+import React from 'react';
+import { ActivityIndicator, FlatList, Modal, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { FolderOpen } from 'phosphor-react-native';
+import { useTheme } from '../../ThemeContext';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import type { LoadedMedia } from '../../types';
+import { BottomSheet } from '../ui';
+import { GalleryFilterBar } from './GalleryFilterBar';
+import { GalleryTile } from './GalleryTile';
+import { NoAccessCard } from './NoAccessCard';
+import { TILE_GAP } from './galleryLayout';
+import { useGallery } from './useGallery';
+
+interface GalleryPickerSheetProps {
+  visible: boolean;
+  /** Shown in the title, e.g. the pack the sticker goes into. */
+  title: string;
+  onSelect: (media: LoadedMedia) => void;
+  /** "Dateien": Android's own picker (Google Fotos, Dateien …). */
+  onPickFiles: () => void;
+  onClose: () => void;
+}
+
+const noop = async () => {};
+/** Share of the window the sheet covers. */
+const SHEET_SHARE = 0.88;
+
+/** The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker. */
+export const GalleryPickerSheet: React.FC<GalleryPickerSheetProps> = ({ visible, onClose, ...rest }) => {
+  const { colors } = useTheme();
+  return (
+    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+      <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
+        <Pressable style={styles.top} onPress={onClose} accessibilityLabel="Schließen" />
+        {visible && <PickerBody onClose={onClose} {...rest} />}
+      </View>
+    </Modal>
+  );
+};
+
+function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPickerSheetProps, 'visible'>) {
+  const { colors } = useTheme();
+  const { height } = useWindowDimensions();
+  const g = useGallery({
+    onSelectMedia: (media) => {
+      onClose();
+      onSelect(media);
+    },
+    onRefreshInbox: noop,
+  });
+  const files = () => {
+    onClose();
+    onPickFiles();
+  };
+
+  return (
+    <BottomSheet onDismiss={onClose} style={{ height: Math.round(height * SHEET_SHARE) }}>
+      <View style={styles.head}>
+        <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+          {title}
+        </Text>
+        <Pressable
+          onPress={files}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.files, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <FolderOpen size={18} color={colors.textPrimary} />
+          <Text style={[styles.filesText, { color: colors.textPrimary }]}>Dateien</Text>
+        </Pressable>
+      </View>
+
+      {g.permissionDenied ? (
+        <NoAccessCard onAllow={g.retryPermission} onPickSelection={files} />
+      ) : (
+        <>
+          <GalleryFilterBar
+            filter={g.filter}
+            onSelectFilter={g.selectFilter}
+            sortAsc={g.sortAsc}
+            onToggleSort={g.toggleSort}
+          />
+          <FlatList
+            style={styles.list}
+            data={g.items}
+            keyExtractor={(item) => item.id}
+            numColumns={3}
+            columnWrapperStyle={styles.columnWrap}
+            onEndReached={g.handleEndReached}
+            onEndReachedThreshold={0.6}
+            ListEmptyComponent={
+              g.loading ? (
+                <ActivityIndicator color={colors.accent} style={styles.loader} />
+              ) : (
+                <Text style={[styles.empty, { color: colors.textSecondary }]}>Nichts gefunden.</Text>
+              )
+            }
+            ListFooterComponent={
+              g.loadingMore ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : undefined
+            }
+            renderItem={({ item }) => <GalleryTile item={item} onPress={() => g.handleTapGalleryItem(item)} />}
+          />
+        </>
+      )}
+    </BottomSheet>
+  );
+}
+
+const styles = StyleSheet.create({
+  overlay: { flex: 1, justifyContent: 'flex-end' },
+  top: { flex: 1 },
+  head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  title: { flex: 1, fontFamily: Fonts.bold, fontSize: FontSize.title },
+  files: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+    height: 36,
+    paddingHorizontal: Space.md,
+    borderRadius: Radii.pill,
+  },
+  filesText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
+  list: { flex: 1 },
+  columnWrap: { gap: TILE_GAP, marginBottom: TILE_GAP },
+  loader: { paddingVertical: Space.xl },
+  empty: { textAlign: 'center', paddingVertical: Space.xl, fontFamily: Fonts.regular, fontSize: FontSize.md },
+});

@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, PencilSimple, ShareNetwork, Stack } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
-import type { StickerItemInfo, StickerPackInfo } from '../../types';
+import type { LoadedMedia, StickerItemInfo, StickerPackInfo } from '../../types';
+import { GalleryPickerSheet } from '../CreateTab/GalleryPickerSheet';
 import { Card, GlassButton, Toast } from '../ui';
 import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
@@ -29,8 +30,10 @@ interface PackDetailViewProps {
   onRefresh: () => Promise<void> | void;
   state: PacksTabState;
   onActivatePack: (packIdentifier: string) => void;
-  /** Picks media and opens the editor with this pack as the target. */
+  /** "Dateien": Android's picker, then the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;
+  /** Opens the editor with media from the in-app gallery, this pack as the target. */
+  onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
   /** Opens a sticker of this pack again in the editor ("Anpassen"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
 }
@@ -43,8 +46,10 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   onActivatePack,
   onNewSticker,
   onAdjustSticker,
+  onStartSticker,
 }) => {
   const { colors } = useTheme();
+  const [picking, setPicking] = useState(false);
   const actions = useStickerActions({
     pack,
     onRefresh,
@@ -158,7 +163,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               selectedFileNames={[]}
               onPressSticker={state.pressSticker}
               onLongPressSticker={state.longPressSticker}
-              onAddNew={() => onNewSticker(pack.identifier)}
+              onAddNew={() => setPicking(true)}
             />
           </>
         ) : (
@@ -177,7 +182,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               selectedFileNames={selectedFileNames}
               onPressSticker={state.pressSticker}
               onLongPressSticker={state.longPressSticker}
-              onAddNew={canAddSticker ? () => onNewSticker(pack.identifier) : undefined}
+              onAddNew={canAddSticker ? () => setPicking(true) : undefined}
             />
           </>
         )}
@@ -212,6 +217,13 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           <Toast message={actions.share.message} />
         </View>
       )}
+      <GalleryPickerSheet
+        visible={picking}
+        title={`Neuer Sticker für „${pack.name}“`}
+        onSelect={(media) => onStartSticker(pack.identifier, media)}
+        onPickFiles={() => onNewSticker(pack.identifier)}
+        onClose={() => setPicking(false)}
+      />
       <PackDetailOverlays pack={pack} packs={packs} stickers={realStickers} state={state} actions={actions} />
     </View>
   );

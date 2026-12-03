@@ -359,6 +359,10 @@ function AppContent() {
                 onActivatePack={handleActivatePack}
                 onNewSticker={handleNewStickerForPack}
                 onAdjustSticker={handleAdjustSticker}
+                onStartSticker={(packId, media) => {
+                  setEditorPackId(packId);
+                  setEditorMedia(media);
+                }}
               />
             )}
           </TabContent>
