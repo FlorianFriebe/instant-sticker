@@ -26,12 +26,16 @@ cd .\android
 Die fertige APK liegt danach unter `android/app/build/outputs/apk/release/app-release.apk`.
 
 ## Automatisches GitHub Release erstellen
-Sobald du ein Versions-Tag pusht (z. B. `v2.1.0`), baut der GitHub-Actions-Workflow `.github/workflows/release-apk.yml` automatisch **`Instant-Sticker.apk`** und hängt sie an das neue GitHub Release an:
+Jeder Push auf `main` mit Änderungen an der App (`src/`, `android/`, `App.tsx` …) startet den Workflow
+`.github/workflows/release-apk.yml`. Er baut und veröffentlicht ein neues GitHub Release mit zwei Dateien:
 
-```powershell
-git tag v2.1.0
-git push origin v2.1.0
-```
+- **`Instant-Sticker.apk`** zum direkten Installieren auf dem Handy,
+- **`Instant-Sticker.aab`** (App Bundle) zum Hochladen in die Google Play Console.
+
+Die Version ergibt sich automatisch: der Tag ist `v<Major.Minor aus app.json>.<Lauf-Nummer>` (z. B. `v2.1.53`),
+`versionName` ist derselbe Wert ohne `v`, und `versionCode` ist die Lauf-Nummer des Workflows. So ist jede
+`versionCode` höher als die vorige, was Google Play und Android-Updates verlangen. Lokale Builds ohne
+`-PappVersionCode` bekommen `versionCode 1` und `versionName 0.0.0-dev`.
 
 ## Release-Signatur (eigener Schlüssel)
 Release-APKs werden mit einem privaten Schlüssel signiert, der **nie im Repository liegt**. Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist wie die installierte App. Ohne eigenen Schlüssel könnte also jeder eine APK bauen, die sich über deine App installiert.
