@@ -318,7 +318,7 @@ object WebpStickerEngine {
       val rawBytes = openInputBytes(context, uri)
       val decoded = when {
         rawBytes != null && isGifHeader(rawBytes) ->
-          extractGifFrames(rawBytes, trimStartMs, trimEndMs)
+          extractGifFrames(rawBytes, trimStartMs, trimEndMs, onRead)
         rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
           extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
         else -> emptyList()
@@ -510,6 +510,9 @@ object WebpStickerEngine {
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
     onProgress.report(0f, "read", 0, 0)
+    val onRead = { done: Int, total: Int ->
+      onProgress.report(ExportProgress.readFraction(done, total), "read", done, total)
+    }
     val rawBytes = if (kind == "gif") {
       context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
     } else null
@@ -520,7 +523,7 @@ object WebpStickerEngine {
       rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
         extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
       else ->
-        extractVideoFrames(context, uri, trimStartMs, trimEndMs)
+        extractVideoFrames(context, uri, trimStartMs, trimEndMs, onRead = onRead)
     }
 
     if (sourceFrames.isEmpty()) {
@@ -612,7 +615,8 @@ object WebpStickerEngine {
   private fun extractGifFrames(
     gifBytes: ByteArray,
     trimStartMs: Long,
-    trimEndMs: Long
+    trimEndMs: Long,
+    onRead: (done: Int, total: Int) -> Unit = { _, _ -> }
   ): List<Pair<Bitmap, Int>> {
     val decoder = StandardGifDecoder(SimpleGifBitmapProvider())
     decoder.read(gifBytes)
@@ -630,6 +634,7 @@ object WebpStickerEngine {
     var elapsedMs = 0L
 
     for (i in 0 until totalCount) {
+      onRead(i + 1, totalCount)
       decoder.advance()
       val rawDelay = decoder.nextDelay
       val delay = if (rawDelay < 20) 80 else rawDelay
@@ -697,7 +702,8 @@ object WebpStickerEngine {
     trimStartMs: Long,
     trimEndMs: Long,
     maxFramesCap: Int = 60,
-    maxDecodeDim: Int = 960
+    maxDecodeDim: Int = 960,
+    onRead: (done: Int, total: Int) -> Unit = { _, _ -> }
   ): List<Pair<Bitmap, Int>> {
     val retriever = MediaMetadataRetriever()
     try {
@@ -750,6 +756,7 @@ object WebpStickerEngine {
         if (bmp != null) {
           frames.add(bmp to stepMs)
         }
+        onRead(i + 1, frameCount)
       }
       return frames
     } finally {

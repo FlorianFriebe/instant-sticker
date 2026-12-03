@@ -82,10 +82,36 @@ const sheetNoScroll = {
   },
 };
 
+const PERCENT_INSET_KEYS = new Set(['top', 'bottom', 'left', 'right']);
+
+const sheetNoPercentInset = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'No percentage top/bottom/left/right in sheets: React Native resolves them against the size minus padding.' },
+    schema: [],
+  },
+  create(context) {
+    const file = context.filename ?? context.getFilename();
+    if (!SHEET_FOLDERS.some((re) => re.test(file)) && !/Sheet\.tsx$/.test(file)) return {};
+    return {
+      Property(node) {
+        const key = node.key && (node.key.name ?? node.key.value);
+        if (!PERCENT_INSET_KEYS.has(key)) return;
+        if (node.value.type !== 'Literal' || typeof node.value.value !== 'string' || !node.value.value.endsWith('%')) return;
+        context.report({
+          node,
+          message: `Kein \`${key}: '…%'\` in Sheets: Prozent zählt ohne Padding, so verdeckt z. B. der Füller den unteren Inhalt. Feste Werte verwenden.`,
+        });
+      },
+    };
+  },
+};
+
 module.exports = {
   meta: { name: 'instant-sticker-sheets' },
   rules: {
     'modal-edge-to-edge': modalEdgeToEdge,
     'sheet-no-scroll': sheetNoScroll,
+    'sheet-no-percent-inset': sheetNoPercentInset,
   },
 };

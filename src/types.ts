@@ -210,7 +210,7 @@ export interface ExportProgressEvent {
   /** 0–1 over the whole export. */
   fraction: number;
   phase: 'read' | 'crop' | 'encode' | 'shrink';
-  /** Frames done and total in this phase (0 while reading). */
+  /** Frames done and total in this phase (both 0 before reading starts). */
   done: number;
   total: number;
 }

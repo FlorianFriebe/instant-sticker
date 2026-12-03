@@ -9,17 +9,22 @@ fun interface ExportProgress {
   fun report(fraction: Float, phase: String, done: Int, total: Int)
 
   companion object {
-    private const val READ_END = 0.1f
-    private const val CROP_END = 0.4f
+    // Reading video frames (one seek per frame) is the slowest step, so it
+    // gets the largest share; without it the ring sat at 0 for seconds.
+    private const val READ_END = 0.35f
+    private const val CROP_END = 0.55f
     private const val ENCODE_END = 0.92f
     private const val SHRINK_END = 0.98f
 
-    /** Cropping fills 10–40 %. */
+    /** Reading source frames fills 0–35 %. */
+    fun readFraction(done: Int, total: Int): Float = READ_END * part(done, total)
+
+    /** Cropping fills 35–55 %. */
     fun cropFraction(done: Int, total: Int): Float =
       READ_END + (CROP_END - READ_END) * part(done, total)
 
     /**
-     * The first encode fills 40–92 %; each smaller retry ([attempt] ≥ 1) moves
+     * The first encode fills 55–92 %; each smaller retry ([attempt] ≥ 1) moves
      * on within 92–98 %, so the ring never runs backwards.
      */
     fun encodeFraction(attempt: Int, done: Int, total: Int): Float {
