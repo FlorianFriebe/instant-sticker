@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<baseline version="1.0">
+    <file name="android/app/src/main/java/com/frieb/wasticker/CrashReport.kt">
+        <error line="17" column="3" source="standard:spacing-between-declarations-with-comments" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/HapticSpecs.kt">
+        <error line="51" column="32" source="standard:argument-list-wrapping" />
+        <error line="51" column="36" source="standard:argument-list-wrapping" />
+        <error line="56" column="32" source="standard:argument-list-wrapping" />
+        <error line="56" column="36" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/MainActivity.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/MainApplication.kt">
+        <error line="3" column="1" source="standard:import-ordering" />
+        <error line="22" column="1" source="standard:indent" />
+        <error line="23" column="1" source="standard:indent" />
+        <error line="24" column="1" source="standard:indent" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/MediaInspector.kt">
+        <error line="25" column="33" source="standard:argument-list-wrapping" />
+        <error line="25" column="41" source="standard:argument-list-wrapping" />
+        <error line="25" column="79" source="standard:argument-list-wrapping" />
+        <error line="25" column="85" source="standard:argument-list-wrapping" />
+        <error line="25" column="89" source="standard:binary-expression-wrapping" />
+        <error line="25" column="120" source="standard:max-line-length" />
+        <error line="25" column="123" source="standard:argument-list-wrapping" />
+        <error line="25" column="130" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/MemeTextStyle.kt">
+        <error line="46" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="48" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="73" column="5" source="standard:spacing-between-declarations-with-comments" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/OverlayPrefs.kt">
+        <error line="116" column="13" source="standard:statement-wrapping" />
+        <error line="116" column="62" source="standard:statement-wrapping" />
+        <error line="126" column="15" source="standard:statement-wrapping" />
+        <error line="126" column="67" source="standard:statement-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/PackArchive.kt">
+        <error line="20" column="3" source="standard:spacing-between-declarations-with-comments" />
+        <error line="41" column="26" source="standard:condition-wrapping" />
+        <error line="41" column="48" source="standard:condition-wrapping" />
+        <error line="42" column="64" source="standard:condition-wrapping" />
+        <error line="49" column="9" source="standard:wrapping" />
+        <error line="49" column="20" source="standard:wrapping" />
+        <error line="51" column="13" source="standard:wrapping" />
+        <error line="54" column="9" source="standard:wrapping" />
+        <error line="56" column="5" source="standard:wrapping" />
+        <error line="60" column="22" source="standard:statement-wrapping" />
+        <error line="60" column="33" source="standard:argument-list-wrapping" />
+        <error line="60" column="37" source="standard:argument-list-wrapping" />
+        <error line="60" column="39" source="standard:statement-wrapping" />
+        <error line="60" column="48" source="standard:parameter-list-wrapping" />
+        <error line="60" column="60" source="standard:parameter-list-wrapping" />
+        <error line="60" column="64" source="standard:statement-wrapping" />
+        <error line="60" column="91" source="standard:argument-list-wrapping" />
+        <error line="60" column="119" source="standard:argument-list-wrapping" />
+        <error line="60" column="121" source="standard:statement-wrapping" />
+        <error line="60" column="121" source="standard:max-line-length" />
+        <error line="61" column="21" source="standard:argument-list-wrapping" />
+        <error line="61" column="31" source="standard:argument-list-wrapping" />
+        <error line="61" column="32" source="standard:argument-list-wrapping" />
+        <error line="61" column="36" source="standard:binary-expression-wrapping" />
+        <error line="61" column="80" source="standard:argument-list-wrapping" />
+        <error line="61" column="121" source="standard:max-line-length" />
+        <error line="61" column="132" source="standard:argument-list-wrapping" />
+        <error line="69" column="29" source="standard:binary-expression-wrapping" />
+        <error line="69" column="68" source="standard:argument-list-wrapping" />
+        <error line="69" column="81" source="standard:argument-list-wrapping" />
+        <error line="69" column="82" source="standard:argument-list-wrapping" />
+        <error line="69" column="89" source="standard:function-literal" />
+        <error line="69" column="90" source="standard:wrapping" />
+        <error line="69" column="104" source="standard:argument-list-wrapping" />
+        <error line="69" column="106" source="standard:argument-list-wrapping" />
+        <error line="69" column="108" source="standard:function-literal" />
+        <error line="69" column="117" source="standard:function-literal" />
+        <error line="69" column="118" source="standard:wrapping" />
+        <error line="69" column="121" source="standard:max-line-length" />
+        <error line="69" column="135" source="standard:function-literal" />
+        <error line="109" column="19" source="standard:property-wrapping" />
+        <error line="109" column="34" source="standard:argument-list-wrapping" />
+        <error line="109" column="77" source="standard:argument-list-wrapping" />
+        <error line="109" column="120" source="standard:argument-list-wrapping" />
+        <error line="109" column="121" source="standard:argument-list-wrapping" />
+        <error line="109" column="121" source="standard:max-line-length" />
+        <error line="122" column="20" source="standard:condition-wrapping" />
+        <error line="122" column="49" source="standard:condition-wrapping" />
+        <error line="122" column="78" source="standard:condition-wrapping" />
+        <error line="123" column="36" source="standard:condition-wrapping" />
+        <error line="123" column="65" source="standard:condition-wrapping" />
+        <error line="124" column="37" source="standard:condition-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/PackBackup.kt">
+        <error line="23" column="3" source="standard:spacing-between-declarations-with-comments" />
+        <error line="37" column="13" source="standard:wrapping" />
+        <error line="37" column="21" source="standard:wrapping" />
+        <error line="39" column="17" source="standard:wrapping" />
+        <error line="42" column="13" source="standard:wrapping" />
+        <error line="44" column="9" source="standard:wrapping" />
+        <error line="68" column="22" source="standard:binary-expression-wrapping" />
+        <error line="68" column="95" source="standard:argument-list-wrapping" />
+        <error line="68" column="121" source="standard:max-line-length" />
+        <error line="68" column="132" source="standard:argument-list-wrapping" />
+        <error line="106" column="22" source="standard:statement-wrapping" />
+        <error line="106" column="33" source="standard:argument-list-wrapping" />
+        <error line="106" column="37" source="standard:argument-list-wrapping" />
+        <error line="106" column="39" source="standard:statement-wrapping" />
+        <error line="106" column="48" source="standard:parameter-list-wrapping" />
+        <error line="106" column="60" source="standard:parameter-list-wrapping" />
+        <error line="106" column="64" source="standard:statement-wrapping" />
+        <error line="106" column="93" source="standard:argument-list-wrapping" />
+        <error line="106" column="120" source="standard:argument-list-wrapping" />
+        <error line="106" column="121" source="standard:max-line-length" />
+        <error line="106" column="122" source="standard:statement-wrapping" />
+        <error line="107" column="21" source="standard:argument-list-wrapping" />
+        <error line="107" column="31" source="standard:argument-list-wrapping" />
+        <error line="107" column="32" source="standard:argument-list-wrapping" />
+        <error line="107" column="36" source="standard:binary-expression-wrapping" />
+        <error line="107" column="82" source="standard:argument-list-wrapping" />
+        <error line="107" column="121" source="standard:max-line-length" />
+        <error line="107" column="133" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/PackShare.kt">
+        <error line="14" column="16" source="standard:enum-wrapping" />
+        <error line="14" column="30" source="standard:enum-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/SmartCropDetector.kt">
+        <error line="40" column="17" source="standard:statement-wrapping" />
+        <error line="40" column="37" source="standard:statement-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/StickerCaptureWatcherService.kt">
+        <error line="297" column="15" source="standard:statement-wrapping" />
+        <error line="297" column="41" source="standard:statement-wrapping" />
+        <error line="377" column="13" source="standard:statement-wrapping" />
+        <error line="377" column="59" source="standard:statement-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/StickerFonts.kt">
+        <error line="17" column="1" source="standard:spacing-between-declarations-with-annotations" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/StickerGeometry.kt">
+        <error line="176" column="57" source="standard:multiline-if-else" />
+        <error line="177" column="10" source="standard:multiline-if-else" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/StickerPackStore.kt">
+        <error line="296" column="12" source="standard:multiline-if-else" />
+        <error line="307" column="12" source="standard:multiline-if-else" />
+        <error line="343" column="12" source="standard:multiline-if-else" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/StickerShare.kt">
+        <error line="48" column="16" source="standard:argument-list-wrapping" />
+        <error line="48" column="21" source="standard:argument-list-wrapping" />
+        <error line="48" column="46" source="standard:argument-list-wrapping" />
+        <error line="48" column="55" source="standard:argument-list-wrapping" />
+        <error line="48" column="61" source="standard:argument-list-wrapping" />
+        <error line="48" column="64" source="standard:argument-list-wrapping" />
+        <error line="48" column="68" source="standard:argument-list-wrapping" />
+        <error line="48" column="71" source="standard:argument-list-wrapping" />
+        <error line="48" column="76" source="standard:argument-list-wrapping" />
+        <error line="48" column="81" source="standard:argument-list-wrapping" />
+        <error line="48" column="118" source="standard:argument-list-wrapping" />
+        <error line="48" column="121" source="standard:argument-list-wrapping" />
+        <error line="48" column="121" source="standard:max-line-length" />
+        <error line="48" column="127" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/StickerWidgets.kt">
+        <error line="27" column="26" source="standard:argument-list-wrapping" />
+        <error line="27" column="47" source="standard:argument-list-wrapping" />
+        <error line="27" column="68" source="standard:argument-list-wrapping" />
+        <error line="76" column="16" source="standard:argument-list-wrapping" />
+        <error line="76" column="29" source="standard:argument-list-wrapping" />
+        <error line="76" column="37" source="standard:argument-list-wrapping" />
+        <error line="86" column="16" source="standard:argument-list-wrapping" />
+        <error line="86" column="22" source="standard:argument-list-wrapping" />
+        <error line="86" column="30" source="standard:argument-list-wrapping" />
+        <error line="96" column="17" source="standard:binary-expression-wrapping" />
+        <error line="96" column="49" source="standard:argument-list-wrapping" />
+        <error line="96" column="53" source="standard:argument-list-wrapping" />
+        <error line="96" column="56" source="standard:argument-list-wrapping" />
+        <error line="96" column="90" source="standard:argument-list-wrapping" />
+        <error line="96" column="94" source="standard:argument-list-wrapping" />
+        <error line="96" column="121" source="standard:argument-list-wrapping" />
+        <error line="96" column="121" source="standard:max-line-length" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/SubjectCutout.kt">
+        <error line="137" column="54" source="standard:multiline-if-else" />
+        <error line="138" column="12" source="standard:multiline-if-else" />
+        <error line="139" column="12" source="standard:multiline-if-else" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/WaStickerModule.kt">
+        <error line="107" column="12" source="standard:multiline-if-else" />
+        <error line="216" column="17" source="standard:wrapping" />
+        <error line="216" column="36" source="standard:wrapping" />
+        <error line="221" column="11" source="standard:wrapping" />
+        <error line="275" column="10" source="standard:condition-wrapping" />
+        <error line="275" column="11" source="standard:wrapping" />
+        <error line="279" column="44" source="standard:wrapping" />
+        <error line="406" column="50" source="standard:argument-list-wrapping" />
+        <error line="406" column="67" source="standard:argument-list-wrapping" />
+        <error line="406" column="88" source="standard:argument-list-wrapping" />
+        <error line="406" column="105" source="standard:argument-list-wrapping" />
+        <error line="406" column="121" source="standard:max-line-length" />
+        <error line="410" column="16" source="standard:multiline-if-else" />
+        <error line="452" column="20" source="standard:multiline-if-else" />
+        <error line="646" column="24" source="standard:binary-expression-wrapping" />
+        <error line="646" column="34" source="standard:binary-expression-wrapping" />
+        <error line="646" column="34" source="standard:argument-list-wrapping" />
+        <error line="646" column="52" source="standard:argument-list-wrapping" />
+        <error line="646" column="67" source="standard:argument-list-wrapping" />
+        <error line="646" column="69" source="standard:binary-expression-wrapping" />
+        <error line="646" column="103" source="standard:argument-list-wrapping" />
+        <error line="646" column="121" source="standard:max-line-length" />
+        <error line="646" column="123" source="standard:argument-list-wrapping" />
+        <error line="646" column="124" source="standard:argument-list-wrapping" />
+        <error line="689" column="50" source="standard:argument-list-wrapping" />
+        <error line="689" column="67" source="standard:argument-list-wrapping" />
+        <error line="689" column="88" source="standard:argument-list-wrapping" />
+        <error line="689" column="105" source="standard:argument-list-wrapping" />
+        <error line="689" column="121" source="standard:max-line-length" />
+        <error line="747" column="28" source="standard:binary-expression-wrapping" />
+        <error line="747" column="63" source="standard:argument-list-wrapping" />
+        <error line="747" column="68" source="standard:argument-list-wrapping" />
+        <error line="747" column="76" source="standard:argument-list-wrapping" />
+        <error line="747" column="103" source="standard:argument-list-wrapping" />
+        <error line="747" column="106" source="standard:argument-list-wrapping" />
+        <error line="747" column="112" source="standard:argument-list-wrapping" />
+        <error line="747" column="118" source="standard:argument-list-wrapping" />
+        <error line="747" column="121" source="standard:max-line-length" />
+        <error line="747" column="122" source="standard:argument-list-wrapping" />
+        <error line="1031" column="21" source="standard:parameter-list-wrapping" />
+        <error line="1031" column="45" source="standard:parameter-list-wrapping" />
+        <error line="1031" column="71" source="standard:parameter-list-wrapping" />
+        <error line="1031" column="87" source="standard:parameter-list-wrapping" />
+        <error line="1031" column="103" source="standard:parameter-list-wrapping" />
+        <error line="1031" column="119" source="standard:parameter-list-wrapping" />
+        <error line="1031" column="121" source="standard:max-line-length" />
+        <error line="1122" column="41" source="standard:wrapping" />
+        <error line="1127" column="18" source="standard:wrapping" />
+        <error line="1127" column="32" source="standard:wrapping" />
+        <error line="1129" column="9" source="standard:wrapping" />
+        <error line="1130" column="7" source="standard:wrapping" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/WebpAnimMuxer.kt">
+        <error line="144" column="24" source="standard:paren-spacing" />
+        <error line="144" column="39" source="standard:paren-spacing" />
+        <error line="145" column="24" source="standard:paren-spacing" />
+        <error line="145" column="49" source="standard:paren-spacing" />
+        <error line="148" column="24" source="standard:paren-spacing" />
+        <error line="148" column="35" source="standard:paren-spacing" />
+        <error line="149" column="24" source="standard:paren-spacing" />
+        <error line="149" column="35" source="standard:paren-spacing" />
+        <error line="150" column="24" source="standard:paren-spacing" />
+        <error line="150" column="49" source="standard:paren-spacing" />
+        <error line="151" column="24" source="standard:paren-spacing" />
+        <error line="151" column="50" source="standard:paren-spacing" />
+        <error line="152" column="24" source="standard:paren-spacing" />
+        <error line="152" column="50" source="standard:paren-spacing" />
+    </file>
+    <file name="android/app/src/main/java/com/frieb/wasticker/WebpStickerEngine.kt">
+        <error line="104" column="12" source="standard:multiline-if-else" />
+        <error line="238" column="12" source="standard:multiline-if-else" />
+        <error line="436" column="13" source="standard:statement-wrapping" />
+        <error line="436" column="33" source="standard:statement-wrapping" />
+        <error line="518" column="12" source="standard:multiline-if-else" />
+        <error line="551" column="27" source="standard:argument-list-wrapping" />
+        <error line="551" column="55" source="standard:argument-list-wrapping" />
+        <error line="551" column="62" source="standard:argument-list-wrapping" />
+        <error line="551" column="83" source="standard:argument-list-wrapping" />
+        <error line="551" column="86" source="standard:argument-list-wrapping" />
+        <error line="551" column="94" source="standard:argument-list-wrapping" />
+        <error line="551" column="101" source="standard:argument-list-wrapping" />
+        <error line="551" column="121" source="standard:max-line-length" />
+        <error line="551" column="122" source="standard:argument-list-wrapping" />
+        <error line="585" column="29" source="standard:argument-list-wrapping" />
+        <error line="585" column="59" source="standard:argument-list-wrapping" />
+        <error line="585" column="68" source="standard:argument-list-wrapping" />
+        <error line="585" column="75" source="standard:argument-list-wrapping" />
+        <error line="585" column="90" source="standard:argument-list-wrapping" />
+        <error line="585" column="93" source="standard:argument-list-wrapping" />
+        <error line="585" column="100" source="standard:argument-list-wrapping" />
+        <error line="585" column="107" source="standard:argument-list-wrapping" />
+        <error line="585" column="121" source="standard:max-line-length" />
+        <error line="585" column="122" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="android/app/src/test/java/com/frieb/wasticker/MemeTextStyleTest.kt">
+        <error line="83" column="18" source="standard:argument-list-wrapping" />
+        <error line="83" column="24" source="standard:argument-list-wrapping" />
+        <error line="83" column="50" source="standard:argument-list-wrapping" />
+        <error line="83" column="66" source="standard:argument-list-wrapping" />
+        <error line="83" column="81" source="standard:argument-list-wrapping" />
+        <error line="83" column="97" source="standard:argument-list-wrapping" />
+        <error line="83" column="113" source="standard:argument-list-wrapping" />
+        <error line="83" column="116" source="standard:argument-list-wrapping" />
+        <error line="83" column="121" source="standard:max-line-length" />
+        <error line="83" column="122" source="standard:argument-list-wrapping" />
+    </file>
+    <file name="android/app/src/test/java/com/frieb/wasticker/PackArchiveTest.kt">
+        <error line="41" column="54" source="standard:statement-wrapping" />
+        <error line="41" column="106" source="standard:statement-wrapping" />
+        <error line="42" column="42" source="standard:statement-wrapping" />
+        <error line="42" column="60" source="standard:statement-wrapping" />
+        <error line="50" column="37" source="standard:statement-wrapping" />
+        <error line="50" column="72" source="standard:statement-wrapping" />
+        <error line="50" column="90" source="standard:statement-wrapping" />
+        <error line="50" column="106" source="standard:statement-wrapping" />
+    </file>
+    <file name="android/app/src/test/java/com/frieb/wasticker/PackBackupTest.kt">
+        <error line="52" column="37" source="standard:statement-wrapping" />
+        <error line="52" column="74" source="standard:statement-wrapping" />
+        <error line="52" column="99" source="standard:statement-wrapping" />
+        <error line="52" column="115" source="standard:statement-wrapping" />
+    </file>
+</baseline>

@@ -113,6 +113,7 @@ npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
 npm test                     # JS-Unit-Tests (Jest, src/__tests__/*.test.ts)
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
+ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml   # Kotlin-Lint (ktlint 1.5.0)
 cd android && ./gradlew :app:assembleDebug       # Debug-APK
 ```
 
