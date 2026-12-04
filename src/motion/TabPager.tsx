@@ -1,9 +1,10 @@
 import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Motion } from '../theme';
+import { glide } from './glide';
 import { haptic } from './haptics';
 import { rubberBand, swipeTarget } from './rubberBand';
 
@@ -33,7 +34,7 @@ interface TabPagerProps<K extends string> {
  * Main tabs side by side: switching slides the whole visible screen (header
  * included) to the side and the next one follows right behind it. A horizontal
  * swipe anywhere drags the pages along, with resistance past the first and last
- * page; a tap on a tab and a released swipe both end on `Motion.heavy`.
+ * page; a tap on a tab and a released swipe both end on `glide()`.
  * All pages stay mounted, so each keeps its scroll position.
  */
 export function TabPager<K extends string>({ keys, active, onSelect, renderPage, renderBackdrop, style }: TabPagerProps<K>) {
@@ -50,7 +51,7 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
   });
 
   useEffect(() => {
-    position.set(withSpring(activeIndex, Motion.heavy));
+    position.set(glide(activeIndex));
   }, [activeIndex, position]);
 
   const settleOn = (index: number) => {
@@ -93,7 +94,7 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
         Motion.swipeCommitFraction,
         Motion.swipeCommitVelocity,
       );
-      position.set(withSpring(target, Motion.heavy));
+      position.set(glide(target));
       scheduleOnRN(settleOn, target);
     },
   });

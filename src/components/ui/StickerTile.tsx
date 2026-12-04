@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Radii, TileLayout } from '../../theme';
+import { Motion, Radii, TileLayout } from '../../theme';
 
 interface StickerTileProps {
   uri: string;
@@ -58,6 +58,7 @@ export function StickerTile({
       accessibilityRole="button"
       accessibilityState={{ selected }}
       accessibilityLabel={accessibilityLabel}
+      pressedScale={Motion.pressScaleDeep}
       style={tileStyle}
     >
       {body}

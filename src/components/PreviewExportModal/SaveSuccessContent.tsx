@@ -6,10 +6,12 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { CreateStickerResult } from '../../types';
 import { Button } from '../ui';
-import { StickerFrames } from './StickerFrames';
+import { SavedHero } from './SavedHero';
 
 interface SaveSuccessContentProps {
   result: CreateStickerResult;
+  /** Stickers in the pack including the new one (drives the counter, E3). */
+  countAfter: number;
   frames: string[];
   activeFrameIdx: number;
   canDeleteOriginal: boolean;
@@ -24,8 +26,6 @@ interface SaveSuccessContentProps {
 
 type WaState = 'idle' | 'asking' | 'added' | 'declined';
 
-const ART = 200;
-const BADGE = 46;
 
 /**
  * Steps 2 and 3 of the save sheet: the sticker large, then "In WhatsApp
@@ -33,6 +33,7 @@ const BADGE = 46;
  */
 export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
   result,
+  countAfter,
   frames,
   activeFrameIdx,
   canDeleteOriginal,
@@ -57,15 +58,12 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
   return (
     <>
       <View style={styles.hero}>
-        <View>
-          <View style={[styles.art, { backgroundColor: colors.segment }]}>
-            <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={ART} />
-          </View>
-          <View style={[styles.badge, { backgroundColor: colors.accent, borderColor: colors.sheet }]}>
-            <Check size={22} color={colors.accentOn} weight="bold" />
-          </View>
-        </View>
-        <Text style={[styles.caption, { color: colors.textSecondary }]}>In „{result.packName}“ gespeichert</Text>
+        <SavedHero
+          packName={result.packName}
+          countAfter={countAfter}
+          frames={frames}
+          activeFrameIdx={activeFrameIdx}
+        />
         {inWhatsApp && (
           <View style={[styles.pill, { backgroundColor: colors.successSurface }]}>
             <Check size={14} color={colors.success} weight="bold" />
@@ -132,18 +130,6 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: Space.sm, paddingTop: Space.sm },
-  art: { width: ART, height: ART, borderRadius: Radii.card, overflow: 'hidden' },
-  badge: {
-    position: 'absolute',
-    right: -Space.sm,
-    bottom: -Space.sm,
-    width: BADGE,
-    height: BADGE,
-    borderRadius: BADGE / 2,
-    borderWidth: 4,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   caption: { marginTop: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.md, textAlign: 'center' },
   pill: {
     flexDirection: 'row',

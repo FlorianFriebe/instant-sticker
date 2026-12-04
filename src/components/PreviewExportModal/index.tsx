@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, Check, House } from 'phosphor-react-native';
+import { CaretLeft, House } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
-import { BottomSheet, Button, GlassButton } from '../ui';
+import { BottomSheet, GlassButton } from '../ui';
 import { DiscardDialog } from './DiscardDialog';
 import { EmojiPicker } from './EmojiPicker';
 import { ExportProgressContent } from './ExportProgressContent';
@@ -15,7 +15,9 @@ import { PackFullSheet } from './PackFullSheet';
 import { TooLargeSheet } from './TooLargeSheet';
 import { PackPicker } from './PackPicker';
 import { PreviewStage } from './PreviewStage';
+import { SaveButton } from './SaveButton';
 import { SaveSuccessContent } from './SaveSuccessContent';
+import { MAX_STICKERS_PER_PACK } from './packLimits';
 import { useFrameLoop } from './useFrameLoop';
 
 interface PreviewExportModalProps {
@@ -107,6 +109,15 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
 
+  // E3: the pack's sticker count when saving started; the success sheet counts up from it.
+  const [countBefore, setCountBefore] = useState(0);
+  const [wasSaving, setWasSaving] = useState(saving);
+  if (saving !== wasSaving) {
+    setWasSaving(saving);
+    if (saving) setCountBefore(packs.find((p) => p.identifier === selectedPackId)?.realStickerCount ?? 0);
+  }
+  const countAfter = Math.min(MAX_STICKERS_PER_PACK, countBefore + 1);
+
   const handleCreate = () => {
     const clean = newPackName.trim();
     if (!clean) return;
@@ -163,12 +174,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
               onCreate={handleCreate}
             />
             <EmojiPicker selectedEmoji={selectedEmoji} onSelectEmoji={onSelectEmoji} />
-            <Button
-              label="Sticker speichern"
-              onPress={onSave}
-              disabled={saving}
-              icon={<Check size={20} color={colors.accentOn} weight="bold" />}
-            />
+            <SaveButton busy={saving || saveResult != null} onSave={onSave} />
           </BottomSheet>
 
           {fullPack && !saving && !saveResult && (
@@ -216,6 +222,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                 {saveResult ? (
                   <SaveSuccessContent
                     result={saveResult}
+                    countAfter={countAfter}
                     frames={previewFrames}
                     activeFrameIdx={activeFrameIdx}
                     canDeleteOriginal={canDeleteOriginal}

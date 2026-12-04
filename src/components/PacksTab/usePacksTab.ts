@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Alert } from 'react-native';
-import { haptic } from '../../motion';
+import { haptic, type WindowRect } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
 import type { StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { usePendingDelete } from './usePendingDelete';
@@ -40,6 +40,10 @@ export function usePacksTab({
   const [renameText, setRenameText] = useState('');
   /** Sticker shown in the full-screen view (short tap), by file name. */
   const [viewing, setViewing] = useState<string | null>(null);
+  /** Where the tapped tile sits on screen; the full-screen view grows out of it (U2). */
+  const [viewerOrigin, setViewerOrigin] = useState<WindowRect | null>(null);
+  /** Where the tapped pack card sits on screen; the pack grows out of it (U2). */
+  const [packOrigin, setPackOrigin] = useState<WindowRect | null>(null);
   const [multiSelectMode, setMultiSelectMode] = useState(false);
   const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
@@ -52,6 +56,8 @@ export function usePacksTab({
   if (openRequest && openRequest.at !== handledRequest) {
     setHandledRequest(openRequest.at);
     setSelectedPackId(openRequest.packId);
+    setPackOrigin(null);
+    setViewerOrigin(null);
     setViewing(openRequest.fileName);
     setMultiSelectMode(false);
     setRenaming(false);
@@ -152,10 +158,11 @@ export function usePacksTab({
   };
 
   /** Short tap: toggles in the action mode, otherwise opens the full-screen view. */
-  const pressSticker = (sticker: StickerItemInfo) => {
+  const pressSticker = (sticker: StickerItemInfo, origin: WindowRect | null = null) => {
     if (multiSelectMode) {
       toggleMultiFile(sticker.fileName);
     } else {
+      setViewerOrigin(origin);
       setViewing(sticker.fileName);
     }
   };
@@ -171,7 +178,11 @@ export function usePacksTab({
 
   return {
     activePack,
-    openPack: setSelectedPackId,
+    packOrigin,
+    openPack: (packId: string, origin: WindowRect | null = null) => {
+      setPackOrigin(origin);
+      setSelectedPackId(packId);
+    },
     closePack,
     // list view
     creating,
@@ -197,6 +208,7 @@ export function usePacksTab({
     renamePack: onRenamePack,
     setTrayIcon: onSetPackTrayIcon,
     viewing,
+    viewerOrigin,
     setViewing,
     multiSelectMode,
     toggleMultiSelectMode,

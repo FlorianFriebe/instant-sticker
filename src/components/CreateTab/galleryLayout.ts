@@ -12,7 +12,9 @@ export const FILTERS: { id: GalleryFilter; label: string }[] = [
 export const PAGE_SIZE = 48;
 const SCREEN_W = Dimensions.get('window').width;
 export const TILE_GAP = Space.sm;
-export const TILE_SIZE = Math.floor((SCREEN_W - Space.lg * 2 - TILE_GAP * 2) / 3);
+/** Columns of the gallery grid. */
+export const GALLERY_COLUMNS = 3;
+export const TILE_SIZE = Math.floor((SCREEN_W - Space.lg * 2 - TILE_GAP * (GALLERY_COLUMNS - 1)) / GALLERY_COLUMNS);
 
 /** New-captures card: 5 columns, at most 2 rows until expanded. */
 export const INBOX_COLUMNS = 5;

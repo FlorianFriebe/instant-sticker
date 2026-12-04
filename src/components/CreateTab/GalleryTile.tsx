@@ -1,49 +1,51 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Heart } from 'phosphor-react-native';
+import Animated from 'react-native-reanimated';
+import { diagonalIn, PressableScale } from '../../motion';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
-import { TILE_SIZE, formatDuration } from './galleryLayout';
+import { GALLERY_COLUMNS, TILE_SIZE, formatDuration } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
 
 interface GalleryTileProps {
   item: GalleryMediaItem;
   onPress: () => void;
+  /** Position while the gallery builds up for the first time (C3); -1 = no intro. */
+  introIndex?: number;
 }
 
 const FAV_SIZE = 22;
 
 /** One rounded square in the 3-column gallery grid. */
-export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress }) => {
+export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress, introIndex = -1 }) => {
   const { colors } = useTheme();
   return (
-    <Pressable
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={mediaLabel(item)}
-      accessibilityHint="Öffnet den Editor"
-      style={({ pressed }) => [
-        styles.tile,
-        { backgroundColor: colors.thumb, opacity: pressed ? 0.78 : 1 },
-      ]}
-    >
-      <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" />
-      {item.isFavorite && (
-        <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
-          <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
-        </View>
-      )}
-      {item.kind !== 'static' && (
-        <View
-          style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}
-        >
-          <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
-            {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
-          </Text>
-        </View>
-      )}
-    </Pressable>
+    <Animated.View entering={diagonalIn(introIndex, GALLERY_COLUMNS)}>
+      <PressableScale
+        onPress={onPress}
+        pressedScale={Motion.pressScaleDeep}
+        accessibilityRole="button"
+        accessibilityLabel={mediaLabel(item)}
+        accessibilityHint="Öffnet den Editor"
+        style={[styles.tile, { backgroundColor: colors.thumb }]}
+      >
+        <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" />
+        {item.isFavorite && (
+          <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
+            <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
+          </View>
+        )}
+        {item.kind !== 'static' && (
+          <View style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+            <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
+              {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
+            </Text>
+          </View>
+        )}
+      </PressableScale>
+    </Animated.View>
   );
 };
 

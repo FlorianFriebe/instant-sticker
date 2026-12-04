@@ -22,6 +22,7 @@ export const PackDetailOverlays: React.FC<PackDetailOverlaysProps> = ({ pack, pa
     <StickerViewer
       stickers={stickers}
       fileName={state.viewing}
+      origin={state.viewerOrigin}
       onClose={() => state.setViewing(null)}
       onShare={(s) => actions.shareStickers([s.fileName])}
       onCopy={(s) => actions.startCopy([s.fileName])}

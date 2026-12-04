@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
-import { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
-import { Motion } from '../theme';
+import { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { glide } from './glide';
 
 /** Layout changes (dp) smaller than this don't move the indicator. */
 const RELAYOUT_PX = 6;
@@ -27,7 +27,7 @@ export interface SlidingIndicator {
 
 /**
  * One indicator (pill, thumb or underline) that glides between items instead of
- * jumping. Both edges use the same heavy, non-bouncing curve (`Motion.heavy`),
+ * jumping. Both edges use the same base curve (`glide()`),
  * so a tap and a released swipe end exactly the same way.
  */
 export function useSlidingIndicator(keys: readonly string[], activeKey: string): SlidingIndicator {
@@ -55,8 +55,8 @@ export function useSlidingIndicator(keys: readonly string[], activeKey: string):
         visible.set(1);
         return;
       }
-      left.set(withSpring(toLeft, Motion.heavy));
-      right.set(withSpring(toRight, Motion.heavy));
+      left.set(glide(toLeft));
+      right.set(glide(toRight));
     },
     [left, right, visible],
   );

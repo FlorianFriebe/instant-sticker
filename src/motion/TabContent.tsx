@@ -1,7 +1,8 @@
 import React from 'react';
 import type { StyleProp, ViewStyle } from 'react-native';
-import Animated, { withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { withTiming } from 'react-native-reanimated';
 import { Motion } from '../theme';
+import { glide } from './glide';
 
 interface TabContentProps {
   /** Changing the key swaps the content and plays the entering animation. */
@@ -21,7 +22,7 @@ export function TabContent({ tabKey, direction, style, children }: TabContentPro
       initialValues: { opacity: 0, transform: [{ translateX: shift }] },
       animations: {
         opacity: withTiming(1, { duration: Motion.fadeMs }),
-        transform: [{ translateX: withSpring(0, Motion.heavy) }],
+        transform: [{ translateX: glide(0) }],
       },
     };
   };

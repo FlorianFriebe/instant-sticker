@@ -10,3 +10,5 @@ export { StickerFangIcon } from './StickerFangIcon';
 export { SheetModal } from './SheetModal';
 export { StickerTile } from './StickerTile';
 export { Toast } from './Toast';
+export { Confetti } from './Confetti';
+export { RollingNumber } from './RollingNumber';

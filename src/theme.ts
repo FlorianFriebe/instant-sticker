@@ -251,8 +251,17 @@ export const Space = {
 const HEAVY = { damping: 46, stiffness: 210, mass: 1.6, overshootClamping: true } as const;
 
 export const Motion = {
-  /** Every movement in the app uses the same heavy, non-bouncing curve. */
+  /**
+   * Former base curve ("heavy stone"), kept for reference. Since 2026-12-04 the
+   * base curve is `glide` (K3 in the micro-interaction catalogue).
+   */
   heavy: HEAVY,
+  /**
+   * Base curve of every movement (Flori, 2026-12-04, K3 "weich auslaufend"):
+   * starts quickly and eases out smoothly, no overshoot. Use `glide()` from
+   * src/motion, which applies it with `withTiming`.
+   */
+  glide: { duration: 420, bezier: [0.2, 0.8, 0.2, 1] as const },
   /**
    * Snapping onto a detent (ruler stop, sheet open/closed, trim handle): firm and
    * short (~120 ms). Clamped, so it lands hard without any wobble.
@@ -262,6 +271,8 @@ export const Motion = {
   press: { damping: 40, stiffness: 400, mass: 1, overshootClamping: true },
   /** Scale of a pressed button, tab or chip: barely smaller. */
   pressScale: 0.98,
+  /** Scale of a pressed tile, card or large button (D2 "tief eindrücken"): clearly gives way. */
+  pressScaleDeep: 0.9,
   /** Opacity of a pressed button, so it looks pushed in. */
   pressOpacity: 0.85,
   /** Rubber-band stiffness past an edge (0..1, lower = more resistance). */
@@ -278,6 +289,26 @@ export const Motion = {
   rulerDeceleration: 0.996,
   /** Ruler: the needle widens for this long when the value snaps onto a stop (ms). */
   snapPulseMs: 70,
+  /** Radar wave of the running Sticker-Fang pill (L1): one wave grows this long … */
+  radarWaveMs: 1400,
+  /** … then the pill rests this long before the next one (about every 3 s). */
+  radarPauseMs: 1600,
+  /** Size of a wave at its end, relative to the icon circle. */
+  radarWaveScale: 2.4,
+  /** C3: delay between neighbouring diagonals when a grid builds up (ms). */
+  listStaggerMs: 45,
+  /** C3: only this many items take part; later ones appear at once. */
+  listStaggerMax: 18,
+  /** Grid/list entering and leaving items (C3, C4, C6) take this long (ms). */
+  listItemMs: 300,
+  /** E3: the saved sticker flies into its pack this long (ms) … */
+  flightMs: 650,
+  /** … after the success sheet had this long to settle (ms). */
+  flightDelayMs: 250,
+  /** E5: confetti bursts out for this long (ms). */
+  confettiMs: 900,
+  /** U1: the save button turns into a ring this long before saving starts (ms). */
+  saveMorphMs: 320,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
@@ -301,6 +332,16 @@ export const Elevation = {
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */
+/** Orange header of the main tabs (Erstellen, Packs). */
+export const HeaderLayout = {
+  /**
+   * Height of the header's content row on every main tab (the Sticker-Fang pill
+   * is this tall). Same height on both tabs, so the orange bar never changes
+   * size when switching tabs; only its contents slide.
+   */
+  row: 60,
+} as const;
+
 export const SheetLayout = {
   /** Height of the strip at the top that closes on tap and drags the sheet. */
   grabZone: 48,

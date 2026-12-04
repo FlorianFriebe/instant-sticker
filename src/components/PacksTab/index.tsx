@@ -1,5 +1,6 @@
 import React from 'react';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
+import { GrowFromCard } from './GrowFromCard';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
 import { usePacksTab } from './usePacksTab';
@@ -39,16 +40,18 @@ export const PacksTab: React.FC<PacksTabProps> = ({
 
   if (state.activePack) {
     return (
-      <PackDetailView
-        pack={state.activePack}
-        packs={packs}
-        onRefresh={actions.onRefresh}
-        state={state}
-        onActivatePack={onActivatePack}
-        onNewSticker={onNewSticker}
-        onAdjustSticker={onAdjustSticker}
-        onStartSticker={onStartSticker}
-      />
+      <GrowFromCard key={state.activePack.identifier} origin={state.packOrigin}>
+        <PackDetailView
+          pack={state.activePack}
+          packs={packs}
+          onRefresh={actions.onRefresh}
+          state={state}
+          onActivatePack={onActivatePack}
+          onNewSticker={onNewSticker}
+          onAdjustSticker={onAdjustSticker}
+          onStartSticker={onStartSticker}
+        />
+      </GrowFromCard>
     );
   }
 

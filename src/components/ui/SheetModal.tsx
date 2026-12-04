@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, type LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
+import { glide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Motion } from '../../theme';
 
 interface SheetModalProps {
   visible: boolean;
@@ -83,10 +83,11 @@ function useSheetSlide(visible: boolean, enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
     if (visible) {
-      progress.set(withSpring(1, Motion.heavy));
+      progress.set(glide(1));
     } else {
       progress.set(
-        withSpring(0, Motion.heavy, (done) => {
+        glide(0, (done) => {
+          'worklet';
           if (done) scheduleOnRN(setMounted, false);
         })
       );

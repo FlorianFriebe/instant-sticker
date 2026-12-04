@@ -1,16 +1,10 @@
-import React, { useState } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import React, { useRef, useState } from 'react';
+import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { Plus } from 'phosphor-react-native';
-import { haptic } from '../../motion';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
+import { haptic, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
@@ -25,7 +19,7 @@ import type { PacksTabState } from './usePacksTab';
 /** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
 /** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
-export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + ICON_BTN;
+export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + HeaderLayout.row;
 const ICON_SIZE = 20;
 
 interface PackListViewProps {
@@ -44,6 +38,10 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
   const packShare = useShareSheet(sharePack);
   const closeMenu = () => setMenuPackId(null);
+  const cards = useRef(new Map<string, ViewHandle>());
+  // U2: the pack grows out of its card, so the card's place on screen goes along.
+  const openPack = (packId: string) =>
+    measureRect(cards.current.get(packId) ?? null, (rect) => state.openPack(packId, rect));
 
   return (
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
@@ -75,18 +73,30 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
             />
           }
         >
-          {packs.map((pack) => (
-            <PackCard
-              key={pack.identifier}
-              pack={pack}
-              onPress={() => state.openPack(pack.identifier)}
-              onLongPress={() => {
-                haptic('dragStart');
-                setMenuPackId(pack.identifier);
-              }}
-              onUpdate={() => onActivatePack(pack.identifier)}
-            />
-          ))}
+          {/* A new pack pops in (C6); a deleted one shrinks away and the rest move up (C4). */}
+          <LayoutAnimationConfig skipEntering>
+            {packs.map((pack) => (
+              <Animated.View key={pack.identifier} entering={popIn} exiting={shrinkOut} layout={listLayout}>
+                <View
+                  collapsable={false}
+                  ref={(v) => {
+                    if (v) cards.current.set(pack.identifier, v);
+                    else cards.current.delete(pack.identifier);
+                  }}
+                >
+                  <PackCard
+                    pack={pack}
+                    onPress={() => openPack(pack.identifier)}
+                    onLongPress={() => {
+                      haptic('dragStart');
+                      setMenuPackId(pack.identifier);
+                    }}
+                    onUpdate={() => onActivatePack(pack.identifier)}
+                  />
+                </View>
+              </Animated.View>
+            ))}
+          </LayoutAnimationConfig>
         </ScrollView>
       )}
 
@@ -146,6 +156,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingTop: STATUS_BAR_INSET + Space.lg,
     paddingBottom: Space.lg,
+    // As tall as the home header, so the orange bar keeps its size between tabs.
+    minHeight: PACKS_HEADER_HEIGHT,
   },
   title: {
     flex: 1,
