@@ -12,7 +12,6 @@ import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
-import { TabHeaderBackdrop } from './src/components/TabHeaderBackdrop';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
@@ -20,7 +19,7 @@ import { useAppBootstrap } from './src/app/useAppBootstrap';
 import { useEditorLauncher } from './src/app/useEditorLauncher';
 import { usePacks } from './src/app/usePacks';
 import { useStickerCatch } from './src/app/useStickerCatch';
-import { TabContent, useTabDirection } from './src/motion';
+import { TabPager } from './src/motion';
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
@@ -33,7 +32,6 @@ installJsErrorLogging();
 function AppContent() {
   const { colors, isDark } = useTheme();
   const [activeTab, setActiveTab] = useState<MainTab>('create');
-  const tabDirection = useTabDirection(MAIN_TABS, activeTab);
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const packs = usePacks();
@@ -54,7 +52,11 @@ function AppContent() {
   const openTabFromWidget = useCallback(
     (request: WidgetRequest) => {
       if (request.kind === 'sticker') {
-        setWidgetSticker({ packId: request.packId, fileName: request.fileName, at: Date.now() });
+        setWidgetSticker({
+          packId: request.packId,
+          fileName: request.fileName,
+          at: Date.now(),
+        });
         setActiveTab('packs');
         refreshPacks();
         return;
@@ -65,6 +67,14 @@ function AppContent() {
     [refreshPacks]
   );
   useWidgetTabRequests(openTabFromWidget);
+
+  const selectTab = useCallback(
+    (tab: MainTab) => {
+      setActiveTab(tab);
+      if (tab === 'packs') refreshPacks();
+    },
+    [refreshPacks]
+  );
 
   // System back on the Packs tab returns to "Erstellen"; there it leaves the app.
   useBackLayer(activeTab === 'packs' && !editorMedia, () => setActiveTab('create'), BackLevels.tab);
@@ -81,8 +91,7 @@ function AppContent() {
   // themselves; the editor still gets the top inset from here.
   const onboarding = showOnboarding === true && !editorMedia;
   const headerUnderStatusBar = !editorMedia && !onboarding;
-  const lightStatusBar =
-    Boolean(editorMedia) || isDark || (activeTab === 'create' && !onboarding);
+  const lightStatusBar = Boolean(editorMedia) || isDark || (activeTab === 'create' && !onboarding);
 
   return (
     <SafeAreaView
@@ -95,10 +104,7 @@ function AppContent() {
       <StatusBar barStyle={lightStatusBar ? 'light-content' : 'dark-content'} />
 
       {showOnboarding === null && !editorMedia ? null : onboarding ? (
-        <Onboarding
-          onDone={finishOnboarding}
-          onWatcherChanged={capture.setWatcherRunning}
-        />
+        <Onboarding onDone={finishOnboarding} onWatcherChanged={capture.setWatcherRunning} />
       ) : editorMedia ? (
         <EditorScreen
           key={editorMedia.uri}
@@ -117,48 +123,48 @@ function AppContent() {
         />
       ) : (
         <View style={styles.shell}>
-          <TabHeaderBackdrop active={activeTab} />
-          <TabContent tabKey={activeTab} direction={tabDirection} style={styles.body}>
-            {activeTab === 'create' ? (
-              <CreateTab
-                capturedInbox={capture.capturedInbox}
-                watcherRunning={capture.watcherRunning}
-                onSelectMedia={(m) => editor.openEditor(m)}
-                onToggleWatcher={capture.toggleWatcher}
-                onOpenSystemPicker={editor.openSystemPicker}
-                onOpenSettings={() => {
-                  refreshInboxAndSettings();
-                  setSettingsOpen(true);
-                }}
-                onRefreshInbox={refreshInboxAndSettings}
-                onRemoveInboxItem={capture.removeInboxItem}
-                onClearInbox={capture.clearInbox}
-              />
-            ) : (
-              <PacksTab
-                packs={packs.packs}
-                onRefresh={refreshPacks}
-                onCreatePack={packs.createPack}
-                onRenamePack={packs.renamePack}
-                onDeletePack={packs.deletePack}
-                onDeleteSticker={packs.deleteSticker}
-                onSetPackTrayIcon={packs.setPackTrayIcon}
-                onActivatePack={packs.activatePack}
-                onNewSticker={editor.newStickerForPack}
-                onAdjustSticker={editor.adjustSticker}
-                openRequest={widgetSticker}
-                onStartSticker={(packId, media) => editor.openEditor(media, packId)}
-              />
-            )}
-          </TabContent>
-
-          <BottomNav
+          <TabPager
+            keys={MAIN_TABS}
             active={activeTab}
-            onSelect={(tab) => {
-              setActiveTab(tab);
-              if (tab === 'packs') refreshPacks();
-            }}
+            onSelect={selectTab}
+            style={styles.body}
+            renderPage={(tab, isActive) =>
+              tab === 'create' ? (
+                <CreateTab
+                  capturedInbox={capture.capturedInbox}
+                  watcherRunning={capture.watcherRunning}
+                  onSelectMedia={(m) => editor.openEditor(m)}
+                  onToggleWatcher={capture.toggleWatcher}
+                  onOpenSystemPicker={editor.openSystemPicker}
+                  onOpenSettings={() => {
+                    refreshInboxAndSettings();
+                    setSettingsOpen(true);
+                  }}
+                  onRefreshInbox={refreshInboxAndSettings}
+                  onRemoveInboxItem={capture.removeInboxItem}
+                  onClearInbox={capture.clearInbox}
+                />
+              ) : (
+                <PacksTab
+                  active={isActive}
+                  packs={packs.packs}
+                  onRefresh={refreshPacks}
+                  onCreatePack={packs.createPack}
+                  onRenamePack={packs.renamePack}
+                  onDeletePack={packs.deletePack}
+                  onDeleteSticker={packs.deleteSticker}
+                  onSetPackTrayIcon={packs.setPackTrayIcon}
+                  onActivatePack={packs.activatePack}
+                  onNewSticker={editor.newStickerForPack}
+                  onAdjustSticker={editor.adjustSticker}
+                  openRequest={widgetSticker}
+                  onStartSticker={(packId, media) => editor.openEditor(media, packId)}
+                />
+              )
+            }
           />
+
+          <BottomNav active={activeTab} onSelect={selectTab} />
         </View>
       )}
 
@@ -171,10 +177,7 @@ function AppContent() {
         />
       )}
 
-      <WhatsAppMissingDialog
-        visible={packs.whatsAppMissing}
-        onClose={packs.closeWhatsAppMissing}
-      />
+      <WhatsAppMissingDialog visible={packs.whatsAppMissing} onClose={packs.closeWhatsAppMissing} />
 
       <SettingsModal
         visible={settingsOpen}
@@ -210,8 +213,7 @@ const styles = StyleSheet.create({
   },
   safe: {
     flex: 1,
-    paddingTop:
-      Platform.OS === 'android' ? (StatusBar.currentHeight ?? 32) + 4 : 0,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 32) + 4 : 0,
   },
   safeNoInset: {
     paddingTop: 0,

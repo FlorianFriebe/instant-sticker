@@ -5,6 +5,8 @@ import { PackListView } from './PackListView';
 import { usePacksTab } from './usePacksTab';
 
 interface PacksTabProps {
+  /** The tab is on screen (it stays mounted beside "Erstellen"). */
+  active?: boolean;
   packs: StickerPackInfo[];
   onRefresh: () => Promise<void> | void;
   onCreatePack: (name: string, animated: boolean) => void;
@@ -30,9 +32,10 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   onAdjustSticker,
   onStartSticker,
   openRequest = null,
+  active = true,
   ...actions
 }) => {
-  const state = usePacksTab({ packs, openRequest, ...actions });
+  const state = usePacksTab({ packs, openRequest, active, ...actions });
 
   if (state.activePack) {
     return (

@@ -4,7 +4,7 @@ import { FolderOpen, GearSix } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';
-import { STICKER_FANG_HEIGHT, StickerFangToggle } from './StickerFangToggle';
+import { StickerFangToggle } from './StickerFangToggle';
 
 interface MainHeaderProps {
   watcherRunning: boolean;
@@ -16,8 +16,6 @@ interface MainHeaderProps {
 const GLASS_SIZE = 44;
 const ICON_SIZE = 20;
 const STATUS_BAR = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
-/** Full height of the orange header, status bar included (see TabHeaderBackdrop). */
-export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + Math.max(GLASS_SIZE, STICKER_FANG_HEIGHT);
 
 /** Orange header of the main view: files, the big Sticker-Fang toggle, settings. */
 export const MainHeader: React.FC<MainHeaderProps> = ({

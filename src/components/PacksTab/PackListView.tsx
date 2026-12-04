@@ -24,8 +24,6 @@ import type { PacksTabState } from './usePacksTab';
 
 /** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
-/** Full height of the orange header, status bar included (see TabHeaderBackdrop). */
-export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + ICON_BTN;
 const ICON_SIZE = 20;
 
 interface PackListViewProps {
