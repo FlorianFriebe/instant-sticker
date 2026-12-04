@@ -1,4 +1,5 @@
 export { glide } from './glide';
+export { measureRect, type ViewHandle, type WindowRect } from './measure';
 export { diagonalIn, listLayout, popIn, shrinkOut } from './listMotion';
 export { useListIntro } from './useListIntro';
 export { haptic, isHapticsEnabled, setHapticsEnabled, toggleHaptic, type HapticKind } from './haptics';

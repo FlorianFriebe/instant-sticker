@@ -1,13 +1,22 @@
-import React, { useState } from 'react';
-import { FlatList, Image, Modal, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import React, { useRef, useState } from 'react';
+import {
+  FlatList,
+  Image,
+  type LayoutChangeEvent,
+  Modal,
+  StyleSheet,
+  Text,
+  View,
+  useWindowDimensions,
+} from 'react-native';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { X } from 'phosphor-react-native';
-import { haptic } from '../../motion';
+import { glide, haptic, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, DarkColors, Fonts, FontSize, Motion, Space } from '../../theme';
+import { Brand, DarkColors, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { GlassButton } from '../ui';
 import { sheetRelease } from '../ui/sheetMath';
@@ -20,6 +29,8 @@ interface StickerViewerProps {
   stickers: StickerItemInfo[];
   /** File name of the sticker to show; null hides the view. */
   fileName: string | null;
+  /** The tapped tile on screen: the view grows out of it and shrinks back into it (U2). */
+  origin?: WindowRect | null;
   onClose: () => void;
   onShare: (s: StickerItemInfo) => void;
   onCopy: (s: StickerItemInfo) => void;
@@ -29,30 +40,28 @@ interface StickerViewerProps {
 }
 
 /**
- * Full-screen view after a short tap: swipe sideways between the stickers,
- * pull down (or back) to close, actions at the bottom.
+ * Full-screen view after a short tap: grows out of the tapped tile, swipe
+ * sideways between the stickers, pull down (or back) to close, actions at the bottom.
  */
-export const StickerViewer: React.FC<StickerViewerProps> = ({ stickers, fileName, onClose, ...actions }) => {
+export const StickerViewer: React.FC<StickerViewerProps> = ({ stickers, fileName, origin = null, ...props }) => {
   const start = stickers.findIndex((s) => s.fileName === fileName);
-  return (
-    <Modal
-      visible={start >= 0}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
-      <SafeAreaProvider>
-        {start >= 0 && <ViewerBody key={fileName} stickers={stickers} start={start} onClose={onClose} {...actions} />}
-      </SafeAreaProvider>
-    </Modal>
-  );
+  if (start < 0) return null;
+  return <ViewerBody key={fileName} stickers={stickers} start={start} origin={origin} {...props} />;
 };
 
-type ViewerBodyProps = Omit<StickerViewerProps, 'fileName'> & { start: number };
+type ViewerBodyProps = Omit<StickerViewerProps, 'fileName' | 'origin'> & { start: number; origin: WindowRect | null };
 
-function ViewerBody({ stickers, start, onClose, onShare, onCopy, onEdit, onAdjust, onDelete }: ViewerBodyProps) {
+function ViewerBody({
+  stickers,
+  start,
+  origin,
+  onClose,
+  onShare,
+  onCopy,
+  onEdit,
+  onAdjust,
+  onDelete,
+}: ViewerBodyProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -60,6 +69,35 @@ function ViewerBody({ stickers, start, onClose, onShare, onCopy, onEdit, onAdjus
   const offset = useSharedValue(0);
   const current = stickers[Math.min(index, stickers.length - 1)];
   const size = Math.min(width - Space.xl * 2, MAX_STICKER);
+  // U2: 0 = still in the tile, 1 = open. Closing runs it back to 0.
+  const intro = useSharedValue(0);
+  // Fly back into the tile on close only while the first sticker is shown.
+  const toTile = useSharedValue(origin ? 1 : 0);
+  const pagerCenter = useSharedValue<{ x: number; y: number } | null>(null);
+  const started = useRef(false);
+  const closing = useRef(false);
+
+  const close = () => {
+    if (closing.current) return;
+    closing.current = true;
+    if (index !== start) toTile.set(0);
+    offset.set(glide(0));
+    intro.set(
+      glide(0, () => {
+        'worklet';
+        scheduleOnRN(onClose);
+      })
+    );
+  };
+
+  const onPagerLayout = (e: LayoutChangeEvent) => {
+    const { x, y, width: w, height: h } = e.nativeEvent.layout;
+    pagerCenter.set({ x: x + w / 2, y: y + h / 2 });
+    if (!started.current) {
+      started.current = true;
+      intro.set(glide(1));
+    }
+  };
 
   const pan = usePanGesture({
     activeOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
@@ -71,79 +109,134 @@ function ViewerBody({ stickers, start, onClose, onShare, onCopy, onEdit, onAdjus
     onDeactivate: (e) => {
       'worklet';
       if (sheetRelease(offset.get(), e.velocityY, height, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
-        scheduleOnRN(onClose);
+        scheduleOnRN(close);
       } else {
         offset.set(withSpring(0, Motion.snap));
       }
     },
   });
 
-  const pageStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: offset.get() }, { scale: interpolate(offset.get(), [0, height], [1, 0.8], 'clamp') }],
-  }));
+  const dragScale = (o: number) => {
+    'worklet';
+    return interpolate(o, [0, height], [1, 0.8], 'clamp');
+  };
+  // While travelling, a single copy of the sticker flies between tile and middle;
+  // the pager (with its neighbours) only shows once it has arrived.
+  const pageStyle = useAnimatedStyle(() => {
+    const p = intro.get();
+    const o = offset.get();
+    const flying = toTile.get() === 1;
+    return {
+      opacity: flying ? (p >= 1 ? 1 : 0) : p,
+      transform: [{ translateY: o }, { scale: dragScale(o) * (flying ? 1 : 0.92 + 0.08 * p) }],
+    };
+  });
+  const flyStyle = useAnimatedStyle(() => {
+    const p = intro.get();
+    const c = pagerCenter.get();
+    if (!origin || !c || toTile.get() !== 1 || p >= 1) return { opacity: 0 };
+    const o = offset.get();
+    const from = origin.width / size;
+    const dx = (origin.x + origin.width / 2 - c.x) * (1 - p);
+    const dy = (origin.y + origin.height / 2 - c.y) * (1 - p);
+    return {
+      opacity: 1,
+      borderRadius: Radii.lg * (1 - p),
+      transform: [
+        { translateX: c.x - size / 2 + dx },
+        { translateY: c.y - size / 2 + dy + o },
+        { scale: (from + (1 - from) * p) * dragScale(o) },
+      ],
+    };
+  });
   const backdropStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(offset.get(), [0, height * 0.5], [1, 0.3], 'clamp'),
+    opacity: intro.get() * interpolate(offset.get(), [0, height * 0.5], [1, 0.3], 'clamp'),
   }));
+  const chromeStyle = useAnimatedStyle(() => ({ opacity: intro.get() }));
 
   if (!current) return null;
+  const startSticker = stickers[start];
   return (
-    <GestureHandlerRootView style={styles.root}>
-      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.viewer }, backdropStyle]} />
-      <View style={[styles.top, { paddingTop: insets.top + Space.md }]}>
-        <GlassButton
-          icon={<X size={20} color={Brand.white} weight="bold" />}
-          onPress={onClose}
-          accessibilityLabel="Schließen"
-          size={44}
-          style={{ backgroundColor: DarkColors.glass, borderColor: DarkColors.glassBorder }}
-        />
-        <Text style={styles.counter}>
-          {index + 1} / {stickers.length}
-        </Text>
-        <Text style={styles.emojis}>{current.emojis.join(' ')}</Text>
-      </View>
+    <Modal
+      visible
+      transparent
+      animationType="none"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={close}
+    >
+      <SafeAreaProvider>
+        <GestureHandlerRootView style={styles.root}>
+          <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.viewer }, backdropStyle]} />
+          <Animated.View style={[styles.top, { paddingTop: insets.top + Space.md }, chromeStyle]}>
+            <GlassButton
+              icon={<X size={20} color={Brand.white} weight="bold" />}
+              onPress={close}
+              accessibilityLabel="Schließen"
+              size={44}
+              style={{ backgroundColor: DarkColors.glass, borderColor: DarkColors.glassBorder }}
+            />
+            <Text style={styles.counter}>
+              {index + 1} / {stickers.length}
+            </Text>
+            <Text style={styles.emojis}>{current.emojis.join(' ')}</Text>
+          </Animated.View>
 
-      <GestureDetector gesture={pan}>
-        <Animated.View style={[styles.pager, pageStyle]}>
-          <FlatList
-            data={stickers}
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            initialScrollIndex={start}
-            getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
-            keyExtractor={(s) => s.fileName}
-            onMomentumScrollEnd={(e) => {
-              const next = Math.round(e.nativeEvent.contentOffset.x / width);
-              if (next !== index) {
-                haptic('tick');
-                setIndex(next);
-              }
-            }}
-            renderItem={({ item }) => (
-              <View style={[styles.page, { width }]}>
-                <Image
-                  source={{ uri: `${item.fileUri}?v=${item.createdAt}` }}
-                  style={{ width: size, height: size }}
-                  resizeMode="contain"
-                  accessibilityLabel="Sticker"
-                />
-              </View>
-            )}
-          />
-        </Animated.View>
-      </GestureDetector>
+          <GestureDetector gesture={pan}>
+            <Animated.View style={[styles.pager, pageStyle]} onLayout={onPagerLayout}>
+              <FlatList
+                data={stickers}
+                horizontal
+                pagingEnabled
+                showsHorizontalScrollIndicator={false}
+                initialScrollIndex={start}
+                getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+                keyExtractor={(s) => s.fileName}
+                onMomentumScrollEnd={(e) => {
+                  const next = Math.round(e.nativeEvent.contentOffset.x / width);
+                  if (next !== index) {
+                    haptic('tick');
+                    setIndex(next);
+                  }
+                }}
+                renderItem={({ item }) => (
+                  <View style={[styles.page, { width }]}>
+                    <Image
+                      source={{ uri: `${item.fileUri}?v=${item.createdAt}` }}
+                      style={{ width: size, height: size }}
+                      resizeMode="contain"
+                      accessibilityLabel="Sticker"
+                    />
+                  </View>
+                )}
+              />
+            </Animated.View>
+          </GestureDetector>
 
-      <StickerActionBar
-        count={1}
-        onShare={() => onShare(current)}
-        onCopy={() => onCopy(current)}
-        onEdit={() => onEdit(current)}
-        onAdjust={() => onAdjust(current)}
-        onDelete={() => onDelete(current)}
-        style={[styles.bar, { marginBottom: insets.bottom + Space.lg }]}
-      />
-    </GestureHandlerRootView>
+          {startSticker && (
+            <Animated.View pointerEvents="none" style={[styles.fly, { width: size, height: size }, flyStyle]}>
+              <Image
+                source={{ uri: `${startSticker.fileUri}?v=${startSticker.createdAt}` }}
+                style={styles.flyImg}
+                resizeMode="contain"
+              />
+            </Animated.View>
+          )}
+
+          <Animated.View style={chromeStyle}>
+            <StickerActionBar
+              count={1}
+              onShare={() => onShare(current)}
+              onCopy={() => onCopy(current)}
+              onEdit={() => onEdit(current)}
+              onAdjust={() => onAdjust(current)}
+              onDelete={() => onDelete(current)}
+              style={[styles.bar, { marginBottom: insets.bottom + Space.lg }]}
+            />
+          </Animated.View>
+        </GestureHandlerRootView>
+      </SafeAreaProvider>
+    </Modal>
   );
 }
 
@@ -160,4 +253,6 @@ const styles = StyleSheet.create({
   pager: { flex: 1 },
   page: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   bar: { marginHorizontal: Space.lg },
+  fly: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
+  flyImg: { width: '100%', height: '100%' },
 });

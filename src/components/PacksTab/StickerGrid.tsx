@@ -1,8 +1,17 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Check, Plus } from 'phosphor-react-native';
 import Animated from 'react-native-reanimated';
-import { diagonalIn, listLayout, popIn, shrinkOut, useListIntro } from '../../motion';
+import {
+  diagonalIn,
+  listLayout,
+  measureRect,
+  popIn,
+  shrinkOut,
+  useListIntro,
+  type ViewHandle,
+  type WindowRect,
+} from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
@@ -14,7 +23,8 @@ interface StickerGridProps {
   stickers: StickerItemInfo[];
   multiSelectMode: boolean;
   selectedFileNames: string[];
-  onPressSticker: (sticker: StickerItemInfo) => void;
+  /** Short tap, with the tile's place on screen so the large view can grow out of it. */
+  onPressSticker: (sticker: StickerItemInfo, origin: WindowRect | null) => void;
   onLongPressSticker: (sticker: StickerItemInfo) => void;
   /** Shows a "+ Neu" tile first that starts a new sticker for this pack. */
   onAddNew?: () => void;
@@ -37,6 +47,11 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   // and removed ones shrink away while the rest move up (C4).
   const intro = useListIntro(true);
   const offset = onAddNew ? 1 : 0;
+  const tiles = useRef(new Map<string, ViewHandle>());
+  const press = (st: StickerItemInfo) => {
+    if (multiSelectMode) onPressSticker(st, null);
+    else measureRect(tiles.current.get(st.fileName) ?? null, (rect) => onPressSticker(st, rect));
+  };
   return (
     <View style={styles.grid}>
       {onAddNew && (
@@ -64,19 +79,27 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
             exiting={shrinkOut}
             layout={listLayout}
           >
-            <StickerTile
-              uri={`${st.fileUri}?v=${st.createdAt}`}
-              size={tileSize}
-              selected={isSel}
-              onPress={() => onPressSticker(st)}
-              onLongPress={() => onLongPressSticker(st)}
+            <View
+              collapsable={false}
+              ref={(v) => {
+                if (v) tiles.current.set(st.fileName, v);
+                else tiles.current.delete(st.fileName);
+              }}
             >
-              {multiSelectMode && (
-                <View style={[styles.check, { backgroundColor: isSel ? colors.accent : colors.scrimSoft }]}>
-                  {isSel && <Check size={12} color={Brand.white} weight="bold" />}
-                </View>
-              )}
-            </StickerTile>
+              <StickerTile
+                uri={`${st.fileUri}?v=${st.createdAt}`}
+                size={tileSize}
+                selected={isSel}
+                onPress={() => press(st)}
+                onLongPress={() => onLongPressSticker(st)}
+              >
+                {multiSelectMode && (
+                  <View style={[styles.check, { backgroundColor: isSel ? colors.accent : colors.scrimSoft }]}>
+                    {isSel && <Check size={12} color={Brand.white} weight="bold" />}
+                  </View>
+                )}
+              </StickerTile>
+            </View>
           </Animated.View>
         );
       })}

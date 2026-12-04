@@ -87,6 +87,7 @@ function useSheetSlide(visible: boolean, enabled: boolean) {
     } else {
       progress.set(
         glide(0, (done) => {
+          'worklet';
           if (done) scheduleOnRN(setMounted, false);
         })
       );
