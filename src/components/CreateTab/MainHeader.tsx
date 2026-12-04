@@ -2,9 +2,9 @@ import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { FolderOpen, GearSix } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
-import { Radii, Space } from '../../theme';
+import { Space } from '../../theme';
 import { GlassButton } from '../ui';
-import { StickerFangToggle } from './StickerFangToggle';
+import { STICKER_FANG_HEIGHT, StickerFangToggle } from './StickerFangToggle';
 
 interface MainHeaderProps {
   watcherRunning: boolean;
@@ -16,8 +16,14 @@ interface MainHeaderProps {
 const GLASS_SIZE = 44;
 const ICON_SIZE = 20;
 const STATUS_BAR = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+/** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
+export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + Math.max(GLASS_SIZE, STICKER_FANG_HEIGHT);
 
-/** Orange header of the main view: files, the big Sticker-Fang toggle, settings. */
+/**
+ * Header of the main view: files, the big Sticker-Fang toggle, settings. Its
+ * orange surface is drawn once behind both tabs (HeaderMorph), so it stays in
+ * place and changes height while only these buttons slide with the page.
+ */
 export const MainHeader: React.FC<MainHeaderProps> = ({
   watcherRunning,
   onToggleWatcher,
@@ -26,7 +32,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
 }) => {
   const { colors } = useTheme();
   return (
-    <View style={[styles.header, { backgroundColor: colors.header }]}>
+    <View style={styles.header}>
       <GlassButton
         onAccent
         size={GLASS_SIZE}
@@ -55,7 +61,5 @@ const styles = StyleSheet.create({
     // Edge-to-edge: the header colour runs behind the status bar.
     paddingTop: STATUS_BAR + Space.lg,
     paddingBottom: Space.lg,
-    borderBottomLeftRadius: Radii.sheet,
-    borderBottomRightRadius: Radii.sheet,
   },
 });

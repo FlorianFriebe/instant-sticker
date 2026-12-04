@@ -11,7 +11,9 @@ interface StickerFangToggleProps {
   onToggle: () => void;
 }
 
-const HEIGHT = 60;
+/** Height of the pill; it sets the height of the home header. */
+export const STICKER_FANG_HEIGHT = 60;
+const HEIGHT = STICKER_FANG_HEIGHT;
 const BADGE = 44;
 /** The icon circle pops up from slightly smaller when switching on. */
 const BADGE_OFF_SCALE = 0.9;

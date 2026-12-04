@@ -10,7 +10,7 @@ import {
 import { Plus } from 'phosphor-react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
@@ -24,6 +24,8 @@ import type { PacksTabState } from './usePacksTab';
 
 /** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
+/** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
+export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + ICON_BTN;
 const ICON_SIZE = 20;
 
 interface PackListViewProps {
@@ -44,10 +46,11 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
   const closeMenu = () => setMenuPackId(null);
 
   return (
-    <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
+    // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
+    <View style={sharedStyles.root}>
       {/* Header colour runs behind the status bar, so its icons stay light. */}
       <StatusBar barStyle="light-content" />
-      <View style={[styles.header, { backgroundColor: colors.header }]}>
+      <View style={styles.header}>
         <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
         <GlassButton
           onAccent
@@ -143,8 +146,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingTop: STATUS_BAR_INSET + Space.lg,
     paddingBottom: Space.lg,
-    borderBottomLeftRadius: Radii.sheet,
-    borderBottomRightRadius: Radii.sheet,
   },
   title: {
     flex: 1,

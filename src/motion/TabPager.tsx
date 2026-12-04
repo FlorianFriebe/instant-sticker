@@ -21,6 +21,11 @@ interface TabPagerProps<K extends string> {
   /** A swipe settled on another page. */
   onSelect: (key: K) => void;
   renderPage: (key: K, isActive: boolean) => React.ReactNode;
+  /**
+   * Drawn behind all pages and fixed in place, e.g. one header surface that
+   * morphs between the pages. `position` is the pager position in pages.
+   */
+  renderBackdrop?: (position: SharedValue<number>) => React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -31,7 +36,7 @@ interface TabPagerProps<K extends string> {
  * page; a tap on a tab and a released swipe both end on `Motion.heavy`.
  * All pages stay mounted, so each keeps its scroll position.
  */
-export function TabPager<K extends string>({ keys, active, onSelect, renderPage, style }: TabPagerProps<K>) {
+export function TabPager<K extends string>({ keys, active, onSelect, renderPage, renderBackdrop, style }: TabPagerProps<K>) {
   const activeIndex = Math.max(0, keys.indexOf(active));
   const width = useSharedValue(0);
   /** Current position in pages (0 = first page fully visible). */
@@ -101,6 +106,7 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
     <PagerGestureContext.Provider value={pan}>
       <GestureDetector gesture={pan}>
         <View style={[styles.frame, style]} onLayout={onLayout}>
+          {renderBackdrop?.(position)}
           {keys.map((key, i) => (
             <PagerPage key={key} index={i} position={position} width={width} isActive={key === active}>
               {renderPage(key, key === active)}

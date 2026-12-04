@@ -7,6 +7,9 @@ import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
 import { EditorScreen } from './src/components/EditorScreen';
+import { HeaderMorph } from './src/components/HeaderMorph';
+import { MAIN_HEADER_HEIGHT } from './src/components/CreateTab/MainHeader';
+import { PACKS_HEADER_HEIGHT } from './src/components/PacksTab/PackListView';
 import { Onboarding } from './src/components/Onboarding';
 import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
@@ -28,6 +31,9 @@ import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type { StickerOpenRequest } from './src/types';
 
 installJsErrorLogging();
+
+/** Header height of each main tab, in MAIN_TABS order (HeaderMorph). */
+const HEADER_HEIGHTS = MAIN_TABS.map((tab) => (tab === 'create' ? MAIN_HEADER_HEIGHT : PACKS_HEADER_HEIGHT));
 
 function AppContent() {
   const { colors, isDark } = useTheme();
@@ -128,6 +134,7 @@ function AppContent() {
             active={activeTab}
             onSelect={selectTab}
             style={styles.body}
+            renderBackdrop={(position) => <HeaderMorph position={position} heights={HEADER_HEIGHTS} />}
             renderPage={(tab, isActive) =>
               tab === 'create' ? (
                 <CreateTab

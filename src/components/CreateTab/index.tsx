@@ -92,7 +92,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+    // No background of its own: the shell's colour shows through, and with it
+    // the orange header surface behind both tabs (HeaderMorph).
+    <View style={styles.root}>
       <MainHeader
         watcherRunning={watcherRunning}
         onToggleWatcher={onToggleWatcher}
