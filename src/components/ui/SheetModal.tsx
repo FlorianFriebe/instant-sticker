@@ -1,14 +1,20 @@
-import React from 'react';
-import { KeyboardAvoidingView, Modal, Pressable, StyleSheet } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { KeyboardAvoidingView, type LayoutChangeEvent, Modal, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../../ThemeContext';
+import { Motion } from '../../theme';
 
 interface SheetModalProps {
   visible: boolean;
   /** Back, a tap on the dimmed backdrop. The sheet's handle calls it too. */
   onClose: () => void;
-  /** "slide" for sheets that come with the keyboard (new pack). */
+  /**
+   * "slide" for sheets that come with the keyboard (new pack): the sheet slides
+   * up while the dimmed backdrop only fades in, so it never travels with it.
+   */
   animationType?: 'fade' | 'slide';
   /** Lift the sheet above the keyboard (sheets with a text field). */
   avoidKeyboard?: boolean;
@@ -25,25 +31,69 @@ export function SheetModal({ visible, onClose, animationType = 'fade', avoidKeyb
   const { colors } = useTheme();
   const Body = avoidKeyboard ? KeyboardAvoidingView : React.Fragment;
   const bodyProps = avoidKeyboard ? { behavior: 'padding' as const, style: styles.fill } : {};
+  const slide = useSheetSlide(visible, animationType === 'slide');
   return (
     <Modal
-      visible={visible}
+      visible={slide.mounted}
       transparent
-      animationType={animationType}
+      animationType={animationType === 'slide' ? 'none' : animationType}
       statusBarTranslucent
       navigationBarTranslucent
       onRequestClose={onClose}
     >
       <SafeAreaProvider>
-        <GestureHandlerRootView style={[styles.fill, styles.bottom, { backgroundColor: colors.backdrop }]}>
+        <GestureHandlerRootView style={[styles.fill, styles.bottom]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { backgroundColor: colors.backdrop }, slide.backdropStyle]}
+          />
           <Body {...bodyProps}>
             <Pressable style={styles.fill} onPress={onClose} accessibilityLabel="Schließen" />
-            {children}
+            <Animated.View onLayout={slide.onSheetLayout} style={slide.sheetStyle}>
+              {children}
+            </Animated.View>
           </Body>
         </GestureHandlerRootView>
       </SafeAreaProvider>
     </Modal>
   );
+}
+
+/**
+ * Own slide-in for "slide" sheets. Android's Modal slide moves the whole window,
+ * backdrop included; here only the sheet moves and the backdrop fades. The modal
+ * stays open until the sheet has left the screen.
+ */
+function useSheetSlide(visible: boolean, enabled: boolean) {
+  const [mounted, setMounted] = useState(visible);
+  const progress = useSharedValue(enabled ? 0 : 1);
+  const sheetHeight = useSharedValue(0);
+  const { height: screenHeight } = useWindowDimensions();
+
+  if (visible && !mounted) setMounted(true);
+
+  useEffect(() => {
+    if (!enabled) return;
+    if (visible) {
+      progress.set(withSpring(1, Motion.heavy));
+    } else {
+      progress.set(
+        withSpring(0, Motion.heavy, (done) => {
+          if (done) scheduleOnRN(setMounted, false);
+        })
+      );
+    }
+  }, [visible, enabled, progress]);
+
+  const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
+  const sheetStyle = useAnimatedStyle(() => {
+    const travel = sheetHeight.get() || screenHeight;
+    return { transform: [{ translateY: (1 - progress.get()) * travel }] };
+  });
+  const onSheetLayout = (e: LayoutChangeEvent) => {
+    sheetHeight.set(e.nativeEvent.layout.height);
+  };
+  return { mounted: enabled ? mounted : visible, backdropStyle, sheetStyle, onSheetLayout };
 }
 
 const styles = StyleSheet.create({
