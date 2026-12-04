@@ -72,21 +72,35 @@ object SmartCropDetector {
       source
     }
 
-    try {
-      // 1. Check for TikTok sticker/GIF preview sheet on vertical phone screenshots
-      if (aspect > 1.55f) {
-        val tikTokRect = detectTikTokStickerSheet(small)
-        if (tikTokRect != null) return tikTokRect
-      }
-
-      // 2. Fallback: trim uniform letterbox bars on tall screenshots
-      if (aspect > 1.85f) {
-        return SuggestedCrop(0.03f, 0.09f, 0.94f, 0.79f, false)
-      }
-      return SuggestedCrop(0f, 0f, 1f, 1f, false)
+    return try {
+      snapNearSquare(detectRaw(small, aspect), origW, origH)
     } finally {
       if (small !== source && !small.isRecycled) small.recycle()
     }
+  }
+
+  /** Square-ish results become exact squares, so the 512×512 sticker has no empty edge. */
+  private fun snapNearSquare(crop: SuggestedCrop, srcW: Int, srcH: Int): SuggestedCrop {
+    val snapped = StickerGeometry.snapNearSquare(
+      StickerGeometry.NormCrop(crop.x, crop.y, crop.width, crop.height),
+      srcW,
+      srcH
+    )
+    return crop.copy(x = snapped.x, y = snapped.y, width = snapped.width, height = snapped.height)
+  }
+
+  private fun detectRaw(small: Bitmap, aspect: Float): SuggestedCrop {
+    // 1. Check for TikTok sticker/GIF preview sheet on vertical phone screenshots
+    if (aspect > 1.55f) {
+      val tikTokRect = detectTikTokStickerSheet(small)
+      if (tikTokRect != null) return tikTokRect
+    }
+
+    // 2. Fallback: trim uniform letterbox bars on tall screenshots
+    if (aspect > 1.85f) {
+      return SuggestedCrop(0.03f, 0.09f, 0.94f, 0.79f, false)
+    }
+    return SuggestedCrop(0f, 0f, 1f, 1f, false)
   }
 
   private fun detectTikTokStickerSheet(bmp: Bitmap): SuggestedCrop? {

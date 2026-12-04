@@ -90,6 +90,37 @@ object StickerGeometry {
     )
   }
 
+  /** A normalized crop rectangle (all values 0..1 of the source size). */
+  data class NormCrop(val x: Float, val y: Float, val width: Float, val height: Float)
+
+  /** Crops whose pixel aspect is within this factor of 1:1 count as "meant to be square". */
+  const val SQUARE_SNAP_TOLERANCE = 1.15f
+
+  /**
+   * Stickers are 512×512 and a non-square crop is fitted inside with transparent strips, so a
+   * crop that is almost square (a 480×498 GIF, a detected preview a few pixels too wide) leaves a
+   * thin empty edge. This shrinks the longer side of such a crop, centered, to an exact square in
+   * source pixels. Crops that are clearly not square are returned unchanged.
+   */
+  fun snapNearSquare(crop: NormCrop, srcWidth: Int, srcHeight: Int): NormCrop {
+    val srcW = srcWidth.coerceAtLeast(1).toFloat()
+    val srcH = srcHeight.coerceAtLeast(1).toFloat()
+    val pxW = crop.width * srcW
+    val pxH = crop.height * srcH
+    if (pxW <= 0f || pxH <= 0f) return crop
+    val ratio = pxW / pxH
+    if (ratio > SQUARE_SNAP_TOLERANCE || ratio < 1f / SQUARE_SNAP_TOLERANCE) return crop
+    val side = min(pxW, pxH)
+    val newW = side / srcW
+    val newH = side / srcH
+    return NormCrop(
+      x = crop.x + (crop.width - newW) / 2f,
+      y = crop.y + (crop.height - newH) / 2f,
+      width = newW,
+      height = newH
+    )
+  }
+
   /**
    * Wraps [text] word by word so no line is wider than [maxW]. Line breaks in the text are kept
    * (an empty line stays empty); a single word wider than [maxW] gets its own line.
