@@ -192,7 +192,7 @@ object StickerPackStore {
       val bmp = android.graphics.BitmapFactory.decodeFile(stickerFile.absolutePath)
       if (bmp != null) {
         val trayFile = File(dir, pack.trayImageFile)
-        WebpStickerEngine.generateTrayIconPng(bmp, trayFile)
+        TrayIcons.generateTrayIconPng(bmp, trayFile)
         bmp.recycle()
         pack.imageDataVersion += 1L
         savePacks(context, packs)
@@ -234,10 +234,10 @@ object StickerPackStore {
     } else {
       val bmp = android.graphics.BitmapFactory.decodeFile(File(dir, entries[0].fileName).absolutePath)
       if (bmp != null) {
-        WebpStickerEngine.generateTrayIconPng(bmp, trayFile)
+        TrayIcons.generateTrayIconPng(bmp, trayFile)
         bmp.recycle()
       } else {
-        WebpStickerEngine.generateDefaultTrayIconPng(trayFile, manifest.animated)
+        TrayIcons.generateDefaultTrayIconPng(trayFile, manifest.animated)
       }
     }
     val existing = packs.map { it.name }.toSet()
@@ -359,7 +359,7 @@ object StickerPackStore {
 
     if (hadNoRealBefore) {
       val trayFile = File(dir, targetPack.trayImageFile)
-      WebpStickerEngine.generateTrayIconPng(preview512, trayFile)
+      TrayIcons.generateTrayIconPng(preview512, trayFile)
     }
 
     targetPack.imageDataVersion += 1L
@@ -418,13 +418,13 @@ object StickerPackStore {
   ): PackRecord {
     val dir = packDir(context, id)
     val trayFile = File(dir, "tray.png")
-    WebpStickerEngine.generateDefaultTrayIconPng(trayFile, animated)
+    TrayIcons.generateDefaultTrayIconPng(trayFile, animated)
 
     val placeholders = mutableListOf<StickerEntry>()
     for (i in 1..MIN_STICKERS) {
       val fn = "placeholder_${i}_${System.currentTimeMillis()}.webp"
       val pf = File(dir, fn)
-      WebpStickerEngine.generatePlaceholderWebp(pf, i, animated)
+      TrayIcons.generatePlaceholderWebp(pf, i, animated)
       placeholders.add(
         StickerEntry(
           fileName = fn,
@@ -452,7 +452,7 @@ object StickerPackStore {
     val dir = packDir(context, pack.identifier)
     val trayFile = File(dir, pack.trayImageFile)
     if (!trayFile.exists()) {
-      WebpStickerEngine.generateDefaultTrayIconPng(trayFile, pack.animated)
+      TrayIcons.generateDefaultTrayIconPng(trayFile, pack.animated)
     }
 
     // Remove entries whose files vanished
@@ -463,7 +463,7 @@ object StickerPackStore {
     while (pack.stickers.size < MIN_STICKERS) {
       val fn = "placeholder_${nextPlaceholderIdx}_${System.nanoTime()}.webp"
       val pf = File(dir, fn)
-      WebpStickerEngine.generatePlaceholderWebp(pf, nextPlaceholderIdx, pack.animated)
+      TrayIcons.generatePlaceholderWebp(pf, nextPlaceholderIdx, pack.animated)
       pack.stickers.add(
         StickerEntry(
           fileName = fn,

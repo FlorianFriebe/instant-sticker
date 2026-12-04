@@ -41,7 +41,7 @@ class WebpStickerEngineRenderTest {
   )
 
   private fun render(src: Bitmap, spec: WebpStickerEngine.CropStyleSpec): Bitmap =
-    WebpStickerEngine.renderCroppedStickerFrame(src, spec)
+    StickerFrameRenderer.renderCroppedStickerFrame(src, spec)
 
   private fun isRed(px: Int) =
     Color.alpha(px) == 255 && Color.red(px) == 220 && Color.green(px) == 30 && Color.blue(px) == 40

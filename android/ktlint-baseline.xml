@@ -205,32 +205,6 @@
         <error line="152" column="24" source="standard:paren-spacing" />
         <error line="152" column="50" source="standard:paren-spacing" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/WebpStickerEngine.kt">
-        <error line="104" column="12" source="standard:multiline-if-else" />
-        <error line="238" column="12" source="standard:multiline-if-else" />
-        <error line="436" column="13" source="standard:statement-wrapping" />
-        <error line="436" column="33" source="standard:statement-wrapping" />
-        <error line="518" column="12" source="standard:multiline-if-else" />
-        <error line="551" column="27" source="standard:argument-list-wrapping" />
-        <error line="551" column="55" source="standard:argument-list-wrapping" />
-        <error line="551" column="62" source="standard:argument-list-wrapping" />
-        <error line="551" column="83" source="standard:argument-list-wrapping" />
-        <error line="551" column="86" source="standard:argument-list-wrapping" />
-        <error line="551" column="94" source="standard:argument-list-wrapping" />
-        <error line="551" column="101" source="standard:argument-list-wrapping" />
-        <error line="551" column="121" source="standard:max-line-length" />
-        <error line="551" column="122" source="standard:argument-list-wrapping" />
-        <error line="585" column="29" source="standard:argument-list-wrapping" />
-        <error line="585" column="59" source="standard:argument-list-wrapping" />
-        <error line="585" column="68" source="standard:argument-list-wrapping" />
-        <error line="585" column="75" source="standard:argument-list-wrapping" />
-        <error line="585" column="90" source="standard:argument-list-wrapping" />
-        <error line="585" column="93" source="standard:argument-list-wrapping" />
-        <error line="585" column="100" source="standard:argument-list-wrapping" />
-        <error line="585" column="107" source="standard:argument-list-wrapping" />
-        <error line="585" column="121" source="standard:max-line-length" />
-        <error line="585" column="122" source="standard:argument-list-wrapping" />
-    </file>
     <file name="android/app/src/test/java/com/frieb/wasticker/MemeTextStyleTest.kt">
         <error line="83" column="18" source="standard:argument-list-wrapping" />
         <error line="83" column="24" source="standard:argument-list-wrapping" />

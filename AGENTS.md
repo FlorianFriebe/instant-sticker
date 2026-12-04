@@ -24,7 +24,10 @@ android/app/src/main/java/com/frieb/wasticker/
                              Arbeit hinter den Bridge-Methoden (Editor/Export, Packs, Medien, System)
   ActivityRequests.kt        Abläufe mit fremdem Bildschirm: Auswahl, Rechte, Löschen, WhatsApp-Dialog
   BridgeArgs.kt              Optionen aus JS lesen (ReadableMap) und Maps zurückgeben
-  WebpStickerEngine.kt       512×512-Renderer (Ecken, Rahmen, Meme-Text) + WebP-Export
+  WebpStickerEngine.kt       Sticker bauen: Vorschau, statischer und animierter WebP-Export (Größenlimits)
+  StickerFrameRenderer.kt    Ein 512×512-Frame: Zuschnitt, Ecken, Rahmen, Freisteller-Kontur, Meme-Text
+  MediaFrames.kt             Quellen lesen: Foto (EXIF), GIF-/WebP-/Video-Frames, Trimm-Vorschaubilder
+  TrayIcons.kt               Pack-Symbole und Platzhalter-Sticker
   WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
   SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
   StickerPackStore.kt        Pack-Verwaltung (JSON auf Disk)
@@ -112,7 +115,10 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 
 ### Kotlin
 - Neue Logik möglichst als reine Funktionen/Klassen ohne `Context`, damit sie in `src/test` per JUnit testbar ist.
-- Vor Umbauten an `WebpStickerEngine` / `WebpAnimMuxer` zuerst Tests ergänzen.
+- Vor Umbauten an `WebpStickerEngine` / `StickerFrameRenderer` / `WebpAnimMuxer` zuerst Tests ergänzen.
+  Pixel-Tests mit echtem Bitmap/Canvas laufen über Robolectric (`WebpStickerEngineRenderTest`).
+- Kotlin-Stil: ktlint (`.editorconfig`); neue Dateien mit `ktlint --format` formatieren.
+- Offene Punkte und Ideen stehen als GitHub-Issues (Labels `technik`, `play-store`, `gerät-nötig`).
 
 ## Befehle
 

@@ -34,7 +34,7 @@ internal object StickerCalls {
     var rectW = pixelWidth.coerceIn(256f, 1400f)
     if (rectW / aspect > 1400f) rectW = 1400f * aspect
     val rectH = rectW / aspect
-    val rendered = WebpStickerEngine.renderMemeTextImage(item, rectW, rectH)
+    val rendered = StickerFrameRenderer.renderMemeTextImage(item, rectW, rectH)
     val png = ByteArrayOutputStream()
     rendered.bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)
     rendered.bitmap.recycle()
@@ -222,7 +222,7 @@ internal object StickerCalls {
   fun getTimelineThumbnails(context: Context, uriString: String, kind: String, count: Int): WritableArray {
     val arr = Arguments.createArray()
     try {
-      WebpStickerEngine.extractTimelineThumbnails(
+      MediaFrames.extractTimelineThumbnails(
         context = context,
         uri = Uri.parse(uriString),
         kind = kind,

@@ -40,7 +40,7 @@ object SmartCropDetector {
           try { retriever.release() } catch (_: Exception) {}
         }
       } else {
-        WebpStickerEngine.decodeOrientedBitmap(context, uri)
+        MediaFrames.decodeOrientedBitmap(context, uri)
       }
     } catch (_: Exception) {
       null
