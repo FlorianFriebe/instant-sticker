@@ -31,7 +31,8 @@ function nearestItem(items: ItemLayout[], x: number): number {
 }
 
 /**
- * Horizontal drag across a tab row: the indicator follows the finger, resists
+ * Horizontal drag across a tab row: the indicator follows the finger, is squeezed
+ * against the row edge (never leaves it) and resists
  * past the first/last item (rubber band), ticks when it crosses onto another
  * item and snaps there on release. A quick flick moves one item further.
  * Taps still go to the items; the pan only activates after `Motion.swipeActivate`.
@@ -77,8 +78,10 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragTo
       const last = tail.x + tail.width - width.get();
       const span = tail.x + tail.width - first;
       const x = rubberBand(startLeft.get() + e.translationX, first, last, span, Motion.rubberBand);
-      left.set(x);
-      right.set(x + width.get());
+      // Past the first/last item the indicator never leaves the row: it is
+      // squeezed against the edge instead (still with rubber-band resistance).
+      left.set(Math.max(first, x));
+      right.set(Math.min(tail.x + tail.width, x + width.get()));
       const idx = nearestItem(list, x + width.get() / 2);
       if (idx !== hovered.get()) {
         hovered.set(idx);

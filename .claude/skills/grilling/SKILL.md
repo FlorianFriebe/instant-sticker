@@ -7,7 +7,14 @@ Interview the user relentlessly until you reach a shared understanding. Map this
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
 
-Format a round like so:
+**In a project thread (Claude app) with the `request_decision` tool, ask with cards, not text.** Flori wants to tap answers in the chat:
+- Post every frontier question of the round as its own `request_decision` card: question verb first, 2–4 options, one recommended (with the reason).
+- Never offer a "ja nimmt alle Empfehlungen an" shortcut and never treat a recommendation as chosen. A question is settled only by the person's tap (or their own words).
+- Do not repeat the questions in a message; one short line saying how many cards are waiting is enough.
+- A question with more than four sensible answers gets split, or the rarest answers go into one "Anders (schreib mir)" option.
+- Start the next round only when every card of this round is answered.
+
+Without `request_decision` (terminal), format a round like so:
 
 ```
 ❓ **Q1** - **<question title>**: <question body, might be multiple paragraphs, including multiple choices>

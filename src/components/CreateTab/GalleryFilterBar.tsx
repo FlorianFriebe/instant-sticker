@@ -1,6 +1,8 @@
 import React from 'react';
-import { ScrollView, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { ArrowDown, ArrowUp } from 'phosphor-react-native';
+import { usePagerGesture } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import type { GalleryFilter } from '../../types';
@@ -23,9 +25,12 @@ export const GalleryFilterBar: React.FC<GalleryFilterBarProps> = ({
 }) => {
   const { colors } = useTheme();
   const SortIcon = sortAsc ? ArrowUp : ArrowDown;
+  // Swiping on the chips scrolls them instead of switching the main tab.
+  const pagerGesture = usePagerGesture();
   return (
     <ScrollView
       horizontal
+      block={pagerGesture}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
     >

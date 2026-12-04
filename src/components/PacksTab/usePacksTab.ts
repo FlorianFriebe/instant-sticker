@@ -15,6 +15,8 @@ interface UsePacksTabArgs {
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
   /** Opens a sticker's large view (homescreen widget). */
   openRequest: StickerOpenRequest | null;
+  /** The tab is on screen. It stays mounted beside "Erstellen" (TabPager), so back only acts while it is shown. */
+  active: boolean;
 }
 
 /** All state and actions of the Packs tab (list view + pack detail view). */
@@ -27,6 +29,7 @@ export function usePacksTab({
   onDeleteSticker,
   onSetPackTrayIcon,
   openRequest,
+  active,
 }: UsePacksTabArgs) {
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -129,9 +132,9 @@ export function usePacksTab({
 
   // System back: selection / rename first, then the pack itself.
   // The full-screen view is a Modal and closes itself on back.
-  useBackLayer(activePack != null, closePack, BackLevels.screen);
-  useBackLayer(multiSelectMode, exitSelection, BackLevels.mode);
-  useBackLayer(renaming, () => setRenaming(false), BackLevels.mode);
+  useBackLayer(active && activePack != null, closePack, BackLevels.screen);
+  useBackLayer(active && multiSelectMode, exitSelection, BackLevels.mode);
+  useBackLayer(active && renaming, () => setRenaming(false), BackLevels.mode);
 
   const toggleMultiSelectMode = () => {
     setMultiSelectMode((v) => !v);
@@ -172,7 +175,10 @@ export function usePacksTab({
     closePack,
     // list view
     creating,
-    toggleCreating: () => setCreating((v) => !v),
+    // Open and close are explicit: a close that arrives twice (handle drag and
+    // tap) must never open the sheet again.
+    openCreating: () => setCreating(true),
+    closeCreating: () => setCreating(false),
     newName,
     setNewName,
     newAnimated,

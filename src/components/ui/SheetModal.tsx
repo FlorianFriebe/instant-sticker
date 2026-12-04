@@ -49,7 +49,7 @@ export function SheetModal({ visible, onClose, animationType = 'fade', avoidKeyb
           />
           <Body {...bodyProps}>
             <Pressable style={styles.fill} onPress={onClose} accessibilityLabel="Schließen" />
-            <Animated.View onLayout={slide.onSheetLayout} style={slide.sheetStyle}>
+            <Animated.View key={slide.openCount} onLayout={slide.onSheetLayout} style={slide.sheetStyle}>
               {children}
             </Animated.View>
           </Body>
@@ -66,6 +66,14 @@ export function SheetModal({ visible, onClose, animationType = 'fade', avoidKeyb
  */
 function useSheetSlide(visible: boolean, enabled: boolean) {
   const [mounted, setMounted] = useState(visible);
+  // Every opening gets a fresh sheet, so nothing from the last close (a sheet
+  // dragged down by its handle) carries over while the modal was still fading out.
+  const [openCount, setOpenCount] = useState(0);
+  const [wasVisible, setWasVisible] = useState(visible);
+  if (visible !== wasVisible) {
+    setWasVisible(visible);
+    if (visible) setOpenCount((n) => n + 1);
+  }
   const progress = useSharedValue(enabled ? 0 : 1);
   const sheetHeight = useSharedValue(0);
   const { height: screenHeight } = useWindowDimensions();
@@ -93,7 +101,7 @@ function useSheetSlide(visible: boolean, enabled: boolean) {
   const onSheetLayout = (e: LayoutChangeEvent) => {
     sheetHeight.set(e.nativeEvent.layout.height);
   };
-  return { mounted: enabled ? mounted : visible, backdropStyle, sheetStyle, onSheetLayout };
+  return { mounted: enabled ? mounted : visible, openCount, backdropStyle, sheetStyle, onSheetLayout };
 }
 
 const styles = StyleSheet.create({
