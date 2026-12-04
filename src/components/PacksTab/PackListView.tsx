@@ -1,14 +1,8 @@
 import React, { useState } from 'react';
-import {
-  RefreshControl,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { Plus } from 'phosphor-react-native';
-import { haptic } from '../../motion';
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
+import { haptic, listLayout, popIn, shrinkOut } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -75,18 +69,22 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
             />
           }
         >
-          {packs.map((pack) => (
-            <PackCard
-              key={pack.identifier}
-              pack={pack}
-              onPress={() => state.openPack(pack.identifier)}
-              onLongPress={() => {
-                haptic('dragStart');
-                setMenuPackId(pack.identifier);
-              }}
-              onUpdate={() => onActivatePack(pack.identifier)}
-            />
-          ))}
+          {/* A new pack pops in (C6); a deleted one shrinks away and the rest move up (C4). */}
+          <LayoutAnimationConfig skipEntering>
+            {packs.map((pack) => (
+              <Animated.View key={pack.identifier} entering={popIn} exiting={shrinkOut} layout={listLayout}>
+                <PackCard
+                  pack={pack}
+                  onPress={() => state.openPack(pack.identifier)}
+                  onLongPress={() => {
+                    haptic('dragStart');
+                    setMenuPackId(pack.identifier);
+                  }}
+                  onUpdate={() => onActivatePack(pack.identifier)}
+                />
+              </Animated.View>
+            ))}
+          </LayoutAnimationConfig>
         </ScrollView>
       )}
 

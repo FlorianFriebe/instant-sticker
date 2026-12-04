@@ -1,4 +1,6 @@
 export { glide } from './glide';
+export { diagonalIn, listLayout, popIn, shrinkOut } from './listMotion';
+export { useListIntro } from './useListIntro';
 export { haptic, isHapticsEnabled, setHapticsEnabled, toggleHaptic, type HapticKind } from './haptics';
 export { PressableScale } from './PressableScale';
 export { nearestIndex, rubberBand, swipeTarget } from './rubberBand';

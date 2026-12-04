@@ -1,6 +1,7 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Images } from 'phosphor-react-native';
+import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -12,7 +13,7 @@ import { NoAccessCard } from './NoAccessCard';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { MainHeader } from './MainHeader';
-import { TILE_GAP } from './galleryLayout';
+import { GALLERY_COLUMNS, TILE_GAP } from './galleryLayout';
 import { useGallery } from './useGallery';
 
 interface CreateTabProps {
@@ -42,6 +43,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 }) => {
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
+  // C3: the gallery builds up diagonally once, when its first photos arrive.
+  const intro = useListIntro(g.items.length > 0);
 
   // Nothing caught and nothing in the gallery: show the full empty state.
   const nothingAtAll =
@@ -111,7 +114,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         <FlatList
           data={g.items}
           keyExtractor={(item) => item.id}
-          numColumns={3}
+          numColumns={GALLERY_COLUMNS}
           ListHeaderComponent={listHeader}
           contentContainerStyle={styles.content}
           columnWrapperStyle={styles.columnWrap}
@@ -133,8 +136,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </View>
             ) : undefined
           }
-          renderItem={({ item }) => (
-            <GalleryTile item={item} onPress={() => g.handleTapGalleryItem(item)} />
+          renderItem={({ item, index }) => (
+            <GalleryTile
+              item={item}
+              introIndex={intro ? index : -1}
+              onPress={() => g.handleTapGalleryItem(item)}
+            />
           )}
         />
       )}

@@ -295,6 +295,12 @@ export const Motion = {
   radarPauseMs: 1600,
   /** Size of a wave at its end, relative to the icon circle. */
   radarWaveScale: 2.4,
+  /** C3: delay between neighbouring diagonals when a grid builds up (ms). */
+  listStaggerMs: 45,
+  /** C3: only this many items take part; later ones appear at once. */
+  listStaggerMax: 18,
+  /** Grid/list entering and leaving items (C3, C4, C6) take this long (ms). */
+  listItemMs: 300,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */

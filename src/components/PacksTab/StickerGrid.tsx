@@ -1,6 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { Check, Plus } from 'phosphor-react-native';
+import Animated from 'react-native-reanimated';
+import { diagonalIn, listLayout, popIn, shrinkOut, useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
@@ -31,6 +33,10 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   const { width } = useWindowDimensions();
   // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
   const tileSize = Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
+  // C3: the grid builds up diagonally when the pack opens; later stickers pop in (C6)
+  // and removed ones shrink away while the rest move up (C4).
+  const intro = useListIntro(true);
+  const offset = onAddNew ? 1 : 0;
   return (
     <View style={styles.grid}>
       {onAddNew && (
@@ -49,28 +55,29 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
           <Text style={[styles.addLabel, { color: colors.accent }]}>Neu</Text>
         </Pressable>
       )}
-      {stickers.map((st) => {
+      {stickers.map((st, i) => {
         const isSel = multiSelectMode && selectedFileNames.includes(st.fileName);
         return (
-          <StickerTile
+          <Animated.View
             key={st.fileName}
-            uri={`${st.fileUri}?v=${st.createdAt}`}
-            size={tileSize}
-            selected={isSel}
-            onPress={() => onPressSticker(st)}
-            onLongPress={() => onLongPressSticker(st)}
+            entering={intro ? diagonalIn(i + offset, COLUMNS) : popIn}
+            exiting={shrinkOut}
+            layout={listLayout}
           >
-            {multiSelectMode && (
-              <View
-                style={[
-                  styles.check,
-                  { backgroundColor: isSel ? colors.accent : colors.scrimSoft },
-                ]}
-              >
-                {isSel && <Check size={12} color={Brand.white} weight="bold" />}
-              </View>
-            )}
-          </StickerTile>
+            <StickerTile
+              uri={`${st.fileUri}?v=${st.createdAt}`}
+              size={tileSize}
+              selected={isSel}
+              onPress={() => onPressSticker(st)}
+              onLongPress={() => onLongPressSticker(st)}
+            >
+              {multiSelectMode && (
+                <View style={[styles.check, { backgroundColor: isSel ? colors.accent : colors.scrimSoft }]}>
+                  {isSel && <Check size={12} color={Brand.white} weight="bold" />}
+                </View>
+              )}
+            </StickerTile>
+          </Animated.View>
         );
       })}
     </View>
