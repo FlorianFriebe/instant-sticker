@@ -1,0 +1,108 @@
+package com.frieb.wasticker
+
+import android.graphics.Bitmap
+import android.graphics.Color
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/**
+ * Renders real 512×512 sticker frames (Robolectric native graphics) and checks pixels:
+ * corners, frame, letterboxing and cut-outs. Guards refactors of WebpStickerEngine.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class WebpStickerEngineRenderTest {
+
+  private val red = Color.rgb(220, 30, 40)
+
+  private fun source(w: Int, h: Int): Bitmap =
+    Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(red) }
+
+  private fun spec(
+    radius: Float = 0f,
+    border: String = "none",
+    borderPx: Int = 0,
+    cutout: Boolean = false
+  ) = WebpStickerEngine.CropStyleSpec(
+    cropX = 0f,
+    cropY = 0f,
+    cropWidth = 1f,
+    cropHeight = 1f,
+    cornerRadiusRatio = radius,
+    borderStyle = border,
+    borderWidthPx = borderPx,
+    cutout = cutout
+  )
+
+  private fun render(src: Bitmap, spec: WebpStickerEngine.CropStyleSpec): Bitmap =
+    WebpStickerEngine.renderCroppedStickerFrame(src, spec)
+
+  private fun isRed(px: Int) =
+    Color.alpha(px) == 255 && Color.red(px) == 220 && Color.green(px) == 30 && Color.blue(px) == 40
+
+  private fun isTransparent(px: Int) = Color.alpha(px) == 0
+
+  private fun isWhite(px: Int) =
+    Color.alpha(px) > 200 && Color.red(px) > 230 && Color.green(px) > 230 && Color.blue(px) > 230
+
+  @Test
+  fun outputIsAlways512Square() {
+    val out = render(source(300, 900), spec())
+    assertEquals(512, out.width)
+    assertEquals(512, out.height)
+    assertEquals(Bitmap.Config.ARGB_8888, out.config)
+  }
+
+  @Test
+  fun squareSourceFillsTheWholeSticker() {
+    val out = render(source(400, 400), spec())
+    assertTrue(isRed(out.getPixel(256, 256)))
+    assertTrue(isRed(out.getPixel(3, 3)))
+    assertTrue(isRed(out.getPixel(508, 508)))
+  }
+
+  @Test
+  fun roundedCornersAreTransparent() {
+    val out = render(source(400, 400), spec(radius = 0.25f))
+    assertTrue(isTransparent(out.getPixel(1, 1)))
+    assertTrue(isTransparent(out.getPixel(510, 510)))
+    assertTrue(isRed(out.getPixel(256, 256)))
+    assertTrue("edge middle stays filled", isRed(out.getPixel(256, 4)))
+  }
+
+  @Test
+  fun wideSourceIsLetterboxedNotStretched() {
+    val out = render(source(800, 400), spec())
+    assertTrue("above the image", isTransparent(out.getPixel(256, 10)))
+    assertTrue("below the image", isTransparent(out.getPixel(256, 501)))
+    assertTrue(isRed(out.getPixel(256, 256)))
+    assertTrue("full width", isRed(out.getPixel(3, 256)))
+  }
+
+  @Test
+  fun whiteFrameIsDrawnAtTheEdge() {
+    val out = render(source(400, 400), spec(border = "white", borderPx = 16))
+    assertTrue(isRed(out.getPixel(256, 256)))
+    val edge = (0 until 40).map { out.getPixel(it, 256) }
+    assertTrue("white frame near the left edge", edge.any(::isWhite))
+  }
+
+  @Test
+  fun noFrameMeansNoWhitePixels() {
+    val out = render(source(400, 400), spec(radius = 0.1f))
+    val row = (0 until 512).map { out.getPixel(it, 256) }
+    assertTrue(row.none(::isWhite))
+  }
+
+  @Test
+  fun cutoutIgnoresCornerRadius() {
+    val out = render(source(400, 400), spec(radius = 0.3f, cutout = true))
+    assertTrue("no corner clip on cut-outs", isRed(out.getPixel(3, 3)))
+  }
+}
