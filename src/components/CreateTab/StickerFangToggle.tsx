@@ -1,9 +1,9 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
-import { haptic, PressableScale } from '../../motion';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { haptic, PressableScale, glide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
+import { Fonts, FontSize, HeaderLayout, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 
 interface StickerFangToggleProps {
@@ -26,7 +26,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
   const fg = running ? colors.accent : colors.headerText;
   const on = useSharedValue(running ? 1 : 0);
   useEffect(() => {
-    on.set(withSpring(running ? 1 : 0, Motion.heavy));
+    on.set(glide(running ? 1 : 0));
   }, [running, on]);
   const pillStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccent, colors.headerButton]),

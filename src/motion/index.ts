@@ -1,3 +1,4 @@
+export { glide } from './glide';
 export { haptic, isHapticsEnabled, setHapticsEnabled, toggleHaptic, type HapticKind } from './haptics';
 export { PressableScale } from './PressableScale';
 export { nearestIndex, rubberBand, swipeTarget } from './rubberBand';

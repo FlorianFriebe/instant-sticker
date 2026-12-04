@@ -21,7 +21,7 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 
 | Kurve | Wofür | Gefühl |
 | --- | --- | --- |
-| `Motion.heavy` | Flächen bewegen: Tabs, Sheets mitziehen, Inhalte wechseln | schwerer Stein, ca. 0,3 s, kein Überschwingen |
+| `glide()` (`Motion.glide`) | Flächen bewegen: Tabs, Sheets, Pillen, Inhalte wechseln | weich auslaufend (K3), 420 ms, schneller Start, kein Überschwingen |
 | `Motion.snap` | Einrasten: Slider auf Stufe, Sheet auf/zu, Griff an Abspielkopf | straff, ca. 120 ms, kein Nachwippen |
 | `Motion.press` | Drücken und Loslassen von Knöpfen | kaum kleiner (`pressScale`), etwas dunkler |
 

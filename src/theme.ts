@@ -251,8 +251,17 @@ export const Space = {
 const HEAVY = { damping: 46, stiffness: 210, mass: 1.6, overshootClamping: true } as const;
 
 export const Motion = {
-  /** Every movement in the app uses the same heavy, non-bouncing curve. */
+  /**
+   * Former base curve ("heavy stone"), kept for reference. Since 2026-12-04 the
+   * base curve is `glide` (K3 in the micro-interaction catalogue).
+   */
   heavy: HEAVY,
+  /**
+   * Base curve of every movement (Flori, 2026-12-04, K3 "weich auslaufend"):
+   * starts quickly and eases out smoothly, no overshoot. Use `glide()` from
+   * src/motion, which applies it with `withTiming`.
+   */
+  glide: { duration: 420, bezier: [0.2, 0.8, 0.2, 1] as const },
   /**
    * Snapping onto a detent (ruler stop, sheet open/closed, trim handle): firm and
    * short (~120 ms). Clamped, so it lands hard without any wobble.
