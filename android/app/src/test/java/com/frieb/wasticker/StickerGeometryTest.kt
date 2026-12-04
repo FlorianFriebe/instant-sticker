@@ -259,4 +259,53 @@ class StickerGeometryTest {
     assertFalse(StickerGeometry.isGifHeader("RIFF....WEBP".toByteArray(Charsets.US_ASCII)))
     assertFalse(StickerGeometry.isGifHeader("GIF".toByteArray(Charsets.US_ASCII)))
   }
+
+  // --- snapNearSquare (Auto crop) ---
+
+  @Test
+  fun nearSquareGifSnapsToExactSquare() {
+    // A 480×498 GIF: unsnapped, the sticker gets thin transparent strips left and right.
+    val before = layout(srcW = 480, srcH = 498)
+    assertTrue(before.dstLeft > 4f)
+
+    val c = StickerGeometry.snapNearSquare(StickerGeometry.NormCrop(0f, 0f, 1f, 1f), 480, 498)
+    assertEquals(c.width * 480, c.height * 498, 0.01f)
+    assertEquals(9f / 498f, c.y, 0.0001f)
+    val after = layout(srcW = 480, srcH = 498, x = c.x, y = c.y, w = c.width, h = c.height)
+    assertEquals(0f, after.dstLeft, 0.001f)
+    assertEquals(0f, after.dstTop, 0.001f)
+    assertEquals(512f, after.dstWidth, 0.001f)
+    assertEquals(512f, after.dstHeight, 0.001f)
+  }
+
+  @Test
+  fun detectedPreviewTooWideLosesSideMarginsCentered() {
+    // Preview on a 1080×2340 screenshot detected 10 px too wide on each side.
+    val c = StickerGeometry.snapNearSquare(
+      StickerGeometry.NormCrop(270f / 1080f, 900f / 2340f, 560f / 1080f, 540f / 2340f),
+      1080,
+      2340
+    )
+    assertEquals(280f, c.x * 1080, 0.05f)
+    assertEquals(540f, c.width * 1080, 0.05f)
+    assertEquals(900f, c.y * 2340, 0.05f)
+    assertEquals(540f, c.height * 2340, 0.05f)
+  }
+
+  @Test
+  fun clearlyNonSquareCropStaysUntouched() {
+    val portrait = StickerGeometry.NormCrop(0f, 0f, 1f, 1f)
+    assertSame(portrait, StickerGeometry.snapNearSquare(portrait, 800, 1000))
+    val wide = StickerGeometry.NormCrop(0.1f, 0.2f, 0.5f, 0.1f)
+    assertSame(wide, StickerGeometry.snapNearSquare(wide, 1080, 2340))
+  }
+
+  @Test
+  fun exactSquareStaysSquare() {
+    val c = StickerGeometry.snapNearSquare(StickerGeometry.NormCrop(0f, 0f, 1f, 1f), 1000, 1000)
+    assertEquals(0f, c.x, 0f)
+    assertEquals(0f, c.y, 0f)
+    assertEquals(1f, c.width, 0f)
+    assertEquals(1f, c.height, 0f)
+  }
 }

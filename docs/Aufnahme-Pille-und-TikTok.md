@@ -21,6 +21,6 @@ Der **Sticker-Fang-Modus** verzichtet komplett auf nervige Android-*„Eine App 
 ---
 
 ## 3. Automatische TikTok-Erkennung & Original aufräumen
-* **Smart Auto-Crop (`SmartCropDetector`):** Öffnest du einen TikTok-Kommentar-Screenshot oder eine Bildschirmaufnahme im Editor, erkennt Instant Sticker automatisch das Sticker-Vorschaufenster (im Hell- wie im Dunkelmodus) und setzt den Zuschnitt-Rahmen passend. Über **`Auto`** kannst du die Erkennung jederzeit neu auslösen.
+* **Smart Auto-Crop (`SmartCropDetector`):** Öffnest du einen TikTok-Kommentar-Screenshot oder eine Bildschirmaufnahme im Editor, erkennt Instant Sticker automatisch das Sticker-Vorschaufenster (im Hell- wie im Dunkelmodus) und setzt den Zuschnitt-Rahmen passend. Über **`Auto`** kannst du die Erkennung jederzeit neu auslösen. Ist das Ergebnis fast quadratisch (z. B. ein GIF mit 480 × 498 px oder ein Vorschaufenster, das ein paar Pixel zu breit erkannt wurde), wird es auf genau 1:1 gebracht, damit der Sticker links und rechts keinen leeren Rand hat.
 * **Präziser Zoom:** Mit **2-Finger-Zoom (bis `5×`)** oder dem **`Ran`**-Button oben rechts im Bild zoomst du kleine Ausschnitte blitzschnell groß heran.
 * **Original optional löschen:** Direkt nach dem Speichern des Stickers erscheint in der Bestätigung optional der Button **„Original aus Galerie löschen“**, um den Screenshot bei Bedarf mit 1 Tipp sauber über Android zu entfernen.
