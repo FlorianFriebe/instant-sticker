@@ -204,8 +204,11 @@ object StickerGeometry {
    * first and last frame, so the loop has no stutter); everything else keeps [frames].
    */
   fun <T> playbackFrames(frames: List<T>, playback: String?): List<T> =
-    if (playback == PLAYBACK_BOUNCE && frames.size > 2) frames + frames.subList(1, frames.size - 1).asReversed()
-    else frames
+    if (playback == PLAYBACK_BOUNCE && frames.size > 2) {
+      frames + frames.subList(1, frames.size - 1).asReversed()
+    } else {
+      frames
+    }
 
   /** Loop count of the animated WebP: 1 plays once, 0 repeats forever. */
   fun loopCountFor(playback: String?): Int = if (playback == PLAYBACK_ONCE) 1 else 0

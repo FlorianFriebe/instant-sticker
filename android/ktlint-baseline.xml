@@ -140,10 +140,6 @@
     <file name="android/app/src/main/java/com/frieb/wasticker/StickerFonts.kt">
         <error line="17" column="1" source="standard:spacing-between-declarations-with-annotations" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/StickerGeometry.kt">
-        <error line="176" column="57" source="standard:multiline-if-else" />
-        <error line="177" column="10" source="standard:multiline-if-else" />
-    </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/StickerPackStore.kt">
         <error line="296" column="12" source="standard:multiline-if-else" />
         <error line="307" column="12" source="standard:multiline-if-else" />
