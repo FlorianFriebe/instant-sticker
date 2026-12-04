@@ -55,13 +55,13 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
           onAccent
           size={ICON_BTN}
           accessibilityLabel="Neues Pack"
-          onPress={state.toggleCreating}
+          onPress={state.openCreating}
           icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="regular" />}
         />
       </View>
 
       {packs.length === 0 ? (
-        <EmptyPacks onCreate={state.toggleCreating} />
+        <EmptyPacks onCreate={state.openCreating} />
       ) : (
         <ScrollView
           contentContainerStyle={styles.list}
@@ -131,7 +131,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
         animated={state.newAnimated}
         onChangeAnimated={state.setNewAnimated}
         onSave={state.handleSaveNewPack}
-        onClose={state.toggleCreating}
+        onClose={state.closeCreating}
       />
     </View>
   );

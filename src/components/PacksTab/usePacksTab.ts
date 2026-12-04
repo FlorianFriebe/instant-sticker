@@ -172,7 +172,10 @@ export function usePacksTab({
     closePack,
     // list view
     creating,
-    toggleCreating: () => setCreating((v) => !v),
+    // Open and close are explicit: a close that arrives twice (handle drag and
+    // tap) must never open the sheet again.
+    openCreating: () => setCreating(true),
+    closeCreating: () => setCreating(false),
     newName,
     setNewName,
     newAnimated,
