@@ -60,12 +60,14 @@ interface PinchStart {
 
 function twoFingers(e: GestureResponderEvent) {
   const t = e.nativeEvent.touches;
-  if (!t || t.length < 2) return null;
+  const a = t?.[0];
+  const b = t?.[1];
+  if (!a || !b) return null;
   return {
-    dist: Math.max(1, Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY)),
-    angle: (Math.atan2(t[1].pageY - t[0].pageY, t[1].pageX - t[0].pageX) * 180) / Math.PI,
-    midX: (t[0].pageX + t[1].pageX) / 2,
-    midY: (t[0].pageY + t[1].pageY) / 2,
+    dist: Math.max(1, Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY)),
+    angle: (Math.atan2(b.pageY - a.pageY, b.pageX - a.pageX) * 180) / Math.PI,
+    midX: (a.pageX + b.pageX) / 2,
+    midY: (a.pageY + b.pageY) / 2,
   };
 }
 

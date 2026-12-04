@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ImageSquare } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';

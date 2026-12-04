@@ -20,7 +20,8 @@ function nearestItem(items: ItemLayout[], x: number): number {
   let best = 0;
   let bestDist = Number.MAX_VALUE;
   for (let i = 0; i < items.length; i++) {
-    const d = Math.abs(items[i].x + items[i].width / 2 - x);
+    const item = items[i]!;
+    const d = Math.abs(item.x + item.width / 2 - x);
     if (d < bestDist) {
       bestDist = d;
       best = i;
@@ -69,10 +70,12 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragTo
     onUpdate: (e) => {
       'worklet';
       const list = items.get();
-      if (list.length === 0) return;
-      const first = list[0].x;
-      const last = list[list.length - 1].x + list[list.length - 1].width - width.get();
-      const span = list[list.length - 1].x + list[list.length - 1].width - first;
+      const head = list[0];
+      const tail = list[list.length - 1];
+      if (!head || !tail) return;
+      const first = head.x;
+      const last = tail.x + tail.width - width.get();
+      const span = tail.x + tail.width - first;
       const x = rubberBand(startLeft.get() + e.translationX, first, last, span, Motion.rubberBand);
       left.set(x);
       right.set(x + width.get());

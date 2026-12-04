@@ -1,4 +1,3 @@
-import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { PaperPlaneTilt, Warning } from 'phosphor-react-native';
 import { useTheme } from '../ThemeContext';

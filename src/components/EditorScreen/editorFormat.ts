@@ -35,6 +35,6 @@ export function formatTime(ms: number, decimals: 1 | 2): string {
   const total = Math.max(0, ms) / 1000;
   const m = Math.floor(total / 60);
   const sec = (total - m * 60).toFixed(decimals);
-  const [whole, frac] = sec.split('.');
+  const [whole = '0', frac] = sec.split('.');
   return `${m}:${whole.padStart(2, '0')},${frac}`;
 }

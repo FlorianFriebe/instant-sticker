@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { PaintBrush, Sparkle } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';

@@ -50,7 +50,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onDone, onWatcherChanged
   const { colors } = useTheme();
   const [index, setIndex] = useState(0);
   const actions = useOnboardingActions(onWatcherChanged);
-  const page = PAGES[index];
+  const page = PAGES[Math.min(index, PAGES.length - 1)]!;
   const last = index === PAGES.length - 1;
 
   const done = () => {

@@ -1,4 +1,3 @@
-import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CaretRight } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
