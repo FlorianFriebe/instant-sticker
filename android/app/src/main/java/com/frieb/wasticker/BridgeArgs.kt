@@ -1,0 +1,133 @@
+package com.frieb.wasticker
+
+import android.content.Context
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.WritableMap
+import java.util.concurrent.ExecutorService
+
+// Reading the option maps JS sends to WaStickerModule and converting plain maps back.
+// Keys match src/native/bridge/nativeStyle.ts and nativeModule.ts.
+
+internal fun ReadableMap.optString(key: String): String? =
+  if (hasKey(key) && !isNull(key)) getString(key) else null
+
+internal fun ReadableMap.optBool(key: String, fallback: Boolean): Boolean =
+  if (hasKey(key) && !isNull(key)) getBoolean(key) else fallback
+
+internal fun ReadableMap.optFloat(key: String, fallback: Float): Float =
+  if (hasKey(key) && !isNull(key)) getDouble(key).toFloat() else fallback
+
+/** Text look from the flat keys `textFont`, `textColor`, `outlineColor`, `outlinePx`, `textBold` … */
+internal fun ReadableMap.memeTextStyle(): MemeTextStyle {
+  val defaults = MemeTextStyle()
+  return MemeTextStyle(
+    font = MemeTextStyle.normalizeFont(optString("textFont")),
+    color = StickerColors.parseHex(optString("textColor"), defaults.color),
+    outlineColor = StickerColors.parseHex(optString("outlineColor"), defaults.outlineColor),
+    outlinePx = MemeTextStyle.normalizeOutlinePx(optFloat("outlinePx", defaults.outlinePx)),
+    bold = optBool("textBold", defaults.bold),
+    italic = optBool("textItalic", defaults.italic),
+    underline = optBool("textUnderline", defaults.underline),
+    strike = optBool("textStrike", defaults.strike),
+    caps = optBool("textCaps", defaults.caps)
+  )
+}
+
+/** One meme text: `text`, box `x`, `y`, `w`, `h`, optional `stretchW`/`stretchH`, rotation `r` (degrees) and the style keys. */
+internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
+  text = optString("text") ?: "",
+  style = memeTextStyle(),
+  box = MemeTextBox(
+    x = optFloat("x", 0.5f),
+    y = optFloat("y", 0.5f),
+    w = optFloat("w", 0.8f),
+    h = optFloat("h", 0.2f)
+  ),
+  stretch = if (hasKey("stretchW") && !isNull("stretchW") && hasKey("stretchH") && !isNull("stretchH")) {
+    TextStretch(optFloat("stretchW", 1f), optFloat("stretchH", 1f))
+  } else {
+    null
+  },
+  rotation = optFloat("r", 0f)
+)
+
+/** The `memeTexts` array; texts without visible characters are left out. */
+internal fun ReadableMap.memeTexts(): List<MemeTextItem> {
+  if (!hasKey("memeTexts") || isNull("memeTexts")) return emptyList()
+  val arr = getArray("memeTexts") ?: return emptyList()
+  return (0 until arr.size())
+    .mapNotNull { arr.getMap(it)?.memeTextItem() }
+    .filter { it.text.isNotBlank() }
+}
+
+/** Crop, corners and frame from `cropX` … `borderWidthPx` (preview and export use the same keys). */
+internal fun ReadableMap.cropStyleSpec(): WebpStickerEngine.CropStyleSpec = WebpStickerEngine.CropStyleSpec(
+  cropX = getDouble("cropX").toFloat(),
+  cropY = getDouble("cropY").toFloat(),
+  cropWidth = getDouble("cropWidth").toFloat(),
+  cropHeight = getDouble("cropHeight").toFloat(),
+  cornerRadiusRatio = getDouble("cornerRadiusRatio").toFloat(),
+  borderStyle = getString("borderStyle") ?: "none",
+  borderWidthPx = getInt("borderWidthPx")
+)
+
+/** Meme texts and custom border colour; missing keys keep the classic defaults. */
+internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
+  context: Context,
+  options: ReadableMap
+): WebpStickerEngine.CropStyleSpec {
+  StickerFonts.init(context)
+  return copy(
+    borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
+    texts = options.memeTexts(),
+    cutout = options.optBool("cutout", false),
+    subjectOutline = options.optBool("subjectOutline", false)
+  )
+}
+
+/** Trim range, speed and playback mode of an animated sticker. */
+internal class TrimOptions(val startMs: Long, val endMs: Long, val speed: Float, val playback: String?)
+
+internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
+  startMs = if (hasKey("trimStartMs")) getDouble("trimStartMs").toLong() else 0L,
+  endMs = if (hasKey("trimEndMs")) getDouble("trimEndMs").toLong() else 5000L,
+  speed = if (hasKey("speedMultiplier")) getDouble("speedMultiplier").toFloat() else 1.0f,
+  playback = optString("playback")
+)
+
+internal fun ReadableArray.toStringList(): List<String> =
+  (0 until size()).mapNotNull { getString(it) }
+
+internal fun Map<String, Any>.toWritableMap(): WritableMap {
+  val map = Arguments.createMap()
+  for ((k, v) in this) {
+    when (v) {
+      is String -> map.putString(k, v)
+      is Boolean -> map.putBoolean(k, v)
+      is Int -> map.putInt(k, v)
+      is Long -> map.putDouble(k, v.toDouble())
+      is Double -> map.putDouble(k, v)
+      is Float -> map.putDouble(k, v.toDouble())
+      else -> map.putString(k, v.toString())
+    }
+  }
+  return map
+}
+
+/** Runs [block] on this executor; resolves its result or rejects with [errorCode]. */
+internal fun ExecutorService.runAsync(
+  promise: Promise,
+  errorCode: String,
+  block: () -> Any?
+) {
+  execute {
+    try {
+      promise.resolve(block())
+    } catch (e: Exception) {
+      promise.reject(errorCode, e.message, e)
+    }
+  }
+}

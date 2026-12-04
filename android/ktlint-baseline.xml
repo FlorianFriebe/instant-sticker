@@ -189,59 +189,6 @@
         <error line="138" column="12" source="standard:multiline-if-else" />
         <error line="139" column="12" source="standard:multiline-if-else" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/WaStickerModule.kt">
-        <error line="107" column="12" source="standard:multiline-if-else" />
-        <error line="216" column="17" source="standard:wrapping" />
-        <error line="216" column="36" source="standard:wrapping" />
-        <error line="221" column="11" source="standard:wrapping" />
-        <error line="275" column="10" source="standard:condition-wrapping" />
-        <error line="275" column="11" source="standard:wrapping" />
-        <error line="279" column="44" source="standard:wrapping" />
-        <error line="406" column="50" source="standard:argument-list-wrapping" />
-        <error line="406" column="67" source="standard:argument-list-wrapping" />
-        <error line="406" column="88" source="standard:argument-list-wrapping" />
-        <error line="406" column="105" source="standard:argument-list-wrapping" />
-        <error line="406" column="121" source="standard:max-line-length" />
-        <error line="410" column="16" source="standard:multiline-if-else" />
-        <error line="452" column="20" source="standard:multiline-if-else" />
-        <error line="646" column="24" source="standard:binary-expression-wrapping" />
-        <error line="646" column="34" source="standard:binary-expression-wrapping" />
-        <error line="646" column="34" source="standard:argument-list-wrapping" />
-        <error line="646" column="52" source="standard:argument-list-wrapping" />
-        <error line="646" column="67" source="standard:argument-list-wrapping" />
-        <error line="646" column="69" source="standard:binary-expression-wrapping" />
-        <error line="646" column="103" source="standard:argument-list-wrapping" />
-        <error line="646" column="121" source="standard:max-line-length" />
-        <error line="646" column="123" source="standard:argument-list-wrapping" />
-        <error line="646" column="124" source="standard:argument-list-wrapping" />
-        <error line="689" column="50" source="standard:argument-list-wrapping" />
-        <error line="689" column="67" source="standard:argument-list-wrapping" />
-        <error line="689" column="88" source="standard:argument-list-wrapping" />
-        <error line="689" column="105" source="standard:argument-list-wrapping" />
-        <error line="689" column="121" source="standard:max-line-length" />
-        <error line="747" column="28" source="standard:binary-expression-wrapping" />
-        <error line="747" column="63" source="standard:argument-list-wrapping" />
-        <error line="747" column="68" source="standard:argument-list-wrapping" />
-        <error line="747" column="76" source="standard:argument-list-wrapping" />
-        <error line="747" column="103" source="standard:argument-list-wrapping" />
-        <error line="747" column="106" source="standard:argument-list-wrapping" />
-        <error line="747" column="112" source="standard:argument-list-wrapping" />
-        <error line="747" column="118" source="standard:argument-list-wrapping" />
-        <error line="747" column="121" source="standard:max-line-length" />
-        <error line="747" column="122" source="standard:argument-list-wrapping" />
-        <error line="1031" column="21" source="standard:parameter-list-wrapping" />
-        <error line="1031" column="45" source="standard:parameter-list-wrapping" />
-        <error line="1031" column="71" source="standard:parameter-list-wrapping" />
-        <error line="1031" column="87" source="standard:parameter-list-wrapping" />
-        <error line="1031" column="103" source="standard:parameter-list-wrapping" />
-        <error line="1031" column="119" source="standard:parameter-list-wrapping" />
-        <error line="1031" column="121" source="standard:max-line-length" />
-        <error line="1122" column="41" source="standard:wrapping" />
-        <error line="1127" column="18" source="standard:wrapping" />
-        <error line="1127" column="32" source="standard:wrapping" />
-        <error line="1129" column="9" source="standard:wrapping" />
-        <error line="1130" column="7" source="standard:wrapping" />
-    </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/WebpAnimMuxer.kt">
         <error line="144" column="24" source="standard:paren-spacing" />
         <error line="144" column="39" source="standard:paren-spacing" />

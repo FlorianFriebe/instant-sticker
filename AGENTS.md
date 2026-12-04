@@ -19,7 +19,11 @@ src/
   motion/                    Bewegung und Haptik: haptic(), PressableScale, useSlidingIndicator, useDragToSelect, TabContent
   components/                Screens und UI-Bausteine
 android/app/src/main/java/com/frieb/wasticker/
-  WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte
+  WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte, nur dünne Weiterleitungen
+  StickerCalls.kt / PackCalls.kt / MediaCalls.kt / SystemCalls.kt
+                             Arbeit hinter den Bridge-Methoden (Editor/Export, Packs, Medien, System)
+  ActivityRequests.kt        Abläufe mit fremdem Bildschirm: Auswahl, Rechte, Löschen, WhatsApp-Dialog
+  BridgeArgs.kt              Optionen aus JS lesen (ReadableMap) und Maps zurückgeben
   WebpStickerEngine.kt       512×512-Renderer (Ecken, Rahmen, Meme-Text) + WebP-Export
   WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
   SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
@@ -41,7 +45,8 @@ Kotlin-Code, Manifest und Gradle-Dateien dort direkt bearbeiten. `npx expo prebu
 es würde die eigenen Kotlin-Dateien überschreiben. Es gibt kein `ios/` und kein Expo Router:
 Navigation ist einfacher State in `App.tsx`.
 
-Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Signatur in
+Neue Native-Funktion = drei Stellen (der Test `bridgeContract.test.ts` prüft Namen und Argumentzahl):
+`@ReactMethod` in `WaStickerModule.kt` (Arbeit in `*Calls.kt`), Signatur in
 `src/native/bridge/nativeModule.ts` + Wrapper im passenden `src/native/bridge/*Bridge.ts`, gemeinsame Typen in `src/types.ts`.
 
 ## Konventionen
