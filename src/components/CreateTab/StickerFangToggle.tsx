@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 
 interface StickerFangToggleProps {
@@ -11,9 +11,7 @@ interface StickerFangToggleProps {
   onToggle: () => void;
 }
 
-/** Height of the pill; it sets the height of the home header. */
-export const STICKER_FANG_HEIGHT = 60;
-const HEIGHT = STICKER_FANG_HEIGHT;
+const HEIGHT = HeaderLayout.row;
 const BADGE = 44;
 /** The icon circle pops up from slightly smaller when switching on. */
 const BADGE_OFF_SCALE = 0.9;

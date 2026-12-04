@@ -2,9 +2,9 @@ import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { FolderOpen, GearSix } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
-import { Space } from '../../theme';
+import { HeaderLayout, Space } from '../../theme';
 import { GlassButton } from '../ui';
-import { STICKER_FANG_HEIGHT, StickerFangToggle } from './StickerFangToggle';
+import { StickerFangToggle } from './StickerFangToggle';
 
 interface MainHeaderProps {
   watcherRunning: boolean;
@@ -17,7 +17,7 @@ const GLASS_SIZE = 44;
 const ICON_SIZE = 20;
 const STATUS_BAR = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 /** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
-export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + Math.max(GLASS_SIZE, STICKER_FANG_HEIGHT);
+export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + HeaderLayout.row;
 
 /**
  * Header of the main view: files, the big Sticker-Fang toggle, settings. Its
@@ -61,5 +61,6 @@ const styles = StyleSheet.create({
     // Edge-to-edge: the header colour runs behind the status bar.
     paddingTop: STATUS_BAR + Space.lg,
     paddingBottom: Space.lg,
+    minHeight: MAIN_HEADER_HEIGHT,
   },
 });

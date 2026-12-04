@@ -301,6 +301,16 @@ export const Elevation = {
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */
+/** Orange header of the main tabs (Erstellen, Packs). */
+export const HeaderLayout = {
+  /**
+   * Height of the header's content row on every main tab (the Sticker-Fang pill
+   * is this tall). Same height on both tabs, so the orange bar never changes
+   * size when switching tabs; only its contents slide.
+   */
+  row: 60,
+} as const;
+
 export const SheetLayout = {
   /** Height of the strip at the top that closes on tap and drags the sheet. */
   grabZone: 48,

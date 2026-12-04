@@ -10,7 +10,7 @@ import {
 import { Plus } from 'phosphor-react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
@@ -25,7 +25,7 @@ import type { PacksTabState } from './usePacksTab';
 /** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
 /** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
-export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + ICON_BTN;
+export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + HeaderLayout.row;
 const ICON_SIZE = 20;
 
 interface PackListViewProps {
@@ -146,6 +146,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingTop: STATUS_BAR_INSET + Space.lg,
     paddingBottom: Space.lg,
+    // As tall as the home header, so the orange bar keeps its size between tabs.
+    minHeight: PACKS_HEADER_HEIGHT,
   },
   title: {
     flex: 1,
