@@ -121,7 +121,7 @@ npm ci                       # Abhängigkeiten
 npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
-npm test                     # JS-Unit-Tests (Jest, src/__tests__/*.test.ts)
+npm test                     # JS-Tests (Jest): src/__tests__/*.test.ts, Komponenten in src/__tests__/components/*.test.tsx
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
 ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml   # Kotlin-Lint (ktlint 1.5.0)
 cd android && ./gradlew :app:assembleDebug       # Debug-APK
@@ -130,6 +130,8 @@ cd android && ./gradlew :app:assembleDebug       # Debug-APK
 Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
 prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests und die Kotlin-Unit-Tests.
 Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
+Komponenten-Tests nutzen `@testing-library/react-native` (v14: `render` und `fireEvent` mit `await`);
+Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
 
 ## Claude-Werkzeuge
 - **Skills** (`.claude/skills/`, gespiegelt nach `.agents/skills/`): `neue-native-funktion`, `editor-werkzeug`,

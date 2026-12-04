@@ -1,3 +1,4 @@
+/// <reference types="node" />
 /**
  * Keeps the JS bridge and the Kotlin module in step: every method in
  * src/native/bridge/nativeModule.ts must exist as @ReactMethod in WaStickerModule.kt
