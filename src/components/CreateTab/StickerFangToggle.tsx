@@ -1,9 +1,18 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  interpolateColor,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withSequence,
+  withTiming,
+} from 'react-native-reanimated';
 import { haptic, PressableScale, glide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, HeaderLayout, Radii, Space } from '../../theme';
+import { Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 
 interface StickerFangToggleProps {
@@ -28,6 +37,31 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
   useEffect(() => {
     on.set(glide(running ? 1 : 0));
   }, [running, on]);
+
+  // L1: while Sticker-Fang listens, a calm radar wave leaves the icon every few seconds.
+  const wave = useSharedValue(0);
+  useEffect(() => {
+    if (!running) {
+      cancelAnimation(wave);
+      wave.set(0);
+      return;
+    }
+    wave.set(
+      withRepeat(
+        withSequence(
+          withTiming(0, { duration: 0 }),
+          withTiming(1, { duration: Motion.radarWaveMs }),
+          withDelay(Motion.radarPauseMs, withTiming(0, { duration: 0 }))
+        ),
+        -1
+      )
+    );
+    return () => cancelAnimation(wave);
+  }, [running, wave]);
+  const waveStyle = useAnimatedStyle(() => ({
+    opacity: wave.get() === 0 ? 0 : 0.6 * (1 - wave.get()),
+    transform: [{ scale: 1 + (Motion.radarWaveScale - 1) * wave.get() }],
+  }));
   const pillStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccent, colors.headerButton]),
     borderColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccentBorder, colors.headerButton]),
@@ -48,13 +82,19 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
       accessibilityLabel="Sticker-Fang"
       style={[styles.pill, pillStyle]}
     >
-      <Animated.View style={[styles.badge, badgeStyle]}>
-        <StickerFangIcon
-          size={22}
-          color={running ? colors.accentOn : colors.headerText}
-          strokeWidth={running ? 2 : 1.6}
-        />
-      </Animated.View>
+      <View>
+        <Animated.View pointerEvents="none" style={[styles.wave, { borderColor: colors.accent }, waveStyle]} />
+        <Animated.View style={[styles.badge, badgeStyle]}>
+          {/* U3: the icon turns away and the new state turns in. */}
+          <Animated.View key={running ? 'on' : 'off'} entering={iconSwapIn}>
+            <StickerFangIcon
+              size={22}
+              color={running ? colors.accentOn : colors.headerText}
+              strokeWidth={running ? 2 : 1.6}
+            />
+          </Animated.View>
+        </Animated.View>
+      </View>
 
       <View style={styles.texts}>
         <Text style={[styles.title, { color: fg }]} numberOfLines={1}>
@@ -68,8 +108,28 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
   );
 };
 
+/** Entering animation of a swapped icon (U3): turns in from a quarter turn, from half size. */
+function iconSwapIn() {
+  'worklet';
+  return {
+    initialValues: { opacity: 0, transform: [{ rotate: '-90deg' }, { scale: 0.5 }] },
+    animations: {
+      opacity: glide(1),
+      transform: [{ rotate: glide('0deg') }, { scale: glide(1) }],
+    },
+  };
+}
+
 const styles = StyleSheet.create({
+  wave: {
+    position: 'absolute',
+    width: BADGE,
+    height: BADGE,
+    borderRadius: Radii.pill,
+    borderWidth: 2,
+  },
   pill: {
+    overflow: 'hidden',
     flex: 1,
     height: HEIGHT,
     borderRadius: Radii.pill,
