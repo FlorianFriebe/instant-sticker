@@ -193,10 +193,12 @@ export function useCropGestures({
 
   const beginPinchView = (evt: GestureResponderEvent) => {
     const t = evt.nativeEvent.touches;
-    if (!t || t.length < 2) return;
-    const dist = Math.hypot(t[0].pageX - t[1].pageX, t[0].pageY - t[1].pageY);
-    const midX = (t[0].pageX + t[1].pageX) / 2;
-    const midY = (t[0].pageY + t[1].pageY) / 2;
+    const a = t?.[0];
+    const b = t?.[1];
+    if (!a || !b) return;
+    const dist = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
+    const midX = (a.pageX + b.pageX) / 2;
+    const midY = (a.pageY + b.pageY) / 2;
     dragRef.current = {
       mode: 'PINCH_VIEW',
       originPageX: midX,
@@ -250,12 +252,12 @@ export function useCropGestures({
       }
       const { pinchStartDist, pinchMidX, pinchMidY, startView } =
         dragRef.current;
-      const dist = Math.hypot(
-        touches[0].pageX - touches[1].pageX,
-        touches[0].pageY - touches[1].pageY
-      );
-      const midX = (touches[0].pageX + touches[1].pageX) / 2;
-      const midY = (touches[0].pageY + touches[1].pageY) / 2;
+      // touches.length >= 2 was checked above.
+      const a = touches[0]!;
+      const b = touches[1]!;
+      const dist = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
+      const midX = (a.pageX + b.pageX) / 2;
+      const midY = (a.pageY + b.pageY) / 2;
 
       const scaleFactor = dist / pinchStartDist;
       const nextZoom = clamp(startView.zoom * scaleFactor, 1, MAX_VIEW_ZOOM);

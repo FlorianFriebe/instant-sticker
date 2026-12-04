@@ -84,7 +84,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const selected = realStickers.filter((s) => selectedFileNames.includes(s.fileName));
   const selectionLabel = multiSelectMode
     ? selected.length === 1
-      ? `1 ausgewählt · ${formatKb(selected[0].sizeBytes)} KB`
+      ? `1 ausgewählt · ${formatKb(selected[0]!.sizeBytes)} KB`
       : `${selected.length} ausgewählt`
     : `${realStickers.length} Sticker`;
   const selectedNames = selected.map((s) => s.fileName);
@@ -193,8 +193,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           count={selected.length}
           onShare={() => actions.shareStickers(selectedNames)}
           onCopy={() => actions.startCopy(selectedNames)}
-          onEdit={() => actions.startEdit(selected[0])}
-          onAdjust={() => actions.adjust(selected[0])}
+          onEdit={() => selected[0] && actions.startEdit(selected[0])}
+          onAdjust={() => selected[0] && actions.adjust(selected[0])}
           onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
           style={styles.actionBar}
         />

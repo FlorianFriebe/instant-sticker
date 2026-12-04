@@ -45,7 +45,10 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({
           <Text style={[styles.clear, { color: colors.textSecondary }]}>Leeren</Text>
         </Pressable>
         <Pressable
-          onPress={() => onSelectMedia(items[0])}
+          onPress={() => {
+            const newest = items[0];
+            if (newest) onSelectMedia(newest);
+          }}
           accessibilityRole="button"
           accessibilityLabel="Neueste Aufnahme öffnen"
           style={({ pressed }) => [

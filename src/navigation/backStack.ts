@@ -29,7 +29,7 @@ export class BackStack {
   /** Lets the top layers handle back, newest first; false = nothing open. */
   handleBack(): boolean {
     for (let i = this.layers.length - 1; i >= 0; i--) {
-      if (this.layers[i].onBack()) return true;
+      if (this.layers[i]!.onBack()) return true;
     }
     return false;
   }

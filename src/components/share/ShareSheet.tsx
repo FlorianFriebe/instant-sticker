@@ -142,11 +142,11 @@ const styles = StyleSheet.create({
     padding: Space.xs,
   },
   thumbImg: { width: '100%', height: '100%' },
-  grow: { flex: 1, gap: 2 },
+  grow: { flex: 1, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
   label: { paddingHorizontal: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
-  hint: { paddingHorizontal: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: 17 },
+  hint: { paddingHorizontal: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   modes: { flexDirection: 'row', gap: Space.sm },
   mode: {
     flex: 1,

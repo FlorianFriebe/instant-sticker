@@ -4,7 +4,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { modeLabel, type EditorMode } from './editorOptions';
 
 interface ModeBarProps {
@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
     left: 0,
     bottom: 0,
     height: UNDERLINE_HEIGHT,
-    borderRadius: 2,
+    borderRadius: Radii.hair,
   },
 });

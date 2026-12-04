@@ -1,0 +1,153 @@
+/** The raw native module `WaStickerModule` and its method signatures (see WaStickerModule.kt). */
+import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
+import type {
+  AppearanceMode,
+  BrushStroke,
+  CreateStickerResult,
+  GalleryPageResult,
+  IncomingPackInfo,
+  LoadedMedia,
+  MemeTextLayout,
+  OverlaySettings,
+  PackShareMode,
+  PreviewRenderResult,
+  ShareFormat,
+  ShareTarget,
+  SmartCropResult,
+  StickerPackInfo,
+  SubjectCutoutResult,
+} from '../../types';
+import type { NativeMemeText, NativeStyleOptions } from './nativeStyle';
+
+export interface NativeWaStickerModuleType {
+  getInitialSharedMedia(): Promise<LoadedMedia | null>;
+  clearSharedMedia(): Promise<boolean>;
+  getLatestGalleryMedia(): Promise<LoadedMedia | null>;
+  getGalleryMediaPage(
+    filter: string,
+    sortAsc: boolean,
+    limit: number,
+    offset: number
+  ): Promise<GalleryPageResult>;
+  detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
+  segmentSubject(uri: string): Promise<SubjectCutoutResult>;
+  createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
+  layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;
+  refineCutout(options: {
+    sourceUri: string;
+    baseCutoutUri: string;
+    strokes: BrushStroke[];
+  }): Promise<{ cutoutUri: string }>;
+  renderStickerPreview(options: {
+    uri: string;
+    kind: string;
+    cropX: number;
+    cropY: number;
+    cropWidth: number;
+    cropHeight: number;
+    cornerRadiusRatio: number;
+    borderStyle: string;
+    borderWidthPx: number;
+  } & NativeStyleOptions & {
+    trimStartMs: number;
+    trimEndMs: number;
+    speedMultiplier: number;
+    playback: string;
+  }): Promise<PreviewRenderResult>;
+  getTimelineThumbnails(
+    uri: string,
+    kind: string,
+    count: number
+  ): Promise<string[]>;
+  getCapturedInbox(): Promise<LoadedMedia[]>;
+  removeCapturedItem(uri: string): Promise<boolean>;
+  clearCapturedInbox(): Promise<boolean>;
+  getOverlaySettings(): Promise<OverlaySettings>;
+  updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;
+  getAppearanceMode(): Promise<string>;
+  setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
+  isOnboardingDone(): Promise<boolean>;
+  setOnboardingDone(done: boolean): Promise<boolean>;
+  isHapticsEnabled(): Promise<boolean>;
+  setHapticsEnabled(enabled: boolean): Promise<boolean>;
+  haptic(kind: string): void;
+  pickMedia(): Promise<LoadedMedia | null>;
+  inspectMedia(uri: string): Promise<LoadedMedia>;
+  createAndAddSticker(options: {
+    uri: string;
+    kind: string;
+    cropX: number;
+    cropY: number;
+    cropWidth: number;
+    cropHeight: number;
+    cornerRadiusRatio: number;
+    borderStyle: string;
+    borderWidthPx: number;
+  } & NativeStyleOptions & {
+    trimStartMs: number;
+    trimEndMs: number;
+    speedMultiplier: number;
+    playback: string;
+    emojis: string[];
+    targetPackIdentifier?: string;
+    replaceFileName?: string;
+  }): Promise<CreateStickerResult>;
+  getPacks(): Promise<StickerPackInfo[]>;
+  createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;
+  renamePack(packIdentifier: string, newName: string): Promise<StickerPackInfo[]>;
+  setPackTrayIcon(
+    packIdentifier: string,
+    fileName: string
+  ): Promise<StickerPackInfo[]>;
+  setStickerEmojis(packIdentifier: string, fileName: string, emojis: string[]): Promise<StickerPackInfo[]>;
+  deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
+  activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
+  deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
+  isWatcherRunning(): Promise<boolean>;
+  setWatcherRunning(enabled: boolean): Promise<boolean>;
+  deleteGalleryMedia(uri: string): Promise<boolean>;
+  requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
+  openWhatsApp(): Promise<boolean>;
+  isWhatsAppInstalled(): Promise<boolean>;
+  shareStickers(
+    packIdentifier: string,
+    fileNames: string[],
+    format: ShareFormat,
+    target: ShareTarget
+  ): Promise<boolean>;
+  saveStickersToGallery(packIdentifier: string, fileNames: string[], format: ShareFormat): Promise<number>;
+  copyStickerToPack(
+    packIdentifier: string,
+    fileName: string,
+    targetPackIdentifier: string
+  ): Promise<StickerPackInfo[]>;
+  getShareTargets(): Promise<ShareTarget[]>;
+  consumePendingTab(): Promise<string | null>;
+  getIncomingPack(): Promise<IncomingPackInfo | { error: string } | null>;
+  acceptIncomingPack(): Promise<string>;
+  discardIncomingPack(): Promise<boolean>;
+  sharePack(
+    packIdentifier: string,
+    mode: PackShareMode,
+    withExtras: boolean,
+    target: ShareTarget
+  ): Promise<boolean>;
+  requestMediaPermissions(): Promise<boolean>;
+}
+export const NativeWaSticker: NativeWaStickerModuleType | undefined =
+  NativeModules.WaStickerModule;
+
+export function requireNative(): NativeWaStickerModuleType {
+  if (!NativeWaSticker) {
+    throw new Error(
+      Platform.OS === 'android'
+        ? 'WaStickerModule ist im aktuellen Build nicht geladen.'
+        : 'Dieses native Modul ist aktuell für Android konfiguriert.'
+    );
+  }
+  return NativeWaSticker;
+}
+
+export const waStickerEmitter = NativeWaSticker
+  ? new NativeEventEmitter(NativeModules.WaStickerModule)
+  : null;

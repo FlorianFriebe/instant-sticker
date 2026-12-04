@@ -49,9 +49,10 @@ export function magnetize(pos: number, stopPositions: number[], radius: number):
   let best = pos;
   let bestDist = radius;
   for (let i = 0; i < stopPositions.length; i++) {
-    const d = Math.abs(pos - stopPositions[i]);
+    const stop = stopPositions[i]!;
+    const d = Math.abs(pos - stop);
     if (d <= bestDist) {
-      best = stopPositions[i];
+      best = stop;
       bestDist = d;
     }
   }
@@ -72,7 +73,7 @@ export function settlePos(pos: number, stopPositions: number[], radius: number, 
 export function feedbackFor(value: number, stops: number[], min: number, max: number): 'snap' | 'threshold' | 'tick' {
   'worklet';
   for (let i = 0; i < stops.length; i++) {
-    if (Math.abs(stops[i] - value) < 1e-6) return 'snap';
+    if (Math.abs(stops[i]! - value) < 1e-6) return 'snap';
   }
   if (value <= min || value >= max) return 'threshold';
   return 'tick';

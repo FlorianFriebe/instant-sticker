@@ -78,5 +78,5 @@ const styles = StyleSheet.create({
     lineHeight: FontSize.md * 1.45,
     textAlign: 'center',
   },
-  actions: { alignSelf: 'stretch', gap: Space.sm, marginTop: 6 },
+  actions: { alignSelf: 'stretch', gap: Space.sm, marginTop: Space.sm },
 });

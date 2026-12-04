@@ -45,7 +45,7 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: Radii.card + Space.sm,
-    padding: 18,
+    padding: Space.lg,
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Space.sm,
@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
   desc: {
     fontFamily: Fonts.regular,
     fontSize: FontSize.md,
-    lineHeight: 20,
+    lineHeight: FontSize.md * 1.45,
     textAlign: 'center',
   },
   btn: {

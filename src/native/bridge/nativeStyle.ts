@@ -1,0 +1,66 @@
+/** Converts editor settings into the flat keys WaStickerModule.kt reads. */
+import type {
+  MemeTextItem,
+  MemeTextStyle,
+  StickerStyleConfig,
+} from '../../types';
+
+/** Text look as the flat keys read by `memeTextStyle` in WaStickerModule.kt. */
+export interface NativeTextStyleKeys {
+  textFont: string;
+  textColor: string;
+  outlineColor: string;
+  outlinePx: number;
+  textBold: boolean;
+  textItalic: boolean;
+  textUnderline: boolean;
+  textStrike: boolean;
+  textCaps: boolean;
+}
+
+/** One entry of `memeTexts`, read by `memeTextItem` in WaStickerModule.kt. */
+export interface NativeMemeText extends NativeTextStyleKeys {
+  text: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  stretchW?: number;
+  stretchH?: number;
+}
+
+/** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
+export interface NativeStyleOptions {
+  borderColor: string;
+  memeTexts: NativeMemeText[];
+  cutout: boolean;
+  subjectOutline: boolean;
+}
+
+function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
+  return {
+    textFont: t.font,
+    textColor: t.color,
+    outlineColor: t.outlineColor,
+    outlinePx: t.outlinePx,
+    textBold: t.bold,
+    textItalic: t.italic,
+    textUnderline: t.underline,
+    textStrike: t.strike,
+    textCaps: t.caps,
+  };
+}
+
+export function nativeMemeText(item: MemeTextItem): NativeMemeText {
+  const stretch = item.stretch ? { stretchW: item.stretch.w, stretchH: item.stretch.h } : {};
+  return { text: item.text, ...item.box, ...stretch, ...textStyleKeys(item.style) };
+}
+
+export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
+  return {
+    borderColor: cfg.borderColor,
+    memeTexts: cfg.texts.filter((t) => t.text.trim().length > 0).map(nativeMemeText),
+    cutout: cfg.cutoutUri !== null,
+    subjectOutline: cfg.subjectOutline,
+  };
+}

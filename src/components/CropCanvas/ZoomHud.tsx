@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Lock, MagnifyingGlassPlus } from 'phosphor-react-native';
-import { Colors, Radii, Space, FontSize, FontWeight } from '../../theme';
+import { Colors, FontSize, FontWeight, Radii, Space } from '../../theme';
 import type { AspectLock } from '../../types';
 
 interface ZoomHudProps {
@@ -77,10 +77,10 @@ const styles = StyleSheet.create({
   dimBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 5,
+    gap: Space.xs,
     backgroundColor: Colors.overlayDense,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    paddingVertical: Space.xs,
+    paddingHorizontal: Space.md,
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: Colors.border,
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   },
   zoomBtnsRow: {
     flexDirection: 'row',
-    gap: 6,
+    gap: Space.sm,
     alignItems: 'center',
   },
   zoomActionBtn: {
@@ -100,8 +100,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.xs,
     backgroundColor: Colors.overlayOpaque,
-    paddingVertical: 5,
-    paddingHorizontal: 10,
+    paddingVertical: Space.xs,
+    paddingHorizontal: Space.md,
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: Colors.accentBorder,
@@ -113,8 +113,8 @@ const styles = StyleSheet.create({
   },
   zoomResetBtn: {
     backgroundColor: Colors.accentSurface,
-    paddingVertical: 5,
-    paddingHorizontal: 9,
+    paddingVertical: Space.xs,
+    paddingHorizontal: Space.sm,
     borderRadius: Radii.pill,
     borderWidth: 1,
     borderColor: Colors.accent,

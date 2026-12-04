@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ArrowClockwise, PaperPlaneTilt, SmileySad } from 'phosphor-react-native';
 import { CrashLogBridge } from '../../native/crashLog';

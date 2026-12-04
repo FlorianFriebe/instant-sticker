@@ -35,7 +35,7 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
     const y = e.nativeEvent.locationY;
     const p = points.current;
     const n = p.length;
-    if (n >= 2 && Math.hypot(x - p[n - 2], y - p[n - 1]) < MIN_STEP) return;
+    if (n >= 2 && Math.hypot(x - p[n - 2]!, y - p[n - 1]!) < MIN_STEP) return;
     points.current = [...p, x, y];
     setLive(points.current);
   };
@@ -90,7 +90,7 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
         {live.length >= 2
           ? line(
               'live',
-              live.length === 2 ? `${live[0]},${live[1]} ${live[0] + 0.1},${live[1]}` : live.join(','),
+              live.length === 2 ? `${live[0]},${live[1]} ${live[0]! + 0.1},${live[1]}` : live.join(','),
               brushSize,
               erase
             )

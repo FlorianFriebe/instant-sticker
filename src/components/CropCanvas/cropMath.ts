@@ -43,7 +43,7 @@ export function clamp(val: number, min: number, max: number): number {
 export function getTargetPixelRatio(lock: AspectLock): number | null {
   if (lock === 'free') return null;
   const [w, h] = lock.split(':').map(Number);
-  if (!(w > 0) || !(h > 0)) return null;
+  if (w === undefined || h === undefined || !(w > 0) || !(h > 0)) return null;
   return w / h;
 }
 

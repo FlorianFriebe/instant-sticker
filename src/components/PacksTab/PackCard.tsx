@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
     height: 52,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 3,
+    gap: Space.xxs,
   },
   previewCell: {
     width: 24.5,
@@ -166,11 +166,11 @@ const styles = StyleSheet.create({
   track: {
     flex: 1,
     height: 5,
-    borderRadius: 3,
+    borderRadius: Radii.xs,
     overflow: 'hidden',
   },
   trackFill: {
     height: 5,
-    borderRadius: 3,
+    borderRadius: Radii.xs,
   },
 });

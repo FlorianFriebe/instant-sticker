@@ -196,6 +196,8 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     // Real org.json for JVM tests (android.jar only ships stubs).
     testImplementation("org.json:json:20240303")
+    // Real Bitmap/Canvas in JVM tests (WebpStickerEngineRenderTest).
+    testImplementation("org.robolectric:robolectric:4.16.1")
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";

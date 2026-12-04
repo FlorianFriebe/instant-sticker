@@ -16,19 +16,19 @@ interface ErrorBoundaryState {
  * boundaries as class components, so this is the one class in the app.
  */
 export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
-  state: ErrorBoundaryState = { hasError: false };
+  override state: ErrorBoundaryState = { hasError: false };
 
   static getDerivedStateFromError(): ErrorBoundaryState {
     return { hasError: true };
   }
 
-  componentDidCatch(error: Error, info: React.ErrorInfo): void {
+  override componentDidCatch(error: Error, info: React.ErrorInfo): void {
     void CrashLogBridge.record('Anzeige-Fehler', error, info.componentStack ?? undefined);
   }
 
   private reset = () => this.setState({ hasError: false });
 
-  render() {
+  override render() {
     if (this.state.hasError) return <ErrorFallback onRetry={this.reset} />;
     return this.props.children;
   }

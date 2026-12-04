@@ -1,4 +1,3 @@
-import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowCounterClockwise, Eye, Minus, Plus } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';

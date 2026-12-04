@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   rowText: {
     flex: 1,
     minWidth: 0,
-    gap: 2,
+    gap: Space.xxs,
   },
   rowTitle: {
     fontFamily: Fonts.semibold,
@@ -262,7 +262,7 @@ const styles = StyleSheet.create({
   rowSub: {
     fontFamily: Fonts.regular,
     fontSize: FontSize.sm,
-    lineHeight: 16,
+    lineHeight: FontSize.sm * 1.35,
   },
   divider: {
     height: 1,

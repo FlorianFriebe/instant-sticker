@@ -165,7 +165,7 @@ export function snapCenter(
 const NEW_TEXT_Y = [0.15, 0.85, 0.5, 0.32, 0.68];
 
 export function newTextBox(index: number): MemeTextBox {
-  return { x: 0.5, y: NEW_TEXT_Y[index % NEW_TEXT_Y.length], w: 0.86, h: 0.2 };
+  return { x: 0.5, y: NEW_TEXT_Y[index % NEW_TEXT_Y.length]!, w: 0.86, h: 0.2 };
 }
 
 /**

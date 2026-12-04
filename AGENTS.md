@@ -12,13 +12,22 @@ src/
   theme.ts                   Design Tokens (Brand, LightColors/DarkColors, Colors, Fonts, Radii, Space, …) – einzige Quelle für Stilwerte
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
-  native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter)
+  app/                       App-weiter State aus App.tsx: usePacks, useStickerCatch, useEditorLauncher, useAppBootstrap
+  native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter), setzt bridge/ zusammen
+  native/bridge/             Bridge nach Thema: mediaBridge, packsBridge, settingsBridge, nativeModule (Signaturen), nativeStyle
   native/crashLog.ts         Bridge zum lokalen Absturz-Protokoll (CrashLogBridge, installJsErrorLogging)
   motion/                    Bewegung und Haptik: haptic(), PressableScale, useSlidingIndicator, useDragToSelect, TabContent
   components/                Screens und UI-Bausteine
 android/app/src/main/java/com/frieb/wasticker/
-  WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte
-  WebpStickerEngine.kt       512×512-Renderer (Ecken, Rahmen, Meme-Text) + WebP-Export
+  WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte, nur dünne Weiterleitungen
+  StickerCalls.kt / PackCalls.kt / MediaCalls.kt / SystemCalls.kt
+                             Arbeit hinter den Bridge-Methoden (Editor/Export, Packs, Medien, System)
+  ActivityRequests.kt        Abläufe mit fremdem Bildschirm: Auswahl, Rechte, Löschen, WhatsApp-Dialog
+  BridgeArgs.kt              Optionen aus JS lesen (ReadableMap) und Maps zurückgeben
+  WebpStickerEngine.kt       Sticker bauen: Vorschau, statischer und animierter WebP-Export (Größenlimits)
+  StickerFrameRenderer.kt    Ein 512×512-Frame: Zuschnitt, Ecken, Rahmen, Freisteller-Kontur, Meme-Text
+  MediaFrames.kt             Quellen lesen: Foto (EXIF), GIF-/WebP-/Video-Frames, Trimm-Vorschaubilder
+  TrayIcons.kt               Pack-Symbole und Platzhalter-Sticker
   WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
   SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
   StickerPackStore.kt        Pack-Verwaltung (JSON auf Disk)
@@ -31,6 +40,7 @@ android/app/src/main/java/com/frieb/wasticker/
                              „Sticker-Fang“: Screenshots/Aufnahmen im Hintergrund erkennen
 android/app/src/test/…       JVM-Unit-Tests (JUnit)
 docs/                        Nutzer-Doku, wird automatisch ins GitHub-Wiki gespiegelt
+  Entscheidungen.md          Bewusste Entscheidungen (kein prebuild, kein Sentry …), vor Grundsatz-Vorschlägen lesen
 ```
 
 **Wichtig:** `android/` ist **eingecheckt und handgepflegt** (kein Continuous Native Generation).
@@ -38,8 +48,9 @@ Kotlin-Code, Manifest und Gradle-Dateien dort direkt bearbeiten. `npx expo prebu
 es würde die eigenen Kotlin-Dateien überschreiben. Es gibt kein `ios/` und kein Expo Router:
 Navigation ist einfacher State in `App.tsx`.
 
-Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ + Wrapper in
-`src/native/waSticker.ts`, gemeinsame Typen in `src/types.ts`.
+Neue Native-Funktion = drei Stellen (der Test `bridgeContract.test.ts` prüft Namen und Argumentzahl):
+`@ReactMethod` in `WaStickerModule.kt` (Arbeit in `*Calls.kt`), Signatur in
+`src/native/bridge/nativeModule.ts` + Wrapper im passenden `src/native/bridge/*Bridge.ts`, gemeinsame Typen in `src/types.ts`.
 
 ## Konventionen
 
@@ -67,6 +78,9 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
 - Fehlt ein Wert, einen **semantisch benannten** Token in `theme.ts` ergänzen (z. B. `Colors.overlay`),
   nicht einen Einzelwert inline schreiben.
 - Ausnahmen: Geometrie, die sich aus Bildgrößen/Gesten berechnet (Crop-Rechteck, Handles), und `0`/`1`/`StyleSheet.hairlineWidth`.
+- Der Linter prüft das in `StyleSheet.create`: feste Zahlen für Abstand, Radius, Schriftgröße und Zeilenhöhe sind Fehler
+  (Zeilenhöhe als `FontSize.x * Faktor`). Zeichnungen und Handles stehen in `geometryFiles` in `eslint.config.js`.
+  Dateien über 300 Zeilen ergeben eine Warnung.
 
 ### Editor-Bausteine (für alle Werkzeug-Tabs gleich)
 Neue oder überarbeitete Editor-Tabs setzen sich nur aus diesen Bausteinen zusammen, damit Zuschnitt,
@@ -74,13 +88,16 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Werkzeugwahl:** `ToolDial` (runde 50-px-Knöpfe mit Name und Wert, aktiv orange mit `Elevation.accentGlow`)
   oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36).
 - **Zahlenwerte:** immer `ScrubRuler` (großer Wert, Strichskala mit auslaufenden Enden, benannte Stufen,
-  ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Stufen und Grenzen stehen in `editorOptions.ts`.
+  ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Bereich, Schritt und Stufen stehen als `*_RULER`
+  in `EditorScreen/editorOptions.ts`, nie in der Komponente.
 - **Farben:** immer `ColorPanel` (Farbpunkte, Farbkreis „Eigene Farbe“, Hex-Feld, „Zuletzt“).
   Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet.
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
 - **Auswahl, die man vergleicht** (z. B. Schriften): `SegmentedTabs` mit `inactiveTone="primary"`.
 - **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
   nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
+- **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
+  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
 - **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
 
 ### Bewegung und Haptik
@@ -91,17 +108,6 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   Regler-Schritt = `tick`, Einrasten = `snap`, langes Drücken = `dragStart`, Speichern = `success`.
 - Shared Values mit `.get()`/`.set()` lesen und schreiben (React-Compiler-Lint).
 
-### Editor-Bausteine (einheitliche Einstellungen)
-- **Zahlenwerte** (Rundung, Kontur, Textkontur …) immer mit `ScrubRuler` aus `src/components/ui`:
-  großer Wert mit Einheit, Skala mit orangem Strich, benannte Stopps darunter. Bereich, Schritt und
-  Stopps stehen als `*_RULER` in `EditorScreen/editorOptions.ts`, nicht in der Komponente.
-- **Farben** immer mit `ColorPanel` (eine Reihe Farbpunkte aus `PALETTE`, Regenbogen-Punkt für eigene
-  Farbe, kleines Hex-Feld, die 3 letzten eigenen Farben).
-- **Werkzeuge eines Tabs**: `ToolDial` (runde Knöpfe mit Name und aktuellem Wert) oder Unter-Tabs mit
-  `SegmentedTabs` (Höhe 36, Icon optional). Mindesthöhe `EditorLayout.toolsHeight`; mehr Inhalt wächst, scrollt nie.
-- Einheiten: Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
-  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
-
 ### TypeScript / React
 - Funktionskomponenten mit typisierten Props (`interface XProps`). Kein `any`.
 - Native-Aufrufe nur über `WaStickerBridge`, nie direkt über `NativeModules`.
@@ -109,7 +115,10 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 
 ### Kotlin
 - Neue Logik möglichst als reine Funktionen/Klassen ohne `Context`, damit sie in `src/test` per JUnit testbar ist.
-- Vor Umbauten an `WebpStickerEngine` / `WebpAnimMuxer` zuerst Tests ergänzen.
+- Vor Umbauten an `WebpStickerEngine` / `StickerFrameRenderer` / `WebpAnimMuxer` zuerst Tests ergänzen.
+  Pixel-Tests mit echtem Bitmap/Canvas laufen über Robolectric (`WebpStickerEngineRenderTest`).
+- Kotlin-Stil: ktlint (`.editorconfig`); neue Dateien mit `ktlint --format` formatieren.
+- Offene Punkte und Ideen stehen als GitHub-Issues (Labels `technik`, `play-store`, `gerät-nötig`).
 
 ## Befehle
 
@@ -118,14 +127,23 @@ npm ci                       # Abhängigkeiten
 npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
-npm test                     # JS-Unit-Tests (Jest, src/__tests__/*.test.ts)
+npm test                     # JS-Tests (Jest): src/__tests__/*.test.ts, Komponenten in src/__tests__/components/*.test.tsx
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
+ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml   # Kotlin-Lint (ktlint 1.5.0)
 cd android && ./gradlew :app:assembleDebug       # Debug-APK
 ```
 
 Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
 prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests und die Kotlin-Unit-Tests.
 Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
+Komponenten-Tests nutzen `@testing-library/react-native` (v14: `render` und `fireEvent` mit `await`);
+Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
+
+## Claude-Werkzeuge
+- **Skills** (`.claude/skills/`, gespiegelt nach `.agents/skills/`): `neue-native-funktion`, `editor-werkzeug`,
+  `pr-fertig-machen`. Bei passenden Aufgaben laden.
+- **Hooks** (`.claude/settings.json`, Skripte in `scripts/claude-hooks/`): ESLint nach jeder Datei-Änderung,
+  Typecheck vor Ende eines Turns (nur wenn `.ts`/`.tsx` geändert), `npm ci` beim Start einer Cloud-Session.
 
 ## Git und Releases
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht

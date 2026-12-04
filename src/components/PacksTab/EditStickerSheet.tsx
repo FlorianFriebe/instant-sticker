@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   thumb: { width: THUMB, height: THUMB, borderRadius: Radii.md, padding: Space.xs },
   thumbImg: { width: '100%', height: '100%' },
-  grow: { flex: 1, gap: 2 },
+  grow: { flex: 1, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm, justifyContent: 'center' },

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -110,5 +110,5 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.semibold,
     fontSize: FontSize.body,
   },
-  recent: { width: 24, height: 24, borderRadius: 12, borderWidth: StyleSheet.hairlineWidth },
+  recent: { width: 24, height: 24, borderRadius: Radii.pill, borderWidth: StyleSheet.hairlineWidth },
 });

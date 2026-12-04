@@ -27,8 +27,9 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
   const fail = (e: unknown) => share.toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.');
 
   const shareStickers = (fileNames: string[]) => {
-    if (fileNames.length === 0) return;
-    share.open(fileNames.length === 1 ? { kind: 'sticker', fileName: fileNames[0] } : { kind: 'selection', fileNames });
+    const [first] = fileNames;
+    if (first === undefined) return;
+    share.open(fileNames.length === 1 ? { kind: 'sticker', fileName: first } : { kind: 'selection', fileNames });
   };
 
   const copyTo = async (target: StickerPackInfo) => {

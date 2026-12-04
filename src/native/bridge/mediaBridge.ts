@@ -1,0 +1,167 @@
+/** Media in and out: shared/gallery media, smart crop, cut-out, previews, capture inbox, sticker export. */
+import type {
+  BrushStroke,
+  CreateStickerInput,
+  CreateStickerResult,
+  GalleryFilter,
+  GalleryPageResult,
+  LoadedMedia,
+  MemeTextItem,
+  MemeTextLayout,
+  PreviewRenderResult,
+  SmartCropResult,
+  StickerStyleConfig,
+  SubjectCutoutResult,
+} from '../../types';
+import { NativeWaSticker, requireNative } from './nativeModule';
+import { styleOptions, nativeMemeText } from './nativeStyle';
+
+export const mediaBridge = {
+  async getInitialSharedMedia(): Promise<LoadedMedia | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getInitialSharedMedia();
+  },
+
+  async clearSharedMedia(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.clearSharedMedia();
+  },
+
+  async requestMediaPermissions(): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.requestMediaPermissions();
+  },
+
+  async getLatestGalleryMedia(): Promise<LoadedMedia | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getLatestGalleryMedia();
+  },
+
+  async getGalleryMediaPage(
+    filter: GalleryFilter,
+    sortAsc: boolean,
+    limit: number,
+    offset: number
+  ): Promise<GalleryPageResult> {
+    if (!NativeWaSticker) return { items: [], hasMore: false };
+    return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset);
+  },
+
+  async detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult> {
+    if (!NativeWaSticker) {
+      return { x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false };
+    }
+    return NativeWaSticker.detectSmartCrop(uri, kind);
+  },
+
+  /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
+  /**
+   * One meme text drawn like the export, with its size and line breaks. `aspect` is the
+   * width/height of the cropped image, `pixelWidth` its width on screen in px.
+   */
+  async layoutMemeText(item: MemeTextItem, aspect: number, pixelWidth: number): Promise<MemeTextLayout> {
+    return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect, pixelWidth });
+  },
+
+  async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
+    return requireNative().segmentSubject(uri);
+  },
+
+  /** Transparent cut-out of the image's size, to paint the subject in by hand. */
+  async createBlankCutout(uri: string): Promise<SubjectCutoutResult> {
+    return requireNative().createBlankCutout(uri);
+  },
+
+  /** Replays brush strokes on the ML cut-out and returns a new PNG. */
+  async refineCutout(
+    sourceUri: string,
+    baseCutoutUri: string,
+    strokes: BrushStroke[]
+  ): Promise<string> {
+    const res = await requireNative().refineCutout({ sourceUri, baseCutoutUri, strokes });
+    return res.cutoutUri;
+  },
+
+  async renderStickerPreview(
+    uri: string,
+    kind: string,
+    cfg: StickerStyleConfig
+  ): Promise<PreviewRenderResult> {
+    return requireNative().renderStickerPreview({
+      uri: cfg.cutoutUri ?? uri,
+      kind,
+      cropX: cfg.crop.x,
+      cropY: cfg.crop.y,
+      cropWidth: cfg.crop.width,
+      cropHeight: cfg.crop.height,
+      cornerRadiusRatio: cfg.cornerRadiusRatio,
+      borderStyle: cfg.borderStyle,
+      borderWidthPx: cfg.borderWidthPx,
+      ...styleOptions(cfg),
+      trimStartMs: Math.round(cfg.trimStartMs),
+      trimEndMs: Math.round(cfg.trimEndMs),
+      speedMultiplier: cfg.speedMultiplier,
+      playback: cfg.playback,
+    });
+  },
+
+  async getTimelineThumbnails(
+    uri: string,
+    kind: string,
+    count = 8
+  ): Promise<string[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getTimelineThumbnails(uri, kind, count);
+  },
+
+  async getCapturedInbox(): Promise<LoadedMedia[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getCapturedInbox();
+  },
+
+  async removeCapturedItem(uri: string): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.removeCapturedItem(uri);
+  },
+
+  async clearCapturedInbox(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.clearCapturedInbox();
+  },
+
+  async pickMedia(): Promise<LoadedMedia | null> {
+    return requireNative().pickMedia();
+  },
+
+  async inspectMedia(uri: string): Promise<LoadedMedia> {
+    return requireNative().inspectMedia(uri);
+  },
+
+  async createAndAddSticker(
+    input: CreateStickerInput
+  ): Promise<CreateStickerResult> {
+    return requireNative().createAndAddSticker({
+      uri: input.cutoutUri ?? input.uri,
+      kind: input.kind,
+      cropX: input.crop.x,
+      cropY: input.crop.y,
+      cropWidth: input.crop.width,
+      cropHeight: input.crop.height,
+      cornerRadiusRatio: input.cornerRadiusRatio,
+      borderStyle: input.borderStyle,
+      borderWidthPx: input.borderWidthPx,
+      ...styleOptions(input),
+      trimStartMs: Math.round(input.trimStartMs),
+      trimEndMs: Math.round(input.trimEndMs),
+      speedMultiplier: input.speedMultiplier,
+      playback: input.playback,
+      emojis: input.emojis.length > 0 ? input.emojis : ['😂'],
+      targetPackIdentifier: input.targetPackIdentifier,
+      replaceFileName: input.replaceFileName,
+    });
+  },
+
+  async deleteGalleryMedia(uri: string): Promise<boolean> {
+    return requireNative().deleteGalleryMedia(uri);
+  },
+};

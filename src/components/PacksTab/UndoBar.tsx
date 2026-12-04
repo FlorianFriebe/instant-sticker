@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import { ArrowUUpLeft } from 'phosphor-react-native';
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Space.sm,
   },
   actionText: { fontFamily: Fonts.bold, fontSize: FontSize.md },
 });

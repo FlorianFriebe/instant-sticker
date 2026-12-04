@@ -1,0 +1,80 @@
+/** Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Fang, quick tile, widgets. */
+import type {
+  AppearanceMode,
+  OverlaySettings,
+} from '../../types';
+import { NativeWaSticker, requireNative } from './nativeModule';
+
+export const settingsBridge = {
+  async getOverlaySettings(): Promise<OverlaySettings> {
+    if (!NativeWaSticker) {
+      return { autoOpenEnabled: false };
+    }
+    return NativeWaSticker.getOverlaySettings();
+  },
+
+  async updateOverlaySettings(settings: OverlaySettings): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.updateOverlaySettings(settings.autoOpenEnabled);
+  },
+
+  /** Saved "Erscheinungsbild"; "system" outside Android or when nothing is saved. */
+  async getAppearanceMode(): Promise<AppearanceMode> {
+    if (!NativeWaSticker) return 'system';
+    const mode = await NativeWaSticker.getAppearanceMode();
+    return mode === 'light' || mode === 'dark' ? mode : 'system';
+  },
+
+  async setAppearanceMode(mode: AppearanceMode): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setAppearanceMode(mode);
+  },
+
+  /** "Vibration" setting; true outside Android or when nothing is saved. */
+  async isHapticsEnabled(): Promise<boolean> {
+    if (!NativeWaSticker) return true;
+    return NativeWaSticker.isHapticsEnabled();
+  },
+
+  async setHapticsEnabled(enabled: boolean): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setHapticsEnabled(enabled);
+  },
+
+  /** Plays one haptic on the vibration motor; no-op outside Android. Use `haptic()` from src/motion. */
+  haptic(kind: string): void {
+    NativeWaSticker?.haptic(kind);
+  },
+
+  /** True once the intro was finished or skipped; also true outside Android. */
+  async isOnboardingDone(): Promise<boolean> {
+    if (!NativeWaSticker) return true;
+    return NativeWaSticker.isOnboardingDone();
+  },
+
+  async setOnboardingDone(done = true): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setOnboardingDone(done);
+  },
+
+  async isWatcherRunning(): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.isWatcherRunning();
+  },
+
+  async setWatcherRunning(enabled: boolean): Promise<boolean> {
+    return requireNative().setWatcherRunning(enabled);
+  },
+
+  async requestAddQuickTile(): Promise<
+    'added' | 'already_added' | 'dismissed' | 'manual'
+  > {
+    return requireNative().requestAddQuickTile();
+  },
+
+  /** Tab a homescreen-widget tap asked for ("create" / "packs"); cleared on read. */
+  async consumePendingTab(): Promise<string | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.consumePendingTab();
+  },
+};

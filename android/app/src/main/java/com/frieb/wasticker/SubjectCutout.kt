@@ -41,7 +41,7 @@ object SubjectCutout {
     val dir = File(context.cacheDir, "cutouts").apply { mkdirs() }
     val out = File(dir, "cutout_${hash(uri.toString())}.png")
 
-    val source = WebpStickerEngine.decodeOrientedBitmap(context, uri)
+    val source = MediaFrames.decodeOrientedBitmap(context, uri)
       ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
 
     val options = SubjectSegmenterOptions.Builder()
@@ -99,7 +99,7 @@ object SubjectCutout {
   fun blank(context: Context, uri: Uri): Result {
     val dir = File(context.cacheDir, "cutouts").apply { mkdirs() }
     val out = File(dir, "blank_${hash(uri.toString())}.png")
-    val source = WebpStickerEngine.decodeOrientedBitmap(context, uri)
+    val source = MediaFrames.decodeOrientedBitmap(context, uri)
       ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
     val w = source.width
     val h = source.height
@@ -132,7 +132,7 @@ object SubjectCutout {
 
     val needsOriginal = strokes.any { !it.erase }
     val original: Bitmap? = if (needsOriginal) {
-      val decoded = WebpStickerEngine.decodeOrientedBitmap(context, sourceUri)
+      val decoded = MediaFrames.decodeOrientedBitmap(context, sourceUri)
         ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
       if (decoded.width == w && decoded.height == h) decoded
       else Bitmap.createScaledBitmap(decoded, w, h, true).also { if (it !== decoded) decoded.recycle() }
