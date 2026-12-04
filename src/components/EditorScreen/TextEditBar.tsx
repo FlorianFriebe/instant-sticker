@@ -126,7 +126,7 @@ const styles = StyleSheet.create({
   },
   doneText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
   swatches: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  ring: { borderWidth: 2, borderRadius: Radii.pill, padding: 2 },
+  ring: { borderWidth: 2, borderRadius: Radii.pill, padding: Space.xxs },
   swatch: { width: SWATCH, height: SWATCH, borderRadius: SWATCH / 2, borderWidth: StyleSheet.hairlineWidth },
   more: { flex: 1, textAlign: 'right', fontFamily: Fonts.regular, fontSize: FontSize.sm },
 });

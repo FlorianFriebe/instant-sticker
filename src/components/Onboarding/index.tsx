@@ -115,7 +115,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  dots: { flexDirection: 'row', gap: 6 },
+  dots: { flexDirection: 'row', gap: Space.sm },
   dot: { width: 8, height: 8, borderRadius: Radii.pill },
   dotActive: { width: 22 },
   skip: { fontFamily: Fonts.semibold, fontSize: FontSize.md },

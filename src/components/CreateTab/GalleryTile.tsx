@@ -70,7 +70,7 @@ const styles = StyleSheet.create({
     left: Space.sm,
     bottom: Space.sm,
     paddingHorizontal: Space.sm,
-    paddingVertical: 3,
+    paddingVertical: Space.xxs,
     borderRadius: Radii.sm + 2,
     borderWidth: 1,
   },

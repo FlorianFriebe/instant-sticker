@@ -116,7 +116,7 @@ const styles = StyleSheet.create({
     padding: Space.sm + 2,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 6,
+    gap: Space.sm,
     elevation: 6,
   },
   coverImg: { width: 42, height: 42, borderRadius: Radii.md },

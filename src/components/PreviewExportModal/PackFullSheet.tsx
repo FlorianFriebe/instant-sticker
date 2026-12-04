@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  headText: { flex: 1, gap: 2 },
+  headText: { flex: 1, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
   option: { padding: Space.md + 2, borderRadius: Radii.xl, borderWidth: 2, gap: Space.sm + 2 },

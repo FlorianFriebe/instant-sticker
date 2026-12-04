@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
+    gap: Space.sm,
   },
   actionText: { fontFamily: Fonts.bold, fontSize: FontSize.md },
 });

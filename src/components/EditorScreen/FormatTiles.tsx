@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   },
   dashed: { borderWidth: 1.5, borderStyle: 'dashed' },
   tileLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.tiny },
-  frame: { borderWidth: 2, borderRadius: 3 },
+  frame: { borderWidth: 2, borderRadius: Radii.xs },
   frameDashed: { borderStyle: 'dashed' },
   stepper: {
     flex: 1,

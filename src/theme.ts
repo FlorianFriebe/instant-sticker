@@ -215,6 +215,10 @@ export const Colors = {
 } as const;
 
 export const Radii = {
+  /** Thin bars and indicators (2 px tall). */
+  hair: 2,
+  /** Small thumbnails and frames inside tiles. */
+  xs: 4,
   sm: 8,
   md: 12,
   lg: 16,
@@ -227,6 +231,8 @@ export const Radii = {
 } as const;
 
 export const Space = {
+  /** Between a title and its subtitle, tiny badges. */
+  xxs: 2,
   xs: 4,
   sm: 8,
   md: 12,

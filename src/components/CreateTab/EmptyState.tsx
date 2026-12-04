@@ -63,6 +63,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.display, textAlign: 'center' },
-  text: { fontFamily: Fonts.regular, fontSize: FontSize.md, lineHeight: 20, textAlign: 'center' },
+  text: { fontFamily: Fonts.regular, fontSize: FontSize.md, lineHeight: FontSize.md * 1.45, textAlign: 'center' },
   action: { marginTop: Space.xs + 2 },
 });

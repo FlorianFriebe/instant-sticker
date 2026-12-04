@@ -68,6 +68,9 @@ Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ
 - Fehlt ein Wert, einen **semantisch benannten** Token in `theme.ts` ergänzen (z. B. `Colors.overlay`),
   nicht einen Einzelwert inline schreiben.
 - Ausnahmen: Geometrie, die sich aus Bildgrößen/Gesten berechnet (Crop-Rechteck, Handles), und `0`/`1`/`StyleSheet.hairlineWidth`.
+- Der Linter prüft das in `StyleSheet.create`: feste Zahlen für Abstand, Radius, Schriftgröße und Zeilenhöhe sind Fehler
+  (Zeilenhöhe als `FontSize.x * Faktor`). Zeichnungen und Handles stehen in `geometryFiles` in `eslint.config.js`.
+  Dateien über 300 Zeilen ergeben eine Warnung.
 
 ### Editor-Bausteine (für alle Werkzeug-Tabs gleich)
 Neue oder überarbeitete Editor-Tabs setzen sich nur aus diesen Bausteinen zusammen, damit Zuschnitt,

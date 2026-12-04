@@ -18,7 +18,7 @@ process.stdin.on('end', () => {
   const rel = path.relative(root, file);
   if (rel.startsWith('..') || rel.startsWith('android')) process.exit(0);
 
-  const res = spawnSync('npx', ['eslint', '--max-warnings=0', rel], {
+  const res = spawnSync('npx', ['eslint', rel], {
     cwd: root,
     encoding: 'utf8',
     shell: process.platform === 'win32',

@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  grow: { flex: 1, gap: 2 },
+  grow: { flex: 1, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.lg + 2 },
   text: { fontFamily: Fonts.regular, fontSize: FontSize.body, lineHeight: FontSize.body * 1.4 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm, opacity: 0.5 },

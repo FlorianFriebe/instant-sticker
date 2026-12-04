@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     padding: Space.md,
     borderRadius: Radii.xl,
   },
-  grow: { flex: 1, gap: 2 },
+  grow: { flex: 1, gap: Space.xxs },
   rowTitle: { fontFamily: Fonts.semibold, fontSize: FontSize.lg },
   small: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
 });

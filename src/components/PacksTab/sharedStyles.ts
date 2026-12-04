@@ -44,6 +44,6 @@ export const sharedStyles = StyleSheet.create({
     paddingHorizontal: Space.xs,
     fontFamily: Fonts.regular,
     fontSize: FontSize.sm,
-    lineHeight: 17,
+    lineHeight: FontSize.sm * 1.4,
   },
 });

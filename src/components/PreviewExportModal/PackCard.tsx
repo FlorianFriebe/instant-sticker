@@ -81,7 +81,7 @@ const styles = StyleSheet.create({
     height: MOSAIC,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 3,
+    gap: Space.xxs,
   },
   tile: {
     width: TILE,
