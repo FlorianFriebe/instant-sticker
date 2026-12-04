@@ -12,6 +12,7 @@ import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
+import { TabHeaderBackdrop } from './src/components/TabHeaderBackdrop';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
@@ -116,6 +117,7 @@ function AppContent() {
         />
       ) : (
         <View style={styles.shell}>
+          <TabHeaderBackdrop active={activeTab} />
           <TabContent tabKey={activeTab} direction={tabDirection} style={styles.body}>
             {activeTab === 'create' ? (
               <CreateTab
