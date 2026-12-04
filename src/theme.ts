@@ -301,6 +301,14 @@ export const Motion = {
   listStaggerMax: 18,
   /** Grid/list entering and leaving items (C3, C4, C6) take this long (ms). */
   listItemMs: 300,
+  /** E3: the saved sticker flies into its pack this long (ms) … */
+  flightMs: 650,
+  /** … after the success sheet had this long to settle (ms). */
+  flightDelayMs: 250,
+  /** E5: confetti bursts out for this long (ms). */
+  confettiMs: 900,
+  /** U1: the save button turns into a ring this long before saving starts (ms). */
+  saveMorphMs: 320,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
