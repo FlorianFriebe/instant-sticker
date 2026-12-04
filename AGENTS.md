@@ -12,7 +12,9 @@ src/
   theme.ts                   Design Tokens (Brand, LightColors/DarkColors, Colors, Fonts, Radii, Space, …) – einzige Quelle für Stilwerte
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
-  native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter)
+  app/                       App-weiter State aus App.tsx: usePacks, useStickerCatch, useEditorLauncher, useAppBootstrap
+  native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter), setzt bridge/ zusammen
+  native/bridge/             Bridge nach Thema: mediaBridge, packsBridge, settingsBridge, nativeModule (Signaturen), nativeStyle
   native/crashLog.ts         Bridge zum lokalen Absturz-Protokoll (CrashLogBridge, installJsErrorLogging)
   motion/                    Bewegung und Haptik: haptic(), PressableScale, useSlidingIndicator, useDragToSelect, TabContent
   components/                Screens und UI-Bausteine
@@ -39,8 +41,8 @@ Kotlin-Code, Manifest und Gradle-Dateien dort direkt bearbeiten. `npx expo prebu
 es würde die eigenen Kotlin-Dateien überschreiben. Es gibt kein `ios/` und kein Expo Router:
 Navigation ist einfacher State in `App.tsx`.
 
-Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Typ + Wrapper in
-`src/native/waSticker.ts`, gemeinsame Typen in `src/types.ts`.
+Neue Native-Funktion = drei Stellen: `@ReactMethod` in `WaStickerModule.kt`, Signatur in
+`src/native/bridge/nativeModule.ts` + Wrapper im passenden `src/native/bridge/*Bridge.ts`, gemeinsame Typen in `src/types.ts`.
 
 ## Konventionen
 

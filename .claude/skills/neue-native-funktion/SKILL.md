@@ -14,7 +14,7 @@ Eine Native-Funktion braucht immer **drei Stellen**. Fehlt eine, merkt man es er
    - Die eigentliche Logik als reine Funktion ohne `Context` in eine eigene Datei, damit sie per JUnit testbar ist
      (`android/app/src/test/java/com/frieb/wasticker/<Name>Test.kt`).
 2. **Typen:** gemeinsame Ein- und Ausgabetypen in `src/types.ts` (kein `any`).
-3. **Bridge:** Methode im Interface und im Wrapper in `src/native/waSticker.ts` (bzw. der Themen-Datei unter
+3. **Bridge:** Signatur in `src/native/bridge/nativeModule.ts`, Wrapper im passenden `src/native/bridge/*Bridge.ts` (bzw. der Themen-Datei unter
    `src/native/`). Komponenten rufen nur diese Bridge auf, nie `NativeModules` direkt.
 
 Danach:
