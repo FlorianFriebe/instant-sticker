@@ -31,6 +31,7 @@ android/app/src/main/java/com/frieb/wasticker/
                              „Sticker-Fang“: Screenshots/Aufnahmen im Hintergrund erkennen
 android/app/src/test/…       JVM-Unit-Tests (JUnit)
 docs/                        Nutzer-Doku, wird automatisch ins GitHub-Wiki gespiegelt
+  Entscheidungen.md          Bewusste Entscheidungen (kein prebuild, kein Sentry …), vor Grundsatz-Vorschlägen lesen
 ```
 
 **Wichtig:** `android/` ist **eingecheckt und handgepflegt** (kein Continuous Native Generation).
@@ -74,13 +75,16 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Werkzeugwahl:** `ToolDial` (runde 50-px-Knöpfe mit Name und Wert, aktiv orange mit `Elevation.accentGlow`)
   oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36).
 - **Zahlenwerte:** immer `ScrubRuler` (großer Wert, Strichskala mit auslaufenden Enden, benannte Stufen,
-  ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Stufen und Grenzen stehen in `editorOptions.ts`.
+  ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Bereich, Schritt und Stufen stehen als `*_RULER`
+  in `EditorScreen/editorOptions.ts`, nie in der Komponente.
 - **Farben:** immer `ColorPanel` (Farbpunkte, Farbkreis „Eigene Farbe“, Hex-Feld, „Zuletzt“).
   Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet.
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
 - **Auswahl, die man vergleicht** (z. B. Schriften): `SegmentedTabs` mit `inactiveTone="primary"`.
 - **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
   nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
+- **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
+  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
 - **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
 
 ### Bewegung und Haptik
@@ -90,17 +94,6 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   nie `expo-haptics` direkt. Nur körperliche Momente vibrieren (kein Haptik auf normalen Taps):
   Regler-Schritt = `tick`, Einrasten = `snap`, langes Drücken = `dragStart`, Speichern = `success`.
 - Shared Values mit `.get()`/`.set()` lesen und schreiben (React-Compiler-Lint).
-
-### Editor-Bausteine (einheitliche Einstellungen)
-- **Zahlenwerte** (Rundung, Kontur, Textkontur …) immer mit `ScrubRuler` aus `src/components/ui`:
-  großer Wert mit Einheit, Skala mit orangem Strich, benannte Stopps darunter. Bereich, Schritt und
-  Stopps stehen als `*_RULER` in `EditorScreen/editorOptions.ts`, nicht in der Komponente.
-- **Farben** immer mit `ColorPanel` (eine Reihe Farbpunkte aus `PALETTE`, Regenbogen-Punkt für eigene
-  Farbe, kleines Hex-Feld, die 3 letzten eigenen Farben).
-- **Werkzeuge eines Tabs**: `ToolDial` (runde Knöpfe mit Name und aktuellem Wert) oder Unter-Tabs mit
-  `SegmentedTabs` (Höhe 36, Icon optional). Mindesthöhe `EditorLayout.toolsHeight`; mehr Inhalt wächst, scrollt nie.
-- Einheiten: Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
-  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
 
 ### TypeScript / React
 - Funktionskomponenten mit typisierten Props (`interface XProps`). Kein `any`.
@@ -126,6 +119,12 @@ cd android && ./gradlew :app:assembleDebug       # Debug-APK
 Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
 prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests und die Kotlin-Unit-Tests.
 Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
+
+## Claude-Werkzeuge
+- **Skills** (`.claude/skills/`, gespiegelt nach `.agents/skills/`): `neue-native-funktion`, `editor-werkzeug`,
+  `pr-fertig-machen`. Bei passenden Aufgaben laden.
+- **Hooks** (`.claude/settings.json`, Skripte in `scripts/claude-hooks/`): ESLint nach jeder Datei-Änderung,
+  Typecheck vor Ende eines Turns (nur wenn `.ts`/`.tsx` geändert), `npm ci` beim Start einer Cloud-Session.
 
 ## Git und Releases
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht

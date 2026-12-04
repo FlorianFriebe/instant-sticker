@@ -1,0 +1,36 @@
+# Entscheidungen
+
+Kurze Notizen zu bewusst getroffenen Entscheidungen. Sie stehen hier, damit sie nicht in jeder
+Session neu vorgeschlagen werden. Wer eine davon ändern will, ergänzt den Eintrag statt ihn zu löschen.
+
+## `android/` ist handgepflegt, kein `expo prebuild`
+**Entscheidung:** Der Ordner `android/` ist eingecheckt und wird direkt bearbeitet.
+**Grund:** Der Kern der App (WebP-Renderer, Muxer, Sticker-Fang, ContentProvider für WhatsApp) ist eigener
+Kotlin-Code. `npx expo prebuild` würde ihn überschreiben. Config-Plugins für all das wären mehr Aufwand als Nutzen.
+**Folge:** Manifest, Gradle und Kotlin direkt ändern. Expo-Pakete mit nativen Teilen trotzdem mit
+`npx expo install` hinzufügen und danach prüfen, ob Gradle sie findet.
+
+## Kein Expo Router, Navigation als State
+**Entscheidung:** Zwei Tabs, ein Editor-Overlay und ein Einstellungen-Sheet laufen über einfachen State in `App.tsx`.
+**Grund:** Die App hat keine Deep-Links mit Pfaden und kaum Bildschirmtiefe. Ein Router brächte Abhängigkeiten ohne Gewinn.
+
+## Kein Sentry, Absturz-Protokoll nur lokal
+**Entscheidung:** Abstürze landen in einem lokalen Protokoll (`CrashLog.kt`). Es verlässt das Handy nur,
+wenn die Person „Fehlerbericht senden“ antippt.
+**Grund:** Datenschutz ohne Einwilligungsdialog, keine Drittanbieter in der Datenschutzerklärung, kein Konto nötig.
+
+## Sticker-Fang als Foreground-Service vom Typ `specialUse`
+**Entscheidung:** Der Hintergrund-Dienst nutzt `foregroundServiceType="specialUse"`, nicht `dataSync`.
+**Grund:** Seit Android 15 dürfen `dataSync`-Dienste nur 6 Stunden pro Tag laufen. Der Sticker-Fang soll den ganzen Tag aktiv bleiben.
+
+## Freistellen nur, wenn kostenlos
+**Entscheidung:** Hintergrund entfernen nutzt nur kostenlose, auf dem Gerät laufende Bibliotheken.
+**Grund:** Keine laufenden Kosten, keine Bilder in fremden Clouds.
+
+## Jeder Push auf `main` ist ein Release
+**Entscheidung:** Releases werden nicht gesammelt. Jeder Push mit App-Änderungen erzeugt eine neue Version.
+**Grund:** Schnelles Ausprobieren auf dem eigenen Handy. Deshalb Änderungen über kleine, grüne PRs.
+
+## Keine Farbverläufe, feste Markenfarben
+**Entscheidung:** Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`, keine Verläufe, Schrift Inter.
+**Grund:** Ruhiges, einheitliches Erscheinungsbild. Details in [Design-Regeln](Design-Regeln).
