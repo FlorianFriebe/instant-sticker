@@ -1,12 +1,16 @@
 import React from 'react';
-import { Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { CaretLeft, CaretRight, CircleHalf, Lightning, Moon, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { Linking, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
+import { ArrowSquareOut, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
+import { useCrashLogStatus } from './useCrashLogStatus';
+import { usePackBackup } from './usePackBackup';
+
+const PRIVACY_URL = 'https://github.com/FlorianFriebe/instant-sticker/wiki/Datenschutz';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
@@ -17,6 +21,8 @@ interface SettingsModalProps {
   onClose: () => void;
   onChangeSettings: (next: OverlaySettings) => void;
   onAddQuickTile: () => void;
+  /** Packs were restored from a backup: reload the pack list. */
+  onPacksRestored: () => void;
 }
 
 interface SettingsRowProps {
@@ -53,9 +59,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   onChangeSettings,
   onAddQuickTile,
+  onPacksRestored,
 }) => {
   const { colors, mode, setMode } = useTheme();
   const [hapticsOn, setHapticsOn] = useHapticsSetting();
+  const crashLog = useCrashLogStatus(visible);
+  const backup = usePackBackup(onPacksRestored);
+  const crashSubtitle =
+    crashLog.status.count === 0
+      ? 'Kein Absturz gespeichert.'
+      : `${crashLog.status.count === 1 ? '1 Bericht' : `${crashLog.status.count} Berichte`} auf deinem Handy. Wird nur gesendet, wenn du ihn teilst.`;
   const iconColor = colors.textPrimary;
   const appearanceOptions: SegmentOption<AppearanceMode>[] = [
     { value: 'system', label: 'System', icon: <CircleHalf size={14} color={iconColor} weight="bold" /> },
@@ -133,6 +146,48 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   subtitle="Sticker-Fang per Kachel ein- und ausschalten."
                   right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
                   onPress={onAddQuickTile}
+                />
+              </Card>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>PACKS</Text>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<CloudArrowUp size={18} color={iconColor} weight="bold" />}
+                  title="Alle Packs sichern"
+                  subtitle={backup.busy === 'export' ? 'Wird gesichert …' : 'Eine Datei mit allen Packs, z. B. für Google Drive oder ein neues Handy.'}
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={backup.busy ? undefined : () => void backup.exportAll()}
+                />
+                <View style={[styles.divider, { backgroundColor: colors.line }]} />
+                <SettingsRow
+                  icon={<CloudArrowDown size={18} color={iconColor} weight="bold" />}
+                  title="Packs wiederherstellen"
+                  subtitle={backup.busy === 'import' ? 'Wird wiederhergestellt …' : 'Sicherung oder Pack-Datei wählen. Kommt als neue Packs dazu.'}
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={backup.busy ? undefined : () => void backup.restore()}
+                />
+              </Card>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>HILFE</Text>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<Bug size={18} color={iconColor} weight="bold" />}
+                  title="Fehlerbericht senden"
+                  subtitle={crashSubtitle}
+                  right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={crashLog.status.count > 0 ? () => void crashLog.share() : undefined}
+                />
+                <View style={[styles.divider, { backgroundColor: colors.line }]} />
+                <SettingsRow
+                  icon={<ShieldCheck size={18} color={iconColor} weight="bold" />}
+                  title="Datenschutz"
+                  subtitle="Kein Konto, kein Tracking. Deine Bilder bleiben auf dem Handy."
+                  right={<ArrowSquareOut size={16} color={colors.textSecondary} weight="bold" />}
+                  onPress={() => void Linking.openURL(PRIVACY_URL).catch(() => {})}
                 />
               </Card>
             </View>

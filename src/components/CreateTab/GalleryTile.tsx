@@ -5,6 +5,7 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { TILE_SIZE, formatDuration } from './galleryLayout';
+import { mediaLabel } from './mediaLabel';
 
 interface GalleryTileProps {
   item: GalleryMediaItem;
@@ -19,6 +20,9 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress }) => {
   return (
     <Pressable
       onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={mediaLabel(item)}
+      accessibilityHint="Öffnet den Editor"
       style={({ pressed }) => [
         styles.tile,
         { backgroundColor: colors.thumb, opacity: pressed ? 0.78 : 1 },

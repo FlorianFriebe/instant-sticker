@@ -11,6 +11,7 @@ import {
   INBOX_TILE_SIZE,
   formatDuration,
 } from './galleryLayout';
+import { mediaLabel } from './mediaLabel';
 
 interface CaptureInboxProps {
   items: LoadedMedia[];
@@ -61,6 +62,9 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({
           <Pressable
             key={cap.uri}
             onPress={() => onSelectMedia(cap)}
+            accessibilityRole="button"
+            accessibilityLabel={`Aufnahme: ${mediaLabel(cap)}`}
+            accessibilityHint="Öffnet den Editor"
             style={[styles.tile, { backgroundColor: colors.thumb }]}
           >
             <Image source={{ uri: cap.uri }} style={styles.img} resizeMode="cover" />

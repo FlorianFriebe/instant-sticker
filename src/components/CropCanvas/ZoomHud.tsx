@@ -38,14 +38,24 @@ export const ZoomHud: React.FC<ZoomHudProps> = ({
       </View>
 
       <View style={styles.zoomBtnsRow}>
-        <Pressable onPress={onZoomToCrop} style={styles.zoomActionBtn}>
+        <Pressable
+          onPress={onZoomToCrop}
+          accessibilityRole="button"
+          accessibilityLabel={isZoomed ? `Ran, Zoom ${zoom.toFixed(1)}-fach` : 'Ran: auf Ausschnitt zoomen'}
+          style={styles.zoomActionBtn}
+        >
           <MagnifyingGlassPlus size={13} color={Colors.accent} weight="bold" />
           <Text style={styles.zoomActionText}>
             Ran{isZoomed ? ` ${zoom.toFixed(1)}×` : ''}
           </Text>
         </Pressable>
         {isZoomed && (
-          <Pressable onPress={onResetZoom} style={styles.zoomResetBtn}>
+          <Pressable
+            onPress={onResetZoom}
+            accessibilityRole="button"
+            accessibilityLabel="Zoom zurücksetzen"
+            style={styles.zoomResetBtn}
+          >
             <Text style={styles.zoomResetText}>1×</Text>
           </Pressable>
         )}

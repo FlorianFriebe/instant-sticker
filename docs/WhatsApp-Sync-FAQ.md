@@ -19,6 +19,13 @@ WhatsApp verbietet technisch das Mischen von statischen und animierten Stickern 
 ## Warum funktionieren Packs schon ab Sticker #1?
 WhatsApp verlangt mindestens **3** und maximal **30** Sticker pro Pack. Neue Packs starten deshalb intern mit 3 dezenten Platzhaltern, die automatisch durch deine ersten 3 eigenen Memes ersetzt werden. Ab 30 Stickern legt die App automatisch Pack `#2` an.
 
+## Wie nehme ich meine Packs auf ein neues Handy mit?
+**Einstellungen → Packs → Alle Packs sichern** speichert alle Packs mit Stickern, Emojis und Pack-Icon in
+einer Datei. Speicher sie z. B. in Google Drive. Auf dem neuen Handy: **Einstellungen → Packs → Packs
+wiederherstellen** und die Datei wählen. Die Packs kommen als neue Packs dazu (vorhandene bleiben), danach
+fügst du sie in den Packs wieder zu WhatsApp hinzu. Eine einzelne geteilte Pack-Datei (`.stickerpack.zip`)
+lässt sich auf dieselbe Weise öffnen.
+
 ## Technische WhatsApp-Limits (automatisch eingehalten)
 | Eigenschaft | Statischer Sticker | Animierter GIF-Sticker |
 | :--- | :--- | :--- |

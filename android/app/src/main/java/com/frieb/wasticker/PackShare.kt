@@ -3,6 +3,7 @@ package com.frieb.wasticker
 import android.content.Context
 import android.content.Intent
 import java.io.File
+import java.io.OutputStream
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -25,6 +26,23 @@ object PackShare {
   fun safeFileName(name: String): String =
     name.trim().replace(Regex("[^\\p{L}\\p{N} ._-]"), "_").replace(' ', '_').take(40).ifBlank { "Sticker-Pack" }
 
+  /** Writes [pack] as a pack file (manifest + stickers, with emojis and tray icon if [withExtras]). Blocking. */
+  fun writePackFile(context: Context, pack: StickerPackStore.PackRecord, withExtras: Boolean, out: OutputStream) {
+    val stickers = pack.stickers.filter { !it.isPlaceholder }
+    require(stickers.isNotEmpty()) { "Das Pack hat noch keine Sticker." }
+    val srcDir = StickerPackStore.packDir(context, pack.identifier)
+    val tray = File(srcDir, pack.trayImageFile).takeIf { withExtras && it.exists() }
+    val manifest = PackArchive.Manifest(
+      name = pack.name,
+      animated = pack.animated,
+      stickers = stickers.map { PackArchive.Entry(it.fileName, if (withExtras) it.emojis else emptyList()) },
+      tray = tray?.let { "tray.png" }
+    )
+    PackArchive.write(out, manifest) { name ->
+      if (name == "tray.png" && tray != null) tray.readBytes() else File(srcDir, name).readBytes()
+    }
+  }
+
   /** Exports the pack in [mode] and returns the intent that sends it. Blocking. */
   fun share(context: Context, packId: String, mode: Mode, withExtras: Boolean, target: String?): Intent {
     val pack = StickerPackStore.getPackById(context, packId)
@@ -37,19 +55,8 @@ object PackShare {
 
     return when (mode) {
       Mode.PACK_FILE -> {
-        val tray = File(srcDir, pack.trayImageFile).takeIf { withExtras && it.exists() }
-        val manifest = PackArchive.Manifest(
-          name = pack.name,
-          animated = pack.animated,
-          stickers = stickers.map { PackArchive.Entry(it.fileName, if (withExtras) it.emojis else emptyList()) },
-          tray = tray?.let { "tray.png" }
-        )
         val out = File(dir, "$base.stickerpack.zip")
-        out.outputStream().use { os ->
-          PackArchive.write(os, manifest) { name ->
-            if (name == "tray.png" && tray != null) tray.readBytes() else File(srcDir, name).readBytes()
-          }
-        }
+        out.outputStream().use { os -> writePackFile(context, pack, withExtras, os) }
         StickerShare.shareFiles(context, listOf(out), "application/zip", target, "Pack teilen")
       }
       Mode.ALL_STICKERS -> {

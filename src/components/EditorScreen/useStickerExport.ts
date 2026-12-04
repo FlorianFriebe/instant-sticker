@@ -10,6 +10,7 @@ import type {
   StickerPackInfo,
   StickerStyleConfig,
 } from '../../types';
+import { errorMessage } from '../../errorMessage';
 
 /** KB from a STICKER_TOO_LARGE rejection of createAndAddSticker, else null. */
 function tooLargeSizeKb(err: unknown): number | null {
@@ -75,8 +76,8 @@ export function useStickerExport({
       );
       setPreviewFrames(result.frames);
       setPreviewFrameDurationMs(result.frameDurationMs);
-    } catch (err: any) {
-      Alert.alert('Vorschau-Fehler', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Vorschau-Fehler', errorMessage(err));
       setPreviewOpen(false);
     } finally {
       setLoadingPreview(false);
@@ -154,8 +155,8 @@ export function useStickerExport({
       const created = [...list].reverse().find((p) => p.name === name && p.animated === isAnimated);
       if (created) setSelectedPackId(created.identifier);
       await save({ targetId: created?.identifier });
-    } catch (err: any) {
-      Alert.alert('Pack anlegen fehlgeschlagen', err?.message ?? String(err));
+    } catch (err: unknown) {
+      Alert.alert('Pack anlegen fehlgeschlagen', errorMessage(err));
     }
   };
 
@@ -165,10 +166,10 @@ export function useStickerExport({
       if (deleted) {
         setOriginalDeleted(true);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       Alert.alert(
         'Löschen fehlgeschlagen',
-        err?.message ?? 'Original konnte nicht gelöscht werden.'
+        err instanceof Error && err.message ? err.message : 'Original konnte nicht gelöscht werden.'
       );
     }
   };

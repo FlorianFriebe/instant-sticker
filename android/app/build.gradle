@@ -114,8 +114,10 @@ android {
         applicationId 'com.frieb.wasticker'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0.0"
+        // CI passes -PappVersionCode / -PappVersionName (release run number + tag) so every
+        // release has a higher versionCode, which Google Play and Android updates require.
+        versionCode((findProperty('appVersionCode') ?: '1').toInteger())
+        versionName((findProperty('appVersionName') ?: '0.0.0-dev').toString())
 
         buildConfigField "String", "REACT_NATIVE_RELEASE_LEVEL", "\"${findProperty('reactNativeReleaseLevel') ?: 'stable'}\""
         buildConfigField "String", "STICKER_AUTHORITY", "\"com.frieb.wasticker.stickercontentprovider\""

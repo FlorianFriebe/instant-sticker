@@ -13,6 +13,7 @@ src/
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
   native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter)
+  native/crashLog.ts         Bridge zum lokalen Absturz-Protokoll (CrashLogBridge, installJsErrorLogging)
   motion/                    Bewegung und Haptik: haptic(), PressableScale, useSlidingIndicator, useDragToSelect, TabContent
   components/                Screens und UI-Bausteine
 android/app/src/main/java/com/frieb/wasticker/
@@ -21,6 +22,10 @@ android/app/src/main/java/com/frieb/wasticker/
   WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
   SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
   StickerPackStore.kt        Pack-Verwaltung (JSON auf Disk)
+  PackBackup.kt / PackBackupModule.kt
+                             „Alle Packs sichern“ / „Packs wiederherstellen“ (Bridge: src/native/packBackup.ts)
+  CrashLog.kt / CrashReport.kt / CrashLogModule.kt
+                             Lokales Absturz-Protokoll; verlässt das Handy nur über „Fehlerbericht senden“
   StickerContentProvider.kt  ContentProvider, den WhatsApp abfragt
   StickerCaptureWatcherService.kt / StickerQuickTileService.kt / WatcherToggleActivity.kt
                              „Sticker-Fang“: Screenshots/Aufnahmen im Hintergrund erkennen
@@ -113,12 +118,14 @@ npm ci                       # Abhängigkeiten
 npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
+npm test                     # JS-Unit-Tests (Jest, src/__tests__/*.test.ts)
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
 cd android && ./gradlew :app:assembleDebug       # Debug-APK
 ```
 
-Vor jedem PR: Typecheck und Lint lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
-prüft bei jedem Pull Request Typecheck, Lint und die Kotlin-Unit-Tests.
+Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
+prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests und die Kotlin-Unit-Tests.
+Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
 
 ## Git und Releases
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht
