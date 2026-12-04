@@ -1,8 +1,9 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, View } from 'react-native';
 import { Heart } from 'phosphor-react-native';
+import { PressableScale } from '../../motion';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { TILE_SIZE, formatDuration } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
@@ -18,15 +19,13 @@ const FAV_SIZE = 22;
 export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress }) => {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
+      pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
       accessibilityLabel={mediaLabel(item)}
       accessibilityHint="Öffnet den Editor"
-      style={({ pressed }) => [
-        styles.tile,
-        { backgroundColor: colors.thumb, opacity: pressed ? 0.78 : 1 },
-      ]}
+      style={[styles.tile, { backgroundColor: colors.thumb }]}
     >
       <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" />
       {item.isFavorite && (
@@ -43,7 +42,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress }) => {
           </Text>
         </View>
       )}
-    </Pressable>
+    </PressableScale>
   );
 };
 

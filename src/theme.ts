@@ -271,6 +271,8 @@ export const Motion = {
   press: { damping: 40, stiffness: 400, mass: 1, overshootClamping: true },
   /** Scale of a pressed button, tab or chip: barely smaller. */
   pressScale: 0.98,
+  /** Scale of a pressed tile, card or large button (D2 "tief eindrücken"): clearly gives way. */
+  pressScaleDeep: 0.9,
   /** Opacity of a pressed button, so it looks pushed in. */
   pressOpacity: 0.85,
   /** Rubber-band stiffness past an edge (0..1, lower = more resistance). */

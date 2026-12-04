@@ -54,7 +54,7 @@ Neue Native-Funktion = drei Stellen (der Test `bridgeContract.test.ts` prüft Na
 
 ## Konventionen
 
-**Vor jeder UI-Änderung `docs/Design-Regeln.md` lesen.** Dort stehen Farben, Bewegung (`Motion.heavy` /
+**Vor jeder UI-Änderung `docs/Design-Regeln.md` lesen.** Dort stehen Farben, Bewegung (`glide()` /
 `snap` / `press`), die Haptik-Tabelle und welche Bausteine (`ScrubRuler`, `BottomSheet`, `StickerTile`,
 `useBackLayer` …) für welche Aufgabe zu verwenden sind. Der Linter prüft einen Teil davon
 (u. a. `eslint/sheetRules.js`: Sheets scrollen nie, jedes `<Modal>` ist randlos; Sheets im Modal über `SheetModal`).

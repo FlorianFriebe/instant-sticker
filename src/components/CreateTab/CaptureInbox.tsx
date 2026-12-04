@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { X } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { PressableScale } from '../../motion';
 import type { LoadedMedia } from '../../types';
 import { Card } from '../ui';
 import {
@@ -62,9 +63,10 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({
 
       <View style={styles.grid}>
         {visible.map((cap) => (
-          <Pressable
+          <PressableScale
             key={cap.uri}
             onPress={() => onSelectMedia(cap)}
+            pressedScale={Motion.pressScaleDeep}
             accessibilityRole="button"
             accessibilityLabel={`Aufnahme: ${mediaLabel(cap)}`}
             accessibilityHint="Öffnet den Editor"
@@ -86,7 +88,7 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({
             >
               <X size={10} color={colors.mediaBadgeText} weight="bold" />
             </Pressable>
-          </Pressable>
+          </PressableScale>
         ))}
         {overflow && (
           <Pressable

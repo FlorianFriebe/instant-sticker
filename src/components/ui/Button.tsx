@@ -1,7 +1,8 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'text';
 
@@ -14,6 +15,9 @@ interface ButtonProps {
   disabled?: boolean;
   /** 52 = main action at the bottom of a sheet, 40 = inline. */
   height?: 52 | 40;
+  /** More side padding, for a lone centred button. */
+  wide?: boolean;
+  /** Layout of the button (margins, flex); the pressed scale applies inside it. */
   style?: StyleProp<ViewStyle>;
 }
 
@@ -26,43 +30,46 @@ export function Button({
   loading = false,
   disabled = false,
   height = 52,
+  wide = false,
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const bg =
-    variant === 'primary' ? colors.accent : variant === 'secondary' ? colors.segment : 'transparent';
+  const bg = variant === 'primary' ? colors.accent : variant === 'secondary' ? colors.segment : 'transparent';
   const fg = variant === 'primary' ? colors.accentOn : colors.textPrimary;
   return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled || loading}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={({ pressed }) => [
-        styles.base,
-        { height, backgroundColor: pressed && variant === 'primary' ? colors.accentPressed : bg },
-        { opacity: disabled ? 0.4 : pressed && variant !== 'primary' ? 0.7 : 1 },
-        style,
-      ]}
-    >
-      {loading ? (
-        <ActivityIndicator color={fg} size="small" />
-      ) : (
-        <View style={styles.row}>
-          {icon}
-          <Text
-            numberOfLines={1}
-            style={[styles.label, { color: fg, fontSize: height === 52 ? FontSize.lg : FontSize.body }]}
-          >
-            {label}
-          </Text>
-        </View>
-      )}
-    </Pressable>
+    // The outer view carries the caller's layout and the disabled look; the
+    // pressable inside gives way when pressed (large buttons deeply, D2).
+    <View style={[style, disabled && styles.disabled]}>
+      <PressableScale
+        onPress={onPress}
+        disabled={disabled || loading}
+        pressedScale={height === 52 ? Motion.pressScaleDeep : Motion.pressScale}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ disabled: disabled || loading }}
+        style={[styles.base, wide && styles.wide, { height, backgroundColor: bg }]}
+      >
+        {loading ? (
+          <ActivityIndicator color={fg} size="small" />
+        ) : (
+          <View style={styles.row}>
+            {icon}
+            <Text
+              numberOfLines={1}
+              style={[styles.label, { color: fg, fontSize: height === 52 ? FontSize.lg : FontSize.body }]}
+            >
+              {label}
+            </Text>
+          </View>
+        )}
+      </PressableScale>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  disabled: { opacity: 0.4 },
+  wide: { paddingHorizontal: Space.xl },
   base: {
     borderRadius: Radii.pill,
     paddingHorizontal: Space.lg,

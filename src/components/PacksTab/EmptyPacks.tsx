@@ -28,6 +28,7 @@ export const EmptyPacks: React.FC<EmptyPacksProps> = ({ onCreate }) => {
         label="Erstes Pack anlegen"
         onPress={onCreate}
         icon={<Plus size={18} color={colors.accentOn} weight="bold" />}
+        wide
         style={styles.btn}
       />
     </View>
@@ -71,6 +72,5 @@ const styles = StyleSheet.create({
   },
   btn: {
     marginTop: Space.xs + 2,
-    paddingHorizontal: Space.xl,
   },
 });

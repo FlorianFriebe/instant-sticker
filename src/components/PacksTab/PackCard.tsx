@@ -2,7 +2,8 @@ import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { ArrowsClockwise, DotsThreeVertical } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { PressableScale } from '../../motion';
 import type { StickerPackInfo } from '../../types';
 import { StatusPill } from './StatusPill';
 
@@ -27,13 +28,14 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, 
   const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
 
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       onLongPress={onLongPress}
+      pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
       accessibilityLabel={`Pack ${pack.name} öffnen`}
       accessibilityHint="Lange drücken für Umbenennen, Teilen und Löschen"
-      style={({ pressed }) => [styles.card, { backgroundColor: colors.card, opacity: pressed ? 0.8 : 1 }]}
+      style={[styles.card, { backgroundColor: colors.card }]}
     >
       <View style={styles.headerRow}>
         <View style={styles.previewGrid}>
@@ -99,7 +101,7 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, 
         </View>
         <StatusPill active={pack.addedToWhatsApp} activeLabel="Aktiv" pendingLabel="Ausstehend" />
       </View>
-    </Pressable>
+    </PressableScale>
   );
 };
 
