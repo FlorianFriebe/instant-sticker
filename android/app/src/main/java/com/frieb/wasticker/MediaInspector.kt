@@ -174,7 +174,7 @@ object MediaInspector {
     }
   }
 
-  private fun queryDisplayName(context: Context, uri: Uri): String? {
+  fun queryDisplayName(context: Context, uri: Uri): String? {
     if (uri.scheme == "file") return uri.lastPathSegment
     return try {
       context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)

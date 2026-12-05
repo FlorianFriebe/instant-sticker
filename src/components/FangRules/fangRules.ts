@@ -1,0 +1,50 @@
+/** Sticker-Fang rules, read by CaptureRules.kt from app value `fangRules`. */
+export interface FangRules {
+  /** Catch only screenshots of `apps` (app taken from the file name). */
+  onlyApps: boolean;
+  apps: string[];
+  /** "Express-Fang": save screenshots straight into the pack "Sticker-Fang". */
+  express: boolean;
+}
+
+export const FANG_RULES_KEY = 'fangRules';
+/** Apps seen in screenshot names, newest first; written by the Sticker-Fang service. */
+export const FANG_SEEN_KEY = 'fangSeenApps';
+
+export const DEFAULT_FANG_RULES: FangRules = { onlyApps: false, apps: [], express: false };
+
+export function parseFangRules(raw: string | null): FangRules {
+  if (!raw) return DEFAULT_FANG_RULES;
+  try {
+    const o = JSON.parse(raw) as Partial<FangRules>;
+    return {
+      onlyApps: o.onlyApps === true,
+      apps: Array.isArray(o.apps) ? o.apps.filter((a): a is string => typeof a === 'string') : [],
+      express: o.express === true,
+    };
+  } catch {
+    return DEFAULT_FANG_RULES;
+  }
+}
+
+export function parseSeenApps(raw: string | null): string[] {
+  if (!raw) return [];
+  try {
+    const v = JSON.parse(raw) as unknown;
+    return Array.isArray(v) ? v.filter((a): a is string => typeof a === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Chips to show: seen apps plus chosen ones that were not seen lately. */
+export function appChoices(seen: string[], chosen: string[]): string[] {
+  const lower = new Set(seen.map((a) => a.toLowerCase()));
+  return [...seen, ...chosen.filter((a) => !lower.has(a.toLowerCase()))];
+}
+
+export function toggleApp(apps: string[], app: string): string[] {
+  return apps.some((a) => a.toLowerCase() === app.toLowerCase())
+    ? apps.filter((a) => a.toLowerCase() !== app.toLowerCase())
+    : [...apps, app];
+}

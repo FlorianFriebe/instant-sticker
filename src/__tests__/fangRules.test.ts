@@ -1,0 +1,33 @@
+import { describe, expect, it } from '@jest/globals';
+import {
+  appChoices,
+  DEFAULT_FANG_RULES,
+  parseFangRules,
+  parseSeenApps,
+  toggleApp,
+} from '../components/FangRules/fangRules';
+
+describe('fang rules', () => {
+  it('falls back to defaults on bad input', () => {
+    expect(parseFangRules(null)).toEqual(DEFAULT_FANG_RULES);
+    expect(parseFangRules('{')).toEqual(DEFAULT_FANG_RULES);
+    expect(parseSeenApps('nope')).toEqual([]);
+  });
+
+  it('reads saved rules', () => {
+    expect(parseFangRules('{"onlyApps":true,"apps":["TikTok",3],"express":true}')).toEqual({
+      onlyApps: true,
+      apps: ['TikTok'],
+      express: true,
+    });
+  });
+
+  it('shows seen apps plus chosen ones not seen lately', () => {
+    expect(appChoices(['TikTok', 'WhatsApp'], ['tiktok', 'Instagram'])).toEqual(['TikTok', 'WhatsApp', 'Instagram']);
+  });
+
+  it('toggles apps ignoring case', () => {
+    expect(toggleApp(['TikTok'], 'tiktok')).toEqual([]);
+    expect(toggleApp([], 'YouTube')).toEqual(['YouTube']);
+  });
+});

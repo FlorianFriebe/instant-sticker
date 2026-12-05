@@ -16,7 +16,7 @@ object StickerPackStore {
   private const val ROOT_DIR_NAME = "sticker_packs"
   private const val INDEX_FILE_NAME = "packs_index.json"
   private const val MIN_STICKERS = 3
-  private const val MAX_STICKERS = 30
+  const val MAX_STICKERS = 30
 
   data class StickerEntry(
     val fileName: String,

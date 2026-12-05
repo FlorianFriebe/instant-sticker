@@ -120,12 +120,6 @@
         <error line="40" column="17" source="standard:statement-wrapping" />
         <error line="40" column="37" source="standard:statement-wrapping" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/StickerCaptureWatcherService.kt">
-        <error line="297" column="15" source="standard:statement-wrapping" />
-        <error line="297" column="41" source="standard:statement-wrapping" />
-        <error line="377" column="13" source="standard:statement-wrapping" />
-        <error line="377" column="59" source="standard:statement-wrapping" />
-    </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/StickerFonts.kt">
         <error line="17" column="1" source="standard:spacing-between-declarations-with-annotations" />
     </file>

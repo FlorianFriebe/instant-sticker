@@ -1,14 +1,16 @@
 import React from 'react';
-import { Linking, Modal, Platform, Pressable, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Modal, Platform, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { ArrowSquareOut, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../theme';
+import { Brand, Fonts, FontSize, Space } from '../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 import { useCrashLogStatus } from './useCrashLogStatus';
 import { usePackBackup } from './usePackBackup';
+import { SettingsRow } from './SettingsRow';
+import { FangRulesRows } from './FangRules';
 
 const PRIVACY_URL = 'https://github.com/FlorianFriebe/instant-sticker/wiki/Datenschutz';
 
@@ -24,34 +26,6 @@ interface SettingsModalProps {
   /** Packs were restored from a backup: reload the pack list. */
   onPacksRestored: () => void;
 }
-
-interface SettingsRowProps {
-  icon: React.ReactNode;
-  title: string;
-  subtitle: string;
-  right: React.ReactNode;
-  onPress?: () => void;
-}
-
-/** One row in a settings card: icon tile, title + subtitle, control on the right. */
-const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle, right, onPress }) => {
-  const { colors } = useTheme();
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!onPress}
-      accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
-    >
-      <View style={[styles.rowIcon, { backgroundColor: colors.segment }]}>{icon}</View>
-      <View style={styles.rowText}>
-        <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{title}</Text>
-        <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{subtitle}</Text>
-      </View>
-      {right}
-    </Pressable>
-  );
-};
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   visible,
@@ -139,6 +113,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                     />
                   }
                 />
+                <FangRulesRows visible={visible} />
                 <View style={[styles.divider, { backgroundColor: colors.line }]} />
                 <SettingsRow
                   icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
@@ -237,32 +212,9 @@ const styles = StyleSheet.create({
   listCard: {
     paddingVertical: Space.xs,
   },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.md,
-    paddingVertical: Space.md,
-  },
-  rowIcon: {
-    width: 36,
-    height: 36,
-    borderRadius: Radii.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  rowText: {
-    flex: 1,
-    minWidth: 0,
-    gap: Space.xxs,
-  },
   rowTitle: {
     fontFamily: Fonts.semibold,
     fontSize: FontSize.lg,
-  },
-  rowSub: {
-    fontFamily: Fonts.regular,
-    fontSize: FontSize.sm,
-    lineHeight: FontSize.sm * 1.35,
   },
   divider: {
     height: 1,

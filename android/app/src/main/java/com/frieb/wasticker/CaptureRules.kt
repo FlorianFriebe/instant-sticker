@@ -1,0 +1,90 @@
+package com.frieb.wasticker
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * Sticker-Fang rules set in the app (stored by JS as app value [RULES_KEY]):
+ * catch only screenshots of chosen apps, and "Express-Fang" (save straight into a pack).
+ * The app is read from the file name, e.g. Samsung's `Screenshot_20251205-011234_Instagram.jpg`.
+ */
+object CaptureRules {
+  const val RULES_KEY = "fangRules"
+  const val SEEN_KEY = "fangSeenApps"
+  private const val MAX_SEEN = 12
+
+  data class Rules(val onlyApps: Boolean = false, val apps: Set<String> = emptySet(), val express: Boolean = false)
+
+  private val KNOWN_PACKAGES = mapOf(
+    "com.instagram.android" to "Instagram",
+    "com.google.android.youtube" to "YouTube",
+    "com.zhiliaoapp.musically" to "TikTok",
+    "com.ss.android.ugc.trill" to "TikTok",
+    "com.whatsapp" to "WhatsApp",
+    "org.telegram.messenger" to "Telegram",
+    "com.facebook.katana" to "Facebook",
+    "com.snapchat.android" to "Snapchat",
+    "com.twitter.android" to "X",
+    "com.reddit.frontpage" to "Reddit",
+    "com.pinterest" to "Pinterest"
+  )
+
+  /** Apps whose full-screen videos have buttons on the right and captions at the bottom. */
+  private val SHORT_VIDEO_APPS = setOf("instagram", "youtube", "tiktok", "facebook", "snapchat")
+
+  fun parse(json: String?): Rules {
+    if (json.isNullOrBlank()) return Rules()
+    return try {
+      val o = JSONObject(json)
+      val arr = o.optJSONArray("apps") ?: JSONArray()
+      Rules(
+        onlyApps = o.optBoolean("onlyApps", false),
+        apps = (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() }.toSet(),
+        express = o.optBoolean("express", false)
+      )
+    } catch (_: Exception) {
+      Rules()
+    }
+  }
+
+  /** App name in a screenshot or recording file name, or null when the phone writes none. */
+  fun appFromName(displayName: String): String? {
+    val base = displayName.substringBeforeLast('.')
+    val last = base.substringAfterLast('_', "")
+    if (last.isBlank() || last == base) return null
+    if (last.all { it.isDigit() || it == '-' }) return null
+    if (last.contains('.')) {
+      KNOWN_PACKAGES[last.lowercase()]?.let { return it }
+      val tail = last.substringAfterLast('.')
+      return tail.replaceFirstChar { it.uppercase() }
+    }
+    return last
+  }
+
+  /** Whether a capture from [app] is caught. With "only these apps", unknown apps are skipped. */
+  fun allows(rules: Rules, app: String?): Boolean {
+    if (!rules.onlyApps || rules.apps.isEmpty()) return true
+    if (app == null) return false
+    return rules.apps.any { it.equals(app, ignoreCase = true) }
+  }
+
+  /** Seen apps (JSON array) with [app] put first, at most [MAX_SEEN]. */
+  fun addSeen(seenJson: String?, app: String): String {
+    val list = try {
+      val arr = JSONArray(seenJson ?: "[]")
+      (0 until arr.length()).map { arr.optString(it) }
+    } catch (_: Exception) {
+      emptyList()
+    }
+    val next = (listOf(app) + list.filterNot { it.equals(app, ignoreCase = true) }).take(MAX_SEEN)
+    return JSONArray(next).toString()
+  }
+
+  fun isShortVideoApp(app: String?): Boolean = app != null && app.lowercase() in SHORT_VIDEO_APPS
+
+  /**
+   * Crop for Reels / Shorts / TikTok videos: leaves out the status bar, the buttons on the
+   * right and the caption at the bottom. Normalized x, y, width, height.
+   */
+  val SHORT_VIDEO_CROP = floatArrayOf(0.03f, 0.12f, 0.78f, 0.6f)
+}
