@@ -18,23 +18,61 @@ export const MIN_GALLERY_COLUMNS = 2;
 export const MAX_GALLERY_COLUMNS = 6;
 /** App value that keeps the chosen number of columns. */
 export const GALLERY_COLUMNS_KEY = 'galleryColumns';
-/** Pinch this far (scale) to step one column: apart = bigger tiles, together = more per row. */
-export const PINCH_STEP = 0.22;
-
 /** Side of one tile when the grid has `columns` columns. */
 export function tileSizeFor(columns: number): number {
+  'worklet';
   return Math.floor((SCREEN_W - Space.lg * 2 - TILE_GAP * (columns - 1)) / columns);
 }
 export const TILE_SIZE = tileSizeFor(GALLERY_COLUMNS);
 
+/** How far the grid may be scaled live while pinching from `start` columns: [MAX columns, MIN columns]. */
+export function pinchScaleLimits(start: number): [number, number] {
+  'worklet';
+  const base = tileSizeFor(start);
+  return [tileSizeFor(MAX_GALLERY_COLUMNS) / base, tileSizeFor(MIN_GALLERY_COLUMNS) / base];
+}
+
 /**
- * Columns after a pinch that reached `scale` (1 = where it started) from `start`:
- * one column fewer per PINCH_STEP apart, one more per step together, within the limits.
+ * Columns whose tile size is closest to the pinched size (tile of `start` times `scale`),
+ * compared as ratios, so each step needs the same feel of pinch whatever the size.
  */
 export function columnsAfterPinch(start: number, scale: number): number {
+  'worklet';
   if (!(scale > 0)) return start;
-  const steps = Math.trunc(Math.log(scale) / Math.log(1 + PINCH_STEP));
-  return Math.min(MAX_GALLERY_COLUMNS, Math.max(MIN_GALLERY_COLUMNS, start - steps));
+  const wanted = tileSizeFor(start) * scale;
+  let best = start;
+  let bestDist = Infinity;
+  for (let n = MIN_GALLERY_COLUMNS; n <= MAX_GALLERY_COLUMNS; n++) {
+    const dist = Math.abs(Math.log(tileSizeFor(n) / wanted));
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = n;
+    }
+  }
+  return best;
+}
+
+/**
+ * Scroll offset after switching from `from` to `to` columns that keeps the tile which was at
+ * screen y `focalY` (inside the list) at the same height. `gridTop` is the content y of the first row.
+ */
+export function scrollAfterColumns(
+  from: number,
+  to: number,
+  scrollY: number,
+  focalY: number,
+  gridTop: number,
+  count: number
+): number {
+  const pitchFrom = tileSizeFor(from) + TILE_GAP;
+  const pitchTo = tileSizeFor(to) + TILE_GAP;
+  const contentY = scrollY + focalY;
+  if (contentY < gridTop || count === 0) return scrollY;
+  const row = Math.floor((contentY - gridTop) / pitchFrom);
+  const index = Math.min(count - 1, row * from);
+  const screenY = gridTop + row * pitchFrom - scrollY;
+  const newRow = Math.floor(index / to);
+  return Math.max(0, Math.round(gridTop + newRow * pitchTo - screenY));
 }
 
 /** Saved column count, or the default for anything unreadable. */

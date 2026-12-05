@@ -325,6 +325,8 @@ export const Motion = {
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
   fadeMs: 180,
+  /** Gallery month bar: it fades out this long after the last scroll. */
+  scrubberHideMs: 1500,
   /** "Sticker wird erstellt" stays at least this long, so it never just flashes. */
   minProgressMs: 400,
   /** Each step of the progress ring glides this long. */

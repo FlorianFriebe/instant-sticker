@@ -2,36 +2,40 @@ import React, { useEffect } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { ArrowDown, CalendarBlank } from 'phosphor-react-native';
-import { glide, usePagerGesture } from '../../motion';
+import { ArrowDown, SlidersHorizontal } from 'phosphor-react-native';
+import { glide, PressableScale, usePagerGesture } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Space } from '../../theme';
+import { Radii, Space } from '../../theme';
 import type { GalleryFilter } from '../../types';
 import { Chip } from '../ui';
 import { FILTERS } from './galleryLayout';
-import { DATE_CHIPS, type DateChoice, labelOf, sameChoice } from './galleryDates';
+
+const CHIP_HEIGHT = 34;
+const ICON = 18;
+const DOT = 8;
 
 interface GalleryFilterBarProps {
   filter: GalleryFilter;
   onSelectFilter: (filter: GalleryFilter) => void;
   sortAsc: boolean;
   onToggleSort: () => void;
-  /** Time-range row; left out (e.g. in the picker sheet) it is not shown. */
-  date?: DateChoice;
-  onSelectDate?: (date: DateChoice) => void;
-  /** "Zeitraum …": the sheet with more ranges, months and the kind of media. */
-  onOpenDates?: () => void;
+  /** Filter button at the end of the row (time range, sort); without it the sort shows as a chip. */
+  onOpenFilters?: () => void;
+  /** A time range or the oldest-first order is set: the button shows a dot. */
+  filtersActive?: boolean;
 }
 
-/** Two rows of chips, scrolling sideways: kind of media plus sort, and the time range. */
+/**
+ * One row like a phone gallery: the kind of media as chips that scroll sideways, and
+ * (on the main page) a fixed filter button on the right for the time range and order.
+ */
 export const GalleryFilterBar: React.FC<GalleryFilterBarProps> = ({
   filter,
   onSelectFilter,
   sortAsc,
   onToggleSort,
-  date,
-  onSelectDate,
-  onOpenDates,
+  onOpenFilters,
+  filtersActive = false,
 }) => {
   const { colors } = useTheme();
   // U3: the sort arrow turns round instead of being swapped.
@@ -42,62 +46,62 @@ export const GalleryFilterBar: React.FC<GalleryFilterBarProps> = ({
   const arrowStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
   // Swiping on the chips scrolls them instead of switching the main tab.
   const pagerGesture = usePagerGesture();
-  // A range picked in the sheet (Gestern, a month …) shows on the last chip.
-  const fromSheet = date != null && !DATE_CHIPS.some((c) => sameChoice(date, { kind: c.kind }));
   return (
-    <View style={styles.rows}>
+    <View style={styles.bar}>
       <ScrollView
         horizontal
         block={pagerGesture}
         showsHorizontalScrollIndicator={false}
+        style={styles.chips}
         contentContainerStyle={styles.row}
       >
         {FILTERS.map((f) => (
-          <Chip
-            key={f.id}
-            label={f.label}
-            selected={filter === f.id}
-            onPress={() => onSelectFilter(f.id)}
-          />
+          <Chip key={f.id} label={f.label} selected={filter === f.id} onPress={() => onSelectFilter(f.id)} />
         ))}
-        <Chip
-          label={sortAsc ? 'Älteste' : 'Neueste'}
-          onPress={onToggleSort}
-          icon={
-            <Animated.View style={arrowStyle}>
-              <ArrowDown size={14} color={colors.textSecondary} weight="regular" />
-            </Animated.View>
-          }
-        />
-      </ScrollView>
-      {date ? (
-        <ScrollView
-          horizontal
-          block={pagerGesture}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.row}
-        >
-          {DATE_CHIPS.map((c) => (
-            <Chip
-              key={c.kind}
-              label={c.label}
-              selected={sameChoice(date, { kind: c.kind })}
-              onPress={() => onSelectDate?.({ kind: c.kind })}
-            />
-          ))}
+        {onOpenFilters ? null : (
           <Chip
-            label={fromSheet ? labelOf(date) : 'Zeitraum …'}
-            selected={fromSheet}
-            onPress={onOpenDates}
-            icon={<CalendarBlank size={14} color={fromSheet ? colors.inverseText : colors.textSecondary} weight="regular" />}
+            label={sortAsc ? 'Älteste' : 'Neueste'}
+            onPress={onToggleSort}
+            icon={
+              <Animated.View style={arrowStyle}>
+                <ArrowDown size={14} color={colors.textSecondary} weight="regular" />
+              </Animated.View>
+            }
           />
-        </ScrollView>
+        )}
+      </ScrollView>
+      {onOpenFilters ? (
+        <PressableScale
+          onPress={onOpenFilters}
+          accessibilityRole="button"
+          accessibilityLabel={filtersActive ? 'Filter (aktiv)' : 'Filter'}
+          style={[styles.button, { backgroundColor: filtersActive ? colors.inverse : colors.card }]}
+        >
+          <SlidersHorizontal size={ICON} color={filtersActive ? colors.inverseText : colors.textPrimary} weight="regular" />
+          {filtersActive ? <View style={[styles.dot, { backgroundColor: colors.accent }]} /> : null}
+        </PressableScale>
       ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  rows: { gap: Space.sm },
+  bar: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  chips: { flex: 1 },
   row: { gap: Space.xs + 2 },
+  button: {
+    width: CHIP_HEIGHT + Space.sm,
+    height: CHIP_HEIGHT,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  dot: {
+    position: 'absolute',
+    top: Space.xs,
+    right: Space.sm,
+    width: DOT,
+    height: DOT,
+    borderRadius: Radii.pill,
+  },
 });
