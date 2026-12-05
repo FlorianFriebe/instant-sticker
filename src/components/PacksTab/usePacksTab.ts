@@ -65,13 +65,17 @@ export function usePacksTab({
 
   const activePack = packs.find((p) => p.identifier === selectedPackId) ?? null;
 
+  const showToast = (message: string) => {
+    setToastMsg(message);
+    setTimeout(() => setToastMsg(null), 2000);
+  };
+
   const handleManualRefresh = async () => {
     if (refreshing) return;
     setRefreshing(true);
     try {
       await onRefresh();
-      setToastMsg('Packs & WhatsApp-Status aktualisiert');
-      setTimeout(() => setToastMsg(null), 2000);
+      showToast('Packs & WhatsApp-Status aktualisiert');
     } finally {
       setRefreshing(false);
     }
@@ -206,6 +210,7 @@ export function usePacksTab({
     refreshing,
     handleManualRefresh,
     toastMsg,
+    showToast,
     // detail view
     renaming,
     renameText,

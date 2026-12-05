@@ -1,8 +1,8 @@
 import React, { useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { MagnifyingGlass, Plus } from 'phosphor-react-native';
+import { MagnifyingGlass, Plus, X } from 'phosphor-react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
-import { haptic, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
+import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -13,6 +13,9 @@ import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
+import { PackSelectionBar } from './PackSelectionBar';
+import { packsLabel } from './packSelection';
+import { usePackSelection } from './usePackSelection';
 import { StickerSearchSheet } from './StickerSearchSheet';
 import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
@@ -28,9 +31,20 @@ interface PackListViewProps {
   state: PacksTabState;
   /** Adds or refreshes a pack in WhatsApp straight from its card. */
   onActivatePack: (packIdentifier: string) => void;
+  onDeletePack: (packIdentifier: string) => Promise<void> | void;
+  onRefresh: () => Promise<void> | void;
+  /** The tab is on screen (back clears a pack selection only then). */
+  active: boolean;
 }
 
-export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActivatePack }) => {
+export const PackListView: React.FC<PackListViewProps> = ({
+  packs,
+  state,
+  onActivatePack,
+  onDeletePack,
+  onRefresh,
+  active,
+}) => {
   const { colors } = useTheme();
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
@@ -44,6 +58,18 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
   // U2: the pack grows out of its card, so the card's place on screen goes along.
   const openPack = (packId: string) =>
     measureRect(cards.current.get(packId) ?? null, (rect) => state.openPack(packId, rect));
+  const sharePackSheet = (packId: string) => {
+    setSharePackId(packId);
+    packShare.open({ kind: 'pack' });
+  };
+  const selection = usePackSelection({
+    packs,
+    active,
+    onDeletePack,
+    onRefresh,
+    onShareOne: sharePackSheet,
+    showToast: state.showToast,
+  });
 
   return (
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
@@ -51,23 +77,38 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
       {/* Header colour runs behind the status bar, so its icons stay light. */}
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
-        {packs.some((p) => p.realStickerCount > 0) ? (
-          <GlassButton
-            onAccent
-            size={ICON_BTN}
-            accessibilityLabel="Sticker suchen"
-            onPress={() => setSearching(true)}
-            icon={<MagnifyingGlass size={ICON_SIZE} color={colors.headerText} weight="regular" />}
-          />
-        ) : null}
-        <GlassButton
-          onAccent
-          size={ICON_BTN}
-          accessibilityLabel="Neues Pack"
-          onPress={state.openCreating}
-          icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="regular" />}
-        />
+        {selection.selecting ? (
+          <>
+            <GlassButton
+              onAccent
+              size={ICON_BTN}
+              accessibilityLabel="Auswahl beenden"
+              onPress={selection.clear}
+              icon={<X size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+            />
+            <Text style={[styles.title, { color: colors.headerText }]}>{packsLabel(selection.selected.length)}</Text>
+          </>
+        ) : (
+          <>
+            <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
+            {packs.some((p) => p.realStickerCount > 0) ? (
+              <GlassButton
+                onAccent
+                size={ICON_BTN}
+                accessibilityLabel="Sticker suchen"
+                onPress={() => setSearching(true)}
+                icon={<MagnifyingGlass size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+              />
+            ) : null}
+            <GlassButton
+              onAccent
+              size={ICON_BTN}
+              accessibilityLabel="Neues Pack"
+              onPress={state.openCreating}
+              icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+            />
+          </>
+        )}
       </View>
 
       {packs.length === 0 ? (
@@ -97,11 +138,15 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
                 >
                   <PackCard
                     pack={pack}
-                    onPress={() => openPack(pack.identifier)}
-                    onLongPress={() => {
-                      haptic('dragStart');
-                      setMenuPackId(pack.identifier);
-                    }}
+                    selecting={selection.selecting}
+                    selected={selection.selected.includes(pack.identifier)}
+                    onPress={() =>
+                      selection.selecting ? selection.toggle(pack.identifier) : openPack(pack.identifier)
+                    }
+                    onLongPress={() =>
+                      selection.selecting ? selection.toggle(pack.identifier) : selection.start(pack.identifier)
+                    }
+                    onMenu={() => setMenuPackId(pack.identifier)}
                     onUpdate={() => onActivatePack(pack.identifier)}
                   />
                 </View>
@@ -110,6 +155,19 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
           </LayoutAnimationConfig>
         </ScrollView>
       )}
+
+      {selection.selecting ? (
+        <View style={styles.toast}>
+          <PackSelectionBar
+            count={selection.selected.length}
+            busy={selection.busy}
+            onShare={selection.share}
+            onBackup={() => void selection.backup()}
+            onMerge={selection.merge}
+            onDelete={selection.remove}
+          />
+        </View>
+      ) : null}
 
       {(toastMsg ?? packShare.message) && (
         <View style={styles.toast} pointerEvents="none">
@@ -129,8 +187,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
             }}
             onShare={() => {
               closeMenu();
-              setSharePackId(menuPack.identifier);
-              packShare.open({ kind: 'pack' });
+              sharePackSheet(menuPack.identifier);
             }}
             onUpdateWhatsApp={() => {
               closeMenu();
