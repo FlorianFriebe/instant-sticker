@@ -34,3 +34,7 @@ wenn die Person „Fehlerbericht senden“ antippt.
 ## Keine Farbverläufe, feste Markenfarben
 **Entscheidung:** Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`, keine Verläufe, Schrift Inter.
 **Grund:** Ruhiges, einheitliches Erscheinungsbild. Details in [Design-Regeln](Design-Regeln).
+
+## Sticker-Suche nur mit Emojis, offline
+**Entscheidung:** „Text → Sticker“ sucht in allen Emojis (rund 1.900, deutsche Namen und Stichwörter aus Unicode CLDR über emojibase-data, MIT) und zeichnet sie mit der Emoji-Schrift des Handys. Keine Online-Quelle wie GIPHY. Die Liste baut `scripts/build-emoji-data.py` neu.
+**Grund:** Kostenlos, ohne Internet und ohne Daten an Dritte. Tenor (Google) wurde im Juni 2026 abgeschaltet; GIPHY bräuchte einen Schlüssel, ein Logo und eine längere Datenschutzerklärung.

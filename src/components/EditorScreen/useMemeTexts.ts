@@ -49,7 +49,7 @@ export function useMemeTexts(startWithText = false) {
     setEditingId(id);
   };
 
-  /** "Malen → Emoji": an emoji as its own layer in the middle, no outline, selected. */
+  /** "Text → Sticker": an emoji as its own layer in the middle, no outline, selected. */
   const addEmoji = (emoji: string) => {
     if (texts.length >= MAX_MEME_TEXTS) return;
     if (editingId) finishEditing();

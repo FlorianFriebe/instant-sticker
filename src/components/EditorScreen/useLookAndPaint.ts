@@ -3,14 +3,15 @@ import type { LookSettings, PaintStroke } from '../../types';
 import { NEUTRAL_LOOK } from '../../look/lookMath';
 import { PEN_RULER } from './editorOptions';
 import type { LookTab } from './LookTools';
-import type { PaintTab } from './PaintTools';
+import type { LayerTab } from './LayerTools';
 
-/** State of "Look", "Malen" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out. */
+/** State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out. */
 export function useLookAndPaint() {
   const [look, setLook] = useState<LookSettings>(NEUTRAL_LOOK);
   const [lookTab, setLookTab] = useState<LookTab>('filter');
   const [strokes, setStrokes] = useState<PaintStroke[]>([]);
-  const [paintTab, setPaintTab] = useState<PaintTab>('pen');
+  /** Sub-tab of "Text": Text, Stift or Sticker. */
+  const [layerTab, setLayerTab] = useState<LayerTab>('text');
   const [penColor, setPenColor] = useState('#FF6117');
   /** Pen width in dp on screen. */
   const [penSize, setPenSize] = useState(PEN_RULER.reset);
@@ -30,8 +31,8 @@ export function useLookAndPaint() {
     addStroke: (s: PaintStroke) => setStrokes((prev) => [...prev, s]),
     removeLastStroke: () => setStrokes((prev) => prev.slice(0, -1)),
     clearStrokes: () => setStrokes([]),
-    paintTab,
-    setPaintTab,
+    layerTab,
+    setLayerTab,
     penColor,
     setPenColor,
     penSize,

@@ -40,7 +40,7 @@ export interface NativeStyleOptions {
   subjectOutline: boolean;
   /** "Look": colour steps, read by `lookOps` in BridgeArgs.kt. */
   look: LookOp[];
-  /** "Malen": lines over the image, read by `paintStrokes` in BridgeArgs.kt. */
+  /** "Text → Stift": lines over the image, read by `paintStrokes` in BridgeArgs.kt. */
   strokes: PaintStroke[];
 }
 

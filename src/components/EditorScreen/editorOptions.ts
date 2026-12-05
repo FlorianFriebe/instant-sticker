@@ -11,13 +11,12 @@ import type {
 } from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
-export type EditorMode = 'crop' | 'text' | 'look' | 'paint' | 'cutout' | 'trim';
+export type EditorMode = 'crop' | 'text' | 'look' | 'cutout' | 'trim';
 
 const MODE_LABELS: Record<EditorMode, string> = {
   crop: 'Zuschnitt',
   text: 'Text',
   look: 'Look',
-  paint: 'Malen',
   cutout: 'Freistellen',
   trim: 'Trimmen',
 };
@@ -29,10 +28,10 @@ export const modeLabel = (mode: EditorMode): string => MODE_LABELS[mode];
  * frame by frame), a text-only sticker (empty canvas) neither.
  */
 export function editorModes(isAnimated: boolean, textOnly: boolean): EditorMode[] {
-  if (textOnly) return ['crop', 'text', 'paint'];
+  if (textOnly) return ['crop', 'text'];
   return isAnimated
-    ? ['crop', 'text', 'look', 'paint', 'cutout', 'trim']
-    : ['crop', 'text', 'look', 'paint', 'cutout'];
+    ? ['crop', 'text', 'look', 'cutout', 'trim']
+    : ['crop', 'text', 'look', 'cutout'];
 }
 
 /** "Look → Filter" tiles. */
@@ -58,7 +57,7 @@ export const LOOK_RULER = {
   ],
 };
 
-/** "Malen → Stift": line width in dp on screen. */
+/** "Text → Stift": line width in dp on screen. */
 export const PEN_RULER = {
   min: 2,
   max: 40,
@@ -70,13 +69,6 @@ export const PEN_RULER = {
     { value: 40, label: 'Dick' },
   ],
 };
-
-/** "Malen → Emoji": quick picks (any emoji can still be typed as a text). */
-export const PAINT_EMOJIS = [
-  '😂', '😍', '🥹', '😎', '🤔', '😭', '😡', '🥳',
-  '👍', '🙏', '👏', '💪', '❤️', '🔥', '✨', '💯',
-  '🎉', '💀', '👀', '🙈', '⭐', '☀️', '🌈', '🍕',
-];
 
 /** Fixed formats of "Zuschnitt → Format" (besides Auto, Voll and Eigenes). */
 export const FORMAT_PRESETS: { label: string; value: AspectLock; iconW: number; iconH: number }[] = [

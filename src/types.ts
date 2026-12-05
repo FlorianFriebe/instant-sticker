@@ -140,7 +140,7 @@ export interface LookSettings {
   saturation: number;
 }
 
-/** "Malen → Stift": one line, points and width normalized to the image (width to its long side). */
+/** "Text → Stift": one line, points and width normalized to the image (width to its long side). */
 export interface PaintStroke {
   color: string;
   width: number;
