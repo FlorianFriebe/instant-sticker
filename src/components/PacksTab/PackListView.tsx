@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { Plus } from 'phosphor-react-native';
+import { MagnifyingGlass, Plus } from 'phosphor-react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { haptic, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
@@ -13,6 +13,7 @@ import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
+import { StickerSearchSheet } from './StickerSearchSheet';
 import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 
@@ -34,6 +35,7 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
   const [sharePackId, setSharePackId] = useState<string | null>(null);
+  const [searching, setSearching] = useState(false);
   const menuPack = packs.find((p) => p.identifier === menuPackId) ?? null;
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
   const packShare = useShareSheet(sharePack);
@@ -50,6 +52,15 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
       <StatusBar barStyle="light-content" />
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
+        {packs.some((p) => p.realStickerCount > 0) ? (
+          <GlassButton
+            onAccent
+            size={ICON_BTN}
+            accessibilityLabel="Sticker suchen"
+            onPress={() => setSearching(true)}
+            icon={<MagnifyingGlass size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+          />
+        ) : null}
         <GlassButton
           onAccent
           size={ICON_BTN}
@@ -134,6 +145,13 @@ export const PackListView: React.FC<PackListViewProps> = ({ packs, state, onActi
       </SheetModal>
 
       <ShareSheetModal pack={sharePack} state={packShare} />
+
+      <StickerSearchSheet
+        visible={searching}
+        packs={packs}
+        onOpenSticker={state.openSticker}
+        onClose={() => setSearching(false)}
+      />
 
       <CreatePackSheet
         visible={creating}
