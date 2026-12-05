@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Tag, Trash } from 'phosphor-react-native';
+import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 
@@ -9,10 +9,8 @@ interface StickerActionBarProps {
   count: number;
   onShare: () => void;
   onCopy: () => void;
-  /** Only for one sticker: emoji tags and pack icon. */
-  onEdit?: () => void;
   /** Only for one sticker: open it in the editor again. */
-  onAdjust?: () => void;
+  onEdit?: () => void;
   onDelete: () => void;
   /** "Sortieren": pick where the selected stickers go. */
   onSort?: () => void;
@@ -21,7 +19,7 @@ interface StickerActionBarProps {
 
 /**
  * Dark bar with the sticker actions (action mode and full-screen view):
- * Teilen, Kopieren, Bearbeiten, Anpassen, Löschen. Several stickers show only
+ * Teilen, Kopieren, Bearbeiten (Editor), Löschen. Several stickers show only
  * the first two and Löschen.
  */
 export const StickerActionBar: React.FC<StickerActionBarProps> = ({
@@ -29,7 +27,6 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   onShare,
   onCopy,
   onEdit,
-  onAdjust,
   onDelete,
   onSort,
   style,
@@ -51,14 +48,11 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
     actions.push({ key: 'sort', label: 'Sortieren', icon: <ArrowsDownUp size={22} color={Brand.white} />, onPress: onSort });
   }
   if (single && onEdit) {
-    actions.push({ key: 'edit', label: 'Bearbeiten', icon: <Tag size={22} color={Brand.white} />, onPress: onEdit });
-  }
-  if (single && onAdjust) {
     actions.push({
-      key: 'adjust',
-      label: 'Anpassen',
+      key: 'edit',
+      label: 'Bearbeiten',
       icon: <SlidersHorizontal size={22} color={Brand.white} />,
-      onPress: onAdjust,
+      onPress: onEdit,
     });
   }
   actions.push({

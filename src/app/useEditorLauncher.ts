@@ -54,7 +54,7 @@ export function useEditorLauncher(onClosed: () => void) {
     }
   };
 
-  /** "Anpassen": opens a pack sticker in the editor; saving adds the new version to the pack. */
+  /** "Bearbeiten": opens a pack sticker in the editor; saving adds the new version to the pack. */
   const adjustSticker = async (packId: string, sticker: StickerItemInfo) => {
     try {
       const media = await WaStickerBridge.inspectMedia(sticker.fileUri);

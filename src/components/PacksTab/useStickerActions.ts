@@ -8,7 +8,7 @@ interface UseStickerActionsArgs {
   pack: StickerPackInfo;
   onRefresh: () => Promise<void> | void;
   onSetTrayIcon: (packIdentifier: string, fileName: string) => void;
-  /** Opens a sticker of this pack again in the editor ("Anpassen"). */
+  /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
   /** Leaves the action mode and the full-screen view. */
   onDone: () => void;
@@ -16,7 +16,7 @@ interface UseStickerActionsArgs {
 
 /**
  * Actions of the pack detail view on one or more stickers: Teilen, Kopieren/Verschieben,
- * Bearbeiten (emoji tags, pack icon) and Anpassen. Löschen stays in usePacksTab.
+ * Bearbeiten (editor), emoji tags and pack icon. Löschen stays in usePacksTab.
  */
 /** Confirmation after "Kopieren" / "Verschieben". */
 export function copyToast(count: number, packName: string, move: boolean): string {
@@ -74,11 +74,15 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     }
   };
 
+  const makeTrayIconFor = (sticker: StickerItemInfo) => {
+    onSetTrayIcon(pack.identifier, sticker.fileName);
+    haptic('success');
+    share.toast('Ist jetzt das Pack-Symbol');
+  };
+
   const makeTrayIcon = () => {
     if (!editing) return;
-    onSetTrayIcon(pack.identifier, editing.fileName);
-    haptic('success');
-    share.toast('Ist jetzt das Pack-Icon');
+    makeTrayIconFor(editing);
     setEditing(null);
     onDone();
   };
@@ -102,6 +106,7 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     cancelEdit: () => setEditing(null),
     saveEmojis,
     makeTrayIcon,
+    makeTrayIconFor,
     adjust,
     busy,
   };
