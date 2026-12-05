@@ -1,0 +1,254 @@
+import { useEffect, useRef, useState } from 'react';
+import type { LayoutChangeEvent } from 'react-native';
+import { usePinchGesture } from 'react-native-gesture-handler';
+import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
+import { haptic } from '../../motion';
+import { WaStickerBridge } from '../../native/waSticker';
+import { Motion } from '../../theme';
+import { GALLERY_COLUMNS, GALLERY_COLUMNS_KEY, parseColumns, tileSizeFor } from './galleryLayout';
+import {
+  anchorAt,
+  scrollFor,
+  visibleRange,
+  zoomStep,
+  pinchLog,
+  type GridFrame,
+  type ZoomAnchor,
+} from './zoomMorph';
+
+/** Where the zoom stands, read by every moving tile on the UI thread. */
+export interface ZoomView {
+  /** Grid at p = 0 and its scroll offset. */
+  a: number;
+  sA: number;
+  /** Grid at p = 1 and its scroll offset. */
+  b: number;
+  sB: number;
+  /** Real scroll offset of the list while the zoom layer covers it. */
+  list: number;
+  gridTop: number;
+}
+
+/** Tiles the zoom layer draws: every photo visible in the grid or its neighbours. */
+export interface ZoomMorph {
+  first: number;
+  last: number;
+  /** Tile side the layer lays its tiles out at (the grid at the start, so the list's decoded images are reused). */
+  baseSize: number;
+}
+
+interface GalleryZoomOptions {
+  /** Loaded items. */
+  count: number;
+  /** Moves the list to an offset without animation. */
+  scrollTo: (offset: number) => void;
+  /** Off while several photos are being picked. */
+  enabled: boolean;
+}
+
+const settle = Easing.bezier(...Motion.zoomCurve);
+
+/** A value outside React state, so the zoom layer re-renders without the gallery list. */
+export interface MorphStore {
+  get: () => ZoomMorph | null;
+  set: (next: ZoomMorph | null) => void;
+  subscribe: (listener: () => void) => () => void;
+}
+
+function createMorphStore(): MorphStore {
+  let value: ZoomMorph | null = null;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => value,
+    set: (next) => {
+      value = next;
+      listeners.forEach((l) => l());
+    },
+    subscribe: (l) => {
+      listeners.add(l);
+      return () => listeners.delete(l);
+    },
+  };
+}
+
+/**
+ * Gallery columns, changed with two fingers like in the system galleries: every photo glides
+ * from its place in the current grid to its place in the next, following the fingers, with the
+ * photo under them kept in place. Letting go glides on into the nearer grid; then the list
+ * takes the new column count and offset, exactly where the zoom layer stopped.
+ */
+export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions) {
+  const [columns, setColumns] = useState(GALLERY_COLUMNS);
+  const [pinching, setPinching] = useState(false);
+  const [morph] = useState(createMorphStore);
+  const pending = useRef<number | null>(null);
+  const columnsNow = useRef(columns);
+  useEffect(() => {
+    columnsNow.current = columns;
+  }, [columns]);
+
+  const cols = useSharedValue(GALLERY_COLUMNS);
+  /** Scroll offset of the list, kept up to date by its onScroll. */
+  const scrollY = useSharedValue(0);
+  const frame = useSharedValue<GridFrame>({ gridTop: 0, height: 0, count: 0, tail: 0 });
+  const anchor = useSharedValue<ZoomAnchor | null>(null);
+  const zoom = useSharedValue({ a: GALLERY_COLUMNS, b: GALLERY_COLUMNS, base: 0, p: 0 });
+  const view = useSharedValue<ZoomView>({ a: 0, sA: 0, b: 0, sB: 0, list: 0, gridTop: 0 });
+  const progress = useSharedValue(0);
+  /** True while the zoom layer covers the list. */
+  const active = useSharedValue(false);
+  /** A pinch that began while the last one was still handing over: ignored. */
+  const ignored = useSharedValue(false);
+  const nearest = useSharedValue(GALLERY_COLUMNS);
+
+  useEffect(() => {
+    WaStickerBridge.getAppValue(GALLERY_COLUMNS_KEY)
+      .then((v) => {
+        const n = parseColumns(v);
+        cols.set(n);
+        setColumns(n);
+      })
+      .catch(() => undefined);
+  }, [cols]);
+
+  useEffect(() => {
+    frame.set({ ...frame.get(), count });
+  }, [count, frame]);
+
+  /** Mounts the tiles of grid `a` and both neighbours (so a step never waits for React). */
+  const showTiles = (a: number, start: number, startCols: number) => {
+    const f = frame.get();
+    let first = f.count;
+    let last = -1;
+    for (const c of [a - 1, a, a + 1]) {
+      const r = visibleRange(c, c === startCols ? start : scrollFor(anchor.get(), c, start, f), f);
+      if (r.last < r.first) continue;
+      first = Math.min(first, r.first);
+      last = Math.max(last, r.last);
+    }
+    morph.set({ first, last, baseSize: tileSizeFor(startCols) });
+  };
+
+  /** The zoom layer has stopped on its grid: hand over to the list. */
+  const finish = (to: number, offset: number) => {
+    if (to !== columnsNow.current) {
+      haptic('snap');
+      pending.current = offset;
+      setColumns(to);
+      WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(to)).catch(() => undefined);
+      return;
+    }
+    scrollTo(offset);
+    handOver(to);
+  };
+
+  const handOver = (to: number) => {
+    setTimeout(() => {
+      cols.set(to);
+      active.set(false);
+      morph.set(null);
+    }, Motion.zoomHandoffMs);
+  };
+
+  // The list has its new column count: move it to where the zoom layer stopped, then hand over.
+  useEffect(() => {
+    const offset = pending.current;
+    if (offset === null) return;
+    pending.current = null;
+    requestAnimationFrame(() => {
+      scrollTo(offset);
+      handOver(columns);
+    });
+    // handOver only touches refs and shared values.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [columns, scrollTo]);
+
+  /** Recomputes both grids' offsets after the pinch moved between grids. */
+  const place = (a: number, b: number) => {
+    'worklet';
+    const v = view.get();
+    const f = frame.get();
+    const start = cols.get();
+    const at = (c: number) => (c === start ? v.list : scrollFor(anchor.get(), c, v.list, f));
+    view.set({ ...v, a, sA: at(a), b, sB: at(b) });
+  };
+
+  const pinch = usePinchGesture({
+    enabled,
+    onActivate: (e) => {
+      'worklet';
+      ignored.set(active.get());
+      if (ignored.get()) return;
+      const start = cols.get();
+      const scroll = scrollY.get();
+      const f = frame.get();
+      anchor.set(anchorAt(e.focalX, e.focalY, start, scroll, f));
+      zoom.set({ a: start, b: start, base: 0, p: 0 });
+      view.set({ a: start, sA: scroll, b: start, sB: scroll, list: scroll, gridTop: f.gridTop });
+      progress.set(0);
+      nearest.set(start);
+      active.set(true);
+      scheduleOnRN(showTiles, start, scroll, start);
+      scheduleOnRN(setPinching, true);
+    },
+    onUpdate: (e) => {
+      'worklet';
+      if (ignored.get()) return;
+      const prev = zoom.get();
+      const next = zoomStep(prev, pinchLog(e.scale, Motion.zoomDeadZone));
+      zoom.set(next);
+      if (next.a !== prev.a || next.b !== prev.b) place(next.a, next.b);
+      if (next.a !== prev.a) scheduleOnRN(showTiles, next.a, view.get().list, cols.get());
+      progress.set(next.p);
+      const near = next.p >= 0.5 ? next.b : next.a;
+      if (near !== nearest.get()) {
+        nearest.set(near);
+        scheduleOnRN(haptic, 'tick');
+      }
+    },
+    onDeactivate: () => {
+      'worklet';
+      if (ignored.get()) return;
+      const z = zoom.get();
+      const done = z.b !== z.a && z.p >= Motion.zoomCommitAt;
+      const v = view.get();
+      const to = done ? z.b : z.a;
+      const offset = done ? v.sB : v.sA;
+      progress.set(
+        withTiming(done ? 1 : 0, { duration: Motion.zoomSettleMs, easing: settle }, (ok) => {
+          if (ok) scheduleOnRN(finish, to, offset);
+        })
+      );
+    },
+    onFinalize: () => {
+      'worklet';
+      scheduleOnRN(setPinching, false);
+    },
+  });
+
+  /** Moves the list (and with it the header) along with the zoom layer's scroll. */
+  const listStyle = useAnimatedStyle(() => {
+    if (!active.get()) return { transform: [{ translateY: 0 }] };
+    const v = view.get();
+    const p = progress.get();
+    return { transform: [{ translateY: v.list - (v.sA + (v.sB - v.sA) * p) }] };
+  });
+
+  return {
+    columns,
+    pinch,
+    /** True while two fingers are on the grid (the list must not scroll then). */
+    pinching,
+    /** Tiles of the zoom layer; null while it is hidden. */
+    morph,
+    view,
+    progress,
+    active,
+    listStyle,
+    scrollY,
+    onGridLayout: (e: LayoutChangeEvent) => frame.set({ ...frame.get(), height: e.nativeEvent.layout.height }),
+    onHeaderLayout: (e: LayoutChangeEvent) => frame.set({ ...frame.get(), gridTop: e.nativeEvent.layout.height }),
+    onFooterLayout: (e: LayoutChangeEvent) => frame.set({ ...frame.get(), tail: e.nativeEvent.layout.height }),
+  };
+}

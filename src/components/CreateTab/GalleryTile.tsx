@@ -68,14 +68,24 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
           </View>
         )}
         {item.kind !== 'static' && (
-          <View style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
-            <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
-              {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
-            </Text>
+          <View style={styles.badgeAt}>
+            <MediaBadge item={item} />
           </View>
         )}
       </PressableScale>
     </Animated.View>
+  );
+};
+
+/** "GIF" or the video length, in the lower left corner of a tile. */
+export const MediaBadge: React.FC<{ item: GalleryMediaItem }> = ({ item }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+      <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
+        {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
+      </Text>
+    </View>
   );
 };
 
@@ -107,10 +117,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  badgeAt: { position: 'absolute', left: Space.sm, bottom: Space.sm },
   badge: {
-    position: 'absolute',
-    left: Space.sm,
-    bottom: Space.sm,
     paddingHorizontal: Space.sm,
     paddingVertical: Space.xxs,
     borderRadius: Radii.sm + 2,

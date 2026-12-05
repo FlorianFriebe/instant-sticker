@@ -287,10 +287,16 @@ export const Motion = {
   swipeCommitVelocity: 500,
   /** Horizontal travel (dp) before a swipe takes over from a tap. */
   swipeActivate: 12,
-  /** Gallery zoom: the grid fades out this fast (ms) before it switches to the new column count … */
-  zoomSwapOutMs: 70,
-  /** … and back in this fast (ms) once the new grid is laid out. */
-  zoomSwapInMs: 140,
+  /** Gallery zoom: a pinch below this (log scale) does nothing yet, so a two-finger touch does not zoom. */
+  zoomDeadZone: 0.03,
+  /** Gallery zoom: let go past this share of the way to the next grid and the photos settle there. */
+  zoomCommitAt: 0.35,
+  /** Gallery zoom: after letting go the photos glide into their grid this long (ms) … */
+  zoomSettleMs: 280,
+  /** … on One UI's basic curve (fast start, soft end, no overshoot) … */
+  zoomCurve: [0.22, 0.25, 0, 1] as const,
+  /** … and the zoom layer stays this long (ms) over the re-laid-out list, so its photos are drawn when it goes. */
+  zoomHandoffMs: 120,
   /** Grid drag-select: hold this long (ms) before the finger starts marking tiles. */
   dragSelectHoldMs: 280,
   /** Grid drag-select: near the top or bottom edge (dp) the list scrolls by itself … */
