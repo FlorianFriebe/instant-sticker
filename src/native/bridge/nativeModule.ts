@@ -109,6 +109,7 @@ export interface NativeWaStickerModuleType {
   deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
   activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
   deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
+  reorderStickers(packIdentifier: string, fileNames: string[]): Promise<StickerPackInfo[]>;
   isWatcherRunning(): Promise<boolean>;
   setWatcherRunning(enabled: boolean): Promise<boolean>;
   deleteGalleryMedia(uri: string): Promise<boolean>;

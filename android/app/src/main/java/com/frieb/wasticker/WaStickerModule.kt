@@ -303,6 +303,15 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       PackCalls.allPacks(reactContext)
     }
 
+  /** "Reihenfolge": stickers of a pack in this order. */
+  @ReactMethod
+  fun reorderStickers(packIdentifier: String, fileNames: ReadableArray, promise: Promise) =
+    async(promise, "REORDER_ERR") {
+      val names = (0 until fileNames.size()).mapNotNull { fileNames.getString(it) }
+      StickerPackStore.reorderStickers(reactContext, packIdentifier, names)
+      PackCalls.allPacks(reactContext)
+    }
+
   /** Opens WhatsApp's "add pack" dialog; resolves true once WhatsApp confirms. */
   @ReactMethod
   fun activatePackInWhatsApp(packIdentifier: String, promise: Promise) =

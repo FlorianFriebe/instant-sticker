@@ -11,12 +11,14 @@ import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
 import { PackEditView } from './PackEditView';
 import { PackDetailOverlays } from './PackDetailOverlays';
+import { PlaceBar } from './PlaceBar';
 import { StickerActionBar } from './StickerActionBar';
 import { StickerGrid } from './StickerGrid';
 import { UndoBar } from './UndoBar';
 import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
+import { useReorder } from './useReorder';
 import { useStickerActions } from './useStickerActions';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
@@ -67,6 +69,12 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     (s) => !s.isPlaceholder && !pending?.fileNames.includes(s.fileName)
   );
   const canAddSticker = !multiSelectMode && realStickers.length < MAX_STICKERS;
+  const reorder = useReorder({
+    packId: pack.identifier,
+    stickers: realStickers,
+    onRefresh,
+    onDone: state.exitSelection,
+  });
 
   if (state.renaming) {
     return (
@@ -180,7 +188,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               stickers={realStickers}
               multiSelectMode={multiSelectMode}
               selectedFileNames={selectedFileNames}
-              onPressSticker={state.pressSticker}
+              onPressSticker={(st, origin) => (reorder.placing ? reorder.placeBefore(st) : state.pressSticker(st, origin))}
               onLongPressSticker={state.longPressSticker}
               onAddNew={canAddSticker ? () => setPicking(true) : undefined}
             />
@@ -188,7 +196,15 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         )}
       </ScrollView>
 
-      {multiSelectMode && (
+      {multiSelectMode && reorder.placing && (
+        <PlaceBar
+          count={selected.length}
+          onAtEnd={reorder.placeAtEnd}
+          onCancel={reorder.cancel}
+          style={styles.actionBar}
+        />
+      )}
+      {multiSelectMode && !reorder.placing && (
         <StickerActionBar
           count={selected.length}
           onShare={() => actions.shareStickers(selectedNames)}
@@ -196,6 +212,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           onEdit={() => selected[0] && actions.startEdit(selected[0])}
           onAdjust={() => selected[0] && actions.adjust(selected[0])}
           onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
+          onSort={realStickers.length > 1 ? () => reorder.start(selectedNames) : undefined}
           style={styles.actionBar}
         />
       )}
