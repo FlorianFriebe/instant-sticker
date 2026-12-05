@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { CaretDown, CaretUp } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 
 interface MyStyleRowProps {
   label: string;
@@ -32,7 +32,12 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
   const { colors } = useTheme();
   const Caret = expanded ? CaretUp : CaretDown;
   return (
-    <View style={[styles.wrap, { borderBottomColor: colors.line }]}>
+    <View
+      style={[
+        styles.wrap,
+        { borderBottomColor: colors.line, backgroundColor: expanded ? colors.accentSurface : 'transparent' },
+      ]}
+    >
       <View style={styles.row}>
         <Pressable
           onPress={onPress}
@@ -61,7 +66,8 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
 };
 
 const styles = StyleSheet.create({
-  wrap: { borderBottomWidth: StyleSheet.hairlineWidth },
+  // The open row is tinted, so it is clear which value the ruler below changes.
+  wrap: { borderBottomWidth: StyleSheet.hairlineWidth, marginHorizontal: -Space.sm, paddingHorizontal: Space.sm, borderRadius: Radii.lg },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.md },
   text: { flex: 1, gap: Space.xxs },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.lg },
