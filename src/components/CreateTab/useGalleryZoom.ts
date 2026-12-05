@@ -106,6 +106,8 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
   const progress = useSharedValue(0);
   /** True while the zoom layer covers the list. */
   const active = useSharedValue(false);
+  /** True once the zoom layer has drawn its tiles; until then the list stays where it is. */
+  const layerShown = useSharedValue(false);
   /** A pinch that began while the last one was still handing over: ignored. */
   const ignored = useSharedValue(false);
   const nearest = useSharedValue(GALLERY_COLUMNS);
@@ -147,6 +149,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     requestAnimationFrame(() => {
       cols.set(to);
       active.set(false);
+      layerShown.set(false);
       morph.set(null);
     });
   };
@@ -190,7 +193,8 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
   /** From the list: the last tile it shows (after a column change, the hand-over waits for it). */
   const onShown = (lastIndex: number) => {
     const s = settling.current;
-    if (s && lastIndex >= s.last) settled();
+    // Not from inside the list's own update: jump on the next frame.
+    if (s && lastIndex >= s.last) requestAnimationFrame(settled);
   };
 
   /** Recomputes both grids' offsets after the pinch moved between grids. */
@@ -258,7 +262,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
 
   /** Moves the list (and with it the header) along with the zoom layer's scroll. */
   const listStyle = useAnimatedStyle(() => {
-    if (!active.get()) return { transform: [{ translateY: 0 }] };
+    if (!active.get() || !layerShown.get()) return { transform: [{ translateY: 0 }] };
     const v = view.get();
     const p = progress.get();
     return { transform: [{ translateY: v.list - (v.sA + (v.sB - v.sA) * p) }] };
@@ -274,6 +278,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     view,
     progress,
     active,
+    layerShown,
     listStyle,
     scrollY,
     onShown,

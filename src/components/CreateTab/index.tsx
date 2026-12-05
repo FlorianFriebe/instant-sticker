@@ -22,7 +22,7 @@ import { tileSource } from './galleryThumbs';
 import { useGalleryThumbs } from './useGalleryThumbs';
 import { useGalleryZoom } from './useGalleryZoom';
 import { GalleryZoomLayer } from './GalleryZoomLayer';
-import { GalleryPinchContext, GalleryScrollView } from './GalleryScrollView';
+import { GalleryScrollView } from './GalleryScrollView';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
 import { toggleSelected } from './gallerySelection';
@@ -178,7 +178,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         </View>
       ) : (
         <View style={[styles.grid, styles.clip]}>
-          <GalleryPinchContext.Provider value={grid.pinch}>
           <GestureDetector gesture={gridGesture}>
             <Animated.View style={[styles.grid, grid.listStyle]} onLayout={grid.onGridLayout}>
               <View style={styles.inset} onLayout={(e) => {
@@ -243,7 +242,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </View>
             </Animated.View>
           </GestureDetector>
-          </GalleryPinchContext.Provider>
           <GalleryZoomLayer
             store={grid.morph}
             items={g.items}
@@ -251,6 +249,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             view={grid.view}
             progress={grid.progress}
             active={grid.active}
+            shown={grid.layerShown}
           />
           {months.visible && !picked ? (
             <GalleryScrubber

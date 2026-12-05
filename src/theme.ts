@@ -296,7 +296,7 @@ export const Motion = {
   /** … on One UI's basic curve (fast start, soft end, no overshoot) … */
   zoomCurve: [0.22, 0.25, 0, 1] as const,
   /** … and the zoom layer stays over the re-laid-out list until it shows every tile, at most this long (ms). */
-  zoomHandoffMaxMs: 700,
+  zoomHandoffMaxMs: 1200,
   /** Grid drag-select: hold this long (ms) before the finger starts marking tiles. */
   dragSelectHoldMs: 280,
   /** Grid drag-select: near the top or bottom edge (dp) the list scrolls by itself … */

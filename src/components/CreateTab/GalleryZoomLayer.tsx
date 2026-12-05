@@ -1,4 +1,4 @@
-import React, { useSyncExternalStore } from 'react';
+import React, { useEffect, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
@@ -17,6 +17,8 @@ interface GalleryZoomLayerProps {
   view: SharedValue<ZoomView>;
   progress: SharedValue<number>;
   active: SharedValue<boolean>;
+  /** Set once the tiles are drawn, so the list only starts moving behind a covering layer. */
+  shown: SharedValue<boolean>;
 }
 
 /** Scroll offset the zoom is at right now (between the two grids). */
@@ -29,15 +31,19 @@ function scrollNow(v: ZoomView, p: number): number {
  * The photos while two fingers zoom: an opaque layer over the grid (below the header) in which
  * every tile glides between its place in two grids. Draws nothing while no zoom is running.
  */
-export const GalleryZoomLayer: React.FC<GalleryZoomLayerProps> = ({ store, items, thumbs, view, progress, active }) => {
+export const GalleryZoomLayer: React.FC<GalleryZoomLayerProps> = ({ store, items, thumbs, view, progress, active, shown }) => {
   const morph = useSyncExternalStore(store.subscribe, store.get);
   const { colors } = useTheme();
+  const mounted = morph !== null;
+  useEffect(() => {
+    if (mounted) shown.set(true);
+  }, [mounted, shown]);
 
   // The layer starts where the grid starts, so the header above stays visible and moves with the list.
   const windowStyle = useAnimatedStyle(() => {
     const v = view.get();
     const top = Math.max(0, v.gridTop - scrollNow(v, progress.get()));
-    return { opacity: active.get() ? 1 : 0, transform: [{ translateY: top }] };
+    return { opacity: active.get() && shown.get() ? 1 : 0, transform: [{ translateY: top }] };
   });
   const contentStyle = useAnimatedStyle(() => {
     const v = view.get();
