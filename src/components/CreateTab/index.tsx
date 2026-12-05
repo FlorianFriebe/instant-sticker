@@ -213,7 +213,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     </View>
                   }
                   renderItem={({ item, index }) => (
-                    <View style={styles.cell}>
+                    <View style={[styles.cell, { height: tileSize + TILE_GAP }]}>
                       <GalleryTile
                         item={item}
                         source={tileSource(item, thumbs[item.id])}
@@ -266,7 +266,8 @@ const styles = StyleSheet.create({
   // Inside the inset list: back to Space.lg from the screen edge, Space.md above and below.
   listHeader: { gap: Space.md, paddingHorizontal: CELL_PAD, paddingTop: Space.md, paddingBottom: Space.md },
   inset: { flex: 1, paddingHorizontal: GRID_INSET },
-  cell: { paddingHorizontal: CELL_PAD, paddingBottom: TILE_GAP },
+  // Fixed row height (tile + gap below), so the list cannot drop the gap between rows.
+  cell: { paddingHorizontal: CELL_PAD },
   footer: { alignItems: 'center', paddingTop: Space.md, paddingBottom: BOTTOM_NAV_SPACE + Space.md },
   toastWrap: {
     position: 'absolute',
