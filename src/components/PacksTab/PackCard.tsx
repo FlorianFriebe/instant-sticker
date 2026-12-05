@@ -15,7 +15,7 @@ const MORE_W = 28;
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
-  /** Long press: starts selecting several packs with this one. */
+  /** Long press: the pack menu (same as ⋮); while selecting it toggles the pack. */
   onLongPress: () => void;
   /** The ⋮ button: pack menu (rename, share, update, delete). */
   onMenu: () => void;
@@ -47,7 +47,7 @@ export const PackCard: React.FC<PackCardProps> = ({
       pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
       accessibilityLabel={selecting ? `Pack ${pack.name} auswählen` : `Pack ${pack.name} öffnen`}
-      accessibilityHint={selecting ? undefined : 'Lange drücken, um mehrere Packs auszuwählen'}
+      accessibilityHint={selecting ? undefined : 'Lange drücken für Auswählen, Umbenennen, Teilen und Löschen'}
       accessibilityState={selecting ? { selected } : undefined}
       style={[
         styles.card,
