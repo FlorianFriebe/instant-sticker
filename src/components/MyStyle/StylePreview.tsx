@@ -1,0 +1,81 @@
+import React from 'react';
+import { StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../../ThemeContext';
+import { FontSize, MemeFonts, Space } from '../../theme';
+import type { MyStyle } from '../EditorScreen/myStyle';
+import { previewValues } from './stylePreviewMath';
+
+/** Largest side of the sample sticker (dp). */
+const BOX = 168;
+const SAMPLE_TEXT = 'Hallo';
+
+interface StylePreviewProps {
+  style: MyStyle;
+}
+
+/**
+ * Sample sticker on top of "Mein Stil": format, corners, outline and text look as
+ * "Anwenden" would set them. Switched-off parts stay neutral.
+ */
+export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
+  const { colors } = useTheme();
+  const v = previewValues(style, BOX);
+  const fontSize = Math.round(Math.min(v.width, v.height) * 0.2);
+  return (
+    <View style={[styles.area, { backgroundColor: colors.segment }]}>
+      <View
+        accessibilityLabel="Vorschau deines Stils"
+        style={[
+          styles.sticker,
+          {
+            width: v.width,
+            height: v.height,
+            borderRadius: v.radius,
+            borderWidth: v.borderWidth,
+            borderColor: v.borderColor,
+            backgroundColor: colors.accentSurface,
+          },
+        ]}
+      >
+        <View style={[styles.head, { backgroundColor: colors.accent }]} />
+        <View style={[styles.body, { backgroundColor: colors.accent }]} />
+        <Text
+          numberOfLines={1}
+          style={[
+            styles.text,
+            {
+              fontFamily: MemeFonts[v.font],
+              fontSize,
+              color: v.textColor,
+              textShadowColor: v.outlineWidth > 0 ? v.outlineColor : 'transparent',
+              textShadowRadius: Math.max(v.outlineWidth > 0 ? 1 : 0, v.outlineWidth * 0.6),
+            },
+          ]}
+        >
+          {v.caps ? SAMPLE_TEXT.toUpperCase() : SAMPLE_TEXT}
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  area: { alignItems: 'center', justifyContent: 'center', paddingVertical: Space.xl, minHeight: BOX + Space.xl * 2 },
+  sticker: { overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' },
+  head: { position: 'absolute', top: '16%', width: '36%', aspectRatio: 1, borderRadius: BOX, opacity: 0.55 },
+  body: {
+    position: 'absolute',
+    bottom: 0,
+    width: '64%',
+    height: '34%',
+    borderTopLeftRadius: BOX,
+    borderTopRightRadius: BOX,
+    opacity: 0.55,
+  },
+  text: {
+    marginBottom: '8%',
+    textAlign: 'center',
+    textShadowOffset: { width: 0, height: 0 },
+    lineHeight: FontSize.title * 2,
+  },
+});

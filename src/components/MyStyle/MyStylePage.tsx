@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
 import { CaretLeft } from 'phosphor-react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../ThemeContext';
@@ -10,6 +11,7 @@ import { BORDER_RULER, CORNER_RULER, PALETTE, TEXT_OUTLINE_RULER } from '../Edit
 import { formatNumber } from '../EditorScreen/editorFormat';
 import { describePart, STYLE_GROUPS, STYLE_PART_LABELS, type MyStyle, type StylePart } from '../EditorScreen/myStyle';
 import { MyStyleRow } from './MyStyleRow';
+import { StylePreview } from './StylePreview';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0;
@@ -118,53 +120,58 @@ function PageBody({
 
   return (
     <Modal visible animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
-      <SafeAreaProvider>
-        <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
-          <View style={styles.header}>
-            <GlassButton
-              icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-              onPress={onClose}
-              accessibilityLabel="Zurück"
-              size={44}
-            />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
-          </View>
-          <ScrollView contentContainerStyle={styles.content}>
-            <Text style={[styles.intro, { color: colors.textSecondary }]}>
-              Was eingeschaltet ist, legt „Meinen Stil anwenden“ auf den Sticker. Ausgeschaltetes bleibt, wie es
-              ist. Antippen ändert den Wert.
-            </Text>
-            {STYLE_GROUPS.map((g) => (
-              <View key={g.title}>
-                <Text style={[styles.group, { color: colors.textSecondary }]}>{g.title}</Text>
-                {g.parts.map((part) => (
-                  <MyStyleRow
-                    key={part}
-                    label={STYLE_PART_LABELS[part]}
-                    value={describePart(part, draft)}
-                    on={draft.parts[part]}
-                    onToggle={(on) => patch({ parts: { ...draft.parts, [part]: on } })}
-                    expandable={EDITABLE.includes(part)}
-                    expanded={open === part}
-                    onPress={() => setOpen((cur) => (cur === part ? null : part))}
-                  >
-                    {editor(part)}
-                  </MyStyleRow>
-                ))}
-              </View>
-            ))}
-          </ScrollView>
-          <View style={styles.footer}>
-            <Button
-              label="Vom Sticker übernehmen"
-              variant="secondary"
-              onPress={() => setDraft({ ...fromSticker(), parts: draft.parts })}
-              style={styles.flex}
-            />
-            <Button label="Speichern" onPress={() => onSave(draft)} style={styles.flex} />
-          </View>
-        </SafeAreaView>
-      </SafeAreaProvider>
+      {/* Without this root the rulers (gesture handler) get no touches inside the modal. */}
+      <GestureHandlerRootView style={styles.root}>
+        <SafeAreaProvider>
+          <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
+            <View style={styles.header}>
+              <GlassButton
+                icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+                onPress={onClose}
+                accessibilityLabel="Zurück"
+                size={44}
+              />
+              <Text style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
+            </View>
+            {/* The sample stays in view while the settings below scroll. */}
+            <StylePreview style={draft} />
+            <ScrollView contentContainerStyle={styles.content}>
+              <Text style={[styles.intro, { color: colors.textSecondary }]}>
+                Eingeschaltetes legt „Anwenden“ auf den Sticker, Ausgeschaltetes bleibt, wie es ist. Zeile antippen
+                ändert den Wert.
+              </Text>
+              {STYLE_GROUPS.map((g) => (
+                <View key={g.title}>
+                  <Text style={[styles.group, { color: colors.textSecondary }]}>{g.title}</Text>
+                  {g.parts.map((part) => (
+                    <MyStyleRow
+                      key={part}
+                      label={STYLE_PART_LABELS[part]}
+                      value={describePart(part, draft)}
+                      on={draft.parts[part]}
+                      onToggle={(on) => patch({ parts: { ...draft.parts, [part]: on } })}
+                      expandable={EDITABLE.includes(part)}
+                      expanded={open === part}
+                      onPress={() => setOpen((cur) => (cur === part ? null : part))}
+                    >
+                      {editor(part)}
+                    </MyStyleRow>
+                  ))}
+                </View>
+              ))}
+            </ScrollView>
+            <View style={styles.footer}>
+              <Button
+                label="Vom Sticker übernehmen"
+                variant="secondary"
+                onPress={() => setDraft({ ...fromSticker(), parts: draft.parts })}
+                style={styles.flex}
+              />
+              <Button label="Speichern" onPress={() => onSave(draft)} style={styles.flex} />
+            </View>
+          </SafeAreaView>
+        </SafeAreaProvider>
+      </GestureHandlerRootView>
     </Modal>
   );
 }
