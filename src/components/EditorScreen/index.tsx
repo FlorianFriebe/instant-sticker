@@ -46,7 +46,7 @@ interface EditorScreenProps {
 }
 
 export const EditorScreen: React.FC<EditorScreenProps> = ({
-  media,
+  media: original,
   packs,
   onBack,
   onHome,
@@ -57,10 +57,13 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onActivatePack,
 }) => {
   const { colors } = useTheme();
-  const s = useEditorSettings(media);
+  const s = useEditorSettings(original);
+  // The photo as edited: after "Drehen" a turned copy of the original.
+  const media = s.source;
   const isAnimated = s.isAnimated;
   const ex = useStickerExport({
     media,
+    originalUri: original.uri,
     packs,
     isAnimated,
     styleConfig: s.styleConfig,
@@ -195,6 +198,11 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectBorderColor={s.selectBorderColor}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
+            turn={
+              isAnimated
+                ? null
+                : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror }
+            }
           />
         )}
 

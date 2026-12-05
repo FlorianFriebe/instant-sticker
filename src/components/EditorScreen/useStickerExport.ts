@@ -22,6 +22,8 @@ function tooLargeSizeKb(err: unknown): number | null {
 
 interface UseStickerExportArgs {
   media: LoadedMedia;
+  /** Gallery item the editor was opened with ("Original löschen"); differs from `media` after "Drehen". */
+  originalUri: string;
   packs: StickerPackInfo[];
   isAnimated: boolean;
   styleConfig: StickerStyleConfig;
@@ -33,6 +35,7 @@ interface UseStickerExportArgs {
 /** State of the 512×512 preview sheet: rendering, target pack, emoji, saving. */
 export function useStickerExport({
   media,
+  originalUri,
   packs,
   isAnimated,
   styleConfig,
@@ -162,7 +165,7 @@ export function useStickerExport({
 
   const deleteOriginal = async () => {
     try {
-      const deleted = await WaStickerBridge.deleteGalleryMedia(media.uri);
+      const deleted = await WaStickerBridge.deleteGalleryMedia(originalUri);
       if (deleted) {
         setOriginalDeleted(true);
       }
@@ -184,7 +187,7 @@ export function useStickerExport({
     saving,
     saveResult,
     saveSticker,
-    canDeleteOriginal: media.uri.startsWith('content://'),
+    canDeleteOriginal: originalUri.startsWith('content://'),
     originalDeleted,
     deleteOriginal,
     selectedEmoji,

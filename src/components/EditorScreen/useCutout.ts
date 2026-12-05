@@ -141,6 +141,18 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     void refine(next);
   };
 
+  /** Forgets every result, e.g. after the photo was turned. */
+  const reset = () => {
+    clearStrokes();
+    strokesBase.current = null;
+    setMlResult(null);
+    setBlankResult(null);
+    setMethodState(null);
+    setStatus('idle');
+    setError(null);
+    setShowOriginal(false);
+  };
+
   const activeUri = available && base ? refinedUri ?? base.cutoutUri : null;
 
   return {
@@ -171,6 +183,7 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     pendingStrokes: strokes.slice(appliedCount),
     addStroke,
     undoStroke,
+    reset,
   };
 }
 

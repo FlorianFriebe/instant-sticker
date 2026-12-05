@@ -11,6 +11,15 @@ import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './useCutout';
 import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
 import { useMemeTexts } from './useMemeTexts';
+import {
+  isOriented,
+  mirror,
+  mirrorCrop,
+  NO_ORIENTATION,
+  turnClockwise,
+  turnCropClockwise,
+  type Orientation,
+} from './orientMath';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -46,6 +55,11 @@ export function useEditorSettings(media: LoadedMedia) {
   const [customAspect, setCustomAspect] = useState(DEFAULT_CUSTOM_ASPECT);
   /** Own colours (hex field or picker) in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
+
+  /** "Drehen": the photo as edited (a turned/mirrored copy of `media`, or `media` itself). */
+  const [source, setSource] = useState<LoadedMedia>(media);
+  const [orientation, setOrientation] = useState<Orientation>(NO_ORIENTATION);
+  const [orienting, setOrienting] = useState(false);
 
   const memeTexts = useMemeTexts();
 
@@ -110,13 +124,13 @@ export function useEditorSettings(media: LoadedMedia) {
     setAspectLock(next);
     if (next !== 'free') {
       setCrop((prev) =>
-        fitCropToAspectLock(prev, media.width, media.height, next)
+        fitCropToAspectLock(prev, source.width, source.height, next)
       );
     }
   };
 
   const runSmartAutoCrop = async () => {
-    const res = await WaStickerBridge.detectSmartCrop(media.uri, media.kind);
+    const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
     setAspectLock('free');
     setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
     setAutoDetectedTikTok(res.detectedTikTokSheet);
@@ -128,7 +142,35 @@ export function useEditorSettings(media: LoadedMedia) {
     setCrop(preset);
   };
 
-  const cutout = useCutout(media, applyCropPreset);
+  const cutout = useCutout(source, applyCropPreset);
+
+  /**
+   * Turns or mirrors the photo. The copy is always made from the original; the
+   * crop follows so it still covers the same part of the image. A cut-out is
+   * made again on the new picture.
+   */
+  const reorient = async (next: Orientation, mapCrop: (c: NormalizedCrop) => NormalizedCrop) => {
+    if (orienting || isAnimated) return;
+    setOrienting(true);
+    try {
+      const nextSource = isOriented(next)
+        ? await WaStickerBridge.orientImage(media.uri, next.turns, next.flipH)
+        : media;
+      cutout.reset();
+      setOrientation(next);
+      setSource({ ...nextSource, displayName: media.displayName, fromShareIntent: media.fromShareIntent });
+      setCrop((prev) => {
+        const mapped = mapCrop(prev);
+        return aspectLock === 'free'
+          ? mapped
+          : fitCropToAspectLock(mapped, nextSource.width, nextSource.height, aspectLock);
+      });
+    } catch {
+      // Outside Android or unreadable photo: keep the picture as it is.
+    } finally {
+      setOrienting(false);
+    }
+  };
 
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
@@ -157,6 +199,11 @@ export function useEditorSettings(media: LoadedMedia) {
 
   return {
     isAnimated,
+    source,
+    orientation,
+    orienting,
+    turn: () => reorient(turnClockwise(orientation), turnCropClockwise),
+    mirror: () => reorient(mirror(orientation), mirrorCrop),
     mode,
     setMode: (next: EditorMode) => {
       // A paused playhead only belongs to "Trimmen"; other tools see the video play.

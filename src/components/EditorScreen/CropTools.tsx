@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Crop, Drop } from 'phosphor-react-native';
+import { ArrowClockwise, Crop, Drop } from 'phosphor-react-native';
 import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
 import { ScrubRuler } from '../ui';
@@ -10,8 +10,10 @@ import { formatNumber } from './editorFormat';
 import { FormatTiles, isFullCrop } from './FormatTiles';
 import { ToolDial, type DialItem } from './ToolDial';
 import { CornerIcon, RingIcon } from './ToolIcons';
+import { orientationLabel, type Orientation } from './orientMath';
+import { TurnTools } from './TurnTools';
 
-export type CropTool = 'format' | 'corner' | 'border' | 'color';
+export type CropTool = 'format' | 'turn' | 'corner' | 'border' | 'color';
 
 interface CropToolsProps {
   tool: CropTool;
@@ -31,6 +33,8 @@ interface CropToolsProps {
   onSelectBorderColor: (hex: string) => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
+  /** "Drehen" (photos only); null hides the tool. */
+  turn: { orientation: Orientation; busy: boolean; onTurn: () => void; onMirror: () => void } | null;
 }
 
 const FULL_PRESET: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
@@ -40,7 +44,7 @@ const percent = (ratio: number) => `${formatNumber(ratio * 100)} %`;
 const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
 
 /**
- * "Zuschnitt": a dial of four tools (Format, Rundung, Kontur, Farbe), each
+ * "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur, Farbe), each
  * showing its value, with the active tool's controls below.
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
@@ -48,6 +52,16 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
   const items: DialItem<CropTool>[] = [
     { key: 'format', label: 'Format', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
+    ...(p.turn
+      ? [
+          {
+            key: 'turn' as const,
+            label: 'Drehen',
+            value: orientationLabel(p.turn.orientation),
+            icon: (c: string) => <ArrowClockwise size={ICON} color={c} weight="bold" />,
+          },
+        ]
+      : []),
     { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={ICON} color={c} /> },
     { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={ICON} color={c} /> },
     { key: 'color', label: 'Farbe', value: colorName(p.borderColor), icon: (c) => <Drop size={ICON} color={c} weight="bold" /> },
@@ -66,6 +80,9 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
           onAutoCrop={p.onAutoCrop}
           onFull={() => p.onApplyPreset(FULL_PRESET)}
         />
+      ) : null}
+      {p.tool === 'turn' && p.turn ? (
+        <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} />
       ) : null}
       {p.tool === 'corner' ? (
         <ScrubRuler

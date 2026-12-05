@@ -73,6 +73,7 @@ export interface NativeWaStickerModuleType {
   haptic(kind: string): void;
   pickMedia(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
+  orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia>;
   createAndAddSticker(options: {
     uri: string;
     kind: string;

@@ -149,6 +149,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     MediaInspector.inspect(reactContext, Uri.parse(uriString)).toWritableMap()
   }
 
+  /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
+  @ReactMethod
+  fun orientImage(uriString: String, quarterTurns: Int, flipH: Boolean, promise: Promise) =
+    async(promise, "ORIENT_ERR") {
+      val file = ImageOrientation.writeOriented(reactContext, Uri.parse(uriString), quarterTurns, flipH)
+      MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
   // ---- Editor and export ----
 
   @ReactMethod
