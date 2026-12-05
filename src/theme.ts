@@ -287,6 +287,10 @@ export const Motion = {
   swipeCommitVelocity: 500,
   /** Horizontal travel (dp) before a swipe takes over from a tap. */
   swipeActivate: 12,
+  /** Gallery zoom: the grid fades out this fast (ms) before it switches to the new column count … */
+  zoomSwapOutMs: 70,
+  /** … and back in this fast (ms) once the new grid is laid out. */
+  zoomSwapInMs: 140,
   /** Grid drag-select: hold this long (ms) before the finger starts marking tiles. */
   dragSelectHoldMs: 280,
   /** Grid drag-select: near the top or bottom edge (dp) the list scrolls by itself … */

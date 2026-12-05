@@ -1,10 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
+import { Dimensions } from 'react-native';
 import {
   parseColumns,
   pinchSteps,
   tileSizeFor,
   TILE_GAP,
-  zoomPlan,
+  CELL_PAD,
+  GRID_INSET,
+  zoomOffset,
   zoomRatio,
 } from '../components/CreateTab/galleryLayout';
 
@@ -34,20 +37,25 @@ describe('gallery zoom', () => {
     // Fingers on the middle of the 2nd tile of the row at the top of the view (index 31).
     const fx = 16 + pitch3 * 1.5;
     const fy = pitch3 / 2;
-    const plan = zoomPlan(3, 4, fx, fy, scrollY, top, 700, 500);
+    const offset = zoomOffset(3, 4, fx, fy, scrollY, top, 500);
     // Index 31 sits in row 7 of the 4-column grid; its middle ends up at fy again.
-    expect(plan.offsetAfter).toBe(Math.round(top + 7.5 * pitch4 - fy));
-    const rowTop = top + 7 * pitch4 - plan.offsetAfter;
-    expect(Math.abs(rowTop + pitch4 / 2 - fy)).toBeLessThan(1);
-    expect(plan.startIndex % 4).toBe(0);
-    expect(plan.top).toBeLessThanOrEqual(0);
+    expect(Math.abs(top + 7 * pitch4 - offset + pitch4 / 2 - fy)).toBeLessThan(1);
   });
 
-  it('keeps the header in view at the top', () => {
-    const plan = zoomPlan(3, 2, 100, 50, 0, 100, 700, 50);
-    expect(plan.startIndex).toBe(0);
-    expect(plan.offsetAfter).toBe(0);
-    expect(plan.top).toBe(100);
+  it('keeps the header in view when the fingers are on it', () => {
+    expect(zoomOffset(3, 2, 100, 50, 0, 100, 50)).toBe(0);
+    expect(zoomOffset(3, 2, 100, 50, 30, 100, 50)).toBe(30);
+  });
+
+  it('lines the tiles up inside equal list cells', () => {
+    const width = Dimensions.get('window').width;
+    for (const columns of [2, 3, 6]) {
+      const cell = (width - 2 * GRID_INSET) / columns;
+      const tile = tileSizeFor(columns);
+      expect(cell - 2 * CELL_PAD - tile).toBeGreaterThanOrEqual(0);
+      expect(cell - 2 * CELL_PAD - tile).toBeLessThan(1);
+      expect(GRID_INSET + CELL_PAD).toBe(16);
+    }
   });
 
   it('reads the saved value', () => {

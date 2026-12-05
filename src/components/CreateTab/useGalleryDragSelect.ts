@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FlatList, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
+import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import { haptic } from '../../motion';
 import { Motion, Space } from '../../theme';
 import { dragSelection, edgeStrength, gridIndexAt, type GridGeometry } from './gallerySelection';
 import { TILE_GAP, tileSizeFor } from './galleryLayout';
-import type { GalleryMediaItem } from '../../types';
 
 interface DragSelectOptions {
   /** Ids of the grid in display order. */
@@ -14,7 +13,7 @@ interface DragSelectOptions {
   picked: string[] | null;
   /** New selection; an empty one ends picking. */
   onChange: (next: string[]) => void;
-  listRef: React.RefObject<FlatList<GalleryMediaItem> | null>;
+  listRef: React.RefObject<{ scrollToOffset: (p: { offset: number; animated?: boolean }) => void } | null>;
   /** Columns of the grid right now (pinch changes them). */
   columns: number;
 }
@@ -144,9 +143,9 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns }
     onListLayout: (e: LayoutChangeEvent) => {
       viewHeight.current = e.nativeEvent.layout.height;
     },
-    /** Layout of the list header: the grid starts below it, after the list's top padding and the header's margin. */
+    /** Layout of the list header (its padding included): the grid starts right below it. */
     onHeaderLayout: (e: LayoutChangeEvent) => {
-      gridTop.current = Space.md + e.nativeEvent.layout.height + Space.md;
+      gridTop.current = e.nativeEvent.layout.height;
     },
   };
 }
