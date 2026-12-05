@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, DotsThreeVertical } from 'phosphor-react-native';
+import { ArrowsClockwise, CheckCircle, DotsThreeVertical } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { PressableScale } from '../../motion';
@@ -15,14 +15,27 @@ const MORE_W = 28;
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
-  /** Opens the pack menu (rename, share, update, delete): long press or the ⋮ button. */
+  /** Long press: starts selecting several packs with this one. */
   onLongPress: () => void;
+  /** The ⋮ button: pack menu (rename, share, update, delete). */
+  onMenu: () => void;
   /** Adds or refreshes the pack in WhatsApp without opening it. */
   onUpdate: () => void;
+  /** Several packs are being selected: a tap selects, the card shows a check instead of its buttons. */
+  selecting?: boolean;
+  selected?: boolean;
 }
 
 /** One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status. */
-export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, onUpdate }) => {
+export const PackCard: React.FC<PackCardProps> = ({
+  pack,
+  onPress,
+  onLongPress,
+  onMenu,
+  onUpdate,
+  selecting = false,
+  selected = false,
+}) => {
   const { colors } = useTheme();
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4);
   const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
@@ -33,9 +46,13 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, 
       onLongPress={onLongPress}
       pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
-      accessibilityLabel={`Pack ${pack.name} öffnen`}
-      accessibilityHint="Lange drücken für Umbenennen, Teilen und Löschen"
-      style={[styles.card, { backgroundColor: colors.card }]}
+      accessibilityLabel={selecting ? `Pack ${pack.name} auswählen` : `Pack ${pack.name} öffnen`}
+      accessibilityHint={selecting ? undefined : 'Lange drücken, um mehrere Packs auszuwählen'}
+      accessibilityState={selecting ? { selected } : undefined}
+      style={[
+        styles.card,
+        { backgroundColor: colors.card, borderColor: selected ? colors.accent : 'transparent' },
+      ]}
     >
       <View style={styles.headerRow}>
         <View style={styles.previewGrid}>
@@ -62,29 +79,41 @@ export const PackCard: React.FC<PackCardProps> = ({ pack, onPress, onLongPress, 
             {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von {MAX_STICKERS}
           </Text>
         </View>
-        <Pressable
-          onPress={onUpdate}
-          hitSlop={Space.xs}
-          accessibilityRole="button"
-          accessibilityLabel={
-            pack.addedToWhatsApp ? `${pack.name} in WhatsApp aktualisieren` : `${pack.name} in WhatsApp aktivieren`
-          }
-          style={({ pressed }) => [
-            styles.refresh,
-            { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
-          ]}
-        >
-          <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
-        </Pressable>
-        <Pressable
-          onPress={onLongPress}
-          hitSlop={Space.xs}
-          accessibilityRole="button"
-          accessibilityLabel={`Einstellungen für ${pack.name}`}
-          style={({ pressed }) => [styles.more, { backgroundColor: pressed ? colors.segment : 'transparent' }]}
-        >
-          <DotsThreeVertical size={22} color={colors.textSecondary} weight="bold" />
-        </Pressable>
+        {selecting ? (
+          <View style={styles.check} accessibilityElementsHidden>
+            {selected ? (
+              <CheckCircle size={28} color={colors.accent} weight="fill" />
+            ) : (
+              <View style={[styles.ring, { borderColor: colors.textSecondary }]} />
+            )}
+          </View>
+        ) : (
+          <>
+            <Pressable
+              onPress={onUpdate}
+              hitSlop={Space.xs}
+              accessibilityRole="button"
+              accessibilityLabel={
+                pack.addedToWhatsApp ? `${pack.name} in WhatsApp aktualisieren` : `${pack.name} in WhatsApp aktivieren`
+              }
+              style={({ pressed }) => [
+                styles.refresh,
+                { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
+              ]}
+            >
+              <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
+            </Pressable>
+            <Pressable
+              onPress={onMenu}
+              hitSlop={Space.xs}
+              accessibilityRole="button"
+              accessibilityLabel={`Einstellungen für ${pack.name}`}
+              style={({ pressed }) => [styles.more, { backgroundColor: pressed ? colors.segment : 'transparent' }]}
+            >
+              <DotsThreeVertical size={22} color={colors.textSecondary} weight="bold" />
+            </Pressable>
+          </>
+        )}
       </View>
 
       <View style={styles.footerRow}>
@@ -109,6 +138,7 @@ const styles = StyleSheet.create({
   card: {
     padding: Space.md,
     borderRadius: Radii.card,
+    borderWidth: 2,
     gap: Space.sm + 2,
   },
   headerRow: {
@@ -160,6 +190,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  check: {
+    width: REFRESH_SIZE,
+    height: REFRESH_SIZE,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  ring: { width: 24, height: 24, borderRadius: Radii.pill, borderWidth: 2 },
   footerRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -10,8 +10,10 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableArray
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.OutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -31,6 +33,9 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
 
   private val worker = Executors.newSingleThreadExecutor()
   private var exportPromise: Promise? = null
+
+  /** Packs the running "Speichern unter" saves; null = all packs. */
+  private var exportIds: Set<String>? = null
   private var importPromise: Promise? = null
 
   init {
@@ -46,18 +51,57 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
 
   /** Opens "Speichern unter"; resolves the number of saved packs, or 0 when cancelled. */
   @ReactMethod
-  fun exportAll(promise: Promise) {
+  fun exportAll(promise: Promise) = startExport(null, promise)
+
+  /** Like [exportAll], for the packs chosen in the pack list ("Sichern" in the selection bar). */
+  @ReactMethod
+  fun exportPacks(ids: ReadableArray, promise: Promise) = startExport(idSet(ids), promise)
+
+  /**
+   * "Teilen" for several packs: one backup file with the chosen packs, handed to the share
+   * sheet. Instant-Sticker opens it with "Packs wiederherstellen". Resolves the pack count.
+   */
+  @ReactMethod
+  fun sharePacks(ids: ReadableArray, promise: Promise) {
     val act = reactContext.currentActivity ?: return promise.reject("NO_ACTIVITY", "App ist nicht im Vordergrund.")
-    if (packsWithStickers(reactContext).isEmpty()) {
+    val wanted = idSet(ids)
+    worker.execute {
+      try {
+        val dir = StickerShare.freshShareDir(reactContext)
+        val file = File(dir, "Instant-Sticker-Packs-${today()}.zip")
+        val count = file.outputStream().use { writeBackup(reactContext, it, wanted) }
+        if (count == 0) return@execute promise.reject("NO_PACKS", "Die Packs haben noch keine Sticker.")
+        val intent = StickerShare.shareFiles(reactContext, listOf(file), "application/zip", null, "Packs teilen")
+        act.runOnUiThread {
+          try {
+            act.startActivity(intent)
+            promise.resolve(count)
+          } catch (e: Exception) {
+            promise.reject("SHARE_ERR", e.message, e)
+          }
+        }
+      } catch (e: Exception) {
+        promise.reject("SHARE_ERR", e.message ?: "Packs konnten nicht geteilt werden.", e)
+      }
+    }
+  }
+
+  private fun idSet(ids: ReadableArray): Set<String> = (0 until ids.size()).mapNotNull { ids.getString(it) }.toSet()
+
+  private fun today(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
+
+  private fun startExport(ids: Set<String>?, promise: Promise) {
+    val act = reactContext.currentActivity ?: return promise.reject("NO_ACTIVITY", "App ist nicht im Vordergrund.")
+    if (packsWithStickers(reactContext, ids).isEmpty()) {
       return promise.reject("NO_PACKS", "Es gibt noch keine Packs mit Stickern.")
     }
-    val stamp = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
     val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
       addCategory(Intent.CATEGORY_OPENABLE)
       type = "application/zip"
-      putExtra(Intent.EXTRA_TITLE, "Instant-Sticker-Sicherung-$stamp.zip")
+      putExtra(Intent.EXTRA_TITLE, "Instant-Sticker-Sicherung-${today()}.zip")
     }
     exportPromise = promise
+    exportIds = ids
     try {
       act.startActivityForResult(intent, REQ_EXPORT)
     } catch (e: Exception) {
@@ -89,11 +133,15 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     when (requestCode) {
       REQ_EXPORT -> {
         val prom = exportPromise ?: return
+        val ids = exportIds
         exportPromise = null
+        exportIds = null
         if (resultCode != Activity.RESULT_OK || uri == null) return prom.resolve(0)
         worker.execute {
           try {
-            prom.resolve(writeBackup(reactContext, uri))
+            val out = reactContext.contentResolver.openOutputStream(uri, "wt")
+              ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
+            prom.resolve(out.use { writeBackup(reactContext, it, ids) })
           } catch (e: Exception) {
             prom.reject("EXPORT_ERR", e.message ?: "Sicherung konnte nicht gespeichert werden.", e)
           }
@@ -118,17 +166,18 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
 
   override fun onNewIntent(intent: Intent) {}
 
-  private fun packsWithStickers(context: Context) =
-    StickerPackStore.loadPacks(context).filter { p -> p.stickers.any { !it.isPlaceholder } }
+  /** Packs with at least one sticker; only those in [ids] when given. */
+  private fun packsWithStickers(context: Context, ids: Set<String>? = null) =
+    StickerPackStore.loadPacks(context).filter { p ->
+      (ids == null || p.identifier in ids) && p.stickers.any { !it.isPlaceholder }
+    }
 
-  private fun writeBackup(context: Context, uri: Uri): Int {
-    val packs = packsWithStickers(context).map { pack ->
+  private fun writeBackup(context: Context, out: OutputStream, ids: Set<String>?): Int {
+    val packs = packsWithStickers(context, ids).map { pack ->
       val bytes = ByteArrayOutputStream().also { PackShare.writePackFile(context, pack, true, it) }.toByteArray()
       pack.name to bytes
     }
-    val out = context.contentResolver.openOutputStream(uri, "wt")
-      ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
-    out.use { PackBackup.write(it, packs) }
+    PackBackup.write(out, packs)
     return packs.size
   }
 

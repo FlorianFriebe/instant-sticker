@@ -55,5 +55,14 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     );
   }
 
-  return <PackListView packs={packs} state={state} onActivatePack={onActivatePack} />;
+  return (
+    <PackListView
+      packs={packs}
+      state={state}
+      onActivatePack={onActivatePack}
+      onDeletePack={actions.onDeletePack}
+      onRefresh={actions.onRefresh}
+      active={active}
+    />
+  );
 };
