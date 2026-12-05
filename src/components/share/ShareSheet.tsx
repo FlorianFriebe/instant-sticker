@@ -118,6 +118,15 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
         {shareHint(subject, state.packMode, state.format, dest, count)}
       </Text>
+      {state.steps ? (
+        <View style={[styles.steps, { backgroundColor: colors.accentSurface }]}>
+          {state.steps.map((step, i) => (
+            <Text key={step} style={[styles.step, { color: colors.textPrimary }]}>
+              {`${i + 1}. ${step}`}
+            </Text>
+          ))}
+        </View>
+      ) : null}
 
       <Text style={[styles.label, { color: colors.textSecondary }]}>SENDEN AN</Text>
       <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
@@ -149,6 +158,8 @@ const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
   label: { paddingHorizontal: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
+  steps: { padding: Space.md, borderRadius: Radii.lg, gap: Space.xs },
+  step: { fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   hint: { paddingHorizontal: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   modes: { flexDirection: 'row', gap: Space.sm },
   mode: {

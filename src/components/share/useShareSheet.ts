@@ -2,7 +2,15 @@ import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject, StickerPackInfo } from '../../types';
-import { effectivePackMode, gallerySavedText, subjectFiles } from './shareLogic';
+import {
+  effectivePackMode,
+  type ExportShortcut,
+  gallerySavedText,
+  importSteps,
+  shortcutPreset,
+  stepsSeenKey,
+  subjectFiles,
+} from './shareLogic';
 
 const TOAST_MS = 2200;
 
@@ -19,6 +27,8 @@ export function useShareSheet(pack: StickerPackInfo | null) {
   const [installed, setInstalled] = useState<ShareDestination[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  /** Import steps shown the first time a pack goes to another app via a shortcut. */
+  const [steps, setSteps] = useState<string[] | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => {
@@ -31,16 +41,32 @@ export function useShareSheet(pack: StickerPackInfo | null) {
     timer.current = setTimeout(() => setMessage(null), TOAST_MS);
   };
 
-  const open = (next: ShareSubject) => {
+  /** Opens the sheet; a shortcut ("Telegram", "Galerie", "Andere") picks target and mode. */
+  const open = (next: ShareSubject, shortcut?: ExportShortcut) => {
+    const preset = shortcut ? shortcutPreset(shortcut) : null;
     setSubject(next);
-    setFormat('sticker');
-    setPackMode('packFile');
+    setFormat(preset?.format ?? 'sticker');
+    setPackMode(preset?.packMode ?? 'packFile');
+    setSteps(null);
+    if (preset) setDest(preset.dest);
     WaStickerBridge.getShareTargets()
       .then((list) => {
         setInstalled(list);
-        setDest(list[0] ?? 'more');
+        if (!preset) setDest(list[0] ?? 'more');
       })
-      .catch(() => setDest('more'));
+      .catch(() => {
+        if (!preset) setDest('more');
+      });
+    if (shortcut) {
+      const key = stepsSeenKey(shortcut);
+      WaStickerBridge.getAppValue(key)
+        .then((seen) => {
+          if (seen) return;
+          setSteps(importSteps(shortcut));
+          return WaStickerBridge.setAppValue(key, '1');
+        })
+        .catch(() => setSteps(importSteps(shortcut)));
+    }
   };
 
   const close = () => setSubject(null);
@@ -90,6 +116,7 @@ export function useShareSheet(pack: StickerPackInfo | null) {
     dest,
     setDest: chooseDest,
     installed,
+    steps,
     busy,
     message,
     open,
