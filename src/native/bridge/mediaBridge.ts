@@ -49,6 +49,12 @@ export const mediaBridge = {
     return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset, range?.fromSec ?? 0, range?.toSec ?? 0);
   },
 
+  /** Small cached tile per gallery uri (Android's thumbnail), "" where there is none. */
+  async getGalleryThumbnails(uris: string[]): Promise<string[]> {
+    if (!NativeWaSticker || uris.length === 0) return uris.map(() => '');
+    return NativeWaSticker.getGalleryThumbnails(uris);
+  },
+
   async detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult> {
     if (!NativeWaSticker) {
       return { x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false };

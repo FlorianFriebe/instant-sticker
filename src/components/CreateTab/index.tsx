@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useListIntro } from '../../motion';
@@ -14,11 +15,12 @@ import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryScrubber } from './GalleryScrubber';
 import { GalleryTile } from './GalleryTile';
-import { GalleryZoomSlots } from './GalleryZoomOverlay';
 import { useMonthBar } from './useMonthBar';
 import { MainHeader } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
-import { TILE_GAP, tileSizeFor } from './galleryLayout';
+import { CELL_PAD, GRID_INSET, TILE_GAP, tileSizeFor } from './galleryLayout';
+import { tileSource } from './galleryThumbs';
+import { useGalleryThumbs } from './useGalleryThumbs';
 import { useGalleryColumns } from './useGalleryColumns';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
@@ -65,7 +67,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const [picked, setPicked] = useState<string[] | null>(null);
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
   const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
-  const listRef = useRef<FlatList<GalleryMediaItem>>(null);
+  const listRef = useRef<FlashListRef<GalleryMediaItem>>(null);
+  const thumbs = useGalleryThumbs(g.items);
   const grid = useGalleryColumns({
     // Only called during a pinch, after `drag` below exists.
     scrollInfo: () => ({ ...drag.scrollInfo(), count: g.items.length }),
@@ -172,62 +175,62 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         <View style={styles.grid}>
           <GestureDetector gesture={gridGesture}>
             <Animated.View style={[styles.grid, grid.gridStyle]} onLayout={grid.onGridLayout}>
-              <FlatList
-                ref={listRef}
-                // FlatList cannot change its columns in place, so a new count is a new list.
-                key={`grid-${grid.columns}`}
-                data={g.items}
-                scrollEnabled={!drag.dragging && !grid.pinching}
-                onScroll={(e) => {
-                  drag.onScroll(e);
-                  months.scrollY.set(e.nativeEvent.contentOffset.y);
-                }}
-                onContentSizeChange={(_, h) => months.setContentHeight(h)}
-                scrollEventThrottle={16}
-                initialNumToRender={grid.openAt?.items}
-                contentOffset={grid.openAt ? { x: 0, y: grid.openAt.offset } : undefined}
-                onLayout={(e) => {
-                  drag.onListLayout(e);
-                  months.setListHeight(e.nativeEvent.layout.height);
-                  grid.onListReady();
-                }}
-                keyExtractor={(item) => item.id}
-                numColumns={grid.columns}
-                ListHeaderComponent={listHeader}
-                contentContainerStyle={styles.content}
-                columnWrapperStyle={styles.columnWrap}
-                onEndReached={g.handleEndReached}
-                onEndReachedThreshold={0.6}
-                refreshControl={
-                  <RefreshControl
-                    refreshing={g.refreshing}
-                    onRefresh={g.handleManualRefresh}
-                    colors={[colors.accent]}
-                    progressBackgroundColor={colors.card}
-                  />
-                }
-                ListEmptyComponent={listEmpty}
-                ListFooterComponent={
-                  g.loadingMore ? (
-                    <View style={styles.footerLoader}>
-                      <ActivityIndicator color={colors.accent} size="small" />
+              <View style={styles.inset} onLayout={(e) => {
+                drag.onListLayout(e);
+                months.setListHeight(e.nativeEvent.layout.height);
+              }}>
+                <FlashList
+                  ref={listRef}
+                  data={g.items}
+                  // The tiles depend on the thumbnails and the selection, not only on the item.
+                  extraData={{ thumbs, picked, columns: grid.columns }}
+                  scrollEnabled={!drag.dragging && !grid.pinching}
+                  onScroll={(e) => {
+                    drag.onScroll(e);
+                    months.scrollY.set(e.nativeEvent.contentOffset.y);
+                  }}
+                  onContentSizeChange={(_, h) => months.setContentHeight(h)}
+                  scrollEventThrottle={16}
+                  // A pinch sets its own offset after the column change.
+                  maintainVisibleContentPosition={{ disabled: true }}
+                  keyExtractor={(item) => item.id}
+                  numColumns={grid.columns}
+                  ListHeaderComponent={listHeader}
+                  onEndReached={g.handleEndReached}
+                  onEndReachedThreshold={0.6}
+                  refreshControl={
+                    <RefreshControl
+                      refreshing={g.refreshing}
+                      onRefresh={g.handleManualRefresh}
+                      colors={[colors.accent]}
+                      progressBackgroundColor={colors.card}
+                    />
+                  }
+                  ListEmptyComponent={listEmpty}
+                  ListFooterComponent={
+                    <View style={styles.footer}>
+                      {g.loadingMore ? <ActivityIndicator color={colors.accent} size="small" /> : null}
                     </View>
-                  ) : undefined
-                }
-                renderItem={({ item, index }) => (
-                  <GalleryTile
-                    item={item}
-                    size={tileSize}
-                    columns={grid.columns}
-                    introIndex={intro ? index : -1}
-                    pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
-                    onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
-                  />
-                )}
-              />
+                  }
+                  renderItem={({ item, index }) => (
+                    <View style={styles.cell}>
+                      <GalleryTile
+                        item={item}
+                        source={tileSource(item, thumbs[item.id])}
+                        size={tileSize}
+                        columns={grid.columns}
+                        introIndex={intro ? index : -1}
+                        pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
+                        onPress={() =>
+                          picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item)
+                        }
+                      />
+                    </View>
+                  )}
+                />
+              </View>
             </Animated.View>
           </GestureDetector>
-          <GalleryZoomSlots slots={grid.slots} items={g.items} styles={grid.slotStyles} />
           {months.visible && !picked ? (
             <GalleryScrubber
               scrollY={months.scrollY}
@@ -260,9 +263,11 @@ const styles = StyleSheet.create({
     paddingTop: Space.md,
     paddingBottom: BOTTOM_NAV_SPACE + Space.md,
   },
-  listHeader: { gap: Space.md, marginBottom: Space.md },
-  columnWrap: { gap: TILE_GAP, marginBottom: TILE_GAP },
-  footerLoader: { paddingVertical: Space.lg, alignItems: 'center' },
+  // Inside the inset list: back to Space.lg from the screen edge, Space.md above and below.
+  listHeader: { gap: Space.md, paddingHorizontal: CELL_PAD, paddingTop: Space.md, paddingBottom: Space.md },
+  inset: { flex: 1, paddingHorizontal: GRID_INSET },
+  cell: { paddingHorizontal: CELL_PAD, paddingBottom: TILE_GAP },
+  footer: { alignItems: 'center', paddingTop: Space.md, paddingBottom: BOTTOM_NAV_SPACE + Space.md },
   toastWrap: {
     position: 'absolute',
     left: Space.lg,
