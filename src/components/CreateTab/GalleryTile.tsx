@@ -52,7 +52,8 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
           pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
         ]}
       >
-        <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" />
+        {/* Decoded at tile size, not as the full photo: keeps scrolling and zooming smooth. */}
+        <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" resizeMethod="resize" />
         {item.isFavorite && (
           <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
             <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
