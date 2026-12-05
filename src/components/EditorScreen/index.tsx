@@ -198,6 +198,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectBorderColor={s.selectBorderColor}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
+            myStyle={s.myStyle}
             turn={
               isAnimated || original.textOnly
                 ? null

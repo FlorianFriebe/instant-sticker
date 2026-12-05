@@ -68,6 +68,8 @@ export interface NativeWaStickerModuleType {
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   isOnboardingDone(): Promise<boolean>;
   setOnboardingDone(done: boolean): Promise<boolean>;
+  getAppValue(key: string): Promise<string | null>;
+  setAppValue(key: string, value: string | null): Promise<boolean>;
   isHapticsEnabled(): Promise<boolean>;
   setHapticsEnabled(enabled: boolean): Promise<boolean>;
   haptic(kind: string): void;

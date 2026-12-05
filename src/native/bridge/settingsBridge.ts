@@ -30,6 +30,18 @@ export const settingsBridge = {
     await NativeWaSticker.setAppearanceMode(mode);
   },
 
+  /** A small saved value (text, e.g. JSON); null outside Android or when nothing is saved. */
+  async getAppValue(key: string): Promise<string | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getAppValue(key);
+  },
+
+  /** Saves (or with null forgets) a small value on the phone. */
+  async setAppValue(key: string, value: string | null): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.setAppValue(key, value);
+  },
+
   /** "Vibration" setting; true outside Android or when nothing is saved. */
   async isHapticsEnabled(): Promise<boolean> {
     if (!NativeWaSticker) return true;

@@ -13,6 +13,7 @@ import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } 
 import { useMemeTexts } from './useMemeTexts';
 import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './orientMath';
 import { useEditorSource } from './useEditorSource';
+import { useMyStyle } from './useMyStyle';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -162,6 +163,16 @@ export function useEditorSettings(media: LoadedMedia) {
     });
   };
 
+  const myStyle = useMyStyle({
+    current: () => ({ cornerRadiusRatio, borderWidthPx, borderColor, textStyle: memeTexts.activeStyle }),
+    apply: (st) => {
+      setCornerRadiusRatio(st.cornerRadiusRatio);
+      setBorderWidthPx(st.borderWidthPx);
+      setBorderColor(st.borderColor);
+      memeTexts.applyStyleToAll(st.textStyle);
+    },
+  });
+
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
       [hex, ...prev.filter((c) => c !== hex)].slice(0, MAX_RECENT_COLORS)
@@ -224,6 +235,7 @@ export function useEditorSettings(media: LoadedMedia) {
     recentColors,
     rememberColor,
     memeTexts,
+    myStyle,
     trimStartMs,
     trimEndMs,
     setTrimRange: (s: number, e: number) => {

@@ -76,7 +76,14 @@ export function useMemeTexts(startWithText = false) {
     if (selected) patch(selected.id, { style });
   };
 
+  /** "Mein Stil": the look for every text, now and for new ones. */
+  const applyStyleToAll = (style: MemeTextStyle) => {
+    setNextStyle(style);
+    setTexts((prev) => prev.map((t) => ({ ...t, style })));
+  };
+
   return {
+    applyStyleToAll,
     texts,
     selected,
     selectedId,

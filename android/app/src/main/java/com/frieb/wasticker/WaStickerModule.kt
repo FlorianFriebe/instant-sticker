@@ -435,6 +435,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun isHapticsEnabled(promise: Promise) = promise.resolve(OverlayPrefs.isHapticsEnabled(reactContext))
 
+  /** Small saved values for JS ("Mein Stil" …); null when nothing is saved. */
+  @ReactMethod
+  fun getAppValue(key: String, promise: Promise) = promise.resolve(OverlayPrefs.getAppValue(reactContext, key))
+
+  @ReactMethod
+  fun setAppValue(key: String, value: String?, promise: Promise) {
+    OverlayPrefs.setAppValue(reactContext, key, value)
+    promise.resolve(true)
+  }
+
   @ReactMethod
   fun setHapticsEnabled(enabled: Boolean, promise: Promise) {
     OverlayPrefs.setHapticsEnabled(reactContext, enabled)
