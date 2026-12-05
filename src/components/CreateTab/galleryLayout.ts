@@ -31,34 +31,62 @@ export function zoomRatio(from: number, to: number): number {
   return tileSizeFor(to) / tileSizeFor(from);
 }
 
-/**
- * How far a pinch at `scale` has gone from the `from` grid to the `to` grid (0..1):
- * at 1 the fingers have scaled the tiles to exactly the new size.
- */
-export function zoomProgress(scale: number, from: number, to: number): number {
-  'worklet';
-  if (!(scale > 0) || from === to) return 0;
-  const p = Math.log(scale) / Math.log(zoomRatio(from, to));
-  return Math.min(1, Math.max(0, p));
+/** Where a pinch stands between two grids: `lo` is the grid nearer the start, `hi` the next one. */
+export interface PinchSteps {
+  lo: number;
+  hi: number;
+  /** 0 = exactly the `lo` grid, 1 = exactly the `hi` grid. */
+  p: number;
 }
 
-/** What a pinch from `from` to `to` columns shows and where the new grid lands. */
+/**
+ * A pinch that started on a `from`-column grid and has scaled the tiles by `k`: which two
+ * grids it is between and how far. Spreading the fingers wide goes through several grids
+ * (3 → 2 …), pinching in goes the other way (3 → 4 → 5 …), within MIN..MAX columns.
+ */
+export function pinchSteps(k: number, from: number): PinchSteps {
+  'worklet';
+  const dir = k >= 1 ? -1 : 1;
+  let n = from;
+  for (;;) {
+    const next = n + dir;
+    if (next < MIN_GALLERY_COLUMNS || next > MAX_GALLERY_COLUMNS) return { lo: n, hi: n, p: 0 };
+    const rn = zoomRatio(from, n);
+    const rNext = zoomRatio(from, next);
+    const before = dir < 0 ? k < rNext : k > rNext;
+    if (before) {
+      const p = Math.log(k / rn) / Math.log(rNext / rn);
+      return { lo: n, hi: next, p: Math.min(1, Math.max(0, p)) };
+    }
+    n = next;
+  }
+}
+
+/** What a pinch towards the `to` grid shows and where the new grid lands. */
 export interface ZoomPlan {
   from: number;
   to: number;
-  /** Screen y (inside the list) of the first visible row: both grids are pinned there. */
-  anchorY: number;
-  /** First tile of the new grid's first visible row, and how many tiles fill the view. */
+  /** Screen y (inside the list) of the first drawn row of the new grid. */
+  top: number;
+  /** First tile drawn and how many: enough rows to fill the view even while scaled down. */
   startIndex: number;
   count: number;
-  /** Scroll offset of the new list, so its first visible row sits at anchorY. */
+  /** Scroll offset of the new list, so the photo under the fingers stays at their height. */
   offsetAfter: number;
 }
 
-/** Plan for a pinch, like a phone gallery: the first visible row stays where it is. */
+/** The new grid is drawn this much beyond the view, as it can be shown scaled down by up to ~1.5. */
+const COVER = 1.6;
+
+/**
+ * Plan for a pinch around the fingers at (`fx`, `fy`), like a phone gallery: the photo under
+ * the fingers keeps its height on screen in the new grid (it moves into its new column).
+ */
 export function zoomPlan(
   from: number,
   to: number,
+  fx: number,
+  fy: number,
   scrollY: number,
   gridTop: number,
   viewHeight: number,
@@ -66,19 +94,27 @@ export function zoomPlan(
 ): ZoomPlan {
   const pitchFrom = tileSizeFor(from) + TILE_GAP;
   const pitchTo = tileSizeFor(to) + TILE_GAP;
-  const row = Math.max(0, Math.floor((scrollY - gridTop) / pitchFrom));
-  const anchorY = gridTop + row * pitchFrom - scrollY;
-  const first = Math.max(0, Math.min(total - 1, row * from));
-  const newRow = Math.floor(first / to);
-  const startIndex = newRow * to;
-  const rows = Math.ceil((viewHeight - anchorY) / pitchTo) + 1;
+  const contentY = fy + scrollY - gridTop;
+  const row = Math.max(0, Math.floor(contentY / pitchFrom));
+  const v = Math.min(1, Math.max(0, (contentY - row * pitchFrom) / pitchFrom));
+  const col = Math.min(from - 1, Math.max(0, Math.floor((fx - Space.lg) / pitchFrom)));
+  const index = Math.max(0, Math.min(total - 1, row * from + col));
+  const rowTo = Math.floor(index / to);
+  // Fingers above the grid (on the header): the header stays where it is.
+  const within = contentY < 0 ? contentY : (rowTo + v) * pitchTo;
+  const offsetAfter = Math.max(0, Math.round(gridTop + within - fy));
+  const yMin = fy - fy * COVER;
+  const yMax = fy + (viewHeight - fy) * COVER;
+  const firstRow = Math.max(0, Math.floor((yMin - gridTop + offsetAfter) / pitchTo));
+  const lastRow = Math.ceil((yMax - gridTop + offsetAfter) / pitchTo);
+  const startIndex = firstRow * to;
   return {
     from,
     to,
-    anchorY,
+    top: gridTop + firstRow * pitchTo - offsetAfter,
     startIndex,
-    count: Math.max(0, Math.min(total - startIndex, rows * to)),
-    offsetAfter: Math.max(0, Math.round(gridTop + newRow * pitchTo - anchorY)),
+    count: Math.max(0, Math.min(total - startIndex, (lastRow - firstRow + 1) * to)),
+    offsetAfter,
   };
 }
 
