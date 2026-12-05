@@ -138,46 +138,60 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     morph.set({ first, last, baseSize: tileSizeFor(startCols) });
   };
 
+  /** Hand-over waiting for the list to draw the new grid: target offset and last tile it must show. */
+  const settling = useRef<{ to: number; offset: number; last: number; timer: ReturnType<typeof setTimeout> } | null>(
+    null
+  );
+
+  const hide = (to: number) => {
+    requestAnimationFrame(() => {
+      cols.set(to);
+      active.set(false);
+      morph.set(null);
+    });
+  };
+
+  /** The list shows the new grid: jump once more (its rows are measured now), then take the layer away. */
+  const settled = () => {
+    const s = settling.current;
+    if (!s) return;
+    settling.current = null;
+    clearTimeout(s.timer);
+    scrollTo(s.offset);
+    hide(s.to);
+  };
+
   /** The zoom layer has stopped on its grid: hand over to the list. */
   const finish = (to: number, offset: number) => {
-    if (to !== columnsNow.current) {
-      haptic('snap');
-      pending.current = offset;
-      setColumns(to);
-      WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(to)).catch(() => undefined);
+    if (to === columnsNow.current) {
+      scrollTo(offset);
+      hide(to);
       return;
     }
-    scrollTo(offset);
-    handOver(to, offset);
+    haptic('snap');
+    pending.current = offset;
+    setColumns(to);
+    WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(to)).catch(() => undefined);
   };
 
-  /**
-   * The list measures rows of a new column count only once it has drawn them, so the first jump
-   * can land a row off. Jump again once it has settled, then take the zoom layer away.
-   */
-  const handOver = (to: number, offset: number) => {
-    setTimeout(() => {
-      scrollTo(offset);
-      requestAnimationFrame(() => {
-        cols.set(to);
-        active.set(false);
-        morph.set(null);
-      });
-    }, Motion.zoomHandoffMs);
-  };
-
-  // The list has its new column count: move it to where the zoom layer stopped, then hand over.
+  // The list has its new column count: move it to where the zoom layer stopped and keep the layer
+  // up until the list has drawn every tile on screen (it builds a new grid up in steps).
   useEffect(() => {
     const offset = pending.current;
     if (offset === null) return;
     pending.current = null;
-    requestAnimationFrame(() => {
-      scrollTo(offset);
-      handOver(columns, offset);
-    });
-    // handOver only touches refs and shared values.
+    const { last } = visibleRange(columns, offset, frameNow());
+    settling.current = { to: columns, offset, last, timer: setTimeout(settled, Motion.zoomHandoffMaxMs) };
+    requestAnimationFrame(() => scrollTo(offset));
+    // settled and frameNow only touch refs and shared values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns, scrollTo]);
+
+  /** From the list: the last tile it shows (after a column change, the hand-over waits for it). */
+  const onShown = (lastIndex: number) => {
+    const s = settling.current;
+    if (s && lastIndex >= s.last) settled();
+  };
 
   /** Recomputes both grids' offsets after the pinch moved between grids. */
   const place = (a: number, b: number) => {
@@ -262,6 +276,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     active,
     listStyle,
     scrollY,
+    onShown,
     onGridLayout: (e: LayoutChangeEvent) => height.set(e.nativeEvent.layout.height),
     onHeaderLayout: (e: LayoutChangeEvent) => gridTop.set(e.nativeEvent.layout.height),
     onFooterLayout: (e: LayoutChangeEvent) => tail.set(e.nativeEvent.layout.height),

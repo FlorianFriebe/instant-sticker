@@ -207,6 +207,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   keyExtractor={(item) => item.id}
                   numColumns={grid.columns}
                   ListHeaderComponent={listHeader}
+                  onViewableItemsChanged={({ viewableItems }) => {
+                    const last = viewableItems.reduce((m, v) => Math.max(m, v.index ?? -1), -1);
+                    grid.onShown(last);
+                  }}
+                  viewabilityConfig={VIEWABILITY}
                   onEndReached={g.handleEndReached}
                   onEndReachedThreshold={0.6}
                   refreshControl={
@@ -271,6 +276,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     </View>
   );
 };
+
+/** Any visible part counts, at once: the zoom hand-over waits for the last tile on screen. */
+const VIEWABILITY = { itemVisiblePercentThreshold: 1, minimumViewTime: 0 };
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
