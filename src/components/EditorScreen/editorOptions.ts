@@ -1,5 +1,14 @@
 import { Colors } from '../../theme';
-import type { AspectLock, BorderStyle, LookFilter, MemeFont, MemeTextStyle, Playback } from '../../types';
+import type {
+  AspectLock,
+  BorderStyle,
+  LookFilter,
+  MemeFont,
+  MemeTextItem,
+  MemeTextStyle,
+  Playback,
+  TextAnim,
+} from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
 export type EditorMode = 'crop' | 'text' | 'look' | 'paint' | 'cutout' | 'trim';
@@ -230,6 +239,20 @@ export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [
   { value: 'bounce', label: 'Hin und her' },
   { value: 'once', label: 'Einmal' },
 ];
+
+/** "Text → Effekt" choices. */
+export const TEXT_ANIMS: { value: TextAnim; label: string }[] = [
+  { value: 'none', label: 'Aus' },
+  { value: 'fade', label: 'Einblenden' },
+  { value: 'wiggle', label: 'Wackeln' },
+  { value: 'pulse', label: 'Pulsieren' },
+  { value: 'words', label: 'Wort für Wort' },
+];
+
+/** True when a visible text moves; then even a photo is saved as an animated sticker. */
+export function hasMovingText(texts: MemeTextItem[]): boolean {
+  return texts.some((t) => t.text.trim().length > 0 && (t.style.anim ?? 'none') !== 'none');
+}
 
 /** Most texts one sticker can carry. */
 export const MAX_MEME_TEXTS = 5;

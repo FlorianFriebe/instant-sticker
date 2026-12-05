@@ -9,7 +9,7 @@ import { PreviewExportModal } from '../PreviewExportModal';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import { editorModes, type EditorMode } from './editorOptions';
+import { editorModes, hasMovingText, type EditorMode } from './editorOptions';
 import { CutoutCanvasBar } from './CutoutCanvasBar';
 import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
 import { TrimBadge } from './TrimBadge';
@@ -63,12 +63,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const s = useEditorSettings(original);
   // The photo as edited: after "Drehen" a turned copy of the original.
   const media = s.source;
+  // A moving text ("Text → Effekt") makes even a photo an animated sticker.
+  const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
   const ex = useStickerExport({
     media,
     originalUri: original.uri,
     packs,
-    isAnimated,
+    isAnimated: exportAnimated,
     styleConfig: s.styleConfig,
     onPacksUpdated,
     preferredPackId,
@@ -239,6 +241,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onChangeTextStyle={texts.updateStyle}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
+            stillSource={!isAnimated}
           />
         )}
 
@@ -319,7 +322,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         playback={s.playback}
         previewFrameDurationMs={ex.previewFrameDurationMs}
         loadingPreview={ex.loadingPreview}
-        isAnimated={isAnimated}
+        isAnimated={exportAnimated}
         packs={packs}
         selectedPackId={ex.selectedPackId}
         selectedEmoji={ex.selectedEmoji}

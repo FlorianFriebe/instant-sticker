@@ -33,7 +33,8 @@ internal fun ReadableMap.memeTextStyle(): MemeTextStyle {
     italic = optBool("textItalic", defaults.italic),
     underline = optBool("textUnderline", defaults.underline),
     strike = optBool("textStrike", defaults.strike),
-    caps = optBool("textCaps", defaults.caps)
+    caps = optBool("textCaps", defaults.caps),
+    anim = TextAnimation.normalize(optString("textAnim"))
   )
 }
 

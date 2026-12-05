@@ -1,4 +1,6 @@
+import { describe, expect, it } from '@jest/globals';
 import { isNeutralLook, lookOps, NEUTRAL_LOOK, previewFilter } from '../look/lookMath';
+import { DEFAULT_TEXT_STYLE, hasMovingText } from '../components/EditorScreen/editorOptions';
 import { mirrorStroke, strokeFromScreen, turnStrokeClockwise } from '../components/EditorScreen/paintMath';
 
 describe('lookOps', () => {
@@ -36,5 +38,14 @@ describe('paint strokes', () => {
     const st = strokeFromScreen([60, 70, 160, 120], { left: 10, top: 20, width: 200, height: 100 }, 10, '#000000');
     expect(st.points).toEqual([0.25, 0.5, 0.75, 1]);
     expect(st.width).toBeCloseTo(0.05);
+  });
+});
+
+describe('hasMovingText', () => {
+  const base = { id: 't', box: { x: 0.5, y: 0.5, w: 0.5, h: 0.2 }, style: DEFAULT_TEXT_STYLE };
+  it('needs a visible text with an effect', () => {
+    expect(hasMovingText([{ ...base, text: 'Hi' }])).toBe(false);
+    expect(hasMovingText([{ ...base, text: ' ', style: { ...DEFAULT_TEXT_STYLE, anim: 'fade' } }])).toBe(false);
+    expect(hasMovingText([{ ...base, text: 'Hi', style: { ...DEFAULT_TEXT_STYLE, anim: 'pulse' } }])).toBe(true);
   });
 });

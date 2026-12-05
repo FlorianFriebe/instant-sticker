@@ -21,7 +21,12 @@ export interface MemeTextStyle {
   underline: boolean;
   strike: boolean;
   caps: boolean;
+  /** "Text → Effekt"; missing = still. A moving text makes a photo an animated sticker. */
+  anim?: TextAnim;
 }
+
+/** "Text → Effekt": how a text moves in each loop of the sticker. */
+export type TextAnim = 'none' | 'fade' | 'wiggle' | 'pulse' | 'words';
 
 /**
  * Free box of one meme text: centre (x, y) and size (w, h) as fractions of the

@@ -20,8 +20,9 @@ object StickerFrameRenderer {
   /**
    * Renders one cropped source frame onto a transparent 512x512 ARGB_8888 canvas,
    * preserving non-square aspect ratio, applying rounded corners & optional border.
+   * [progress] (0..1) is the moment in the loop, for moving texts.
    */
-  fun renderCroppedStickerFrame(source: Bitmap, spec: WebpStickerEngine.CropStyleSpec): Bitmap {
+  fun renderCroppedStickerFrame(source: Bitmap, spec: WebpStickerEngine.CropStyleSpec, progress: Float = 0f): Bitmap {
     val outlineRadius =
       if (spec.cutout && spec.subjectOutline) CutoutGeometry.outlineRadius(spec.borderWidthPx) else 0f
     val layout = if (spec.cutout) {
@@ -105,7 +106,7 @@ object StickerFrameRenderer {
     }
 
     // Meme texts, each in its own box with its own look.
-    for (item in spec.texts) drawMemeText(canvas, dstRect, item)
+    for (item in spec.texts) drawMemeText(canvas, dstRect, item, TextAnimation.effect(item.style.anim, progress))
 
     return out
   }
@@ -141,18 +142,23 @@ object StickerFrameRenderer {
     }
   }
 
-  private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem) {
-    if (item.text.isBlank()) return
+  private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem, effect: TextAnimation.Effect) {
+    if (item.text.isBlank() || effect.alpha <= 0f) return
     val box = item.box.clamped()
-    val fit = layoutMemeText(item, rect.width(), rect.height())
+    val full = layoutMemeText(item, rect.width(), rect.height())
+    val fit = full.copy(lines = TextAnimation.visibleLines(full.lines, effect.words))
     val centerX = rect.left + rect.width() * box.x
     val centerY = rect.top + rect.height() * box.y
     val scale = item.stretchScale()
-    canvas.save()
-    canvas.rotate(item.rotation, centerX, centerY)
-    canvas.scale(scale.w, scale.h, centerX, centerY)
+    val layer = if (effect.alpha < 1f) {
+      canvas.saveLayerAlpha(null, (effect.alpha * 255f).roundToInt())
+    } else {
+      canvas.save()
+    }
+    canvas.rotate(item.rotation + effect.rotation, centerX, centerY)
+    canvas.scale(scale.w * effect.scale, scale.h * effect.scale, centerX, centerY)
     drawMemeLines(canvas, item.style, fit, centerX, centerY, rect.width(), rect.height())
-    canvas.restore()
+    canvas.restoreToCount(layer)
   }
 
   /** Draws laid-out meme text lines centred on ([centerX], [centerY]). */

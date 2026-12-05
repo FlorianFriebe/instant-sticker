@@ -1,18 +1,18 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, Drop, TextAa } from 'phosphor-react-native';
+import { CaretLeft, Drop, Sparkle, TextAa } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { MemeTextItem, MemeTextStyle } from '../../types';
 import { ScrubRuler, SegmentedTabs } from '../ui';
 import { ColorPanel } from './ColorPanel';
-import { FONT_OPTIONS, PALETTE, TEXT_OUTLINE_RULER } from './editorOptions';
+import { FONT_OPTIONS, PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER } from './editorOptions';
 import { TextChips } from './TextChips';
 import { TextStyleToggles } from './TextStyleToggles';
 import { RingIcon } from './ToolIcons';
 
-export type TextTab = 'font' | 'color' | 'outline';
+export type TextTab = 'font' | 'color' | 'outline' | 'effect';
 
 interface TextToolsProps {
   texts: MemeTextItem[];
@@ -29,6 +29,8 @@ interface TextToolsProps {
   onChangeTextStyle: (patch: Partial<MemeTextStyle>) => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
+  /** Photo: a moving text turns the sticker into an animated one (hint under "Effekt"). */
+  stillSource: boolean;
 }
 
 const ICON = 15;
@@ -56,6 +58,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
   onChangeTextStyle,
   recentColors,
   onRememberColor,
+  stillSource,
 }) => {
   const { colors } = useTheme();
   const [outlineColorOpen, setOutlineColorOpen] = useState(false);
@@ -87,6 +90,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
             label: 'Kontur',
             icon: (on: boolean) => <RingIcon size={ICON} color={on ? colors.accent : colors.textSecondary} />,
           },
+          { value: 'effect', label: 'Effekt', icon: icon(Sparkle) },
         ]}
         value={tab}
         onChange={(t) => {
@@ -155,6 +159,38 @@ export const TextTools: React.FC<TextToolsProps> = ({
         />
       ) : null}
 
+      {tab === 'effect' ? (
+        <View style={styles.effects}>
+          <View style={styles.effectRow}>
+            {TEXT_ANIMS.map((a) => {
+              const on = (textStyle.anim ?? 'none') === a.value;
+              return (
+                <PressableScale
+                  key={a.value}
+                  onPress={() => onChangeTextStyle({ anim: a.value })}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Effekt ${a.label}`}
+                  accessibilityState={{ selected: on }}
+                  style={[styles.effectTile, { backgroundColor: on ? colors.inverse : colors.segment }]}
+                >
+                  <Text
+                    numberOfLines={2}
+                    style={[styles.effectLabel, { color: on ? colors.inverseText : colors.textPrimary }]}
+                  >
+                    {a.label}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+          {stillSource ? (
+            <Text style={[styles.hint, { color: colors.textSecondary }]}>
+              Mit Effekt wird der Sticker animiert und kommt in ein Pack für animierte Sticker.
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+
       {tab === 'outline' && outlineColorOpen ? (
         <ColorPanel
           id="outline-color"
@@ -189,6 +225,18 @@ export const TextTools: React.FC<TextToolsProps> = ({
 
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
+  effects: { gap: Space.md },
+  effectRow: { flexDirection: 'row', gap: Space.xs },
+  effectTile: {
+    flex: 1,
+    minHeight: 52,
+    paddingHorizontal: Space.xs,
+    borderRadius: Radii.lg,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  effectLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.xs, textAlign: 'center' },
+  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
   colorButton: {
     height: 32,
     paddingLeft: Space.xs,

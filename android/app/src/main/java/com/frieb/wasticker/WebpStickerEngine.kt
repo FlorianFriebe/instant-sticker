@@ -45,7 +45,10 @@ object WebpStickerEngine {
     val look: List<LookOp> = emptyList(),
     /** "Malen": lines over the image, under the texts. */
     val strokes: List<PaintStroke> = emptyList()
-  )
+  ) {
+    /** A text moves ("Text → Effekt"): a photo then becomes an animated sticker. */
+    val hasTextAnimation: Boolean get() = texts.any { TextAnimation.isAnimated(it.style.anim) }
+  }
 
   data class EncodedStickerOutput(
     val bytes: ByteArray,
@@ -73,6 +76,21 @@ object WebpStickerEngine {
       if (exists()) listFiles()?.forEach { it.delete() } else mkdirs()
     }
     val stamp = System.currentTimeMillis()
+
+    if (kind != "video" && kind != "gif" && spec.hasTextAnimation) {
+      val src = MediaFrames.decodeOrientedBitmap(context, uri)
+        ?: throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
+      val files = try {
+        (0 until TextAnimation.STILL_FRAMES).map { i ->
+          val progress = i.toFloat() / TextAnimation.STILL_FRAMES
+          val frame = StickerFrameRenderer.renderCroppedStickerFrame(src, spec, progress)
+          writePreviewFrame(frame, File(previewDir, "p_${stamp}_$i.webp"))
+        }
+      } finally {
+        if (!src.isRecycled) src.recycle()
+      }
+      return PreviewRenderResult(StickerGeometry.playbackFrames(files, playback), TextAnimation.STILL_FRAME_MS)
+    }
 
     if (kind != "video" && kind != "gif") {
       val src = MediaFrames.decodeOrientedBitmap(context, uri)
@@ -123,25 +141,53 @@ object WebpStickerEngine {
     val outFiles = ArrayList<File>(sourceFrames.size)
     try {
       sourceFrames.forEachIndexed { idx, (srcBmp, _) ->
-        val full512 = StickerFrameRenderer.renderCroppedStickerFrame(srcBmp, spec)
-        val previewBmp = Bitmap.createScaledBitmap(full512, 280, 280, true)
-        if (previewBmp !== full512 && !full512.isRecycled) full512.recycle()
-        val f = File(previewDir, "p_${stamp}_$idx.webp")
-        val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-          Bitmap.CompressFormat.WEBP_LOSSY
-        } else {
-          @Suppress("DEPRECATION")
-          Bitmap.CompressFormat.WEBP
-        }
-        f.outputStream().use { previewBmp.compress(format, 80, it) }
-        if (!previewBmp.isRecycled) previewBmp.recycle()
-        outFiles.add(f)
+        val progress = idx.toFloat() / sourceFrames.size
+        val full512 = StickerFrameRenderer.renderCroppedStickerFrame(srcBmp, spec, progress)
+        outFiles.add(writePreviewFrame(full512, File(previewDir, "p_${stamp}_$idx.webp")))
       }
     } finally {
       sourceFrames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
 
     return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback), perFrameMs)
+  }
+
+  /** Small WebP of a rendered frame for the preview sheet; recycles [full512]. */
+  private fun writePreviewFrame(full512: Bitmap, file: File): File {
+    val previewBmp = Bitmap.createScaledBitmap(full512, 280, 280, true)
+    if (previewBmp !== full512 && !full512.isRecycled) full512.recycle()
+    val format = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      Bitmap.CompressFormat.WEBP_LOSSY
+    } else {
+      @Suppress("DEPRECATION")
+      Bitmap.CompressFormat.WEBP
+    }
+    file.outputStream().use { previewBmp.compress(format, 80, it) }
+    if (!previewBmp.isRecycled) previewBmp.recycle()
+    return file
+  }
+
+  /** A photo whose text moves: the same picture, rendered once per moment of the loop. */
+  fun createAnimatedFromStill(
+    context: Context,
+    uri: Uri,
+    spec: CropStyleSpec,
+    playback: String? = null,
+    onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
+  ): EncodedStickerOutput {
+    val decoded = MediaFrames.decodeOrientedBitmap(context, uri)
+      ?: throw IllegalArgumentException("Bild konnte nicht geladen werden.")
+    val count = TextAnimation.STILL_FRAMES
+    val frames = try {
+      (0 until count).map { i ->
+        val frame = StickerFrameRenderer.renderCroppedStickerFrame(decoded, spec, i.toFloat() / count)
+        onProgress.report(ExportProgress.cropFraction(i + 1, count), "crop", i + 1, count)
+        frame to TextAnimation.STILL_FRAME_MS
+      }
+    } finally {
+      if (!decoded.isRecycled) decoded.recycle()
+    }
+    return encodeAnimated(frames, playback, onProgress)
   }
 
   fun createStaticSticker(
@@ -229,7 +275,8 @@ object WebpStickerEngine {
     // Render all extracted frames to 512x512 cropped sticker bitmaps
     val stickerFrames: List<Pair<Bitmap, Int>> = try {
       normalizedSource.mapIndexed { i, (bmp, dur) ->
-        val frame = StickerFrameRenderer.renderCroppedStickerFrame(bmp, spec) to dur
+        val progress = i.toFloat() / normalizedSource.size
+        val frame = StickerFrameRenderer.renderCroppedStickerFrame(bmp, spec, progress) to dur
         onProgress.report(
           ExportProgress.cropFraction(i + 1, normalizedSource.size),
           "crop",
@@ -244,6 +291,15 @@ object WebpStickerEngine {
       }
     }
 
+    return encodeAnimated(stickerFrames, playback, onProgress)
+  }
+
+  /** Encodes rendered 512×512 frames as animated WebP under WhatsApp's limit; recycles them. */
+  private fun encodeAnimated(
+    stickerFrames: List<Pair<Bitmap, Int>>,
+    playback: String?,
+    onProgress: ExportProgress
+  ): EncodedStickerOutput {
     val previewCopy = stickerFrames.first().first.copy(Bitmap.Config.ARGB_8888, false)
 
     // Iterative FPS + WebP quality presets to guarantee <= 490 KB
