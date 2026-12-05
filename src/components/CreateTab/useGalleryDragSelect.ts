@@ -3,7 +3,7 @@ import type { FlatList, LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEve
 import { usePanGesture } from 'react-native-gesture-handler';
 import { haptic } from '../../motion';
 import { Motion, Space } from '../../theme';
-import { dragSelection, gridIndexAt, type GridGeometry } from './gallerySelection';
+import { dragSelection, edgeStrength, gridIndexAt, type GridGeometry } from './gallerySelection';
 import { GALLERY_COLUMNS, TILE_GAP, TILE_SIZE } from './galleryLayout';
 import type { GalleryMediaItem } from '../../types';
 
@@ -73,16 +73,20 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef }: DragSel
     frame.current = null;
   };
 
-  // Scroll while the finger rests near an edge, faster the closer it gets.
-  const autoScroll = () => {
+  // Scroll while the finger rests near an edge: after a short wait, then gently faster the closer it gets.
+  const edgeSince = useRef<number | null>(null);
+  const lastFrame = useRef<number | null>(null);
+  const autoScroll = (now: number) => {
     const d = drag.current;
     if (!d) return stopScroll();
-    const edge = Motion.dragSelectEdge;
-    let speed = 0;
-    if (d.y < edge) speed = -((edge - d.y) / edge);
-    else if (d.y > viewHeight.current - edge) speed = (d.y - (viewHeight.current - edge)) / edge;
-    if (speed !== 0) {
-      const offset = Math.max(0, scrollY.current + Math.min(1, Math.max(-1, speed)) * Motion.dragSelectScrollMax);
+    const dt = lastFrame.current === null ? 0 : Math.min(50, now - lastFrame.current);
+    lastFrame.current = now;
+    const strength = edgeStrength(d.y, viewHeight.current, Motion.dragSelectEdge);
+    if (strength === 0) edgeSince.current = null;
+    else if (edgeSince.current === null) edgeSince.current = now;
+    if (strength !== 0 && edgeSince.current !== null && now - edgeSince.current >= Motion.dragSelectScrollDelayMs) {
+      const step = Math.sign(strength) * strength * strength * Motion.dragSelectScrollMax * (dt / 1000);
+      const offset = Math.max(0, scrollY.current + step);
       listRef.current?.scrollToOffset({ offset, animated: false });
       scrollY.current = offset;
       update();
@@ -94,6 +98,8 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef }: DragSel
 
   const end = () => {
     drag.current = null;
+    edgeSince.current = null;
+    lastFrame.current = null;
     stopScroll();
     setDragging(false);
   };

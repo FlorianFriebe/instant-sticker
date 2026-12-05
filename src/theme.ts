@@ -286,9 +286,11 @@ export const Motion = {
   /** Grid drag-select: hold this long (ms) before the finger starts marking tiles. */
   dragSelectHoldMs: 280,
   /** Grid drag-select: near the top or bottom edge (dp) the list scrolls by itself … */
-  dragSelectEdge: 72,
-  /** … at most this far per frame (dp), faster the closer the finger is to the edge. */
-  dragSelectScrollMax: 16,
+  dragSelectEdge: 64,
+  /** … only after the finger rested there this long (ms), so sideways marking never scrolls … */
+  dragSelectScrollDelayMs: 350,
+  /** … at most this fast (dp/s), easing in the closer the finger is to the edge. */
+  dragSelectScrollMax: 420,
   /** Ruler: a named stop holds the value while the finger is within this distance (dp). */
   rulerMagnet: 10,
   /** Ruler: how quickly a flung scale slows down (Reanimated `withDecay`, 0..1). */
