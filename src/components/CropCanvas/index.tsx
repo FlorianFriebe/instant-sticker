@@ -64,9 +64,9 @@ interface CropCanvasProps {
   } | null;
   /** "Look": colour filter of the picture (React Native `filter`, Android 12+). */
   lookFilter?: LookFilterStyle;
-  /** "Malen" lines, shown in every tab. */
+  /** "Text → Stift" lines, shown in every tab. */
   strokes?: PaintStroke[];
-  /** "Malen → Stift": when set, touches draw instead of cropping. */
+  /** "Text → Stift": when set, touches draw instead of cropping. */
   pen?: { color: string; size: number; onStroke: (stroke: PaintStroke) => void } | null;
   videoRenderer?: (frameStyle: {
     width: number;

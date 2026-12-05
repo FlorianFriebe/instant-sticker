@@ -1,18 +1,14 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ArrowCounterClockwise, CaretLeft, PencilSimple, Smiley, Trash } from 'phosphor-react-native';
+import { ArrowCounterClockwise, CaretLeft, Trash } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { ScrubRuler, SegmentedTabs } from '../ui';
+import { ScrubRuler } from '../ui';
 import { ColorPanel } from './ColorPanel';
-import { PAINT_EMOJIS, PALETTE, PEN_RULER } from './editorOptions';
+import { PALETTE, PEN_RULER } from './editorOptions';
 
-export type PaintTab = 'pen' | 'emoji';
-
-interface PaintToolsProps {
-  tab: PaintTab;
-  onSelectTab: (tab: PaintTab) => void;
+interface PenToolsProps {
   penColor: string;
   onSelectPenColor: (hex: string) => void;
   penSize: number;
@@ -20,20 +16,15 @@ interface PaintToolsProps {
   strokeCount: number;
   onRemoveLast: () => void;
   onClear: () => void;
-  canAddEmoji: boolean;
-  onAddEmoji: (emoji: string) => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
 }
 
 const ICON = 15;
 const COLOR_DOT = 24;
-const EMOJI_CELL = 40;
 
-/** "Malen": draw lines with the pen, or put emojis on the sticker as movable layers. */
-export const PaintTools: React.FC<PaintToolsProps> = ({
-  tab,
-  onSelectTab,
+/** "Text → Stift": draw lines on the sticker. */
+export const PenTools: React.FC<PenToolsProps> = ({
   penColor,
   onSelectPenColor,
   penSize,
@@ -41,17 +32,11 @@ export const PaintTools: React.FC<PaintToolsProps> = ({
   strokeCount,
   onRemoveLast,
   onClear,
-  canAddEmoji,
-  onAddEmoji,
   recentColors,
   onRememberColor,
 }) => {
   const { colors } = useTheme();
   const [colorOpen, setColorOpen] = useState(false);
-  const icon = (Glyph: typeof Smiley) =>
-    function TabIcon(on: boolean) {
-      return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
-    };
 
   const chip = (label: string, Comp: typeof Trash, onPress: () => void, disabled: boolean) => (
     <PressableScale
@@ -68,29 +53,7 @@ export const PaintTools: React.FC<PaintToolsProps> = ({
   );
 
   let body: React.ReactNode;
-  if (tab === 'emoji') {
-    body = (
-      <View style={styles.stackSm}>
-        <View style={styles.emojiGrid}>
-          {PAINT_EMOJIS.map((e) => (
-            <PressableScale
-              key={e}
-              onPress={() => onAddEmoji(e)}
-              disabled={!canAddEmoji}
-              accessibilityRole="button"
-              accessibilityLabel={`Emoji ${e} einfügen`}
-              style={[styles.emojiCell, { opacity: canAddEmoji ? 1 : 0.4 }]}
-            >
-              <Text style={styles.emoji}>{e}</Text>
-            </PressableScale>
-          ))}
-        </View>
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          {canAddEmoji ? 'Emoji auf dem Sticker ziehen, mit zwei Fingern drehen und größer machen.' : 'Höchstens 5 Texte und Emojis pro Sticker.'}
-        </Text>
-      </View>
-    );
-  } else if (colorOpen) {
+  if (colorOpen) {
     body = (
       <ColorPanel
         id="paint-pen"
@@ -151,18 +114,6 @@ export const PaintTools: React.FC<PaintToolsProps> = ({
 
   return (
     <View style={styles.stack}>
-      <SegmentedTabs<PaintTab>
-        height={36}
-        options={[
-          { value: 'pen', label: 'Stift', icon: icon(PencilSimple) },
-          { value: 'emoji', label: 'Emoji', icon: icon(Smiley) },
-        ]}
-        value={tab}
-        onChange={(t) => {
-          setColorOpen(false);
-          onSelectTab(t);
-        }}
-      />
       {body}
     </View>
   );
@@ -184,8 +135,4 @@ const styles = StyleSheet.create({
   back: { gap: Space.xs },
   colorDot: { width: COLOR_DOT, height: COLOR_DOT, borderRadius: Radii.pill, borderWidth: 2 },
   chipLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  emojiGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: Space.xs },
-  emojiCell: { width: EMOJI_CELL, height: EMOJI_CELL, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: FontSize.xl },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });

@@ -19,7 +19,9 @@ import { MyStyleOverlays } from './MyStyleOverlays';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { LookTools } from './LookTools';
-import { PaintTools } from './PaintTools';
+import { PenTools } from './PenTools';
+import { LayerTools } from './LayerTools';
+import { StickerSearch } from './StickerSearch';
 import { FrameCutoutTools } from './FrameCutoutTools';
 import { previewFilter } from '../../look/lookMath';
 import { ToolSheet } from './ToolSheet';
@@ -32,7 +34,7 @@ import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
-const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'paint', 'cutout', 'trim'];
+const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'cutout', 'trim'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -91,7 +93,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const editingIndex = texts.texts.findIndex((t) => t.id === texts.editingId);
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
   const art = s.art;
-  const paintPen = s.mode === 'paint' && art.paintTab === 'pen';
+  const paintPen = s.mode === 'text' && art.layerTab === 'pen';
   const back = useEditorBack(editingItem != null, texts.finishEditing, onBack);
 
   return (
@@ -145,9 +147,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             texts={texts.texts}
             textLayouts={textLayouts}
             selectedTextId={texts.selectedId}
-            textEditing={s.mode === 'text' || (s.mode === 'paint' && art.paintTab === 'emoji')}
+            textEditing={s.mode === 'text' && art.layerTab !== 'pen'}
             onSelectText={texts.select}
-            onEditText={s.mode === 'text' ? texts.edit : texts.select}
+            onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
             onChangeTextBox={texts.setBox}
             onUnstretchText={texts.unstretch}
             borderColor={s.borderColor}
@@ -229,21 +231,41 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         )}
 
         {s.mode === 'text' && (
-          <TextTools
-            texts={texts.texts}
-            selectedId={texts.selectedId}
-            canAdd={texts.canAdd}
-            onAdd={texts.add}
-            onSelect={texts.select}
-            onEdit={texts.edit}
-            onRemove={texts.remove}
-            tab={s.textTab}
-            onSelectTab={s.setTextTab}
-            textStyle={texts.activeStyle}
-            onChangeTextStyle={texts.updateStyle}
-            recentColors={s.recentColors}
-            onRememberColor={s.rememberColor}
-            stillSource={!isAnimated}
+          <LayerTools
+            tab={art.layerTab}
+            onSelectTab={art.setLayerTab}
+            text={
+              <TextTools
+                texts={texts.texts}
+                selectedId={texts.selectedId}
+                canAdd={texts.canAdd}
+                onAdd={texts.add}
+                onSelect={texts.select}
+                onEdit={texts.edit}
+                onRemove={texts.remove}
+                tab={s.textTab}
+                onSelectTab={s.setTextTab}
+                textStyle={texts.activeStyle}
+                onChangeTextStyle={texts.updateStyle}
+                recentColors={s.recentColors}
+                onRememberColor={s.rememberColor}
+                stillSource={!isAnimated}
+              />
+            }
+            pen={
+              <PenTools
+                penColor={art.penColor}
+                onSelectPenColor={art.setPenColor}
+                penSize={art.penSize}
+                onChangePenSize={art.setPenSize}
+                strokeCount={art.strokes.length}
+                onRemoveLast={art.removeLastStroke}
+                onClear={art.clearStrokes}
+                recentColors={s.recentColors}
+                onRememberColor={s.rememberColor}
+              />
+            }
+            sticker={<StickerSearch canAdd={texts.canAdd} onAdd={texts.addEmoji} />}
           />
         )}
 
@@ -257,23 +279,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           />
         )}
 
-        {s.mode === 'paint' && (
-          <PaintTools
-            tab={art.paintTab}
-            onSelectTab={art.setPaintTab}
-            penColor={art.penColor}
-            onSelectPenColor={art.setPenColor}
-            penSize={art.penSize}
-            onChangePenSize={art.setPenSize}
-            strokeCount={art.strokes.length}
-            onRemoveLast={art.removeLastStroke}
-            onClear={art.clearStrokes}
-            canAddEmoji={texts.canAdd}
-            onAddEmoji={texts.addEmoji}
-            recentColors={s.recentColors}
-            onRememberColor={s.rememberColor}
-          />
-        )}
 
         {s.mode === 'cutout' && s.cutout.available && (
           <CutoutTools cutout={s.cutout} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
@@ -318,7 +323,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         )}
       </ToolSheet>
 
-      {s.mode === 'text' && editingItem ? (
+      {s.mode === 'text' && art.layerTab === 'text' && editingItem ? (
         <TextEditBar
           key={editingItem.id}
           number={editingIndex + 1}

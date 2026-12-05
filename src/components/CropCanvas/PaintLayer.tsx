@@ -28,7 +28,7 @@ const line = (key: string, points: string, width: number, color: string) => (
   />
 );
 
-/** "Malen" lines as the sticker will show them (under the crop masks). */
+/** "Text → Stift" lines as the sticker will show them (under the crop masks). */
 export const PaintStrokesView: React.FC<{ imgBox: Box; strokes: PaintStroke[] }> = ({ imgBox, strokes }) => {
   if (strokes.length === 0) return null;
   const longSide = Math.max(1, imgBox.width, imgBox.height);
@@ -49,7 +49,7 @@ interface PenLayerProps {
   onStroke: (stroke: PaintStroke) => void;
 }
 
-/** "Malen → Stift": touches draw a line; it is handed over normalized to the image. */
+/** "Text → Stift": touches draw a line; it is handed over normalized to the image. */
 export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke }) => {
   const [live, setLive] = useState<number[]>([]);
   const points = useRef<number[]>([]);
