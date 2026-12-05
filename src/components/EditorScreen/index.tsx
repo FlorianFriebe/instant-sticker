@@ -87,7 +87,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      <EditorTopBar onBack={onBack} onDone={ex.openPreview} />
+      <EditorTopBar
+        onBack={onBack}
+        onDone={ex.openPreview}
+        canUndo={s.history.canUndo}
+        canRedo={s.history.canRedo}
+        onUndo={s.history.undo}
+        onRedo={s.history.redo}
+      />
 
       <View style={[styles.canvasWrap, { paddingBottom: sheet.reservedBottom + Space.lg }]}>
         <View style={styles.canvas}>
@@ -198,6 +205,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectBorderColor={s.selectBorderColor}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
+            myStyle={s.myStyle}
             turn={
               isAnimated || original.textOnly
                 ? null

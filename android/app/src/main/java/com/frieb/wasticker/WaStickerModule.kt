@@ -11,7 +11,9 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.common.LifecycleState
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import java.io.File
 import java.util.concurrent.Executors
 
 /**
@@ -224,7 +226,17 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun createAndAddSticker(options: ReadableMap, promise: Promise) {
     worker.execute {
       try {
-        promise.resolve(StickerCalls.createAndAddSticker(reactContext, options, throttledProgress()))
+        val result = StickerCalls.createAndAddSticker(reactContext, options, throttledProgress())
+        // "Sticker fertig": the user left the app while the sticker was being made.
+        if (reactContext.lifecycleState != LifecycleState.RESUMED) {
+          val uri = result.getString("stickerUri")?.let { Uri.parse(it) }
+          StickerNotices.showDone(
+            reactContext,
+            result.getString("packName") ?: "Pack",
+            uri?.path?.let { File(it) }
+          )
+        }
+        promise.resolve(result)
       } catch (e: StickerTooLargeException) {
         promise.reject(
           "STICKER_TOO_LARGE",
@@ -288,6 +300,15 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun copyStickerToPack(packIdentifier: String, fileName: String, targetPackIdentifier: String, promise: Promise) =
     async(promise, "COPY_ERR") {
       StickerShare.copyToPack(reactContext, packIdentifier, fileName, targetPackIdentifier)
+      PackCalls.allPacks(reactContext)
+    }
+
+  /** "Reihenfolge": stickers of a pack in this order. */
+  @ReactMethod
+  fun reorderStickers(packIdentifier: String, fileNames: ReadableArray, promise: Promise) =
+    async(promise, "REORDER_ERR") {
+      val names = (0 until fileNames.size()).mapNotNull { fileNames.getString(it) }
+      StickerPackStore.reorderStickers(reactContext, packIdentifier, names)
       PackCalls.allPacks(reactContext)
     }
 
@@ -434,6 +455,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun isHapticsEnabled(promise: Promise) = promise.resolve(OverlayPrefs.isHapticsEnabled(reactContext))
+
+  /** Small saved values for JS ("Mein Stil" …); null when nothing is saved. */
+  @ReactMethod
+  fun getAppValue(key: String, promise: Promise) = promise.resolve(OverlayPrefs.getAppValue(reactContext, key))
+
+  @ReactMethod
+  fun setAppValue(key: String, value: String?, promise: Promise) {
+    OverlayPrefs.setAppValue(reactContext, key, value)
+    promise.resolve(true)
+  }
 
   @ReactMethod
   fun setHapticsEnabled(enabled: Boolean, promise: Promise) {

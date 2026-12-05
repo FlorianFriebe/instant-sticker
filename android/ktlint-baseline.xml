@@ -33,12 +33,6 @@
         <error line="48" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="73" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/OverlayPrefs.kt">
-        <error line="116" column="13" source="standard:statement-wrapping" />
-        <error line="116" column="62" source="standard:statement-wrapping" />
-        <error line="126" column="15" source="standard:statement-wrapping" />
-        <error line="126" column="67" source="standard:statement-wrapping" />
-    </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/PackArchive.kt">
         <error line="20" column="3" source="standard:spacing-between-declarations-with-comments" />
         <error line="41" column="26" source="standard:condition-wrapping" />

@@ -50,6 +50,14 @@ object OverlayPrefs {
     prefs(context).edit().putBoolean(KEY_ONBOARDING_DONE, done).apply()
   }
 
+  /** Small values JS keeps on the phone ("Mein Stil" …), stored as text under "js_<key>". */
+  fun getAppValue(context: Context, key: String): String? =
+    prefs(context).getString("js_$key", null)
+
+  fun setAppValue(context: Context, key: String, value: String?) {
+    prefs(context).edit().apply { if (value == null) remove("js_$key") else putString("js_$key", value) }.apply()
+  }
+
   /** "Vibration" setting for haptic feedback in the UI; on by default. */
   fun isHapticsEnabled(context: Context): Boolean =
     prefs(context).getBoolean(KEY_HAPTICS, true)
@@ -113,7 +121,9 @@ object OverlayPrefs {
       it.uriString == uriString || it.uriString.removePrefix("file://") == uriString.removePrefix("file://")
     }
     if (uriString.startsWith("file://")) {
-      try { File(uriString.removePrefix("file://")).delete() } catch (_: Exception) {}
+      try {
+        File(uriString.removePrefix("file://")).delete()
+      } catch (_: Exception) {}
     }
     saveInbox(context, list)
     return list
@@ -123,7 +133,9 @@ object OverlayPrefs {
   fun clearInbox(context: Context) {
     getInbox(context).forEach {
       if (it.uriString.startsWith("file://")) {
-        try { File(it.uriString.removePrefix("file://")).delete() } catch (_: Exception) {}
+        try {
+          File(it.uriString.removePrefix("file://")).delete()
+        } catch (_: Exception) {}
       }
     }
     saveInbox(context, emptyList())

@@ -68,6 +68,8 @@ export interface NativeWaStickerModuleType {
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   isOnboardingDone(): Promise<boolean>;
   setOnboardingDone(done: boolean): Promise<boolean>;
+  getAppValue(key: string): Promise<string | null>;
+  setAppValue(key: string, value: string | null): Promise<boolean>;
   isHapticsEnabled(): Promise<boolean>;
   setHapticsEnabled(enabled: boolean): Promise<boolean>;
   haptic(kind: string): void;
@@ -107,6 +109,7 @@ export interface NativeWaStickerModuleType {
   deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
   activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
   deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
+  reorderStickers(packIdentifier: string, fileNames: string[]): Promise<StickerPackInfo[]>;
   isWatcherRunning(): Promise<boolean>;
   setWatcherRunning(enabled: boolean): Promise<boolean>;
   deleteGalleryMedia(uri: string): Promise<boolean>;

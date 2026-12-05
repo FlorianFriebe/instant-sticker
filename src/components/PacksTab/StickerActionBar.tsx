@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Copy, ShareNetwork, SlidersHorizontal, Tag, Trash } from 'phosphor-react-native';
+import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Tag, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 
@@ -14,6 +14,8 @@ interface StickerActionBarProps {
   /** Only for one sticker: open it in the editor again. */
   onAdjust?: () => void;
   onDelete: () => void;
+  /** "Sortieren": pick where the selected stickers go. */
+  onSort?: () => void;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -29,6 +31,7 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   onEdit,
   onAdjust,
   onDelete,
+  onSort,
   style,
 }) => {
   const { colors } = useTheme();
@@ -44,6 +47,9 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
     { key: 'share', label: 'Teilen', icon: <ShareNetwork size={22} color={Brand.white} />, onPress: onShare },
     { key: 'copy', label: 'Kopieren', icon: <Copy size={22} color={Brand.white} />, onPress: onCopy },
   ];
+  if (onSort) {
+    actions.push({ key: 'sort', label: 'Sortieren', icon: <ArrowsDownUp size={22} color={Brand.white} />, onPress: onSort });
+  }
   if (single && onEdit) {
     actions.push({ key: 'edit', label: 'Bearbeiten', icon: <Tag size={22} color={Brand.white} />, onPress: onEdit });
   }

@@ -183,6 +183,14 @@ export function usePacksTab({
       setPackOrigin(origin);
       setSelectedPackId(packId);
     },
+    /** Search hit: opens the pack with this sticker large. */
+    openSticker: (packId: string, fileName: string) => {
+      setPackOrigin(null);
+      setViewerOrigin(null);
+      setSelectedPackId(packId);
+      setViewing(fileName);
+      setMultiSelectMode(false);
+    },
     closePack,
     // list view
     creating,

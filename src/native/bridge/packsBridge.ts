@@ -45,6 +45,11 @@ export const packsBridge = {
     return requireNative().activatePackInWhatsApp(packIdentifier);
   },
 
+  /** "Reihenfolge": the pack's stickers in this order (placeholders stay last). */
+  async reorderStickers(packIdentifier: string, fileNames: string[]): Promise<StickerPackInfo[]> {
+    return requireNative().reorderStickers(packIdentifier, fileNames);
+  },
+
   async deleteSticker(
     packIdentifier: string,
     fileName: string

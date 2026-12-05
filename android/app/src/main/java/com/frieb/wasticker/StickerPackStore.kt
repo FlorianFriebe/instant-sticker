@@ -393,6 +393,39 @@ object StickerPackStore {
   fun cleanEmojis(emojis: List<String>): List<String> =
     emojis.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3).ifEmpty { listOf("😂") }
 
+  /**
+   * New order of a pack's entries: real stickers as in [fileNames] (unknown names are ignored,
+   * real ones missing from it keep their relative order after them), placeholders last.
+   */
+  fun <T> orderedEntries(
+    entries: List<T>,
+    fileNames: List<String>,
+    name: (T) -> String,
+    isPlaceholder: (T) -> Boolean
+  ): List<T> {
+    val real = entries.filterNot(isPlaceholder)
+    val byName = real.associateBy(name)
+    val named = fileNames.distinct().mapNotNull { byName[it] }
+    val rest = real.filterNot { it in named }
+    return named + rest + entries.filter(isPlaceholder)
+  }
+
+  /** "Reihenfolge": puts the pack's stickers in this order; WhatsApp shows it after an update. */
+  @Synchronized
+  fun reorderStickers(context: Context, packId: String, fileNames: List<String>): List<PackRecord> {
+    val packs = loadPacks(context)
+    val pack = packs.firstOrNull { it.identifier == packId } ?: return packs
+    val next = orderedEntries(pack.stickers, fileNames, { it.fileName }, { it.isPlaceholder })
+    if (next != pack.stickers) {
+      pack.stickers.clear()
+      pack.stickers.addAll(next)
+      pack.imageDataVersion += 1L
+      savePacks(context, packs)
+      notifyProviderChanged(context, pack.identifier)
+    }
+    return packs
+  }
+
   @Synchronized
   fun deleteSticker(context: Context, packId: String, fileName: String): List<PackRecord> {
     val packs = loadPacks(context)
