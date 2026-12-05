@@ -9,7 +9,7 @@ import { PreviewExportModal } from '../PreviewExportModal';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import { editorModes, type EditorMode } from './editorOptions';
+import { editorModes, hasMovingText, type EditorMode } from './editorOptions';
 import { CutoutCanvasBar } from './CutoutCanvasBar';
 import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
 import { TrimBadge } from './TrimBadge';
@@ -17,6 +17,9 @@ import { frameNumber } from './trimMath';
 import { EditorTopBar } from './EditorTopBar';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
+import { LookTools } from './LookTools';
+import { PaintTools } from './PaintTools';
+import { previewFilter } from '../../look/lookMath';
 import { ToolSheet } from './ToolSheet';
 import { TrimTools } from './TrimTools';
 import { useEditorBack } from './useEditorBack';
@@ -27,7 +30,7 @@ import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
-const MODE_ORDER: EditorMode[] = ['crop', 'text', 'cutout', 'trim'];
+const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'paint', 'cutout', 'trim'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -60,12 +63,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const s = useEditorSettings(original);
   // The photo as edited: after "Drehen" a turned copy of the original.
   const media = s.source;
+  // A moving text ("Text → Effekt") makes even a photo an animated sticker.
+  const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
   const ex = useStickerExport({
     media,
     originalUri: original.uri,
     packs,
-    isAnimated,
+    isAnimated: exportAnimated,
     styleConfig: s.styleConfig,
     onPacksUpdated,
     preferredPackId,
@@ -83,6 +88,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
   const editingIndex = texts.texts.findIndex((t) => t.id === texts.editingId);
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
+  const art = s.art;
+  const paintPen = s.mode === 'paint' && art.paintTab === 'pen';
   const back = useEditorBack(editingItem != null, texts.finishEditing, onBack);
 
   return (
@@ -126,13 +133,18 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                   }
                 : null
             }
+            lookFilter={previewFilter(art.look)}
+            strokes={art.strokes}
+            pen={
+              paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
+            }
             fitToCrop={s.mode !== 'crop'}
             texts={texts.texts}
             textLayouts={textLayouts}
             selectedTextId={texts.selectedId}
-            textEditing={s.mode === 'text'}
+            textEditing={s.mode === 'text' || (s.mode === 'paint' && art.paintTab === 'emoji')}
             onSelectText={texts.select}
-            onEditText={texts.edit}
+            onEditText={s.mode === 'text' ? texts.edit : texts.select}
             onChangeTextBox={texts.setBox}
             onUnstretchText={texts.unstretch}
             borderColor={s.borderColor}
@@ -229,6 +241,35 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onChangeTextStyle={texts.updateStyle}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
+            stillSource={!isAnimated}
+          />
+        )}
+
+        {s.mode === 'look' && (
+          <LookTools
+            look={art.look}
+            onChange={art.updateLook}
+            tab={art.lookTab}
+            onSelectTab={art.setLookTab}
+            thumbUri={media.kind === 'video' ? (s.timelineThumbs[0] ?? null) : media.uri}
+          />
+        )}
+
+        {s.mode === 'paint' && (
+          <PaintTools
+            tab={art.paintTab}
+            onSelectTab={art.setPaintTab}
+            penColor={art.penColor}
+            onSelectPenColor={art.setPenColor}
+            penSize={art.penSize}
+            onChangePenSize={art.setPenSize}
+            strokeCount={art.strokes.length}
+            onRemoveLast={art.removeLastStroke}
+            onClear={art.clearStrokes}
+            canAddEmoji={texts.canAdd}
+            onAddEmoji={texts.addEmoji}
+            recentColors={s.recentColors}
+            onRememberColor={s.rememberColor}
           />
         )}
 
@@ -281,7 +322,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         playback={s.playback}
         previewFrameDurationMs={ex.previewFrameDurationMs}
         loadingPreview={ex.loadingPreview}
-        isAnimated={isAnimated}
+        isAnimated={exportAnimated}
         packs={packs}
         selectedPackId={ex.selectedPackId}
         selectedEmoji={ex.selectedEmoji}

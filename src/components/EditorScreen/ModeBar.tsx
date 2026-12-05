@@ -17,7 +17,7 @@ interface ModeBarProps {
 const UNDERLINE_HEIGHT = 3;
 
 /**
- * Text tabs at the top of the editor sheet; equal-width cells. One orange
+ * Text tabs at the top of the editor sheet; cells share the width by label length. One orange
  * underline glides (and briefly stretches) to the active tab; it can also be
  * dragged across the tabs with resistance at the ends.
  */
@@ -78,7 +78,9 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   tab: {
-    flex: 1,
+    // Five tabs: each as wide as its label needs, the rest shared.
+    flexGrow: 1,
+    flexBasis: 'auto',
     alignItems: 'center',
     paddingTop: Space.sm,
     // Room for the shared underline below the label.

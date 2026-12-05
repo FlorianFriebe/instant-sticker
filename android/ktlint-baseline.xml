@@ -28,11 +28,6 @@
         <error line="25" column="123" source="standard:argument-list-wrapping" />
         <error line="25" column="130" source="standard:argument-list-wrapping" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/MemeTextStyle.kt">
-        <error line="46" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="48" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="73" column="5" source="standard:spacing-between-declarations-with-comments" />
-    </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/PackArchive.kt">
         <error line="20" column="3" source="standard:spacing-between-declarations-with-comments" />
         <error line="41" column="26" source="standard:condition-wrapping" />

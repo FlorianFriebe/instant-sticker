@@ -16,7 +16,9 @@ data class MemeTextStyle(
   val italic: Boolean = false,
   val underline: Boolean = false,
   val strike: Boolean = false,
-  val caps: Boolean = true
+  val caps: Boolean = true,
+  /** "Text → Effekt", see [TextAnimation]. */
+  val anim: String = TextAnimation.NONE
 ) {
   fun displayText(raw: String): String = if (caps) raw.uppercase() else raw
 
@@ -43,8 +45,10 @@ data class MemeTextStyle(
 
     /** Outline of the classic meme look; the editor's "Kontur" ruler starts here. */
     const val DEFAULT_OUTLINE_PX = 4f
+
     /** Editor ruler goes to 12 px; anything above is clamped. */
     const val MAX_OUTLINE_PX = 24f
+
     /** Outline thickness is given for a sticker this wide. */
     const val STICKER_PX = 512f
 
@@ -70,6 +74,7 @@ data class MemeTextBox(val x: Float, val y: Float, val w: Float, val h: Float) {
 
   companion object {
     const val MIN_SIZE = 0.06f
+
     /** Boxes may be larger than the sticker; whatever lies outside is cut off. */
     const val MAX_SIZE = 3f
 

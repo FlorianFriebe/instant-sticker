@@ -3,6 +3,8 @@ package com.frieb.wasticker
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -18,8 +20,9 @@ object StickerFrameRenderer {
   /**
    * Renders one cropped source frame onto a transparent 512x512 ARGB_8888 canvas,
    * preserving non-square aspect ratio, applying rounded corners & optional border.
+   * [progress] (0..1) is the moment in the loop, for moving texts.
    */
-  fun renderCroppedStickerFrame(source: Bitmap, spec: WebpStickerEngine.CropStyleSpec): Bitmap {
+  fun renderCroppedStickerFrame(source: Bitmap, spec: WebpStickerEngine.CropStyleSpec, progress: Float = 0f): Bitmap {
     val outlineRadius =
       if (spec.cutout && spec.subjectOutline) CutoutGeometry.outlineRadius(spec.borderWidthPx) else 0f
     val layout = if (spec.cutout) {
@@ -63,6 +66,7 @@ object StickerFrameRenderer {
     canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
 
     val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    LookColors.matrix(spec.look)?.let { imgPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix(it)) }
     val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
 
     if (outlineRadius > 0f) {
@@ -85,6 +89,7 @@ object StickerFrameRenderer {
       canvas.clipPath(clipPath)
     }
     canvas.drawBitmap(source, srcRect, dstRect, imgPaint)
+    PaintStrokes.draw(canvas, spec.strokes, source.width, source.height, srcRect, dstRect)
     canvas.restoreToCount(clipSave)
 
     if (hasBorder) {
@@ -101,7 +106,7 @@ object StickerFrameRenderer {
     }
 
     // Meme texts, each in its own box with its own look.
-    for (item in spec.texts) drawMemeText(canvas, dstRect, item)
+    for (item in spec.texts) drawMemeText(canvas, dstRect, item, TextAnimation.effect(item.style.anim, progress))
 
     return out
   }
@@ -137,18 +142,23 @@ object StickerFrameRenderer {
     }
   }
 
-  private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem) {
-    if (item.text.isBlank()) return
+  private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem, effect: TextAnimation.Effect) {
+    if (item.text.isBlank() || effect.alpha <= 0f) return
     val box = item.box.clamped()
-    val fit = layoutMemeText(item, rect.width(), rect.height())
+    val full = layoutMemeText(item, rect.width(), rect.height())
+    val fit = full.copy(lines = TextAnimation.visibleLines(full.lines, effect.words))
     val centerX = rect.left + rect.width() * box.x
     val centerY = rect.top + rect.height() * box.y
     val scale = item.stretchScale()
-    canvas.save()
-    canvas.rotate(item.rotation, centerX, centerY)
-    canvas.scale(scale.w, scale.h, centerX, centerY)
+    val layer = if (effect.alpha < 1f) {
+      canvas.saveLayerAlpha(null, (effect.alpha * 255f).roundToInt())
+    } else {
+      canvas.save()
+    }
+    canvas.rotate(item.rotation + effect.rotation, centerX, centerY)
+    canvas.scale(scale.w * effect.scale, scale.h * effect.scale, centerX, centerY)
     drawMemeLines(canvas, item.style, fit, centerX, centerY, rect.width(), rect.height())
-    canvas.restore()
+    canvas.restoreToCount(layer)
   }
 
   /** Draws laid-out meme text lines centred on ([centerX], [centerY]). */

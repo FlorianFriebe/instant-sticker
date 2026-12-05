@@ -5,6 +5,9 @@ import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from './editorOptions';
 
 /** Box of the first text on an empty canvas: centred, nearly the whole sticker. */
 const TEXT_ONLY_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.9, h: 0.6 };
+/** A new emoji layer: a third of the sticker, in the middle. */
+const EMOJI_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.34, h: 0.34 };
+const EMOJI_STYLE: MemeTextStyle = { ...DEFAULT_TEXT_STYLE, outlinePx: 0, bold: false, caps: false };
 
 /**
  * The sticker's meme texts: a list where each text has its own look and box.
@@ -44,6 +47,23 @@ export function useMemeTexts(startWithText = false) {
     setTexts((prev) => [...prev, item]);
     setSelectedId(id);
     setEditingId(id);
+  };
+
+  /** "Malen → Emoji": an emoji as its own layer in the middle, no outline, selected. */
+  const addEmoji = (emoji: string) => {
+    if (texts.length >= MAX_MEME_TEXTS) return;
+    if (editingId) finishEditing();
+    counter.current += 1;
+    const id = `t${counter.current}`;
+    const item: MemeTextItem = {
+      id,
+      text: emoji,
+      style: EMOJI_STYLE,
+      box: EMOJI_BOX,
+      stretch: { w: EMOJI_BOX.w, h: EMOJI_BOX.h },
+    };
+    setTexts((prev) => [...prev, item]);
+    setSelectedId(id);
   };
 
   const remove = (id: string) => {
@@ -100,6 +120,7 @@ export function useMemeTexts(startWithText = false) {
     /** Look the style controls show: the selected text's, else the next new text's. */
     activeStyle: selected?.style ?? nextStyle,
     add,
+    addEmoji,
     remove,
     select,
     edit,

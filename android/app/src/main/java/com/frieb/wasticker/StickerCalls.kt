@@ -85,6 +85,14 @@ internal object StickerCalls {
         playback = trim.playback,
         onProgress = onProgress
       )
+    } else if (specWithText.hasTextAnimation) {
+      WebpStickerEngine.createAnimatedFromStill(
+        context = context,
+        uri = uri,
+        spec = specWithText,
+        playback = trim.playback,
+        onProgress = onProgress
+      )
     } else {
       WebpStickerEngine.createStaticSticker(
         context = context,

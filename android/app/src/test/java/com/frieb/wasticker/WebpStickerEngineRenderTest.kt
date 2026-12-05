@@ -105,4 +105,20 @@ class WebpStickerEngineRenderTest {
     val out = render(source(400, 400), spec(radius = 0.3f, cutout = true))
     assertTrue("no corner clip on cut-outs", isRed(out.getPixel(3, 3)))
   }
+
+  @Test
+  fun grayscaleLookMakesTheImageGrey() {
+    val out = render(source(400, 400), spec().copy(look = listOf(LookOp("grayscale", 1f))))
+    val px = out.getPixel(256, 256)
+    assertTrue(Math.abs(Color.red(px) - Color.green(px)) <= 2)
+    assertTrue(Math.abs(Color.green(px) - Color.blue(px)) <= 2)
+  }
+
+  @Test
+  fun paintStrokeIsDrawnOverTheImage() {
+    val line = PaintStroke(Color.WHITE, 0.05f, floatArrayOf(0.1f, 0.5f, 0.9f, 0.5f))
+    val out = render(source(400, 400), spec().copy(strokes = listOf(line)))
+    assertTrue(isWhite(out.getPixel(256, 256)))
+    assertTrue(isRed(out.getPixel(256, 60)))
+  }
 }

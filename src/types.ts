@@ -21,7 +21,12 @@ export interface MemeTextStyle {
   underline: boolean;
   strike: boolean;
   caps: boolean;
+  /** "Text → Effekt"; missing = still. A moving text makes a photo an animated sticker. */
+  anim?: TextAnim;
 }
+
+/** "Text → Effekt": how a text moves in each loop of the sticker. */
+export type TextAnim = 'none' | 'fade' | 'wiggle' | 'pulse' | 'words';
 
 /**
  * Free box of one meme text: centre (x, y) and size (w, h) as fractions of the
@@ -124,6 +129,24 @@ export interface PreviewRenderResult {
   frameDurationMs: number;
 }
 
+/** "Look → Filter" presets. */
+export type LookFilter = 'none' | 'bw' | 'sepia' | 'warm' | 'fade' | 'vivid';
+
+/** "Look": filter plus brightness / contrast / saturation in % (-50..50, 0 = unchanged). */
+export interface LookSettings {
+  filter: LookFilter;
+  brightness: number;
+  contrast: number;
+  saturation: number;
+}
+
+/** "Malen → Stift": one line, points and width normalized to the image (width to its long side). */
+export interface PaintStroke {
+  color: string;
+  width: number;
+  points: number[];
+}
+
 export interface StickerStyleConfig {
   crop: NormalizedCrop;
   cornerRadiusRatio: number;
@@ -137,6 +160,8 @@ export interface StickerStyleConfig {
   cutoutUri: string | null;
   /** With a cut-out: sticker outline around the subject in the border colour. */
   subjectOutline: boolean;
+  look: LookSettings;
+  strokes: PaintStroke[];
   trimStartMs: number;
   trimEndMs: number;
   speedMultiplier: number;
