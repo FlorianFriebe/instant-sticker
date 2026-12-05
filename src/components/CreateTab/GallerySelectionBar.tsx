@@ -1,8 +1,10 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
+import { ArrowRight, X } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { pickedLabel } from './gallerySelection';
 
 interface GallerySelectionBarProps {
   count: number;
@@ -11,24 +13,32 @@ interface GallerySelectionBarProps {
 }
 
 const BAR_HEIGHT = 56;
+const CLOSE_SIZE = 40;
+const GO_HEIGHT = 42;
+const ICON = 18;
 
-/** Floating bar while picking several photos: count, "Abbrechen" and "Sticker machen". */
+/** Floating bar while picking several photos: ✕, "5 Fotos" and "Weiter". */
 export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ count, onCancel, onMake }) => {
   const { colors } = useTheme();
   return (
     <View style={[styles.bar, { backgroundColor: colors.card }]}>
-      <PressableScale onPress={onCancel} accessibilityRole="button" style={styles.cancel}>
-        <Text style={[styles.cancelText, { color: colors.textSecondary }]}>Abbrechen</Text>
+      <PressableScale
+        onPress={onCancel}
+        accessibilityRole="button"
+        accessibilityLabel="Auswahl beenden"
+        style={[styles.close, { backgroundColor: colors.segment }]}
+      >
+        <X size={ICON} color={colors.textPrimary} weight="bold" />
       </PressableScale>
-      <Text style={[styles.count, { color: colors.textPrimary }]}>{count} ausgewählt</Text>
+      <Text style={[styles.count, { color: colors.textPrimary }]}>{pickedLabel(count)}</Text>
       <PressableScale
         onPress={onMake}
-        disabled={count === 0}
         accessibilityRole="button"
         accessibilityHint="Der erste öffnet sich im Editor, die anderen warten oben unter „neu“"
-        style={[styles.go, { backgroundColor: colors.accent, opacity: count === 0 ? 0.4 : 1 }]}
+        style={[styles.go, { backgroundColor: colors.accent }]}
       >
-        <Text style={[styles.goText, { color: colors.accentOn }]}>Sticker machen</Text>
+        <Text style={[styles.goText, { color: colors.accentOn }]}>Weiter</Text>
+        <ArrowRight size={ICON - 2} color={colors.accentOn} weight="bold" />
       </PressableScale>
     </View>
   );
@@ -44,9 +54,21 @@ const styles = StyleSheet.create({
     gap: Space.sm,
     elevation: 8,
   },
-  cancel: { paddingHorizontal: Space.md, paddingVertical: Space.sm },
-  cancelText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
-  count: { flex: 1, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: FontSize.md },
-  go: { height: 40, paddingHorizontal: Space.lg, borderRadius: Radii.pill, justifyContent: 'center' },
+  close: {
+    width: CLOSE_SIZE,
+    height: CLOSE_SIZE,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  count: { flex: 1, paddingLeft: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.md },
+  go: {
+    height: GO_HEIGHT,
+    paddingHorizontal: Space.lg,
+    borderRadius: Radii.pill,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.xs,
+  },
   goText: { fontFamily: Fonts.bold, fontSize: FontSize.md },
 });

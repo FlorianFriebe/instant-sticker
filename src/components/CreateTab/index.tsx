@@ -1,11 +1,12 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Images } from 'phosphor-react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
-import type { LoadedMedia } from '../../types';
+import type { GalleryMediaItem, LoadedMedia } from '../../types';
 import { StickerFangIcon, Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
 import { EmptyState } from './EmptyState';
@@ -18,6 +19,7 @@ import { GALLERY_COLUMNS, TILE_GAP } from './galleryLayout';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
 import { toggleSelected } from './gallerySelection';
+import { useGalleryDragSelect } from './useGalleryDragSelect';
 import { WaStickerBridge } from '../../native/waSticker';
 import { logHandledError } from '../../native/crashLog';
 import { BackLevels, useBackLayer } from '../../navigation';
@@ -58,6 +60,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const [newOpen, setNewOpen] = useState(false);
   /** Multi-select (long press): picked gallery ids in tap order; null = not picking. */
   const [picked, setPicked] = useState<string[] | null>(null);
+  /** Nothing left picked ends picking, so the numbers and the bar go away. */
+  const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
+  const listRef = useRef<FlatList<GalleryMediaItem>>(null);
+  const drag = useGalleryDragSelect({ ids: g.items.map((it) => it.id), picked, onChange: updatePicked, listRef });
 
   useBackLayer(picked != null, () => setPicked(null), BackLevels.screen);
 
@@ -92,7 +98,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   };
 
   const listHeader = (
-    <View style={styles.listHeader}>
+    <View style={styles.listHeader} onLayout={drag.onHeaderLayout}>
       {capturedInbox.length > 0 && (
         <CaptureInbox
           items={capturedInbox}
@@ -151,43 +157,47 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
-        <FlatList
-          data={g.items}
-          keyExtractor={(item) => item.id}
-          numColumns={GALLERY_COLUMNS}
-          ListHeaderComponent={listHeader}
-          contentContainerStyle={styles.content}
-          columnWrapperStyle={styles.columnWrap}
-          onEndReached={g.handleEndReached}
-          onEndReachedThreshold={0.6}
-          refreshControl={
-            <RefreshControl
-              refreshing={g.refreshing}
-              onRefresh={g.handleManualRefresh}
-              colors={[colors.accent]}
-              progressBackgroundColor={colors.card}
-            />
-          }
-          ListEmptyComponent={listEmpty}
-          ListFooterComponent={
-            g.loadingMore ? (
-              <View style={styles.footerLoader}>
-                <ActivityIndicator color={colors.accent} size="small" />
-              </View>
-            ) : undefined
-          }
-          renderItem={({ item, index }) => (
-            <GalleryTile
-              item={item}
-              introIndex={intro ? index : -1}
-              pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
-              onPress={() =>
-                picked ? setPicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item)
-              }
-              onLongPress={() => setPicked(toggleSelected(picked ?? [], item.id))}
-            />
-          )}
-        />
+        <GestureDetector gesture={drag.gesture}>
+          <FlatList
+            ref={listRef}
+            data={g.items}
+            scrollEnabled={!drag.dragging}
+            onScroll={drag.onScroll}
+            scrollEventThrottle={16}
+            onLayout={drag.onListLayout}
+            keyExtractor={(item) => item.id}
+            numColumns={GALLERY_COLUMNS}
+            ListHeaderComponent={listHeader}
+            contentContainerStyle={styles.content}
+            columnWrapperStyle={styles.columnWrap}
+            onEndReached={g.handleEndReached}
+            onEndReachedThreshold={0.6}
+            refreshControl={
+              <RefreshControl
+                refreshing={g.refreshing}
+                onRefresh={g.handleManualRefresh}
+                colors={[colors.accent]}
+                progressBackgroundColor={colors.card}
+              />
+            }
+            ListEmptyComponent={listEmpty}
+            ListFooterComponent={
+              g.loadingMore ? (
+                <View style={styles.footerLoader}>
+                  <ActivityIndicator color={colors.accent} size="small" />
+                </View>
+              ) : undefined
+            }
+            renderItem={({ item, index }) => (
+              <GalleryTile
+                item={item}
+                introIndex={intro ? index : -1}
+                pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
+                onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
+              />
+            )}
+          />
+        </GestureDetector>
       )}
 
       {picked ? (

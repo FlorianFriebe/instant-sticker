@@ -283,6 +283,12 @@ export const Motion = {
   swipeCommitVelocity: 500,
   /** Horizontal travel (dp) before a swipe takes over from a tap. */
   swipeActivate: 12,
+  /** Grid drag-select: hold this long (ms) before the finger starts marking tiles. */
+  dragSelectHoldMs: 280,
+  /** Grid drag-select: near the top or bottom edge (dp) the list scrolls by itself … */
+  dragSelectEdge: 72,
+  /** … at most this far per frame (dp), faster the closer the finger is to the edge. */
+  dragSelectScrollMax: 16,
   /** Ruler: a named stop holds the value while the finger is within this distance (dp). */
   rulerMagnet: 10,
   /** Ruler: how quickly a flung scale slows down (Reanimated `withDecay`, 0..1). */
