@@ -108,6 +108,8 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns }
   const gesture = usePanGesture({
     runOnJS: true,
     activateAfterLongPress: Motion.dragSelectHoldMs,
+    // A second finger means a pinch (zoom), never marking.
+    maxPointers: 1,
     onActivate: (e) => {
       const index = indexAt(e.x, e.y);
       if (index === null) return;

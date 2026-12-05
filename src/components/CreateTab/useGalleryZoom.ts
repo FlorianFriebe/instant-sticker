@@ -91,7 +91,15 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
   const cols = useSharedValue(GALLERY_COLUMNS);
   /** Scroll offset of the list, kept up to date by its onScroll. */
   const scrollY = useSharedValue(0);
-  const frame = useSharedValue<GridFrame>({ gridTop: 0, height: 0, count: 0, tail: 0 });
+  // One shared value per measure: several layouts arrive at once and must not overwrite each other.
+  const gridTop = useSharedValue(0);
+  const height = useSharedValue(0);
+  const total = useSharedValue(0);
+  const tail = useSharedValue(0);
+  const frameNow = (): GridFrame => {
+    'worklet';
+    return { gridTop: gridTop.get(), height: height.get(), count: total.get(), tail: tail.get() };
+  };
   const anchor = useSharedValue<ZoomAnchor | null>(null);
   const zoom = useSharedValue({ a: GALLERY_COLUMNS, b: GALLERY_COLUMNS, base: 0, p: 0 });
   const view = useSharedValue<ZoomView>({ a: 0, sA: 0, b: 0, sB: 0, list: 0, gridTop: 0 });
@@ -113,12 +121,12 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
   }, [cols]);
 
   useEffect(() => {
-    frame.set({ ...frame.get(), count });
-  }, [count, frame]);
+    total.set(count);
+  }, [count, total]);
 
   /** Mounts the tiles of grid `a` and both neighbours (so a step never waits for React). */
   const showTiles = (a: number, start: number, startCols: number) => {
-    const f = frame.get();
+    const f = frameNow();
     let first = f.count;
     let last = -1;
     for (const c of [a - 1, a, a + 1]) {
@@ -168,7 +176,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
   const place = (a: number, b: number) => {
     'worklet';
     const v = view.get();
-    const f = frame.get();
+    const f = frameNow();
     const start = cols.get();
     const at = (c: number) => (c === start ? v.list : scrollFor(anchor.get(), c, v.list, f));
     view.set({ ...v, a, sA: at(a), b, sB: at(b) });
@@ -182,7 +190,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
       if (ignored.get()) return;
       const start = cols.get();
       const scroll = scrollY.get();
-      const f = frame.get();
+      const f = frameNow();
       anchor.set(anchorAt(e.focalX, e.focalY, start, scroll, f));
       zoom.set({ a: start, b: start, base: 0, p: 0 });
       view.set({ a: start, sA: scroll, b: start, sB: scroll, list: scroll, gridTop: f.gridTop });
@@ -247,8 +255,8 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     active,
     listStyle,
     scrollY,
-    onGridLayout: (e: LayoutChangeEvent) => frame.set({ ...frame.get(), height: e.nativeEvent.layout.height }),
-    onHeaderLayout: (e: LayoutChangeEvent) => frame.set({ ...frame.get(), gridTop: e.nativeEvent.layout.height }),
-    onFooterLayout: (e: LayoutChangeEvent) => frame.set({ ...frame.get(), tail: e.nativeEvent.layout.height }),
+    onGridLayout: (e: LayoutChangeEvent) => height.set(e.nativeEvent.layout.height),
+    onHeaderLayout: (e: LayoutChangeEvent) => gridTop.set(e.nativeEvent.layout.height),
+    onFooterLayout: (e: LayoutChangeEvent) => tail.set(e.nativeEvent.layout.height),
   };
 }

@@ -23,6 +23,7 @@ import { tileSource } from './galleryThumbs';
 import { useGalleryThumbs } from './useGalleryThumbs';
 import { useGalleryZoom } from './useGalleryZoom';
 import { GalleryZoomLayer } from './GalleryZoomLayer';
+import { GalleryPinchContext, GalleryScrollView } from './GalleryScrollView';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
 import { toggleSelected } from './gallerySelection';
@@ -179,7 +180,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
-        <View style={styles.grid}>
+        <View style={[styles.grid, styles.clip]}>
+          <GalleryPinchContext.Provider value={grid.pinch}>
           <GestureDetector gesture={gridGesture}>
             <Animated.View style={[styles.grid, grid.listStyle]} onLayout={grid.onGridLayout}>
               <View style={styles.inset} onLayout={(e) => {
@@ -188,6 +190,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               }}>
                 <FlashList
                   ref={listRef}
+                  renderScrollComponent={GalleryScrollView}
                   data={g.items}
                   // The tiles depend on the thumbnails and the selection, not only on the item.
                   extraData={{ thumbs, picked, columns: grid.columns }}
@@ -239,6 +242,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </View>
             </Animated.View>
           </GestureDetector>
+          </GalleryPinchContext.Provider>
           <GalleryZoomLayer
             store={grid.morph}
             items={g.items}
@@ -271,6 +275,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   grid: { flex: 1 },
+  // While zooming the list moves with the photos; it must never draw over the header.
+  clip: { overflow: 'hidden' },
   content: {
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
