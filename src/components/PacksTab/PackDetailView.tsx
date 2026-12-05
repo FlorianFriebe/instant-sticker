@@ -155,6 +155,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         <PackDetailHero
           pack={pack}
           onActivate={() => onActivatePack(pack.identifier)}
+          onExport={(kind) => actions.share.open({ kind: 'pack' }, kind)}
         />
 
         {realStickers.length === 0 ? (
