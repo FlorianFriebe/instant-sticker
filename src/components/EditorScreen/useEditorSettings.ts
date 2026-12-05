@@ -14,6 +14,7 @@ import { useMemeTexts } from './useMemeTexts';
 import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './orientMath';
 import { useEditorSource } from './useEditorSource';
 import { useMyStyle } from './useMyStyle';
+import { useEditHistory } from './useEditHistory';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -42,6 +43,8 @@ export function useEditorSettings(media: LoadedMedia) {
     textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }
   );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
+  /** Undo history starts once the first auto crop has landed. */
+  const [autoCropDone, setAutoCropDone] = useState(textOnly);
 
   const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(textOnly ? 0 : 0.105);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
@@ -84,7 +87,10 @@ export function useEditorSettings(media: LoadedMedia) {
         });
         setAutoDetectedTikTok(res.detectedTikTokSheet);
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => {
+        if (active) setAutoCropDone(true);
+      });
     return () => {
       active = false;
     };
@@ -173,6 +179,34 @@ export function useEditorSettings(media: LoadedMedia) {
     },
   });
 
+  const history = useEditHistory(
+    {
+      crop,
+      aspectLock,
+      cornerRadiusRatio,
+      borderWidthPx,
+      borderColor,
+      texts: memeTexts.texts,
+      trimStartMs,
+      trimEndMs,
+      speedMultiplier,
+      playback,
+    },
+    (v) => {
+      setCrop(v.crop);
+      setAspectLock(v.aspectLock);
+      setCornerRadiusRatio(v.cornerRadiusRatio);
+      setBorderWidthPx(v.borderWidthPx);
+      setBorderColor(v.borderColor);
+      memeTexts.replaceAll(v.texts);
+      setTrimStartMs(v.trimStartMs);
+      setTrimEndMs(v.trimEndMs);
+      setSpeedMultiplier(v.speedMultiplier);
+      setPlayback(v.playback);
+    },
+    autoCropDone
+  );
+
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
       [hex, ...prev.filter((c) => c !== hex)].slice(0, MAX_RECENT_COLORS)
@@ -236,6 +270,7 @@ export function useEditorSettings(media: LoadedMedia) {
     rememberColor,
     memeTexts,
     myStyle,
+    history,
     trimStartMs,
     trimEndMs,
     setTrimRange: (s: number, e: number) => {

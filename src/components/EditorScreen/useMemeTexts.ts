@@ -82,8 +82,16 @@ export function useMemeTexts(startWithText = false) {
     setTexts((prev) => prev.map((t) => ({ ...t, style })));
   };
 
+  /** Undo/redo: puts back a whole list; the selection stays if its text still exists. */
+  const replaceAll = (next: MemeTextItem[]) => {
+    setTexts(next);
+    setEditingId(null);
+    setSelectedId((cur) => (cur && next.some((t) => t.id === cur) ? cur : null));
+  };
+
   return {
     applyStyleToAll,
+    replaceAll,
     texts,
     selected,
     selectedId,
