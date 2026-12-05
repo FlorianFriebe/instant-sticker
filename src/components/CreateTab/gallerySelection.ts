@@ -60,3 +60,14 @@ export function dragSelection(
 
 /** Short count for the selection bar: "1 Foto", "5 Fotos". */
 export const pickedLabel = (n: number): string => (n === 1 ? '1 Foto' : `${n} Fotos`);
+
+/**
+ * How strongly the drag-select list scrolls at finger height `y` in a list `height` tall:
+ * -1..0 near the top, 0..1 near the bottom, 0 in between. `edge` is the zone size in dp.
+ */
+export function edgeStrength(y: number, height: number, edge: number): number {
+  if (edge <= 0 || height <= 0) return 0;
+  if (y < edge) return -Math.min(1, (edge - y) / edge);
+  if (y > height - edge) return Math.min(1, (y - (height - edge)) / edge);
+  return 0;
+}
