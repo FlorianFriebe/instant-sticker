@@ -40,6 +40,10 @@ object WaStickerShareHolder {
       return
     }
     if (handleIncomingPack(context, intent)) return
+    if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+      handleMultiple(context, intent)
+      return
+    }
     if (intent.action != Intent.ACTION_SEND) return
     val mime = intent.type ?: ""
     if (!mime.startsWith("image/") && !mime.startsWith("video/")) return
@@ -68,6 +72,48 @@ object WaStickerShareHolder {
           Uri.fromFile(copyUriToSharedCache(appCtx, streamUri, mime))
         }
         val info = MediaInspector.inspect(appCtx, targetUri, mimeOverride = mime, fromShare = true)
+        pendingMedia = info
+        activeModule?.emitSharedMedia(info)
+      } catch (_: Exception) {}
+    }
+  }
+
+  /**
+   * Several images or videos shared at once: the first opens in the editor, the
+   * others wait in the Sticker-Fang inbox ("Aufnahmen").
+   */
+  private fun handleMultiple(context: Context, intent: Intent) {
+    val mime = intent.type ?: ""
+    if (!NewStickerSources.isEditableMime(mime) && mime != "*/*") return
+    val uris: List<Uri> = (
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)
+      } else {
+        @Suppress("DEPRECATION")
+        intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM)
+      }
+      )?.filterNotNull()
+      ?: intent.clipData?.let { clip -> (0 until clip.itemCount).mapNotNull { clip.getItemAt(it).uri } }
+      ?: return
+    val shared = SharedBatch.limit(uris)
+    if (shared.isEmpty()) return
+    val appCtx = context.applicationContext
+    val resolver = appCtx.contentResolver
+    ioExecutor.execute {
+      // Oldest first into the inbox, so the inbox (newest on top) keeps the shared order.
+      for (uri in shared.drop(1).asReversed()) {
+        try {
+          val itemMime = resolver.getType(uri) ?: mime
+          if (!NewStickerSources.isEditableMime(itemMime)) continue
+          val file = copyUriToSharedCache(appCtx, uri, itemMime)
+          OverlayPrefs.addToInbox(appCtx, Uri.fromFile(file).toString(), itemMime)
+        } catch (_: Exception) {}
+      }
+      try {
+        val first = shared.first()
+        val firstMime = resolver.getType(first) ?: mime
+        val file = copyUriToSharedCache(appCtx, first, firstMime)
+        val info = MediaInspector.inspect(appCtx, Uri.fromFile(file), mimeOverride = firstMime, fromShare = true)
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
       } catch (_: Exception) {}
@@ -113,7 +159,7 @@ object WaStickerShareHolder {
       mime.contains("png") -> "png"
       else -> "jpg"
     }
-    val outFile = File(shareDir, "in_${System.currentTimeMillis()}.$ext")
+    val outFile = File(shareDir, "in_${System.nanoTime()}.$ext")
     context.contentResolver.openInputStream(uri)?.use { input ->
       outFile.outputStream().use { output ->
         input.copyTo(output)
