@@ -27,7 +27,9 @@ export interface NativeWaStickerModuleType {
     filter: string,
     sortAsc: boolean,
     limit: number,
-    offset: number
+    offset: number,
+    fromSec: number,
+    toSec: number
   ): Promise<GalleryPageResult>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;

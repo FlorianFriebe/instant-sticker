@@ -18,7 +18,9 @@ object GalleryMediaQuery {
     filter: String,
     sortAsc: Boolean,
     limit: Int,
-    offset: Int
+    offset: Int,
+    fromSec: Long = 0L,
+    toSec: Long = 0L
   ): WritableMap {
     val resolver = context.contentResolver
     val collection = MediaStore.Files.getContentUri("external")
@@ -84,6 +86,16 @@ object GalleryMediaQuery {
         args.add(MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE.toString())
         args.add(MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO.toString())
       }
+    }
+
+    // "Zeitraum": added at or after fromSec and before toSec (seconds; 0 = open end).
+    if (fromSec > 0L) {
+      whereParts.add("${MediaStore.Files.FileColumns.DATE_ADDED}>=?")
+      args.add(fromSec.toString())
+    }
+    if (toSec > 0L) {
+      whereParts.add("${MediaStore.Files.FileColumns.DATE_ADDED}<?")
+      args.add(toSec.toString())
     }
 
     val selection = whereParts.joinToString(" AND ")

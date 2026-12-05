@@ -7,6 +7,7 @@ import type {
   LoadedMedia,
 } from '../../types';
 import { PAGE_SIZE } from './galleryLayout';
+import { type DateChoice, rangeOf, sameChoice } from './galleryDates';
 import { logHandledError } from '../../native/crashLog';
 
 /** A permission answer faster than this means Android showed no dialog. */
@@ -21,6 +22,8 @@ interface UseGalleryArgs {
 export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const [sortAsc, setSortAsc] = useState(false);
+  /** "Zeitraum": which dates the grid shows. */
+  const [dateChoice, setDateChoice] = useState<DateChoice>({ kind: 'all' });
   const [items, setItems] = useState<GalleryMediaItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -30,7 +33,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   const [permissionDenied, setPermissionDenied] = useState(false);
 
   const loadPage = useCallback(
-    async (nextFilter: GalleryFilter, nextSortAsc: boolean, offset: number) => {
+    async (nextFilter: GalleryFilter, nextSortAsc: boolean, offset: number, choice: DateChoice) => {
       try {
         const granted = await WaStickerBridge.requestMediaPermissions();
         if (!granted) {
@@ -43,7 +46,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
           nextFilter,
           nextSortAsc,
           PAGE_SIZE,
-          offset
+          offset,
+          rangeOf(choice, new Date())
         );
         if (offset === 0) {
           setItems(page.items);
@@ -85,7 +89,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
           filter,
           sortAsc,
           PAGE_SIZE,
-          0
+          0,
+          rangeOf(dateChoice, new Date())
         );
         if (cancelled) return;
         setItems(page.items);
@@ -103,7 +108,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     return () => {
       cancelled = true;
     };
-  }, [filter, sortAsc]);
+  }, [filter, sortAsc, dateChoice]);
 
   /**
    * Asks again; when Android answers at once (no dialog after "Nicht mehr fragen"),
@@ -114,7 +119,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     const granted = await WaStickerBridge.requestMediaPermissions().catch(() => false);
     if (granted) {
       setLoading(true);
-      await loadPage(filter, sortAsc, 0);
+      await loadPage(filter, sortAsc, 0, dateChoice);
     } else if (Date.now() - asked < NO_DIALOG_MS) {
       Linking.openSettings().catch(() => {});
     }
@@ -124,7 +129,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     if (refreshing) return;
     setRefreshing(true);
     try {
-      await Promise.all([loadPage(filter, sortAsc, 0), onRefreshInbox()]);
+      await Promise.all([loadPage(filter, sortAsc, 0, dateChoice), onRefreshInbox()]);
       setToastMsg('Galerie & Aufnahmen aktualisiert');
       setTimeout(() => setToastMsg(null), 2000);
     } finally {
@@ -135,7 +140,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   const handleEndReached = () => {
     if (!hasMore || loading || loadingMore) return;
     setLoadingMore(true);
-    loadPage(filter, sortAsc, items.length);
+    loadPage(filter, sortAsc, items.length, dateChoice);
   };
 
   const handleTapGalleryItem = async (item: GalleryMediaItem) => {
@@ -160,6 +165,12 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     setFilter(next);
   };
 
+  const selectDate = (next: DateChoice) => {
+    if (sameChoice(next, dateChoice)) return;
+    setLoading(true);
+    setDateChoice(next);
+  };
+
   const toggleSort = () => {
     setLoading(true);
     setSortAsc((prev) => !prev);
@@ -170,6 +181,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     selectFilter,
     sortAsc,
     toggleSort,
+    dateChoice,
+    selectDate,
     items,
     loading,
     loadingMore,

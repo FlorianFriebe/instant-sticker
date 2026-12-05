@@ -141,9 +141,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     sortAsc: Boolean,
     limit: Int,
     offset: Int,
+    fromSec: Double,
+    toSec: Double,
     promise: Promise
   ) = async(promise, "GALLERY_ERR") {
-    GalleryMediaQuery.queryPage(reactContext, filter, sortAsc, limit, offset)
+    GalleryMediaQuery.queryPage(reactContext, filter, sortAsc, limit, offset, fromSec.toLong(), toSec.toLong())
   }
 
   @ReactMethod

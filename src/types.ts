@@ -74,6 +74,12 @@ export type AspectLock = 'free' | `${number}:${number}`;
 
 export type GalleryFilter = 'all' | 'screenshots' | 'animated' | 'favorites';
 
+/** "Zeitraum" of the gallery: added from `fromSec` up to (not including) `toSec`, Unix seconds; 0 = open. */
+export interface GalleryDateRange {
+  fromSec: number;
+  toSec: number;
+}
+
 export interface LoadedMedia {
   uri: string;
   kind: MediaKind;
