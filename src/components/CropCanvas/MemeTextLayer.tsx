@@ -5,7 +5,9 @@ import type { MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
 import { DraggableText, type Guides } from './DraggableText';
 import type { Box } from './cropMath';
 import { estimateTextLayout, textLayoutSize } from './memeTextMath';
+import { isTextAnimated } from './textAnimMath';
 import { TextContent } from './TextContent';
+import { useTextAnimClock } from './useTextAnimClock';
 
 interface MemeTextLayerProps {
   cropPx: Box;
@@ -44,6 +46,10 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
 }) => {
   const { colors } = useTheme();
   const [guides, setGuides] = useState<Guides | null>(null);
+  const [touching, setTouching] = useState(false);
+  const moving = texts.some((t) => isTextAnimated(t.style.anim) && t.text.trim().length > 0);
+  // The effects loop like in the sticker and pause while a finger is on a text.
+  const progress = useTextAnimClock(moving && !touching);
   const aspect = cropPx.width / Math.max(1, cropPx.height);
   const diagonal = Math.hypot(cropPx.width, cropPx.height) * 2;
   const frame = { left: cropPx.left, top: cropPx.top, width: cropPx.width, height: cropPx.height };
@@ -51,7 +57,14 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
     layouts[item.id] ??
     estimateTextLayout(item.text, item.style.caps, { ...item.box, ...textLayoutSize(item) }, aspect);
   const content = texts.map((item) => (
-    <TextContent key={item.id} item={item} layout={layoutOf(item)} cropW={cropPx.width} cropH={cropPx.height} />
+    <TextContent
+      key={item.id}
+      item={item}
+      layout={layoutOf(item)}
+      cropW={cropPx.width}
+      cropH={cropPx.height}
+      progress={progress}
+    />
   ));
   return (
     <>
@@ -80,6 +93,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
                 onChange={(box) => onChangeBox(item.id, box)}
                 onUnstretch={() => onUnstretch(item.id)}
                 onGuides={setGuides}
+                onTouch={setTouching}
               />
             );
           })}
