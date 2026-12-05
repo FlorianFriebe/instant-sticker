@@ -3,7 +3,6 @@ import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-nativ
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -107,8 +106,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     }
     await g.handleTapGalleryItem(first);
   };
-  // C3: the gallery builds up diagonally once, when its first photos arrive.
-  const intro = useListIntro(g.items.length > 0);
 
   // Nothing caught and nothing in the gallery: show the full empty state.
   const nothingAtAll =
@@ -228,14 +225,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                       {g.loadingMore ? <ActivityIndicator color={colors.accent} size="small" /> : null}
                     </View>
                   }
-                  renderItem={({ item, index }) => (
+                  renderItem={({ item }) => (
                     <View style={[styles.cell, { height: tileSize + TILE_GAP }]}>
                       <GalleryTile
                         item={item}
                         source={tileSource(item, thumbs[item.id])}
                         size={tileSize}
                         columns={grid.columns}
-                        introIndex={intro ? index : -1}
                         pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
                         onPress={() =>
                           picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item)
