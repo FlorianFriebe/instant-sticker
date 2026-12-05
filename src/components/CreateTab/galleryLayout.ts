@@ -25,54 +25,61 @@ export function tileSizeFor(columns: number): number {
 }
 export const TILE_SIZE = tileSizeFor(GALLERY_COLUMNS);
 
-/** How far the grid may be scaled live while pinching from `start` columns: [MAX columns, MIN columns]. */
-export function pinchScaleLimits(start: number): [number, number] {
+/** Size ratio of a tile with `to` columns against one with `from` columns. */
+export function zoomRatio(from: number, to: number): number {
   'worklet';
-  const base = tileSizeFor(start);
-  return [tileSizeFor(MAX_GALLERY_COLUMNS) / base, tileSizeFor(MIN_GALLERY_COLUMNS) / base];
+  return tileSizeFor(to) / tileSizeFor(from);
 }
 
 /**
- * Columns whose tile size is closest to the pinched size (tile of `start` times `scale`),
- * compared as ratios, so each step needs the same feel of pinch whatever the size.
+ * How far a pinch at `scale` has gone from the `from` grid to the `to` grid (0..1):
+ * at 1 the fingers have scaled the tiles to exactly the new size.
  */
-export function columnsAfterPinch(start: number, scale: number): number {
+export function zoomProgress(scale: number, from: number, to: number): number {
   'worklet';
-  if (!(scale > 0)) return start;
-  const wanted = tileSizeFor(start) * scale;
-  let best = start;
-  let bestDist = Infinity;
-  for (let n = MIN_GALLERY_COLUMNS; n <= MAX_GALLERY_COLUMNS; n++) {
-    const dist = Math.abs(Math.log(tileSizeFor(n) / wanted));
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = n;
-    }
-  }
-  return best;
+  if (!(scale > 0) || from === to) return 0;
+  const p = Math.log(scale) / Math.log(zoomRatio(from, to));
+  return Math.min(1, Math.max(0, p));
 }
 
-/**
- * Scroll offset after switching from `from` to `to` columns that keeps the tile which was at
- * screen y `focalY` (inside the list) at the same height. `gridTop` is the content y of the first row.
- */
-export function scrollAfterColumns(
+/** What a pinch from `from` to `to` columns shows and where the new grid lands. */
+export interface ZoomPlan {
+  from: number;
+  to: number;
+  /** Screen y (inside the list) of the first visible row: both grids are pinned there. */
+  anchorY: number;
+  /** First tile of the new grid's first visible row, and how many tiles fill the view. */
+  startIndex: number;
+  count: number;
+  /** Scroll offset of the new list, so its first visible row sits at anchorY. */
+  offsetAfter: number;
+}
+
+/** Plan for a pinch, like a phone gallery: the first visible row stays where it is. */
+export function zoomPlan(
   from: number,
   to: number,
   scrollY: number,
-  focalY: number,
   gridTop: number,
-  count: number
-): number {
+  viewHeight: number,
+  total: number
+): ZoomPlan {
   const pitchFrom = tileSizeFor(from) + TILE_GAP;
   const pitchTo = tileSizeFor(to) + TILE_GAP;
-  const contentY = scrollY + focalY;
-  if (contentY < gridTop || count === 0) return scrollY;
-  const row = Math.floor((contentY - gridTop) / pitchFrom);
-  const index = Math.min(count - 1, row * from);
-  const screenY = gridTop + row * pitchFrom - scrollY;
-  const newRow = Math.floor(index / to);
-  return Math.max(0, Math.round(gridTop + newRow * pitchTo - screenY));
+  const row = Math.max(0, Math.floor((scrollY - gridTop) / pitchFrom));
+  const anchorY = gridTop + row * pitchFrom - scrollY;
+  const first = Math.max(0, Math.min(total - 1, row * from));
+  const newRow = Math.floor(first / to);
+  const startIndex = newRow * to;
+  const rows = Math.ceil((viewHeight - anchorY) / pitchTo) + 1;
+  return {
+    from,
+    to,
+    anchorY,
+    startIndex,
+    count: Math.max(0, Math.min(total - startIndex, rows * to)),
+    offsetAfter: Math.max(0, Math.round(gridTop + newRow * pitchTo - anchorY)),
+  };
 }
 
 /** Saved column count, or the default for anything unreadable. */

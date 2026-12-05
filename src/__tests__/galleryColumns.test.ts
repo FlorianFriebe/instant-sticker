@@ -1,46 +1,40 @@
 import { describe, expect, it } from '@jest/globals';
 import {
-  columnsAfterPinch,
   parseColumns,
-  pinchScaleLimits,
-  scrollAfterColumns,
   tileSizeFor,
   TILE_GAP,
+  zoomPlan,
+  zoomProgress,
+  zoomRatio,
 } from '../components/CreateTab/galleryLayout';
 
-describe('gallery columns', () => {
-  it('settles on the count whose tiles are closest to the pinched size', () => {
-    expect(columnsAfterPinch(3, 1)).toBe(3);
-    expect(columnsAfterPinch(3, 0.75)).toBe(4);
-    expect(columnsAfterPinch(3, 0.5)).toBe(6);
-    expect(columnsAfterPinch(3, 1.5)).toBe(2);
-    expect(columnsAfterPinch(3, 1.1)).toBe(3);
+describe('gallery zoom', () => {
+  it('measures how far the pinch has gone to the next grid', () => {
+    expect(zoomProgress(1, 3, 4)).toBe(0);
+    expect(zoomProgress(zoomRatio(3, 4), 3, 4)).toBeCloseTo(1);
+    expect(zoomProgress(Math.sqrt(zoomRatio(3, 4)), 3, 4)).toBeCloseTo(0.5);
+    expect(zoomProgress(0.2, 3, 4)).toBe(1);
+    expect(zoomProgress(1.2, 3, 4)).toBe(0);
+    expect(zoomProgress(zoomRatio(3, 2), 3, 2)).toBeCloseTo(1);
   });
 
-  it('stays within 2 to 6', () => {
-    expect(columnsAfterPinch(6, 0.2)).toBe(6);
-    expect(columnsAfterPinch(2, 4)).toBe(2);
-    expect(columnsAfterPinch(3, 0)).toBe(3);
-  });
-
-  it('limits the live scale to the smallest and largest tiles', () => {
-    const [min, max] = pinchScaleLimits(3);
-    expect(min).toBeCloseTo(tileSizeFor(6) / tileSizeFor(3));
-    expect(max).toBeCloseTo(tileSizeFor(2) / tileSizeFor(3));
-  });
-
-  it('keeps the photo under the fingers at the same height', () => {
+  it('pins the first visible row and lands the new list there', () => {
     const top = 100;
-    const scrollY = 1000;
-    const focalY = 300;
-    const offset = scrollAfterColumns(3, 4, scrollY, focalY, top, 500);
     const pitch3 = tileSizeFor(3) + TILE_GAP;
     const pitch4 = tileSizeFor(4) + TILE_GAP;
-    const row = Math.floor((scrollY + focalY - top) / pitch3);
-    const before = top + row * pitch3 - scrollY;
-    const after = top + Math.floor((row * 3) / 4) * pitch4 - offset;
-    expect(Math.abs(after - before)).toBeLessThanOrEqual(1);
-    expect(scrollAfterColumns(3, 2, 0, 10, top, 500)).toBe(0);
+    const scrollY = top + pitch3 * 10 + 20;
+    const plan = zoomPlan(3, 4, scrollY, top, 700, 500);
+    expect(plan.anchorY).toBe(-20);
+    expect(plan.startIndex).toBe(28);
+    expect(plan.offsetAfter).toBe(Math.round(top + 7 * pitch4 + 20));
+    expect(plan.count % 4).toBe(0);
+  });
+
+  it('keeps the header in view at the top', () => {
+    const plan = zoomPlan(3, 2, 0, 100, 700, 50);
+    expect(plan.anchorY).toBe(100);
+    expect(plan.startIndex).toBe(0);
+    expect(plan.offsetAfter).toBe(0);
   });
 
   it('reads the saved value', () => {
