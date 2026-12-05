@@ -102,6 +102,12 @@ export function useMemeTexts(startWithText = false) {
     setTexts((prev) => prev.map((t) => ({ ...t, style })));
   };
 
+  /** "Mein Stil" with only some parts on: changes each text's style (and the next one's) with `fn`. */
+  const patchAllStyles = (fn: (style: MemeTextStyle) => MemeTextStyle) => {
+    setNextStyle((prev) => fn(prev));
+    setTexts((prev) => prev.map((t) => ({ ...t, style: fn(t.style) })));
+  };
+
   /** Undo/redo: puts back a whole list; the selection stays if its text still exists. */
   const replaceAll = (next: MemeTextItem[]) => {
     setTexts(next);
@@ -111,6 +117,7 @@ export function useMemeTexts(startWithText = false) {
 
   return {
     applyStyleToAll,
+    patchAllStyles,
     replaceAll,
     texts,
     selected,

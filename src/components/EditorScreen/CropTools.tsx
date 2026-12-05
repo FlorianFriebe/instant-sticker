@@ -1,10 +1,9 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowClockwise, Crop, Drop, Star } from 'phosphor-react-native';
-import { useTheme } from '../../ThemeContext';
+import { ArrowClockwise, Crop, Drop } from 'phosphor-react-native';
 import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
-import { Button, ScrubRuler } from '../ui';
+import { ScrubRuler } from '../ui';
 import { ColorPanel } from './ColorPanel';
 import { BORDER_RULER, colorName, CORNER_RULER, PALETTE } from './editorOptions';
 import { formatNumber } from './editorFormat';
@@ -35,8 +34,6 @@ interface CropToolsProps {
   recentColors: string[];
   onRememberColor: (hex: string) => void;
   /** "Drehen" (photos only); null hides the tool. */
-  /** "Mein Stil": save the current look, or apply the saved one. */
-  myStyle: { hasSaved: boolean; justSaved: boolean; save: () => void; apply: () => void };
   turn: { orientation: Orientation; busy: boolean; onTurn: () => void; onMirror: () => void } | null;
 }
 
@@ -51,7 +48,6 @@ const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
  * showing its value, with the active tool's controls below.
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
-  const { colors } = useTheme();
   const formatValue =
     p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
   const items: DialItem<CropTool>[] = [
@@ -84,25 +80,6 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
           onAutoCrop={p.onAutoCrop}
           onFull={() => p.onApplyPreset(FULL_PRESET)}
         />
-      ) : null}
-      {p.tool === 'format' ? (
-        <View style={styles.styleRow}>
-          <Button
-            label={p.myStyle.justSaved ? 'Gemerkt' : 'Stil merken'}
-            variant="secondary"
-            height={40}
-            onPress={p.myStyle.save}
-            style={styles.flex}
-          />
-          <Button
-            label="Mein Stil"
-            height={40}
-            icon={<Star size={16} color={colors.accentOn} weight="fill" />}
-            onPress={p.myStyle.apply}
-            disabled={!p.myStyle.hasSaved}
-            style={styles.flex}
-          />
-        </View>
       ) : null}
       {p.tool === 'turn' && p.turn ? (
         <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} />
@@ -154,6 +131,4 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
 
 const styles = StyleSheet.create({
   stack: { gap: Space.lg },
-  styleRow: { flexDirection: 'row', gap: Space.md },
-  flex: { flex: 1 },
 });

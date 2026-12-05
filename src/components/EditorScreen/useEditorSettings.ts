@@ -15,6 +15,7 @@ import { useMemeTexts } from './useMemeTexts';
 import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './orientMath';
 import { useEditorSource } from './useEditorSource';
 import { useMyStyle } from './useMyStyle';
+import { styleTextPatch } from './myStyle';
 import { useEditHistory } from './useEditHistory';
 import { useLookAndPaint } from './useLookAndPaint';
 import { mirrorStroke, turnStrokeClockwise } from './paintMath';
@@ -179,12 +180,22 @@ export function useEditorSettings(media: LoadedMedia) {
   };
 
   const myStyle = useMyStyle({
-    current: () => ({ cornerRadiusRatio, borderWidthPx, borderColor, textStyle: memeTexts.activeStyle }),
+    current: () => ({
+      aspectLock,
+      cornerRadiusRatio,
+      borderWidthPx,
+      borderColor,
+      textStyle: memeTexts.activeStyle,
+      look: art.look,
+    }),
     apply: (st) => {
-      setCornerRadiusRatio(st.cornerRadiusRatio);
-      setBorderWidthPx(st.borderWidthPx);
-      setBorderColor(st.borderColor);
-      memeTexts.applyStyleToAll(st.textStyle);
+      const p = st.parts;
+      if (p.format && !textOnly) selectAspect(st.aspectLock);
+      if (p.corner) setCornerRadiusRatio(st.cornerRadiusRatio);
+      if (p.border) setBorderWidthPx(st.borderWidthPx);
+      if (p.borderColor) setBorderColor(st.borderColor);
+      memeTexts.patchAllStyles((t) => styleTextPatch(t, st));
+      if (p.look) art.setLook(st.look);
     },
   });
 
