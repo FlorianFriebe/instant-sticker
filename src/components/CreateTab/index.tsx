@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Images } from 'phosphor-react-native';
-import { GestureDetector } from 'react-native-gesture-handler';
+import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
@@ -15,7 +15,8 @@ import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { MainHeader } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
-import { GALLERY_COLUMNS, TILE_GAP } from './galleryLayout';
+import { TILE_GAP, tileSizeFor } from './galleryLayout';
+import { useGalleryColumns } from './useGalleryColumns';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
 import { toggleSelected } from './gallerySelection';
@@ -63,7 +64,17 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
   const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
   const listRef = useRef<FlatList<GalleryMediaItem>>(null);
-  const drag = useGalleryDragSelect({ ids: g.items.map((it) => it.id), picked, onChange: updatePicked, listRef });
+  const grid = useGalleryColumns();
+  const tileSize = tileSizeFor(grid.columns);
+  const drag = useGalleryDragSelect({
+    ids: g.items.map((it) => it.id),
+    picked,
+    onChange: updatePicked,
+    listRef,
+    columns: grid.columns,
+  });
+  // Two fingers change the grid size; a long press starts marking. Whichever starts first wins.
+  const gridGesture = useCompetingGestures(grid.pinch, drag.gesture);
 
   useBackLayer(picked != null, () => setPicked(null), BackLevels.screen);
 
@@ -157,16 +168,18 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
-        <GestureDetector gesture={drag.gesture}>
+        <GestureDetector gesture={gridGesture}>
           <FlatList
             ref={listRef}
+            // FlatList cannot change its columns in place, so a new count is a new list.
+            key={`grid-${grid.columns}`}
             data={g.items}
             scrollEnabled={!drag.dragging}
             onScroll={drag.onScroll}
             scrollEventThrottle={16}
             onLayout={drag.onListLayout}
             keyExtractor={(item) => item.id}
-            numColumns={GALLERY_COLUMNS}
+            numColumns={grid.columns}
             ListHeaderComponent={listHeader}
             contentContainerStyle={styles.content}
             columnWrapperStyle={styles.columnWrap}
@@ -191,6 +204,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             renderItem={({ item, index }) => (
               <GalleryTile
                 item={item}
+                size={tileSize}
+                columns={grid.columns}
                 introIndex={intro ? index : -1}
                 pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
                 onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
@@ -203,6 +218,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       {picked ? (
         <View style={styles.toastWrap}>
           <GallerySelectionBar count={picked.length} onCancel={() => setPicked(null)} onMake={makeFromPicked} />
+        </View>
+      ) : null}
+
+      {grid.label ? (
+        <View style={styles.toastWrap} pointerEvents="none">
+          <Toast message={grid.label} />
         </View>
       ) : null}
 

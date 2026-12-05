@@ -6,7 +6,7 @@ import { diagonalIn, PressableScale } from '../../motion';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
 import type { GalleryMediaItem } from '../../types';
-import { GALLERY_COLUMNS, TILE_SIZE, formatDuration } from './galleryLayout';
+import { formatDuration } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
 
 interface GalleryTileProps {
@@ -18,21 +18,26 @@ interface GalleryTileProps {
   pickedNumber?: number | null;
   /** Position while the gallery builds up for the first time (C3); -1 = no intro. */
   introIndex?: number;
+  /** Side of the tile and columns of the grid (pinch changes both). */
+  size: number;
+  columns: number;
 }
 
 const FAV_SIZE = 22;
 
-/** One rounded square in the 3-column gallery grid. */
+/** One rounded square in the gallery grid. */
 export const GalleryTile: React.FC<GalleryTileProps> = ({
   item,
   onPress,
   onLongPress,
   pickedNumber = null,
   introIndex = -1,
+  size,
+  columns,
 }) => {
   const { colors } = useTheme();
   return (
-    <Animated.View entering={diagonalIn(introIndex, GALLERY_COLUMNS)}>
+    <Animated.View entering={diagonalIn(introIndex, columns)}>
       <PressableScale
         onPress={onPress}
         onLongPress={onLongPress}
@@ -43,7 +48,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
         accessibilityState={{ selected: pickedNumber != null }}
         style={[
           styles.tile,
-          { backgroundColor: colors.thumb },
+          { width: size, height: size, backgroundColor: colors.thumb },
           pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
         ]}
       >
@@ -72,8 +77,6 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
 
 const styles = StyleSheet.create({
   tile: {
-    width: TILE_SIZE,
-    height: TILE_SIZE,
     borderRadius: Radii.lg,
     overflow: 'hidden',
   },
