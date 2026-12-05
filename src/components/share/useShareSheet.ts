@@ -49,6 +49,8 @@ export function useShareSheet(pack: StickerPackInfo | null) {
   const chooseDest = (d: ShareDestination) => {
     setDest(d);
     if (d === 'gallery') setPackMode('stickers');
+    // The Telegram import only goes to Telegram.
+    else if (d !== 'telegram' && packMode === 'telegram') setPackMode('packFile');
   };
 
   const packFiles = pack?.stickers.filter((s) => !s.isPlaceholder).map((s) => s.fileName) ?? [];

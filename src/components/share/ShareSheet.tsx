@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { FileZip, Package, Stack } from 'phosphor-react-native';
+import { FileZip, Package, Stack, TelegramLogo } from 'phosphor-react-native';
 import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
@@ -44,6 +44,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
     { value: 'packFile', title: 'Pack-Datei', icon: <Package size={20} color={colors.textPrimary} /> },
     { value: 'stickers', title: 'Einzeln', icon: <Stack size={20} color={colors.textPrimary} /> },
     { value: 'gifZip', title: 'GIF-ZIP', icon: <FileZip size={20} color={colors.textPrimary} /> },
+    { value: 'telegram', title: 'Telegram', icon: <TelegramLogo size={20} color={colors.textPrimary} /> },
   ];
 
   const pickMode = (m: PackShareMode) => {
@@ -51,6 +52,8 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
     state.setPackMode(m);
     // A pack file or ZIP cannot go to the gallery: switch to the first real target.
     if (m !== 'stickers' && dest === 'gallery') state.setDest(state.installed[0] ?? 'more');
+    // "Telegram" imports into Telegram only.
+    if (m === 'telegram') state.setDest('telegram');
   };
 
   return (
@@ -120,7 +123,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
       <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
 
       <Button
-        label={mainLabel(dest, count, isPack && mode === 'packFile')}
+        label={mainLabel(dest, count, isPack && mode === 'packFile', isPack && mode === 'telegram')}
         onPress={state.send}
         loading={state.busy}
         disabled={state.busy || count === 0}

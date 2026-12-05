@@ -25,13 +25,13 @@ const MODE_LABELS: Record<EditorMode, string> = {
 export const modeLabel = (mode: EditorMode): string => MODE_LABELS[mode];
 
 /**
- * Editor tabs for a medium: animated ones get "Trimmen", photos "Freistellen",
- * a text-only sticker (empty canvas) neither.
+ * Editor tabs for a medium: animated ones also get "Trimmen" ("Freistellen" then works
+ * frame by frame), a text-only sticker (empty canvas) neither.
  */
 export function editorModes(isAnimated: boolean, textOnly: boolean): EditorMode[] {
   if (textOnly) return ['crop', 'text', 'paint'];
   return isAnimated
-    ? ['crop', 'text', 'look', 'paint', 'trim']
+    ? ['crop', 'text', 'look', 'paint', 'cutout', 'trim']
     : ['crop', 'text', 'look', 'paint', 'cutout'];
 }
 

@@ -32,7 +32,8 @@ const FORMAT_NAME: Record<ShareFormat, [string, string]> = {
 };
 
 /** Label of the one main button at the bottom of the sheet. */
-export function mainLabel(dest: ShareDestination, count: number, packFile: boolean): string {
+export function mainLabel(dest: ShareDestination, count: number, packFile: boolean, telegramImport = false): string {
+  if (telegramImport) return 'In Telegram übernehmen';
   switch (dest) {
     case 'gallery':
       return count === 1 ? 'In Galerie sichern' : `${count} in Galerie sichern`;
@@ -55,6 +56,9 @@ export function shareHint(
 ): string {
   const packMode = subject.kind === 'pack' ? effectivePackMode(mode, dest) : 'stickers';
   if (packMode === 'packFile') return 'Freunde mit Instant-Sticker übernehmen das ganze Pack mit einem Tipp.';
+  if (packMode === 'telegram') {
+    return 'Telegram legt daraus ein eigenes Sticker-Pack an. Animierte Sticker kommen als Standbild an.';
+  }
   if (packMode === 'gifZip') return 'Alle Sticker als GIF in einer ZIP-Datei, für Telegram, Discord und andere Apps.';
   const name = FORMAT_NAME[format][count === 1 ? 0 : 1];
   if (dest === 'gallery') return `Als ${name} im Ordner „Instant-Sticker“ in deiner Galerie.`;

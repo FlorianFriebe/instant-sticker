@@ -135,18 +135,20 @@ object WebpStickerEngine {
     if (sourceFrames.isEmpty()) {
       throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
     }
+    // "Freistellen" on a video or GIF: each frame is cut out on its own.
+    val frames = if (spec.cutout) SubjectCutout.cutFrames(sourceFrames) else sourceFrames
 
-    val perFrameMs = StickerGeometry.previewFrameDurationMs(sourceFrames.map { it.second }, safeSpeed)
+    val perFrameMs = StickerGeometry.previewFrameDurationMs(frames.map { it.second }, safeSpeed)
 
-    val outFiles = ArrayList<File>(sourceFrames.size)
+    val outFiles = ArrayList<File>(frames.size)
     try {
-      sourceFrames.forEachIndexed { idx, (srcBmp, _) ->
-        val progress = idx.toFloat() / sourceFrames.size
+      frames.forEachIndexed { idx, (srcBmp, _) ->
+        val progress = idx.toFloat() / frames.size
         val full512 = StickerFrameRenderer.renderCroppedStickerFrame(srcBmp, spec, progress)
         outFiles.add(writePreviewFrame(full512, File(previewDir, "p_${stamp}_$idx.webp")))
       }
     } finally {
-      sourceFrames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
+      frames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
 
     return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback), perFrameMs)
@@ -258,8 +260,17 @@ object WebpStickerEngine {
       throw IllegalArgumentException("Keine animierten Frames im gewählten Zeitraum gefunden.")
     }
 
+    // "Freistellen" on a video or GIF: each frame is cut out on its own (part of "read").
+    val cutFrames = if (spec.cutout) {
+      SubjectCutout.cutFrames(sourceFrames) { done, total ->
+        onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
+      }
+    } else {
+      sourceFrames
+    }
+
     // Apply playback speed multiplier cleanly to frame durations
-    val speedAdjusted = sourceFrames.map { (bmp, dur) ->
+    val speedAdjusted = cutFrames.map { (bmp, dur) ->
       bmp to StickerGeometry.speedAdjustedDurationMs(dur, safeSpeed)
     }
 
