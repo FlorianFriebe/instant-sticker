@@ -157,6 +157,13 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     MediaInspector.inspect(reactContext, Uri.fromFile(NewStickerSources.textCanvas(reactContext))).toWritableMap()
   }
 
+  /** Gallery multi-select: these wait in the Sticker-Fang inbox (first one goes to the editor in JS). */
+  @ReactMethod
+  fun queueInInbox(uris: ReadableArray, promise: Promise) = async(promise, "QUEUE_ERR") {
+    WaStickerShareHolder.queueInInbox(reactContext, uris.toStringList().map { Uri.parse(it) }, "image/*")
+    true
+  }
+
   /** "Aus Zwischenablage": the copied image or video, or null when there is none. */
   @ReactMethod
   fun getClipboardMedia(promise: Promise) = async(promise, "CLIPBOARD_ERR") {

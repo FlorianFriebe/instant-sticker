@@ -64,7 +64,7 @@ export function newStickerSources(
     {
       key: 'files',
       label: 'Aus Dateien',
-      sub: 'Google Fotos, Downloads, andere Apps',
+      sub: 'Google Fotos, Downloads; auch mehrere auf einmal',
       icon: (c) => <FolderOpen size={ICON} color={c} />,
       onPress: onPickFiles,
     },

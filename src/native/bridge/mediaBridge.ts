@@ -143,6 +143,11 @@ export const mediaBridge = {
     return { ...media, textOnly: true };
   },
 
+  /** Gallery multi-select: puts these media in the Sticker-Fang inbox (oldest last). */
+  async queueInInbox(uris: string[]): Promise<boolean> {
+    return requireNative().queueInInbox(uris);
+  },
+
   /** "Aus Zwischenablage": the copied image, GIF or video, or null. */
   async getClipboardMedia(): Promise<LoadedMedia | null> {
     return requireNative().getClipboardMedia();

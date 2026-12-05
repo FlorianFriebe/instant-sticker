@@ -16,6 +16,11 @@ import { MainHeader } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { GALLERY_COLUMNS, TILE_GAP } from './galleryLayout';
 import { useGallery } from './useGallery';
+import { GallerySelectionBar } from './GallerySelectionBar';
+import { toggleSelected } from './gallerySelection';
+import { WaStickerBridge } from '../../native/waSticker';
+import { logHandledError } from '../../native/crashLog';
+import { BackLevels, useBackLayer } from '../../navigation';
 
 interface CreateTabProps {
   capturedInbox: LoadedMedia[];
@@ -51,6 +56,28 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
   const [newOpen, setNewOpen] = useState(false);
+  /** Multi-select (long press): picked gallery ids in tap order; null = not picking. */
+  const [picked, setPicked] = useState<string[] | null>(null);
+
+  useBackLayer(picked != null, () => setPicked(null), BackLevels.screen);
+
+  const makeFromPicked = async () => {
+    const chosen = (picked ?? [])
+      .map((id) => g.items.find((it) => it.id === id))
+      .filter((it): it is NonNullable<typeof it> => it != null);
+    setPicked(null);
+    const [first, ...rest] = chosen;
+    if (!first) return;
+    if (rest.length > 0) {
+      try {
+        await WaStickerBridge.queueInInbox(rest.map((it) => it.uri));
+        await onRefreshInbox();
+      } catch (e) {
+        logHandledError('Auswahl in die Inbox legen', e);
+      }
+    }
+    await g.handleTapGalleryItem(first);
+  };
   // C3: the gallery builds up diagonally once, when its first photos arrive.
   const intro = useListIntro(g.items.length > 0);
 
@@ -153,11 +180,21 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             <GalleryTile
               item={item}
               introIndex={intro ? index : -1}
-              onPress={() => g.handleTapGalleryItem(item)}
+              pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
+              onPress={() =>
+                picked ? setPicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item)
+              }
+              onLongPress={() => setPicked(toggleSelected(picked ?? [], item.id))}
             />
           )}
         />
       )}
+
+      {picked ? (
+        <View style={styles.toastWrap}>
+          <GallerySelectionBar count={picked.length} onCancel={() => setPicked(null)} onMake={makeFromPicked} />
+        </View>
+      ) : null}
 
       {g.toastMsg && (
         <View style={styles.toastWrap} pointerEvents="none">
