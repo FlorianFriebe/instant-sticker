@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
+import { Dimensions } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic, rubberBand } from '../../motion';
+import { WaStickerBridge } from '../../native/waSticker';
 import { Motion } from '../../theme';
+import { tallestSheet } from './sheetMath';
+
+/** App value with the tallest open sheet seen so far, so the photo keeps its size from the first switch on. */
+const TALLEST_KEY = 'editorSheetTallest';
 
 /**
  * State and gesture for the editor's tool sheet. Dragging the handle or the
@@ -14,6 +20,14 @@ export function useToolSheet() {
   const [collapsed, setCollapsed] = useState(false);
   const [sheetHeight, setSheetHeight] = useState(0);
   const [toolsHeight, setToolsHeight] = useState(0);
+  /** Tallest the open sheet has been (any tab): the photo is sized for it and never moves on a tab switch. */
+  const [tallest, setTallest] = useState(0);
+
+  useEffect(() => {
+    WaStickerBridge.getAppValue(TALLEST_KEY)
+      .then((v) => setTallest((prev) => tallestSheet(prev, Number(v), Dimensions.get('window').height)))
+      .catch(() => undefined);
+  }, []);
 
   /** Distance the sheet travels when it collapses (tools + the gap above them). */
   const travel = useSharedValue(0);
@@ -85,11 +99,21 @@ export function useToolSheet() {
   }));
 
   // A pixel or two of rounding while the tools glide is no reason to lay the editor out again.
-  const onSheetHeight = useCallback((h: number) => setSheetHeight((prev) => (Math.abs(h - prev) <= 2 ? prev : h)), []);
+  const onSheetHeight = useCallback((h: number) => {
+    setSheetHeight((prev) => (Math.abs(h - prev) <= 2 ? prev : h));
+    setTallest((prev) => {
+      const next = tallestSheet(prev, h, Dimensions.get('window').height);
+      if (next > prev + 2) WaStickerBridge.setAppValue(TALLEST_KEY, String(Math.round(next))).catch(() => undefined);
+      return next > prev + 2 ? next : prev;
+    });
+  }, []);
   const onToolsHeight = useCallback((h: number) => setToolsHeight((prev) => (Math.abs(h - prev) <= 2 ? prev : h)), []);
 
-  /** Space the canvas keeps free at the bottom for the (visible part of the) sheet. */
-  const reservedBottom = collapsed ? Math.max(0, sheetHeight - toolsHeight) : sheetHeight;
+  /**
+   * Space the canvas keeps free at the bottom for the (visible part of the) sheet. Open, it is
+   * the tallest sheet so far, so switching tabs never resizes the photo; only collapsing does.
+   */
+  const reservedBottom = collapsed ? Math.max(0, sheetHeight - toolsHeight) : Math.max(sheetHeight, tallest);
 
   return { collapsed, toggle, expand, drag, sheetStyle, toolsStyle, onSheetHeight, onToolsHeight, reservedBottom };
 }
