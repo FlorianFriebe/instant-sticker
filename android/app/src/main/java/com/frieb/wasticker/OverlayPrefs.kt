@@ -121,7 +121,9 @@ object OverlayPrefs {
       it.uriString == uriString || it.uriString.removePrefix("file://") == uriString.removePrefix("file://")
     }
     if (uriString.startsWith("file://")) {
-      try { File(uriString.removePrefix("file://")).delete() } catch (_: Exception) {}
+      try {
+        File(uriString.removePrefix("file://")).delete()
+      } catch (_: Exception) {}
     }
     saveInbox(context, list)
     return list
@@ -131,7 +133,9 @@ object OverlayPrefs {
   fun clearInbox(context: Context) {
     getInbox(context).forEach {
       if (it.uriString.startsWith("file://")) {
-        try { File(it.uriString.removePrefix("file://")).delete() } catch (_: Exception) {}
+        try {
+          File(it.uriString.removePrefix("file://")).delete()
+        } catch (_: Exception) {}
       }
     }
     saveInbox(context, emptyList())

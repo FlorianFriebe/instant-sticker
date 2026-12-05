@@ -11,7 +11,9 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.common.LifecycleState
 import com.facebook.react.modules.core.DeviceEventManagerModule
+import java.io.File
 import java.util.concurrent.Executors
 
 /**
@@ -224,7 +226,17 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun createAndAddSticker(options: ReadableMap, promise: Promise) {
     worker.execute {
       try {
-        promise.resolve(StickerCalls.createAndAddSticker(reactContext, options, throttledProgress()))
+        val result = StickerCalls.createAndAddSticker(reactContext, options, throttledProgress())
+        // "Sticker fertig": the user left the app while the sticker was being made.
+        if (reactContext.lifecycleState != LifecycleState.RESUMED) {
+          val uri = result.getString("stickerUri")?.let { Uri.parse(it) }
+          StickerNotices.showDone(
+            reactContext,
+            result.getString("packName") ?: "Pack",
+            uri?.path?.let { File(it) }
+          )
+        }
+        promise.resolve(result)
       } catch (e: StickerTooLargeException) {
         promise.reject(
           "STICKER_TOO_LARGE",
