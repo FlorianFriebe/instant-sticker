@@ -2,37 +2,39 @@ import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
-import type { GalleryFilter } from '../../types';
 import { BottomSheet, Button, Chip, SheetModal } from '../ui';
 import { type DateChoice, recentMonths, sameChoice, SHEET_RANGES } from './galleryDates';
-import { FILTERS } from './galleryLayout';
 
-interface GalleryDateSheetProps {
+interface GalleryFilterSheetProps {
   visible: boolean;
   date: DateChoice;
-  filter: GalleryFilter;
-  onApply: (date: DateChoice, filter: GalleryFilter) => void;
+  sortAsc: boolean;
+  onApply: (date: DateChoice, sortAsc: boolean) => void;
   onClose: () => void;
 }
 
-/** "Zeitraum …": quick ranges, one of the last 12 months, and the kind of media. */
-export const GalleryDateSheet: React.FC<GalleryDateSheetProps> = ({ visible, ...rest }) => (
+const ALL_TIMES: DateChoice = { kind: 'all' };
+
+/** Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order. */
+export const GalleryFilterSheet: React.FC<GalleryFilterSheetProps> = ({ visible, ...rest }) => (
   <SheetModal visible={visible} onClose={rest.onClose}>
     {visible ? <SheetBody {...rest} /> : null}
   </SheetModal>
 );
 
-function SheetBody({ date, filter, onApply, onClose }: Omit<GalleryDateSheetProps, 'visible'>) {
+function SheetBody({ date, sortAsc, onApply, onClose }: Omit<GalleryFilterSheetProps, 'visible'>) {
   const { colors } = useTheme();
   const [draftDate, setDraftDate] = useState<DateChoice>(date);
-  const [draftFilter, setDraftFilter] = useState<GalleryFilter>(filter);
+  const [draftAsc, setDraftAsc] = useState(sortAsc);
   const months = recentMonths(new Date());
-  const pick = (c: DateChoice) => setDraftDate((cur) => (sameChoice(cur, c) ? { kind: 'all' } : c));
+  const pick = (c: DateChoice) => setDraftDate((cur) => (sameChoice(cur, c) ? ALL_TIMES : c));
   const label = (t: string) => <Text style={[styles.label, { color: colors.textSecondary }]}>{t}</Text>;
   return (
     <BottomSheet onDismiss={onClose}>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Zeitraum</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>Filter</Text>
+      {label('ZEITRAUM')}
       <View style={styles.wrap}>
+        <Chip label="Alle Zeiten" selected={sameChoice(draftDate, ALL_TIMES)} onPress={() => setDraftDate(ALL_TIMES)} />
         {SHEET_RANGES.map((r) => (
           <Chip
             key={r.kind}
@@ -51,23 +53,22 @@ function SheetBody({ date, filter, onApply, onClose }: Omit<GalleryDateSheetProp
           );
         })}
       </View>
-      {label('ART')}
+      {label('REIHENFOLGE')}
       <View style={styles.wrap}>
-        {FILTERS.map((f) => (
-          <Chip key={f.id} label={f.label} selected={draftFilter === f.id} onPress={() => setDraftFilter(f.id)} />
-        ))}
+        <Chip label="Neueste zuerst" selected={!draftAsc} onPress={() => setDraftAsc(false)} />
+        <Chip label="Älteste zuerst" selected={draftAsc} onPress={() => setDraftAsc(true)} />
       </View>
       <View style={styles.buttons}>
         <Button
           label="Zurücksetzen"
           variant="secondary"
           onPress={() => {
-            setDraftDate({ kind: 'all' });
-            setDraftFilter('all');
+            setDraftDate(ALL_TIMES);
+            setDraftAsc(false);
           }}
           style={styles.flex}
         />
-        <Button label="Anzeigen" onPress={() => onApply(draftDate, draftFilter)} style={styles.flex} />
+        <Button label="Anzeigen" onPress={() => onApply(draftDate, draftAsc)} style={styles.flex} />
       </View>
     </BottomSheet>
   );

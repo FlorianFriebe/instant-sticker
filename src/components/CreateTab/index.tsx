@@ -1,20 +1,21 @@
 import React, { useRef, useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Images } from 'phosphor-react-native';
+import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { GalleryMediaItem, LoadedMedia } from '../../types';
-import { StickerFangIcon, Toast } from '../ui';
+import { Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
-import { EmptyState } from './EmptyState';
+import { GalleryListEmpty } from './GalleryListEmpty';
 import { NoAccessCard } from './NoAccessCard';
-import { GalleryDateSheet } from './GalleryDateSheet';
+import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryFilterBar } from './GalleryFilterBar';
+import { GalleryScrubber } from './GalleryScrubber';
 import { GalleryTile } from './GalleryTile';
+import { useMonthBar } from './useMonthBar';
 import { MainHeader } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { TILE_GAP, tileSizeFor } from './galleryLayout';
@@ -43,8 +44,6 @@ interface CreateTabProps {
   onClearInbox: () => void;
 }
 
-const ICON_LG = 32;
-
 export const CreateTab: React.FC<CreateTabProps> = ({
   capturedInbox,
   watcherRunning,
@@ -61,7 +60,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
   const [newOpen, setNewOpen] = useState(false);
-  const [datesOpen, setDatesOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   /** Multi-select (long press): picked gallery ids in tap order; null = not picking. */
   const [picked, setPicked] = useState<string[] | null>(null);
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
@@ -80,6 +79,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     columns: grid.columns,
   });
   const tileSize = tileSizeFor(grid.columns);
+  const months = useMonthBar({ items: g.items, columns: grid.columns, gridTop: () => drag.scrollInfo().gridTop });
   // Two fingers change the grid size; a long press starts marking. Whichever starts first wins.
   const gridGesture = useCompetingGestures(grid.pinch, drag.gesture);
 
@@ -109,12 +109,6 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const nothingAtAll =
     !g.loading && g.items.length === 0 && g.filter === 'all' && capturedInbox.length === 0;
 
-  const galleryButton = {
-    actionLabel: 'Aus Galerie wählen',
-    actionIcon: <Images size={18} color={colors.accentOn} weight="regular" />,
-    onAction: onOpenSystemPicker,
-  };
-
   const listHeader = (
     <View style={styles.listHeader} onLayout={drag.onHeaderLayout}>
       {capturedInbox.length > 0 && (
@@ -131,29 +125,15 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           onSelectFilter={g.selectFilter}
           sortAsc={g.sortAsc}
           onToggleSort={g.toggleSort}
-          date={g.dateChoice}
-          onSelectDate={g.selectDate}
-          onOpenDates={() => setDatesOpen(true)}
+          onOpenFilters={() => setFiltersOpen(true)}
+          filtersActive={g.dateChoice.kind !== 'all' || g.sortAsc}
         />
       )}
     </View>
   );
 
-  const listEmpty = g.loading ? (
-    <View style={styles.loaderBox}>
-      <ActivityIndicator color={colors.accent} />
-    </View>
-  ) : nothingAtAll ? (
-    <EmptyState
-      icon={<StickerFangIcon size={ICON_LG} color={colors.accent} strokeWidth={1.6} />}
-      title="Noch keine Aufnahmen"
-      text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Fang legt sie hier ab."
-      {...galleryButton}
-    />
-  ) : (
-    <Text style={[styles.noMatch, { color: colors.textSecondary }]}>
-      Nichts für diesen Filter oder Zeitraum gefunden.
-    </Text>
+  const listEmpty = (
+    <GalleryListEmpty loading={g.loading} nothingAtAll={nothingAtAll} onOpenSystemPicker={onOpenSystemPicker} />
   );
 
   return (
@@ -166,16 +146,16 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         onNewSticker={() => setNewOpen(true)}
         onOpenSettings={onOpenSettings}
       />
-      <GalleryDateSheet
-        visible={datesOpen}
+      <GalleryFilterSheet
+        visible={filtersOpen}
         date={g.dateChoice}
-        filter={g.filter}
-        onApply={(date, filter) => {
-          setDatesOpen(false);
+        sortAsc={g.sortAsc}
+        onApply={(date, asc) => {
+          setFiltersOpen(false);
           g.selectDate(date);
-          if (filter !== g.filter) g.selectFilter(filter);
+          if (asc !== g.sortAsc) g.toggleSort();
         }}
-        onClose={() => setDatesOpen(false)}
+        onClose={() => setFiltersOpen(false)}
       />
       <NewStickerSheet
         visible={newOpen}
@@ -189,58 +169,74 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
-        <GestureDetector gesture={gridGesture}>
-          <Animated.View style={[styles.grid, grid.gridStyle]} onLayout={grid.onGridLayout}>
-            <FlatList
-              ref={listRef}
-              // FlatList cannot change its columns in place, so a new count is a new list.
-              key={`grid-${grid.columns}`}
-              data={g.items}
-              scrollEnabled={!drag.dragging && !grid.pinching}
-              onScroll={drag.onScroll}
-              scrollEventThrottle={16}
-              initialNumToRender={grid.openAt?.items}
-              contentOffset={grid.openAt ? { x: 0, y: grid.openAt.offset } : undefined}
-              onLayout={(e) => {
-                drag.onListLayout(e);
-                grid.onListReady();
-              }}
-              keyExtractor={(item) => item.id}
-              numColumns={grid.columns}
-              ListHeaderComponent={listHeader}
-              contentContainerStyle={styles.content}
-              columnWrapperStyle={styles.columnWrap}
-              onEndReached={g.handleEndReached}
-              onEndReachedThreshold={0.6}
-              refreshControl={
-                <RefreshControl
-                  refreshing={g.refreshing}
-                  onRefresh={g.handleManualRefresh}
-                  colors={[colors.accent]}
-                  progressBackgroundColor={colors.card}
-                />
-              }
-              ListEmptyComponent={listEmpty}
-              ListFooterComponent={
-                g.loadingMore ? (
-                  <View style={styles.footerLoader}>
-                    <ActivityIndicator color={colors.accent} size="small" />
-                  </View>
-                ) : undefined
-              }
-              renderItem={({ item, index }) => (
-                <GalleryTile
-                  item={item}
-                  size={tileSize}
-                  columns={grid.columns}
-                  introIndex={intro ? index : -1}
-                  pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
-                  onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
-                />
-              )}
+        <View style={styles.grid}>
+          <GestureDetector gesture={gridGesture}>
+            <Animated.View style={[styles.grid, grid.gridStyle]} onLayout={grid.onGridLayout}>
+              <FlatList
+                ref={listRef}
+                // FlatList cannot change its columns in place, so a new count is a new list.
+                key={`grid-${grid.columns}`}
+                data={g.items}
+                scrollEnabled={!drag.dragging && !grid.pinching}
+                onScroll={(e) => {
+                  drag.onScroll(e);
+                  months.scrollY.set(e.nativeEvent.contentOffset.y);
+                }}
+                onContentSizeChange={(_, h) => months.setContentHeight(h)}
+                scrollEventThrottle={16}
+                initialNumToRender={grid.openAt?.items}
+                contentOffset={grid.openAt ? { x: 0, y: grid.openAt.offset } : undefined}
+                onLayout={(e) => {
+                  drag.onListLayout(e);
+                  months.setListHeight(e.nativeEvent.layout.height);
+                  grid.onListReady();
+                }}
+                keyExtractor={(item) => item.id}
+                numColumns={grid.columns}
+                ListHeaderComponent={listHeader}
+                contentContainerStyle={styles.content}
+                columnWrapperStyle={styles.columnWrap}
+                onEndReached={g.handleEndReached}
+                onEndReachedThreshold={0.6}
+                refreshControl={
+                  <RefreshControl
+                    refreshing={g.refreshing}
+                    onRefresh={g.handleManualRefresh}
+                    colors={[colors.accent]}
+                    progressBackgroundColor={colors.card}
+                  />
+                }
+                ListEmptyComponent={listEmpty}
+                ListFooterComponent={
+                  g.loadingMore ? (
+                    <View style={styles.footerLoader}>
+                      <ActivityIndicator color={colors.accent} size="small" />
+                    </View>
+                  ) : undefined
+                }
+                renderItem={({ item, index }) => (
+                  <GalleryTile
+                    item={item}
+                    size={tileSize}
+                    columns={grid.columns}
+                    introIndex={intro ? index : -1}
+                    pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
+                    onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
+                  />
+                )}
+              />
+            </Animated.View>
+          </GestureDetector>
+          {months.visible && !picked ? (
+            <GalleryScrubber
+              scrollY={months.scrollY}
+              maxScroll={months.maxScroll}
+              trackHeight={months.trackHeight}
+              labelAt={months.labelAt}
+              onScrollTo={(offset) => listRef.current?.scrollToOffset({ offset, animated: false })}
             />
-          </Animated.View>
-        </GestureDetector>
+          ) : null}
+        </View>
       )}
 
       {picked ? (
@@ -274,14 +270,7 @@ const styles = StyleSheet.create({
   },
   listHeader: { gap: Space.md, marginBottom: Space.md },
   columnWrap: { gap: TILE_GAP, marginBottom: TILE_GAP },
-  loaderBox: { paddingVertical: Space.xl * 2, alignItems: 'center' },
   footerLoader: { paddingVertical: Space.lg, alignItems: 'center' },
-  noMatch: {
-    fontFamily: Fonts.medium,
-    fontSize: FontSize.md,
-    textAlign: 'center',
-    paddingVertical: Space.xl * 2,
-  },
   toastWrap: {
     position: 'absolute',
     left: Space.lg,
