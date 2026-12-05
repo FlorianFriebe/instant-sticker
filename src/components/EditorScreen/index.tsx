@@ -199,8 +199,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         drag={sheet.drag}
         sheetStyle={sheet.sheetStyle}
         toolsStyle={sheet.toolsStyle}
-        onSheetLayout={sheet.onSheetLayout}
-        onToolsLayout={sheet.onToolsLayout}
+        onSheetHeight={sheet.onSheetHeight}
+        onToolsHeight={sheet.onToolsHeight}
         direction={toolDirection}
       >
         {s.mode === 'crop' && (
