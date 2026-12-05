@@ -1,11 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CaretRight } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { MAX_STICKERS_PER_PACK } from '../PreviewExportModal/packLimits';
-import { BottomSheet, SheetModal } from '../ui';
+import { BottomSheet, SegmentedTabs, SheetModal } from '../ui';
 
 interface CopyToPackSheetProps {
   pack: StickerPackInfo;
@@ -13,23 +13,37 @@ interface CopyToPackSheetProps {
   /** Stickers to copy; null hides the sheet. */
   fileNames: string[] | null;
   busy: boolean;
-  onPick: (target: StickerPackInfo) => void;
+  /** `move`: the stickers leave this pack afterwards. */
+  onPick: (target: StickerPackInfo, move: boolean) => void;
   onClose: () => void;
 }
 
-/** "Kopieren": pick the pack that gets a copy; the stickers stay in this pack too. */
+type CopyMode = 'copy' | 'move';
+
+/** "Kopieren": pick the pack that gets the stickers; "Verschieben" takes them out of this pack. */
 export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({ pack, packs, fileNames, busy, onPick, onClose }) => {
   const { colors } = useTheme();
+  const [mode, setMode] = useState<CopyMode>('copy');
+  const move = mode === 'move';
   const count = fileNames?.length ?? 0;
   const targets = packs.filter((p) => p.identifier !== pack.identifier && p.animated === pack.animated);
   return (
     <SheetModal visible={fileNames != null} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>
-          {count === 1 ? 'Sticker kopieren' : `${count} Sticker kopieren`}
+          {count === 1 ? 'Sticker' : `${count} Sticker`} {move ? 'verschieben' : 'kopieren'}
         </Text>
+        <SegmentedTabs<CopyMode>
+          height={36}
+          options={[
+            { value: 'copy', label: 'Kopieren' },
+            { value: 'move', label: 'Verschieben' },
+          ]}
+          value={mode}
+          onChange={setMode}
+        />
         <Text style={[styles.sub, { color: colors.textSecondary }]}>
-          In welches Pack? Bleibt auch in „{pack.name}“.
+          {move ? `In welches Pack? Wird aus „${pack.name}“ entfernt.` : `In welches Pack? Bleibt auch in „${pack.name}“.`}
         </Text>
         {targets.length === 0 && (
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
@@ -42,7 +56,7 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({ pack, packs, f
           return (
             <Pressable
               key={p.identifier}
-              onPress={() => onPick(p)}
+              onPress={() => onPick(p, move)}
               disabled={!fits || busy}
               accessibilityRole="button"
               style={({ pressed }) => [

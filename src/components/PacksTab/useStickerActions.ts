@@ -15,9 +15,15 @@ interface UseStickerActionsArgs {
 }
 
 /**
- * Actions of the pack detail view on one or more stickers: Teilen, Kopieren,
+ * Actions of the pack detail view on one or more stickers: Teilen, Kopieren/Verschieben,
  * Bearbeiten (emoji tags, pack icon) and Anpassen. Löschen stays in usePacksTab.
  */
+/** Confirmation after "Kopieren" / "Verschieben". */
+export function copyToast(count: number, packName: string, move: boolean): string {
+  if (move) return count === 1 ? `In „${packName}“ verschoben` : `${count} Sticker in „${packName}“ verschoben`;
+  return count === 1 ? `Kopie in „${packName}“ gespeichert` : `${count} Kopien in „${packName}“`;
+}
+
 export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustSticker, onDone }: UseStickerActionsArgs) {
   const share = useShareSheet(pack);
   const [copying, setCopying] = useState<string[] | null>(null);
@@ -32,18 +38,18 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     share.open(fileNames.length === 1 ? { kind: 'sticker', fileName: first } : { kind: 'selection', fileNames });
   };
 
-  const copyTo = async (target: StickerPackInfo) => {
+  /** Copies the stickers to `target`; with `move` they leave this pack afterwards. */
+  const copyTo = async (target: StickerPackInfo, move = false) => {
     if (!copying || busy) return;
     setBusy(true);
     try {
       for (const file of copying) {
         await WaStickerBridge.copyStickerToPack(pack.identifier, file, target.identifier);
+        if (move) await WaStickerBridge.deleteSticker(pack.identifier, file);
       }
       haptic('add');
       await onRefresh();
-      share.toast(
-        copying.length === 1 ? `Kopie in „${target.name}“ gespeichert` : `${copying.length} Kopien in „${target.name}“`
-      );
+      share.toast(copyToast(copying.length, target.name, move));
       setCopying(null);
       onDone();
     } catch (e) {
