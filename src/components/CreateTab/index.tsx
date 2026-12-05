@@ -15,6 +15,7 @@ import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryScrubber } from './GalleryScrubber';
 import { GalleryTile } from './GalleryTile';
+import { GalleryZoomOverlay } from './GalleryZoomOverlay';
 import { useMonthBar } from './useMonthBar';
 import { MainHeader } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
@@ -227,6 +228,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               />
             </Animated.View>
           </GestureDetector>
+          <GalleryZoomOverlay plan={grid.plan} items={g.items} style={grid.overlayStyle} />
           {months.visible && !picked ? (
             <GalleryScrubber
               scrollY={months.scrollY}
