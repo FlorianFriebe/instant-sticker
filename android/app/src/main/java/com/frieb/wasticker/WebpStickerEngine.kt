@@ -40,7 +40,11 @@ object WebpStickerEngine {
     /** Source is a transparent cut-out: no corner clip and no frame border. */
     val cutout: Boolean = false,
     /** With [cutout]: sticker outline around the subject in the border colour. */
-    val subjectOutline: Boolean = false
+    val subjectOutline: Boolean = false,
+    /** "Look": colour steps applied to the image (not to frame, lines or texts). */
+    val look: List<LookOp> = emptyList(),
+    /** "Malen": lines over the image, under the texts. */
+    val strokes: List<PaintStroke> = emptyList()
   )
 
   data class EncodedStickerOutput(

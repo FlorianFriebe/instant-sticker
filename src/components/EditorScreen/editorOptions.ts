@@ -1,12 +1,14 @@
 import { Colors } from '../../theme';
-import type { AspectLock, BorderStyle, MemeFont, MemeTextStyle, Playback } from '../../types';
+import type { AspectLock, BorderStyle, LookFilter, MemeFont, MemeTextStyle, Playback } from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
-export type EditorMode = 'crop' | 'text' | 'cutout' | 'trim';
+export type EditorMode = 'crop' | 'text' | 'look' | 'paint' | 'cutout' | 'trim';
 
 const MODE_LABELS: Record<EditorMode, string> = {
   crop: 'Zuschnitt',
   text: 'Text',
+  look: 'Look',
+  paint: 'Malen',
   cutout: 'Freistellen',
   trim: 'Trimmen',
 };
@@ -18,9 +20,54 @@ export const modeLabel = (mode: EditorMode): string => MODE_LABELS[mode];
  * a text-only sticker (empty canvas) neither.
  */
 export function editorModes(isAnimated: boolean, textOnly: boolean): EditorMode[] {
-  if (textOnly) return ['crop', 'text'];
-  return isAnimated ? ['crop', 'text', 'trim'] : ['crop', 'text', 'cutout'];
+  if (textOnly) return ['crop', 'text', 'paint'];
+  return isAnimated
+    ? ['crop', 'text', 'look', 'paint', 'trim']
+    : ['crop', 'text', 'look', 'paint', 'cutout'];
 }
+
+/** "Look → Filter" tiles. */
+export const LOOK_FILTERS: { value: LookFilter; label: string }[] = [
+  { value: 'none', label: 'Original' },
+  { value: 'bw', label: 'S/W' },
+  { value: 'sepia', label: 'Sepia' },
+  { value: 'warm', label: 'Warm' },
+  { value: 'fade', label: 'Blass' },
+  { value: 'vivid', label: 'Kräftig' },
+];
+
+/** "Look → Licht": Helligkeit, Kontrast and Sättigung in % (0 = unchanged). */
+export const LOOK_RULER = {
+  min: -50,
+  max: 50,
+  step: 1,
+  reset: 0,
+  stops: [
+    { value: -50, label: '−50' },
+    { value: 0, label: '0' },
+    { value: 50, label: '+50' },
+  ],
+};
+
+/** "Malen → Stift": line width in dp on screen. */
+export const PEN_RULER = {
+  min: 2,
+  max: 40,
+  step: 1,
+  reset: 8,
+  stops: [
+    { value: 2, label: 'Fein' },
+    { value: 8, label: 'Mittel' },
+    { value: 40, label: 'Dick' },
+  ],
+};
+
+/** "Malen → Emoji": quick picks (any emoji can still be typed as a text). */
+export const PAINT_EMOJIS = [
+  '😂', '😍', '🥹', '😎', '🤔', '😭', '😡', '🥳',
+  '👍', '🙏', '👏', '💪', '❤️', '🔥', '✨', '💯',
+  '🎉', '💀', '👀', '🙈', '⭐', '☀️', '🌈', '🍕',
+];
 
 /** Fixed formats of "Zuschnitt → Format" (besides Auto, Voll and Eigenes). */
 export const FORMAT_PRESETS: { label: string; value: AspectLock; iconW: number; iconH: number }[] = [

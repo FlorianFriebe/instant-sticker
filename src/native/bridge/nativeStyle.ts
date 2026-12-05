@@ -1,6 +1,8 @@
 /** Converts editor settings into the flat keys WaStickerModule.kt reads. */
+import { lookOps, type LookOp } from '../../look/lookMath';
 import type {
   MemeTextItem,
+  PaintStroke,
   MemeTextStyle,
   StickerStyleConfig,
 } from '../../types';
@@ -35,6 +37,10 @@ export interface NativeStyleOptions {
   memeTexts: NativeMemeText[];
   cutout: boolean;
   subjectOutline: boolean;
+  /** "Look": colour steps, read by `lookOps` in BridgeArgs.kt. */
+  look: LookOp[];
+  /** "Malen": lines over the image, read by `paintStrokes` in BridgeArgs.kt. */
+  strokes: PaintStroke[];
 }
 
 function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
@@ -62,5 +68,7 @@ export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     memeTexts: cfg.texts.filter((t) => t.text.trim().length > 0).map(nativeMemeText),
     cutout: cfg.cutoutUri !== null,
     subjectOutline: cfg.subjectOutline,
+    look: lookOps(cfg.look),
+    strokes: cfg.strokes,
   };
 }

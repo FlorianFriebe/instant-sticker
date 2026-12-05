@@ -3,6 +3,8 @@ package com.frieb.wasticker
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
@@ -63,6 +65,7 @@ object StickerFrameRenderer {
     canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
 
     val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    LookColors.matrix(spec.look)?.let { imgPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix(it)) }
     val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
 
     if (outlineRadius > 0f) {
@@ -85,6 +88,7 @@ object StickerFrameRenderer {
       canvas.clipPath(clipPath)
     }
     canvas.drawBitmap(source, srcRect, dstRect, imgPaint)
+    PaintStrokes.draw(canvas, spec.strokes, source.width, source.height, srcRect, dstRect)
     canvas.restoreToCount(clipSave)
 
     if (hasBorder) {

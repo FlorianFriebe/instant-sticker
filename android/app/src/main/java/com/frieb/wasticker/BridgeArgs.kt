@@ -1,6 +1,7 @@
 package com.frieb.wasticker
 
 import android.content.Context
+import android.graphics.Color
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableArray
@@ -84,8 +85,36 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
     borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
     texts = options.memeTexts(),
     cutout = options.optBool("cutout", false),
-    subjectOutline = options.optBool("subjectOutline", false)
+    subjectOutline = options.optBool("subjectOutline", false),
+    look = options.lookOps(),
+    strokes = options.paintStrokes()
   )
+}
+
+/** "Look" steps from `look` (see src/look/lookMath.ts). */
+internal fun ReadableMap.lookOps(): List<LookOp> {
+  val arr = if (hasKey("look")) getArray("look") else null
+  arr ?: return emptyList()
+  return (0 until arr.size()).mapNotNull { i ->
+    val m = arr.getMap(i) ?: return@mapNotNull null
+    val op = m.optString("op") ?: return@mapNotNull null
+    LookOp(op, m.getDouble("amount").toFloat())
+  }
+}
+
+/** "Malen" lines from `strokes` (see PaintStroke in src/types.ts). */
+internal fun ReadableMap.paintStrokes(): List<PaintStroke> {
+  val arr = if (hasKey("strokes")) getArray("strokes") else null
+  arr ?: return emptyList()
+  return (0 until arr.size()).mapNotNull { i ->
+    val m = arr.getMap(i) ?: return@mapNotNull null
+    val pts = m.getArray("points") ?: return@mapNotNull null
+    PaintStroke(
+      color = StickerColors.parseHex(m.optString("color"), Color.WHITE),
+      width = m.getDouble("width").toFloat(),
+      points = FloatArray(pts.size()) { pts.getDouble(it).toFloat() }
+    )
+  }
 }
 
 /** Trim range, speed and playback mode of an animated sticker. */

@@ -1,0 +1,97 @@
+import React, { useRef, useState } from 'react';
+import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
+import Svg, { Polyline } from 'react-native-svg';
+import type { PaintStroke } from '../../types';
+import { strokeFromScreen } from '../EditorScreen/paintMath';
+import type { Box } from './cropMath';
+
+/** Skip points closer than this (dp) to keep strokes small. */
+const MIN_STEP = 2;
+/** A tap draws a dot: a line this long. */
+const DOT = 0.1;
+
+const toScreen = (imgBox: Box, s: PaintStroke) => {
+  const pts = s.points.map((v, i) => (i % 2 === 0 ? imgBox.left + v * imgBox.width : imgBox.top + v * imgBox.height));
+  if (pts.length === 2) pts.push(pts[0]! + DOT, pts[1]!);
+  return pts.join(',');
+};
+
+const line = (key: string, points: string, width: number, color: string) => (
+  <Polyline
+    key={key}
+    points={points}
+    fill="none"
+    stroke={color}
+    strokeWidth={width}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  />
+);
+
+/** "Malen" lines as the sticker will show them (under the crop masks). */
+export const PaintStrokesView: React.FC<{ imgBox: Box; strokes: PaintStroke[] }> = ({ imgBox, strokes }) => {
+  if (strokes.length === 0) return null;
+  const longSide = Math.max(1, imgBox.width, imgBox.height);
+  return (
+    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+      <Svg style={StyleSheet.absoluteFill}>
+        {strokes.map((s, i) => line(`s${i}`, toScreen(imgBox, s), s.width * longSide, s.color))}
+      </Svg>
+    </View>
+  );
+};
+
+interface PenLayerProps {
+  imgBox: Box;
+  color: string;
+  /** Line width in dp on screen. */
+  size: number;
+  onStroke: (stroke: PaintStroke) => void;
+}
+
+/** "Malen → Stift": touches draw a line; it is handed over normalized to the image. */
+export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke }) => {
+  const [live, setLive] = useState<number[]>([]);
+  const points = useRef<number[]>([]);
+
+  const add = (e: GestureResponderEvent) => {
+    const x = e.nativeEvent.locationX;
+    const y = e.nativeEvent.locationY;
+    const p = points.current;
+    const n = p.length;
+    if (n >= 2 && Math.hypot(x - p[n - 2]!, y - p[n - 1]!) < MIN_STEP) return;
+    points.current = [...p, x, y];
+    setLive(points.current);
+  };
+
+  const finish = () => {
+    const p = points.current;
+    points.current = [];
+    setLive([]);
+    if (p.length < 2) return;
+    onStroke(strokeFromScreen(p, imgBox, size, color));
+  };
+
+  const livePts = live.length === 2 ? [...live, live[0]! + DOT, live[1]!] : live;
+
+  return (
+    <View
+      style={StyleSheet.absoluteFill}
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={(e) => {
+        points.current = [];
+        add(e);
+      }}
+      onResponderMove={add}
+      onResponderRelease={finish}
+      onResponderTerminate={finish}
+      accessibilityLabel="Malfläche"
+    >
+      <View style={StyleSheet.absoluteFill} pointerEvents="none">
+        <Svg style={StyleSheet.absoluteFill}>{livePts.length >= 2 ? line('live', livePts.join(','), size, color) : null}</Svg>
+      </View>
+    </View>
+  );
+};

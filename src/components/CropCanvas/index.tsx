@@ -10,7 +10,10 @@ import type {
   BorderStyle,
   LoadedMedia,
   NormalizedCrop,
+  PaintStroke,
 } from '../../types';
+import type { LookFilterStyle } from '../../look/lookMath';
+import { PaintStrokesView, PenLayer } from './PaintLayer';
 import { BrushLayer } from './BrushLayer';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
@@ -59,6 +62,12 @@ interface CropCanvasProps {
     pendingStrokes: BrushStroke[];
     onStroke: (stroke: BrushStroke) => void;
   } | null;
+  /** "Look": colour filter of the picture (React Native `filter`, Android 12+). */
+  lookFilter?: LookFilterStyle;
+  /** "Malen" lines, shown in every tab. */
+  strokes?: PaintStroke[];
+  /** "Malen → Stift": when set, touches draw instead of cropping. */
+  pen?: { color: string; size: number; onStroke: (stroke: PaintStroke) => void } | null;
   videoRenderer?: (frameStyle: {
     width: number;
     height: number;
@@ -89,6 +98,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   subjectOutline = null,
   cutoutBackdrop = null,
   brush = null,
+  lookFilter,
+  strokes = [],
+  pen = null,
   videoRenderer,
 }) => {
   const {
@@ -118,6 +130,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     <View style={styles.root} onLayout={onLayout}>
       {imgBox.width > 0 && imgBox.height > 0 && (
         <>
+          <View style={[StyleSheet.absoluteFill, lookFilter && lookFilter.length > 0 ? { filter: lookFilter } : null]} pointerEvents="none">
           {media.kind === 'video' && videoRenderer ? (
             videoRenderer(imgBox)
           ) : (
@@ -165,6 +178,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               />
             </>
           )}
+          </View>
+
+          <PaintStrokesView imgBox={imgBox} strokes={strokes} />
 
           <CropMasks imgBox={imgBox} cropPx={cropPx} />
 
@@ -194,6 +210,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             onChangeBox={onChangeTextBox}
             onUnstretch={onUnstretchText}
           />
+
+          {pen ? <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} onStroke={pen.onStroke} /> : null}
 
           {brush ? (
             <BrushLayer

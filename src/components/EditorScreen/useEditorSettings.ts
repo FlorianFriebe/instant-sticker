@@ -4,6 +4,7 @@ import type {
   AspectLock,
   LoadedMedia,
   NormalizedCrop,
+  PaintStroke,
   Playback,
   StickerStyleConfig,
 } from '../../types';
@@ -15,6 +16,8 @@ import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation 
 import { useEditorSource } from './useEditorSource';
 import { useMyStyle } from './useMyStyle';
 import { useEditHistory } from './useEditHistory';
+import { useLookAndPaint } from './useLookAndPaint';
+import { mirrorStroke, turnStrokeClockwise } from './paintMath';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -56,6 +59,7 @@ export function useEditorSettings(media: LoadedMedia) {
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
   const memeTexts = useMemeTexts(textOnly);
+  const art = useLookAndPaint();
 
   const [trimStartMs, setTrimStartMs] = useState(0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
@@ -147,10 +151,15 @@ export function useEditorSettings(media: LoadedMedia) {
    * crop follows so it still covers the same part of the image. A cut-out is
    * made again on the new picture.
    */
-  const reorient = (next: Orientation, mapCrop: (c: NormalizedCrop) => NormalizedCrop) => {
+  const reorient = (
+    next: Orientation,
+    mapCrop: (c: NormalizedCrop) => NormalizedCrop,
+    mapStroke: (s: PaintStroke) => PaintStroke
+  ) => {
     if (isAnimated) return;
     void pic.orient(next, (picture) => {
       cutout.reset();
+      art.setStrokes((prev) => prev.map(mapStroke));
       setCrop((prev) => {
         const mapped = mapCrop(prev);
         return aspectLock === 'free'
@@ -187,6 +196,8 @@ export function useEditorSettings(media: LoadedMedia) {
       borderWidthPx,
       borderColor,
       texts: memeTexts.texts,
+      look: art.look,
+      strokes: art.strokes,
       trimStartMs,
       trimEndMs,
       speedMultiplier,
@@ -199,6 +210,8 @@ export function useEditorSettings(media: LoadedMedia) {
       setBorderWidthPx(v.borderWidthPx);
       setBorderColor(v.borderColor);
       memeTexts.replaceAll(v.texts);
+      art.setLook(v.look);
+      art.setStrokes(v.strokes);
       setTrimStartMs(v.trimStartMs);
       setTrimEndMs(v.trimEndMs);
       setSpeedMultiplier(v.speedMultiplier);
@@ -226,6 +239,8 @@ export function useEditorSettings(media: LoadedMedia) {
     texts: memeTexts.texts,
     cutoutUri: cutout.activeUri,
     subjectOutline: cut && cutout.outlinePx > 0,
+    look: art.look,
+    strokes: art.strokes,
     trimStartMs,
     trimEndMs,
     speedMultiplier,
@@ -237,8 +252,8 @@ export function useEditorSettings(media: LoadedMedia) {
     source,
     orientation: pic.orientation,
     orienting: pic.busy,
-    turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise),
-    mirror: () => reorient(mirror(pic.orientation), mirrorCrop),
+    turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise, turnStrokeClockwise),
+    mirror: () => reorient(mirror(pic.orientation), mirrorCrop, mirrorStroke),
     makeStill,
     mode,
     setMode: (next: EditorMode) => {
@@ -269,6 +284,7 @@ export function useEditorSettings(media: LoadedMedia) {
     recentColors,
     rememberColor,
     memeTexts,
+    art,
     myStyle,
     history,
     trimStartMs,
