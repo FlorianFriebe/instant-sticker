@@ -11,12 +11,17 @@ import java.util.zip.ZipOutputStream
 object PackShare {
 
   enum class Mode {
-    PACK_FILE, ALL_STICKERS, GIF_ZIP;
+    PACK_FILE,
+    ALL_STICKERS,
+    GIF_ZIP,
+    TELEGRAM,
+    ;
 
     companion object {
       fun from(value: String?): Mode = when (value) {
         "stickers" -> ALL_STICKERS
         "gifZip" -> GIF_ZIP
+        "telegram" -> TELEGRAM
         else -> PACK_FILE
       }
     }
@@ -75,6 +80,23 @@ object PackShare {
           }
         }
         StickerShare.shareFiles(context, listOf(out), "application/zip", target, "Pack teilen")
+      }
+      Mode.TELEGRAM -> {
+        // Telegram imports static WebP/PNG only: animated stickers go as their first frame.
+        val files = stickers.mapIndexed { i, s ->
+          val src = File(srcDir, s.fileName)
+          if (pack.animated) {
+            val out = File(dir, "${base}_${i + 1}.png")
+            val frame = android.graphics.BitmapFactory.decodeFile(src.absolutePath)
+              ?: throw IllegalStateException("Sticker ${i + 1} konnte nicht gelesen werden.")
+            out.outputStream().use { frame.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            frame.recycle()
+            out
+          } else {
+            src.copyTo(File(dir, "${base}_${i + 1}.webp"), overwrite = true)
+          }
+        }
+        TelegramImport.intent(context, files, stickers.map { it.emojis })
       }
     }
   }

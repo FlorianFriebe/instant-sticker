@@ -36,7 +36,7 @@ object StickerShare {
     "telegram" to listOf("org.telegram.messenger", "org.telegram.messenger.web")
   )
 
-  private fun authority(context: Context) = "${context.packageName}.share"
+  fun authority(context: Context) = "${context.packageName}.share"
 
   /** Writes each sticker in [format] to a fresh share cache folder, in order. Blocking. */
   fun exportAll(context: Context, packId: String, fileNames: List<String>, format: Format): List<File> {
@@ -117,7 +117,7 @@ object StickerShare {
     }
   }
 
-  private fun clipDataOf(uris: List<Uri>): ClipData? {
+  fun clipDataOf(uris: List<Uri>): ClipData? {
     if (uris.isEmpty()) return null
     val clip = ClipData.newRawUri(null, uris[0])
     uris.drop(1).forEach { clip.addItem(ClipData.Item(it)) }

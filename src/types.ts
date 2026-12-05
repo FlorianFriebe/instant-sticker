@@ -196,7 +196,8 @@ export type ShareFormat = 'sticker' | 'gif' | 'image';
 export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
 
 /** "Pack teilen": pack file for Instant-Sticker, all stickers into one chat, or GIFs as ZIP. */
-export type PackShareMode = 'packFile' | 'stickers' | 'gifZip';
+/** 'telegram': imports the pack into Telegram as a new sticker set (Telegram's import API). */
+export type PackShareMode = 'packFile' | 'stickers' | 'gifZip' | 'telegram';
 
 /** Ask the Packs tab to show one sticker large (homescreen widget); `at` makes each tap new. */
 export interface StickerOpenRequest {
