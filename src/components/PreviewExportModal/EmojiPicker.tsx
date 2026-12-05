@@ -7,20 +7,24 @@ const EMOJIS = ['😂', '💀', '😭', '🔥', '❤️', '👀'];
 
 interface EmojiPickerProps {
   selectedEmoji: string;
+  /** Emojis that fit the sticker's text; shown first. */
+  suggested?: string[];
   onSelectEmoji: (emoji: string) => void;
 }
 
-/** Emoji tag that WhatsApp uses for sticker search. */
+/** Emoji tag that WhatsApp uses for sticker search; suggestions from the text come first. */
 export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   selectedEmoji,
+  suggested = [],
   onSelectEmoji,
 }) => {
   const { colors } = useTheme();
+  const shown = [...new Set([...suggested, ...EMOJIS])].slice(0, EMOJIS.length);
   return (
     <View style={[styles.row, { backgroundColor: colors.segment }]}>
       <Text style={[styles.label, { color: colors.textPrimary }]}>Emoji-Tag</Text>
       <View style={styles.emojis}>
-        {EMOJIS.map((em) => {
+        {shown.map((em) => {
           const active = selectedEmoji === em;
           return (
             <Pressable

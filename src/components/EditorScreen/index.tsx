@@ -277,6 +277,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         packs={packs}
         selectedPackId={ex.selectedPackId}
         selectedEmoji={ex.selectedEmoji}
+        suggestedEmojis={ex.suggestedEmojis}
         saving={ex.saving}
         saveResult={ex.saveResult}
         canDeleteOriginal={ex.canDeleteOriginal}

@@ -31,6 +31,8 @@ interface PreviewExportModalProps {
   packs: StickerPackInfo[];
   selectedPackId: string | null;
   selectedEmoji: string;
+  /** Emoji tags that fit the sticker's text. */
+  suggestedEmojis: string[];
   saving: boolean;
   saveResult: CreateStickerResult | null;
   canDeleteOriginal: boolean;
@@ -75,6 +77,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   packs,
   selectedPackId,
   selectedEmoji,
+  suggestedEmojis,
   saving,
   saveResult,
   canDeleteOriginal,
@@ -173,7 +176,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
               onChangeNewPackName={setNewPackName}
               onCreate={handleCreate}
             />
-            <EmojiPicker selectedEmoji={selectedEmoji} onSelectEmoji={onSelectEmoji} />
+            <EmojiPicker selectedEmoji={selectedEmoji} suggested={suggestedEmojis} onSelectEmoji={onSelectEmoji} />
             <SaveButton busy={saving || saveResult != null} onSave={onSave} />
           </BottomSheet>
 
