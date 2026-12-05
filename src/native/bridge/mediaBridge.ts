@@ -148,6 +148,11 @@ export const mediaBridge = {
     return requireNative().getClipboardMedia();
   },
 
+  /** "Als Standbild": the frame at `atMs` of a video or GIF as a PNG photo. */
+  async extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia> {
+    return requireNative().extractStillFrame(uri, kind, Math.max(0, Math.round(atMs)));
+  },
+
   /**
    * "Drehen" / "Spiegeln": copy of the photo, mirrored left/right first (when `flipH`)
    * and then turned `quarterTurns` × 90° clockwise. Always pass the original `uri`.

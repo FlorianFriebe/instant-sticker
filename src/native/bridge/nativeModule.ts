@@ -75,6 +75,7 @@ export interface NativeWaStickerModuleType {
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createTextCanvas(): Promise<LoadedMedia>;
   getClipboardMedia(): Promise<LoadedMedia | null>;
+  extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia>;
   orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia>;
   createAndAddSticker(options: {
     uri: string;

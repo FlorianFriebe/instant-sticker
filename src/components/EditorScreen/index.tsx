@@ -248,6 +248,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             parkedMs={s.parkedMs}
             onPark={s.setParkedMs}
             canPlay={media.kind === 'video'}
+            onMakeStill={s.makeStill}
+            stillBusy={s.orienting}
           />
         )}
       </ToolSheet>

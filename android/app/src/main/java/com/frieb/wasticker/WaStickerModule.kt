@@ -163,6 +163,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** "Als Standbild": the frame at [atMs] of a video or GIF as a photo, inspected like any media. */
+  @ReactMethod
+  fun extractStillFrame(uriString: String, kind: String, atMs: Double, promise: Promise) =
+    async(promise, "STILL_ERR") {
+      val file = StillFrame.write(reactContext, Uri.parse(uriString), kind, atMs.toLong())
+      MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
   /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
   @ReactMethod
   fun orientImage(uriString: String, quarterTurns: Int, flipH: Boolean, promise: Promise) =

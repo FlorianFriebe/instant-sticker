@@ -11,15 +11,8 @@ import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './useCutout';
 import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
 import { useMemeTexts } from './useMemeTexts';
-import {
-  isOriented,
-  mirror,
-  mirrorCrop,
-  NO_ORIENTATION,
-  turnClockwise,
-  turnCropClockwise,
-  type Orientation,
-} from './orientMath';
+import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './orientMath';
+import { useEditorSource } from './useEditorSource';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -32,7 +25,11 @@ const MAX_RECENT_COLORS = 3;
  * plus smart auto-crop and timeline thumbnails loaded when the media opens.
  */
 export function useEditorSettings(media: LoadedMedia) {
-  const isAnimated = media.kind === 'gif' || media.kind === 'video';
+  /** Picture being edited: turned copy, still frame, or `media` itself. */
+  const pic = useEditorSource(media);
+  const source = pic.source;
+  const isAnimated = source.kind === 'gif' || source.kind === 'video';
+  const openedAnimated = media.kind === 'gif' || media.kind === 'video';
 
   const textOnly = media.textOnly === true;
   const [mode, setMode] = useState<EditorMode>(textOnly ? 'text' : 'crop');
@@ -53,11 +50,6 @@ export function useEditorSettings(media: LoadedMedia) {
   const [customAspect, setCustomAspect] = useState(DEFAULT_CUSTOM_ASPECT);
   /** Own colours (hex field or picker) in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
-
-  /** "Drehen": the photo as edited (a turned/mirrored copy of `media`, or `media` itself). */
-  const [source, setSource] = useState<LoadedMedia>(media);
-  const [orientation, setOrientation] = useState<Orientation>(NO_ORIENTATION);
-  const [orienting, setOrienting] = useState(false);
 
   const memeTexts = useMemeTexts(textOnly);
 
@@ -99,7 +91,7 @@ export function useEditorSettings(media: LoadedMedia) {
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {
-    if (!isAnimated) return;
+    if (!openedAnimated) return;
     let active = true;
     WaStickerBridge.getTimelineThumbnails(media.uri, media.kind, 8)
       .then((thumbs) => {
@@ -109,7 +101,7 @@ export function useEditorSettings(media: LoadedMedia) {
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind, isAnimated]);
+  }, [media.uri, media.kind, openedAnimated]);
 
   const borderStyle = borderStyleFor(borderWidthPx, borderColor);
 
@@ -148,27 +140,26 @@ export function useEditorSettings(media: LoadedMedia) {
    * crop follows so it still covers the same part of the image. A cut-out is
    * made again on the new picture.
    */
-  const reorient = async (next: Orientation, mapCrop: (c: NormalizedCrop) => NormalizedCrop) => {
-    if (orienting || isAnimated) return;
-    setOrienting(true);
-    try {
-      const nextSource = isOriented(next)
-        ? await WaStickerBridge.orientImage(media.uri, next.turns, next.flipH)
-        : media;
+  const reorient = (next: Orientation, mapCrop: (c: NormalizedCrop) => NormalizedCrop) => {
+    if (isAnimated) return;
+    void pic.orient(next, (picture) => {
       cutout.reset();
-      setOrientation(next);
-      setSource({ ...nextSource, displayName: media.displayName, fromShareIntent: media.fromShareIntent });
       setCrop((prev) => {
         const mapped = mapCrop(prev);
         return aspectLock === 'free'
           ? mapped
-          : fitCropToAspectLock(mapped, nextSource.width, nextSource.height, aspectLock);
+          : fitCropToAspectLock(mapped, picture.width, picture.height, aspectLock);
       });
-    } catch {
-      // Outside Android or unreadable photo: keep the picture as it is.
-    } finally {
-      setOrienting(false);
-    }
+    });
+  };
+
+  /** "Als Standbild": continue with the frame at `atMs` as a photo, in "Zuschnitt". */
+  const makeStill = (atMs: number) => {
+    if (!isAnimated) return;
+    void pic.makeStill(atMs, () => {
+      setParkedMs(null);
+      setMode('crop');
+    });
   };
 
   const rememberColor = (hex: string) =>
@@ -199,10 +190,11 @@ export function useEditorSettings(media: LoadedMedia) {
   return {
     isAnimated,
     source,
-    orientation,
-    orienting,
-    turn: () => reorient(turnClockwise(orientation), turnCropClockwise),
-    mirror: () => reorient(mirror(orientation), mirrorCrop),
+    orientation: pic.orientation,
+    orienting: pic.busy,
+    turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise),
+    mirror: () => reorient(mirror(pic.orientation), mirrorCrop),
+    makeStill,
     mode,
     setMode: (next: EditorMode) => {
       // A paused playhead only belongs to "Trimmen"; other tools see the video play.

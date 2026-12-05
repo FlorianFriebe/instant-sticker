@@ -1,17 +1,17 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Pause, Play } from 'phosphor-react-native';
+import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from 'phosphor-react-native';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { Playback } from '../../types';
-import { ScrubRuler, SegmentedTabs } from '../ui';
+import { Button, ScrubRuler, SegmentedTabs } from '../ui';
 import { formatSpeed, formatTime } from './editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from './editorOptions';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
 import { edgeAtPlayhead } from './trimMath';
 
-export type TrimTab = 'speed' | 'playback';
+export type TrimTab = 'speed' | 'playback' | 'still';
 
 interface TrimToolsProps {
   durationMs: number;
@@ -34,6 +34,9 @@ interface TrimToolsProps {
   onPark: (ms: number | null) => void;
   /** Only videos can be paused in the editor (GIFs just loop). */
   canPlay: boolean;
+  /** "Als Standbild": continue with the frame at this time as a photo. */
+  onMakeStill: (atMs: number) => void;
+  stillBusy: boolean;
 }
 
 const ICON = 15;
@@ -42,7 +45,8 @@ const FPS_LABEL = '30 fps';
 
 /**
  * "Trimmen": filmstrip with handles (hold one for frame-by-frame), then
- * sub-tabs Tempo (ruler 0.5–2×) and Abspielen (loop, bounce, once).
+ * sub-tabs Tempo (ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild
+ * (one frame as a static sticker).
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
@@ -97,11 +101,24 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             options={[
               { value: 'speed', label: 'Tempo', icon: icon(Gauge) },
               { value: 'playback', label: 'Abspielen', icon: icon(ArrowsClockwise) },
+              { value: 'still', label: 'Standbild', icon: icon(ImageIcon) },
             ]}
             value={p.tab}
             onChange={p.onSelectTab}
           />
-          {p.tab === 'speed' ? (
+          {p.tab === 'still' ? (
+            <>
+              <Button
+                label={`Bild bei ${formatTime(p.parkedMs ?? p.playheadMs, 1)} nehmen`}
+                icon={<ImageIcon size={18} color={colors.accentOn} weight="bold" />}
+                onPress={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)}
+                loading={p.stillBusy}
+              />
+              <Text style={[styles.hint, { color: colors.textSecondary }]}>
+                Pausieren oder weiße Linie ziehen, dann wird daraus ein Sticker ohne Bewegung, auch zum Freistellen.
+              </Text>
+            </>
+          ) : p.tab === 'speed' ? (
             <ScrubRuler
               value={p.speedMultiplier}
               min={SPEED_RULER.min}
