@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { createSlotStore } from './zoomSlots';
 import type { LayoutChangeEvent } from 'react-native';
 import { usePinchGesture } from 'react-native-gesture-handler';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -31,9 +32,6 @@ interface GalleryColumnsOptions {
   scrollTo: (offset: number) => void;
 }
 
-/** Two drawn grids besides the list: even column counts in slot 0, odd ones in slot 1. */
-type Slots = [ZoomPlan | null, ZoomPlan | null];
-
 /**
  * Gallery columns, changed with two fingers like a phone gallery: while pinching, the grid
  * scales around the fingers and cross-fades into the next grid; spreading further goes on to
@@ -46,7 +44,8 @@ type Slots = [ZoomPlan | null, ZoomPlan | null];
 export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOptions) {
   const [columns, setColumns] = useState(GALLERY_COLUMNS);
   const [pinching, setPinching] = useState(false);
-  const [slots, setSlots] = useState<Slots>([null, null]);
+  // Outside React state: a step during the pinch redraws only the overlays, never the list.
+  const [slots] = useState(createSlotStore);
   /** Where the next list opens after a step, and how many tiles it renders up to there. */
   const [openAt, setOpenAt] = useState<{ offset: number; items: number } | null>(null);
   const plans = useRef(new Map<number, ZoomPlan>());
@@ -88,13 +87,9 @@ export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOption
 
   /** The pinch is between grids `lo` and `hi`: put them into their slots (the list draws `from`). */
   const showSlots = (lo: number, hi: number, from: number) => {
-    setSlots((prev) => {
-      const next: Slots = [prev[0], prev[1]];
-      for (const n of [lo, hi]) {
-        if (n !== from) next[n % 2] = plans.current.get(n) ?? null;
-      }
-      return next[0] === prev[0] && next[1] === prev[1] ? prev : next;
-    });
+    for (const n of [lo, hi]) {
+      if (n !== from) slots.set(n % 2, plans.current.get(n) ?? null);
+    }
   };
 
   /** The pinch settled on another grid: switch the list; the slot stays until the list is in place. */
@@ -110,7 +105,7 @@ export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOption
     WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(to)).catch(() => undefined);
   };
 
-  const reset = () => setSlots([null, null]);
+  const reset = () => slots.clear();
 
   const pinch = usePinchGesture({
     onActivate: (e) => {

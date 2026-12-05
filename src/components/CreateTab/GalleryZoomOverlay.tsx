@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { Image, StyleSheet } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import type { ViewStyle } from 'react-native';
@@ -6,6 +6,7 @@ import { useTheme } from '../../ThemeContext';
 import { Radii, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { tileSizeFor, TILE_GAP, type ZoomPlan } from './galleryLayout';
+import type { SlotStore } from './zoomSlots';
 
 interface GalleryZoomOverlayProps {
   plan: ZoomPlan | null;
@@ -15,7 +16,7 @@ interface GalleryZoomOverlayProps {
 }
 
 /** A grid the pinch passes through, drawn over the list while the fingers move. */
-export const GalleryZoomOverlay: React.FC<GalleryZoomOverlayProps> = ({ plan, items, style }) => {
+const GalleryZoomOverlay: React.FC<GalleryZoomOverlayProps> = React.memo(({ plan, items, style }) => {
   const { colors } = useTheme();
   const size = plan ? tileSizeFor(plan.to) : 0;
   const pitch = size + TILE_GAP;
@@ -27,6 +28,8 @@ export const GalleryZoomOverlay: React.FC<GalleryZoomOverlayProps> = ({ plan, it
               key={item.id}
               source={{ uri: item.uri }}
               resizeMode="cover"
+              // Decode at tile size: full photos made the pinch stutter and the tiles stay grey.
+              resizeMethod="resize"
               style={[
                 styles.tile,
                 {
@@ -41,6 +44,24 @@ export const GalleryZoomOverlay: React.FC<GalleryZoomOverlayProps> = ({ plan, it
           ))
         : null}
     </Animated.View>
+  );
+});
+GalleryZoomOverlay.displayName = 'GalleryZoomOverlay';
+
+interface GalleryZoomSlotsProps {
+  slots: SlotStore;
+  items: GalleryMediaItem[];
+  styles: readonly [AnimatedStyle<ViewStyle>, AnimatedStyle<ViewStyle>];
+}
+
+/** Both overlay slots; only they re-render when the pinch passes a step. */
+export const GalleryZoomSlots: React.FC<GalleryZoomSlotsProps> = ({ slots, items, styles: slotStyles }) => {
+  const [even, odd] = useSyncExternalStore(slots.subscribe, slots.get);
+  return (
+    <>
+      <GalleryZoomOverlay plan={even} items={items} style={slotStyles[0]} />
+      <GalleryZoomOverlay plan={odd} items={items} style={slotStyles[1]} />
+    </>
   );
 };
 
