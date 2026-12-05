@@ -19,6 +19,7 @@ import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { LookTools } from './LookTools';
 import { PaintTools } from './PaintTools';
+import { FrameCutoutTools } from './FrameCutoutTools';
 import { previewFilter } from '../../look/lookMath';
 import { ToolSheet } from './ToolSheet';
 import { TrimTools } from './TrimTools';
@@ -275,6 +276,19 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
         {s.mode === 'cutout' && s.cutout.available && (
           <CutoutTools cutout={s.cutout} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
+        )}
+
+        {s.mode === 'cutout' && isAnimated && (
+          <FrameCutoutTools
+            on={art.frameCutout}
+            onToggle={art.setFrameCutout}
+            outlinePx={art.frameOutlinePx}
+            onChangeOutline={art.setFrameOutlinePx}
+            outlineColor={art.frameOutlineColor}
+            onSelectOutlineColor={art.setFrameOutlineColor}
+            recentColors={s.recentColors}
+            onRememberColor={s.rememberColor}
+          />
         )}
 
         {s.mode === 'trim' && isAnimated && (

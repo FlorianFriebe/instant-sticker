@@ -21,6 +21,7 @@ export function progressText(p: ExportProgressEvent | null, isAnimated: boolean)
   if (!isAnimated) return 'Wird gespeichert …';
   if (!p || p.total === 0) return 'Bilder werden gelesen …';
   if (p.phase === 'read') return `Bilder werden gelesen · Frame ${p.done} von ${p.total}`;
+  if (p.phase === 'cutout') return `Freistellen · Frame ${p.done} von ${p.total}`;
   if (p.phase === 'crop') return `Zuschneiden · Frame ${p.done} von ${p.total}`;
   if (p.phase === 'shrink') return `Unter 500 KB bringen · Frame ${p.done} von ${p.total}`;
   return `Frame ${p.done} von ${p.total}`;

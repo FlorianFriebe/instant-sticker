@@ -93,6 +93,34 @@ object SubjectCutout {
   }
 
   /**
+   * "Freistellen" for videos and GIFs: every frame cut out on its own with one segmenter.
+   * The input bitmaps are recycled; a frame without a subject becomes fully transparent.
+   * Blocking; [onFrame] gets (done, total).
+   */
+  fun cutFrames(frames: List<Pair<Bitmap, Int>>, onFrame: (Int, Int) -> Unit = { _, _ -> }): List<Pair<Bitmap, Int>> {
+    val segmenter = try {
+      SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
+    } catch (e: Exception) {
+      throw CutoutException("CUTOUT_UNAVAILABLE", "Freistellen ist auf diesem Gerät gerade nicht verfügbar.")
+    }
+    try {
+      return frames.mapIndexed { i, (bmp, dur) ->
+        val fg = try {
+          Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), 30, TimeUnit.SECONDS).foregroundBitmap
+        } catch (_: Exception) {
+          null
+        }
+        val out = fg ?: Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
+        if (out !== bmp && !bmp.isRecycled) bmp.recycle()
+        onFrame(i + 1, frames.size)
+        out to dur
+      }
+    } finally {
+      segmenter.close()
+    }
+  }
+
+  /**
    * Fully transparent cut-out of the image's size, for "Selbst": the user paints the subject
    * in with the brush ("Behalten"). Cached per source URI. Blocking.
    */
@@ -134,9 +162,14 @@ object SubjectCutout {
     val original: Bitmap? = if (needsOriginal) {
       val decoded = MediaFrames.decodeOrientedBitmap(context, sourceUri)
         ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
-      if (decoded.width == w && decoded.height == h) decoded
-      else Bitmap.createScaledBitmap(decoded, w, h, true).also { if (it !== decoded) decoded.recycle() }
-    } else null
+      if (decoded.width == w && decoded.height == h) {
+        decoded
+      } else {
+        Bitmap.createScaledBitmap(decoded, w, h, true).also { if (it !== decoded) decoded.recycle() }
+      }
+    } else {
+      null
+    }
 
     val canvas = Canvas(result)
     val erasePaint = strokePaint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.CLEAR) }

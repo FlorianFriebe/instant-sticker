@@ -229,16 +229,22 @@ export function useEditorSettings(media: LoadedMedia) {
    * Render settings as sent to the native renderer. A cut-out has no frame: its
    * outline ("Freistellen → Kontur") travels as border width and colour.
    */
-  const cut = cutout.active;
+  const frameCut = isAnimated && art.frameCutout;
+  const outline = cutout.active
+    ? { px: cutout.outlinePx, color: cutout.outlineColor }
+    : frameCut
+      ? { px: art.frameOutlinePx, color: art.frameOutlineColor }
+      : null;
   const styleConfig: StickerStyleConfig = {
     crop,
     cornerRadiusRatio,
-    borderStyle: cut ? borderStyleFor(cutout.outlinePx, cutout.outlineColor) : borderStyle,
-    borderWidthPx: cut ? cutout.outlinePx : borderWidthPx,
-    borderColor: cut ? cutout.outlineColor : borderColor,
+    borderStyle: outline ? borderStyleFor(outline.px, outline.color) : borderStyle,
+    borderWidthPx: outline ? outline.px : borderWidthPx,
+    borderColor: outline ? outline.color : borderColor,
     texts: memeTexts.texts,
     cutoutUri: cutout.activeUri,
-    subjectOutline: cut && cutout.outlinePx > 0,
+    cutoutFrames: frameCut,
+    subjectOutline: outline != null && outline.px > 0,
     look: art.look,
     strokes: art.strokes,
     trimStartMs,

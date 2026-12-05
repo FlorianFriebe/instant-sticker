@@ -5,7 +5,7 @@ import { PEN_RULER } from './editorOptions';
 import type { LookTab } from './LookTools';
 import type { PaintTab } from './PaintTools';
 
-/** State of the "Look" and "Malen" tabs: colour look, drawn lines and the pen. */
+/** State of "Look", "Malen" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out. */
 export function useLookAndPaint() {
   const [look, setLook] = useState<LookSettings>(NEUTRAL_LOOK);
   const [lookTab, setLookTab] = useState<LookTab>('filter');
@@ -14,6 +14,10 @@ export function useLookAndPaint() {
   const [penColor, setPenColor] = useState('#FF6117');
   /** Pen width in dp on screen. */
   const [penSize, setPenSize] = useState(PEN_RULER.reset);
+  /** "Freistellen" on a video or GIF: every frame is cut out when saving. */
+  const [frameCutout, setFrameCutout] = useState(false);
+  const [frameOutlinePx, setFrameOutlinePx] = useState(0);
+  const [frameOutlineColor, setFrameOutlineColor] = useState('#FFFFFF');
 
   return {
     look,
@@ -32,6 +36,12 @@ export function useLookAndPaint() {
     setPenColor,
     penSize,
     setPenSize,
+    frameCutout,
+    setFrameCutout,
+    frameOutlinePx,
+    setFrameOutlinePx,
+    frameOutlineColor,
+    setFrameOutlineColor,
   };
 }
 

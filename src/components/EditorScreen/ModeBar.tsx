@@ -52,6 +52,7 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes }) =
                 numberOfLines={1}
                 style={[
                   styles.label,
+                  modes.length > 5 ? styles.labelSmall : null,
                   {
                     color: active ? colors.textPrimary : colors.textSecondary,
                     fontFamily: active ? Fonts.semibold : Fonts.medium,
@@ -87,6 +88,8 @@ const styles = StyleSheet.create({
     paddingBottom: Space.sm + UNDERLINE_HEIGHT,
   },
   label: { fontSize: FontSize.body },
+  /** Six tabs (videos): a size smaller so every label fits on one line. */
+  labelSmall: { fontSize: FontSize.sm },
   underline: {
     position: 'absolute',
     left: 0,

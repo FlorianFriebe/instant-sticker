@@ -158,6 +158,8 @@ export interface StickerStyleConfig {
   texts: MemeTextItem[];
   /** "Freistellen": PNG of the subject on transparent background, used instead of the media. */
   cutoutUri: string | null;
+  /** Video or GIF: every frame is cut out on its own when saving (ML Kit). */
+  cutoutFrames: boolean;
   /** With a cut-out: sticker outline around the subject in the border colour. */
   subjectOutline: boolean;
   look: LookSettings;
@@ -236,7 +238,7 @@ export interface StickerPackInfo {
 export interface ExportProgressEvent {
   /** 0–1 over the whole export. */
   fraction: number;
-  phase: 'read' | 'crop' | 'encode' | 'shrink';
+  phase: 'read' | 'cutout' | 'crop' | 'encode' | 'shrink';
   /** Frames done and total in this phase (both 0 before reading starts). */
   done: number;
   total: number;

@@ -68,7 +68,7 @@ export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
   return {
     borderColor: cfg.borderColor,
     memeTexts: cfg.texts.filter((t) => t.text.trim().length > 0).map(nativeMemeText),
-    cutout: cfg.cutoutUri !== null,
+    cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
     subjectOutline: cfg.subjectOutline,
     look: lookOps(cfg.look),
     strokes: cfg.strokes,
