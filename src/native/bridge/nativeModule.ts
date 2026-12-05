@@ -31,6 +31,7 @@ export interface NativeWaStickerModuleType {
     fromSec: number,
     toSec: number
   ): Promise<GalleryPageResult>;
+  getGalleryThumbnails(uris: string[]): Promise<string[]>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
   createBlankCutout(uri: string): Promise<SubjectCutoutResult>;

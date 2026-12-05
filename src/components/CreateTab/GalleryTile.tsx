@@ -11,6 +11,8 @@ import { mediaLabel } from './mediaLabel';
 
 interface GalleryTileProps {
   item: GalleryMediaItem;
+  /** Image to draw (thumbnail, or the photo when there is none); null while it loads. */
+  source: string | null;
   onPress: () => void;
   /** Long press starts picking several. */
   onLongPress?: () => void;
@@ -28,6 +30,7 @@ const FAV_SIZE = 22;
 /** One rounded square in the gallery grid. */
 export const GalleryTile: React.FC<GalleryTileProps> = ({
   item,
+  source,
   onPress,
   onLongPress,
   pickedNumber = null,
@@ -52,8 +55,8 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
           pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
         ]}
       >
-        {/* Decoded at tile size, not as the full photo: keeps scrolling and zooming smooth. */}
-        <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" resizeMethod="resize" />
+        {/* Decoded at tile size, never as the full photo: keeps scrolling and zooming smooth. */}
+        {source ? <Image source={{ uri: source }} style={styles.img} resizeMode="cover" resizeMethod="resize" /> : null}
         {item.isFavorite && (
           <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
             <Heart size={11} color={colors.mediaBadgeText} weight="fill" />

@@ -148,6 +148,12 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     GalleryMediaQuery.queryPage(reactContext, filter, sortAsc, limit, offset, fromSec.toLong(), toSec.toLong())
   }
 
+  /** Small cached tiles for gallery items (Android thumbnails), "" where there is none. */
+  @ReactMethod
+  fun getGalleryThumbnails(uris: ReadableArray, promise: Promise) = async(promise, "THUMB_ERR") {
+    Arguments.fromList(GalleryThumbnails.forUris(reactContext, uris.toStringList()))
+  }
+
   @ReactMethod
   fun inspectMedia(uriString: String, promise: Promise) = async(promise, "INSPECT_ERR") {
     MediaInspector.inspect(reactContext, Uri.parse(uriString)).toWritableMap()
