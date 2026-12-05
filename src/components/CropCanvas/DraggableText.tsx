@@ -41,6 +41,8 @@ interface DraggableTextProps {
   onChange: (box: MemeTextBox) => void;
   onUnstretch: () => void;
   onGuides: (guides: Guides | null) => void;
+  /** A finger is on this text (true) or was lifted (false): the effect preview pauses meanwhile. */
+  onTouch: (touching: boolean) => void;
 }
 
 interface DragStart {
@@ -82,6 +84,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   onChange,
   onUnstretch,
   onGuides,
+  onTouch,
 }) => {
   const { colors } = useTheme();
   const drag = useRef<DragStart | null>(null);
@@ -93,6 +96,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const { box } = item;
 
   const begin = (e: GestureResponderEvent) => {
+    onTouch(true);
     drag.current = { box: box, pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY, moved: false };
   };
   const delta = (e: GestureResponderEvent) => {
@@ -104,6 +108,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
     return { s, dx, dy };
   };
   const end = () => {
+    onTouch(false);
     drag.current = null;
     pinch.current = null;
     pinched.current = false;

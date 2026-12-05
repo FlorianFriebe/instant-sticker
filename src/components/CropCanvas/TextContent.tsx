@@ -1,8 +1,11 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import { Colors, MemeFonts } from '../../theme';
 import type { MemeTextItem, MemeTextLayout, MemeTextStyle } from '../../types';
 import { TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
+import { isTextAnimated } from './textAnimMath';
+import { TextMotion } from './TextMotion';
 
 /** Outline thickness is given in px on a 512 px wide sticker. */
 const STICKER_PX = 512;
@@ -36,13 +39,30 @@ interface TextContentProps {
   layout: MemeTextLayout;
   cropW: number;
   cropH: number;
+  /** Loop position (0..1) for "Text → Effekt"; missing = the text stands still. */
+  progress?: SharedValue<number>;
 }
 
 /** The drawn text of one meme text at its box (no touch handling). */
-export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH }) => {
+export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH, progress }) => {
   const { box } = item;
   if (item.text.trim().length === 0) return null;
   const { sx, sy } = textStretchScale(item);
+  const drawn = layout.image ? (
+    <TextPicture layout={layout} item={item} cropW={cropW} cropH={cropH} />
+  ) : (
+    <View style={[styles.lines, { transform: [{ scaleX: sx }, { scaleY: sy }] }]}>
+      {layout.lines.map((line, i) => (
+        <Text
+          key={i}
+          numberOfLines={1}
+          style={[styles.line, previewTextStyle(item.style, layout.fontRatio * cropW, cropW)]}
+        >
+          {line.length > 0 ? line : ' '}
+        </Text>
+      ))}
+    </View>
+  );
   return (
     <View
       pointerEvents="none"
@@ -57,20 +77,12 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
         },
       ]}
     >
-      {layout.image ? (
-        <TextPicture layout={layout} item={item} cropW={cropW} cropH={cropH} />
+      {progress && isTextAnimated(item.style.anim) ? (
+        <TextMotion anim={item.style.anim} progress={progress} width={box.w * cropW} height={box.h * cropH}>
+          {drawn}
+        </TextMotion>
       ) : (
-        <View style={[styles.lines, { transform: [{ scaleX: sx }, { scaleY: sy }] }]}>
-          {layout.lines.map((line, i) => (
-            <Text
-              key={i}
-              numberOfLines={1}
-              style={[styles.line, previewTextStyle(item.style, layout.fontRatio * cropW, cropW)]}
-            >
-              {line.length > 0 ? line : ' '}
-            </Text>
-          ))}
-        </View>
+        drawn
       )}
     </View>
   );

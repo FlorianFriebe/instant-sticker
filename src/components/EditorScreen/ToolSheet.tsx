@@ -1,10 +1,10 @@
 import React from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureDetector, type PanGesture, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { type AnimatedStyle } from 'react-native-reanimated';
+import Animated, { type AnimatedStyle, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { TabContent } from '../../motion';
+import { glide, TabContent } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { EditorLayout, Radii, SheetLayout, Space } from '../../theme';
 import type { EditorMode } from './editorOptions';
@@ -45,6 +45,16 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   direction,
   children,
 }) => {
+  // Height of the tools, gliding when another tab (or sub-tab) is taller or shorter. -1 = not measured yet.
+  const panelHeight = useSharedValue(-1);
+  const morphStyle = useAnimatedStyle(() => {
+    const h = panelHeight.get();
+    return h < 0 ? {} : { height: h };
+  });
+  const onPanelLayout = (e: LayoutChangeEvent) => {
+    const h = e.nativeEvent.layout.height;
+    panelHeight.set(panelHeight.get() < 0 ? h : glide(h));
+  };
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   // The handle is part of the drag area; a tap on it (no movement) toggles.
@@ -89,12 +99,14 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
         style={[styles.toolsWrap, toolsStyle]}
         pointerEvents={collapsed ? 'none' : 'auto'}
       >
-        {/* Never scrolls: a tab with more tools makes the sheet taller. */}
-        <View style={styles.toolPanel}>
-          <TabContent tabKey={mode} direction={direction}>
-            {children}
-          </TabContent>
-        </View>
+        {/* Never scrolls: a tab with more tools makes the sheet taller, gliding to the new height. */}
+        <Animated.View style={[styles.morph, morphStyle]}>
+          <View style={styles.toolPanel} onLayout={onPanelLayout}>
+            <TabContent tabKey={mode} direction={direction}>
+              {children}
+            </TabContent>
+          </View>
+        </Animated.View>
       </Animated.View>
       <View pointerEvents="none" style={[styles.filler, { backgroundColor: colors.sheet }]} />
     </Animated.View>
@@ -130,7 +142,13 @@ const styles = StyleSheet.create({
     // The gap above the tools belongs to the collapsing part.
     paddingTop: Space.md,
   },
+  morph: { overflow: 'hidden' },
   toolPanel: {
+    // Measured at its own height inside the gliding box above.
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
     minHeight: EditorLayout.toolsHeight,
     paddingTop: Space.xs,
   },
