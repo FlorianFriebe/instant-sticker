@@ -136,6 +136,8 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns }
   return {
     gesture,
     dragging,
+    /** Scroll offset, list height and the content y of the first grid row. */
+    scrollInfo: () => ({ scrollY: scrollY.current, gridTop: gridTop.current, viewHeight: viewHeight.current }),
     onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       scrollY.current = e.nativeEvent.contentOffset.y;
     },

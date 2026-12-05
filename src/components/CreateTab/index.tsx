@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Images } from 'phosphor-react-native';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
 import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
@@ -66,8 +67,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
   const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
   const listRef = useRef<FlatList<GalleryMediaItem>>(null);
-  const grid = useGalleryColumns();
-  const tileSize = tileSizeFor(grid.columns);
+  const grid = useGalleryColumns({
+    // Only called during a pinch, after `drag` below exists.
+    scrollInfo: () => ({ ...drag.scrollInfo(), count: g.items.length }),
+    scrollTo: (offset) => listRef.current?.scrollToOffset({ offset, animated: false }),
+  });
   const drag = useGalleryDragSelect({
     ids: g.items.map((it) => it.id),
     picked,
@@ -75,6 +79,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     listRef,
     columns: grid.columns,
   });
+  const tileSize = tileSizeFor(grid.columns);
   // Two fingers change the grid size; a long press starts marking. Whichever starts first wins.
   const gridGesture = useCompetingGestures(grid.pinch, drag.gesture);
 
@@ -185,49 +190,56 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         </View>
       ) : (
         <GestureDetector gesture={gridGesture}>
-          <FlatList
-            ref={listRef}
-            // FlatList cannot change its columns in place, so a new count is a new list.
-            key={`grid-${grid.columns}`}
-            data={g.items}
-            scrollEnabled={!drag.dragging}
-            onScroll={drag.onScroll}
-            scrollEventThrottle={16}
-            onLayout={drag.onListLayout}
-            keyExtractor={(item) => item.id}
-            numColumns={grid.columns}
-            ListHeaderComponent={listHeader}
-            contentContainerStyle={styles.content}
-            columnWrapperStyle={styles.columnWrap}
-            onEndReached={g.handleEndReached}
-            onEndReachedThreshold={0.6}
-            refreshControl={
-              <RefreshControl
-                refreshing={g.refreshing}
-                onRefresh={g.handleManualRefresh}
-                colors={[colors.accent]}
-                progressBackgroundColor={colors.card}
-              />
-            }
-            ListEmptyComponent={listEmpty}
-            ListFooterComponent={
-              g.loadingMore ? (
-                <View style={styles.footerLoader}>
-                  <ActivityIndicator color={colors.accent} size="small" />
-                </View>
-              ) : undefined
-            }
-            renderItem={({ item, index }) => (
-              <GalleryTile
-                item={item}
-                size={tileSize}
-                columns={grid.columns}
-                introIndex={intro ? index : -1}
-                pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
-                onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
-              />
-            )}
-          />
+          <Animated.View style={[styles.grid, grid.gridStyle]} onLayout={grid.onGridLayout}>
+            <FlatList
+              ref={listRef}
+              // FlatList cannot change its columns in place, so a new count is a new list.
+              key={`grid-${grid.columns}`}
+              data={g.items}
+              scrollEnabled={!drag.dragging && !grid.pinching}
+              onScroll={drag.onScroll}
+              scrollEventThrottle={16}
+              initialNumToRender={grid.openAt?.items}
+              contentOffset={grid.openAt ? { x: 0, y: grid.openAt.offset } : undefined}
+              onLayout={(e) => {
+                drag.onListLayout(e);
+                grid.onListReady();
+              }}
+              keyExtractor={(item) => item.id}
+              numColumns={grid.columns}
+              ListHeaderComponent={listHeader}
+              contentContainerStyle={styles.content}
+              columnWrapperStyle={styles.columnWrap}
+              onEndReached={g.handleEndReached}
+              onEndReachedThreshold={0.6}
+              refreshControl={
+                <RefreshControl
+                  refreshing={g.refreshing}
+                  onRefresh={g.handleManualRefresh}
+                  colors={[colors.accent]}
+                  progressBackgroundColor={colors.card}
+                />
+              }
+              ListEmptyComponent={listEmpty}
+              ListFooterComponent={
+                g.loadingMore ? (
+                  <View style={styles.footerLoader}>
+                    <ActivityIndicator color={colors.accent} size="small" />
+                  </View>
+                ) : undefined
+              }
+              renderItem={({ item, index }) => (
+                <GalleryTile
+                  item={item}
+                  size={tileSize}
+                  columns={grid.columns}
+                  introIndex={intro ? index : -1}
+                  pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
+                  onPress={() => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item))}
+                />
+              )}
+            />
+          </Animated.View>
         </GestureDetector>
       )}
 
@@ -254,6 +266,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
+  grid: { flex: 1 },
   content: {
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,
