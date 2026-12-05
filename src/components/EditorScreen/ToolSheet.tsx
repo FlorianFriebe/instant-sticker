@@ -13,7 +13,8 @@ import { ModeBar } from './ModeBar';
 interface ToolSheetProps {
   mode: EditorMode;
   onSelectMode: (mode: EditorMode) => void;
-  isAnimated: boolean;
+  /** Tabs in order (see `editorModes`). */
+  modes: EditorMode[];
   collapsed: boolean;
   onToggle: () => void;
   onExpand: () => void;
@@ -32,7 +33,7 @@ interface ToolSheetProps {
 export const ToolSheet: React.FC<ToolSheetProps> = ({
   mode,
   onSelectMode,
-  isAnimated,
+  modes,
   collapsed,
   onToggle,
   onExpand,
@@ -79,7 +80,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
               onSelectMode(m);
               onExpand();
             }}
-            isAnimated={isAnimated}
+            modes={modes}
           />
         </View>
       </GestureDetector>

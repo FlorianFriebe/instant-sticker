@@ -78,6 +78,8 @@ export interface LoadedMedia {
   mimeType: string;
   displayName?: string;
   fromShareIntent?: boolean;
+  /** "Nur Text": an empty canvas; the editor starts with a text at 1:1. */
+  textOnly?: boolean;
 }
 
 export interface GalleryMediaItem {

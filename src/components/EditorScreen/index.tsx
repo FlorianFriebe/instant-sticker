@@ -9,7 +9,7 @@ import { PreviewExportModal } from '../PreviewExportModal';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import type { EditorMode } from './editorOptions';
+import { editorModes, type EditorMode } from './editorOptions';
 import { CutoutCanvasBar } from './CutoutCanvasBar';
 import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
 import { TrimBadge } from './TrimBadge';
@@ -168,7 +168,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       <ToolSheet
         mode={s.mode}
         onSelectMode={s.setMode}
-        isAnimated={isAnimated}
+        modes={editorModes(isAnimated, original.textOnly === true)}
         collapsed={sheet.collapsed}
         onToggle={sheet.toggle}
         onExpand={sheet.expand}
@@ -199,7 +199,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
             turn={
-              isAnimated
+              isAnimated || original.textOnly
                 ? null
                 : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror }
             }

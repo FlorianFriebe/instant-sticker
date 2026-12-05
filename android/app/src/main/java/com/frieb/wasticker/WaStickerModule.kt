@@ -149,6 +149,20 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     MediaInspector.inspect(reactContext, Uri.parse(uriString)).toWritableMap()
   }
 
+  /** "Nur Text": an empty, transparent 512×512 canvas, inspected like any media. */
+  @ReactMethod
+  fun createTextCanvas(promise: Promise) = async(promise, "CANVAS_ERR") {
+    MediaInspector.inspect(reactContext, Uri.fromFile(NewStickerSources.textCanvas(reactContext))).toWritableMap()
+  }
+
+  /** "Aus Zwischenablage": the copied image or video, or null when there is none. */
+  @ReactMethod
+  fun getClipboardMedia(promise: Promise) = async(promise, "CLIPBOARD_ERR") {
+    NewStickerSources.clipboardMedia(reactContext)?.let {
+      MediaInspector.inspect(reactContext, Uri.fromFile(it)).toWritableMap()
+    }
+  }
+
   /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
   @ReactMethod
   fun orientImage(uriString: String, quarterTurns: Int, flipH: Boolean, promise: Promise) =

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
-import { FolderOpen, GearSix } from 'phosphor-react-native';
+import { GearSix, Plus } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { HeaderLayout, Space } from '../../theme';
 import { GlassButton } from '../ui';
@@ -9,7 +9,8 @@ import { StickerFangToggle } from './StickerFangToggle';
 interface MainHeaderProps {
   watcherRunning: boolean;
   onToggleWatcher: () => void;
-  onOpenSystemPicker: () => void;
+  /** "+": the sheet with all ways to start a sticker. */
+  onNewSticker: () => void;
   onOpenSettings: () => void;
 }
 
@@ -20,14 +21,14 @@ const STATUS_BAR = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + HeaderLayout.row;
 
 /**
- * Header of the main view: files, the big Sticker-Fang toggle, settings. Its
+ * Header of the main view: new sticker (+), the big Sticker-Fang toggle, settings. Its
  * orange surface is drawn once behind both tabs (HeaderMorph), so it stays in
  * place and changes height while only these buttons slide with the page.
  */
 export const MainHeader: React.FC<MainHeaderProps> = ({
   watcherRunning,
   onToggleWatcher,
-  onOpenSystemPicker,
+  onNewSticker,
   onOpenSettings,
 }) => {
   const { colors } = useTheme();
@@ -36,9 +37,9 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
       <GlassButton
         onAccent
         size={GLASS_SIZE}
-        accessibilityLabel="Datei auswählen"
-        onPress={onOpenSystemPicker}
-        icon={<FolderOpen size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+        accessibilityLabel="Neuer Sticker"
+        onPress={onNewSticker}
+        icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
       />
       <StickerFangToggle running={watcherRunning} onToggle={onToggleWatcher} />
       <GlassButton

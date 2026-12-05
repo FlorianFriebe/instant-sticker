@@ -34,20 +34,18 @@ const MAX_RECENT_COLORS = 3;
 export function useEditorSettings(media: LoadedMedia) {
   const isAnimated = media.kind === 'gif' || media.kind === 'video';
 
-  const [mode, setMode] = useState<EditorMode>('crop');
+  const textOnly = media.textOnly === true;
+  const [mode, setMode] = useState<EditorMode>(textOnly ? 'text' : 'crop');
   /** Open tool of "Zuschnitt" and sub-tab of "Text", kept when switching tabs. */
   const [cropTool, setCropTool] = useState<CropTool>('format');
   const [textTab, setTextTab] = useState<TextTab>('font');
-  const [aspectLock, setAspectLock] = useState<AspectLock>('free');
-  const [crop, setCrop] = useState<NormalizedCrop>({
-    x: 0.03,
-    y: 0.09,
-    width: 0.94,
-    height: 0.79,
-  });
+  const [aspectLock, setAspectLock] = useState<AspectLock>(textOnly ? '1:1' : 'free');
+  const [crop, setCrop] = useState<NormalizedCrop>(
+    textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }
+  );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
 
-  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.105);
+  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(textOnly ? 0 : 0.105);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
   const [borderWidthPx, setBorderWidthPx] = useState(0);
   const [borderColor, setBorderColor] = useState('#FFFFFF');
@@ -61,7 +59,7 @@ export function useEditorSettings(media: LoadedMedia) {
   const [orientation, setOrientation] = useState<Orientation>(NO_ORIENTATION);
   const [orienting, setOrienting] = useState(false);
 
-  const memeTexts = useMemeTexts();
+  const memeTexts = useMemeTexts(textOnly);
 
   const [trimStartMs, setTrimStartMs] = useState(0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
@@ -80,6 +78,7 @@ export function useEditorSettings(media: LoadedMedia) {
 
   // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
   useEffect(() => {
+    if (textOnly) return;
     let active = true;
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
       .then((res) => {
@@ -96,7 +95,7 @@ export function useEditorSettings(media: LoadedMedia) {
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind]);
+  }, [media.uri, media.kind, textOnly]);
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {

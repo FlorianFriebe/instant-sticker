@@ -143,6 +143,8 @@ function AppContent() {
                   onSelectMedia={(m) => editor.openEditor(m)}
                   onToggleWatcher={capture.toggleWatcher}
                   onOpenSystemPicker={editor.openSystemPicker}
+                  onTextSticker={editor.openTextSticker}
+                  onClipboardSticker={editor.openClipboard}
                   onOpenSettings={() => {
                     refreshInboxAndSettings();
                     setSettingsOpen(true);
