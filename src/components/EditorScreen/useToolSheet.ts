@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { LayoutChangeEvent } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import { Extrapolation, interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
@@ -85,11 +84,12 @@ export function useToolSheet() {
     opacity: travel.get() > 0 ? interpolate(offset.get(), [0, travel.get()], [1, 0], Extrapolation.CLAMP) : 1,
   }));
 
-  const onSheetLayout = useCallback((e: LayoutChangeEvent) => setSheetHeight(e.nativeEvent.layout.height), []);
-  const onToolsLayout = useCallback((e: LayoutChangeEvent) => setToolsHeight(e.nativeEvent.layout.height), []);
+  // A pixel or two of rounding while the tools glide is no reason to lay the editor out again.
+  const onSheetHeight = useCallback((h: number) => setSheetHeight((prev) => (Math.abs(h - prev) <= 2 ? prev : h)), []);
+  const onToolsHeight = useCallback((h: number) => setToolsHeight((prev) => (Math.abs(h - prev) <= 2 ? prev : h)), []);
 
   /** Space the canvas keeps free at the bottom for the (visible part of the) sheet. */
   const reservedBottom = collapsed ? Math.max(0, sheetHeight - toolsHeight) : sheetHeight;
 
-  return { collapsed, toggle, expand, drag, sheetStyle, toolsStyle, onSheetLayout, onToolsLayout, reservedBottom };
+  return { collapsed, toggle, expand, drag, sheetStyle, toolsStyle, onSheetHeight, onToolsHeight, reservedBottom };
 }

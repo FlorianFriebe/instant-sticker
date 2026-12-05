@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureDetector, type PanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, { type AnimatedStyle, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
@@ -21,8 +21,9 @@ interface ToolSheetProps {
   drag: PanGesture;
   sheetStyle: AnimatedStyle<ViewStyle>;
   toolsStyle: AnimatedStyle<ViewStyle>;
-  onSheetLayout: (e: LayoutChangeEvent) => void;
-  onToolsLayout: (e: LayoutChangeEvent) => void;
+  /** Height of the whole sheet and of its tools part, as they are once a glide has ended. */
+  onSheetHeight: (height: number) => void;
+  onToolsHeight: (height: number) => void;
   /** -1, 0 or 1: side the new tab's tools slide in from. */
   direction: number;
   children: React.ReactNode;
@@ -40,8 +41,8 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   drag,
   sheetStyle,
   toolsStyle,
-  onSheetLayout,
-  onToolsLayout,
+  onSheetHeight,
+  onToolsHeight,
   direction,
   children,
 }) => {
@@ -51,10 +52,22 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
     const h = panelHeight.get();
     return h < 0 ? {} : { height: h };
   });
+  // Height the panel glides to. The sheet reports its size as if the glide were done, so the
+  // editor above re-lays out once per tab switch instead of on every frame of the glide.
+  const panelTarget = useRef(-1);
   const onPanelLayout = (e: LayoutChangeEvent) => {
     const h = e.nativeEvent.layout.height;
-    panelHeight.set(panelHeight.get() < 0 ? h : glide(h));
+    const first = panelHeight.get() < 0;
+    panelTarget.current = h;
+    panelHeight.set(first ? h : glide(h));
   };
+  const settled = (measured: number) => {
+    const now = panelHeight.get();
+    if (now < 0 || panelTarget.current < 0) return measured;
+    return Math.round(measured - now + panelTarget.current);
+  };
+  const reportSheet = (e: LayoutChangeEvent) => onSheetHeight(settled(e.nativeEvent.layout.height));
+  const reportTools = (e: LayoutChangeEvent) => onToolsHeight(settled(e.nativeEvent.layout.height));
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   // The handle is part of the drag area; a tap on it (no movement) toggles.
@@ -67,7 +80,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   });
   return (
     <Animated.View
-      onLayout={onSheetLayout}
+      onLayout={reportSheet}
       style={[styles.sheet, { backgroundColor: colors.sheet, paddingBottom: insets.bottom + Space.xl }, sheetStyle]}
     >
       <GestureDetector gesture={drag}>
@@ -95,7 +108,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
         </View>
       </GestureDetector>
       <Animated.View
-        onLayout={onToolsLayout}
+        onLayout={reportTools}
         style={[styles.toolsWrap, toolsStyle]}
         pointerEvents={collapsed ? 'none' : 'auto'}
       >
