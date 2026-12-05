@@ -8,7 +8,7 @@ import { BottomSheet, SheetModal } from '../ui';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { NoAccessCard } from './NoAccessCard';
-import { TILE_GAP } from './galleryLayout';
+import { GALLERY_COLUMNS, TILE_GAP, TILE_SIZE } from './galleryLayout';
 import { useGallery } from './useGallery';
 
 interface GalleryPickerSheetProps {
@@ -93,7 +93,14 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
             ListFooterComponent={
               g.loadingMore ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : undefined
             }
-            renderItem={({ item }) => <GalleryTile item={item} onPress={() => g.handleTapGalleryItem(item)} />}
+            renderItem={({ item }) => (
+              <GalleryTile
+                item={item}
+                size={TILE_SIZE}
+                columns={GALLERY_COLUMNS}
+                onPress={() => g.handleTapGalleryItem(item)}
+              />
+            )}
           />
         </>
       )}

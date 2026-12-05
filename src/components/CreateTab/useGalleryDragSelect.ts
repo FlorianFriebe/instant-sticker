@@ -4,7 +4,7 @@ import { usePanGesture } from 'react-native-gesture-handler';
 import { haptic } from '../../motion';
 import { Motion, Space } from '../../theme';
 import { dragSelection, edgeStrength, gridIndexAt, type GridGeometry } from './gallerySelection';
-import { GALLERY_COLUMNS, TILE_GAP, TILE_SIZE } from './galleryLayout';
+import { TILE_GAP, tileSizeFor } from './galleryLayout';
 import type { GalleryMediaItem } from '../../types';
 
 interface DragSelectOptions {
@@ -15,6 +15,8 @@ interface DragSelectOptions {
   /** New selection; an empty one ends picking. */
   onChange: (next: string[]) => void;
   listRef: React.RefObject<FlatList<GalleryMediaItem> | null>;
+  /** Columns of the grid right now (pinch changes them). */
+  columns: number;
 }
 
 interface DragState {
@@ -32,7 +34,7 @@ interface DragState {
  * every tile between the first and the current one is marked (or unmarked, when the
  * drag started on a marked tile). Near the top or bottom edge the list scrolls on by itself.
  */
-export function useGalleryDragSelect({ ids, picked, onChange, listRef }: DragSelectOptions) {
+export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns }: DragSelectOptions) {
   const [dragging, setDragging] = useState(false);
   const scrollY = useRef(0);
   const viewHeight = useRef(0);
@@ -41,17 +43,17 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef }: DragSel
   const frame = useRef<number | null>(null);
 
   // Latest values for gesture callbacks, which are created once per render.
-  const latest = useRef({ ids, picked, onChange });
+  const latest = useRef({ ids, picked, onChange, columns });
   useEffect(() => {
-    latest.current = { ids, picked, onChange };
+    latest.current = { ids, picked, onChange, columns };
   });
 
   const geometry = (): GridGeometry => ({
     top: gridTop.current,
     left: Space.lg,
-    pitch: TILE_SIZE + TILE_GAP,
-    tileSize: TILE_SIZE,
-    columns: GALLERY_COLUMNS,
+    pitch: tileSizeFor(latest.current.columns) + TILE_GAP,
+    tileSize: tileSizeFor(latest.current.columns),
+    columns: latest.current.columns,
     count: latest.current.ids.length,
   });
 
