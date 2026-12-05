@@ -25,6 +25,26 @@ export function useEditorLauncher(onClosed: () => void) {
     }
   };
 
+  /** "Nur Text": editor on an empty, transparent canvas. */
+  const openTextSticker = async () => {
+    try {
+      setEditorMedia(await WaStickerBridge.createTextCanvas());
+    } catch (err: unknown) {
+      Alert.alert('Öffnen fehlgeschlagen', errorMessage(err));
+    }
+  };
+
+  /** "Aus Zwischenablage": the copied image, GIF or video. */
+  const openClipboard = async () => {
+    try {
+      const media = await WaStickerBridge.getClipboardMedia();
+      if (media) setEditorMedia(media);
+      else Alert.alert('Nichts zum Einfügen', 'In der Zwischenablage ist kein Bild, GIF oder Video.');
+    } catch (err: unknown) {
+      Alert.alert('Einfügen fehlgeschlagen', errorMessage(err));
+    }
+  };
+
   const newStickerForPack = async (packId: string) => {
     try {
       const picked = await WaStickerBridge.pickMedia();
@@ -55,6 +75,8 @@ export function useEditorLauncher(onClosed: () => void) {
     editorPackId,
     openEditor,
     openSystemPicker,
+    openTextSticker,
+    openClipboard,
     newStickerForPack,
     adjustSticker,
     closeEditor,

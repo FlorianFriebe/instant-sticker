@@ -9,7 +9,7 @@ import { PreviewExportModal } from '../PreviewExportModal';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { CropTools } from './CropTools';
 import { CutoutTools } from './CutoutTools';
-import type { EditorMode } from './editorOptions';
+import { editorModes, type EditorMode } from './editorOptions';
 import { CutoutCanvasBar } from './CutoutCanvasBar';
 import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
 import { TrimBadge } from './TrimBadge';
@@ -46,7 +46,7 @@ interface EditorScreenProps {
 }
 
 export const EditorScreen: React.FC<EditorScreenProps> = ({
-  media,
+  media: original,
   packs,
   onBack,
   onHome,
@@ -57,10 +57,13 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onActivatePack,
 }) => {
   const { colors } = useTheme();
-  const s = useEditorSettings(media);
+  const s = useEditorSettings(original);
+  // The photo as edited: after "Drehen" a turned copy of the original.
+  const media = s.source;
   const isAnimated = s.isAnimated;
   const ex = useStickerExport({
     media,
+    originalUri: original.uri,
     packs,
     isAnimated,
     styleConfig: s.styleConfig,
@@ -165,7 +168,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       <ToolSheet
         mode={s.mode}
         onSelectMode={s.setMode}
-        isAnimated={isAnimated}
+        modes={editorModes(isAnimated, original.textOnly === true)}
         collapsed={sheet.collapsed}
         onToggle={sheet.toggle}
         onExpand={sheet.expand}
@@ -195,6 +198,11 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectBorderColor={s.selectBorderColor}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
+            turn={
+              isAnimated || original.textOnly
+                ? null
+                : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror }
+            }
           />
         )}
 
@@ -240,6 +248,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             parkedMs={s.parkedMs}
             onPark={s.setParkedMs}
             canPlay={media.kind === 'video'}
+            onMakeStill={s.makeStill}
+            stillBusy={s.orienting}
           />
         )}
       </ToolSheet>
@@ -267,6 +277,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         packs={packs}
         selectedPackId={ex.selectedPackId}
         selectedEmoji={ex.selectedEmoji}
+        suggestedEmojis={ex.suggestedEmojis}
         saving={ex.saving}
         saveResult={ex.saveResult}
         canDeleteOriginal={ex.canDeleteOriginal}

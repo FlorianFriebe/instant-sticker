@@ -149,6 +149,36 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     MediaInspector.inspect(reactContext, Uri.parse(uriString)).toWritableMap()
   }
 
+  /** "Nur Text": an empty, transparent 512×512 canvas, inspected like any media. */
+  @ReactMethod
+  fun createTextCanvas(promise: Promise) = async(promise, "CANVAS_ERR") {
+    MediaInspector.inspect(reactContext, Uri.fromFile(NewStickerSources.textCanvas(reactContext))).toWritableMap()
+  }
+
+  /** "Aus Zwischenablage": the copied image or video, or null when there is none. */
+  @ReactMethod
+  fun getClipboardMedia(promise: Promise) = async(promise, "CLIPBOARD_ERR") {
+    NewStickerSources.clipboardMedia(reactContext)?.let {
+      MediaInspector.inspect(reactContext, Uri.fromFile(it)).toWritableMap()
+    }
+  }
+
+  /** "Als Standbild": the frame at [atMs] of a video or GIF as a photo, inspected like any media. */
+  @ReactMethod
+  fun extractStillFrame(uriString: String, kind: String, atMs: Double, promise: Promise) =
+    async(promise, "STILL_ERR") {
+      val file = StillFrame.write(reactContext, Uri.parse(uriString), kind, atMs.toLong())
+      MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
+  /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
+  @ReactMethod
+  fun orientImage(uriString: String, quarterTurns: Int, flipH: Boolean, promise: Promise) =
+    async(promise, "ORIENT_ERR") {
+      val file = ImageOrientation.writeOriented(reactContext, Uri.parse(uriString), quarterTurns, flipH)
+      MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
   // ---- Editor and export ----
 
   @ReactMethod

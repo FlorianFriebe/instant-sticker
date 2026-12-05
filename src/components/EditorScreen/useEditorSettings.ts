@@ -11,6 +11,8 @@ import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './useCutout';
 import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
 import { useMemeTexts } from './useMemeTexts';
+import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './orientMath';
+import { useEditorSource } from './useEditorSource';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -23,22 +25,24 @@ const MAX_RECENT_COLORS = 3;
  * plus smart auto-crop and timeline thumbnails loaded when the media opens.
  */
 export function useEditorSettings(media: LoadedMedia) {
-  const isAnimated = media.kind === 'gif' || media.kind === 'video';
+  /** Picture being edited: turned copy, still frame, or `media` itself. */
+  const pic = useEditorSource(media);
+  const source = pic.source;
+  const isAnimated = source.kind === 'gif' || source.kind === 'video';
+  const openedAnimated = media.kind === 'gif' || media.kind === 'video';
 
-  const [mode, setMode] = useState<EditorMode>('crop');
+  const textOnly = media.textOnly === true;
+  const [mode, setMode] = useState<EditorMode>(textOnly ? 'text' : 'crop');
   /** Open tool of "Zuschnitt" and sub-tab of "Text", kept when switching tabs. */
   const [cropTool, setCropTool] = useState<CropTool>('format');
   const [textTab, setTextTab] = useState<TextTab>('font');
-  const [aspectLock, setAspectLock] = useState<AspectLock>('free');
-  const [crop, setCrop] = useState<NormalizedCrop>({
-    x: 0.03,
-    y: 0.09,
-    width: 0.94,
-    height: 0.79,
-  });
+  const [aspectLock, setAspectLock] = useState<AspectLock>(textOnly ? '1:1' : 'free');
+  const [crop, setCrop] = useState<NormalizedCrop>(
+    textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }
+  );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
 
-  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(0.105);
+  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(textOnly ? 0 : 0.105);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
   const [borderWidthPx, setBorderWidthPx] = useState(0);
   const [borderColor, setBorderColor] = useState('#FFFFFF');
@@ -47,7 +51,7 @@ export function useEditorSettings(media: LoadedMedia) {
   /** Own colours (hex field or picker) in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
-  const memeTexts = useMemeTexts();
+  const memeTexts = useMemeTexts(textOnly);
 
   const [trimStartMs, setTrimStartMs] = useState(0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
@@ -66,6 +70,7 @@ export function useEditorSettings(media: LoadedMedia) {
 
   // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
   useEffect(() => {
+    if (textOnly) return;
     let active = true;
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
       .then((res) => {
@@ -82,11 +87,11 @@ export function useEditorSettings(media: LoadedMedia) {
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind]);
+  }, [media.uri, media.kind, textOnly]);
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {
-    if (!isAnimated) return;
+    if (!openedAnimated) return;
     let active = true;
     WaStickerBridge.getTimelineThumbnails(media.uri, media.kind, 8)
       .then((thumbs) => {
@@ -96,7 +101,7 @@ export function useEditorSettings(media: LoadedMedia) {
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind, isAnimated]);
+  }, [media.uri, media.kind, openedAnimated]);
 
   const borderStyle = borderStyleFor(borderWidthPx, borderColor);
 
@@ -110,13 +115,13 @@ export function useEditorSettings(media: LoadedMedia) {
     setAspectLock(next);
     if (next !== 'free') {
       setCrop((prev) =>
-        fitCropToAspectLock(prev, media.width, media.height, next)
+        fitCropToAspectLock(prev, source.width, source.height, next)
       );
     }
   };
 
   const runSmartAutoCrop = async () => {
-    const res = await WaStickerBridge.detectSmartCrop(media.uri, media.kind);
+    const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
     setAspectLock('free');
     setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
     setAutoDetectedTikTok(res.detectedTikTokSheet);
@@ -128,7 +133,34 @@ export function useEditorSettings(media: LoadedMedia) {
     setCrop(preset);
   };
 
-  const cutout = useCutout(media, applyCropPreset);
+  const cutout = useCutout(source, applyCropPreset);
+
+  /**
+   * Turns or mirrors the photo. The copy is always made from the original; the
+   * crop follows so it still covers the same part of the image. A cut-out is
+   * made again on the new picture.
+   */
+  const reorient = (next: Orientation, mapCrop: (c: NormalizedCrop) => NormalizedCrop) => {
+    if (isAnimated) return;
+    void pic.orient(next, (picture) => {
+      cutout.reset();
+      setCrop((prev) => {
+        const mapped = mapCrop(prev);
+        return aspectLock === 'free'
+          ? mapped
+          : fitCropToAspectLock(mapped, picture.width, picture.height, aspectLock);
+      });
+    });
+  };
+
+  /** "Als Standbild": continue with the frame at `atMs` as a photo, in "Zuschnitt". */
+  const makeStill = (atMs: number) => {
+    if (!isAnimated) return;
+    void pic.makeStill(atMs, () => {
+      setParkedMs(null);
+      setMode('crop');
+    });
+  };
 
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
@@ -157,6 +189,12 @@ export function useEditorSettings(media: LoadedMedia) {
 
   return {
     isAnimated,
+    source,
+    orientation: pic.orientation,
+    orienting: pic.busy,
+    turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise),
+    mirror: () => reorient(mirror(pic.orientation), mirrorCrop),
+    makeStill,
     mode,
     setMode: (next: EditorMode) => {
       // A paused playhead only belongs to "Trimmen"; other tools see the video play.

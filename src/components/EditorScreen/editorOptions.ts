@@ -13,6 +13,15 @@ const MODE_LABELS: Record<EditorMode, string> = {
 
 export const modeLabel = (mode: EditorMode): string => MODE_LABELS[mode];
 
+/**
+ * Editor tabs for a medium: animated ones get "Trimmen", photos "Freistellen",
+ * a text-only sticker (empty canvas) neither.
+ */
+export function editorModes(isAnimated: boolean, textOnly: boolean): EditorMode[] {
+  if (textOnly) return ['crop', 'text'];
+  return isAnimated ? ['crop', 'text', 'trim'] : ['crop', 'text', 'cutout'];
+}
+
 /** Fixed formats of "Zuschnitt → Format" (besides Auto, Voll and Eigenes). */
 export const FORMAT_PRESETS: { label: string; value: AspectLock; iconW: number; iconH: number }[] = [
   { label: 'Frei', value: 'free', iconW: 18, iconH: 18 },

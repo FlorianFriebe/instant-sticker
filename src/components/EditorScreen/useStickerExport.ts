@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { WaStickerBridge } from '../../native/waSticker';
+import { suggestEmojis } from '../../emoji/emojiKeywords';
 import { isPackFull, nextPackName } from '../PreviewExportModal/packLimits';
 import type {
   CreateStickerResult,
@@ -20,8 +21,17 @@ function tooLargeSizeKb(err: unknown): number | null {
   return e.userInfo?.sizeKb ?? 0;
 }
 
+const DEFAULT_EMOJI = '😂';
+
+/** Tags saved with the sticker: the chosen one first, then other suggestions, at most 3 (WhatsApp). */
+export function stickerEmojis(chosen: string, suggested: string[]): string[] {
+  return [chosen, ...suggested.filter((e) => e !== chosen)].slice(0, 3);
+}
+
 interface UseStickerExportArgs {
   media: LoadedMedia;
+  /** Gallery item the editor was opened with ("Original löschen"); differs from `media` after "Drehen". */
+  originalUri: string;
   packs: StickerPackInfo[];
   isAnimated: boolean;
   styleConfig: StickerStyleConfig;
@@ -33,6 +43,7 @@ interface UseStickerExportArgs {
 /** State of the 512×512 preview sheet: rendering, target pack, emoji, saving. */
 export function useStickerExport({
   media,
+  originalUri,
   packs,
   isAnimated,
   styleConfig,
@@ -48,7 +59,10 @@ export function useStickerExport({
     null
   );
   const [originalDeleted, setOriginalDeleted] = useState(false);
-  const [selectedEmoji, setSelectedEmoji] = useState('😂');
+  /** Emoji the user tapped; until then the first one suggested from the sticker's text. */
+  const [pickedEmoji, setPickedEmoji] = useState<string | null>(null);
+  const suggestedEmojis = suggestEmojis(styleConfig.texts.map((t) => t.text).join(' '));
+  const selectedEmoji = pickedEmoji ?? suggestedEmojis[0] ?? DEFAULT_EMOJI;
   /** Size in KB when the animated sticker is over WhatsApp's limit ("Zu groß"). */
   const [tooLargeKb, setTooLargeKb] = useState<number | null>(null);
   const [whatsAppMissing, setWhatsAppMissing] = useState(false);
@@ -97,7 +111,7 @@ export function useStickerExport({
         uri: media.uri,
         kind: media.kind,
         ...styleConfig,
-        emojis: [selectedEmoji],
+        emojis: stickerEmojis(selectedEmoji, suggestedEmojis),
         targetPackIdentifier: targetId,
         replaceFileName: opts.replaceFileName,
       });
@@ -162,7 +176,7 @@ export function useStickerExport({
 
   const deleteOriginal = async () => {
     try {
-      const deleted = await WaStickerBridge.deleteGalleryMedia(media.uri);
+      const deleted = await WaStickerBridge.deleteGalleryMedia(originalUri);
       if (deleted) {
         setOriginalDeleted(true);
       }
@@ -184,11 +198,12 @@ export function useStickerExport({
     saving,
     saveResult,
     saveSticker,
-    canDeleteOriginal: media.uri.startsWith('content://'),
+    canDeleteOriginal: originalUri.startsWith('content://'),
     originalDeleted,
     deleteOriginal,
     selectedEmoji,
-    setSelectedEmoji,
+    suggestedEmojis,
+    setSelectedEmoji: setPickedEmoji,
     selectedPackId,
     setSelectedPackId,
     tooLargeKb,

@@ -10,8 +10,8 @@ import { modeLabel, type EditorMode } from './editorOptions';
 interface ModeBarProps {
   mode: EditorMode;
   onSelectMode: (mode: EditorMode) => void;
-  /** Animated media get "Trimmen", still images "Freistellen". */
-  isAnimated: boolean;
+  /** Tabs in order (see `editorModes`). */
+  modes: EditorMode[];
 }
 
 const UNDERLINE_HEIGHT = 3;
@@ -21,11 +21,8 @@ const UNDERLINE_HEIGHT = 3;
  * underline glides (and briefly stretches) to the active tab; it can also be
  * dragged across the tabs with resistance at the ends.
  */
-export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, isAnimated }) => {
+export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes }) => {
   const { colors } = useTheme();
-  const modes: EditorMode[] = isAnimated
-    ? ['crop', 'text', 'trim']
-    : ['crop', 'text', 'cutout'];
   const underline = useSlidingIndicator(modes, mode);
   const drag = useDragToSelect({
     indicator: underline,

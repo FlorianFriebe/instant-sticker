@@ -3,15 +3,23 @@ import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../types';
 import { newTextBox } from '../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from './editorOptions';
 
+/** Box of the first text on an empty canvas: centred, nearly the whole sticker. */
+const TEXT_ONLY_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.9, h: 0.6 };
+
 /**
  * The sticker's meme texts: a list where each text has its own look and box.
  * Style changes go to the selected text; with nothing selected they set the
  * look of the next new text. `editingId` is the text whose keyboard is open.
  */
-export function useMemeTexts() {
-  const [texts, setTexts] = useState<MemeTextItem[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [editingId, setEditingId] = useState<string | null>(null);
+export function useMemeTexts(startWithText = false) {
+  // "Nur Text": one large text in the middle, keyboard open.
+  const [texts, setTexts] = useState<MemeTextItem[]>(() =>
+    startWithText
+      ? [{ id: 't0', text: '', style: DEFAULT_TEXT_STYLE, box: TEXT_ONLY_BOX, stretch: { w: TEXT_ONLY_BOX.w, h: TEXT_ONLY_BOX.h } }]
+      : []
+  );
+  const [selectedId, setSelectedId] = useState<string | null>(startWithText ? 't0' : null);
+  const [editingId, setEditingId] = useState<string | null>(startWithText ? 't0' : null);
   const [nextStyle, setNextStyle] = useState<MemeTextStyle>(DEFAULT_TEXT_STYLE);
   const counter = useRef(0);
 

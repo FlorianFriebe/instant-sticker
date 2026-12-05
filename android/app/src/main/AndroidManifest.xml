@@ -132,6 +132,13 @@
         <category android:name="android.intent.category.DEFAULT"/>
         <data android:mimeType="video/*"/>
       </intent-filter>
+      <!-- Several images or videos at once: first into the editor, the rest into the inbox. -->
+      <intent-filter>
+        <action android:name="android.intent.action.SEND_MULTIPLE"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+        <data android:mimeType="image/*"/>
+        <data android:mimeType="video/*"/>
+      </intent-filter>
       <!-- "Pack empfangen": pack files (.stickerpack.zip) opened or shared from chat apps. -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW"/>

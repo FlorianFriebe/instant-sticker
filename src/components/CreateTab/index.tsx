@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Images } from 'phosphor-react-native';
 import { useListIntro } from '../../motion';
@@ -13,6 +13,7 @@ import { NoAccessCard } from './NoAccessCard';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { MainHeader } from './MainHeader';
+import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { GALLERY_COLUMNS, TILE_GAP } from './galleryLayout';
 import { useGallery } from './useGallery';
 
@@ -22,6 +23,10 @@ interface CreateTabProps {
   onSelectMedia: (media: LoadedMedia) => void;
   onToggleWatcher: () => void;
   onOpenSystemPicker: () => void;
+  /** "Nur Text": opens the editor on an empty canvas. */
+  onTextSticker: () => void;
+  /** "Aus Zwischenablage": opens the copied image in the editor. */
+  onClipboardSticker: () => void;
   onOpenSettings: () => void;
   onRefreshInbox: () => Promise<void>;
   onRemoveInboxItem: (uri: string) => void;
@@ -36,6 +41,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onSelectMedia,
   onToggleWatcher,
   onOpenSystemPicker,
+  onTextSticker,
+  onClipboardSticker,
   onOpenSettings,
   onRefreshInbox,
   onRemoveInboxItem,
@@ -43,6 +50,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 }) => {
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
+  const [newOpen, setNewOpen] = useState(false);
   // C3: the gallery builds up diagonally once, when its first photos arrive.
   const intro = useListIntro(g.items.length > 0);
 
@@ -101,8 +109,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       <MainHeader
         watcherRunning={watcherRunning}
         onToggleWatcher={onToggleWatcher}
-        onOpenSystemPicker={onOpenSystemPicker}
+        onNewSticker={() => setNewOpen(true)}
         onOpenSettings={onOpenSettings}
+      />
+      <NewStickerSheet
+        visible={newOpen}
+        sources={newStickerSources(onOpenSystemPicker, onTextSticker, onClipboardSticker)}
+        onClose={() => setNewOpen(false)}
       />
 
       {g.permissionDenied ? (

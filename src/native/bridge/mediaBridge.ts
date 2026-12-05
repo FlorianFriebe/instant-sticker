@@ -137,6 +137,30 @@ export const mediaBridge = {
     return requireNative().inspectMedia(uri);
   },
 
+  /** "Nur Text": an empty, transparent 512×512 canvas; opens in the editor as a text sticker. */
+  async createTextCanvas(): Promise<LoadedMedia> {
+    const media = await requireNative().createTextCanvas();
+    return { ...media, textOnly: true };
+  },
+
+  /** "Aus Zwischenablage": the copied image, GIF or video, or null. */
+  async getClipboardMedia(): Promise<LoadedMedia | null> {
+    return requireNative().getClipboardMedia();
+  },
+
+  /** "Als Standbild": the frame at `atMs` of a video or GIF as a PNG photo. */
+  async extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia> {
+    return requireNative().extractStillFrame(uri, kind, Math.max(0, Math.round(atMs)));
+  },
+
+  /**
+   * "Drehen" / "Spiegeln": copy of the photo, mirrored left/right first (when `flipH`)
+   * and then turned `quarterTurns` × 90° clockwise. Always pass the original `uri`.
+   */
+  async orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia> {
+    return requireNative().orientImage(uri, quarterTurns, flipH);
+  },
+
   async createAndAddSticker(
     input: CreateStickerInput
   ): Promise<CreateStickerResult> {
