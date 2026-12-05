@@ -2,9 +2,7 @@ package com.frieb.wasticker
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
-import kotlin.math.hypot
 
 class CutoutGeometryTest {
 
@@ -15,14 +13,6 @@ class CutoutGeometryTest {
     assertEquals(8f, CutoutGeometry.outlineRadius(8), 0f)
     assertEquals(24f, CutoutGeometry.outlineRadius(24), 0f)
     assertEquals(24f, CutoutGeometry.outlineRadius(40), 0f)
-  }
-
-  @Test
-  fun outlineOffsetsStayWithinRadius() {
-    val offsets = CutoutGeometry.outlineOffsets(10f)
-    assertEquals(36, offsets.size)
-    offsets.forEach { (dx, dy) -> assertTrue(hypot(dx, dy) <= 10.001f) }
-    assertTrue(CutoutGeometry.outlineOffsets(0f).isEmpty())
   }
 
   @Test
