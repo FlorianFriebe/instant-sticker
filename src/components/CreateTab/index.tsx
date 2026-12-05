@@ -7,7 +7,6 @@ import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { GalleryMediaItem, LoadedMedia } from '../../types';
-import { Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
 import { GalleryListEmpty } from './GalleryListEmpty';
 import { NoAccessCard } from './NoAccessCard';
@@ -228,7 +227,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               />
             </Animated.View>
           </GestureDetector>
-          <GalleryZoomOverlay plan={grid.plan} items={g.items} style={grid.overlayStyle} />
+          <GalleryZoomOverlay plan={grid.slots[0]} items={g.items} style={grid.slotStyles[0]} />
+          <GalleryZoomOverlay plan={grid.slots[1]} items={g.items} style={grid.slotStyles[1]} />
           {months.visible && !picked ? (
             <GalleryScrubber
               scrollY={months.scrollY}
@@ -247,17 +247,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         </View>
       ) : null}
 
-      {grid.label ? (
-        <View style={styles.toastWrap} pointerEvents="none">
-          <Toast message={grid.label} />
-        </View>
-      ) : null}
 
-      {g.toastMsg && (
-        <View style={styles.toastWrap} pointerEvents="none">
-          <Toast message={g.toastMsg} />
-        </View>
-      )}
+
     </View>
   );
 };

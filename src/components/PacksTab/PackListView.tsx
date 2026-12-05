@@ -1,8 +1,9 @@
 import React, { useRef, useState } from 'react';
-import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, type ScrollViewInstance, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { MagnifyingGlass, Plus, X } from 'phosphor-react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
-import { haptic, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
+import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -15,6 +16,7 @@ import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
 import { PackSelectionBar } from './PackSelectionBar';
 import { packsLabel } from './packSelection';
+import { usePackDragSelect } from './usePackDragSelect';
 import { usePackSelection } from './usePackSelection';
 import { StickerSearchSheet } from './StickerSearchSheet';
 import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
@@ -70,6 +72,14 @@ export const PackListView: React.FC<PackListViewProps> = ({
     onShareOne: sharePackSheet,
     showToast: state.showToast,
   });
+  // Long press selects a pack; dragging on selects the packs the finger passes over.
+  const listRef = useRef<ScrollViewInstance>(null);
+  const dragSelect = usePackDragSelect({
+    ids: packs.map((p) => p.identifier),
+    selected: selection.selected,
+    onChange: selection.set,
+    listRef,
+  });
 
   return (
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
@@ -114,51 +124,56 @@ export const PackListView: React.FC<PackListViewProps> = ({
       {packs.length === 0 ? (
         <EmptyPacks onCreate={state.openCreating} />
       ) : (
-        <ScrollView
-          contentContainerStyle={styles.list}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={state.handleManualRefresh}
-              colors={[colors.accent]}
-              progressBackgroundColor={colors.card}
-            />
-          }
-        >
-          {/* A new pack pops in (C6); a deleted one shrinks away and the rest move up (C4). */}
-          <LayoutAnimationConfig skipEntering>
-            {packs.map((pack) => (
-              <Animated.View key={pack.identifier} entering={popIn} exiting={shrinkOut} layout={listLayout}>
-                <View
-                  collapsable={false}
-                  ref={(v) => {
-                    if (v) cards.current.set(pack.identifier, v);
-                    else cards.current.delete(pack.identifier);
-                  }}
+        <GestureDetector gesture={dragSelect.gesture}>
+          <ScrollView
+            ref={listRef}
+            scrollEnabled={!dragSelect.dragging}
+            onScroll={dragSelect.onScroll}
+            scrollEventThrottle={16}
+            onLayout={dragSelect.onListLayout}
+            contentContainerStyle={styles.list}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={state.handleManualRefresh}
+                colors={[colors.accent]}
+                progressBackgroundColor={colors.card}
+              />
+            }
+          >
+            {/* A new pack pops in (C6); a deleted one shrinks away and the rest move up (C4). */}
+            <LayoutAnimationConfig skipEntering>
+              {packs.map((pack) => (
+                <Animated.View
+                  key={pack.identifier}
+                  entering={popIn}
+                  exiting={shrinkOut}
+                  layout={listLayout}
+                  onLayout={(e) => dragSelect.onRowLayout(pack.identifier, e)}
                 >
-                  <PackCard
-                    pack={pack}
-                    selecting={selection.selecting}
-                    selected={selection.selected.includes(pack.identifier)}
-                    onPress={() =>
-                      selection.selecting ? selection.toggle(pack.identifier) : openPack(pack.identifier)
-                    }
-                    onLongPress={() => {
-                      if (selection.selecting) {
-                        selection.toggle(pack.identifier);
-                        return;
-                      }
-                      haptic('dragStart');
-                      setMenuPackId(pack.identifier);
+                  <View
+                    collapsable={false}
+                    ref={(v) => {
+                      if (v) cards.current.set(pack.identifier, v);
+                      else cards.current.delete(pack.identifier);
                     }}
-                    onMenu={() => setMenuPackId(pack.identifier)}
-                    onUpdate={() => onActivatePack(pack.identifier)}
-                  />
-                </View>
-              </Animated.View>
-            ))}
-          </LayoutAnimationConfig>
-        </ScrollView>
+                  >
+                    <PackCard
+                      pack={pack}
+                      selecting={selection.selecting}
+                      selected={selection.selected.includes(pack.identifier)}
+                      onPress={() =>
+                        selection.selecting ? selection.toggle(pack.identifier) : openPack(pack.identifier)
+                      }
+                      onMenu={() => setMenuPackId(pack.identifier)}
+                      onUpdate={() => onActivatePack(pack.identifier)}
+                    />
+                  </View>
+                </Animated.View>
+              ))}
+            </LayoutAnimationConfig>
+          </ScrollView>
+        </GestureDetector>
       )}
 
       {selection.selecting ? (

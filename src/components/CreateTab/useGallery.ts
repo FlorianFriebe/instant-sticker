@@ -29,7 +29,6 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [toastMsg, setToastMsg] = useState<string | null>(null);
   const [permissionDenied, setPermissionDenied] = useState(false);
 
   const loadPage = useCallback(
@@ -129,9 +128,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     if (refreshing) return;
     setRefreshing(true);
     try {
+      // The pull-down spinner is the only feedback: no text when it is done.
       await Promise.all([loadPage(filter, sortAsc, 0, dateChoice), onRefreshInbox()]);
-      setToastMsg('Galerie & Aufnahmen aktualisiert');
-      setTimeout(() => setToastMsg(null), 2000);
     } finally {
       setRefreshing(false);
     }
@@ -187,7 +185,6 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     loading,
     loadingMore,
     refreshing,
-    toastMsg,
     permissionDenied,
     retryPermission,
     handleManualRefresh,

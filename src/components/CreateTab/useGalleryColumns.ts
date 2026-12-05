@@ -5,24 +5,23 @@ import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reani
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
-import { Motion, Space } from '../../theme';
+import { Motion } from '../../theme';
 import {
   GALLERY_COLUMNS,
   GALLERY_COLUMNS_KEY,
   MAX_GALLERY_COLUMNS,
   MIN_GALLERY_COLUMNS,
   parseColumns,
+  pinchSteps,
   tileSizeFor,
   type ZoomPlan,
   zoomPlan,
-  zoomProgress,
   zoomRatio,
 } from './galleryLayout';
 
-const LABEL_MS = 1200;
 /** Below this pinch (log scale) nothing happens yet, so a two-finger scroll does not zoom. */
 const DEAD_ZONE = 0.03;
-/** Let go past this point and the grid finishes the step; before it, it goes back. */
+/** Let go past this point between two grids and the grid finishes on the next one; before it, on the nearer one. */
 const COMMIT_AT = 0.35;
 
 interface GalleryColumnsOptions {
@@ -32,29 +31,37 @@ interface GalleryColumnsOptions {
   scrollTo: (offset: number) => void;
 }
 
+/** Two drawn grids besides the list: even column counts in slot 0, odd ones in slot 1. */
+type Slots = [ZoomPlan | null, ZoomPlan | null];
+
 /**
- * Gallery columns, changed with two fingers like the Samsung gallery: while pinching,
- * the grid scales with the fingers and cross-fades into the next grid (one more or one
- * less per row), pinned at the first visible row. Letting go finishes or undoes the step.
+ * Gallery columns, changed with two fingers like a phone gallery: while pinching, the grid
+ * scales around the fingers and cross-fades into the next grid; spreading further goes on to
+ * the one after (one tick per step). Letting go settles on the nearer grid, and the photo under
+ * the fingers keeps its height on screen.
+ *
+ * Neighbouring grids always differ in odd/even, so each column count has a fixed slot and a
+ * slot only changes its content while it is invisible.
  */
 export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOptions) {
   const [columns, setColumns] = useState(GALLERY_COLUMNS);
   const [pinching, setPinching] = useState(false);
-  /** The grid being pinched towards, drawn over the list while pinching. */
-  const [plan, setPlan] = useState<ZoomPlan | null>(null);
+  const [slots, setSlots] = useState<Slots>([null, null]);
   /** Where the next list opens after a step, and how many tiles it renders up to there. */
   const [openAt, setOpenAt] = useState<{ offset: number; items: number } | null>(null);
-  /** "4 pro Reihe", shown briefly after a step. */
-  const [label, setLabel] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const planRef = useRef<ZoomPlan | null>(null);
-  const waiting = useRef(false);
+  const plans = useRef(new Map<number, ZoomPlan>());
+  const target = useRef<number | null>(null);
 
-  const cols = useSharedValue(GALLERY_COLUMNS);
-  const target = useSharedValue(GALLERY_COLUMNS);
-  const progress = useSharedValue(0);
-  const ratio = useSharedValue(1);
-  const anchorY = useSharedValue(0);
+  /** Column count of the list itself (changes once the new list is in place). */
+  const base = useSharedValue(GALLERY_COLUMNS);
+  /** Scale of the tiles against the list's own size: the fingers set it, release animates it. */
+  const k = useSharedValue(1);
+  const focalX = useSharedValue(0);
+  const focalY = useSharedValue(0);
+  /** Grid the pinch would settle on right now (for the step tick). */
+  const nearest = useSharedValue(GALLERY_COLUMNS);
+  const slotLo = useSharedValue(0);
+  const slotHi = useSharedValue(0);
   const width = useSharedValue(0);
   const height = useSharedValue(0);
 
@@ -62,96 +69,94 @@ export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOption
     WaStickerBridge.getAppValue(GALLERY_COLUMNS_KEY)
       .then((v) => {
         const n = parseColumns(v);
-        cols.set(n);
-        target.set(n);
+        base.set(n);
+        nearest.set(n);
         setColumns(n);
       })
       .catch(() => undefined);
-    return () => {
-      if (timer.current) clearTimeout(timer.current);
-    };
-  }, [cols, target]);
+  }, [base, nearest]);
 
-  const show = (n: number) => {
-    if (timer.current) clearTimeout(timer.current);
-    setLabel(`${n} pro Reihe`);
-    timer.current = setTimeout(() => setLabel(null), LABEL_MS);
-  };
-
-  /** The fingers chose a direction: lay out the grid we are heading for. */
-  const prepare = (from: number, to: number) => {
+  /** The fingers are down: lay out every grid this pinch can reach, around the fingers. */
+  const prepare = (from: number, fx: number, fy: number) => {
     const info = scrollInfo();
-    const next = zoomPlan(from, to, info.scrollY, info.gridTop, info.viewHeight, info.count);
-    planRef.current = next;
-    anchorY.set(next.anchorY);
-    setPlan(next);
+    plans.current.clear();
+    for (let n = MIN_GALLERY_COLUMNS; n <= MAX_GALLERY_COLUMNS; n++) {
+      if (n === from) continue;
+      plans.current.set(n, zoomPlan(from, n, fx, fy, info.scrollY, info.gridTop, info.viewHeight, info.count));
+    }
   };
 
-  /** The step finished: switch the list to the new count; the overlay stays until it is in place. */
-  const commit = () => {
-    const p = planRef.current;
+  /** The pinch is between grids `lo` and `hi`: put them into their slots (the list draws `from`). */
+  const showSlots = (lo: number, hi: number, from: number) => {
+    setSlots((prev) => {
+      const next: Slots = [prev[0], prev[1]];
+      for (const n of [lo, hi]) {
+        if (n !== from) next[n % 2] = plans.current.get(n) ?? null;
+      }
+      return next[0] === prev[0] && next[1] === prev[1] ? prev : next;
+    });
+  };
+
+  /** The pinch settled on another grid: switch the list; the slot stays until the list is in place. */
+  const commit = (to: number) => {
+    const p = plans.current.get(to);
     if (!p) return;
     haptic('snap');
-    waiting.current = true;
+    target.current = to;
     const info = scrollInfo();
-    const rows = Math.ceil((p.offsetAfter + info.viewHeight) / tileSizeFor(p.to)) + 1;
-    setOpenAt({ offset: p.offsetAfter, items: Math.min(info.count, rows * p.to) });
-    cols.set(p.to);
-    target.set(p.to);
-    setColumns(p.to);
-    show(p.to);
-    WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(p.to)).catch(() => undefined);
+    const rows = Math.ceil((p.offsetAfter + info.viewHeight) / tileSizeFor(to)) + 1;
+    setOpenAt({ offset: p.offsetAfter, items: Math.min(info.count, rows * to) });
+    setColumns(to);
+    WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(to)).catch(() => undefined);
   };
 
-  /** The step was undone or is done: drop the overlay. */
-  const reset = () => {
-    planRef.current = null;
-    setPlan(null);
-  };
+  const reset = () => setSlots([null, null]);
 
   const pinch = usePinchGesture({
-    onActivate: () => {
+    onActivate: (e) => {
       'worklet';
-      target.set(cols.get());
+      focalX.set(e.focalX);
+      focalY.set(e.focalY);
+      k.set(1);
+      nearest.set(base.get());
+      slotLo.set(base.get());
+      slotHi.set(base.get());
+      scheduleOnRN(prepare, base.get(), e.focalX, e.focalY);
       scheduleOnRN(setPinching, true);
     },
     onUpdate: (e) => {
       'worklet';
-      const from = cols.get();
-      if (Math.abs(Math.log(e.scale)) < DEAD_ZONE) {
-        progress.set(0);
-        return;
+      const from = base.get();
+      const log = Math.log(e.scale);
+      const past = Math.max(0, Math.abs(log) - DEAD_ZONE);
+      const lo = zoomRatio(from, MAX_GALLERY_COLUMNS);
+      const hi = zoomRatio(from, MIN_GALLERY_COLUMNS);
+      const next = Math.min(hi, Math.max(lo, Math.exp(Math.sign(log) * past)));
+      k.set(next);
+      const s = pinchSteps(next, from);
+      if (s.lo !== slotLo.get() || s.hi !== slotHi.get()) {
+        slotLo.set(s.lo);
+        slotHi.set(s.hi);
+        scheduleOnRN(showSlots, s.lo, s.hi, from);
       }
-      const want = e.scale < 1 ? from + 1 : from - 1;
-      if (want < MIN_GALLERY_COLUMNS || want > MAX_GALLERY_COLUMNS) {
-        progress.set(0);
-        return;
+      const near = s.p >= 0.5 ? s.hi : s.lo;
+      if (near !== nearest.get()) {
+        nearest.set(near);
+        scheduleOnRN(haptic, 'tick');
       }
-      if (want !== target.get()) {
-        target.set(want);
-        ratio.set(zoomRatio(from, want));
-        progress.set(0);
-        scheduleOnRN(prepare, from, want);
-        return;
-      }
-      progress.set(zoomProgress(e.scale, from, want));
     },
     onDeactivate: () => {
       'worklet';
-      if (target.get() !== cols.get() && progress.get() >= COMMIT_AT) {
-        progress.set(
-          withTiming(1, { duration: Motion.fadeMs }, (done) => {
-            if (done) scheduleOnRN(commit);
-          })
-        );
-      } else {
-        target.set(cols.get());
-        progress.set(
-          withTiming(0, { duration: Motion.fadeMs }, (done) => {
-            if (done) scheduleOnRN(reset);
-          })
-        );
-      }
+      const from = base.get();
+      const s = pinchSteps(k.get(), from);
+      const to = s.p >= COMMIT_AT ? s.hi : s.lo;
+      k.set(
+        withTiming(zoomRatio(from, to), { duration: Motion.fadeMs }, (done) => {
+          if (!done) return;
+          if (to === from) scheduleOnRN(reset);
+          else scheduleOnRN(commit, to);
+        })
+      );
     },
     onFinalize: () => {
       'worklet';
@@ -159,35 +164,43 @@ export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOption
     },
   });
 
-  // Scale around the left edge of the first visible row, so it stays put.
-  const pinned = (k: number) => {
+  /** Scale `s` around the fingers (RN scales around the view's centre). */
+  const aroundFingers = (s: number) => {
     'worklet';
     return [
-      { translateX: (Space.lg - width.get() / 2) * (1 - k) },
-      { translateY: (anchorY.get() - height.get() / 2) * (1 - k) },
-      { scale: k },
+      { translateX: (focalX.get() - width.get() / 2) * (1 - s) },
+      { translateY: (focalY.get() - height.get() / 2) * (1 - s) },
+      { scale: s },
     ];
   };
 
+  /** Opacity and transform of the layer that draws the `n`-column grid. */
+  const layer = (n: number) => {
+    'worklet';
+    const from = base.get();
+    const s = pinchSteps(k.get(), from);
+    const opacity = n === s.lo ? 1 - s.p : n === s.hi ? s.p : 0;
+    return { opacity, transform: aroundFingers(k.get() / zoomRatio(from, n)) };
+  };
+
   /** The list: grows or shrinks with the fingers and fades out. */
-  const gridStyle = useAnimatedStyle(() => {
-    const p = progress.get();
-    return { opacity: 1 - p, transform: pinned(Math.pow(ratio.get(), p)) };
+  const gridStyle = useAnimatedStyle(() => layer(base.get()));
+  const slotStyle0 = useAnimatedStyle(() => {
+    const n = slotLo.get() % 2 === 0 ? slotLo.get() : slotHi.get();
+    return n % 2 === 0 && n !== base.get() ? layer(n) : { opacity: 0 };
   });
-  /** The next grid: comes from the old tile size and fades in. */
-  const overlayStyle = useAnimatedStyle(() => {
-    const p = progress.get();
-    return { opacity: p, transform: pinned(Math.pow(ratio.get(), p - 1)) };
+  const slotStyle1 = useAnimatedStyle(() => {
+    const n = slotLo.get() % 2 === 1 ? slotLo.get() : slotHi.get();
+    return n % 2 === 1 && n !== base.get() ? layer(n) : { opacity: 0 };
   });
 
   return {
     columns,
-    label,
     pinch,
     pinching,
-    plan,
+    slots,
     gridStyle,
-    overlayStyle,
+    slotStyles: [slotStyle0, slotStyle1] as const,
     openAt,
     onGridLayout: (e: LayoutChangeEvent) => {
       width.set(e.nativeEvent.layout.width);
@@ -195,13 +208,18 @@ export function useGalleryColumns({ scrollInfo, scrollTo }: GalleryColumnsOption
     },
     /** Called once the list for the new column count is laid out. */
     onListReady: () => {
-      if (!waiting.current || !planRef.current) return;
-      waiting.current = false;
-      scrollTo(planRef.current.offsetAfter);
-      // One frame for the jump to land, then swap the overlay for the list.
+      const to = target.current;
+      const p = to === null ? undefined : plans.current.get(to);
+      if (to === null || !p) return;
+      target.current = null;
+      scrollTo(p.offsetAfter);
+      // One frame for the jump to land, then swap the slot for the list.
       requestAnimationFrame(() => {
-        progress.set(0);
-        ratio.set(1);
+        base.set(to);
+        nearest.set(to);
+        slotLo.set(to);
+        slotHi.set(to);
+        k.set(1);
         reset();
       });
     },

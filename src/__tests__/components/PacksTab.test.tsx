@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PacksTab } from '../../components/PacksTab';
 import { ThemeProvider } from '../../ThemeContext';
 import type { StickerPackInfo } from '../../types';
@@ -29,21 +30,23 @@ type AnyFn = (...args: unknown[]) => void;
 async function renderTab(packs: StickerPackInfo[], onCreatePack = jest.fn<AnyFn>()) {
   const noop = jest.fn<AnyFn>();
   return await render(
-    <ThemeProvider>
-      <PacksTab
-        packs={packs}
-        onRefresh={noop}
-        onCreatePack={onCreatePack}
-        onRenamePack={noop}
-        onDeletePack={noop}
-        onDeleteSticker={noop}
-        onSetPackTrayIcon={noop}
-        onActivatePack={noop}
-        onNewSticker={noop}
-        onStartSticker={noop}
-        onAdjustSticker={noop}
-      />
-    </ThemeProvider>
+    <GestureHandlerRootView>
+      <ThemeProvider>
+        <PacksTab
+          packs={packs}
+          onRefresh={noop}
+          onCreatePack={onCreatePack}
+          onRenamePack={noop}
+          onDeletePack={noop}
+          onDeleteSticker={noop}
+          onSetPackTrayIcon={noop}
+          onActivatePack={noop}
+          onNewSticker={noop}
+          onStartSticker={noop}
+          onAdjustSticker={noop}
+        />
+      </ThemeProvider>
+    </GestureHandlerRootView>
   );
 }
 

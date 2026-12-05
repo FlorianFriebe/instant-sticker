@@ -10,11 +10,11 @@ import { tileSizeFor, TILE_GAP, type ZoomPlan } from './galleryLayout';
 interface GalleryZoomOverlayProps {
   plan: ZoomPlan | null;
   items: GalleryMediaItem[];
-  /** Fades in and scales with the pinch (from useGalleryColumns). */
+  /** Fades and scales with the pinch (from useGalleryColumns). */
   style: AnimatedStyle<ViewStyle>;
 }
 
-/** The grid a pinch is heading for, drawn over the list while the fingers move. */
+/** A grid the pinch passes through, drawn over the list while the fingers move. */
 export const GalleryZoomOverlay: React.FC<GalleryZoomOverlayProps> = ({ plan, items, style }) => {
   const { colors } = useTheme();
   const size = plan ? tileSizeFor(plan.to) : 0;
@@ -31,7 +31,7 @@ export const GalleryZoomOverlay: React.FC<GalleryZoomOverlayProps> = ({ plan, it
                 styles.tile,
                 {
                   left: Space.lg + (i % plan.to) * pitch,
-                  top: plan.anchorY + Math.floor(i / plan.to) * pitch,
+                  top: plan.top + Math.floor(i / plan.to) * pitch,
                   width: size,
                   height: size,
                   backgroundColor: colors.thumb,

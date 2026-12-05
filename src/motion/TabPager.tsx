@@ -64,6 +64,8 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
   const pan = usePanGesture({
     activeOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
     failOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
+    // A second finger (pinch-zoom in the gallery) cancels the swipe: two fingers never move the page.
+    maxPointers: 1,
     onActivate: () => {
       'worklet';
       start.set(Math.round(position.get()));
@@ -84,6 +86,11 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
     },
     onDeactivate: (e) => {
       'worklet';
+      if (e.canceled) {
+        // Cut short (second finger): back to where the swipe started.
+        position.set(glide(start.get()));
+        return;
+      }
       const w = width.get();
       const target = swipeTarget(
         start.get(),

@@ -8,6 +8,29 @@ export function togglePack(selected: string[], id: string): string[] {
   return selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id];
 }
 
+/** Top and height of one card in the list's content. */
+export interface RowLayout {
+  y: number;
+  height: number;
+}
+
+/**
+ * Index of the card at content height `y`: the card under it, or the nearest one
+ * when `y` is in a gap or past either end. null when there are no cards.
+ */
+export function rowIndexAt(y: number, rows: readonly RowLayout[]): number | null {
+  let best: number | null = null;
+  let bestDist = Number.POSITIVE_INFINITY;
+  rows.forEach((r, i) => {
+    const dist = y < r.y ? r.y - y : y > r.y + r.height ? y - (r.y + r.height) : 0;
+    if (dist < bestDist) {
+      bestDist = dist;
+      best = i;
+    }
+  });
+  return best;
+}
+
 /** "1 Pack" / "3 Packs". */
 export function packsLabel(n: number): string {
   return n === 1 ? '1 Pack' : `${n} Packs`;
