@@ -20,7 +20,7 @@ interface UsePackSelectionArgs {
 }
 
 /**
- * Several packs at once ("Auswählen" in the pack menu): Teilen, Sichern,
+ * Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern,
  * Zusammenführen and Löschen. The selection ends by itself when it is empty.
  */
 export function usePackSelection({ packs, active, onDeletePack, onRefresh, onShareOne, showToast }: UsePackSelectionArgs) {
@@ -125,7 +125,9 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     );
   };
 
-  return { selected, selecting, busy, start, toggle, clear, share, backup, merge, remove };
+  /** Replaces the whole selection (drag-select). */
+  const set = (next: string[]) => setIds(next);
+  return { selected, selecting, busy, start, toggle, set, clear, share, backup, merge, remove };
 }
 
 export type PackSelectionState = ReturnType<typeof usePackSelection>;

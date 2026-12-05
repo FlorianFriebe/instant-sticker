@@ -34,14 +34,15 @@ export function gridIndexAt(x: number, y: number, g: GridGeometry): number | nul
 /**
  * Selection while dragging over the grid: every tile between `anchor` and `current`
  * (reading order) is added to `base` when `adding`, or taken out of it otherwise.
- * Added ids keep the drag order (from the anchor outwards), capped at MAX_GALLERY_SELECTION.
+ * Added ids keep the drag order (from the anchor outwards), capped at `max`.
  */
 export function dragSelection(
   base: string[],
   ids: readonly string[],
   anchor: number,
   current: number,
-  adding: boolean
+  adding: boolean,
+  max: number = MAX_GALLERY_SELECTION
 ): string[] {
   const step = current >= anchor ? 1 : -1;
   const range: string[] = [];
@@ -52,7 +53,7 @@ export function dragSelection(
   if (!adding) return base.filter((id) => !range.includes(id));
   const out = [...base];
   for (const id of range) {
-    if (out.length >= MAX_GALLERY_SELECTION) break;
+    if (out.length >= max) break;
     if (!out.includes(id)) out.push(id);
   }
   return out;

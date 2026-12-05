@@ -15,8 +15,6 @@ const MORE_W = 28;
 interface PackCardProps {
   pack: StickerPackInfo;
   onPress: () => void;
-  /** Long press: the pack menu (same as ⋮); while selecting it toggles the pack. */
-  onLongPress: () => void;
   /** The ⋮ button: pack menu (rename, share, update, delete). */
   onMenu: () => void;
   /** Adds or refreshes the pack in WhatsApp without opening it. */
@@ -30,7 +28,6 @@ interface PackCardProps {
 export const PackCard: React.FC<PackCardProps> = ({
   pack,
   onPress,
-  onLongPress,
   onMenu,
   onUpdate,
   selecting = false,
@@ -43,11 +40,10 @@ export const PackCard: React.FC<PackCardProps> = ({
   return (
     <PressableScale
       onPress={onPress}
-      onLongPress={onLongPress}
       pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
       accessibilityLabel={selecting ? `Pack ${pack.name} auswählen` : `Pack ${pack.name} öffnen`}
-      accessibilityHint={selecting ? undefined : 'Lange drücken für Auswählen, Umbenennen, Teilen und Löschen'}
+      accessibilityHint={selecting ? undefined : 'Lange drücken zum Auswählen, weiterziehen wählt weitere Packs'}
       accessibilityState={selecting ? { selected } : undefined}
       style={[
         styles.card,
