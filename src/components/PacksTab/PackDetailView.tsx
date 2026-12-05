@@ -36,7 +36,7 @@ interface PackDetailViewProps {
   onNewSticker: (packIdentifier: string) => void;
   /** Opens the editor with media from the in-app gallery, this pack as the target. */
   onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
-  /** Opens a sticker of this pack again in the editor ("Anpassen"). */
+  /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
 }
 
@@ -209,8 +209,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           count={selected.length}
           onShare={() => actions.shareStickers(selectedNames)}
           onCopy={() => actions.startCopy(selectedNames)}
-          onEdit={() => selected[0] && actions.startEdit(selected[0])}
-          onAdjust={() => selected[0] && actions.adjust(selected[0])}
+          onEdit={() => selected[0] && actions.adjust(selected[0])}
           onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
           onSort={realStickers.length > 1 ? () => reorder.start(selectedNames) : undefined}
           style={styles.actionBar}

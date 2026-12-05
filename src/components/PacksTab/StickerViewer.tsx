@@ -13,8 +13,8 @@ import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-na
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { X } from 'phosphor-react-native';
-import { glide, haptic, type WindowRect } from '../../motion';
+import { Star, Tag, X } from 'phosphor-react-native';
+import { glide, haptic, PressableScale, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, DarkColors, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
@@ -34,8 +34,11 @@ interface StickerViewerProps {
   onClose: () => void;
   onShare: (s: StickerItemInfo) => void;
   onCopy: (s: StickerItemInfo) => void;
+  /** Opens the sticker in the editor. */
   onEdit: (s: StickerItemInfo) => void;
-  onAdjust: (s: StickerItemInfo) => void;
+  /** Emoji tags for WhatsApp search. */
+  onEditTags: (s: StickerItemInfo) => void;
+  onMakeTrayIcon: (s: StickerItemInfo) => void;
   onDelete: (s: StickerItemInfo) => void;
 }
 
@@ -59,7 +62,8 @@ function ViewerBody({
   onShare,
   onCopy,
   onEdit,
-  onAdjust,
+  onEditTags,
+  onMakeTrayIcon,
   onDelete,
 }: ViewerBodyProps) {
   const { colors } = useTheme();
@@ -224,12 +228,29 @@ function ViewerBody({
           )}
 
           <Animated.View style={chromeStyle}>
+            <View style={styles.chips}>
+              <PressableScale
+                onPress={() => onEditTags(current)}
+                accessibilityRole="button"
+                style={[styles.chip, { backgroundColor: DarkColors.glass, borderColor: DarkColors.glassBorder }]}
+              >
+                <Tag size={18} color={Brand.white} />
+                <Text style={styles.chipText}>Emojis ändern</Text>
+              </PressableScale>
+              <PressableScale
+                onPress={() => onMakeTrayIcon(current)}
+                accessibilityRole="button"
+                style={[styles.chip, { backgroundColor: DarkColors.glass, borderColor: DarkColors.glassBorder }]}
+              >
+                <Star size={18} color={Brand.white} />
+                <Text style={styles.chipText}>Als Pack-Symbol</Text>
+              </PressableScale>
+            </View>
             <StickerActionBar
               count={1}
               onShare={() => onShare(current)}
               onCopy={() => onCopy(current)}
               onEdit={() => onEdit(current)}
-              onAdjust={() => onAdjust(current)}
               onDelete={() => onDelete(current)}
               style={[styles.bar, { marginBottom: insets.bottom + Space.lg }]}
             />
@@ -253,6 +274,23 @@ const styles = StyleSheet.create({
   pager: { flex: 1 },
   page: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   bar: { marginHorizontal: Space.lg },
+  chips: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    gap: Space.sm,
+    marginHorizontal: Space.lg,
+    marginBottom: Space.md,
+  },
+  chip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingVertical: Space.sm + 2,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+  },
+  chipText: { color: Brand.white, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   fly: { position: 'absolute', left: 0, top: 0, overflow: 'hidden' },
   flyImg: { width: '100%', height: '100%' },
 });

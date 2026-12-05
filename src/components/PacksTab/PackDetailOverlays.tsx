@@ -26,8 +26,9 @@ export const PackDetailOverlays: React.FC<PackDetailOverlaysProps> = ({ pack, pa
       onClose={() => state.setViewing(null)}
       onShare={(s) => actions.shareStickers([s.fileName])}
       onCopy={(s) => actions.startCopy([s.fileName])}
-      onEdit={actions.startEdit}
-      onAdjust={actions.adjust}
+      onEdit={actions.adjust}
+      onEditTags={actions.startEdit}
+      onMakeTrayIcon={actions.makeTrayIconFor}
       onDelete={(s) => state.deleteStickers(pack.identifier, [s.fileName])}
     />
     <ShareSheetModal pack={pack} state={actions.share} />

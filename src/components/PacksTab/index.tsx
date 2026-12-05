@@ -20,7 +20,7 @@ interface PacksTabProps {
   onNewSticker: (packIdentifier: string) => void;
   /** Opens the editor with media from the in-app gallery, this pack as the target. */
   onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
-  /** Opens a pack sticker again in the editor ("Anpassen"). */
+  /** Opens a pack sticker again in the editor ("Bearbeiten"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
   /** Opens a sticker's large view (homescreen widget). */
   openRequest?: StickerOpenRequest | null;
