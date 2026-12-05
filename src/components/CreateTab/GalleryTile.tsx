@@ -12,6 +12,10 @@ import { mediaLabel } from './mediaLabel';
 interface GalleryTileProps {
   item: GalleryMediaItem;
   onPress: () => void;
+  /** Long press starts picking several. */
+  onLongPress?: () => void;
+  /** Place in a multi-select (1, 2 …), or null when not picked. */
+  pickedNumber?: number | null;
   /** Position while the gallery builds up for the first time (C3); -1 = no intro. */
   introIndex?: number;
 }
@@ -19,22 +23,39 @@ interface GalleryTileProps {
 const FAV_SIZE = 22;
 
 /** One rounded square in the 3-column gallery grid. */
-export const GalleryTile: React.FC<GalleryTileProps> = ({ item, onPress, introIndex = -1 }) => {
+export const GalleryTile: React.FC<GalleryTileProps> = ({
+  item,
+  onPress,
+  onLongPress,
+  pickedNumber = null,
+  introIndex = -1,
+}) => {
   const { colors } = useTheme();
   return (
     <Animated.View entering={diagonalIn(introIndex, GALLERY_COLUMNS)}>
       <PressableScale
         onPress={onPress}
+        onLongPress={onLongPress}
         pressedScale={Motion.pressScaleDeep}
         accessibilityRole="button"
         accessibilityLabel={mediaLabel(item)}
-        accessibilityHint="Öffnet den Editor"
-        style={[styles.tile, { backgroundColor: colors.thumb }]}
+        accessibilityHint={pickedNumber != null ? 'Ausgewählt, tippen hebt die Auswahl auf' : 'Öffnet den Editor'}
+        accessibilityState={{ selected: pickedNumber != null }}
+        style={[
+          styles.tile,
+          { backgroundColor: colors.thumb },
+          pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
+        ]}
       >
         <Image source={{ uri: item.uri }} style={styles.img} resizeMode="cover" />
         {item.isFavorite && (
           <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
             <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
+          </View>
+        )}
+        {pickedNumber != null && (
+          <View style={[styles.pick, { backgroundColor: colors.accent }]}>
+            <Text style={[styles.pickText, { color: colors.accentOn }]}>{pickedNumber}</Text>
           </View>
         )}
         {item.kind !== 'static' && (
@@ -57,6 +78,18 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   img: { width: '100%', height: '100%' },
+  picked: { borderWidth: 3 },
+  pick: {
+    position: 'absolute',
+    top: Space.sm,
+    right: Space.sm,
+    width: FAV_SIZE,
+    height: FAV_SIZE,
+    borderRadius: Radii.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pickText: { fontFamily: Fonts.bold, fontSize: FontSize.xs },
   fav: {
     position: 'absolute',
     top: Space.sm,

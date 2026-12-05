@@ -242,7 +242,8 @@ class StickerCaptureWatcherService : Service() {
 
           val mediaType = c.getInt(typeIdx)
           val mime = (c.getString(mimeIdx) ?: "").lowercase()
-          val name = (c.getString(nameIdx) ?: "").lowercase()
+          val rawName = c.getString(nameIdx) ?: ""
+          val name = rawName.lowercase()
           val relPath = if (relIdx >= 0) (c.getString(relIdx) ?: "").lowercase() else ""
 
           val isVideo = mediaType == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
@@ -252,12 +253,24 @@ class StickerCaptureWatcherService : Service() {
           }
 
           seenIds.add(id)
+          // "Nur bestimmte Apps": the app is in the file name (Samsung, Xiaomi …).
+          val app = CaptureRules.appFromName(rawName)
+          if (app != null) {
+            OverlayPrefs.setAppValue(
+              applicationContext,
+              CaptureRules.SEEN_KEY,
+              CaptureRules.addSeen(OverlayPrefs.getAppValue(applicationContext, CaptureRules.SEEN_KEY), app)
+            )
+          }
+          val rules = CaptureRules.parse(OverlayPrefs.getAppValue(applicationContext, CaptureRules.RULES_KEY))
+          if (!CaptureRules.allows(rules, app)) continue
           val contentUri = if (isVideo) {
             ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
           } else {
             ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
           }
           val finalMime = mime.ifBlank { if (isVideo) "video/mp4" else "image/png" }
+          if (rules.express && !isVideo && ExpressCatch.save(applicationContext, contentUri)) break
           handleCaughtMedia(contentUri, finalMime, isVideo)
           break
         }
@@ -294,7 +307,9 @@ class StickerCaptureWatcherService : Service() {
         )
       }
       mainHandler.post {
-        try { startActivity(openIntent) } catch (_: Exception) {
+        try {
+          startActivity(openIntent)
+        } catch (_: Exception) {
           showCaughtNotification(uri, mimeType, isVideo)
         }
       }
@@ -374,7 +389,9 @@ class StickerCaptureWatcherService : Service() {
     isRunning = false
     mainHandler.removeCallbacks(scanRunnable)
     observer?.let {
-      try { contentResolver.unregisterContentObserver(it) } catch (_: Exception) {}
+      try {
+        contentResolver.unregisterContentObserver(it)
+      } catch (_: Exception) {}
     }
     observer = null
     syncQuickTileAndJs()

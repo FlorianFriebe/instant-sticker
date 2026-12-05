@@ -82,6 +82,23 @@ object WaStickerShareHolder {
    * Several images or videos shared at once: the first opens in the editor, the
    * others wait in the Sticker-Fang inbox ("Aufnahmen").
    */
+  /**
+   * Copies [uris] into the app cache and puts them in the Sticker-Fang inbox, oldest first,
+   * so the inbox (newest on top) keeps their order. Runs on the calling thread.
+   */
+  fun queueInInbox(context: Context, uris: List<Uri>, fallbackMime: String) {
+    val appCtx = context.applicationContext
+    val resolver = appCtx.contentResolver
+    for (uri in uris.asReversed()) {
+      try {
+        val itemMime = resolver.getType(uri) ?: fallbackMime
+        if (!NewStickerSources.isEditableMime(itemMime)) continue
+        val file = copyUriToSharedCache(appCtx, uri, itemMime)
+        OverlayPrefs.addToInbox(appCtx, Uri.fromFile(file).toString(), itemMime)
+      } catch (_: Exception) {}
+    }
+  }
+
   private fun handleMultiple(context: Context, intent: Intent) {
     val mime = intent.type ?: ""
     if (!NewStickerSources.isEditableMime(mime) && mime != "*/*") return
@@ -100,15 +117,7 @@ object WaStickerShareHolder {
     val appCtx = context.applicationContext
     val resolver = appCtx.contentResolver
     ioExecutor.execute {
-      // Oldest first into the inbox, so the inbox (newest on top) keeps the shared order.
-      for (uri in shared.drop(1).asReversed()) {
-        try {
-          val itemMime = resolver.getType(uri) ?: mime
-          if (!NewStickerSources.isEditableMime(itemMime)) continue
-          val file = copyUriToSharedCache(appCtx, uri, itemMime)
-          OverlayPrefs.addToInbox(appCtx, Uri.fromFile(file).toString(), itemMime)
-        } catch (_: Exception) {}
-      }
+      queueInInbox(appCtx, shared.drop(1), mime)
       try {
         val first = shared.first()
         val firstMime = resolver.getType(first) ?: mime

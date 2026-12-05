@@ -97,6 +97,8 @@ internal class ActivityRequests(
       val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
         type = "*/*"
         putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("image/*", "video/*"))
+        // Several at once: the first opens in the editor, the rest wait in the inbox.
+        putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true)
         addCategory(Intent.CATEGORY_OPENABLE)
       }
       act.startActivityForResult(Intent.createChooser(intent, "Bild, GIF oder Video wählen"), REQ_PICK_MEDIA)
@@ -213,17 +215,33 @@ internal class ActivityRequests(
     }
   }
 
+  /** Uris from a picker result: several (clip data, at most [SharedBatch.MAX_ITEMS]) or one. */
+  private fun pickedUris(data: Intent?): List<Uri> {
+    val clip = data?.clipData
+    val many = clip?.let { c -> (0 until c.itemCount).mapNotNull { c.getItemAt(it).uri } }.orEmpty()
+    return SharedBatch.limit(many.ifEmpty { listOfNotNull(data?.data) })
+  }
+
   /** Called by WaStickerModule for every Activity result; ignores request codes it did not start. */
   fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
     if (requestCode == REQ_PICK_MEDIA) {
       val prom = pickPromise ?: return
       pickPromise = null
-      val pickedUri = data?.data
-      if (resultCode != Activity.RESULT_OK || pickedUri == null) {
+      val picked = if (resultCode == Activity.RESULT_OK) pickedUris(data) else emptyList()
+      val pickedUri = picked.firstOrNull()
+      if (pickedUri == null) {
         prom.resolve(null)
         return
       }
-      worker.runAsync(prom, "PICK_INSPECT_ERR") { MediaInspector.inspect(reactContext, pickedUri).toWritableMap() }
+      worker.runAsync(prom, "PICK_INSPECT_ERR") {
+        if (picked.size > 1) {
+          WaStickerShareHolder.queueInInbox(reactContext, picked.drop(1), "image/*")
+          WaStickerShareHolder.activeModule?.emitWatcherStateChanged(
+            StickerCaptureWatcherService.isRunning
+          )
+        }
+        MediaInspector.inspect(reactContext, pickedUri).toWritableMap()
+      }
     } else if (requestCode == REQ_ENABLE_PACK) {
       val packId = pendingActivationPackId
       pendingActivationPackId = null
