@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ArrowsClockwise, PencilSimple, ShareNetwork, Trash } from 'phosphor-react-native';
+import { ArrowsClockwise, CheckCircle, PencilSimple, ShareNetwork, Trash } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
@@ -16,6 +16,8 @@ interface PackMenuSheetProps {
   onShare: () => void;
   onUpdateWhatsApp: () => void;
   onDelete: () => void;
+  /** "Auswählen": starts selecting several packs with this one. */
+  onSelect: () => void;
   /** Swipe down closes the menu. */
   onClose: () => void;
 }
@@ -44,13 +46,14 @@ function MenuRow({ icon, label, danger = false, onPress }: RowProps) {
   );
 }
 
-/** Long press on a pack card: rename, share, update in WhatsApp, delete. */
+/** Long press or ⋮ on a pack card: select several, rename, share, update in WhatsApp, delete. */
 export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
   pack,
   onRename,
   onShare,
   onUpdateWhatsApp,
   onDelete,
+  onSelect,
   onClose,
 }) => {
   const { colors } = useTheme();
@@ -103,6 +106,11 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
         </View>
       ) : (
         <View>
+          <MenuRow
+            icon={<CheckCircle size={18} color={colors.textPrimary} />}
+            label="Auswählen"
+            onPress={onSelect}
+          />
           <MenuRow
             icon={<PencilSimple size={18} color={colors.textPrimary} />}
             label="Umbenennen"

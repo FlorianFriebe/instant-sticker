@@ -2,7 +2,7 @@ import React, { useRef, useState } from 'react';
 import { RefreshControl, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { MagnifyingGlass, Plus, X } from 'phosphor-react-native';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
-import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
+import { haptic, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -143,9 +143,14 @@ export const PackListView: React.FC<PackListViewProps> = ({
                     onPress={() =>
                       selection.selecting ? selection.toggle(pack.identifier) : openPack(pack.identifier)
                     }
-                    onLongPress={() =>
-                      selection.selecting ? selection.toggle(pack.identifier) : selection.start(pack.identifier)
-                    }
+                    onLongPress={() => {
+                      if (selection.selecting) {
+                        selection.toggle(pack.identifier);
+                        return;
+                      }
+                      haptic('dragStart');
+                      setMenuPackId(pack.identifier);
+                    }}
                     onMenu={() => setMenuPackId(pack.identifier)}
                     onUpdate={() => onActivatePack(pack.identifier)}
                   />
@@ -196,6 +201,10 @@ export const PackListView: React.FC<PackListViewProps> = ({
             onDelete={() => {
               closeMenu();
               state.confirmDeletePack(menuPack);
+            }}
+            onSelect={() => {
+              closeMenu();
+              selection.start(menuPack.identifier);
             }}
           />
         )}

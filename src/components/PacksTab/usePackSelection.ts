@@ -20,7 +20,7 @@ interface UsePackSelectionArgs {
 }
 
 /**
- * Several packs at once (long press on a pack card): Teilen, Sichern,
+ * Several packs at once ("Auswählen" in the pack menu): Teilen, Sichern,
  * Zusammenführen and Löschen. The selection ends by itself when it is empty.
  */
 export function usePackSelection({ packs, active, onDeletePack, onRefresh, onShareOne, showToast }: UsePackSelectionArgs) {
@@ -33,7 +33,6 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
   useBackLayer(active && selecting, clear, BackLevels.mode);
 
   const start = (id: string) => {
-    haptic('dragStart');
     setIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
   };
   const toggle = (id: string) => setIds((prev) => togglePack(prev, id));
