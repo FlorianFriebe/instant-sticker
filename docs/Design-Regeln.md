@@ -64,6 +64,8 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Fortschritt | `ProgressRing` | `src/components/PreviewExportModal` |
 | Sticker-Fang-Symbol | `StickerFangIcon` (Android: `ic_qs_sticker`) | `src/components/ui` |
 | Knopf | `Button`, `GlassButton`, `PressableScale` | `ui`, `motion` |
+| Farbwirkung aufs Bild („Look“) | `lookOps` / `previewFilter` (Kotlin `LookColors`: gleiche Formeln wie CSS-Filter) | `src/look` |
+| Gemalte Linien | `PaintStrokesView`, `PenLayer` (Punkte normiert aufs Bild) | `src/components/CropCanvas` |
 | Zurück-Taste / -Geste | `useBackLayer` | `src/navigation` |
 
 ### ScrubRuler (alle Zahlenwerte)
