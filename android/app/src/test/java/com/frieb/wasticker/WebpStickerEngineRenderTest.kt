@@ -121,4 +121,26 @@ class WebpStickerEngineRenderTest {
     assertTrue(isWhite(out.getPixel(256, 256)))
     assertTrue(isRed(out.getPixel(256, 60)))
   }
+
+  @Test
+  fun cutoutOutlineIsSmoothAndRound() {
+    // Opaque red disc on a transparent square, outlined in white.
+    val src = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888)
+    for (y in 0 until 400) {
+      for (x in 0 until 400) {
+        if (Math.hypot(x - 200.0, y - 200.0) <= 120.0) src.setPixel(x, y, red)
+      }
+    }
+    val out = render(src, spec(border = "white", borderPx = 12, cutout = true).copy(subjectOutline = true))
+    assertTrue("middle stays the subject", isRed(out.getPixel(256, 256)))
+    assertTrue("corner stays empty", isTransparent(out.getPixel(4, 4)))
+    // Walk outwards from the middle: the outline is white in every direction.
+    for (deg in listOf(0, 30, 45, 60, 90, 135, 180, 225, 270, 315)) {
+      val a = Math.toRadians(deg.toDouble())
+      val hits = (130 until 256).count { d ->
+        isWhite(out.getPixel((256 + Math.cos(a) * d).toInt(), (256 + Math.sin(a) * d).toInt()))
+      }
+      assertTrue("outline at $deg° ($hits px)", hits in 5..20)
+    }
+  }
 }

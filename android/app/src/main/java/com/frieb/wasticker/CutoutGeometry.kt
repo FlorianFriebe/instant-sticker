@@ -1,10 +1,7 @@
 package com.frieb.wasticker
 
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.sin
 
 /** Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit. */
 object CutoutGeometry {
@@ -23,25 +20,6 @@ object CutoutGeometry {
    * sends as `borderWidthPx` with a cut-out (0..24).
    */
   fun outlineRadius(borderWidthPx: Int): Float = borderWidthPx.coerceIn(0, MAX_OUTLINE_PX).toFloat()
-
-  /**
-   * Offsets at which the tinted subject is stamped to build an outline of [radius]:
-   * a full ring plus an inner ring so thin parts of the subject stay closed.
-   */
-  fun outlineOffsets(radius: Float, steps: Int = 24): List<Pair<Float, Float>> {
-    if (radius <= 0f) return emptyList()
-    val out = ArrayList<Pair<Float, Float>>(steps + steps / 2)
-    for (i in 0 until steps) {
-      val a = 2.0 * PI * i / steps
-      out.add(Pair((cos(a) * radius).toFloat(), (sin(a) * radius).toFloat()))
-    }
-    val inner = steps / 2
-    for (i in 0 until inner) {
-      val a = 2.0 * PI * (i + 0.5) / inner
-      out.add(Pair((cos(a) * radius / 2).toFloat(), (sin(a) * radius / 2).toFloat()))
-    }
-    return out
-  }
 
   /** Bounds of all pixels whose alpha is above [ALPHA_THRESHOLD]; null when none. */
   fun alphaBounds(argb: IntArray, width: Int, height: Int): SubjectBounds? {

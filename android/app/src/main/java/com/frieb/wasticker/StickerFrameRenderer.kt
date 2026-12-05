@@ -8,7 +8,6 @@ import android.graphics.ColorMatrixColorFilter
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
-import android.graphics.PorterDuffColorFilter
 import android.graphics.Rect
 import android.graphics.RectF
 import kotlin.math.max
@@ -70,15 +69,7 @@ object StickerFrameRenderer {
     val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
 
     if (outlineRadius > 0f) {
-      val outlinePaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
-        colorFilter = PorterDuffColorFilter(stickerBorderColor(spec), PorterDuff.Mode.SRC_IN)
-      }
-      val shifted = RectF()
-      for ((dx, dy) in CutoutGeometry.outlineOffsets(outlineRadius)) {
-        shifted.set(dstRect)
-        shifted.offset(dx, dy)
-        canvas.drawBitmap(source, srcRect, shifted, outlinePaint)
-      }
+      drawSubjectOutline(canvas, source, srcRect, dstRect, outlineRadius, stickerBorderColor(spec))
     }
 
     val clipSave = canvas.save()
@@ -109,6 +100,24 @@ object StickerFrameRenderer {
     for (item in spec.texts) drawMemeText(canvas, dstRect, item, TextAnimation.effect(item.style.anim, progress))
 
     return out
+  }
+
+  /**
+   * Draws a smooth outline of [radius] px around the visible pixels of [source] (as drawn
+   * into [dst]): a distance field instead of stamped copies, so the edge is round and clean.
+   */
+  private fun drawSubjectOutline(canvas: Canvas, source: Bitmap, src: Rect, dst: RectF, radius: Float, color: Int) {
+    val size = StickerGeometry.STICKER_SIZE
+    val mask = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    Canvas(mask).drawBitmap(source, src, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    val px = IntArray(size * size)
+    mask.getPixels(px, 0, size, 0, 0, size, size)
+    val alpha = OutlineField.alphaBytes(OutlineField.coverage(px, size, size, radius), Color.alpha(color))
+    val rgb = color and 0xFFFFFF
+    for (i in px.indices) px[i] = (alpha[i] shl 24) or rgb
+    mask.setPixels(px, 0, size, 0, 0, size, size)
+    canvas.drawBitmap(mask, 0f, 0f, null)
+    mask.recycle()
   }
 
   private fun stickerBorderColor(spec: WebpStickerEngine.CropStyleSpec): Int = when (spec.borderStyle) {
