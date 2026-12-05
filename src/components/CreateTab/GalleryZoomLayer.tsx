@@ -1,10 +1,10 @@
 import React, { useSyncExternalStore } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
 import { Radii, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
-import { MediaBadge } from './GalleryTile';
+import { MediaBadge, TileImage } from './GalleryTile';
 import { tileSizeFor } from './galleryLayout';
 import { tileSource } from './galleryThumbs';
 import type { MorphStore, ZoomView } from './useGalleryZoom';
@@ -76,10 +76,7 @@ interface ZoomTileProps {
   progress: SharedValue<number>;
 }
 
-/**
- * One photo of the zoom layer. It keeps the size of the grid the pinch started on (so its
- * image comes from the same decode as the list's) and only scales and moves.
- */
+/** One photo of the zoom layer: laid out once at the start grid's size, then only scaled and moved. */
 const ZoomTile = React.memo<ZoomTileProps>(({ index, item, source, baseSize, view, progress }) => {
   const { colors } = useTheme();
   const tileStyle = useAnimatedStyle(() => {
@@ -100,7 +97,7 @@ const ZoomTile = React.memo<ZoomTileProps>(({ index, item, source, baseSize, vie
     <Animated.View
       style={[styles.tile, { width: baseSize, height: baseSize, backgroundColor: colors.thumb }, tileStyle]}
     >
-      {source ? <Image source={{ uri: source }} style={styles.img} resizeMode="cover" resizeMethod="resize" /> : null}
+      {source ? <TileImage item={item} source={source} fade={false} /> : null}
       {item.kind !== 'static' ? (
         <Animated.View style={[styles.badgeAt, badgeStyle]}>
           <MediaBadge item={item} />
@@ -115,7 +112,6 @@ const styles = StyleSheet.create({
   clip: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   window: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   tile: { position: 'absolute', left: 0, top: 0, overflow: 'hidden', transformOrigin: 'left top' },
-  img: { width: '100%', height: '100%' },
   // Grows from the lower left corner, with the same inset as in the list.
   badgeAt: { position: 'absolute', left: 0, bottom: 0, padding: Space.sm, transformOrigin: 'left bottom' },
 });

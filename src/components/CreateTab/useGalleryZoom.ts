@@ -148,14 +148,21 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
       return;
     }
     scrollTo(offset);
-    handOver(to);
+    handOver(to, offset);
   };
 
-  const handOver = (to: number) => {
+  /**
+   * The list measures rows of a new column count only once it has drawn them, so the first jump
+   * can land a row off. Jump again once it has settled, then take the zoom layer away.
+   */
+  const handOver = (to: number, offset: number) => {
     setTimeout(() => {
-      cols.set(to);
-      active.set(false);
-      morph.set(null);
+      scrollTo(offset);
+      requestAnimationFrame(() => {
+        cols.set(to);
+        active.set(false);
+        morph.set(null);
+      });
     }, Motion.zoomHandoffMs);
   };
 
@@ -166,7 +173,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     pending.current = null;
     requestAnimationFrame(() => {
       scrollTo(offset);
-      handOver(columns);
+      handOver(columns, offset);
     });
     // handOver only touches refs and shared values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
