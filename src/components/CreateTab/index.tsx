@@ -11,6 +11,7 @@ import { StickerFangIcon, Toast } from '../ui';
 import { CaptureInbox } from './CaptureInbox';
 import { EmptyState } from './EmptyState';
 import { NoAccessCard } from './NoAccessCard';
+import { GalleryDateSheet } from './GalleryDateSheet';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { MainHeader } from './MainHeader';
@@ -59,6 +60,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
   const [newOpen, setNewOpen] = useState(false);
+  const [datesOpen, setDatesOpen] = useState(false);
   /** Multi-select (long press): picked gallery ids in tap order; null = not picking. */
   const [picked, setPicked] = useState<string[] | null>(null);
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
@@ -124,6 +126,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           onSelectFilter={g.selectFilter}
           sortAsc={g.sortAsc}
           onToggleSort={g.toggleSort}
+          date={g.dateChoice}
+          onSelectDate={g.selectDate}
+          onOpenDates={() => setDatesOpen(true)}
         />
       )}
     </View>
@@ -142,7 +147,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     />
   ) : (
     <Text style={[styles.noMatch, { color: colors.textSecondary }]}>
-      Nichts für diesen Filter gefunden.
+      Nichts für diesen Filter oder Zeitraum gefunden.
     </Text>
   );
 
@@ -155,6 +160,17 @@ export const CreateTab: React.FC<CreateTabProps> = ({
         onToggleWatcher={onToggleWatcher}
         onNewSticker={() => setNewOpen(true)}
         onOpenSettings={onOpenSettings}
+      />
+      <GalleryDateSheet
+        visible={datesOpen}
+        date={g.dateChoice}
+        filter={g.filter}
+        onApply={(date, filter) => {
+          setDatesOpen(false);
+          g.selectDate(date);
+          if (filter !== g.filter) g.selectFilter(filter);
+        }}
+        onClose={() => setDatesOpen(false)}
       />
       <NewStickerSheet
         visible={newOpen}

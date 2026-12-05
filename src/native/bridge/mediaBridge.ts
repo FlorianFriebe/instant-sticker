@@ -3,6 +3,7 @@ import type {
   BrushStroke,
   CreateStickerInput,
   CreateStickerResult,
+  GalleryDateRange,
   GalleryFilter,
   GalleryPageResult,
   LoadedMedia,
@@ -41,10 +42,11 @@ export const mediaBridge = {
     filter: GalleryFilter,
     sortAsc: boolean,
     limit: number,
-    offset: number
+    offset: number,
+    range: GalleryDateRange | null = null
   ): Promise<GalleryPageResult> {
     if (!NativeWaSticker) return { items: [], hasMore: false };
-    return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset);
+    return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset, range?.fromSec ?? 0, range?.toSec ?? 0);
   },
 
   async detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult> {
