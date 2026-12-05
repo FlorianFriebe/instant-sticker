@@ -18,7 +18,6 @@ interface FormatTilesProps {
 }
 
 const TILE = 50;
-const AUTO_TILE = 56;
 const STEPPER = 48;
 const STEP_BUTTON = 30;
 
@@ -54,7 +53,16 @@ export function FormatTiles({
     applyCustom({ ...customAspect, [side]: v });
   };
 
-  const tile = (key: string, label: string, on: boolean, onPress: () => void, glyph: React.ReactNode, dashed = false) => (
+  // Auto, Voll and Frei choose how to crop and sit on a deeper grey than the fixed formats.
+  const tile = (
+    key: string,
+    label: string,
+    on: boolean,
+    onPress: () => void,
+    glyph: React.ReactNode,
+    dashed = false,
+    mode = false
+  ) => (
     <PressableScale
       key={key}
       onPress={() => {
@@ -65,7 +73,7 @@ export function FormatTiles({
       accessibilityState={{ selected: on }}
       style={[
         styles.tile,
-        { backgroundColor: on ? colors.inverse : colors.segment },
+        { backgroundColor: on ? colors.inverse : mode ? colors.segmentDeep : colors.segment },
         dashed && !on ? [styles.dashed, { borderColor: colors.handle, backgroundColor: 'transparent' }] : null,
       ]}
     >
@@ -110,28 +118,20 @@ export function FormatTiles({
   return (
     <View style={styles.stack}>
       <View style={styles.row}>
-        <PressableScale
-          onPress={() => {
-            setEditing(false);
-            onAutoCrop();
-          }}
-          accessibilityRole="button"
-          accessibilityLabel="Automatisch zuschneiden"
-          style={[styles.auto, { backgroundColor: colors.accent }]}
-        >
-          <Sparkle size={16} color={colors.accentOn} weight="fill" />
-          <Text style={[styles.autoLabel, { color: colors.accentOn }]}>Auto</Text>
-        </PressableScale>
+        {tile('auto', 'Auto', false, () => {
+          setEditing(false);
+          onAutoCrop();
+        }, <Sparkle size={16} color={colors.textPrimary} weight="fill" />, false, true)}
         {tile('full', 'Voll', full, () => {
           setEditing(false);
           onFull();
-        }, frame(22, 22, full))}
+        }, frame(22, 22, full), false, true)}
         {FORMAT_PRESETS.map((p) => {
           const on = aspectLock === p.value && !(p.value === 'free' && full);
           return tile(p.value, p.label, on, () => {
             setEditing(false);
             onSelectAspect(p.value);
-          }, frame(p.iconW, p.iconH, on, p.value === 'free'));
+          }, frame(p.iconW, p.iconH, on, p.value === 'free'), false, p.value === 'free');
         })}
         {tile('custom', custom ? aspectLock : 'Eigenes', custom, () => {
           if (custom) setEditing((e) => !e);
@@ -167,19 +167,9 @@ const styles = StyleSheet.create({
   stack: { gap: Space.md },
   row: { flexDirection: 'row', gap: Space.xs },
   center: { alignItems: 'center', gap: Space.sm },
-  auto: {
-    flex: 1.3,
-    height: AUTO_TILE,
-    borderRadius: Radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.xs,
-  },
-  autoLabel: { fontFamily: Fonts.bold, fontSize: FontSize.tiny },
   tile: {
     flex: 1,
     height: TILE,
-    alignSelf: 'center',
     borderRadius: Radii.lg,
     alignItems: 'center',
     justifyContent: 'center',

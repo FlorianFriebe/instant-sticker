@@ -25,6 +25,8 @@ export interface ThemeColors {
   segmentOn: string;
   /** Soft shadow under the selected segment (`boxShadow`); empty where the theme needs none. */
   segmentShadow: string;
+  /** A shade darker than `segment`: tiles that pick a way of working (Auto, Voll, Frei) beside plain choices. */
+  segmentDeep: string;
   textPrimary: string;
   textSecondary: string;
   /** Hairlines and dividers. */
@@ -80,6 +82,7 @@ export const LightColors: ThemeColors = {
   segment: Brand.grey,
   segmentOn: Brand.white,
   segmentShadow: '0px 1px 3px rgba(0, 0, 0, 0.12)',
+  segmentDeep: '#D9D9D9',
   textPrimary: Brand.anthracite,
   textSecondary: '#7A7A7A',
   line: Brand.grey,
@@ -119,6 +122,7 @@ export const DarkColors: ThemeColors = {
   segment: '#2E2E2E',
   segmentOn: '#454545',
   segmentShadow: '',
+  segmentDeep: '#3B3B3B',
   textPrimary: '#F2F2F2',
   textSecondary: '#9A9A9A',
   line: '#333333',
