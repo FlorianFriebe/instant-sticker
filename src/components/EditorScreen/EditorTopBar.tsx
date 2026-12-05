@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowArcLeft, ArrowArcRight, CaretLeft } from 'phosphor-react-native';
+import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';
@@ -12,10 +12,20 @@ interface EditorTopBarProps {
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
+  /** Star: "Mein Stil" menu. */
+  onStyle: () => void;
 }
 
-/** Back (glass) and the orange "Fertig" button that opens the preview; the tab names sit in the sheet below. */
-export const EditorTopBar: React.FC<EditorTopBarProps> = ({ onBack, onDone, canUndo, canRedo, onUndo, onRedo }) => {
+/** Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below. */
+export const EditorTopBar: React.FC<EditorTopBarProps> = ({
+  onBack,
+  onDone,
+  canUndo,
+  canRedo,
+  onUndo,
+  onRedo,
+  onStyle,
+}) => {
   const { colors } = useTheme();
   const step = (label: string, on: boolean, onPress: () => void, icon: React.ReactNode) => (
     <GlassButton
@@ -40,16 +50,25 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({ onBack, onDone, canU
         {step('Rückgängig', canUndo, onUndo, <ArrowArcLeft size={20} color={colors.textPrimary} weight="bold" />)}
         {step('Wiederholen', canRedo, onRedo, <ArrowArcRight size={20} color={colors.textPrimary} weight="bold" />)}
       </View>
-      <Pressable
-        onPress={onDone}
-        accessibilityRole="button"
-        style={({ pressed }) => [
-          styles.done,
-          { backgroundColor: pressed ? colors.accentPressed : colors.accent },
-        ]}
-      >
-        <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
-      </Pressable>
+      <View style={styles.right}>
+        <GlassButton
+          icon={<Star size={20} color={colors.textPrimary} weight="bold" />}
+          onPress={onStyle}
+          accessibilityLabel="Mein Stil"
+          size={44}
+          style={{ backgroundColor: colors.card }}
+        />
+        <Pressable
+          onPress={onDone}
+          accessibilityRole="button"
+          style={({ pressed }) => [
+            styles.done,
+            { backgroundColor: pressed ? colors.accentPressed : colors.accent },
+          ]}
+        >
+          <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
+        </Pressable>
+      </View>
     </View>
   );
 };
@@ -71,4 +90,5 @@ const styles = StyleSheet.create({
   },
   doneText: { fontFamily: Fonts.bold, fontSize: FontSize.lg },
   left: { flexDirection: 'row', gap: Space.sm },
+  right: { flexDirection: 'row', gap: Space.sm },
 });

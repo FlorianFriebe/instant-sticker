@@ -15,6 +15,7 @@ import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
 import { TrimBadge } from './TrimBadge';
 import { frameNumber } from './trimMath';
 import { EditorTopBar } from './EditorTopBar';
+import { MyStyleOverlays } from './MyStyleOverlays';
 import { TextEditBar } from './TextEditBar';
 import { TextTools } from './TextTools';
 import { LookTools } from './LookTools';
@@ -102,6 +103,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         canRedo={s.history.canRedo}
         onUndo={s.history.undo}
         onRedo={s.history.redo}
+        onStyle={s.myStyle.openMenu}
       />
 
       <View style={[styles.canvasWrap, { paddingBottom: sheet.reservedBottom + Space.lg }]}>
@@ -218,7 +220,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectBorderColor={s.selectBorderColor}
             recentColors={s.recentColors}
             onRememberColor={s.rememberColor}
-            myStyle={s.myStyle}
             turn={
               isAnimated || original.textOnly
                 ? null
@@ -330,6 +331,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       ) : null}
 
       {/* Large 512x512 Preview & Export Sheet */}
+      <MyStyleOverlays state={s.myStyle} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
       <PreviewExportModal
         visible={ex.previewOpen}
         previewFrames={ex.previewFrames}
