@@ -38,6 +38,19 @@ Die Version ergibt sich automatisch: der Tag ist `v<Major.Minor aus app.json>.<L
 `versionCode` höher als die vorige, was Google Play und Android-Updates verlangen. Lokale Builds ohne
 `-PappVersionCode` bekommen `versionCode 1` und `versionName 0.0.0-dev`.
 
+## GitHub-Workflows (CI)
+| Workflow | Wann | Was |
+| :--- | :--- | :--- |
+| `pr-checks.yml` | jeder Pull Request | Typecheck, Lint, JS-Tests, Kotlin-Lint und -Tests (nur wenn `android/` o. Ä. geändert), Workflow-Lint (actionlint). Ein neuer Push bricht den alten Lauf ab. **„PR Checks OK“** fasst alles zusammen. |
+| `release-apk.yml` | Push auf `main` (App-Dateien) | Ruft alle PR-Checks auf und baut parallel die signierte APK/AAB. Veröffentlicht wird erst, wenn beides grün ist. Releases laufen nacheinander, nie gleichzeitig. |
+| `sync-wiki.yml` | Push auf `main` in `docs/` | Spiegelt `docs/` ins GitHub-Wiki. |
+
+- Gemeinsames Setup (Node, JDK, Android-SDK, Gradle-Cache, `npm ci`) steht in `.github/actions/setup-android-build`.
+- Alle Actions sind auf einen Commit-Hash festgelegt (Schutz vor manipulierten Tags). Dependabot öffnet dafür einmal im Monat einen gesammelten Update-PR.
+- Jeder Job hat nur die Rechte, die er braucht. Die Signatur-Passwörter sieht nur der Build-Schritt.
+- **Robolectric offline:** Die Pixel-Tests brauchen ein Android-Jar (`android-all-instrumented`). Gradle lädt es wie jede andere Abhängigkeit (mit Cache), Robolectric selbst lädt während der Tests nichts mehr. Wer Robolectric oder `@Config(sdk = …)` ändert, muss die Version `robolectricSdk` in `android/app/build.gradle` mit anpassen (Kommentar dort).
+- Schlägt ein Kotlin-Test fehl, hängt der Lauf den Test-Bericht als Artefakt `kotlin-test-report` an.
+
 ## Release-Signatur (eigener Schlüssel)
 Release-APKs werden mit einem privaten Schlüssel signiert, der **nie im Repository liegt**. Android installiert ein Update nur, wenn es mit demselben Schlüssel signiert ist wie die installierte App. Ohne eigenen Schlüssel könnte also jeder eine APK bauen, die sich über deine App installiert.
 

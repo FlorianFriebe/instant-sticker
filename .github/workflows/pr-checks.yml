@@ -3,25 +3,31 @@ name: PR Checks
 on:
   pull_request:
   workflow_dispatch:
+  # The release workflow runs the same checks before it publishes.
+  workflow_call:
 
 permissions:
   contents: read
 
 concurrency:
-  group: pr-checks-${{ github.ref }}
-  cancel-in-progress: true
+  # One run per pull request: a newer push cancels the older run. Manual and
+  # release runs get their own group, so a release is never cancelled here.
+  group: pr-checks-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
     name: Changed areas
+    # Pull requests only: manual and release runs always check everything.
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       pull-requests: read
     outputs:
       android: ${{ steps.filter.outputs.android }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         id: filter
         with:
           filters: |
@@ -31,21 +37,24 @@ jobs:
               - 'package-lock.json'
               - '.editorconfig'
               - '.github/workflows/pr-checks.yml'
+              - '.github/actions/**'
 
   typescript:
-    name: Typecheck & Lint
+    name: Typecheck, Lint & JS tests
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24'
-          cache: 'npm'
+          cache: npm
 
       - name: Install npm dependencies
-        run: npm ci
+        run: npm ci --no-audit --no-fund
 
       - name: Typecheck
         run: npx tsc --noEmit
@@ -59,45 +68,77 @@ jobs:
   kotlin:
     name: Kotlin lint & unit tests
     needs: changes
-    # Only when native code or its inputs changed; manual runs always test.
-    if: needs.changes.outputs.android == 'true' || github.event_name == 'workflow_dispatch'
+    # On pull requests only when native code or its inputs changed;
+    # manual and release runs (changes job skipped) always test.
+    if: >-
+      !cancelled() &&
+      (needs.changes.result == 'skipped' || needs.changes.outputs.android == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      KTLINT_VERSION: 1.5.0
+      KTLINT_SHA256: a16be01dcc480aab2f55f444b620142152f66e31564b3b9376506d624c28a2ad
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Kotlin lint (ktlint)
         run: |
-          curl -sSLf -o ktlint https://github.com/pinterest/ktlint/releases/download/1.5.0/ktlint
-          chmod +x ktlint
+          curl -sSLf --retry 3 -o "$RUNNER_TEMP/ktlint" \
+            "https://github.com/pinterest/ktlint/releases/download/${KTLINT_VERSION}/ktlint"
+          echo "${KTLINT_SHA256}  $RUNNER_TEMP/ktlint" | sha256sum --check --strict
+          chmod +x "$RUNNER_TEMP/ktlint"
           # Existing findings live in android/ktlint-baseline.xml; only new ones fail.
-          ./ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml
+          "$RUNNER_TEMP/ktlint" "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml
 
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24'
-          cache: 'npm'
+      - uses: ./.github/actions/setup-android-build
 
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '21'
-
-      - name: Install Android SDK packages
-        run: |
-          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1" || true
-          "$SDKMANAGER" --install "platforms;android-37" || true
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      # The Gradle build resolves React Native and Expo from node_modules.
-      - name: Install npm dependencies
-        run: npm ci
-
-      - name: Run unit tests
+      # Robolectric runs offline: Gradle fetches its Android jar (see
+      # android/app/build.gradle), so tests never download at runtime.
+      - name: Kotlin unit tests
         working-directory: android
+        run: ./gradlew :app:testDebugUnitTest --stacktrace
+
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: kotlin-test-report
+          path: android/app/build/reports/tests/testDebugUnitTest/
+          retention-days: 7
+
+  workflows:
+    name: Workflow lint (actionlint)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Catches YAML, expression and shell (shellcheck) mistakes in workflows
+      # before they reach main and break a release.
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" --workdir /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+  # Single status to require in branch protection: green only when every
+  # check above passed or was skipped on purpose.
+  result:
+    name: PR Checks OK
+    if: always()
+    needs: [changes, typescript, kotlin, workflows]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check results
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
         run: |
-          chmod +x gradlew
-          ./gradlew :app:testDebugUnitTest --build-cache --stacktrace
+          echo "Results: $RESULTS"
+          for r in $RESULTS; do
+            if [ "$r" = "failure" ] || [ "$r" = "cancelled" ]; then
+              echo "::error::At least one check failed."
+              exit 1
+            fi
+          done

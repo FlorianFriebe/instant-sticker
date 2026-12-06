@@ -1,0 +1,40 @@
+name: Set up Android build
+description: >-
+  Node, JDK, Android SDK packages, Gradle (with cache) and npm dependencies,
+  everything the Gradle build of the app needs. Shared by PR checks and release.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version: '24'
+        cache: npm
+
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '21'
+
+    # compileSdk/buildTools/NDK come from the Expo root project (see the
+    # "[ExpoRootProject] Using the following versions" line in the build log).
+    # The Android Gradle plugin downloads a missing platform itself once the
+    # licenses are accepted, so only the large, slow packages are installed here.
+    - name: Install Android SDK packages
+      shell: bash
+      run: |
+        SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        # `yes` dies of SIGPIPE when sdkmanager stops reading; only sdkmanager's exit code counts.
+        set +o pipefail
+        yes 2>/dev/null | "$SDKMANAGER" --licenses > /dev/null
+        set -o pipefail
+        "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1" > /dev/null
+
+    # Caches ~/.gradle (dependencies, wrapper, build cache). Only runs on main
+    # write the cache; pull requests read it.
+    - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+
+    # The Gradle build resolves React Native and Expo from node_modules.
+    - name: Install npm dependencies
+      shell: bash
+      run: npm ci --no-audit --no-fund
