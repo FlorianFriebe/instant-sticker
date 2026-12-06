@@ -46,4 +46,3 @@ export function useLookAndPaint() {
   };
 }
 
-export type LookAndPaint = ReturnType<typeof useLookAndPaint>;

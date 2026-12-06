@@ -10,6 +10,7 @@ description: Änderungen prüfen und als Pull Request fertig machen. Verwenden, 
    npx tsc --noEmit
    npx expo lint
    npm test
+   npm run knip
    cd android && ./gradlew :app:testDebugUnitTest   # wenn Kotlin geändert wurde und ein Android SDK da ist
    ```
 2. **Umfang:** ein Thema pro PR. Refactoring und Verhaltensänderung nie zusammen.

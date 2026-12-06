@@ -127,6 +127,7 @@ npm ci                       # Abhängigkeiten
 npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
+npm run knip                 # Toter Code: unbenutzte Dateien, Exporte, Pakete (knip.json)
 npm test                     # JS-Tests (Jest): src/__tests__/*.test.ts, Komponenten in src/__tests__/components/*.test.tsx
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
 ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml   # Kotlin-Lint (ktlint 1.5.0)
@@ -134,7 +135,7 @@ cd android && ./gradlew :app:assembleDebug       # Debug-APK
 ```
 
 Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
-prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests, die Kotlin-Unit-Tests und die Workflows (actionlint);
+prüft bei jedem Pull Request Typecheck, Lint, toten Code (knip), die JS-Tests, die Kotlin-Unit-Tests und die Workflows (actionlint);
 der Release-Workflow ruft dieselben Checks auf. Actions immer per Commit-SHA mit `# vX.Y.Z`-Kommentar pinnen.
 Wer Robolectric oder `@Config(sdk = …)` ändert, passt `robolectricSdk` in `android/app/build.gradle` an (Tests laufen offline).
 Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
