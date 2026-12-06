@@ -9,7 +9,7 @@ import { StickerFangToggle } from './StickerFangToggle';
 interface MainHeaderProps {
   watcherRunning: boolean;
   onToggleWatcher: () => void;
-  /** "+": the sheet with all ways to start a sticker. */
+  /** "+": the sheet with everything new: a sticker (all ways to start one) or a pack. */
   onNewSticker: () => void;
   onOpenSettings: () => void;
 }
@@ -37,7 +37,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
       <GlassButton
         onAccent
         size={GLASS_SIZE}
-        accessibilityLabel="Neuer Sticker"
+        accessibilityLabel="Neu erstellen"
         onPress={onNewSticker}
         icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
       />

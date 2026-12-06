@@ -15,6 +15,8 @@ interface UsePacksTabArgs {
   onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
   /** Opens a sticker's large view (homescreen widget). */
   openRequest: StickerOpenRequest | null;
+  /** "+" → "Neues Pack" on the home tab: opens the new-pack sheet here; each new time stamp asks again. */
+  createPackRequest: number | null;
   /** The tab is on screen. It stays mounted beside "Erstellen" (TabPager), so back only acts while it is shown. */
   active: boolean;
 }
@@ -29,6 +31,7 @@ export function usePacksTab({
   onDeleteSticker,
   onSetPackTrayIcon,
   openRequest,
+  createPackRequest,
   active,
 }: UsePacksTabArgs) {
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
@@ -61,6 +64,14 @@ export function usePacksTab({
     setViewing(openRequest.fileName);
     setMultiSelectMode(false);
     setRenaming(false);
+  }
+
+  const [handledCreate, setHandledCreate] = useState<number | null>(null);
+  if (createPackRequest !== null && createPackRequest !== handledCreate) {
+    setHandledCreate(createPackRequest);
+    setSelectedPackId(null);
+    setMultiSelectMode(false);
+    setCreating(true);
   }
 
   const activePack = packs.find((p) => p.identifier === selectedPackId) ?? null;

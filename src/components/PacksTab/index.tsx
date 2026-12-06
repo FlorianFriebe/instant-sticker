@@ -1,4 +1,5 @@
 import React from 'react';
+import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { GrowFromCard } from './GrowFromCard';
 import { PackDetailView } from './PackDetailView';
@@ -24,6 +25,10 @@ interface PacksTabProps {
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
   /** Opens a sticker's large view (homescreen widget). */
   openRequest?: StickerOpenRequest | null;
+  /** Home "+" → "Neues Pack": a new time stamp opens the new-pack sheet. */
+  createPackRequest?: number | null;
+  /** Header "+": the ways to start a new sticker (same sheet as on the home tab). */
+  stickerSources: NewStickerSource[];
 }
 
 export const PacksTab: React.FC<PacksTabProps> = ({
@@ -33,10 +38,12 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   onAdjustSticker,
   onStartSticker,
   openRequest = null,
+  createPackRequest = null,
+  stickerSources,
   active = true,
   ...actions
 }) => {
-  const state = usePacksTab({ packs, openRequest, active, ...actions });
+  const state = usePacksTab({ packs, openRequest, createPackRequest, active, ...actions });
 
   if (state.activePack) {
     return (
@@ -63,6 +70,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       onDeletePack={actions.onDeletePack}
       onRefresh={actions.onRefresh}
       active={active}
+      stickerSources={stickerSources}
     />
   );
 };

@@ -10,6 +10,7 @@ import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
 import { GlassButton, SheetModal, Toast } from '../ui';
+import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
 import { PackCard } from './PackCard';
@@ -37,6 +38,8 @@ interface PackListViewProps {
   onRefresh: () => Promise<void> | void;
   /** The tab is on screen (back clears a pack selection only then). */
   active: boolean;
+  /** Header "+": ways to start a sticker; the sheet adds "Neues Pack" on top. */
+  stickerSources: NewStickerSource[];
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({
@@ -46,12 +49,14 @@ export const PackListView: React.FC<PackListViewProps> = ({
   onDeletePack,
   onRefresh,
   active,
+  stickerSources,
 }) => {
   const { colors } = useTheme();
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
   const [sharePackId, setSharePackId] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
+  const [newOpen, setNewOpen] = useState(false);
   const menuPack = packs.find((p) => p.identifier === menuPackId) ?? null;
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
   const packShare = useShareSheet(sharePack);
@@ -100,6 +105,14 @@ export const PackListView: React.FC<PackListViewProps> = ({
           </>
         ) : (
           <>
+            {/* Same place and look as the home "+": one sheet for a new pack or sticker. */}
+            <GlassButton
+              onAccent
+              size={ICON_BTN}
+              accessibilityLabel="Neu erstellen"
+              onPress={() => setNewOpen(true)}
+              icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
+            />
             <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
             {packs.some((p) => p.realStickerCount > 0) ? (
               <GlassButton
@@ -110,13 +123,6 @@ export const PackListView: React.FC<PackListViewProps> = ({
                 icon={<MagnifyingGlass size={ICON_SIZE} color={colors.headerText} weight="regular" />}
               />
             ) : null}
-            <GlassButton
-              onAccent
-              size={ICON_BTN}
-              accessibilityLabel="Neues Pack"
-              onPress={state.openCreating}
-              icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="regular" />}
-            />
           </>
         )}
       </View>
@@ -234,6 +240,13 @@ export const PackListView: React.FC<PackListViewProps> = ({
         onClose={() => setSearching(false)}
       />
 
+      <NewStickerSheet
+        visible={newOpen}
+        sources={stickerSources}
+        packFirst
+        onNewPack={state.openCreating}
+        onClose={() => setNewOpen(false)}
+      />
       <CreatePackSheet
         visible={creating}
         name={state.newName}

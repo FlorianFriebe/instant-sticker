@@ -45,6 +45,8 @@ interface CreateTabProps {
   onRefreshInbox: () => Promise<void>;
   onRemoveInboxItem: (uri: string) => void;
   onClearInbox: () => void;
+  /** "+" → "Neues Pack": opens the Packs tab with its new-pack sheet. */
+  onNewPack: () => void;
 }
 
 export const CreateTab: React.FC<CreateTabProps> = ({
@@ -59,6 +61,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onRefreshInbox,
   onRemoveInboxItem,
   onClearInbox,
+  onNewPack,
 }) => {
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
@@ -178,6 +181,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       <NewStickerSheet
         visible={newOpen}
         sources={newStickerSources(onOpenSystemPicker, onTextSticker, onClipboardSticker)}
+        onNewPack={onNewPack}
         onClose={() => setNewOpen(false)}
       />
 
