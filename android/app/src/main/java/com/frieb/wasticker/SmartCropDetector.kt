@@ -108,7 +108,7 @@ object SmartCropDetector {
   }
 
   /** A frame scaled down by the decoder where possible (much faster than full size). */
-  private fun frameAt(retriever: MediaMetadataRetriever, ms: Long): Bitmap? {
+  internal fun frameAt(retriever: MediaMetadataRetriever, ms: Long): Bitmap? {
     val us = max(0L, ms) * 1000L
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
       val vw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
@@ -133,7 +133,7 @@ object SmartCropDetector {
     return frames
   }
 
-  private fun openRetriever(context: Context, uri: Uri): MediaMetadataRetriever =
+  internal fun openRetriever(context: Context, uri: Uri): MediaMetadataRetriever =
     MediaMetadataRetriever().apply {
       if (uri.scheme == "file" && uri.path != null) setDataSource(uri.path) else setDataSource(context, uri)
     }

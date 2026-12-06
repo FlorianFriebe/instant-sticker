@@ -22,10 +22,12 @@ interface EditorCanvasProps {
   paused: boolean;
   /** Room kept free for the tool sheet below. */
   reservedBottom: number;
+  /** Start and end were set by "Start und Ende erkennen" (one loop) and not changed since. */
+  autoLoop?: boolean;
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: EditorCanvasProps) {
+export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false }: EditorCanvasProps) {
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const cutoutShown = s.cutout.active && !s.cutout.showOriginal;
   const texts = s.memeTexts;
@@ -113,7 +115,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
                     s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
                     2
                   )}`
-                : `${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
+                : `${autoLoop ? 'Auto · 1 Schleife · ' : ''}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
                     playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
                   )}`
             }

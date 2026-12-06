@@ -40,7 +40,7 @@ antwortet schon. Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.
 | Ereignis | Haptik |
 | --- | --- |
 | Slider überquert einen Teilstrich, Seite in der Großansicht gewechselt | `tick` (sehr leicht) |
-| Slider rastet auf benannter Stufe ein, Sheet rastet auf/zu | `snap` (straffer Klick) |
+| Slider rastet auf benannter Stufe ein, Sheet rastet auf/zu, Rahmen per Antippen gefunden | `snap` (straffer Klick) |
 | Geste über Schwelle (Sheet schließt gleich, Slider-Ende) | `threshold` |
 | Lange drücken startet Auswahl / Ziehen | `dragStart` |
 | Sticker zum Pack hinzugefügt | `add` |

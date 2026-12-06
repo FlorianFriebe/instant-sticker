@@ -180,6 +180,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun detectSmartCrop(uriString: String, kind: String, promise: Promise) =
     worker.execute { promise.resolve(StickerCalls.detectSmartCrop(reactContext, uriString, kind)) }
 
+  /** "Start und Ende erkennen": one loop of the GIF inside the crop of a recording; null when none. */
+  @ReactMethod
+  fun detectLoop(uriString: String, crop: ReadableMap, promise: Promise) =
+    worker.execute { promise.resolve(StickerCalls.detectLoop(reactContext, uriString, crop)) }
+
   /** "Tippe aufs GIF": the frame around a tapped point (0..1 on the media); null when none is found. */
   @ReactMethod
   fun detectCropAtPoint(uriString: String, kind: String, x: Double, y: Double, atMs: Double, promise: Promise) =

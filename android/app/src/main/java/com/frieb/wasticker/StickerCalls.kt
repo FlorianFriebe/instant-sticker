@@ -182,6 +182,27 @@ internal object StickerCalls {
     }
   }
 
+  /** One loop of the GIF inside [crop] (x, y, width, height from 0 to 1) of a recording. */
+  fun detectLoop(context: Context, uriString: String, crop: ReadableMap): WritableMap? {
+    val num = { key: String, fallback: Double -> if (crop.hasKey(key)) crop.getDouble(key) else fallback }
+    val found = try {
+      LoopDetector.detect(
+        context,
+        Uri.parse(uriString),
+        num("x", 0.0).toFloat(),
+        num("y", 0.0).toFloat(),
+        num("width", 1.0).toFloat(),
+        num("height", 1.0).toFloat()
+      )
+    } catch (_: Exception) {
+      null
+    } ?: return null
+    return Arguments.createMap().apply {
+      putDouble("startMs", found.first.toDouble())
+      putDouble("endMs", found.second.toDouble())
+    }
+  }
+
   /** Crop around a tapped point, or null when nothing stands out there. */
   fun detectCropAtPoint(
     context: Context,

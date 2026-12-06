@@ -10,6 +10,8 @@ import type {
   MemeTextItem,
   MemeTextLayout,
   PreviewRenderResult,
+  LoopRange,
+  NormalizedCrop,
   SmartCropResult,
   StickerStyleConfig,
   SubjectCutoutResult,
@@ -60,6 +62,12 @@ export const mediaBridge = {
       return { x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false };
     }
     return NativeWaSticker.detectSmartCrop(uri, kind);
+  },
+
+  /** "Start und Ende erkennen": one loop of the GIF inside `crop` of a screen recording, or null. */
+  async detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.detectLoop(uri, crop);
   },
 
   /**

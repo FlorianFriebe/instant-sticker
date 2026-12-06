@@ -143,6 +143,12 @@ export interface SmartCropResult extends NormalizedCrop {
   detectedTikTokSheet: boolean;
 }
 
+/** One loop of a GIF in a screen recording ("Start und Ende erkennen"). */
+export interface LoopRange {
+  startMs: number;
+  endMs: number;
+}
+
 export interface PreviewRenderResult {
   frames: string[];
   frameDurationMs: number;
