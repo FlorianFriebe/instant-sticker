@@ -17,14 +17,18 @@ interface MonthBarOptions {
 export function useMonthBar({ scrollY, items, columns, gridTop }: MonthBarOptions) {
   const [listHeight, setListHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
+  /** Height of the list header (inbox, filter pills): the bar starts below it. */
+  const [headerHeight, setHeaderHeight] = useState(0);
   return {
     scrollY,
     setListHeight,
     setContentHeight,
+    setHeaderHeight,
     /** Only a gallery longer than a couple of screens gets the bar. */
     visible: contentHeight > listHeight * SCRUB_MIN_SCREENS,
     maxScroll: Math.max(0, contentHeight - listHeight),
-    trackHeight: listHeight - BOTTOM_NAV_SPACE,
+    trackTop: headerHeight,
+    trackHeight: Math.max(0, listHeight - BOTTOM_NAV_SPACE - headerHeight),
     labelAt: (offset: number) => {
       const item = items[firstIndexAt(offset, gridTop(), columns, items.length)];
       return item ? monthLabel(item.dateAddedSec) : null;

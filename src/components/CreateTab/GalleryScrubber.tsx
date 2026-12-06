@@ -18,7 +18,9 @@ const PILL_W = 150;
 interface GalleryScrubberProps {
   scrollY: SharedValue<number>;
   maxScroll: number;
-  /** Height of the track (the list without the bottom nav). */
+  /** Where the track starts: below the list header (inbox and filter pills), never over it. */
+  top: number;
+  /** Height of the track (from `top` to above the bottom nav). */
   trackHeight: number;
   /** Month shown in the pill for an offset, e.g. "November 2026". */
   labelAt: (offset: number) => string | null;
@@ -32,6 +34,7 @@ interface GalleryScrubberProps {
 export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
   scrollY,
   maxScroll,
+  top,
   trackHeight,
   labelAt,
   onScrollTo,
@@ -67,7 +70,7 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
   });
 
   return (
-    <View style={[styles.track, { height: trackHeight }]} pointerEvents="box-none">
+    <View style={[styles.track, { top, height: trackHeight }]} pointerEvents="box-none">
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.thumb, thumbStyle]} accessibilityLabel="Durch die Monate springen">
           {label ? (
@@ -85,7 +88,7 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
 };
 
 const styles = StyleSheet.create({
-  track: { position: 'absolute', top: 0, right: 0, width: HIT_W },
+  track: { position: 'absolute', right: 0, width: HIT_W },
   thumb: {
     width: HIT_W,
     height: HIT_H,
