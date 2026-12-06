@@ -210,8 +210,82 @@ class StickerGeometryTest {
   fun subsampleDurationIsClamped() {
     val frames = (0 until 100).map { it to 1 }
     val out = StickerGeometry.subsampleFrames(frames, 10)
-    // total clamps up to 100 ms -> 10 ms per frame -> clamped to 24
-    assertTrue(out.all { it.second == 24 })
+    // 10 ms per kept frame -> clamped up to MIN_FRAME_MS
+    assertTrue(out.all { it.second == StickerGeometry.MIN_FRAME_MS })
+  }
+
+  @Test
+  fun subsampleKeepsOriginalTimingAndTotal() {
+    // A GIF with a long pause in the middle: the pause frame must keep its length.
+    val frames = listOf("a" to 50, "b" to 50, "pause" to 1000, "c" to 50, "d" to 50, "e" to 50)
+    val out = StickerGeometry.subsampleFrames(frames, 4)
+    assertEquals(frames.sumOf { it.second }, out.sumOf { it.second })
+    assertTrue(out.map { it.first }.contains("pause"))
+    assertTrue(out.first { it.first == "pause" }.second >= 1000)
+  }
+
+  @Test
+  fun subsampleDropsFramesEvenly() {
+    // 60 frames at 33 ms down to 40: gaps between kept frames differ by at most one frame.
+    val frames = (0 until 60).map { it to 33 }
+    val out = StickerGeometry.subsampleFrames(frames, 40)
+    val gaps = out.map { it.first }.zipWithNext { a, b -> b - a }
+    assertTrue(gaps.maxOrNull()!! - gaps.minOrNull()!! <= 1)
+    assertEquals(60 * 33, out.sumOf { it.second })
+  }
+
+  // --- duplicate frames ---
+
+  @Test
+  fun mergeDuplicatesAddsUpDurations() {
+    val frames = listOf("a" to 40, "a" to 40, "b" to 40, "b" to 40, "b" to 40, "c" to 40)
+    val (kept, dropped) = StickerGeometry.mergeDuplicateFrames(frames) { x, y -> x == y }
+    assertEquals(listOf("a" to 80, "b" to 120, "c" to 40), kept)
+    assertEquals(3, dropped.size)
+  }
+
+  @Test
+  fun mergeDuplicatesKeepsAStillImageAnimated() {
+    val frames = listOf("a" to 100, "a" to 100, "a" to 100)
+    val (kept, dropped) = StickerGeometry.mergeDuplicateFrames(frames) { x, y -> x == y }
+    assertSame(frames, kept)
+    assertTrue(dropped.isEmpty())
+  }
+
+  @Test
+  fun samplesToleranceIgnoresNoiseButNotMotion() {
+    val a = IntArray(100) { 0xFF808080.toInt() }
+    val noisy = a.copyOf().also { it[3] = 0xFF848080.toInt(); it[50] = 0xFF807C80.toInt() }
+    assertTrue(StickerGeometry.samplesNearlyEqual(a, noisy))
+    val moved = a.copyOf().also { for (i in 0 until 5) it[i] = 0xFFFFFFFF.toInt() }
+    assertTrue(!StickerGeometry.samplesNearlyEqual(a, moved))
+  }
+
+  // --- encode presets ---
+
+  @Test
+  fun presetsLowerQualityBeforeFrames() {
+    val presets = StickerGeometry.animPresets(3_000)
+    // All frames are kept until the quality is down to 44.
+    assertTrue(presets.takeWhile { it.maxFrames == StickerGeometry.MAX_ANIM_FRAMES }.any { it.quality <= 44 })
+    // Every step shrinks.
+    presets.zipWithNext { a, b -> assertTrue(b.maxFrames <= a.maxFrames && b.quality <= a.quality) }
+  }
+
+  @Test
+  fun presetsKeepSmoothFrameRateBeforeLastResort() {
+    // 3 s at 15 fps = 45 frames: no step before the last-resort ones goes below that.
+    val presets = StickerGeometry.animPresets(3_000)
+    val smooth = presets.filter { it.quality >= 30 && it.maxFrames > 26 }
+    assertTrue(smooth.all { it.maxFrames >= 45 })
+    assertEquals(12, presets.last().maxFrames)
+  }
+
+  @Test
+  fun videoReadsUpTo30FramesPerSecond() {
+    assertEquals(30, StickerGeometry.videoFrameCount(1_000, 60))
+    assertEquals(60, StickerGeometry.videoFrameCount(4_000, 60))
+    assertEquals(4, StickerGeometry.videoFrameCount(50, 60))
   }
 
   // --- timing ---

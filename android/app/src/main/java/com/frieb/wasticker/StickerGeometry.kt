@@ -1,5 +1,6 @@
 package com.frieb.wasticker
 
+import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -177,22 +178,126 @@ object StickerGeometry {
     return TextFit(lo, layout(lo))
   }
 
+  /** Shortest frame duration the app writes (WhatsApp allows 8 ms, players stutter below ~20). */
+  const val MIN_FRAME_MS = 20
+
   /**
-   * Evenly picks [maxFrames] frames and spreads the total duration across
-   * them (24..10 000 ms each). Returns [frames] unchanged if already small enough.
+   * Picks at most [maxFrames] frames spread evenly over time, keeping the original timing:
+   * each kept frame lasts until the next kept frame starts, so frames are dropped evenly and
+   * the total length stays the same. Returns [frames] unchanged if already small enough.
    */
   fun <T> subsampleFrames(frames: List<Pair<T, Int>>, maxFrames: Int): List<Pair<T, Int>> {
     if (frames.size <= maxFrames || maxFrames < 2) return frames
-    val totalDuration = frames.sumOf { it.second }.coerceAtLeast(100)
-    val out = ArrayList<Pair<T, Int>>(maxFrames)
-    val step = frames.size.toDouble() / maxFrames.toDouble()
-    val perFrameDuration = (totalDuration / maxFrames).coerceIn(24, 10_000)
-    for (i in 0 until maxFrames) {
-      val idx = (i * step).toInt().coerceIn(0, frames.size - 1)
-      out.add(frames[idx].first to perFrameDuration)
+    val starts = IntArray(frames.size)
+    var total = 0
+    frames.forEachIndexed { i, (_, dur) ->
+      starts[i] = total
+      total += dur.coerceAtLeast(1)
+    }
+    val picked = ArrayList<Int>(maxFrames)
+    var idx = 0
+    for (slot in 0 until maxFrames) {
+      val target = (slot.toLong() * total / maxFrames).toInt()
+      while (idx + 1 < frames.size && starts[idx + 1] <= target) idx++
+      if (picked.isEmpty() || picked.last() != idx) picked.add(idx)
+    }
+    return picked.mapIndexed { k, i ->
+      val end = if (k + 1 < picked.size) starts[picked[k + 1]] else total
+      frames[i].first to (end - starts[i]).coerceIn(MIN_FRAME_MS, 10_000)
+    }
+  }
+
+  /**
+   * Merges runs of frames that [same] says look alike into one frame that lasts as long as the
+   * whole run (pauses in a GIF, a screen recording that repeats GIF frames). Returns the kept
+   * frames and the dropped ones, so the caller can free them.
+   */
+  fun <T> mergeDuplicateFrames(
+    frames: List<Pair<T, Int>>,
+    same: (T, T) -> Boolean
+  ): Pair<List<Pair<T, Int>>, List<T>> {
+    if (frames.size < 2) return frames to emptyList()
+    val kept = ArrayList<Pair<T, Int>>(frames.size)
+    val dropped = ArrayList<T>()
+    for ((frame, dur) in frames) {
+      val last = kept.lastOrNull()
+      if (last != null && same(last.first, frame)) {
+        kept[kept.size - 1] = last.first to (last.second + dur).coerceAtMost(10_000)
+        dropped.add(frame)
+      } else {
+        kept.add(frame to dur)
+      }
+    }
+    // A still image stays as it was, so WhatsApp still treats the sticker as animated.
+    if (kept.size < 2) return frames to emptyList()
+    return kept to dropped
+  }
+
+  /**
+   * True when two frame samples (ARGB pixels taken at the same grid points) differ by at most
+   * [tolerance] per channel in nearly every point. Lossy video noise stays below the tolerance.
+   */
+  fun samplesNearlyEqual(a: IntArray, b: IntArray, tolerance: Int = 8, maxOff: Int = 1): Boolean {
+    if (a.size != b.size) return false
+    var off = 0
+    for (i in a.indices) {
+      val x = a[i]
+      val y = b[i]
+      if (x == y) continue
+      var worst = 0
+      var shift = 0
+      while (shift < 32) {
+        val d = abs(((x ushr shift) and 0xFF) - ((y ushr shift) and 0xFF))
+        if (d > worst) worst = d
+        shift += 8
+      }
+      if (worst > tolerance && ++off > maxOff) return false
+    }
+    return true
+  }
+
+  /** One encode attempt of an animated sticker: at most [maxFrames] frames at WebP [quality]. */
+  data class AnimPreset(val maxFrames: Int, val quality: Int)
+
+  /** Frames per second below which an animated sticker starts to look choppy. */
+  const val SMOOTH_FPS = 15
+  const val MAX_ANIM_FRAMES = 65
+
+  /**
+   * Encode attempts in order, "smooth before sharp": first the quality drops with all frames,
+   * then frames drop, but not below [SMOOTH_FPS] for [totalMs], and only as a last resort below.
+   */
+  fun animPresets(totalMs: Int): List<AnimPreset> {
+    val smoothFloor = ((totalMs.coerceAtLeast(0).toLong() * SMOOTH_FPS + 999) / 1000).toInt()
+      .coerceIn(12, MAX_ANIM_FRAMES)
+    val steps = listOf(
+      AnimPreset(MAX_ANIM_FRAMES, 74),
+      AnimPreset(MAX_ANIM_FRAMES, 58),
+      AnimPreset(MAX_ANIM_FRAMES, 44),
+      AnimPreset(max(smoothFloor, 50), 38),
+      AnimPreset(max(smoothFloor, 38), 34),
+      AnimPreset(smoothFloor, 30),
+      AnimPreset(26, 30),
+      AnimPreset(18, 26),
+      AnimPreset(12, 18)
+    )
+    // Keep only steps that shrink the sticker compared to the step before.
+    val out = ArrayList<AnimPreset>()
+    for (p in steps) {
+      val last = out.lastOrNull()
+      val smaller = last == null ||
+        (p.maxFrames <= last.maxFrames && p.quality <= last.quality && p != last)
+      if (smaller) out.add(p)
     }
     return out
   }
+
+  /**
+   * Frames to read from a video clip of [clipMs]: as many as the sticker can hold, up to
+   * 30 per second, so short clips play smoothly and long ones use the whole budget.
+   */
+  fun videoFrameCount(clipMs: Long, maxFrames: Int): Int =
+    ((clipMs * 30L) / 1000L).toInt().coerceIn(4, maxFrames)
 
   /** Playback of an animated sticker as sent by the app ("Trimmen → Abspielen"). */
   const val PLAYBACK_LOOP = "loop"

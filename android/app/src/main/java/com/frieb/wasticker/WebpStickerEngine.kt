@@ -320,20 +320,21 @@ object WebpStickerEngine {
   ): EncodedStickerOutput {
     val previewCopy = stickerFrames.first().first.copy(Bitmap.Config.ARGB_8888, false)
 
-    // Iterative FPS + WebP quality presets to guarantee <= 490 KB
-    data class AnimPreset(val maxFrames: Int, val quality: Int)
-    val presets = listOf(
-      AnimPreset(maxFrames = 65, quality = 74),
-      AnimPreset(maxFrames = 48, quality = 60),
-      AnimPreset(maxFrames = 36, quality = 48),
-      AnimPreset(maxFrames = 26, quality = 36),
-      AnimPreset(maxFrames = 18, quality = 26),
-      AnimPreset(maxFrames = 12, quality = 18)
-    )
+    // Frames that look the same (GIF pauses, a recording repeating GIF frames) become one longer
+    // frame: same look, fewer bytes, so more real motion fits under the limit.
+    val samples = HashMap<Bitmap, IntArray>()
+    val (merged, _) = StickerGeometry.mergeDuplicateFrames(stickerFrames) { a, b ->
+      StickerGeometry.samplesNearlyEqual(
+        samples.getOrPut(a) { sampleGrid(a) },
+        samples.getOrPut(b) { sampleGrid(b) }
+      )
+    }
 
     // "Hin und her" repeats the rendered bitmaps backwards; "Einmal" stops after one run.
-    val played = StickerGeometry.playbackFrames(stickerFrames, playback)
+    val played = StickerGeometry.playbackFrames(merged, playback)
     val loopCount = StickerGeometry.loopCountFor(playback)
+    // "Smooth before sharp": quality drops first, frames only as long as it stays fluid.
+    val presets = StickerGeometry.animPresets(played.sumOf { it.second })
     var chosenBytes: ByteArray? = null
     var chosenCount = played.size
 
@@ -376,6 +377,20 @@ object WebpStickerEngine {
       animated = true,
       frameCount = chosenCount
     )
+  }
+
+  /** 48×48 pixels spread over [bitmap] (every ~10 px), to tell whether two frames look alike. */
+  private fun sampleGrid(bitmap: Bitmap): IntArray {
+    val n = 48
+    val out = IntArray(n * n)
+    for (gy in 0 until n) {
+      val y = ((gy + 0.5f) * bitmap.height / n).toInt().coerceIn(0, bitmap.height - 1)
+      for (gx in 0 until n) {
+        val x = ((gx + 0.5f) * bitmap.width / n).toInt().coerceIn(0, bitmap.width - 1)
+        out[gy * n + gx] = bitmap.getPixel(x, y)
+      }
+    }
+    return out
   }
 
   fun compressSingleWebp(bitmap: Bitmap, quality: Int): ByteArray {

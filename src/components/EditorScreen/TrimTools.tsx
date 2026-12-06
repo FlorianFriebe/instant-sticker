@@ -8,6 +8,7 @@ import type { Playback } from '../../types';
 import { Button, ScrubRuler, SegmentedTabs } from '../ui';
 import { formatSpeed, formatTime } from './editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from './editorOptions';
+import { SmoothnessBar } from './SmoothnessBar';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
 import { edgeAtPlayhead } from './trimMath';
 
@@ -72,6 +73,15 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
           onFineChange={p.onFineChange}
           parkedMs={p.parkedMs}
           onPark={p.onPark}
+        />
+      ) : null}
+      {showStrip && !p.fine ? (
+        <SmoothnessBar
+          durationMs={p.durationMs}
+          startMs={p.trimStartMs}
+          endMs={p.trimEndMs}
+          speed={p.speedMultiplier}
+          playback={p.playback}
         />
       ) : null}
       {showStrip && !p.fine ? <PlayheadRow {...p} /> : null}
