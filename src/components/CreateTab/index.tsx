@@ -126,6 +126,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       onLayout={(e) => {
         drag.onHeaderLayout(e);
         grid.onHeaderLayout(e);
+        months.setHeaderHeight(e.nativeEvent.layout.height);
       }}
     >
       {capturedInbox.length > 0 && (
@@ -264,6 +265,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             <GalleryScrubber
               scrollY={months.scrollY}
               maxScroll={months.maxScroll}
+              top={months.trackTop}
               trackHeight={months.trackHeight}
               labelAt={months.labelAt}
               onScrollTo={(offset) => listRef.current?.scrollToOffset({ offset, animated: false })}
