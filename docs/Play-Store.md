@@ -99,6 +99,10 @@ Hinweis: Das ML-Kit-Modell zum Freistellen kommt über die Google-Play-Dienste; 
 Dazu ein Video (30–60 s): Kachel einschalten → Screenshot machen → Mitteilung erscheint → Tippen öffnet
 den Editor → „Beenden“ in der Mitteilung.
 
+**Vordergrund-Dienst `shortService` (Export)** – `StickerExportService` läuft nur, während ein bewegter
+Sticker gespeichert wird (höchstens etwa 3 Minuten), mit Mitteilung und „Abbrechen“. Der Typ
+`shortService` braucht keine eigene Begründung in der Play Console.
+
 **Fotos und Videos (`READ_MEDIA_IMAGES`, `READ_MEDIA_VIDEO`)** – App-Inhalte → Berechtigungen für Fotos
 und Videos:
 

@@ -87,6 +87,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       val percent = (fraction * 100).toInt()
       if (percent - lastPercent >= 2 || phase == "read") {
         lastPercent = percent
+        StickerExportService.progress(reactContext, percent)
         emit(
           "onExportProgress",
           Arguments.createMap().apply {
@@ -239,9 +240,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun createAndAddSticker(options: ReadableMap, promise: Promise) {
+    val cancel = ExportCancel.current
+    cancel.reset()
     worker.execute {
       try {
-        val result = StickerCalls.createAndAddSticker(reactContext, options, throttledProgress())
+        val result = StickerCalls.createAndAddSticker(reactContext, options, cancel.guard(throttledProgress()), cancel)
         // "Sticker fertig": the user left the app while the sticker was being made.
         if (reactContext.lifecycleState != LifecycleState.RESUMED) {
           val uri = result.getString("stickerUri")?.let { Uri.parse(it) }
@@ -252,6 +255,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
           )
         }
         promise.resolve(result)
+      } catch (e: ExportCancelledException) {
+        promise.reject("EXPORT_CANCELLED", "Abgebrochen", e)
       } catch (e: StickerTooLargeException) {
         promise.reject(
           "STICKER_TOO_LARGE",
@@ -266,6 +271,13 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         promise.reject("CREATE_STICKER_ERR", e.message ?: "Konvertierungsfehler", e)
       }
     }
+  }
+
+  /** "Abbrechen" while a sticker is being made: createAndAddSticker then rejects with EXPORT_CANCELLED. */
+  @ReactMethod
+  fun cancelStickerExport(promise: Promise) {
+    ExportCancel.current.request()
+    promise.resolve(true)
   }
 
   // ---- Packs ----

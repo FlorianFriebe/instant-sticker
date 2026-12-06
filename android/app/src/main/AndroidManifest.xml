@@ -60,6 +60,12 @@
       android:exported="true"
       android:readPermission="com.whatsapp.sticker.READ"/>
 
+    <!-- Keeps an animated sticker export going while the app is in the background (max. ~3 min). -->
+    <service
+      android:name=".StickerExportService"
+      android:exported="false"
+      android:foregroundServiceType="shortService"/>
+
     <service
       android:name=".StickerCaptureWatcherService"
       android:exported="false"

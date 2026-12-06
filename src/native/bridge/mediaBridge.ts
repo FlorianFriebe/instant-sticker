@@ -174,6 +174,12 @@ export const mediaBridge = {
     return requireNative().orientImage(uri, quarterTurns, flipH);
   },
 
+  /** Stops a running createAndAddSticker, which then rejects with code EXPORT_CANCELLED. */
+  async cancelStickerExport(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.cancelStickerExport();
+  },
+
   async createAndAddSticker(
     input: CreateStickerInput
   ): Promise<CreateStickerResult> {

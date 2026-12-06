@@ -85,6 +85,7 @@ export interface NativeWaStickerModuleType {
   queueInInbox(uris: string[]): Promise<boolean>;
   extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia>;
   orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia>;
+  cancelStickerExport(): Promise<boolean>;
   createAndAddSticker(options: {
     uri: string;
     kind: string;

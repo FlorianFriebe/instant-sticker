@@ -42,6 +42,8 @@ interface PreviewExportModalProps {
   onSelectEmoji: (emoji: string) => void;
   onBackToEdit: () => void;
   onSave: () => void;
+  /** "Abbrechen" while an animated sticker is being made. */
+  onCancelSave: () => void;
   onDeleteOriginal: () => void;
   onOpenWhatsApp: () => void;
   /** Resolves true once WhatsApp confirms the pack. */
@@ -87,6 +89,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onSelectEmoji,
   onBackToEdit,
   onSave,
+  onCancelSave,
   onDeleteOriginal,
   onOpenWhatsApp,
   onActivatePack,
@@ -236,7 +239,12 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                     onDeleteOriginal={onDeleteOriginal}
                   />
                 ) : (
-                  <ExportProgressContent isAnimated={isAnimated} frames={previewFrames} activeFrameIdx={activeFrameIdx} />
+                  <ExportProgressContent
+                    isAnimated={isAnimated}
+                    frames={previewFrames}
+                    activeFrameIdx={activeFrameIdx}
+                    onCancel={onCancelSave}
+                  />
                 )}
               </BottomSheet>
             </View>

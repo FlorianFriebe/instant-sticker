@@ -13,6 +13,11 @@ import type {
 } from '../../types';
 import { errorMessage } from '../../errorMessage';
 
+/** True when the export stopped because of "Abbrechen". */
+function wasCancelled(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { code?: string }).code === 'EXPORT_CANCELLED';
+}
+
 /** KB from a STICKER_TOO_LARGE rejection of createAndAddSticker, else null. */
 function tooLargeSizeKb(err: unknown): number | null {
   if (typeof err !== 'object' || err === null) return null;
@@ -125,7 +130,9 @@ export function useStickerExport({
       if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);
     } catch (err: unknown) {
       const tooLarge = tooLargeSizeKb(err);
-      if (tooLarge !== null) {
+      if (wasCancelled(err)) {
+        // "Abbrechen": back to the preview, nothing saved.
+      } else if (tooLarge !== null) {
         setTooLargeKb(tooLarge);
       } else {
         Alert.alert(
@@ -136,6 +143,11 @@ export function useStickerExport({
     } finally {
       setSaving(false);
     }
+  };
+
+  /** "Abbrechen" while an animated sticker is being made. */
+  const cancelSave = () => {
+    WaStickerBridge.cancelStickerExport().catch(() => {});
   };
 
   const saveSticker = async () => {
@@ -198,6 +210,7 @@ export function useStickerExport({
     saving,
     saveResult,
     saveSticker,
+    cancelSave,
     canDeleteOriginal: originalUri.startsWith('content://'),
     originalDeleted,
     deleteOriginal,

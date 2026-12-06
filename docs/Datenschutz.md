@@ -59,7 +59,7 @@ Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Dat
 | :--- | :--- |
 | Fotos und Videos | Galerie in der App, Vorlagen für Sticker, Sticker-Fang |
 | Mitteilungen | Hinweis „Sticker-Fang an“ und „Tippen zum Zuschneiden“ |
-| Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast |
+| Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast; ein bewegter Sticker wird fertig gespeichert, auch wenn du die App verlässt |
 | Über anderen Apps einblenden (optional) | neue Aufnahme sofort im Editor öffnen, wenn du das in den Einstellungen einschaltest |
 | Vibration | dezentes Feedback (in den Einstellungen abschaltbar) |
 | Internet | Update-Hinweis von GitHub (nicht bei Play-Store-Installation), Links in den Play Store; die App sendet sonst keine Daten |
