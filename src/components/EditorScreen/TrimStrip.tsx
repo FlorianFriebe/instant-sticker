@@ -6,7 +6,9 @@ import { useTheme } from '../../ThemeContext';
 import { Motion, Space } from '../../theme';
 import { HANDLE, styles } from './trimStripStyles';
 import { formatTime } from './editorFormat';
-import { type Edge, FRAME_MS, fineZoom, frameNumber, moveEdge, snapToFrame, snapToPlayhead } from './trimMath';
+import { type Edge, FRAME_MS, fineZoom, frameNumber, moveEdge, pickEdge, snapToFrame, snapToPlayhead } from './trimMath';
+import { TrimLengthRow, TrimTimeBubble } from './TrimReadout';
+import { useBackGestureGuard } from './useBackGestureGuard';
 
 export type TrimEdge = Edge;
 
@@ -30,7 +32,9 @@ interface TrimStripProps {
 
 const STRIP = 56;
 const FINE_STRIP = 64;
-const GRAB_SLOP = 28;
+/** How far a handle reaches towards the clip (inner) and towards the screen edge (outer). */
+const GRAB_INNER = 28;
+const GRAB_OUTER = 8;
 const MOVE_SLOP = 6;
 const LONG_PRESS_MS = 350;
 
@@ -54,6 +58,7 @@ export function TrimStrip({
 }: TrimStripProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
+  const { ref: guardRef, onLayout: guardLayout, remeasure: guardRemeasure } = useBackGestureGuard();
   const [held, setHeld] = useState<Edge | null>(null);
   /** Playhead under the finger while it is dragged. */
   const [dragMs, setDragMs] = useState<number | null>(null);
@@ -83,6 +88,8 @@ export function TrimStrip({
   /** Edge time from props, for rendering. */
   const shownMs = (edge: Edge) => (edge === 'start' ? startMs : endMs);
   const zoom = fineZoom(dur, width);
+  /** Handle centre on the strip as drawn (kept inside the strip). */
+  const handleX = (ms: number) => Math.min(width - HANDLE / 2, Math.max(HANDLE / 2, (ms / dur) * width));
 
   const setEdge = (edge: Edge, raw: number) => {
     const { startMs: s, endMs: e } = range.current;
@@ -109,11 +116,7 @@ export function TrimStrip({
       drag.current = { edge: fine, x, ms: edgeMs(fine), lastX: x, moved: false, fine: true };
       return;
     }
-    const sx = (range.current.startMs / dur) * width;
-    const ex = (range.current.endMs / dur) * width;
-    const ds = Math.abs(x - sx);
-    const de = Math.abs(x - ex);
-    const edge: Edge | null = Math.min(ds, de) > GRAB_SLOP ? null : ds <= de ? 'start' : 'end';
+    const edge = pickEdge(x, handleX(range.current.startMs), handleX(range.current.endMs), HANDLE, GRAB_INNER, GRAB_OUTER);
     drag.current = { edge, x, ms: edge ? edgeMs(edge) : 0, lastX: x, moved: false, fine: false };
     if (!edge) {
       // Anywhere else on the strip: drag the playhead.
@@ -162,6 +165,8 @@ export function TrimStrip({
 
   const release = () => {
     clearTimer();
+    // The sheet may have been dragged since the last layout.
+    guardRemeasure();
     const d = drag.current;
     setHeld(null);
     snapped.current = false;
@@ -180,7 +185,10 @@ export function TrimStrip({
     setEdge(fine, snapToFrame(edgeMs(fine)) + dir * FRAME_MS);
   };
 
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  const onLayout = (e: LayoutChangeEvent) => {
+    setWidth(e.nativeEvent.layout.width);
+    guardLayout();
+  };
 
   const thumbs = (w: number, left: number) => (
     <View pointerEvents="none" style={[styles.thumbs, { width: w, left }]}>
@@ -290,23 +298,28 @@ export function TrimStrip({
       ) : null}
       <View style={styles.row}>
         {fine ? stepButton(-1) : null}
-        <View
-          onLayout={onLayout}
-          style={[styles.strip, { height: fine ? FINE_STRIP : STRIP, backgroundColor: colors.thumb }]}
-          accessibilityLabel="Ausschnitt"
-          accessibilityHint="Griffe ziehen, lange halten für Bild für Bild. Daneben ziehen bewegt die Abspielposition."
-          onStartShouldSetResponder={() => true}
-          onMoveShouldSetResponder={() => true}
-          onResponderTerminationRequest={() => false}
-          onResponderGrant={grant}
-          onResponderMove={move}
-          onResponderRelease={release}
-          onResponderTerminate={release}
-        >
-          {content}
+        <View style={styles.stripWrap}>
+          <View
+            ref={guardRef}
+            onLayout={onLayout}
+            style={[styles.strip, { height: fine ? FINE_STRIP : STRIP, backgroundColor: colors.thumb }]}
+            accessibilityLabel="Ausschnitt"
+            accessibilityHint="Griffe ziehen, lange halten für Bild für Bild. Daneben ziehen bewegt die Abspielposition."
+            onStartShouldSetResponder={() => true}
+            onMoveShouldSetResponder={() => true}
+            onResponderTerminationRequest={() => false}
+            onResponderGrant={grant}
+            onResponderMove={move}
+            onResponderRelease={release}
+            onResponderTerminate={release}
+          >
+            {content}
+          </View>
+          {!fine && held && width > 0 ? <TrimTimeBubble ms={shownMs(held)} x={handleX(shownMs(held))} width={width} /> : null}
         </View>
         {fine ? stepButton(1) : null}
       </View>
+      {!fine ? <TrimLengthRow startMs={startMs} endMs={endMs} /> : null}
     </View>
   );
 }

@@ -12,8 +12,10 @@ export const styles = StyleSheet.create({
   headLeft: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   headAccent: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
   headValue: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  strip: { flex: 1, borderRadius: Radii.md, overflow: 'hidden' },
+  /** Inset from the sheet edge so handles stay clear of the back-gesture zone. */
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md },
+  stripWrap: { flex: 1 },
+  strip: { borderRadius: Radii.md, overflow: 'hidden' },
   thumbs: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
   thumb: { flex: 1, height: '100%' },
   frameTick: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: Colors.white },

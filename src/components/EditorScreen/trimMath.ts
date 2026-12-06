@@ -50,6 +50,27 @@ export function fineZoom(durationMs: number, stripWidth: number): number {
   return clamp(FINE_FRAME_DP / framePx, 1, 60);
 }
 
+/**
+ * Which handle a touch at `x` grabs. Each handle (drawn centred on `startX` /
+ * `endX`) reaches `inner` px towards the middle of the clip but only `outer` px
+ * towards the screen edge, so a finger near the edge is not needed to grab it.
+ * Overlapping reaches go to the nearer handle; null = the playhead.
+ */
+export function pickEdge(
+  x: number,
+  startX: number,
+  endX: number,
+  handle: number,
+  inner: number,
+  outer: number
+): Edge | null {
+  const half = handle / 2;
+  const onStart = x >= startX - half - outer && x <= startX + half + inner;
+  const onEnd = x >= endX - half - inner && x <= endX + half + outer;
+  if (onStart && onEnd) return Math.abs(x - startX) <= Math.abs(x - endX) ? 'start' : 'end';
+  return onStart ? 'start' : onEnd ? 'end' : null;
+}
+
 /** Handle time pulled onto the parked playhead when it comes within `snapMs`. */
 export function snapToPlayhead(ms: number, parkedMs: number | null, snapMs: number): number {
   return parkedMs !== null && Math.abs(ms - parkedMs) <= snapMs ? parkedMs : ms;
