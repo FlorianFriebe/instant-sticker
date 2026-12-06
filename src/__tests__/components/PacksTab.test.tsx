@@ -27,7 +27,11 @@ function pack(id: string, name: string, stickers: number): StickerPackInfo {
 
 type AnyFn = (...args: unknown[]) => void;
 
-async function renderTab(packs: StickerPackInfo[], onCreatePack = jest.fn<AnyFn>()) {
+async function renderTab(
+  packs: StickerPackInfo[],
+  onCreatePack = jest.fn<AnyFn>(),
+  createPackRequest: number | null = null
+) {
   const noop = jest.fn<AnyFn>();
   return await render(
     <GestureHandlerRootView>
@@ -44,6 +48,8 @@ async function renderTab(packs: StickerPackInfo[], onCreatePack = jest.fn<AnyFn>
           onNewSticker={noop}
           onStartSticker={noop}
           onAdjustSticker={noop}
+          stickerSources={[]}
+          createPackRequest={createPackRequest}
         />
       </ThemeProvider>
     </GestureHandlerRootView>
@@ -70,9 +76,15 @@ describe('Packs tab', () => {
   it('creates a pack with the typed name', async () => {
     const onCreatePack = jest.fn<AnyFn>();
     await renderTab([pack('a', 'Katzen', 4)], onCreatePack);
-    await fireEvent.press(screen.getByLabelText('Neues Pack'));
+    await fireEvent.press(screen.getByLabelText('Neu erstellen'));
+    await fireEvent.press(await screen.findByLabelText('Neues Pack'));
     await fireEvent.changeText(await screen.findByPlaceholderText('Pack-Name'), '  Hunde ');
     await fireEvent.press(screen.getByText('Anlegen'));
     expect(onCreatePack).toHaveBeenCalledWith('Hunde', false);
+  });
+
+  it('a request from the home tab opens the new-pack sheet', async () => {
+    await renderTab([pack('a', 'Katzen', 4)], jest.fn<AnyFn>(), 123);
+    expect(await screen.findByPlaceholderText('Pack-Name')).toBeTruthy();
   });
 });

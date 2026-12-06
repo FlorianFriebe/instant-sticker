@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Clipboard, FolderOpen, TextT } from 'phosphor-react-native';
+import { Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from 'phosphor-react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, SheetModal } from '../ui';
@@ -16,51 +16,109 @@ export interface NewStickerSource {
 interface NewStickerSheetProps {
   visible: boolean;
   sources: NewStickerSource[];
+  /** "Neues Pack": an empty pack to fill later. */
+  onNewPack: () => void;
+  /** Packs tab: the pack comes first and is marked. */
+  packFirst?: boolean;
   onClose: () => void;
 }
 
 const ROW_ICON = 40;
 const ICON = 20;
 
-/** Header "+": where a new sticker starts (files, text only, clipboard …). */
-export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({ visible, sources, onClose }) => {
+/**
+ * Header "+" on both tabs: one sheet for everything new. A new sticker
+ * (files, text only, clipboard …) and a new pack; on the Packs tab the pack is on top.
+ */
+export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
+  visible,
+  sources,
+  onNewPack,
+  packFirst = false,
+  onClose,
+}) => {
   const { colors } = useTheme();
+  const row = (s: NewStickerSource, marked: boolean) => (
+    <Pressable
+      key={s.key}
+      onPress={() => {
+        onClose();
+        s.onPress();
+      }}
+      accessibilityRole="button"
+      accessibilityLabel={s.label}
+      style={({ pressed }) => [
+        styles.row,
+        {
+          backgroundColor: pressed ? colors.segment : marked ? colors.accentSurface : 'transparent',
+          borderColor: marked ? colors.accent : 'transparent',
+        },
+      ]}
+    >
+      <View style={[styles.rowIcon, { backgroundColor: marked ? colors.accent : colors.segment }]}>
+        {s.icon(marked ? colors.accentOn : colors.textPrimary)}
+      </View>
+      <View style={styles.textCol}>
+        <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{s.label}</Text>
+        <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{s.sub}</Text>
+      </View>
+    </Pressable>
+  );
+  const pack: NewStickerSource = {
+    key: 'pack',
+    label: 'Neues Pack',
+    sub: 'Leeres Pack anlegen, Sticker kommen später rein',
+    icon: (c) => <FolderSimplePlus size={ICON} color={c} weight="bold" />,
+    onPress: onNewPack,
+  };
+  const caption = (text: string) => (
+    <Text style={[styles.caption, { color: colors.textSecondary }]}>{text}</Text>
+  );
+  const stickerPart = (
+    <View>
+      {caption('NEUER STICKER')}
+      {sources.map((s) => row(s, false))}
+    </View>
+  );
+  const packPart = (
+    <View>
+      {caption('NEUES PACK')}
+      {row(pack, packFirst)}
+    </View>
+  );
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Neuer Sticker</Text>
-        <View>
-          {sources.map((s) => (
-            <Pressable
-              key={s.key}
-              onPress={() => {
-                onClose();
-                s.onPress();
-              }}
-              accessibilityRole="button"
-              accessibilityLabel={s.label}
-              style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.segment : 'transparent' }]}
-            >
-              <View style={[styles.rowIcon, { backgroundColor: colors.segment }]}>{s.icon(colors.textPrimary)}</View>
-              <View style={styles.textCol}>
-                <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{s.label}</Text>
-                <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{s.sub}</Text>
-              </View>
-            </Pressable>
-          ))}
+        <Text style={[styles.title, { color: colors.textPrimary }]}>Was möchtest du erstellen?</Text>
+        <View style={styles.parts}>
+          {packFirst ? packPart : stickerPart}
+          {packFirst ? stickerPart : packPart}
         </View>
       </BottomSheet>
     </SheetModal>
   );
 };
 
-/** Files, text only and the clipboard. */
+/** Files, text only and the clipboard; with `onGallery` (Packs tab) the in-app gallery first. */
 export function newStickerSources(
   onPickFiles: () => void,
   onTextOnly: () => void,
-  onClipboard: () => void
+  onClipboard: () => void,
+  onGallery?: () => void
 ): NewStickerSource[] {
+  const gallery: NewStickerSource[] = onGallery
+    ? [
+        {
+          key: 'gallery',
+          label: 'Aus der Galerie',
+          sub: 'Screenshot, Video oder GIF vom Handy',
+          icon: (c) => <Images size={ICON} color={c} />,
+          onPress: onGallery,
+        },
+      ]
+    : [];
   return [
+    ...gallery,
     {
       key: 'files',
       label: 'Aus Dateien',
@@ -87,6 +145,14 @@ export function newStickerSources(
 
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title, marginBottom: Space.sm },
+  parts: { gap: Space.md },
+  caption: {
+    fontFamily: Fonts.semibold,
+    fontSize: FontSize.tiny,
+    letterSpacing: 0.6,
+    marginBottom: Space.xs,
+    paddingHorizontal: Space.xs,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -94,6 +160,7 @@ const styles = StyleSheet.create({
     paddingVertical: Space.sm,
     paddingHorizontal: Space.xs,
     borderRadius: Radii.md,
+    borderWidth: 1.5,
   },
   rowIcon: {
     width: ROW_ICON,

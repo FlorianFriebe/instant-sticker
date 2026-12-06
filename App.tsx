@@ -14,6 +14,7 @@ import { Onboarding } from './src/components/Onboarding';
 import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
+import { newStickerSources } from './src/components/CreateTab/NewStickerSheet';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
@@ -58,6 +59,8 @@ function AppContent() {
 
   /** Pack (and maybe a sticker large) to open on the Packs tab: widget tap or "Zum Pack"; `at` tells repeated taps apart. */
   const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
+  /** Home "+" → "Neues Pack": time stamp the Packs tab reacts to with its new-pack sheet. */
+  const [createPackAt, setCreatePackAt] = useState<number | null>(null);
   const openTabFromWidget = useCallback(
     (request: WidgetRequest) => {
       if (request.kind === 'sticker') {
@@ -161,6 +164,10 @@ function AppContent() {
                   onRefreshInbox={refreshInboxAndSettings}
                   onRemoveInboxItem={capture.removeInboxItem}
                   onClearInbox={capture.clearInbox}
+                  onNewPack={() => {
+                    setCreatePackAt(Date.now());
+                    selectTab('packs');
+                  }}
                 />
               ) : (
                 <PacksTab
@@ -176,6 +183,13 @@ function AppContent() {
                   onNewSticker={editor.newStickerForPack}
                   onAdjustSticker={editor.adjustSticker}
                   openRequest={widgetSticker}
+                  createPackRequest={createPackAt}
+                  stickerSources={newStickerSources(
+                    editor.openSystemPicker,
+                    editor.openTextSticker,
+                    editor.openClipboard,
+                    () => selectTab('create')
+                  )}
                   onStartSticker={(packId, media) => editor.openEditor(media, packId)}
                 />
               )
