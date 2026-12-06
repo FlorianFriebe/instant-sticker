@@ -134,7 +134,9 @@ cd android && ./gradlew :app:assembleDebug       # Debug-APK
 ```
 
 Vor jedem PR: Typecheck, Lint und `npm test` lokal grün. Der Workflow `.github/workflows/pr-checks.yml`
-prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests und die Kotlin-Unit-Tests.
+prüft bei jedem Pull Request Typecheck, Lint, die JS-Tests, die Kotlin-Unit-Tests und die Workflows (actionlint);
+der Release-Workflow ruft dieselben Checks auf. Actions immer per Commit-SHA mit `# vX.Y.Z`-Kommentar pinnen.
+Wer Robolectric oder `@Config(sdk = …)` ändert, passt `robolectricSdk` in `android/app/build.gradle` an (Tests laufen offline).
 Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
 Komponenten-Tests nutzen `@testing-library/react-native` (v14: `render` und `fireEvent` mit `await`);
 Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.

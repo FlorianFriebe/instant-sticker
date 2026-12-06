@@ -186,6 +186,19 @@ android {
     }
 }
 
+// Robolectric offline: by default Robolectric downloads its Android framework jar
+// from Maven Central while the tests run, without retries, which made CI fail
+// on network hiccups. Gradle resolves the jar instead (cached, retried, works
+// offline once fetched) and Robolectric only reads it from disk.
+// When you bump Robolectric or a test's @Config(sdk = [..]), update the
+// robolectricSdk coordinate in dependencies: the version for each SDK is listed
+// in org.robolectric.plugins.DefaultSdkProvider of that Robolectric release.
+configurations {
+    robolectricSdk {
+        transitive = false
+    }
+}
+
 dependencies {
     // The version of react-native is set by the React Native Gradle Plugin
     implementation("com.facebook.react:react-android")
@@ -198,6 +211,8 @@ dependencies {
     testImplementation("org.json:json:20240303")
     // Real Bitmap/Canvas in JVM tests (WebpStickerEngineRenderTest).
     testImplementation("org.robolectric:robolectric:4.16.1")
+    // Android framework jar Robolectric runs the tests against (see "Robolectric offline" below).
+    robolectricSdk("org.robolectric:android-all-instrumented:15-robolectric-13954326-i7")
 
     def isGifEnabled = (findProperty('expo.gif.enabled') ?: "") == "true";
     def isWebpEnabled = (findProperty('expo.webp.enabled') ?: "") == "true";
@@ -222,4 +237,16 @@ dependencies {
     } else {
         implementation jscFlavor
     }
+}
+
+def robolectricJarsDir = layout.buildDirectory.dir("robolectric-jars")
+def syncRobolectricJars = tasks.register("syncRobolectricJars", Sync) {
+    from configurations.robolectricSdk
+    into robolectricJarsDir
+}
+tasks.withType(Test).configureEach {
+    dependsOn syncRobolectricJars
+    inputs.files(configurations.robolectricSdk).withPropertyName("robolectricSdk")
+    systemProperty "robolectric.offline", "true"
+    systemProperty "robolectric.dependency.dir", robolectricJarsDir.get().asFile.absolutePath
 }

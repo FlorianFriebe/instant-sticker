@@ -11,12 +11,20 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  # The newest docs win; an older sync still running is pointless.
+  group: sync-wiki
+  cancel-in-progress: true
+
 jobs:
   sync-wiki:
+    name: Push docs/ to the wiki
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Push docs/ to GitHub Wiki
         env:
@@ -36,5 +44,5 @@ jobs:
               echo "Wiki already up to date."
             fi
           else
-            echo "Wiki ist auf GitHub noch nicht initialisiert. Bitte einmalig im GitHub-Tab 'Wiki' auf 'Create the first page' klicken und diesen Workflow erneut starten."
+            echo "::warning::Wiki ist auf GitHub noch nicht initialisiert. Bitte einmalig im GitHub-Tab 'Wiki' auf 'Create the first page' klicken und diesen Workflow erneut starten."
           fi
