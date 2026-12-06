@@ -41,6 +41,11 @@ dann selbst eine App und einen Empfänger auswählst.
   Dein Bild verlässt dabei nicht das Handy. Google kann dabei technische Daten wie bei jedem Download
   über die Play-Dienste erfassen.
 
+- **Android-Backup (Google):** Deine Packs sind Teil der automatischen Sicherung von Android. Ist sie
+  auf deinem Handy eingeschaltet, speichert Android sie verschlüsselt in deinem Google-Konto (höchstens
+  25 MB) und spielt sie bei einer Neuinstallation oder einem neuen Handy zurück. Einstellungen,
+  Aufnahmen-Inbox und Fehlerbericht sind davon ausgenommen. Ausschalten kannst du das in den
+  Android-Einstellungen unter Google → Sicherung.
 - **Update-Hinweis (GitHub):** Wurde die App nicht über den Play Store installiert, fragt sie beim Start
   und höchstens alle sechs Stunden bei GitHub nach, ob es eine neuere Version gibt. Dabei sieht GitHub
   wie bei jedem Seitenaufruf deine IP-Adresse und die Uhrzeit; die App schickt keine weiteren Daten mit.
