@@ -145,13 +145,28 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     null
   );
 
-  const hide = (to: number) => {
-    requestAnimationFrame(() => {
-      cols.set(to);
-      active.set(false);
-      layerShown.set(false);
-      morph.set(null);
+  /**
+   * Scrolls the list behind the zoom layer and tells the layer where it now stands, so the list
+   * (and the header with it) is never shifted by a stale offset.
+   */
+  const jump = (offset: number) => {
+    scrollTo(offset);
+    view.modify((v) => {
+      'worklet';
+      return { ...v, list: offset };
     });
+  };
+
+  /** Two frames after the last jump the list is drawn at its new offset: take the layer away. */
+  const hide = (to: number) => {
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        cols.set(to);
+        active.set(false);
+        layerShown.set(false);
+        morph.set(null);
+      })
+    );
   };
 
   /** The list shows the new grid: jump once more (its rows are measured now), then take the layer away. */
@@ -160,14 +175,14 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     if (!s) return;
     settling.current = null;
     clearTimeout(s.timer);
-    scrollTo(s.offset);
+    jump(s.offset);
     hide(s.to);
   };
 
   /** The zoom layer has stopped on its grid: hand over to the list. */
   const finish = (to: number, offset: number) => {
     if (to === columnsNow.current) {
-      scrollTo(offset);
+      jump(offset);
       hide(to);
       return;
     }
@@ -185,7 +200,7 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     pending.current = null;
     const { last } = visibleRange(columns, offset, frameNow());
     settling.current = { to: columns, offset, last, timer: setTimeout(settled, Motion.zoomHandoffMaxMs) };
-    requestAnimationFrame(() => scrollTo(offset));
+    requestAnimationFrame(() => jump(offset));
     // settled and frameNow only touch refs and shared values.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [columns, scrollTo]);
