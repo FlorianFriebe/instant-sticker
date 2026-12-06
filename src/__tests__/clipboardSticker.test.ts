@@ -1,10 +1,11 @@
+import { afterEach, beforeEach, expect, jest, test } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 import { CLIPBOARD_EMPTY, CLIPBOARD_READING, useClipboardSticker } from '../app/useClipboardSticker';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia } from '../types';
 
 jest.mock('../native/waSticker', () => ({ WaStickerBridge: { getClipboardMedia: jest.fn() } }));
-const getClipboardMedia = WaStickerBridge.getClipboardMedia as jest.Mock;
+const getClipboardMedia = WaStickerBridge.getClipboardMedia as jest.MockedFunction<typeof WaStickerBridge.getClipboardMedia>;
 
 const photo = { uri: 'file:///clip.png', kind: 'image', width: 10, height: 10 } as unknown as LoadedMedia;
 
@@ -12,9 +13,11 @@ beforeEach(() => {
   jest.useFakeTimers();
   getClipboardMedia.mockReset();
 });
-afterEach(() => jest.useRealTimers());
+afterEach(() => {
+  jest.useRealTimers();
+});
 
-async function run(onMedia: jest.Mock) {
+async function run(onMedia: (media: LoadedMedia) => void) {
   const hook = await renderHook(() => useClipboardSticker(onMedia));
   let done: Promise<void> = Promise.resolve();
   await act(async () => {
