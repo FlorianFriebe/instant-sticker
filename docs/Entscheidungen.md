@@ -16,7 +16,9 @@ Kotlin-Code. `npx expo prebuild` würde ihn überschreiben. Config-Plugins für 
 
 ## Kein Sentry, Absturz-Protokoll nur lokal
 **Entscheidung:** Abstürze landen in einem lokalen Protokoll (`CrashLog.kt`). Es verlässt das Handy nur,
-wenn die Person „Fehlerbericht senden“ antippt.
+wenn die Person „Fehlerbericht senden“ antippt. Auch Hänger stehen dort (`HangWatchdog.kt`): der Haupt-Thread
+reagiert 2 s oder länger nicht (höchstens 5 pro App-Start, ohne „abgestürzt“-Hinweis), und Androids
+„App reagiert nicht“ wird beim nächsten Start übernommen (Android 11+).
 **Grund:** Datenschutz ohne Einwilligungsdialog, keine Drittanbieter in der Datenschutzerklärung, kein Konto nötig.
 
 ## Sticker-Fang als Foreground-Service vom Typ `specialUse`
