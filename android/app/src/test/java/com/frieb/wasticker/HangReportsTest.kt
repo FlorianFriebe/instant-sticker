@@ -16,7 +16,10 @@ class HangReportsTest {
   fun trackerReportsWorstLagOnceTheThreadIsBack() {
     val t = HangReports.StallTracker()
     var stacks = 0
-    val stack = { stacks++; "stack$stacks" }
+    val stack = {
+      stacks++
+      "stack$stacks"
+    }
     assertNull(t.sample(100, stack))
     assertNull(t.sample(2_500, stack))
     assertNull(t.sample(6_000, stack))
@@ -47,8 +50,13 @@ class HangReportsTest {
 
   @Test
   fun mainThreadSectionStopsAtBlankLine() {
-    val trace = "----- pid 1 -----\n\n\"main\" prio=5 tid=1 Blocked\n  at a.b(C.kt:1)\n  at d.e(F.kt:2)\n\n\"other\" tid=2\n  at x"
-    assertEquals("\"main\" prio=5 tid=1 Blocked\n  at a.b(C.kt:1)\n  at d.e(F.kt:2)", HangReports.mainThreadSection(trace))
+    val trace =
+      "----- pid 1 -----\n\n\"main\" prio=5 tid=1 Blocked\n  at a.b(C.kt:1)\n  at d.e(F.kt:2)" +
+        "\n\n\"other\" tid=2\n  at x"
+    assertEquals(
+      "\"main\" prio=5 tid=1 Blocked\n  at a.b(C.kt:1)\n  at d.e(F.kt:2)",
+      HangReports.mainThreadSection(trace)
+    )
     assertNull(HangReports.mainThreadSection("no threads"))
   }
 }

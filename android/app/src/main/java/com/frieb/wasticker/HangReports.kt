@@ -26,7 +26,10 @@ object HangReports {
       else -> null
     }
 
-  fun message(lagMs: Long): String = "Die App hat ${"%.1f".format(java.util.Locale.GERMANY, lagMs / 1000.0)} s nicht reagiert"
+  fun message(lagMs: Long): String = "Die App hat ${"%.1f".format(
+    java.util.Locale.GERMANY,
+    lagMs / 1000.0
+  )} s nicht reagiert"
 
   /** The `"main"` thread block of an ANR trace (until the next blank line), at most [TRACE_LINES] lines. */
   fun mainThreadSection(
