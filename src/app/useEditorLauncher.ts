@@ -3,6 +3,7 @@ import { Alert } from 'react-native';
 import { errorMessage } from '../errorMessage';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia, StickerItemInfo } from '../types';
+import { useClipboardSticker } from './useClipboardSticker';
 
 /** Which media the editor shows (null = closed) and the ways to open it. */
 export function useEditorLauncher(onClosed: () => void) {
@@ -34,16 +35,8 @@ export function useEditorLauncher(onClosed: () => void) {
     }
   };
 
-  /** "Aus Zwischenablage": the copied image, GIF or video. */
-  const openClipboard = async () => {
-    try {
-      const media = await WaStickerBridge.getClipboardMedia();
-      if (media) setEditorMedia(media);
-      else Alert.alert('Nichts zum Einfügen', 'In der Zwischenablage ist kein Bild, GIF oder Video.');
-    } catch (err: unknown) {
-      Alert.alert('Einfügen fehlgeschlagen', errorMessage(err));
-    }
-  };
+  /** "Aus Zwischenablage": the copied image, GIF or video, with a notice while reading. */
+  const clipboard = useClipboardSticker(setEditorMedia);
 
   const newStickerForPack = async (packId: string) => {
     try {
@@ -76,7 +69,8 @@ export function useEditorLauncher(onClosed: () => void) {
     openEditor,
     openSystemPicker,
     openTextSticker,
-    openClipboard,
+    openClipboard: clipboard.openClipboard,
+    clipboardNotice: clipboard.notice,
     newStickerForPack,
     adjustSticker,
     closeEditor,

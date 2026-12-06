@@ -97,4 +97,11 @@ export const Motion = {
   trimSnapMs: 150,
   /** "Einmal" in the preview: how long the last frame stays before it starts again. */
   playbackHoldMs: 1200,
+  /**
+   * "Aus Zwischenablage": wait this long after the sheet closes, because Android only lets the
+   * focused window read the clipboard; one more try after the same time if it came back empty.
+   */
+  clipboardFocusMs: 350,
+  /** A short notice (Toast) stays this long. */
+  noticeMs: 3500,
 } as const;

@@ -13,6 +13,9 @@ internal object NewStickerSources {
   /** Side of the empty canvas: the sticker size, so 1:1 needs no scaling. */
   const val CANVAS_SIZE = 512
 
+  /** Shown when the copied image may no longer be read. */
+  const val EXPIRED_MESSAGE = "Das kopierte Bild ist nicht mehr freigegeben. Bitte noch einmal kopieren."
+
   /** Fully transparent 512×512 PNG for a text-only sticker. */
   fun textCanvas(context: Context): File {
     val dir = File(context.cacheDir, "canvas").apply { mkdirs() }
@@ -55,8 +58,13 @@ internal object NewStickerSources {
       val dir = File(context.cacheDir, "clipboard").apply { mkdirs() }
       dir.listFiles()?.forEach { it.delete() }
       val out = File(dir, "clip_${System.currentTimeMillis()}.$ext")
-      val copied = resolver.openInputStream(uri)?.use { input ->
-        FileOutputStream(out).use { input.copyTo(it) }
+      val copied = try {
+        resolver.openInputStream(uri)?.use { input ->
+          FileOutputStream(out).use { input.copyTo(it) }
+        }
+      } catch (e: SecurityException) {
+        // The copying app's grant ended (copied long ago, or that app was closed).
+        throw IllegalStateException(EXPIRED_MESSAGE, e)
       }
       if (copied != null && out.length() > 0) return out
     }
