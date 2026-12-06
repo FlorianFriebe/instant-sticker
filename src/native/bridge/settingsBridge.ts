@@ -1,5 +1,6 @@
 /** Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Fang, quick tile, widgets. */
 import type {
+  AppVersion,
   AppearanceMode,
   OverlaySettings,
 } from '../../types';
@@ -59,6 +60,12 @@ export const settingsBridge = {
   },
 
   /** True once the intro was finished or skipped; also true outside Android. */
+  /** Installed version; null outside Android. */
+  async getAppVersion(): Promise<AppVersion | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.getAppVersion();
+  },
+
   async isOnboardingDone(): Promise<boolean> {
     if (!NativeWaSticker) return true;
     return NativeWaSticker.isOnboardingDone();

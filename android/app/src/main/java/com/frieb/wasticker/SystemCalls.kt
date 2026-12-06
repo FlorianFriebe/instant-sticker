@@ -15,6 +15,22 @@ import java.util.concurrent.TimeUnit
 
 /** System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission. */
 internal object SystemCalls {
+  private val STORE_INSTALLERS = setOf("com.android.vending", "com.google.android.feedback")
+
+  /** Installed version and whether the Play Store installed it (then the store does the updates). */
+  data class AppVersion(val name: String, val code: Int, val fromStore: Boolean)
+
+  fun appVersion(context: Context): AppVersion {
+    val installer = runCatching {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        context.packageManager.getInstallSourceInfo(context.packageName).installingPackageName
+      } else {
+        @Suppress("DEPRECATION")
+        context.packageManager.getInstallerPackageName(context.packageName)
+      }
+    }.getOrNull()
+    return AppVersion(BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE, installer in STORE_INSTALLERS)
+  }
 
   /** True when WhatsApp or WhatsApp Business is installed. */
   fun isWhatsAppInstalled(context: Context): Boolean {

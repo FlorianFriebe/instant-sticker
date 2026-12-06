@@ -17,11 +17,13 @@ import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
+import { UpdateDialog } from './src/components/UpdateDialog';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { useAppBootstrap } from './src/app/useAppBootstrap';
 import { useEditorLauncher } from './src/app/useEditorLauncher';
 import { usePacks } from './src/app/usePacks';
 import { useStickerCatch } from './src/app/useStickerCatch';
+import { useUpdateCheck } from './src/app/useUpdateCheck';
 import { TabPager } from './src/motion';
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
@@ -52,6 +54,7 @@ function AppContent() {
     onSharedMedia: editor.openEditor,
     onWatcherChanged: capture.setWatcherRunning,
   });
+  const update = useUpdateCheck();
 
   /** Sticker a widget asked to show large; `at` tells repeated taps apart. */
   const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
@@ -198,6 +201,13 @@ function AppContent() {
       />
 
       <CrashNoticeDialog />
+
+      <UpdateDialog
+        offer={showOnboarding === false ? update.offer : null}
+        installedName={update.installedName}
+        onDownload={update.download}
+        onLater={update.later}
+      />
     </SafeAreaView>
   );
 }

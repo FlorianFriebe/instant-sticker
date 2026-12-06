@@ -41,6 +41,11 @@ dann selbst eine App und einen Empfänger auswählst.
   Dein Bild verlässt dabei nicht das Handy. Google kann dabei technische Daten wie bei jedem Download
   über die Play-Dienste erfassen.
 
+- **Update-Hinweis (GitHub):** Wurde die App nicht über den Play Store installiert, fragt sie beim Start
+  und höchstens alle sechs Stunden bei GitHub nach, ob es eine neuere Version gibt. Dabei sieht GitHub
+  wie bei jedem Seitenaufruf deine IP-Adresse und die Uhrzeit; die App schickt keine weiteren Daten mit.
+  Es gilt die Datenschutzerklärung von GitHub. Bei Installation über den Play Store entfällt die Abfrage.
+
 Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Daten.
 
 ## Berechtigungen
@@ -52,7 +57,7 @@ Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Dat
 | Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast |
 | Über anderen Apps einblenden (optional) | neue Aufnahme sofort im Editor öffnen, wenn du das in den Einstellungen einschaltest |
 | Vibration | dezentes Feedback (in den Einstellungen abschaltbar) |
-| Internet | technische Voraussetzung, z. B. für Links in den Play Store; die App sendet selbst keine Daten |
+| Internet | Update-Hinweis von GitHub (nicht bei Play-Store-Installation), Links in den Play Store; die App sendet sonst keine Daten |
 
 Du kannst jede Berechtigung jederzeit in den Android-Einstellungen entziehen.
 

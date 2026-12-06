@@ -493,6 +493,19 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     haptics.play(kind)
   }
 
+  /** Installed version name/code and whether the Play Store installed the app ("Update laden" hint). */
+  @ReactMethod
+  fun getAppVersion(promise: Promise) {
+    val v = SystemCalls.appVersion(reactContext)
+    promise.resolve(
+      Arguments.createMap().apply {
+        putString("name", v.name)
+        putInt("code", v.code)
+        putBoolean("fromStore", v.fromStore)
+      },
+    )
+  }
+
   /** Tab a widget asked for ("create" / "packs"), cleared on read; null if none. */
   @ReactMethod
   fun consumePendingTab(promise: Promise) {
