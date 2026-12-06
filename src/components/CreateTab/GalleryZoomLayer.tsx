@@ -2,10 +2,9 @@ import React, { useEffect, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { Radii, Space } from '../../theme';
+import { Radii } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
-import { MediaBadge, TileImage } from './GalleryTile';
-import { tileSizeFor } from './galleryLayout';
+import { TileImage } from './GalleryTile';
 import { tileSource } from './galleryThumbs';
 import type { MorphStore, ZoomView } from './useGalleryZoom';
 import { cellRect, mixRect } from './zoomMorph';
@@ -92,23 +91,12 @@ const ZoomTile = React.memo<ZoomTileProps>(({ index, item, source, baseSize, vie
     // The list's tiles keep the same corner radius at every size.
     return { borderRadius: Radii.lg / k, transform: [{ translateX: r.x }, { translateY: r.y }, { scale: k }] };
   });
-  // The badge keeps its size, as in the list.
-  const badgeStyle = useAnimatedStyle(() => {
-    const v = view.get();
-    const p = progress.get();
-    const size = tileSizeFor(v.a) + (tileSizeFor(v.b) - tileSizeFor(v.a)) * p;
-    return { transform: [{ scale: baseSize / size }] };
-  });
   return (
     <Animated.View
       style={[styles.tile, { width: baseSize, height: baseSize, backgroundColor: colors.thumb }, tileStyle]}
     >
+      {/* Only the photo: video lengths and other labels come back with the list once the zoom ends. */}
       {source ? <TileImage item={item} source={source} fade={false} /> : null}
-      {item.kind !== 'static' ? (
-        <Animated.View style={[styles.badgeAt, badgeStyle]}>
-          <MediaBadge item={item} />
-        </Animated.View>
-      ) : null}
     </Animated.View>
   );
 });
@@ -118,6 +106,4 @@ const styles = StyleSheet.create({
   clip: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   window: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
   tile: { position: 'absolute', left: 0, top: 0, overflow: 'hidden', transformOrigin: 'left top' },
-  // Grows from the lower left corner, with the same inset as in the list.
-  badgeAt: { position: 'absolute', left: 0, bottom: 0, padding: Space.sm, transformOrigin: 'left bottom' },
 });
