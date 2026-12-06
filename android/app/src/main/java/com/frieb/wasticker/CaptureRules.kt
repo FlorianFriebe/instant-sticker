@@ -29,9 +29,6 @@ object CaptureRules {
     "com.pinterest" to "Pinterest"
   )
 
-  /** Apps whose full-screen videos have buttons on the right and captions at the bottom. */
-  private val SHORT_VIDEO_APPS = setOf("instagram", "youtube", "tiktok", "facebook", "snapchat")
-
   fun parse(json: String?): Rules {
     if (json.isNullOrBlank()) return Rules()
     return try {
@@ -92,12 +89,4 @@ object CaptureRules {
     val next = (listOf(app) + list.filterNot { it.equals(app, ignoreCase = true) }).take(MAX_SEEN)
     return JSONArray(next).toString()
   }
-
-  fun isShortVideoApp(app: String?): Boolean = app != null && app.lowercase() in SHORT_VIDEO_APPS
-
-  /**
-   * Crop for Reels / Shorts / TikTok videos: leaves out the status bar, the buttons on the
-   * right and the caption at the bottom. Normalized x, y, width, height.
-   */
-  val SHORT_VIDEO_CROP = floatArrayOf(0.03f, 0.12f, 0.78f, 0.6f)
 }
