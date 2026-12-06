@@ -205,10 +205,11 @@ export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
 /** 'telegram': imports the pack into Telegram as a new sticker set (Telegram's import API). */
 export type PackShareMode = 'packFile' | 'stickers' | 'gifZip' | 'telegram';
 
-/** Ask the Packs tab to show one sticker large (homescreen widget); `at` makes each tap new. */
+/** Ask the Packs tab to open a pack and, with `fileName`, show one sticker large (widget, "Zum Pack"); `at` makes each tap new. */
 export interface StickerOpenRequest {
   packId: string;
-  fileName: string;
+  /** null: just the pack. */
+  fileName: string | null;
   at: number;
 }
 
