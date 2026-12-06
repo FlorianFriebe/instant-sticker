@@ -24,7 +24,10 @@ runs:
       shell: bash
       run: |
         SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
-        yes | "$SDKMANAGER" --licenses > /dev/null
+        # `yes` dies of SIGPIPE when sdkmanager stops reading; only sdkmanager's exit code counts.
+        set +o pipefail
+        yes 2>/dev/null | "$SDKMANAGER" --licenses > /dev/null
+        set -o pipefail
         "$SDKMANAGER" --install "platform-tools" "platforms;android-36" "build-tools;37.0.0" "ndk;27.1.12297006" "cmake;3.22.1" > /dev/null
 
     # Caches ~/.gradle (dependencies, wrapper, build cache). Only runs on main
