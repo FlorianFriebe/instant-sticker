@@ -34,6 +34,7 @@ export interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   getGalleryThumbnails(uris: string[]): Promise<string[]>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
+  detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
   createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
   layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;

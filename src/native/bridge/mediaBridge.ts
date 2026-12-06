@@ -62,6 +62,15 @@ export const mediaBridge = {
     return NativeWaSticker.detectSmartCrop(uri, kind);
   },
 
+  /**
+   * "Tippe aufs GIF": the frame around the tapped point (x, y from 0 to 1 on the
+   * media; videos use the frame at `atMs`). Null when nothing stands out there.
+   */
+  async detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.detectCropAtPoint(uri, kind, x, y, atMs);
+  },
+
   /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */
   /**
    * One meme text drawn like the export, with its size and line breaks. `aspect` is the

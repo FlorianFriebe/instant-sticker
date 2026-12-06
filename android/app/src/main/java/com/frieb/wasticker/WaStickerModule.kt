@@ -180,6 +180,13 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun detectSmartCrop(uriString: String, kind: String, promise: Promise) =
     worker.execute { promise.resolve(StickerCalls.detectSmartCrop(reactContext, uriString, kind)) }
 
+  /** "Tippe aufs GIF": the frame around a tapped point (0..1 on the media); null when none is found. */
+  @ReactMethod
+  fun detectCropAtPoint(uriString: String, kind: String, x: Double, y: Double, atMs: Double, promise: Promise) =
+    worker.execute {
+      promise.resolve(StickerCalls.detectCropAtPoint(reactContext, uriString, kind, x, y, atMs))
+    }
+
   /** "Freistellen": writes a PNG of the subject with transparent background. */
   @ReactMethod
   fun segmentSubject(uriString: String, promise: Promise) = asyncCutout(promise) {

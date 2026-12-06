@@ -11,6 +11,7 @@ import { TrimBadge } from './TrimBadge';
 import { frameNumber } from './trimMath';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './useMemeTextLayouts';
+import { useTapToFrame } from './useTapToFrame';
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -33,6 +34,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
   const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
   const art = s.art;
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
+  const cropTab = s.mode === 'crop' && media.textOnly !== true;
+  const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
 
   return (
     <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.lg }]}>
@@ -71,6 +74,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
             paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
           }
           fitToCrop={s.mode !== 'crop'}
+          onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}
           texts={texts.texts}
           textLayouts={textLayouts}
           selectedTextId={texts.selectedId}
@@ -100,6 +104,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
         />
         {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
+        {cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={

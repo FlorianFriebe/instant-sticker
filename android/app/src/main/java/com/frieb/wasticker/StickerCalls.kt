@@ -182,6 +182,36 @@ internal object StickerCalls {
     }
   }
 
+  /** Crop around a tapped point, or null when nothing stands out there. */
+  fun detectCropAtPoint(
+    context: Context,
+    uriString: String,
+    kind: String,
+    x: Double,
+    y: Double,
+    atMs: Double
+  ): WritableMap? {
+    val found = try {
+      SmartCropDetector.detectAtPoint(
+        context,
+        Uri.parse(uriString),
+        kind,
+        x.toFloat().coerceIn(0f, 1f),
+        y.toFloat().coerceIn(0f, 1f),
+        atMs.toLong()
+      )
+    } catch (_: Exception) {
+      null
+    } ?: return null
+    return Arguments.createMap().apply {
+      putDouble("x", found.x.toDouble())
+      putDouble("y", found.y.toDouble())
+      putDouble("width", found.width.toDouble())
+      putDouble("height", found.height.toDouble())
+      putBoolean("detectedTikTokSheet", found.detectedTikTokSheet)
+    }
+  }
+
   /** Suggested crop; the whole image when detection fails. */
   fun detectSmartCrop(context: Context, uriString: String, kind: String): WritableMap {
     val suggested = try {
