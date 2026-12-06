@@ -25,69 +25,6 @@ export function tileSizeFor(columns: number): number {
 }
 export const TILE_SIZE = tileSizeFor(GALLERY_COLUMNS);
 
-/** Size ratio of a tile with `to` columns against one with `from` columns. */
-export function zoomRatio(from: number, to: number): number {
-  'worklet';
-  return tileSizeFor(to) / tileSizeFor(from);
-}
-
-/** Where a pinch stands between two grids: `lo` is the grid nearer the start, `hi` the next one. */
-export interface PinchSteps {
-  lo: number;
-  hi: number;
-  /** 0 = exactly the `lo` grid, 1 = exactly the `hi` grid. */
-  p: number;
-}
-
-/**
- * A pinch that started on a `from`-column grid and has scaled the tiles by `k`: which two
- * grids it is between and how far. Spreading the fingers wide goes through several grids
- * (3 → 2 …), pinching in goes the other way (3 → 4 → 5 …), within MIN..MAX columns.
- */
-export function pinchSteps(k: number, from: number): PinchSteps {
-  'worklet';
-  const dir = k >= 1 ? -1 : 1;
-  let n = from;
-  for (;;) {
-    const next = n + dir;
-    if (next < MIN_GALLERY_COLUMNS || next > MAX_GALLERY_COLUMNS) return { lo: n, hi: n, p: 0 };
-    const rn = zoomRatio(from, n);
-    const rNext = zoomRatio(from, next);
-    const before = dir < 0 ? k < rNext : k > rNext;
-    if (before) {
-      const p = Math.log(k / rn) / Math.log(rNext / rn);
-      return { lo: n, hi: next, p: Math.min(1, Math.max(0, p)) };
-    }
-    n = next;
-  }
-}
-
-/**
- * Scroll offset of the grid after a pinch from `from` to `to` columns around the fingers at
- * (`fx`, `fy`), like a phone gallery: the photo under the fingers keeps its height on screen
- * (it moves into its new column). Fingers on the header keep the header where it is.
- */
-export function zoomOffset(
-  from: number,
-  to: number,
-  fx: number,
-  fy: number,
-  scrollY: number,
-  gridTop: number,
-  total: number
-): number {
-  const pitchFrom = tileSizeFor(from) + TILE_GAP;
-  const pitchTo = tileSizeFor(to) + TILE_GAP;
-  const contentY = fy + scrollY - gridTop;
-  if (contentY < 0 || total <= 0) return Math.max(0, Math.round(scrollY));
-  const row = Math.floor(contentY / pitchFrom);
-  const v = Math.min(1, (contentY - row * pitchFrom) / pitchFrom);
-  const col = Math.min(from - 1, Math.max(0, Math.floor((fx - Space.lg) / pitchFrom)));
-  const index = Math.min(total - 1, row * from + col);
-  const rowTo = Math.floor(index / to);
-  return Math.max(0, Math.round(gridTop + (rowTo + v) * pitchTo - fy));
-}
-
 /**
  * The list gives each column an equal cell. With the list inset by GRID_INSET on both sides and
  * CELL_PAD inside each cell, every tile is tileSizeFor(columns) wide and starts at

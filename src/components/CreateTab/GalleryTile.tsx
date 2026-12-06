@@ -8,6 +8,7 @@ import { useTheme } from '../../ThemeContext';
 import type { GalleryMediaItem } from '../../types';
 import { formatDuration } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
+import { tileDecode } from './galleryThumbs';
 
 interface GalleryTileProps {
   item: GalleryMediaItem;
@@ -55,8 +56,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
           pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
         ]}
       >
-        {/* Decoded at tile size, never as the full photo: keeps scrolling and zooming smooth. */}
-        {source ? <Image source={{ uri: source }} style={styles.img} resizeMode="cover" resizeMethod="resize" /> : null}
+        {source ? <TileImage item={item} source={source} /> : null}
         {item.isFavorite && (
           <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
             <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
@@ -68,14 +68,42 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
           </View>
         )}
         {item.kind !== 'static' && (
-          <View style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
-            <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
-              {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
-            </Text>
+          <View style={styles.badgeAt}>
+            <MediaBadge item={item} />
           </View>
         )}
       </PressableScale>
     </Animated.View>
+  );
+};
+
+/**
+ * The photo of a tile. A thumbnail is decoded once at its own size (shared by every grid size and
+ * the zoom layer); a full photo only at tile size. `fade` = fade in once loaded (off on the zoom layer).
+ */
+export const TileImage: React.FC<{ item: GalleryMediaItem; source: string; fade?: boolean }> = ({
+  item,
+  source,
+  fade = true,
+}) => (
+  <Image
+    source={{ uri: source }}
+    style={styles.img}
+    resizeMode="cover"
+    resizeMethod={tileDecode(item, source)}
+    fadeDuration={fade ? undefined : 0}
+  />
+);
+
+/** "GIF" or the video length, in the lower left corner of a tile. */
+export const MediaBadge: React.FC<{ item: GalleryMediaItem }> = ({ item }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
+      <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
+        {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
+      </Text>
+    </View>
   );
 };
 
@@ -107,10 +135,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  badgeAt: { position: 'absolute', left: Space.sm, bottom: Space.sm },
   badge: {
-    position: 'absolute',
-    left: Space.sm,
-    bottom: Space.sm,
     paddingHorizontal: Space.sm,
     paddingVertical: Space.xxs,
     borderRadius: Radii.sm + 2,

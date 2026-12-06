@@ -3,7 +3,6 @@ import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-nativ
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -21,7 +20,9 @@ import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { CELL_PAD, GRID_INSET, TILE_GAP, tileSizeFor } from './galleryLayout';
 import { tileSource } from './galleryThumbs';
 import { useGalleryThumbs } from './useGalleryThumbs';
-import { useGalleryColumns } from './useGalleryColumns';
+import { useGalleryZoom } from './useGalleryZoom';
+import { GalleryZoomLayer } from './GalleryZoomLayer';
+import { GalleryScrollView } from './GalleryScrollView';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
 import { toggleSelected } from './gallerySelection';
@@ -69,10 +70,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
   const listRef = useRef<FlashListRef<GalleryMediaItem>>(null);
   const thumbs = useGalleryThumbs(g.items);
-  const grid = useGalleryColumns({
-    // Only called during a pinch, after `drag` below exists.
-    scrollInfo: () => ({ ...drag.scrollInfo(), count: g.items.length }),
+  const grid = useGalleryZoom({
+    count: g.items.length,
     scrollTo: (offset) => listRef.current?.scrollToOffset({ offset, animated: false }),
+    enabled: picked === null,
   });
   const drag = useGalleryDragSelect({
     ids: g.items.map((it) => it.id),
@@ -105,15 +106,19 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     }
     await g.handleTapGalleryItem(first);
   };
-  // C3: the gallery builds up diagonally once, when its first photos arrive.
-  const intro = useListIntro(g.items.length > 0);
 
   // Nothing caught and nothing in the gallery: show the full empty state.
   const nothingAtAll =
     !g.loading && g.items.length === 0 && g.filter === 'all' && capturedInbox.length === 0;
 
   const listHeader = (
-    <View style={styles.listHeader} onLayout={drag.onHeaderLayout}>
+    <View
+      style={styles.listHeader}
+      onLayout={(e) => {
+        drag.onHeaderLayout(e);
+        grid.onHeaderLayout(e);
+      }}
+    >
       {capturedInbox.length > 0 && (
         <CaptureInbox
           items={capturedInbox}
@@ -172,15 +177,16 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
-        <View style={styles.grid}>
+        <View style={[styles.grid, styles.clip]}>
           <GestureDetector gesture={gridGesture}>
-            <Animated.View style={[styles.grid, grid.gridStyle]} onLayout={grid.onGridLayout}>
+            <Animated.View style={[styles.grid, grid.listStyle]} onLayout={grid.onGridLayout}>
               <View style={styles.inset} onLayout={(e) => {
                 drag.onListLayout(e);
                 months.setListHeight(e.nativeEvent.layout.height);
               }}>
                 <FlashList
                   ref={listRef}
+                  renderScrollComponent={GalleryScrollView}
                   data={g.items}
                   // The tiles depend on the thumbnails and the selection, not only on the item.
                   extraData={{ thumbs, picked, columns: grid.columns }}
@@ -188,6 +194,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   onScroll={(e) => {
                     drag.onScroll(e);
                     months.scrollY.set(e.nativeEvent.contentOffset.y);
+                    grid.scrollY.set(e.nativeEvent.contentOffset.y);
                   }}
                   onContentSizeChange={(_, h) => months.setContentHeight(h)}
                   scrollEventThrottle={16}
@@ -196,6 +203,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   keyExtractor={(item) => item.id}
                   numColumns={grid.columns}
                   ListHeaderComponent={listHeader}
+                  onViewableItemsChanged={({ viewableItems }) => {
+                    const last = viewableItems.reduce((m, v) => Math.max(m, v.index ?? -1), -1);
+                    grid.onShown(last);
+                  }}
+                  viewabilityConfig={VIEWABILITY}
                   onEndReached={g.handleEndReached}
                   onEndReachedThreshold={0.6}
                   refreshControl={
@@ -208,18 +220,17 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   }
                   ListEmptyComponent={listEmpty}
                   ListFooterComponent={
-                    <View style={styles.footer}>
+                    <View style={styles.footer} onLayout={grid.onFooterLayout}>
                       {g.loadingMore ? <ActivityIndicator color={colors.accent} size="small" /> : null}
                     </View>
                   }
-                  renderItem={({ item, index }) => (
+                  renderItem={({ item }) => (
                     <View style={[styles.cell, { height: tileSize + TILE_GAP }]}>
                       <GalleryTile
                         item={item}
                         source={tileSource(item, thumbs[item.id])}
                         size={tileSize}
                         columns={grid.columns}
-                        introIndex={intro ? index : -1}
                         pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
                         onPress={() =>
                           picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item)
@@ -231,6 +242,15 @@ export const CreateTab: React.FC<CreateTabProps> = ({
               </View>
             </Animated.View>
           </GestureDetector>
+          <GalleryZoomLayer
+            store={grid.morph}
+            items={g.items}
+            thumbs={thumbs}
+            view={grid.view}
+            progress={grid.progress}
+            active={grid.active}
+            shown={grid.layerShown}
+          />
           {months.visible && !picked ? (
             <GalleryScrubber
               scrollY={months.scrollY}
@@ -248,16 +268,18 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <GallerySelectionBar count={picked.length} onCancel={() => setPicked(null)} onMake={makeFromPicked} />
         </View>
       ) : null}
-
-
-
     </View>
   );
 };
 
+/** Any visible part counts, at once: the zoom hand-over waits for the last tile on screen. */
+const VIEWABILITY = { itemVisiblePercentThreshold: 1, minimumViewTime: 0 };
+
 const styles = StyleSheet.create({
   root: { flex: 1 },
   grid: { flex: 1 },
+  // While zooming the list moves with the photos; it must never draw over the header.
+  clip: { overflow: 'hidden' },
   content: {
     paddingHorizontal: Space.lg,
     paddingTop: Space.md,

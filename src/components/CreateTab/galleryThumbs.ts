@@ -13,3 +13,12 @@ export function tileSource(item: GalleryMediaItem, thumb: string | undefined): s
   if (thumb === undefined) return null;
   return thumb === '' ? item.uri : thumb;
 }
+
+/**
+ * How a tile decodes its image. A thumbnail (320 px) is decoded once at its own size, so every
+ * grid size and the zoom layer share the same decoded image; only a full photo (no thumbnail)
+ * is decoded at tile size, which would otherwise cost a full-resolution decode.
+ */
+export function tileDecode(item: GalleryMediaItem, source: string): 'resize' | 'scale' {
+  return source === item.uri ? 'resize' : 'scale';
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { missingThumbs, tileSource } from '../components/CreateTab/galleryThumbs';
+import { missingThumbs, tileSource, tileDecode } from '../components/CreateTab/galleryThumbs';
 import type { GalleryMediaItem } from '../types';
 
 const item = (id: string): GalleryMediaItem => ({
@@ -24,5 +24,9 @@ describe('gallery thumbnails', () => {
     expect(tileSource(item('a'), 'file:///t.jpg')).toBe('file:///t.jpg');
     expect(tileSource(item('a'), '')).toBe('content://media/a');
     expect(tileSource(item('a'), undefined)).toBeNull();
+  });
+  it('decodes a thumbnail once for every size, a full photo only at tile size', () => {
+    expect(tileDecode(item('a'), 'file:///t.jpg')).toBe('scale');
+    expect(tileDecode(item('a'), 'content://media/a')).toBe('resize');
   });
 });
