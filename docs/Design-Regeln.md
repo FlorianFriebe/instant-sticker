@@ -115,7 +115,9 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 ### Nach dem Speichern
 
 - Ein Sheet, drei Schritte: Ring mit echtem Fortschritt (mindestens `Motion.minProgressMs`),
-  dann Sticker groß mit „In WhatsApp hinzufügen“, „WhatsApp öffnen“ erst nach Bestätigung aus WhatsApp.
+  dann Sticker groß mit zwei nummerierten Knöpfen: ① „Pack aktualisieren“ (neues Pack: „In WhatsApp hinzufügen“)
+  kommt immer zuerst, auch wenn WhatsApp das Pack schon hat; ② „Zu WhatsApp“ ist grau, bis WhatsApp bestätigt,
+  dann wird ① ein grüner Haken. Darunter „Home“ und „Zum Pack“, „Original löschen“ als Text-Knopf.
 - Keine KB- oder Frame-Angaben.
 
 ## 5 · Zurück

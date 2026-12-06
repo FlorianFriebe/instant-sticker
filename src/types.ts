@@ -52,6 +52,11 @@ export interface MemeTextItem {
    * stretched to `box`, so dragging a handle distorts the text. Missing = `box`.
    */
   stretch?: { w: number; h: number };
+  /**
+   * Chain: missing or true = the text only grows or shrinks evenly; false =
+   * the side handles and "Breite"/"Höhe" pull it out of shape. Editor only.
+   */
+  locked?: boolean;
 }
 
 /**
@@ -205,10 +210,11 @@ export type ShareTarget = 'whatsapp' | 'telegram' | 'more';
 /** 'telegram': imports the pack into Telegram as a new sticker set (Telegram's import API). */
 export type PackShareMode = 'packFile' | 'stickers' | 'gifZip' | 'telegram';
 
-/** Ask the Packs tab to show one sticker large (homescreen widget); `at` makes each tap new. */
+/** Ask the Packs tab to open a pack and, with `fileName`, show one sticker large (widget, "Zum Pack"); `at` makes each tap new. */
 export interface StickerOpenRequest {
   packId: string;
-  fileName: string;
+  /** null: just the pack. */
+  fileName: string | null;
   at: number;
 }
 

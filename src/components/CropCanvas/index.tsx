@@ -43,7 +43,8 @@ interface CropCanvasProps {
   onSelectText: (id: string) => void;
   onEditText: (id: string) => void;
   onChangeTextBox: (id: string, box: MemeTextBox) => void;
-  onUnstretchText: (id: string) => void;
+  /** Chain on a text's frame: closed = even scaling, open = free stretching. */
+  onToggleTextLock: (id: string) => void;
   /** Used when `borderStyle` is 'custom'. */
   borderColor?: string;
   /** Still images: show this cut-out PNG instead of the media. */
@@ -92,7 +93,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   onSelectText,
   onEditText,
   onChangeTextBox,
-  onUnstretchText,
+  onToggleTextLock,
   borderColor = '#FFFFFF',
   cutoutUri = null,
   subjectOutline = null,
@@ -208,7 +209,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             onSelect={onSelectText}
             onEdit={onEditText}
             onChangeBox={onChangeTextBox}
-            onUnstretch={onUnstretchText}
+            onToggleLock={onToggleTextLock}
           />
 
           {pen ? <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} onStroke={pen.onStroke} /> : null}

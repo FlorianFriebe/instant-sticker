@@ -42,6 +42,8 @@ interface EditorScreenProps {
   onBack: () => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
   onHome: () => void;
+  /** Closes the editor and opens this pack on the Packs tab. */
+  onOpenPack: (packId: string) => void;
   /** Pack chosen when the editor was opened from a pack's "+ Neu" tile. */
   preferredPackId?: string | null;
   onPacksUpdated: () => Promise<void>;
@@ -57,6 +59,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   packs,
   onBack,
   onHome,
+  onOpenPack,
   preferredPackId,
   onPacksUpdated,
   onCreatePack,
@@ -151,7 +154,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectText={texts.select}
             onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
             onChangeTextBox={texts.setBox}
-            onUnstretchText={texts.unstretch}
+            onToggleTextLock={texts.toggleLock}
             borderColor={s.borderColor}
             videoRenderer={
               media.kind === 'video'
@@ -250,6 +253,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                 recentColors={s.recentColors}
                 onRememberColor={s.rememberColor}
                 stillSource={!isAnimated}
+                aspect={cropAspect}
+                onChangeBox={texts.setBox}
+                onToggleLock={texts.toggleLock}
               />
             }
             pen={
@@ -387,6 +393,10 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onDoneHome={() => {
           ex.closePreview();
           onHome();
+        }}
+        onDoneOpenPack={(packId) => {
+          ex.closePreview();
+          onOpenPack(packId);
         }}
       />
       <DiscardDialog

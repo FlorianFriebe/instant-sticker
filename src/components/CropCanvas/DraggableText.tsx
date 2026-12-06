@@ -1,15 +1,16 @@
 import React, { useRef } from 'react';
-import { type GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowCounterClockwise } from 'phosphor-react-native';
+import { type GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { FontSize, Fonts, Radii } from '../../theme';
+import { ChainButton } from '../ui';
 import type { MemeTextBox, MemeTextItem } from '../../types';
 import {
-  isDistorted,
+  isRatioLocked,
   moveTextBox,
   pinchTextBox,
   resizeRotatedTextBox,
+  scaleTextBoxByCorner,
   snapAngle,
   snapCenter,
   type TextBoxHandle,
@@ -21,7 +22,7 @@ const TAP_SLOP = 6;
 const CORNER = 26;
 const SIDE_LONG = 24;
 const SIDE_SHORT = 8;
-const UNSTRETCH = 30;
+const CHAIN = 30;
 
 export /** Help lines while a text is moved or turned: middle of the sticker, snapped angle. */
 interface Guides {
@@ -39,7 +40,8 @@ interface DraggableTextProps {
   onSelect: () => void;
   onEdit: () => void;
   onChange: (box: MemeTextBox) => void;
-  onUnstretch: () => void;
+  /** Chain at the top left: closed = even scaling only, open = side handles stretch. */
+  onToggleLock: () => void;
   onGuides: (guides: Guides | null) => void;
   /** A finger is on this text (true) or was lifted (false): the effect preview pauses meanwhile. */
   onTouch: (touching: boolean) => void;
@@ -82,7 +84,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   onSelect,
   onEdit,
   onChange,
-  onUnstretch,
+  onToggleLock,
   onGuides,
   onTouch,
 }) => {
@@ -175,7 +177,12 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
           return;
         }
         const d = delta(e);
-        if (d) onChange(resizeRotatedTextBox(d.s.box, kind, d.dx, d.dy, cropW, cropH));
+        if (!d) return;
+        onChange(
+          kind === 'corner' && locked
+            ? scaleTextBoxByCorner(d.s.box, d.dx, d.dy, cropW, cropH)
+            : resizeRotatedTextBox(d.s.box, kind, d.dx, d.dy, cropW, cropH)
+        );
       }}
       onResponderRelease={end}
       onResponderTerminate={end}
@@ -184,6 +191,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   );
 
   const empty = item.text.trim().length === 0;
+  const locked = isRatioLocked(item);
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
   return (
@@ -225,29 +233,21 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
       ) : null}
       {selected ? (
         <>
-          {handle('left', [styles.sideV, styles.left, side], 'Breite links ändern')}
-          {handle('right', [styles.sideV, styles.right, side], 'Breite rechts ändern')}
-          {handle('top', [styles.sideH, styles.top, side], 'Höhe oben ändern')}
-          {handle('bottom', [styles.sideH, styles.bottom, side], 'Höhe unten ändern')}
+          {/* Chain closed: only the corner, which scales evenly. Open: the sides pull width or height. */}
+          {locked ? null : (
+            <>
+              {handle('left', [styles.sideV, styles.left, side], 'Breite links ändern')}
+              {handle('right', [styles.sideV, styles.right, side], 'Breite rechts ändern')}
+              {handle('top', [styles.sideH, styles.top, side], 'Höhe oben ändern')}
+              {handle('bottom', [styles.sideH, styles.bottom, side], 'Höhe unten ändern')}
+            </>
+          )}
           {handle(
             'corner',
             [styles.corner, { backgroundColor: colors.accent, borderColor: colors.accentOn }],
-            'Breite und Höhe ändern'
+            locked ? 'Größe ändern' : 'Breite und Höhe ändern'
           )}
-          {!empty && isDistorted(item) ? (
-            <Pressable
-              onPress={() => {
-                haptic('tick');
-                onUnstretch();
-              }}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Entzerren"
-              style={[styles.unstretch, { backgroundColor: colors.accentOn, borderColor: colors.accent }]}
-            >
-              <ArrowCounterClockwise size={16} color={colors.accent} weight="bold" />
-            </Pressable>
-          ) : null}
+          {empty ? null : <ChainButton locked={locked} onToggle={onToggleLock} size={CHAIN} style={styles.chain} />}
         </>
       ) : null}
     </View>
@@ -294,15 +294,5 @@ const styles = StyleSheet.create({
     borderRadius: CORNER / 2,
     borderWidth: 2,
   },
-  unstretch: {
-    position: 'absolute',
-    left: -UNSTRETCH / 2,
-    top: -UNSTRETCH / 2,
-    width: UNSTRETCH,
-    height: UNSTRETCH,
-    borderRadius: UNSTRETCH / 2,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  chain: { position: 'absolute', left: -CHAIN / 2, top: -CHAIN / 2 },
 });
