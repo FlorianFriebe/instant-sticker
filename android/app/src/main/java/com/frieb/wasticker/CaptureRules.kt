@@ -61,6 +61,19 @@ object CaptureRules {
     return last
   }
 
+  /** Distinct apps in these file names, most frequent first, at most [max]. */
+  fun appsFromNames(names: List<String>, max: Int = 16): List<String> {
+    val counts = LinkedHashMap<String, Int>()
+    val display = HashMap<String, String>()
+    for (name in names) {
+      val app = appFromName(name) ?: continue
+      val key = app.lowercase()
+      display.putIfAbsent(key, app)
+      counts[key] = (counts[key] ?: 0) + 1
+    }
+    return counts.entries.sortedByDescending { it.value }.take(max).map { display.getValue(it.key) }
+  }
+
   /** Whether a capture from [app] is caught. With "only these apps", unknown apps are skipped. */
   fun allows(rules: Rules, app: String?): Boolean {
     if (!rules.onlyApps || rules.apps.isEmpty()) return true

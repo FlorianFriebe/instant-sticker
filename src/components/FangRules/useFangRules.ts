@@ -5,6 +5,7 @@ import {
   FANG_RULES_KEY,
   FANG_SEEN_KEY,
   parseFangRules,
+  mergeApps,
   parseSeenApps,
   type FangRules,
 } from './fangRules';
@@ -17,11 +18,16 @@ export function useFangRules(visible: boolean) {
   useEffect(() => {
     if (!visible) return;
     let active = true;
-    Promise.all([WaStickerBridge.getAppValue(FANG_RULES_KEY), WaStickerBridge.getAppValue(FANG_SEEN_KEY)])
-      .then(([r, s]) => {
+    Promise.all([
+      WaStickerBridge.getAppValue(FANG_RULES_KEY),
+      WaStickerBridge.getAppValue(FANG_SEEN_KEY),
+      // Apps of screenshots already on the phone, so there is something to choose before the first catch.
+      WaStickerBridge.getScreenshotApps().catch(() => [] as string[]),
+    ])
+      .then(([r, s, gallery]) => {
         if (!active) return;
         setRules(parseFangRules(r));
-        setSeen(parseSeenApps(s));
+        setSeen(mergeApps(parseSeenApps(s), gallery));
       })
       .catch(() => {});
     return () => {

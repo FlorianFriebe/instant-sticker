@@ -60,6 +60,12 @@ export const settingsBridge = {
   },
 
   /** True once the intro was finished or skipped; also true outside Android. */
+  /** "Nur bestimmte Apps": app names from screenshots on the phone; [] outside Android. */
+  async getScreenshotApps(): Promise<string[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getScreenshotApps();
+  },
+
   /** Installed version; null outside Android. */
   async getAppVersion(): Promise<AppVersion | null> {
     if (!NativeWaSticker) return null;

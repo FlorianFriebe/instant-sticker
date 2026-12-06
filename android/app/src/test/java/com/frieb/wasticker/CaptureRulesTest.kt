@@ -47,4 +47,16 @@ class CaptureRulesTest {
     val twice = CaptureRules.addSeen(CaptureRules.addSeen(once, "Instagram"), "tiktok")
     assertEquals("""["tiktok","Instagram"]""", twice)
   }
+
+  @Test
+  fun appsFromNamesCountsAndSkipsNamesWithoutApp() {
+    val names =
+      listOf(
+        "Screenshot_20251205-011234_Instagram.jpg",
+        "Screenshot_20251205-011300_WhatsApp.jpg",
+        "Screenshot_20251205-011400_Instagram.jpg",
+        "Screenshot_20251205-011500.png",
+      )
+    assertEquals(listOf("Instagram", "WhatsApp"), CaptureRules.appsFromNames(names))
+  }
 }

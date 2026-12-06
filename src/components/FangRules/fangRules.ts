@@ -37,6 +37,19 @@ export function parseSeenApps(raw: string | null): string[] {
   }
 }
 
+/** [first] then the apps of [more] not in it yet (case ignored). */
+export function mergeApps(first: string[], more: string[]): string[] {
+  const lower = new Set(first.map((a) => a.toLowerCase()));
+  const out = [...first];
+  for (const a of more) {
+    if (!lower.has(a.toLowerCase())) {
+      lower.add(a.toLowerCase());
+      out.push(a);
+    }
+  }
+  return out;
+}
+
 /** Chips to show: seen apps plus chosen ones that were not seen lately. */
 export function appChoices(seen: string[], chosen: string[]): string[] {
   const lower = new Set(seen.map((a) => a.toLowerCase()));

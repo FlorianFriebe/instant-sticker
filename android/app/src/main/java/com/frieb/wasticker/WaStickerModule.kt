@@ -443,6 +443,12 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     haptics.play(kind)
   }
 
+  /** "Nur bestimmte Apps": app names from screenshots already on the phone. */
+  @ReactMethod
+  fun getScreenshotApps(promise: Promise) = async(promise, "SCREENSHOT_APPS_ERR") {
+    Arguments.fromList(ScreenshotApps.fromGallery(reactContext))
+  }
+
   /** Installed version name/code and whether the Play Store installed the app ("Update laden" hint). */
   @ReactMethod
   fun getAppVersion(promise: Promise) {
