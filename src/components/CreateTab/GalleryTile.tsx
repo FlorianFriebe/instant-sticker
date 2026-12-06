@@ -100,7 +100,7 @@ export const MediaBadge: React.FC<{ item: GalleryMediaItem }> = ({ item }) => {
   const { colors } = useTheme();
   return (
     <View style={[styles.badge, { backgroundColor: colors.glass, borderColor: colors.glassBorder }]}>
-      <Text style={[styles.badgeText, { color: colors.textPrimary }]}>
+      <Text style={[styles.badgeText, { color: colors.textPrimary }]} numberOfLines={1}>
         {item.kind === 'gif' ? 'GIF' : formatDuration(item.durationMs)}
       </Text>
     </View>
