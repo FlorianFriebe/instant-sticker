@@ -153,7 +153,11 @@ internal object StickerCalls {
     }
   }
 
-  fun renderStickerPreview(context: Context, options: ReadableMap): WritableMap {
+  fun renderStickerPreview(
+    context: Context,
+    options: ReadableMap,
+    onProgress: ExportProgress = ExportProgress { _, _, _, _ -> },
+  ): WritableMap {
     val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
     val kind = options.getString("kind") ?: "static"
     val spec = options.cropStyleSpec().withStyleOptions(context, options)
@@ -167,7 +171,8 @@ internal object StickerCalls {
       trimStartMs = trim.startMs,
       trimEndMs = trim.endMs,
       speedMultiplier = trim.speed,
-      playback = trim.playback
+      playback = trim.playback,
+      onProgress = onProgress
     )
     val arr = Arguments.createArray()
     rendered.frameFiles.forEach { arr.pushString(Uri.fromFile(it).toString()) }

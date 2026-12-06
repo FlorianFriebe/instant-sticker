@@ -70,7 +70,8 @@ object WebpStickerEngine {
     trimStartMs: Long,
     trimEndMs: Long,
     speedMultiplier: Float = 1.0f,
-    playback: String? = null
+    playback: String? = null,
+    onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): PreviewRenderResult {
     val previewDir = File(context.cacheDir, "sticker_preview_frames").apply {
       if (exists()) listFiles()?.forEach { it.delete() } else mkdirs()
@@ -136,7 +137,13 @@ object WebpStickerEngine {
       throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
     }
     // "Freistellen" on a video or GIF: each frame is cut out on its own.
-    val frames = if (spec.cutout) SubjectCutout.cutFrames(sourceFrames) else sourceFrames
+    val frames = if (spec.cutout) {
+      SubjectCutout.cutFrames(sourceFrames) { done, total ->
+        onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
+      }
+    } else {
+      sourceFrames
+    }
 
     val perFrameMs = StickerGeometry.previewFrameDurationMs(frames.map { it.second }, safeSpeed)
 

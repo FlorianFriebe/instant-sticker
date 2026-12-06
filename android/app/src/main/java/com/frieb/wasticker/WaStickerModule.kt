@@ -200,7 +200,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun renderStickerPreview(options: ReadableMap, promise: Promise) = async(promise, "PREVIEW_ERR") {
-    StickerCalls.renderStickerPreview(reactContext, options)
+    // "Freistellen" on a video: the preview shows "Frame x von y" (same event as saving).
+    StickerCalls.renderStickerPreview(reactContext, options, events.exportProgress())
   }
 
   @ReactMethod

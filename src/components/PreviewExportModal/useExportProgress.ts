@@ -26,3 +26,11 @@ export function progressText(p: ExportProgressEvent | null, isAnimated: boolean)
   if (p.phase === 'shrink') return `Unter 500 KB bringen · Frame ${p.done} von ${p.total}`;
   return `Frame ${p.done} von ${p.total}`;
 }
+
+/** Line under the preview spinner: only cutting out frames reports progress there. */
+export function previewProgressText(p: ExportProgressEvent | null): string {
+  if (p?.phase === 'cutout' && p.total > 0) {
+    return `Hintergrund wird entfernt · Frame ${p.done} von ${p.total}\nJedes Bild einzeln, das dauert etwas.`;
+  }
+  return 'Rendere Vorschau …';
+}

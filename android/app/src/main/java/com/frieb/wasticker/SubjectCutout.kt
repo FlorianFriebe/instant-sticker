@@ -92,6 +92,14 @@ object SubjectCutout {
     return Result(out, w, h, bounds)
   }
 
+  private const val FRAME_TIMEOUT_S = 15L
+  private const val FAIL_FAST_FRAMES = 3
+
+  private fun unavailableMessage(e: Exception?): String =
+    "Freistellen klappt gerade nicht (" + (e?.message?.take(80) ?: "kein Motiv erkannt") +
+      "). Beim ersten Mal lädt Android das Modell über die Google-Play-Dienste, " +
+      "das kann ein paar Minuten dauern."
+
   /**
    * "Freistellen" for videos and GIFs: every frame cut out on its own with one segmenter.
    * The input bitmaps are recycled; a frame without a subject becomes fully transparent.
@@ -103,18 +111,38 @@ object SubjectCutout {
     } catch (e: Exception) {
       throw CutoutException("CUTOUT_UNAVAILABLE", "Freistellen ist auf diesem Gerät gerade nicht verfügbar.")
     }
+    val out = ArrayList<Pair<Bitmap, Int>>(frames.size)
+    var failedInARow = 0
+    var firstError: Exception? = null
     try {
-      return frames.mapIndexed { i, (bmp, dur) ->
+      frames.forEachIndexed { i, (bmp, dur) ->
         val fg = try {
-          Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), 30, TimeUnit.SECONDS).foregroundBitmap
-        } catch (_: Exception) {
+          Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), FRAME_TIMEOUT_S, TimeUnit.SECONDS)
+            .foregroundBitmap
+            .also { failedInARow = 0 }
+        } catch (e: Exception) {
+          if (firstError == null) firstError = e
+          failedInARow++
           null
         }
-        val out = fg ?: Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
-        if (out !== bmp && !bmp.isRecycled) bmp.recycle()
+        // The first frames all fail: ML Kit is missing or still loading. Stop instead of
+        // making a fully transparent sticker after a long wait.
+        if (failedInARow >= FAIL_FAST_FRAMES && failedInARow == i + 1) {
+          throw CutoutException("CUTOUT_UNAVAILABLE", unavailableMessage(firstError))
+        }
+        val frame = fg ?: Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
+        if (frame !== bmp && !bmp.isRecycled) bmp.recycle()
+        out.add(frame to dur)
         onFrame(i + 1, frames.size)
-        out to dur
       }
+      if (out.isNotEmpty() && failedInARow == out.size) {
+        throw CutoutException("CUTOUT_UNAVAILABLE", unavailableMessage(firstError))
+      }
+      return out
+    } catch (e: Exception) {
+      out.forEach { (b, _) -> if (!b.isRecycled) b.recycle() }
+      frames.forEach { (b, _) -> if (!b.isRecycled) b.recycle() }
+      throw e
     } finally {
       segmenter.close()
     }
