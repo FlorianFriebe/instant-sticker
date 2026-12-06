@@ -1,7 +1,6 @@
 package com.frieb.wasticker
 
 import android.content.Context
-import android.util.Log
 import java.io.File
 
 /**
@@ -11,7 +10,6 @@ import java.io.File
  * until the folder grows past [THUMBS_MAX_BYTES], then the oldest go first.
  */
 object CacheJanitor {
-  private const val TAG = "CacheJanitor"
   const val SCRATCH_MAX_AGE_MS = 24L * 60L * 60L * 1000L
   const val THUMBS_MAX_BYTES = 150L * 1024L * 1024L
 
@@ -82,7 +80,6 @@ object CacheJanitor {
       removeEmptyDirs(File(cacheDir, name))
     }
     removed += delete(thumbsOverBudget(entriesOf(File(cacheDir, THUMBS_DIR))))
-    if (removed > 0) Log.i(TAG, "removed $removed old cache files")
     return removed
   }
 
