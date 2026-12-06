@@ -8,6 +8,7 @@ import { PenTools } from './PenTools';
 import { StickerSearch } from './StickerSearch';
 import { TextTools } from './TextTools';
 import { TrimTools } from './TrimTools';
+import { useCornerOwn } from './useCornerOwn';
 import type { EditorSettings } from './useEditorSettings';
 
 interface EditorToolPanelsProps {
@@ -23,6 +24,7 @@ interface EditorToolPanelsProps {
 export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolPanelsProps) {
   const texts = s.memeTexts;
   const art = s.art;
+  const cornerOwn = useCornerOwn();
   const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
   return (
     <>
@@ -39,6 +41,9 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onApplyPreset={s.applyCropPreset}
           cornerRadiusRatio={s.cornerRadiusRatio}
           onChangeCorner={s.setCornerRadiusRatio}
+          cornerOwn={cornerOwn.own}
+          onFollowCornerOwn={cornerOwn.follow}
+          onSaveCornerOwn={cornerOwn.save}
           borderWidthPx={s.borderWidthPx}
           onChangeBorderWidth={s.setBorderWidthPx}
           borderColor={s.borderColor}
