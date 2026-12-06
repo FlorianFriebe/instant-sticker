@@ -10,6 +10,7 @@ export const TEXT_LINE_HEIGHT = 1.12;
 export type TextBoxHandle = 'left' | 'right' | 'top' | 'bottom' | 'corner';
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const RAD = Math.PI / 180;
 
 /** Moves a box by a drag of (dx, dy) dp on a crop of cropW × cropH dp. */
 export function moveTextBox(
@@ -107,7 +108,88 @@ export function isDistorted(item: Pick<MemeTextItem, 'box' | 'stretch'>): boolea
   return Math.abs(sx / sy - 1) > 0.02;
 }
 
-const RAD = Math.PI / 180;
+/** Chain closed (the default): the text only grows or shrinks evenly and is never squashed. */
+export function isRatioLocked(item: Pick<MemeTextItem, 'locked'>): boolean {
+  return item.locked !== false;
+}
+
+/** Grows or shrinks a box evenly by `factor` around its centre, within the size limits. */
+export function scaleBoxEvenly(start: MemeTextBox, factor: number): MemeTextBox {
+  const lo = Math.max(TEXT_BOX_MIN / start.w, TEXT_BOX_MIN / start.h);
+  const hi = Math.min(TEXT_BOX_MAX / start.w, TEXT_BOX_MAX / start.h);
+  const f = clamp(factor, lo, Math.max(lo, hi));
+  return { ...start, w: start.w * f, h: start.h * f };
+}
+
+/**
+ * Corner handle with the chain closed: the box grows evenly by how far the
+ * finger moves along its diagonal; its top-left corner stays put on screen,
+ * also when the box is turned.
+ */
+export function scaleTextBoxByCorner(
+  start: MemeTextBox,
+  dx: number,
+  dy: number,
+  cropW: number,
+  cropH: number
+): MemeTextBox {
+  const a = (start.r ?? 0) * RAD;
+  const cos = Math.cos(a);
+  const sin = Math.sin(a);
+  const lx = dx * cos + dy * sin;
+  const ly = -dx * sin + dy * cos;
+  const W = start.w * Math.max(1, cropW);
+  const H = start.h * Math.max(1, cropH);
+  const scaled = scaleBoxEvenly(start, 1 + (lx * W + ly * H) / Math.max(1, W * W + H * H));
+  // Centre moves by half the growth along the box's own axes.
+  const gx = ((scaled.w - start.w) * Math.max(1, cropW)) / 2;
+  const gy = ((scaled.h - start.h) * Math.max(1, cropH)) / 2;
+  return {
+    ...scaled,
+    x: start.x + (gx * cos - gy * sin) / Math.max(1, cropW),
+    y: start.y + (gx * sin + gy * cos) / Math.max(1, cropH),
+  };
+}
+
+/**
+ * Closing the chain on a pulled text: same width, height back to the text's
+ * own shape (its layout size), so nothing is squashed any more.
+ */
+export function undistortBox(item: Pick<MemeTextItem, 'box' | 'stretch'>): MemeTextBox {
+  const l = textLayoutSize(item);
+  const h = clamp(item.box.w * (l.h / l.w), TEXT_BOX_MIN, TEXT_BOX_MAX);
+  return { ...item.box, h };
+}
+
+/** Long side of the exported sticker in px. */
+export const STICKER_PX = 512;
+
+/** Size of a box in px on the 512 px sticker (the crop is fitted into it). */
+export function boxSizePx(box: Pick<MemeTextBox, 'w' | 'h'>, aspect: number): { w: number; h: number } {
+  const a = Math.max(0.01, aspect);
+  const cropW = a >= 1 ? STICKER_PX : STICKER_PX * a;
+  const cropH = a >= 1 ? STICKER_PX / a : STICKER_PX;
+  return { w: Math.round(box.w * cropW), h: Math.round(box.h * cropH) };
+}
+
+/**
+ * "Breite"/"Höhe" stepper: changes one side by `deltaPx` (px on the sticker).
+ * With the chain closed the other side follows, so the text keeps its shape.
+ */
+export function stepBoxSize(
+  start: MemeTextBox,
+  side: 'w' | 'h',
+  deltaPx: number,
+  aspect: number,
+  locked: boolean
+): MemeTextBox {
+  const px = boxSizePx(start, aspect);
+  const cur = side === 'w' ? px.w : px.h;
+  const factor = Math.max(1, cur + deltaPx) / Math.max(1, cur);
+  if (locked) return scaleBoxEvenly(start, factor);
+  const next = clamp(start[side] * factor, TEXT_BOX_MIN, TEXT_BOX_MAX);
+  return { ...start, [side]: next };
+}
 
 /**
  * Like resizeTextBox, for a box turned by `box.r` degrees: the drag is turned

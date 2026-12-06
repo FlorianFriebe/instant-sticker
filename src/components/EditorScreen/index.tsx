@@ -154,7 +154,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectText={texts.select}
             onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
             onChangeTextBox={texts.setBox}
-            onUnstretchText={texts.unstretch}
+            onToggleTextLock={texts.toggleLock}
             borderColor={s.borderColor}
             videoRenderer={
               media.kind === 'video'
@@ -253,6 +253,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
                 recentColors={s.recentColors}
                 onRememberColor={s.rememberColor}
                 stillSource={!isAnimated}
+                aspect={cropAspect}
+                onChangeBox={texts.setBox}
+                onToggleLock={texts.toggleLock}
               />
             }
             pen={

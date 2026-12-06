@@ -52,6 +52,11 @@ export interface MemeTextItem {
    * stretched to `box`, so dragging a handle distorts the text. Missing = `box`.
    */
   stretch?: { w: number; h: number };
+  /**
+   * Chain: missing or true = the text only grows or shrinks evenly; false =
+   * the side handles and "Breite"/"Höhe" pull it out of shape. Editor only.
+   */
+  locked?: boolean;
 }
 
 /**

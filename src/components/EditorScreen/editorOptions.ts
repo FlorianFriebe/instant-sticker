@@ -109,6 +109,9 @@ export const BORDER_RULER = {
   ],
 };
 
+/** "Text → Größe": one tap on − or + changes a side by this many px on the 512 px sticker. */
+export const TEXT_SIZE_STEP_PX = 8;
+
 /** Text "Kontur" ruler: visible outline in px on the 512 sticker (0 = none). */
 export const TEXT_OUTLINE_RULER = {
   min: 0,
