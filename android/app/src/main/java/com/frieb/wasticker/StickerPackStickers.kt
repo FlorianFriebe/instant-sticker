@@ -1,0 +1,195 @@
+package com.frieb.wasticker
+
+import android.content.Context
+import android.graphics.Bitmap
+import com.frieb.wasticker.StickerPackStore.AddedStickerOutcome
+import com.frieb.wasticker.StickerPackStore.MAX_STICKERS
+import com.frieb.wasticker.StickerPackStore.PackRecord
+import com.frieb.wasticker.StickerPackStore.StickerEntry
+import java.io.File
+
+// Sticker-level operations of StickerPackStore (add, emojis, order, delete). Extensions on the object,
+// so callers keep writing StickerPackStore.addEncodedSticker(...); the locked ones take the same lock
+// (the StickerPackStore object) as its @Synchronized members.
+
+fun StickerPackStore.addEncodedSticker(
+  context: Context,
+  stickerBytes: ByteArray,
+  preview512: Bitmap,
+  animated: Boolean,
+  emojis: List<String>,
+  preferredPackId: String? = null,
+  /** "Pack voll": put the new sticker in place of this one in [preferredPackId]. */
+  replaceFileName: String? = null
+): AddedStickerOutcome = synchronized(this) {
+  val packs = loadPacks(context)
+
+  val replacePack = if (!replaceFileName.isNullOrBlank() && !preferredPackId.isNullOrBlank()) {
+    packs.firstOrNull { p ->
+      p.identifier == preferredPackId &&
+        p.animated == animated &&
+        p.stickers.any { !it.isPlaceholder && it.fileName == replaceFileName }
+    }
+  } else {
+    null
+  }
+
+  // 1. Try user-selected target pack if compatible and has room (< 30 real stickers)
+  var targetPack = if (replacePack != null) {
+    replacePack
+  } else if (!preferredPackId.isNullOrBlank()) {
+    packs.firstOrNull { p ->
+      p.identifier == preferredPackId &&
+        p.animated == animated &&
+        p.stickers.count { !it.isPlaceholder } < MAX_STICKERS
+    }
+  } else {
+    null
+  }
+
+  // 2. Otherwise find latest pack of matching static/animated type with room
+  if (targetPack == null) {
+    targetPack = packs.lastOrNull { p ->
+      p.animated == animated && p.stickers.count { !it.isPlaceholder } < MAX_STICKERS
+    }
+  }
+
+  if (targetPack == null) {
+    val nextNum = packs.count { it.animated == animated } + 1
+    val id = if (animated) "schnell_gifs_$nextNum" else "schnell_sticker_$nextNum"
+    val baseName = if (animated) "Schnell-GIFs" else "Schnell-Sticker"
+    val displayName = if (nextNum == 1) baseName else "$baseName #$nextNum"
+    targetPack = createFreshSeededPack(context, id, displayName, animated)
+    packs.add(targetPack)
+  }
+
+  val dir = packDir(context, targetPack.identifier)
+  val now = System.currentTimeMillis()
+  val fileName = "st_${now}_${(100..999).random()}.webp"
+  val stickerFile = File(dir, fileName)
+  stickerFile.writeBytes(stickerBytes)
+
+  val cleanEmojis = emojis.filter { it.isNotBlank() }.take(3).ifEmpty { listOf("😂") }
+  val newEntry = StickerEntry(
+    fileName = fileName,
+    emojis = cleanEmojis,
+    isPlaceholder = false,
+    sizeBytes = stickerBytes.size.toLong(),
+    createdAt = now
+  )
+
+  val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }
+  val replaceIdx = if (replacePack != null) {
+    targetPack.stickers.indexOfFirst { it.fileName == replaceFileName }
+  } else {
+    -1
+  }
+  val placeholderIdx = targetPack.stickers.indexOfFirst { it.isPlaceholder }
+  if (replaceIdx >= 0) {
+    val removed = targetPack.stickers.removeAt(replaceIdx)
+    File(dir, removed.fileName).delete()
+    targetPack.stickers.add(replaceIdx, newEntry)
+  } else if (placeholderIdx >= 0) {
+    val removed = targetPack.stickers.removeAt(placeholderIdx)
+    File(dir, removed.fileName).delete()
+    // Insert real sticker before remaining placeholders
+    val insertAt = targetPack.stickers.indexOfFirst { it.isPlaceholder }
+      .let { if (it < 0) targetPack.stickers.size else it }
+    targetPack.stickers.add(insertAt, newEntry)
+  } else if (targetPack.stickers.size < MAX_STICKERS) {
+    targetPack.stickers.add(newEntry)
+  }
+
+  if (hadNoRealBefore) {
+    val trayFile = File(dir, targetPack.trayImageFile)
+    TrayIcons.generateTrayIconPng(preview512, trayFile)
+  }
+
+  targetPack.imageDataVersion += 1L
+  ensurePackIntegrity(context, targetPack)
+  savePacks(context, packs)
+  notifyProviderChanged(context, targetPack.identifier)
+
+  return@synchronized AddedStickerOutcome(
+    pack = targetPack,
+    entry = newEntry,
+    stickerFile = stickerFile
+  )
+}
+
+/** "Bearbeiten": replaces a sticker's emoji tags (1–3, WhatsApp search uses them). */
+fun StickerPackStore.setStickerEmojis(
+  context: Context,
+  packId: String,
+  fileName: String,
+  emojis: List<String>
+): List<PackRecord> = synchronized(this) {
+  val packs = loadPacks(context)
+  val pack = packs.firstOrNull { it.identifier == packId } ?: return@synchronized packs
+  val idx = pack.stickers.indexOfFirst { it.fileName == fileName && !it.isPlaceholder }
+  if (idx >= 0) {
+    pack.stickers[idx] = pack.stickers[idx].copy(emojis = cleanEmojis(emojis))
+    pack.imageDataVersion += 1L
+    savePacks(context, packs)
+    notifyProviderChanged(context, pack.identifier)
+  }
+  return@synchronized packs
+}
+
+/** 1–3 non-blank emojis; WhatsApp needs at least one. */
+fun StickerPackStore.cleanEmojis(emojis: List<String>): List<String> =
+  emojis.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3).ifEmpty { listOf("😂") }
+
+/**
+ * New order of a pack's entries: real stickers as in [fileNames] (unknown names are ignored,
+ * real ones missing from it keep their relative order after them), placeholders last.
+ */
+fun <T> StickerPackStore.orderedEntries(
+  entries: List<T>,
+  fileNames: List<String>,
+  name: (T) -> String,
+  isPlaceholder: (T) -> Boolean
+): List<T> {
+  val real = entries.filterNot(isPlaceholder)
+  val byName = real.associateBy(name)
+  val named = fileNames.distinct().mapNotNull { byName[it] }
+  val rest = real.filterNot { it in named }
+  return named + rest + entries.filter(isPlaceholder)
+}
+
+/** "Reihenfolge": puts the pack's stickers in this order; WhatsApp shows it after an update. */
+fun StickerPackStore.reorderStickers(
+  context: Context,
+  packId: String,
+  fileNames: List<String>
+): List<PackRecord> = synchronized(this) {
+  val packs = loadPacks(context)
+  val pack = packs.firstOrNull { it.identifier == packId } ?: return@synchronized packs
+  val next = orderedEntries(pack.stickers, fileNames, { it.fileName }, { it.isPlaceholder })
+  if (next != pack.stickers) {
+    pack.stickers.clear()
+    pack.stickers.addAll(next)
+    pack.imageDataVersion += 1L
+    savePacks(context, packs)
+    notifyProviderChanged(context, pack.identifier)
+  }
+  return@synchronized packs
+}
+
+fun StickerPackStore.deleteSticker(context: Context, packId: String, fileName: String): List<PackRecord> = synchronized(
+  this
+) {
+  val packs = loadPacks(context)
+  val pack = packs.firstOrNull { it.identifier == packId } ?: return@synchronized packs
+  val dir = packDir(context, pack.identifier)
+  val idx = pack.stickers.indexOfFirst { it.fileName == fileName }
+  if (idx >= 0) {
+    val removed = pack.stickers.removeAt(idx)
+    File(dir, removed.fileName).delete()
+    ensurePackIntegrity(context, pack)
+    pack.imageDataVersion += 1L
+    savePacks(context, packs)
+    notifyProviderChanged(context, pack.identifier)
+  }
+  return@synchronized packs
+}
