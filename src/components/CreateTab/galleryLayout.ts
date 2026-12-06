@@ -9,7 +9,8 @@ export const FILTERS: { id: GalleryFilter; label: string }[] = [
   { id: 'favorites', label: 'Favoriten' },
 ];
 
-export const PAGE_SIZE = 48;
+/** Items per gallery page: the most the native query returns, so a fast fling rarely waits for the next page. */
+export const PAGE_SIZE = 120;
 const SCREEN_W = Dimensions.get('window').width;
 export const TILE_GAP = Space.sm;
 /** Columns of the gallery grid by default; a pinch changes them between MIN and MAX. */

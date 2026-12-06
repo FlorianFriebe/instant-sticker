@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
@@ -13,16 +13,16 @@ import { NoAccessCard } from './NoAccessCard';
 import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryScrubber } from './GalleryScrubber';
-import { GalleryTile } from './GalleryTile';
+import { GalleryCell } from './GalleryCell';
 import { useMonthBar } from './useMonthBar';
 import { MainHeader } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
-import { CELL_PAD, GRID_INSET, TILE_GAP, tileSizeFor } from './galleryLayout';
-import { tileSource } from './galleryThumbs';
+import { CELL_PAD, GRID_INSET, tileSizeFor } from './galleryLayout';
 import { useGalleryThumbs } from './useGalleryThumbs';
 import { useGalleryZoom } from './useGalleryZoom';
 import { GalleryZoomLayer } from './GalleryZoomLayer';
-import { GalleryScrollView } from './GalleryScrollView';
+import { GalleryScrollRef, GalleryScrollView } from './GalleryScrollView';
+import { useLiveScroll } from './useLiveScroll';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
 import { toggleSelected } from './gallerySelection';
@@ -69,9 +69,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
   const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
   const listRef = useRef<FlashListRef<GalleryMediaItem>>(null);
-  const thumbs = useGalleryThumbs(g.items);
+  const { thumbs, onVisible } = useGalleryThumbs(g.items);
+  const live = useLiveScroll();
   const grid = useGalleryZoom({
     count: g.items.length,
+    scrollY: live.scrollY,
     scrollTo: (offset) => listRef.current?.scrollToOffset({ offset, animated: false }),
     enabled: picked === null,
   });
@@ -83,11 +85,18 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     columns: grid.columns,
   });
   const tileSize = tileSizeFor(grid.columns);
-  const months = useMonthBar({ items: g.items, columns: grid.columns, gridTop: () => drag.scrollInfo().gridTop });
+  const months = useMonthBar({ scrollY: live.scrollY, items: g.items, columns: grid.columns, gridTop: () => drag.scrollInfo().gridTop });
   // Two fingers change the grid size; a long press starts marking. Whichever starts first wins.
   const gridGesture = useCompetingGestures(grid.pinch, drag.gesture);
 
   useBackLayer(picked != null, () => setPicked(null), BackLevels.screen);
+
+  // One stable tap handler for every cell, so a cell only redraws when its own props change.
+  const tap = useRef<(item: GalleryMediaItem) => void>(() => undefined);
+  useEffect(() => {
+    tap.current = (item) => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item));
+  });
+  const onTap = useCallback((item: GalleryMediaItem) => tap.current(item), []);
 
   const makeFromPicked = async () => {
     const chosen = (picked ?? [])
@@ -177,6 +186,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
           <NoAccessCard onAllow={g.retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : (
+        <GalleryScrollRef.Provider value={live.ref as (view: never) => unknown}>
         <View style={[styles.grid, styles.clip]}>
           <GestureDetector gesture={gridGesture}>
             <Animated.View style={[styles.grid, grid.listStyle]} onLayout={grid.onGridLayout}>
@@ -193,9 +203,10 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   scrollEnabled={!drag.dragging && !grid.pinching}
                   onScroll={(e) => {
                     drag.onScroll(e);
-                    months.scrollY.set(e.nativeEvent.contentOffset.y);
-                    grid.scrollY.set(e.nativeEvent.contentOffset.y);
+                    live.onScroll(e);
                   }}
+                  // Only the month bar on the right edge: no second, system scroll bar.
+                  showsVerticalScrollIndicator={false}
                   onContentSizeChange={(_, h) => months.setContentHeight(h)}
                   scrollEventThrottle={16}
                   // A pinch sets its own offset after the column change.
@@ -205,11 +216,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   ListHeaderComponent={listHeader}
                   onViewableItemsChanged={({ viewableItems }) => {
                     const last = viewableItems.reduce((m, v) => Math.max(m, v.index ?? -1), -1);
+                    const first = viewableItems.reduce((m, v) => Math.min(m, v.index ?? m), last);
                     grid.onShown(last);
+                    onVisible(first, last);
                   }}
                   viewabilityConfig={VIEWABILITY}
                   onEndReached={g.handleEndReached}
-                  onEndReachedThreshold={0.6}
+                  onEndReachedThreshold={END_REACHED_SCREENS}
                   refreshControl={
                     <RefreshControl
                       refreshing={g.refreshing}
@@ -225,18 +238,14 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                     </View>
                   }
                   renderItem={({ item }) => (
-                    <View style={[styles.cell, { height: tileSize + TILE_GAP }]}>
-                      <GalleryTile
-                        item={item}
-                        source={tileSource(item, thumbs[item.id])}
-                        size={tileSize}
-                        columns={grid.columns}
-                        pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
-                        onPress={() =>
-                          picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item)
-                        }
-                      />
-                    </View>
+                    <GalleryCell
+                      item={item}
+                      thumb={thumbs[item.id]}
+                      size={tileSize}
+                      columns={grid.columns}
+                      pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
+                      onTap={onTap}
+                    />
                   )}
                 />
               </View>
@@ -261,6 +270,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
             />
           ) : null}
         </View>
+        </GalleryScrollRef.Provider>
       )}
 
       {picked ? (
@@ -271,6 +281,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     </View>
   );
 };
+
+/** The next page loads while two screens of photos are still ahead, so a fast fling does not stop at the end. */
+const END_REACHED_SCREENS = 2;
 
 /** Any visible part counts, at once: the zoom hand-over waits for the last tile on screen. */
 const VIEWABILITY = { itemVisiblePercentThreshold: 1, minimumViewTime: 0 };
@@ -288,8 +301,6 @@ const styles = StyleSheet.create({
   // Inside the inset list: back to Space.lg from the screen edge, Space.md above and below.
   listHeader: { gap: Space.md, paddingHorizontal: CELL_PAD, paddingTop: Space.md, paddingBottom: Space.md },
   inset: { flex: 1, paddingHorizontal: GRID_INSET },
-  // Fixed row height (tile + gap below), so the list cannot drop the gap between rows.
-  cell: { paddingHorizontal: CELL_PAD },
   footer: { alignItems: 'center', paddingTop: Space.md, paddingBottom: BOTTOM_NAV_SPACE + Space.md },
   toastWrap: {
     position: 'absolute',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { missingThumbs, tileSource, tileDecode } from '../components/CreateTab/galleryThumbs';
+import { nextThumbBatch, tileSource, tileDecode } from '../components/CreateTab/galleryThumbs';
 import type { GalleryMediaItem } from '../types';
 
 const item = (id: string): GalleryMediaItem => ({
@@ -16,9 +16,19 @@ const item = (id: string): GalleryMediaItem => ({
 });
 
 describe('gallery thumbnails', () => {
-  it('asks only for new items, in order', () => {
-    const items = [item('a'), item('b'), item('c')];
-    expect(missingThumbs(items, new Set(['b'])).map((it) => it.id)).toEqual(['a', 'c']);
+  it('asks for the screen first, then nearest neighbours, skipping asked ones', () => {
+    const items = 'abcdefghij'.split('').map(item);
+    const ids = (list: GalleryMediaItem[]) => list.map((it) => it.id);
+    // On screen: d..f (3..5); e already asked.
+    expect(ids(nextThumbBatch(items, new Set(['e']), { first: 3, last: 5 }, 10, 2, 1))).toEqual([
+      'd',
+      'f',
+      'c',
+      'g',
+      'h',
+    ]);
+    expect(ids(nextThumbBatch(items, new Set(), { first: 3, last: 5 }, 2, 2, 1))).toEqual(['d', 'e']);
+    expect(ids(nextThumbBatch(items, new Set(), { first: 8, last: 9 }, 10, 5, 0))).toEqual(['i', 'j']);
   });
   it('shows the thumbnail, falls back to the photo, or waits', () => {
     expect(tileSource(item('a'), 'file:///t.jpg')).toBe('file:///t.jpg');

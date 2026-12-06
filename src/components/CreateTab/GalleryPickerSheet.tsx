@@ -44,7 +44,7 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
     },
     onRefreshInbox: noop,
   });
-  const thumbs = useGalleryThumbs(g.items);
+  const { thumbs, onVisible } = useGalleryThumbs(g.items);
   const files = () => {
     onClose();
     onPickFiles();
@@ -86,6 +86,10 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
             columnWrapperStyle={styles.columnWrap}
             onEndReached={g.handleEndReached}
             onEndReachedThreshold={0.6}
+            onViewableItemsChanged={({ viewableItems }) => {
+              const idx = viewableItems.map((v) => v.index ?? 0);
+              if (idx.length > 0) onVisible(Math.min(...idx), Math.max(...idx));
+            }}
             ListEmptyComponent={
               g.loading ? (
                 <ActivityIndicator color={colors.accent} style={styles.loader} />

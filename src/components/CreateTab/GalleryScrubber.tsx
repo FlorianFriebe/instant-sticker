@@ -1,18 +1,10 @@
 import React, { useRef, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
-import Animated, {
-  type SharedValue,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withTiming,
-} from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
+import Animated, { type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { scrubFraction, scrubOffset } from './galleryScrub';
 
 /** Visible bar and the larger area that takes the finger. */
@@ -34,8 +26,8 @@ interface GalleryScrubberProps {
 }
 
 /**
- * Month bar on the right edge, like a phone gallery: it shows while the grid scrolls,
- * and dragging it jumps through the whole gallery with a pill naming the month.
+ * Month bar on the right edge, like a phone gallery: always there and always grabbable (the list
+ * has no other scroll bar); dragging it jumps through the whole gallery with a pill naming the month.
  */
 export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
   scrollY,
@@ -46,41 +38,16 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
 }) => {
   const { colors } = useTheme();
   const [label, setLabel] = useState<string | null>(null);
-  /** The bar only takes touches while it can be seen, so the tiles under it stay tappable. */
-  const [shown, setShown] = useState(false);
-  const opacity = useSharedValue(0);
-  const dragging = useSharedValue(false);
   const startTop = useRef(0);
   const room = Math.max(0, trackHeight - HIT_H);
 
-  // Any scroll shows the bar; it fades out a moment after the list rests.
-  useAnimatedReaction(
-    () => scrollY.get(),
-    (_now, before) => {
-      if (before === null || dragging.get()) return;
-      opacity.set(withTiming(1, { duration: Motion.fadeMs }, () => {
-        opacity.set(withDelay(Motion.scrubberHideMs, withTiming(0, { duration: Motion.fadeMs })));
-      }));
-    }
-  );
-
-  useAnimatedReaction(
-    () => opacity.get() > 0.05,
-    (now, before) => {
-      if (now !== before) scheduleOnRN(setShown, now);
-    }
-  );
-
   const thumbStyle = useAnimatedStyle(() => ({
-    opacity: opacity.get(),
     transform: [{ translateY: scrubFraction(scrollY.get(), maxScroll) * room }],
   }));
 
   const pan = usePanGesture({
     runOnJS: true,
     onActivate: () => {
-      dragging.set(true);
-      opacity.set(1);
       startTop.current = scrubFraction(scrollY.get(), maxScroll) * room;
       haptic('dragStart');
       setLabel(labelAt(scrollY.get()));
@@ -95,14 +62,12 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
       });
     },
     onFinalize: () => {
-      dragging.set(false);
       setLabel(null);
-      opacity.set(withDelay(Motion.scrubberHideMs, withTiming(0, { duration: Motion.fadeMs })));
     },
   });
 
   return (
-    <View style={[styles.track, { height: trackHeight }]} pointerEvents={shown ? 'box-none' : 'none'}>
+    <View style={[styles.track, { height: trackHeight }]} pointerEvents="box-none">
       <GestureDetector gesture={pan}>
         <Animated.View style={[styles.thumb, thumbStyle]} accessibilityLabel="Durch die Monate springen">
           {label ? (
