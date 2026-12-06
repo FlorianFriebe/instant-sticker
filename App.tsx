@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BottomNav, MAIN_TABS, type MainTab } from './src/components/BottomNav';
+import { BOTTOM_NAV_SPACE, BottomNav, MAIN_TABS, type MainTab } from './src/components/BottomNav';
 import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
@@ -17,6 +17,7 @@ import { PacksTab } from './src/components/PacksTab';
 import { SettingsModal } from './src/components/SettingsModal';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
+import { Toast } from './src/components/ui';
 import { UpdateDialog } from './src/components/UpdateDialog';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { useAppBootstrap } from './src/app/useAppBootstrap';
@@ -28,7 +29,7 @@ import { TabPager } from './src/motion';
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
-import { Colors } from './src/theme';
+import { Colors, Space } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type { StickerOpenRequest } from './src/types';
 
@@ -183,6 +184,12 @@ function AppContent() {
           />
 
           <BottomNav active={activeTab} onSelect={selectTab} />
+
+          {editor.clipboardNotice ? (
+            <View style={styles.notice} pointerEvents="none">
+              <Toast message={editor.clipboardNotice} />
+            </View>
+          ) : null}
         </View>
       )}
 
@@ -248,5 +255,11 @@ const styles = StyleSheet.create({
   },
   body: {
     flex: 1,
+  },
+  notice: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
   },
 });
