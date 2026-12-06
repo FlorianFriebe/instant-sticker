@@ -230,3 +230,5 @@ export function useStickerExport({
     newPackAndSave,
   };
 }
+
+export type StickerExport = ReturnType<typeof useStickerExport>;

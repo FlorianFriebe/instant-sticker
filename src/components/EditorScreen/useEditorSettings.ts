@@ -330,3 +330,4 @@ export function useEditorSettings(media: LoadedMedia) {
   };
 }
 
+export type EditorSettings = ReturnType<typeof useEditorSettings>;
