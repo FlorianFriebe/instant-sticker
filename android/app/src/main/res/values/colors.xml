@@ -8,4 +8,6 @@
   <color name="widget_text">#252525</color>
   <color name="widget_text_secondary">#7A7A7A</color>
   <color name="widget_on_accent">#FFFFFF</color>
+  <!-- App shortcut "Sticker-Fang aus" (anthracite disc) -->
+  <color name="shortcut_off_background">#252525</color>
 </resources>

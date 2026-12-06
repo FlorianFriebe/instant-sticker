@@ -18,6 +18,13 @@ Der **Sticker-Fang-Modus** verzichtet komplett auf nervige Android-*„Eine App 
    * **Optional „Sofort automatisch öffnen“:** In den App-Einstellungen (`Sliders`) kannst du aktivieren, dass neue Screenshots/Aufnahmen sofort im Editor aufgehen.
 4. **Ausschalten:** Der Modus bleibt aktiv, bis du die Kachel **„Sticker-Fang“** (oder die Benachrichtigung → *Beenden*) wieder ausschaltest.
 
+### Per Routine oder Automation schalten
+Instant Sticker hat zwei App-Verknüpfungen: **„Sticker-Fang an“** und **„Sticker-Fang aus“**. Sie schalten nur den Sticker-Fang, die App selbst geht dabei nicht auf; ein kurzer Hinweis unten zeigt, was passiert ist.
+* **Samsung „Modi und Routinen“:** Routine anlegen → bei **Dann** *Aktion hinzufügen* → **Apps** → **App-Aktion** → Instant Sticker → **Sticker-Fang an**. Samsung schaltet App-Aktionen am Ende einer Routine nicht von selbst zurück: Lege dafür bei *Wenn Routine endet* (oder in einer zweiten Routine) **Sticker-Fang aus** an.
+* **Tasker, Good Lock & Co.:** Dort die App-Verknüpfung (*Shortcut*) von Instant Sticker wählen.
+* **Langes Drücken auf das App-Symbol** zeigt beide Verknüpfungen ebenfalls; du kannst sie auch auf den Startbildschirm ziehen.
+* Fehlt der App noch der Fotozugriff, startet der Sticker-Fang nicht. Stattdessen kommt eine Mitteilung; tippe darauf und schalte den Sticker-Fang einmal in der App ein, um den Zugriff zu erlauben.
+
 ---
 
 ## 3. Automatische TikTok-Erkennung & Original aufräumen

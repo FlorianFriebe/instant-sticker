@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Static app shortcuts. Samsung Modes & Routines lists them under "App-Aktion", Tasker and the
+     launcher's long-press menu show them too. They set a fixed state and never open the app UI. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+    android:shortcutId="catch_on"
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_catch_on"
+    android:shortcutShortLabel="@string/shortcut_catch_on"
+    android:shortcutLongLabel="@string/shortcut_catch_on">
+    <intent
+      android:action="com.frieb.wasticker.action.CATCH_ON"
+      android:targetPackage="com.frieb.wasticker"
+      android:targetClass="com.frieb.wasticker.CatchShortcutActivity"/>
+  </shortcut>
+  <shortcut
+    android:shortcutId="catch_off"
+    android:enabled="true"
+    android:icon="@drawable/ic_shortcut_catch_off"
+    android:shortcutShortLabel="@string/shortcut_catch_off"
+    android:shortcutLongLabel="@string/shortcut_catch_off">
+    <intent
+      android:action="com.frieb.wasticker.action.CATCH_OFF"
+      android:targetPackage="com.frieb.wasticker"
+      android:targetClass="com.frieb.wasticker.CatchShortcutActivity"/>
+  </shortcut>
+</shortcuts>

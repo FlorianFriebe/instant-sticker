@@ -110,6 +110,22 @@
       android:noHistory="true"
       android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
 
+    <!-- Target of the "Sticker-Fang an/aus" app shortcuts (Samsung Routines, Tasker, launcher).
+         Exported so automation apps can start it; it only switches Sticker-Fang on or off. -->
+    <activity
+      android:name=".CatchShortcutActivity"
+      android:exported="true"
+      android:excludeFromRecents="true"
+      android:noHistory="true"
+      android:taskAffinity=""
+      android:theme="@android:style/Theme.Translucent.NoTitleBar">
+      <intent-filter>
+        <action android:name="com.frieb.wasticker.action.CATCH_ON"/>
+        <action android:name="com.frieb.wasticker.action.CATCH_OFF"/>
+        <category android:name="android.intent.category.DEFAULT"/>
+      </intent-filter>
+    </activity>
+
     <activity
       android:name=".MainActivity"
       android:configChanges="keyboard|keyboardHidden|orientation|screenSize|screenLayout|uiMode|smallestScreenSize|assetsPaths"
@@ -122,6 +138,7 @@
         <action android:name="android.intent.action.MAIN"/>
         <category android:name="android.intent.category.LAUNCHER"/>
       </intent-filter>
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts"/>
       <intent-filter>
         <action android:name="android.intent.action.SEND"/>
         <category android:name="android.intent.category.DEFAULT"/>
