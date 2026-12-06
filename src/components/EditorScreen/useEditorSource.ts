@@ -57,5 +57,13 @@ export function useEditorSource(media: LoadedMedia) {
       }
     );
 
-  return { source, orientation, busy, orient, makeStill };
+  /** "Zurück zum Video": back to the opened video or GIF after "Als Standbild". */
+  const restoreOriginal = () => {
+    if (busy) return;
+    setBase(media);
+    setOrientation(NO_ORIENTATION);
+    setSource(media);
+  };
+
+  return { source, orientation, busy, orient, makeStill, restoreOriginal };
 }

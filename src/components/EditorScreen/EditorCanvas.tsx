@@ -4,6 +4,7 @@ import { Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
+import { BackToVideoChip } from './BackToVideoChip';
 import { CutoutCanvasBar } from './CutoutCanvasBar';
 import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
 import { TrimBadge } from './TrimBadge';
@@ -98,6 +99,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
           }
         />
         {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
+        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={
