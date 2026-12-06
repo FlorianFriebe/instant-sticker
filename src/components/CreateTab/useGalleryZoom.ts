@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent } from 'react-native';
 import { usePinchGesture } from 'react-native-gesture-handler';
-import { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Easing, type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -41,6 +41,8 @@ export interface ZoomMorph {
 interface GalleryZoomOptions {
   /** Loaded items. */
   count: number;
+  /** Scroll offset of the list, live from the UI thread (useLiveScroll). */
+  scrollY: SharedValue<number>;
   /** Moves the list to an offset without animation. */
   scrollTo: (offset: number) => void;
   /** Off while several photos are being picked. */
@@ -78,7 +80,7 @@ function createMorphStore(): MorphStore {
  * photo under them kept in place. Letting go glides on into the nearer grid; then the list
  * takes the new column count and offset, exactly where the zoom layer stopped.
  */
-export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions) {
+export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoomOptions) {
   const [columns, setColumns] = useState(GALLERY_COLUMNS);
   const [pinching, setPinching] = useState(false);
   const [morph] = useState(createMorphStore);
@@ -89,8 +91,6 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
   }, [columns]);
 
   const cols = useSharedValue(GALLERY_COLUMNS);
-  /** Scroll offset of the list, kept up to date by its onScroll. */
-  const scrollY = useSharedValue(0);
   // One shared value per measure: several layouts arrive at once and must not overwrite each other.
   const gridTop = useSharedValue(0);
   const height = useSharedValue(0);
@@ -295,7 +295,6 @@ export function useGalleryZoom({ count, scrollTo, enabled }: GalleryZoomOptions)
     active,
     layerShown,
     listStyle,
-    scrollY,
     onShown,
     onGridLayout: (e: LayoutChangeEvent) => height.set(e.nativeEvent.layout.height),
     onHeaderLayout: (e: LayoutChangeEvent) => gridTop.set(e.nativeEvent.layout.height),

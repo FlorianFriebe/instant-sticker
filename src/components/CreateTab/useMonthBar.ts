@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useSharedValue } from 'react-native-reanimated';
+import type { SharedValue } from 'react-native-reanimated';
 import type { GalleryMediaItem } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { firstIndexAt, monthLabel, SCRUB_MIN_SCREENS } from './galleryScrub';
 
 interface MonthBarOptions {
+  /** Scroll offset of the list (useLiveScroll). */
+  scrollY: SharedValue<number>;
   items: GalleryMediaItem[];
   columns: number;
   /** Content y of the first grid row (below the list header). */
@@ -12,8 +14,7 @@ interface MonthBarOptions {
 }
 
 /** State of the month bar on the gallery's right edge: scroll position, list and content height. */
-export function useMonthBar({ items, columns, gridTop }: MonthBarOptions) {
-  const scrollY = useSharedValue(0);
+export function useMonthBar({ scrollY, items, columns, gridTop }: MonthBarOptions) {
   const [listHeight, setListHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
   return {
