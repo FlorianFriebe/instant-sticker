@@ -2,6 +2,7 @@
 export { BottomSheet } from './BottomSheet';
 export { Button } from './Button';
 export { Card } from './Card';
+export { ChainButton } from './ChainButton';
 export { Chip } from './Chip';
 export { GlassButton } from './GlassButton';
 export { SegmentedTabs, type SegmentOption } from './SegmentedTabs';

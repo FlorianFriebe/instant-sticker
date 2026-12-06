@@ -22,7 +22,7 @@ interface MemeTextLayerProps {
   onEdit: (id: string) => void;
   onChangeBox: (id: string, box: MemeTextBox) => void;
   /** "Entzerren": the text fills its box again without distortion. */
-  onUnstretch: (id: string) => void;
+  onToggleLock: (id: string) => void;
 }
 
 /** Text outside the sticker: shown faintly in text mode, cut off in the sticker. */
@@ -42,7 +42,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   onSelect,
   onEdit,
   onChangeBox,
-  onUnstretch,
+  onToggleLock,
 }) => {
   const { colors } = useTheme();
   const [guides, setGuides] = useState<Guides | null>(null);
@@ -91,7 +91,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
                 onSelect={() => onSelect(item.id)}
                 onEdit={() => onEdit(item.id)}
                 onChange={(box) => onChangeBox(item.id, box)}
-                onUnstretch={() => onUnstretch(item.id)}
+                onToggleLock={() => onToggleLock(item.id)}
                 onGuides={setGuides}
                 onTouch={setTouching}
               />

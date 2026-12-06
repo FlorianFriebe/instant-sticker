@@ -23,6 +23,7 @@ interface EditorToolPanelsProps {
 export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolPanelsProps) {
   const texts = s.memeTexts;
   const art = s.art;
+  const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
   return (
     <>
       {s.mode === 'crop' && (
@@ -72,6 +73,9 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
               recentColors={s.recentColors}
               onRememberColor={s.rememberColor}
               stillSource={!isAnimated}
+              aspect={cropAspect}
+              onChangeBox={texts.setBox}
+              onToggleLock={texts.toggleLock}
             />
           }
           pen={

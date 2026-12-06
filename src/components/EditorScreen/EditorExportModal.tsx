@@ -12,6 +12,8 @@ interface EditorExportModalProps {
   onOpenWhatsApp: () => void;
   onActivatePack: (packId: string) => Promise<boolean>;
   onHome: () => void;
+  /** Closes the editor and opens this pack on the Packs tab. */
+  onOpenPack: (packId: string) => void;
 }
 
 /** The 512×512 preview and save sheet of the editor, wired to the export state. */
@@ -24,6 +26,7 @@ export function EditorExportModal({
   onOpenWhatsApp,
   onActivatePack,
   onHome,
+  onOpenPack,
 }: EditorExportModalProps) {
   return (
     <PreviewExportModal
@@ -77,6 +80,10 @@ export function EditorExportModal({
       onDoneHome={() => {
         ex.closePreview();
         onHome();
+      }}
+      onDoneOpenPack={(packId) => {
+        ex.closePreview();
+        onOpenPack(packId);
       }}
     />
   );

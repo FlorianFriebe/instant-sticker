@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, ChatCircle, Check, House, Trash } from 'phosphor-react-native';
+import { StyleSheet, Text, View } from 'react-native';
+import { ChatCircle, Check, House, SquaresFour, Trash } from 'phosphor-react-native';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -21,15 +21,17 @@ interface SaveSuccessContentProps {
   onAddToWhatsApp: () => Promise<boolean>;
   /** Closes the editor and goes back to the main screen. */
   onHome: () => void;
+  /** Closes the editor and opens the pack the sticker went into. */
+  onOpenPack: () => void;
   onDeleteOriginal: () => void;
 }
 
 type WaState = 'idle' | 'asking' | 'added' | 'declined';
 
-
 /**
- * Steps 2 and 3 of the save sheet: the sticker large, then "In WhatsApp
- * hinzufügen"; "WhatsApp öffnen" only once WhatsApp has the pack.
+ * Steps 2 and 3 of the save sheet: the sticker large, then two numbered
+ * buttons. ① sends the pack to WhatsApp (add or update) and always comes
+ * first; ② "Zu WhatsApp" only lights up once WhatsApp has taken the pack.
  */
 export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
   result,
@@ -41,12 +43,14 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
   onOpenWhatsApp,
   onAddToWhatsApp,
   onHome,
+  onOpenPack,
   onDeleteOriginal,
 }) => {
   const { colors } = useTheme();
-  // A pack WhatsApp already has picks the new sticker up by itself.
-  const [wa, setWa] = useState<WaState>(result.needsWhatsAppActivation ? 'idle' : 'added');
+  // Even a pack WhatsApp already has is sent again first: WhatsApp often misses the new sticker otherwise.
+  const [wa, setWa] = useState<WaState>('idle');
   const inWhatsApp = wa === 'added';
+  const isNew = result.needsWhatsAppActivation;
 
   const add = async () => {
     setWa('asking');
@@ -64,14 +68,6 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
           frames={frames}
           activeFrameIdx={activeFrameIdx}
         />
-        {inWhatsApp && (
-          <View style={[styles.pill, { backgroundColor: colors.successSurface }]}>
-            <Check size={14} color={colors.success} weight="bold" />
-            <Text style={[styles.pillText, { color: colors.success }]}>
-              {result.needsWhatsAppActivation ? 'In WhatsApp hinzugefügt' : 'In WhatsApp aktualisiert'}
-            </Text>
-          </View>
-        )}
         {wa === 'declined' && (
           <Text style={[styles.caption, { color: colors.textSecondary }]}>
             WhatsApp hat das Pack nicht übernommen. Nochmal versuchen?
@@ -80,25 +76,28 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
       </View>
 
       {inWhatsApp ? (
-        <Button
-          label="WhatsApp öffnen"
-          onPress={onOpenWhatsApp}
-          icon={<ChatCircle size={20} color={colors.accentOn} weight="bold" />}
-        />
+        <StepDone label={isNew ? 'In WhatsApp hinzugefügt' : 'In WhatsApp aktualisiert'} />
       ) : (
         <Button
-          label="In WhatsApp hinzufügen"
+          label={isNew ? 'In WhatsApp hinzufügen' : 'Pack aktualisieren'}
           onPress={add}
           loading={wa === 'asking'}
           disabled={wa === 'asking'}
-          icon={<ArrowsClockwise size={20} color={colors.accentOn} weight="bold" />}
+          icon={<StepNumber n={1} active />}
         />
       )}
-      {inWhatsApp && !result.needsWhatsAppActivation && (
-        <Pressable onPress={add} accessibilityRole="button" hitSlop={Space.sm} style={styles.link}>
-          <Text style={[styles.linkText, { color: colors.textSecondary }]}>Nicht sichtbar? Erneut senden</Text>
-        </Pressable>
-      )}
+      <Button
+        label="Zu WhatsApp"
+        variant={inWhatsApp ? 'primary' : 'secondary'}
+        onPress={onOpenWhatsApp}
+        disabled={!inWhatsApp}
+        icon={
+          <View style={styles.row2}>
+            <StepNumber n={2} active={inWhatsApp} />
+            <ChatCircle size={20} color={inWhatsApp ? colors.accentOn : colors.textPrimary} weight="bold" />
+          </View>
+        }
+      />
       <View style={styles.row}>
         <Button
           label="Home"
@@ -107,41 +106,75 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
           icon={<House size={14} color={colors.textPrimary} weight="bold" />}
           style={styles.flex}
         />
-        {canDeleteOriginal && (
-          <Button
-            label={originalDeleted ? 'Original gelöscht' : 'Original löschen'}
-            variant="secondary"
-            onPress={onDeleteOriginal}
-            disabled={originalDeleted}
-            icon={
-              originalDeleted ? (
-                <Check size={14} color={colors.textPrimary} weight="bold" />
-              ) : (
-                <Trash size={14} color={colors.textPrimary} />
-              )
-            }
-            style={styles.flex}
-          />
-        )}
+        <Button
+          label="Zum Pack"
+          variant="secondary"
+          onPress={onOpenPack}
+          icon={<SquaresFour size={14} color={colors.textPrimary} weight="bold" />}
+          style={styles.flex}
+        />
       </View>
+      {canDeleteOriginal && (
+        <Button
+          label={originalDeleted ? 'Original gelöscht' : 'Original löschen'}
+          variant="text"
+          height={40}
+          onPress={onDeleteOriginal}
+          disabled={originalDeleted}
+          icon={
+            originalDeleted ? (
+              <Check size={14} color={colors.textSecondary} weight="bold" />
+            ) : (
+              <Trash size={14} color={colors.textSecondary} />
+            )
+          }
+        />
+      )}
     </>
   );
 };
 
+/** Round step number in front of a button label; orange-on-white when its step is up, grey otherwise. */
+const StepNumber: React.FC<{ n: number; active: boolean }> = ({ n, active }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.num, { backgroundColor: active ? colors.accentOn : colors.handle }]}>
+      <Text style={[styles.numText, { color: active ? colors.accent : colors.textSecondary }]}>{n}</Text>
+    </View>
+  );
+};
+
+/** Step 1 once WhatsApp has the pack: a green bar in the place of the button. */
+const StepDone: React.FC<{ label: string }> = ({ label }) => {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.done, { backgroundColor: colors.successSurface }]} accessibilityRole="text">
+      <View style={[styles.num, { backgroundColor: colors.success }]}>
+        <Check size={14} color={colors.accentOn} weight="bold" />
+      </View>
+      <Text style={[styles.doneText, { color: colors.success }]}>{label}</Text>
+    </View>
+  );
+};
+
+const STEP = 24;
+const DONE_H = 52;
+
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: Space.sm, paddingTop: Space.sm },
   caption: { marginTop: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.md, textAlign: 'center' },
-  pill: {
+  num: { width: STEP, height: STEP, borderRadius: STEP / 2, alignItems: 'center', justifyContent: 'center' },
+  numText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
+  row2: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  done: {
+    height: DONE_H,
+    borderRadius: Radii.pill,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Space.xs,
-    paddingHorizontal: Space.md,
-    paddingVertical: Space.xs,
-    borderRadius: Radii.pill,
+    justifyContent: 'center',
+    gap: Space.sm,
   },
-  pillText: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
-  link: { alignSelf: 'center' },
-  linkText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, textDecorationLine: 'underline' },
+  doneText: { fontFamily: Fonts.semibold, fontSize: FontSize.lg },
   row: { flexDirection: 'row', gap: Space.sm },
   flex: { flex: 1 },
 });

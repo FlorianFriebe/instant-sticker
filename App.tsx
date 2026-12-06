@@ -56,7 +56,7 @@ function AppContent() {
   });
   const update = useUpdateCheck();
 
-  /** Sticker a widget asked to show large; `at` tells repeated taps apart. */
+  /** Pack (and maybe a sticker large) to open on the Packs tab: widget tap or "Zum Pack"; `at` tells repeated taps apart. */
   const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
   const openTabFromWidget = useCallback(
     (request: WidgetRequest) => {
@@ -124,6 +124,12 @@ function AppContent() {
           onHome={() => {
             editor.closeEditor();
             setActiveTab('create');
+          }}
+          onOpenPack={(packId) => {
+            editor.closeEditor();
+            setWidgetSticker({ packId, fileName: null, at: Date.now() });
+            setActiveTab('packs');
+            refreshPacks();
           }}
           onPacksUpdated={refreshPacks}
           onCreatePack={packs.createPack}

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../types';
-import { newTextBox } from '../CropCanvas/memeTextMath';
+import { isRatioLocked, newTextBox, undistortBox } from '../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from './editorOptions';
 
 /** Box of the first text on an empty canvas: centred, nearly the whole sticker. */
@@ -134,9 +134,17 @@ export function useMemeTexts(startWithText = false) {
     finishEditing,
     setText: (id: string, text: string) => patch(id, { text }),
     setBox: (id: string, box: MemeTextBox) => patch(id, { box }),
-    /** "Entzerren": the text fills its current box again, wrapped at its width. */
-    unstretch: (id: string) =>
-      setTexts((prev) => prev.map((t) => (t.id === id ? { ...t, stretch: { w: t.box.w, h: t.box.h } } : t))),
+    /**
+     * Chain: opening it lets the side handles pull the text out of shape;
+     * closing it puts the text back into its own shape at the same width.
+     */
+    toggleLock: (id: string) =>
+      setTexts((prev) =>
+        prev.map((t) => {
+          if (t.id !== id) return t;
+          return isRatioLocked(t) ? { ...t, locked: false } : { ...t, locked: true, box: undistortBox(t) };
+        })
+      ),
     updateStyle,
   };
 }

@@ -49,6 +49,8 @@ interface PreviewExportModalProps {
   /** Resolves true once WhatsApp confirms the pack. */
   onActivatePack: (packId: string) => Promise<boolean>;
   onDoneHome: () => void;
+  /** "Zum Pack": closes the editor and opens the pack the sticker went into. */
+  onDoneOpenPack: (packId: string) => void;
   /** Chosen pack is full: show "Pack voll" with these actions. */
   fullPack: StickerPackInfo | null;
   followUpPackName: string;
@@ -94,6 +96,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onOpenWhatsApp,
   onActivatePack,
   onDoneHome,
+  onDoneOpenPack,
   fullPack,
   followUpPackName,
   onReplaceInFullPack,
@@ -236,6 +239,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                     onOpenWhatsApp={onOpenWhatsApp}
                     onAddToWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
                     onHome={onDoneHome}
+                    onOpenPack={() => onDoneOpenPack(saveResult.packIdentifier)}
                     onDeleteOriginal={onDeleteOriginal}
                   />
                 ) : (

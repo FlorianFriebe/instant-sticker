@@ -1,18 +1,19 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, Drop, Sparkle, TextAa } from 'phosphor-react-native';
+import { ArrowsOut, CaretLeft, Drop, Sparkle, TextAa } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import type { MemeTextItem, MemeTextStyle } from '../../types';
+import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../types';
 import { ScrubRuler, SegmentedTabs } from '../ui';
 import { ColorPanel } from './ColorPanel';
 import { FONT_OPTIONS, PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER } from './editorOptions';
 import { TextChips } from './TextChips';
+import { TextSizeTools } from './TextSizeTools';
 import { TextStyleToggles } from './TextStyleToggles';
 import { RingIcon } from './ToolIcons';
 
-export type TextTab = 'font' | 'color' | 'outline' | 'effect';
+export type TextTab = 'font' | 'color' | 'outline' | 'effect' | 'size';
 
 interface TextToolsProps {
   texts: MemeTextItem[];
@@ -31,6 +32,10 @@ interface TextToolsProps {
   onRememberColor: (hex: string) => void;
   /** Photo: a moving text turns the sticker into an animated one (hint under "Effekt"). */
   stillSource: boolean;
+  /** Width / height of the cropped sticker ("Größe" shows px on the 512 px sticker). */
+  aspect: number;
+  onChangeBox: (id: string, box: MemeTextBox) => void;
+  onToggleLock: (id: string) => void;
 }
 
 const ICON = 15;
@@ -59,6 +64,9 @@ export const TextTools: React.FC<TextToolsProps> = ({
   recentColors,
   onRememberColor,
   stillSource,
+  aspect,
+  onChangeBox,
+  onToggleLock,
 }) => {
   const { colors } = useTheme();
   const [outlineColorOpen, setOutlineColorOpen] = useState(false);
@@ -91,6 +99,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
             icon: (on: boolean) => <RingIcon size={ICON} color={on ? colors.accent : colors.textSecondary} />,
           },
           { value: 'effect', label: 'Effekt', icon: icon(Sparkle) },
+          { value: 'size', label: 'Größe', icon: icon(ArrowsOut) },
         ]}
         value={tab}
         onChange={(t) => {
@@ -156,6 +165,15 @@ export const TextTools: React.FC<TextToolsProps> = ({
               <Text style={[styles.colorLabel, { color: colors.textPrimary }]}>Farbe</Text>
             </PressableScale>
           }
+        />
+      ) : null}
+
+      {tab === 'size' ? (
+        <TextSizeTools
+          item={texts.find((t) => t.id === selectedId) ?? null}
+          aspect={aspect}
+          onChangeBox={onChangeBox}
+          onToggleLock={onToggleLock}
         />
       ) : null}
 

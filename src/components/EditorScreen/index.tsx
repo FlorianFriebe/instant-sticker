@@ -26,6 +26,8 @@ interface EditorScreenProps {
   onBack: () => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
   onHome: () => void;
+  /** Closes the editor and opens this pack on the Packs tab. */
+  onOpenPack: (packId: string) => void;
   /** Pack chosen when the editor was opened from a pack's "+ Neu" tile. */
   preferredPackId?: string | null;
   onPacksUpdated: () => Promise<void>;
@@ -41,6 +43,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   packs,
   onBack,
   onHome,
+  onOpenPack,
   preferredPackId,
   onPacksUpdated,
   onCreatePack,
@@ -133,6 +136,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onOpenWhatsApp={onOpenWhatsApp}
         onActivatePack={onActivatePack}
         onHome={onHome}
+        onOpenPack={onOpenPack}
       />
       <DiscardDialog
         visible={back.confirmVisible}

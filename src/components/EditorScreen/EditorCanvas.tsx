@@ -78,7 +78,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
           onSelectText={texts.select}
           onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
           onChangeTextBox={texts.setBox}
-          onUnstretchText={texts.unstretch}
+          onToggleTextLock={texts.toggleLock}
           borderColor={s.borderColor}
           videoRenderer={
             media.kind === 'video'
