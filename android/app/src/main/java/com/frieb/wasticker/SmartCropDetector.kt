@@ -49,22 +49,12 @@ object SmartCropDetector {
     if (bmp == null) {
       return SuggestedCrop(0f, 0f, 1f, 1f, false)
     }
-    val tall = bmp.height > bmp.width * SHORT_VIDEO_MIN_ASPECT
-    val found = try {
+    return try {
       detectFromBitmap(bmp)
     } finally {
       if (!bmp.isRecycled) bmp.recycle()
     }
-    if (found.detectedTikTokSheet || !tall) return found
-    // Reels, Shorts, TikTok videos: the file name says which app it was.
-    val app = MediaInspector.queryDisplayName(context, uri)?.let { CaptureRules.appFromName(it) }
-    if (!CaptureRules.isShortVideoApp(app)) return found
-    val c = CaptureRules.SHORT_VIDEO_CROP
-    return SuggestedCrop(c[0], c[1], c[2], c[3], false)
   }
-
-  /** Height/width above which a screenshot counts as a full-screen phone video. */
-  private const val SHORT_VIDEO_MIN_ASPECT = 1.7f
 
   fun detectFromBitmap(source: Bitmap): SuggestedCrop {
     val origW = source.width.coerceAtLeast(1)

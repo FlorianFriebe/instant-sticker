@@ -1,0 +1,17 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "scripts/claude-hooks/*.js"
+  ],
+  "project": [
+    "App.tsx",
+    "src/**/*.{ts,tsx}",
+    "scripts/**/*.js",
+    "eslint/**/*.js"
+  ],
+  "ignoreDependencies": [
+    "expo-system-ui",
+    "expo-updates"
+  ],
+  "ignoreExportsUsedInFile": true
+}

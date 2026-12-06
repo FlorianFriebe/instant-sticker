@@ -20,6 +20,10 @@ WhatsApp verbietet technisch das Mischen von statischen und animierten Stickern 
 WhatsApp verlangt mindestens **3** und maximal **30** Sticker pro Pack. Neue Packs starten deshalb intern mit 3 dezenten Platzhaltern, die automatisch durch deine ersten 3 eigenen Memes ersetzt werden. Ab 30 Stickern legt die App automatisch Pack `#2` an.
 
 ## Wie nehme ich meine Packs auf ein neues Handy mit?
+Meist von selbst: Die Packs sind Teil der automatischen Android-Sicherung (Google-Backup, bis 25 MB
+zusammen). Richtest du ein neues Handy aus dieser Sicherung ein oder installierst die App neu, sind sie
+wieder da. Fehlen sie oder ist die Sicherung aus, geht es von Hand:
+
 **Einstellungen → Packs → Alle Packs sichern** speichert alle Packs mit Stickern, Emojis und Pack-Icon in
 einer Datei. Speicher sie z. B. in Google Drive. Auf dem neuen Handy: **Einstellungen → Packs → Packs
 wiederherstellen** und die Datei wählen. Die Packs kommen als neue Packs dazu (vorhandene bleiben), danach

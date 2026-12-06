@@ -29,9 +29,6 @@ object CaptureRules {
     "com.pinterest" to "Pinterest"
   )
 
-  /** Apps whose full-screen videos have buttons on the right and captions at the bottom. */
-  private val SHORT_VIDEO_APPS = setOf("instagram", "youtube", "tiktok", "facebook", "snapchat")
-
   fun parse(json: String?): Rules {
     if (json.isNullOrBlank()) return Rules()
     return try {
@@ -61,6 +58,19 @@ object CaptureRules {
     return last
   }
 
+  /** Distinct apps in these file names, most frequent first, at most [max]. */
+  fun appsFromNames(names: List<String>, max: Int = 16): List<String> {
+    val counts = LinkedHashMap<String, Int>()
+    val display = HashMap<String, String>()
+    for (name in names) {
+      val app = appFromName(name) ?: continue
+      val key = app.lowercase()
+      display.putIfAbsent(key, app)
+      counts[key] = (counts[key] ?: 0) + 1
+    }
+    return counts.entries.sortedByDescending { it.value }.take(max).map { display.getValue(it.key) }
+  }
+
   /** Whether a capture from [app] is caught. With "only these apps", unknown apps are skipped. */
   fun allows(rules: Rules, app: String?): Boolean {
     if (!rules.onlyApps || rules.apps.isEmpty()) return true
@@ -79,12 +89,4 @@ object CaptureRules {
     val next = (listOf(app) + list.filterNot { it.equals(app, ignoreCase = true) }).take(MAX_SEEN)
     return JSONArray(next).toString()
   }
-
-  fun isShortVideoApp(app: String?): Boolean = app != null && app.lowercase() in SHORT_VIDEO_APPS
-
-  /**
-   * Crop for Reels / Shorts / TikTok videos: leaves out the status bar, the buttons on the
-   * right and the caption at the bottom. Normalized x, y, width, height.
-   */
-  val SHORT_VIDEO_CROP = floatArrayOf(0.03f, 0.12f, 0.78f, 0.6f)
 }

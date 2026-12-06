@@ -1,0 +1,100 @@
+/**
+ * Motion tokens for Reanimated (see src/motion). Spring configs are passed to
+ * `withSpring`; Reanimated honours the system "remove animations" setting.
+ */
+/**
+ * "Heavy stone": over-damped and clamped, so nothing ever overshoots or wobbles.
+ * Starts with the gesture's speed and slows down evenly (~0.3 s).
+ */
+const HEAVY = { damping: 46, stiffness: 210, mass: 1.6, overshootClamping: true } as const;
+
+export const Motion = {
+  /**
+   * Former base curve ("heavy stone"), kept for reference. Since 2026-12-04 the
+   * base curve is `glide` (K3 in the micro-interaction catalogue).
+   */
+  heavy: HEAVY,
+  /**
+   * Base curve of every movement (Flori, 2026-12-04, K3 "weich auslaufend"):
+   * starts quickly and eases out smoothly, no overshoot. Use `glide()` from
+   * src/motion, which applies it with `withTiming`.
+   */
+  glide: { duration: 420, bezier: [0.2, 0.8, 0.2, 1] as const },
+  /**
+   * Snapping onto a detent (ruler stop, sheet open/closed, trim handle): firm and
+   * short (~120 ms). Clamped, so it lands hard without any wobble.
+   */
+  snap: { damping: 40, stiffness: 900, mass: 1, overshootClamping: true },
+  /** Press-in / release feedback. */
+  press: { damping: 40, stiffness: 400, mass: 1, overshootClamping: true },
+  /** Scale of a pressed button, tab or chip: barely smaller. */
+  pressScale: 0.98,
+  /** Scale of a pressed tile, card or large button (D2 "tief eindrücken"): clearly gives way. */
+  pressScaleDeep: 0.9,
+  /** Opacity of a pressed button, so it looks pushed in. */
+  pressOpacity: 0.85,
+  /** Rubber-band stiffness past an edge (0..1, lower = more resistance). */
+  rubberBand: 0.5,
+  /** A swipe commits after this share of the target distance … */
+  swipeCommitFraction: 0.35,
+  /** … or when released faster than this (dp/s). */
+  swipeCommitVelocity: 500,
+  /** Horizontal travel (dp) before a swipe takes over from a tap. */
+  swipeActivate: 12,
+  /** Gallery zoom: a pinch below this (log scale) does nothing yet, so a two-finger touch does not zoom. */
+  zoomDeadZone: 0.03,
+  /** Gallery zoom: let go past this share of the way to the next grid and the photos settle there. */
+  zoomCommitAt: 0.35,
+  /** Gallery zoom: after letting go the photos glide into their grid this long (ms) … */
+  zoomSettleMs: 280,
+  /** … on One UI's basic curve (fast start, soft end, no overshoot) … */
+  zoomCurve: [0.22, 0.25, 0, 1] as const,
+  /** … and the zoom layer stays over the re-laid-out list until it shows every tile, at most this long (ms). */
+  zoomHandoffMaxMs: 1200,
+  /** Grid drag-select: hold this long (ms) before the finger starts marking tiles. */
+  dragSelectHoldMs: 280,
+  /** Grid drag-select: near the top or bottom edge (dp) the list scrolls by itself … */
+  dragSelectEdge: 64,
+  /** … only after the finger rested there this long (ms), so sideways marking never scrolls … */
+  dragSelectScrollDelayMs: 350,
+  /** … at most this fast (dp/s), easing in the closer the finger is to the edge. */
+  dragSelectScrollMax: 420,
+  /** Ruler: a named stop holds the value while the finger is within this distance (dp). */
+  rulerMagnet: 10,
+  /** Ruler: how quickly a flung scale slows down (Reanimated `withDecay`, 0..1). */
+  rulerDeceleration: 0.996,
+  /** Ruler: the needle widens for this long when the value snaps onto a stop (ms). */
+  snapPulseMs: 70,
+  /** Radar wave of the running Sticker-Fang pill (L1): one wave grows this long … */
+  radarWaveMs: 1400,
+  /** … then the pill rests this long before the next one (about every 3 s). */
+  radarPauseMs: 1600,
+  /** Size of a wave at its end, relative to the icon circle. */
+  radarWaveScale: 2.4,
+  /** C3: delay between neighbouring diagonals when a grid builds up (ms). */
+  listStaggerMs: 45,
+  /** C3: only this many items take part; later ones appear at once. */
+  listStaggerMax: 18,
+  /** Grid/list entering and leaving items (C3, C4, C6) take this long (ms). */
+  listItemMs: 300,
+  /** E3: the saved sticker flies into its pack this long (ms) … */
+  flightMs: 650,
+  /** … after the success sheet had this long to settle (ms). */
+  flightDelayMs: 250,
+  /** E5: confetti bursts out for this long (ms). */
+  confettiMs: 900,
+  /** U1: the save button turns into a ring this long before saving starts (ms). */
+  saveMorphMs: 320,
+  /** Distance (dp) new tab content slides in from. */
+  contentShift: 24,
+  /** Cross-fade of tab content and colours (ms). */
+  fadeMs: 180,
+  /** "Sticker wird erstellt" stays at least this long, so it never just flashes. */
+  minProgressMs: 400,
+  /** Each step of the progress ring glides this long. */
+  progressStepMs: 150,
+  /** A trim handle closer than this to the parked playhead jumps onto it. */
+  trimSnapMs: 150,
+  /** "Einmal" in the preview: how long the last frame stays before it starts again. */
+  playbackHoldMs: 1200,
+} as const;

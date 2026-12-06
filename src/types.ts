@@ -123,6 +123,14 @@ export interface OverlaySettings {
   autoOpenEnabled: boolean;
 }
 
+/** Installed app version (versionCode = release run number, see release-apk.yml). */
+export interface AppVersion {
+  name: string;
+  code: number;
+  /** Installed by the Play Store: updates come from there, no own hint. */
+  fromStore: boolean;
+}
+
 /** Normalized crop rectangle in [0..1] relative to original media width/height */
 export interface NormalizedCrop {
   x: number;

@@ -1,0 +1,212 @@
+/** Colour tokens: brand, the light and dark palettes and the static `Colors`. Import via `src/theme`. */
+export const Brand = {
+  orange: '#FF6117',
+  orangePressed: '#E0500D',
+  anthracite: '#252525',
+  grey: '#EAEAEA',
+  white: '#FFFFFF',
+} as const;
+
+export interface ThemeColors {
+  /** Screen background. */
+  bg: string;
+  /** Bottom sheets and cards. */
+  sheet: string;
+  card: string;
+  /** Segmented control track and its selected segment. */
+  segment: string;
+  segmentOn: string;
+  /** Soft shadow under the selected segment (`boxShadow`); empty where the theme needs none. */
+  segmentShadow: string;
+  /** A shade darker than `segment`: tiles that pick a way of working (Auto, Voll, Frei) beside plain choices. */
+  segmentDeep: string;
+  textPrimary: string;
+  textSecondary: string;
+  /** Hairlines and dividers. */
+  line: string;
+  /** Drag handle on top of bottom sheets. */
+  handle: string;
+  accent: string;
+  accentPressed: string;
+  /** Text and icons on top of `accent`. */
+  accentOn: string;
+  /** Orange header behind the main view (dark mode uses a neutral surface). */
+  header: string;
+  headerText: string;
+  /** Glass buttons on the header and on media. */
+  glass: string;
+  glassBorder: string;
+  /** Glass buttons on the orange header. */
+  glassOnAccent: string;
+  glassOnAccentBorder: string;
+  success: string;
+  successSurface: string;
+  danger: string;
+  /** Inverted surfaces (snackbar, tooltips). */
+  inverse: string;
+  inverseText: string;
+  backdrop: string;
+  /** Floating bottom navigation pill and its inactive labels. */
+  nav: string;
+  navText: string;
+  /** Placeholder behind thumbnails while they load. */
+  thumb: string;
+  /** Small badges (duration, GIF) drawn on top of thumbnails. */
+  mediaBadge: string;
+  mediaBadgeText: string;
+  /** Light pill button on the header ("Neu"); its label uses `accent`. */
+  headerButton: string;
+  /** Soft background behind destructive actions ("Pack löschen"). */
+  dangerSurface: string;
+  /** Light scrim behind unchecked check circles on top of stickers. */
+  scrimSoft: string;
+  /** Faint track on `inverse` surfaces (countdown ring of the undo bar). */
+  inverseTrack: string;
+  /** Soft orange tint behind small accent icon buttons (refresh on the pack card). */
+  accentSurface: string;
+  /** Near-black background of the full-screen sticker view. */
+  viewer: string;
+}
+
+export const LightColors: ThemeColors = {
+  bg: Brand.grey,
+  sheet: Brand.white,
+  card: Brand.white,
+  segment: Brand.grey,
+  segmentOn: Brand.white,
+  segmentShadow: '0px 1px 3px rgba(0, 0, 0, 0.12)',
+  segmentDeep: '#D9D9D9',
+  textPrimary: Brand.anthracite,
+  textSecondary: '#7A7A7A',
+  line: Brand.grey,
+  handle: '#D4D4D4',
+  accent: Brand.orange,
+  accentPressed: Brand.orangePressed,
+  accentOn: Brand.white,
+  header: Brand.orange,
+  headerText: Brand.white,
+  glass: 'rgba(255, 255, 255, 0.55)',
+  glassBorder: 'rgba(255, 255, 255, 0.9)',
+  glassOnAccent: 'rgba(255, 255, 255, 0.18)',
+  glassOnAccentBorder: 'rgba(255, 255, 255, 0.45)',
+  success: '#178A3E',
+  successSurface: '#E3F6E8',
+  danger: '#D93025',
+  inverse: Brand.anthracite,
+  inverseText: Brand.white,
+  backdrop: 'rgba(0, 0, 0, 0.45)',
+  nav: Brand.anthracite,
+  navText: '#BDBDBD',
+  thumb: '#D6D6D6',
+  mediaBadge: 'rgba(0, 0, 0, 0.55)',
+  mediaBadgeText: Brand.white,
+  headerButton: Brand.white,
+  dangerSurface: 'rgba(217, 48, 37, 0.1)',
+  scrimSoft: 'rgba(0, 0, 0, 0.25)',
+  inverseTrack: 'rgba(255, 255, 255, 0.2)',
+  accentSurface: 'rgba(255, 97, 23, 0.12)',
+  viewer: 'rgba(12, 12, 12, 0.94)',
+};
+
+export const DarkColors: ThemeColors = {
+  bg: '#141414',
+  sheet: '#222222',
+  card: '#222222',
+  segment: '#2E2E2E',
+  segmentOn: '#454545',
+  segmentShadow: '',
+  segmentDeep: '#3B3B3B',
+  textPrimary: '#F2F2F2',
+  textSecondary: '#9A9A9A',
+  line: '#333333',
+  handle: '#4A4A4A',
+  accent: Brand.orange,
+  accentPressed: Brand.orangePressed,
+  accentOn: Brand.white,
+  header: '#222222',
+  headerText: '#F2F2F2',
+  glass: 'rgba(255, 255, 255, 0.07)',
+  glassBorder: 'rgba(255, 255, 255, 0.14)',
+  glassOnAccent: 'rgba(255, 255, 255, 0.07)',
+  glassOnAccentBorder: 'rgba(255, 255, 255, 0.14)',
+  success: '#4ADE80',
+  successSurface: 'rgba(74, 222, 128, 0.14)',
+  danger: '#EF4444',
+  inverse: '#F2F2F2',
+  inverseText: '#141414',
+  backdrop: 'rgba(0, 0, 0, 0.6)',
+  nav: '#2E2E2E',
+  navText: '#BDBDBD',
+  thumb: '#2E2E2E',
+  mediaBadge: 'rgba(0, 0, 0, 0.55)',
+  mediaBadgeText: Brand.white,
+  headerButton: '#F2F2F2',
+  dangerSurface: 'rgba(239, 68, 68, 0.16)',
+  scrimSoft: 'rgba(0, 0, 0, 0.25)',
+  inverseTrack: 'rgba(0, 0, 0, 0.12)',
+  accentSurface: 'rgba(255, 97, 23, 0.16)',
+  viewer: 'rgba(8, 8, 8, 0.96)',
+};
+
+/**
+ * Static dark palette used by screens that do not read `useTheme()` yet.
+ * Same keys as before the redesign; values follow the new brand.
+ */
+export const Colors = {
+  bg: DarkColors.bg,
+  surface: '#1B1B1B',
+  elevated: DarkColors.card,
+  elevatedHover: '#2A2A2A',
+  border: DarkColors.line,
+  borderSubtle: '#2A2A2A',
+
+  textPrimary: DarkColors.textPrimary,
+  textSecondary: DarkColors.textSecondary,
+  textMuted: '#6E6E6E',
+
+  accent: Brand.orange,
+  accentSurface: 'rgba(255, 97, 23, 0.14)',
+  accentBorder: 'rgba(255, 97, 23, 0.42)',
+  accentOn: Brand.white,
+
+  danger: '#EF4444',
+  dangerSurface: 'rgba(239, 68, 68, 0.14)',
+  dangerBorder: 'rgba(239, 68, 68, 0.4)',
+
+  warning: '#F59E0B',
+  warningSurface: 'rgba(245, 158, 11, 0.14)',
+
+  /** Pure white/black for text and icons drawn on top of media. */
+  white: '#FFFFFF',
+  black: '#000000',
+
+  /** `bg` at increasing opacity, for badges and pills floating over thumbnails/media. */
+  overlaySoft: 'rgba(20, 20, 20, 0.55)',
+  overlay: 'rgba(20, 20, 20, 0.72)',
+  overlayStrong: 'rgba(20, 20, 20, 0.82)',
+  overlayDense: 'rgba(20, 20, 20, 0.88)',
+  overlayOpaque: 'rgba(20, 20, 20, 0.9)',
+
+  /** "Freistellen" brush trail on the canvas: keep (orange) and erase (dark). */
+  brushKeep: 'rgba(255, 97, 23, 0.5)',
+  brushErase: 'rgba(20, 20, 20, 0.6)',
+
+  /** Black backdrop behind modals. */
+  backdrop: 'rgba(0, 0, 0, 0.72)',
+  backdropStrong: 'rgba(0, 0, 0, 0.78)',
+
+  /** Crop editor canvas. */
+  canvasBg: '#0F0F0F',
+  canvasMask: 'rgba(8, 8, 8, 0.72)',
+  canvasGridLine: 'rgba(255, 255, 255, 0.2)',
+  /** Frame numbers on the zoomed Trimmen strip ("Bild für Bild"). */
+  frameNumber: 'rgba(255, 255, 255, 0.75)',
+  /** Crop handles and the default crop frame. */
+  whatsapp: Brand.orange,
+  /** Lighter accent for a pressed/dragged accent element. */
+  accentActive: '#FF8A55',
+
+  /** Sticker border presets (match the native renderer). */
+  stickerBorderWhite: '#FFFFFF',
+  stickerBorderBlack: '#111111',
+} as const;

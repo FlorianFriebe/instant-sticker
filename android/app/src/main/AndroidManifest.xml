@@ -32,6 +32,8 @@
     android:icon="@mipmap/ic_launcher"
     android:roundIcon="@mipmap/ic_launcher_round"
     android:allowBackup="true"
+    android:fullBackupContent="@xml/backup_rules"
+    android:dataExtractionRules="@xml/data_extraction_rules"
     android:theme="@style/AppTheme"
     android:supportsRtl="true"
     android:enableOnBackInvokedCallback="false">
@@ -57,6 +59,12 @@
       android:enabled="true"
       android:exported="true"
       android:readPermission="com.whatsapp.sticker.READ"/>
+
+    <!-- Keeps an animated sticker export going while the app is in the background (max. ~3 min). -->
+    <service
+      android:name=".StickerExportService"
+      android:exported="false"
+      android:foregroundServiceType="shortService"/>
 
     <service
       android:name=".StickerCaptureWatcherService"

@@ -130,4 +130,3 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
   return { selected, selecting, busy, start, toggle, set, clear, share, backup, merge, remove };
 }
 
-export type PackSelectionState = ReturnType<typeof usePackSelection>;

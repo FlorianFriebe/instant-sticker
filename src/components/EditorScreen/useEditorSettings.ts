@@ -179,6 +179,15 @@ export function useEditorSettings(media: LoadedMedia) {
     });
   };
 
+  /** The video or GIF became a still: "Zurück zum Video" brings it back, in "Trimmen". */
+  const canBackToVideo = openedAnimated && !isAnimated;
+  const backToVideo = () => {
+    if (!canBackToVideo) return;
+    cutout.reset();
+    pic.restoreOriginal();
+    setMode('trim');
+  };
+
   const myStyle = useMyStyle({
     current: () => ({
       aspectLock,
@@ -272,6 +281,8 @@ export function useEditorSettings(media: LoadedMedia) {
     turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise, turnStrokeClockwise),
     mirror: () => reorient(mirror(pic.orientation), mirrorCrop, mirrorStroke),
     makeStill,
+    canBackToVideo,
+    backToVideo,
     mode,
     setMode: (next: EditorMode) => {
       // A paused playhead only belongs to "Trimmen"; other tools see the video play.

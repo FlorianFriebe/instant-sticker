@@ -23,7 +23,7 @@ import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
 import { useCropGestures } from './useCropGestures';
 
-export { fitCropToAspectLock, getTargetPixelRatio } from './cropMath';
+export { fitCropToAspectLock } from './cropMath';
 
 interface CropCanvasProps {
   media: LoadedMedia;

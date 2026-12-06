@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: same as backup_rules.xml, for the Google backup and for moving to a new phone. -->
+<data-extraction-rules>
+  <cloud-backup>
+    <include domain="file" path="sticker_packs/" />
+  </cloud-backup>
+  <device-transfer>
+    <include domain="file" path="sticker_packs/" />
+  </device-transfer>
+</data-extraction-rules>

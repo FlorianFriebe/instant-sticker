@@ -1,15 +1,14 @@
 package com.frieb.wasticker
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.net.Uri
-import org.json.JSONArray
-import org.json.JSONObject
 import java.io.File
 
 /**
  * Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack,
  * strictly separating static vs. animated packs, auto-replacing starter placeholders).
+ * Pack-level operations live here; sticker-level ones (add, reorder, emojis, delete) in
+ * StickerPackStickers.kt, the JSON format of the index in PackIndexJson.kt.
  */
 object StickerPackStore {
 
@@ -57,44 +56,8 @@ object StickerPackStore {
     val file = indexFile(context)
     if (!file.exists()) return mutableListOf()
     return try {
-      val root = JSONObject(file.readText(Charsets.UTF_8))
-      val arr = root.optJSONArray("packs") ?: JSONArray()
-      val list = mutableListOf<PackRecord>()
-      for (i in 0 until arr.length()) {
-        val obj = arr.getJSONObject(i)
-        val stickersJson = obj.optJSONArray("stickers") ?: JSONArray()
-        val stickers = mutableListOf<StickerEntry>()
-        for (j in 0 until stickersJson.length()) {
-          val s = stickersJson.getJSONObject(j)
-          val emArr = s.optJSONArray("emojis") ?: JSONArray()
-          val emList = mutableListOf<String>()
-          for (k in 0 until emArr.length()) {
-            emList.add(emArr.getString(k))
-          }
-          if (emList.isEmpty()) emList.add("😂")
-          stickers.add(
-            StickerEntry(
-              fileName = s.getString("fileName"),
-              emojis = emList.take(3),
-              isPlaceholder = s.optBoolean("isPlaceholder", false),
-              sizeBytes = s.optLong("sizeBytes", 0L),
-              createdAt = s.optLong("createdAt", 0L)
-            )
-          )
-        }
-        val pack = PackRecord(
-          identifier = obj.getString("identifier"),
-          name = obj.getString("name"),
-          publisher = obj.optString("publisher", "Instant Sticker"),
-          trayImageFile = obj.optString("trayImageFile", "tray.png"),
-          animated = obj.optBoolean("animated", false),
-          imageDataVersion = obj.optLong("imageDataVersion", 1L),
-          addedToWhatsApp = obj.optBoolean("addedToWhatsApp", false),
-          stickers = stickers
-        )
-        ensurePackIntegrity(context, pack)
-        list.add(pack)
-      }
+      val list = PackIndexJson.parse(file.readText(Charsets.UTF_8))
+      list.forEach { ensurePackIntegrity(context, it) }
       list
     } catch (_: Exception) {
       mutableListOf()
@@ -102,40 +65,11 @@ object StickerPackStore {
   }
 
   @Synchronized
-  private fun savePacks(context: Context, packs: List<PackRecord>) {
-    val arr = JSONArray()
-    for (p in packs) {
-      val stArr = JSONArray()
-      for (s in p.stickers) {
-        val emArr = JSONArray()
-        s.emojis.take(3).forEach { emArr.put(it) }
-        stArr.put(
-          JSONObject().apply {
-            put("fileName", s.fileName)
-            put("emojis", emArr)
-            put("isPlaceholder", s.isPlaceholder)
-            put("sizeBytes", s.sizeBytes)
-            put("createdAt", s.createdAt)
-          }
-        )
-      }
-      arr.put(
-        JSONObject().apply {
-          put("identifier", p.identifier)
-          put("name", p.name)
-          put("publisher", p.publisher)
-          put("trayImageFile", p.trayImageFile)
-          put("animated", p.animated)
-          put("imageDataVersion", p.imageDataVersion)
-          put("addedToWhatsApp", p.addedToWhatsApp)
-          put("stickers", stArr)
-        }
-      )
-    }
-    val root = JSONObject().put("packs", arr)
+  internal fun savePacks(context: Context, packs: List<PackRecord>) {
+    val text = PackIndexJson.serialize(packs)
     val target = indexFile(context)
     val tmp = File(target.parentFile, "$INDEX_FILE_NAME.tmp")
-    tmp.writeText(root.toString(2), Charsets.UTF_8)
+    tmp.writeText(text, Charsets.UTF_8)
     if (target.exists()) target.delete()
     tmp.renameTo(target)
   }
@@ -274,176 +208,7 @@ object StickerPackStore {
     return packs
   }
 
-  @Synchronized
-  fun addEncodedSticker(
-    context: Context,
-    stickerBytes: ByteArray,
-    preview512: Bitmap,
-    animated: Boolean,
-    emojis: List<String>,
-    preferredPackId: String? = null,
-    /** "Pack voll": put the new sticker in place of this one in [preferredPackId]. */
-    replaceFileName: String? = null
-  ): AddedStickerOutcome {
-    val packs = loadPacks(context)
-
-    val replacePack = if (!replaceFileName.isNullOrBlank() && !preferredPackId.isNullOrBlank()) {
-      packs.firstOrNull { p ->
-        p.identifier == preferredPackId &&
-          p.animated == animated &&
-          p.stickers.any { !it.isPlaceholder && it.fileName == replaceFileName }
-      }
-    } else null
-
-    // 1. Try user-selected target pack if compatible and has room (< 30 real stickers)
-    var targetPack = if (replacePack != null) {
-      replacePack
-    } else if (!preferredPackId.isNullOrBlank()) {
-      packs.firstOrNull { p ->
-        p.identifier == preferredPackId &&
-          p.animated == animated &&
-          p.stickers.count { !it.isPlaceholder } < MAX_STICKERS
-      }
-    } else null
-
-    // 2. Otherwise find latest pack of matching static/animated type with room
-    if (targetPack == null) {
-      targetPack = packs.lastOrNull { p ->
-        p.animated == animated && p.stickers.count { !it.isPlaceholder } < MAX_STICKERS
-      }
-    }
-
-    if (targetPack == null) {
-      val nextNum = packs.count { it.animated == animated } + 1
-      val id = if (animated) "schnell_gifs_$nextNum" else "schnell_sticker_$nextNum"
-      val baseName = if (animated) "Schnell-GIFs" else "Schnell-Sticker"
-      val displayName = if (nextNum == 1) baseName else "$baseName #$nextNum"
-      targetPack = createFreshSeededPack(context, id, displayName, animated)
-      packs.add(targetPack)
-    }
-
-    val dir = packDir(context, targetPack.identifier)
-    val now = System.currentTimeMillis()
-    val fileName = "st_${now}_${(100..999).random()}.webp"
-    val stickerFile = File(dir, fileName)
-    stickerFile.writeBytes(stickerBytes)
-
-    val cleanEmojis = emojis.filter { it.isNotBlank() }.take(3).ifEmpty { listOf("😂") }
-    val newEntry = StickerEntry(
-      fileName = fileName,
-      emojis = cleanEmojis,
-      isPlaceholder = false,
-      sizeBytes = stickerBytes.size.toLong(),
-      createdAt = now
-    )
-
-    val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }
-    val replaceIdx = if (replacePack != null) {
-      targetPack.stickers.indexOfFirst { it.fileName == replaceFileName }
-    } else -1
-    val placeholderIdx = targetPack.stickers.indexOfFirst { it.isPlaceholder }
-    if (replaceIdx >= 0) {
-      val removed = targetPack.stickers.removeAt(replaceIdx)
-      File(dir, removed.fileName).delete()
-      targetPack.stickers.add(replaceIdx, newEntry)
-    } else if (placeholderIdx >= 0) {
-      val removed = targetPack.stickers.removeAt(placeholderIdx)
-      File(dir, removed.fileName).delete()
-      // Insert real sticker before remaining placeholders
-      val insertAt = targetPack.stickers.indexOfFirst { it.isPlaceholder }
-        .let { if (it < 0) targetPack.stickers.size else it }
-      targetPack.stickers.add(insertAt, newEntry)
-    } else if (targetPack.stickers.size < MAX_STICKERS) {
-      targetPack.stickers.add(newEntry)
-    }
-
-    if (hadNoRealBefore) {
-      val trayFile = File(dir, targetPack.trayImageFile)
-      TrayIcons.generateTrayIconPng(preview512, trayFile)
-    }
-
-    targetPack.imageDataVersion += 1L
-    ensurePackIntegrity(context, targetPack)
-    savePacks(context, packs)
-    notifyProviderChanged(context, targetPack.identifier)
-
-    return AddedStickerOutcome(
-      pack = targetPack,
-      entry = newEntry,
-      stickerFile = stickerFile
-    )
-  }
-
-  /** "Bearbeiten": replaces a sticker's emoji tags (1–3, WhatsApp search uses them). */
-  @Synchronized
-  fun setStickerEmojis(context: Context, packId: String, fileName: String, emojis: List<String>): List<PackRecord> {
-    val packs = loadPacks(context)
-    val pack = packs.firstOrNull { it.identifier == packId } ?: return packs
-    val idx = pack.stickers.indexOfFirst { it.fileName == fileName && !it.isPlaceholder }
-    if (idx >= 0) {
-      pack.stickers[idx] = pack.stickers[idx].copy(emojis = cleanEmojis(emojis))
-      pack.imageDataVersion += 1L
-      savePacks(context, packs)
-      notifyProviderChanged(context, pack.identifier)
-    }
-    return packs
-  }
-
-  /** 1–3 non-blank emojis; WhatsApp needs at least one. */
-  fun cleanEmojis(emojis: List<String>): List<String> =
-    emojis.map { it.trim() }.filter { it.isNotEmpty() }.distinct().take(3).ifEmpty { listOf("😂") }
-
-  /**
-   * New order of a pack's entries: real stickers as in [fileNames] (unknown names are ignored,
-   * real ones missing from it keep their relative order after them), placeholders last.
-   */
-  fun <T> orderedEntries(
-    entries: List<T>,
-    fileNames: List<String>,
-    name: (T) -> String,
-    isPlaceholder: (T) -> Boolean
-  ): List<T> {
-    val real = entries.filterNot(isPlaceholder)
-    val byName = real.associateBy(name)
-    val named = fileNames.distinct().mapNotNull { byName[it] }
-    val rest = real.filterNot { it in named }
-    return named + rest + entries.filter(isPlaceholder)
-  }
-
-  /** "Reihenfolge": puts the pack's stickers in this order; WhatsApp shows it after an update. */
-  @Synchronized
-  fun reorderStickers(context: Context, packId: String, fileNames: List<String>): List<PackRecord> {
-    val packs = loadPacks(context)
-    val pack = packs.firstOrNull { it.identifier == packId } ?: return packs
-    val next = orderedEntries(pack.stickers, fileNames, { it.fileName }, { it.isPlaceholder })
-    if (next != pack.stickers) {
-      pack.stickers.clear()
-      pack.stickers.addAll(next)
-      pack.imageDataVersion += 1L
-      savePacks(context, packs)
-      notifyProviderChanged(context, pack.identifier)
-    }
-    return packs
-  }
-
-  @Synchronized
-  fun deleteSticker(context: Context, packId: String, fileName: String): List<PackRecord> {
-    val packs = loadPacks(context)
-    val pack = packs.firstOrNull { it.identifier == packId } ?: return packs
-    val dir = packDir(context, pack.identifier)
-    val idx = pack.stickers.indexOfFirst { it.fileName == fileName }
-    if (idx >= 0) {
-      val removed = pack.stickers.removeAt(idx)
-      File(dir, removed.fileName).delete()
-      ensurePackIntegrity(context, pack)
-      pack.imageDataVersion += 1L
-      savePacks(context, packs)
-      notifyProviderChanged(context, pack.identifier)
-    }
-    return packs
-  }
-
-  private fun createFreshSeededPack(
+  internal fun createFreshSeededPack(
     context: Context,
     id: String,
     name: String,
@@ -481,7 +246,7 @@ object StickerPackStore {
     )
   }
 
-  private fun ensurePackIntegrity(context: Context, pack: PackRecord) {
+  internal fun ensurePackIntegrity(context: Context, pack: PackRecord) {
     val dir = packDir(context, pack.identifier)
     val trayFile = File(dir, pack.trayImageFile)
     if (!trayFile.exists()) {
@@ -510,7 +275,7 @@ object StickerPackStore {
     }
   }
 
-  private fun notifyProviderChanged(context: Context, packId: String) {
+  internal fun notifyProviderChanged(context: Context, packId: String) {
     StickerWidgets.updateAll(context)
     try {
       val authority = StickerContentProvider.AUTHORITY

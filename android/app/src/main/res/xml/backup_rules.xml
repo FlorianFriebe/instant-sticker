@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android Auto Backup up to Android 11: only the sticker packs go into the phone's Google backup
+  (max. 25 MB in total). Settings, the capture inbox and the crash log stay out on purpose:
+  on a new phone onboarding and permissions should run again, and old gallery links would be dead.
+-->
+<full-backup-content>
+  <include domain="file" path="sticker_packs/" />
+</full-backup-content>

@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   appChoices,
+  mergeApps,
   DEFAULT_FANG_RULES,
   parseFangRules,
   parseSeenApps,
@@ -29,5 +30,8 @@ describe('fang rules', () => {
   it('toggles apps ignoring case', () => {
     expect(toggleApp(['TikTok'], 'tiktok')).toEqual([]);
     expect(toggleApp([], 'YouTube')).toEqual(['YouTube']);
+  });
+  it('merges gallery apps after seen ones without duplicates', () => {
+    expect(mergeApps(['TikTok'], ['tiktok', 'Instagram', 'instagram'])).toEqual(['TikTok', 'Instagram']);
   });
 });

@@ -52,7 +52,12 @@ internal object StickerCalls {
   }
 
   /** Renders, encodes and stores a sticker; throws [StickerTooLargeException] when it stays over the limit. */
-  fun createAndAddSticker(context: Context, options: ReadableMap, onProgress: ExportProgress): WritableMap {
+  fun createAndAddSticker(
+    context: Context,
+    options: ReadableMap,
+    onProgress: ExportProgress,
+    cancel: ExportCancel = ExportCancel.current,
+  ): WritableMap {
     val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
     val kind = options.getString("kind") ?: "static"
     val spec = options.cropStyleSpec()
@@ -73,32 +78,44 @@ internal object StickerCalls {
       }
     }
 
-    val encoded = if (kind == "gif" || kind == "video") {
-      WebpStickerEngine.createAnimatedSticker(
-        context = context,
-        uri = uri,
-        kind = kind,
-        spec = specWithText,
-        trimStartMs = trim.startMs,
-        trimEndMs = trim.endMs,
-        speedMultiplier = trim.speed,
-        playback = trim.playback,
-        onProgress = onProgress
-      )
-    } else if (specWithText.hasTextAnimation) {
-      WebpStickerEngine.createAnimatedFromStill(
-        context = context,
-        uri = uri,
-        spec = specWithText,
-        playback = trim.playback,
-        onProgress = onProgress
-      )
-    } else {
-      WebpStickerEngine.createStaticSticker(
-        context = context,
-        uri = uri,
-        spec = specWithText
-      )
+    // Animated exports can take a while: a foreground service keeps them going when the app is left.
+    val slow = kind == "gif" || kind == "video" || specWithText.hasTextAnimation
+    if (slow) StickerExportService.start(context)
+    val encoded = try {
+      if (kind == "gif" || kind == "video") {
+        WebpStickerEngine.createAnimatedSticker(
+          context = context,
+          uri = uri,
+          kind = kind,
+          spec = specWithText,
+          trimStartMs = trim.startMs,
+          trimEndMs = trim.endMs,
+          speedMultiplier = trim.speed,
+          playback = trim.playback,
+          onProgress = onProgress
+        )
+      } else if (specWithText.hasTextAnimation) {
+        WebpStickerEngine.createAnimatedFromStill(
+          context = context,
+          uri = uri,
+          spec = specWithText,
+          playback = trim.playback,
+          onProgress = onProgress
+        )
+      } else {
+        WebpStickerEngine.createStaticSticker(
+          context = context,
+          uri = uri,
+          spec = specWithText
+        )
+      }
+    } finally {
+      if (slow) StickerExportService.stop(context)
+    }
+    // "Abbrechen" during the last frame: drop the result instead of saving it.
+    if (cancel.isRequested) {
+      if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
+      throw ExportCancelledException()
     }
 
     val outcome = try {
@@ -136,7 +153,11 @@ internal object StickerCalls {
     }
   }
 
-  fun renderStickerPreview(context: Context, options: ReadableMap): WritableMap {
+  fun renderStickerPreview(
+    context: Context,
+    options: ReadableMap,
+    onProgress: ExportProgress = ExportProgress { _, _, _, _ -> },
+  ): WritableMap {
     val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
     val kind = options.getString("kind") ?: "static"
     val spec = options.cropStyleSpec().withStyleOptions(context, options)
@@ -150,7 +171,8 @@ internal object StickerCalls {
       trimStartMs = trim.startMs,
       trimEndMs = trim.endMs,
       speedMultiplier = trim.speed,
-      playback = trim.playback
+      playback = trim.playback,
+      onProgress = onProgress
     )
     val arr = Arguments.createArray()
     rendered.frameFiles.forEach { arr.pushString(Uri.fromFile(it).toString()) }

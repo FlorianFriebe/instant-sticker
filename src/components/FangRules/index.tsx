@@ -51,7 +51,8 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
       {rules.onlyApps ? (
         choices.length === 0 ? (
           <Text style={[styles.hint, { color: colors.textSecondary }]}>
-            Noch keine App erkannt. Mach einen Screenshot, dann erscheint die App hier.
+            Keine App erkannt: Dein Handy schreibt den App-Namen nicht in den Dateinamen der Screenshots
+            (z. B. Pixel). Dann fängt der Sticker-Fang alle Screenshots.
           </Text>
         ) : (
           <View style={styles.chips}>

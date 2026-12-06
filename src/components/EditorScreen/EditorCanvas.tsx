@@ -1,0 +1,130 @@
+import { StyleSheet, View } from 'react-native';
+import { previewFilter } from '../../look/lookMath';
+import { Space } from '../../theme';
+import type { LoadedMedia } from '../../types';
+import { CropCanvas } from '../CropCanvas';
+import { LoopingVideoPreview } from '../LoopingVideoPreview';
+import { BackToVideoChip } from './BackToVideoChip';
+import { CutoutCanvasBar } from './CutoutCanvasBar';
+import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
+import { TrimBadge } from './TrimBadge';
+import { frameNumber } from './trimMath';
+import type { EditorSettings } from './useEditorSettings';
+import { useMemeTextLayouts } from './useMemeTextLayouts';
+
+interface EditorCanvasProps {
+  s: EditorSettings;
+  /** The photo as edited (after "Drehen" a turned copy). */
+  media: LoadedMedia;
+  isAnimated: boolean;
+  /** The save sheet is open: the video preview pauses. */
+  paused: boolean;
+  /** Room kept free for the tool sheet below. */
+  reservedBottom: number;
+}
+
+/** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
+export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: EditorCanvasProps) {
+  // Cut-outs have no frame: corners and border become the outline around the subject.
+  const cutoutShown = s.cutout.active && !s.cutout.showOriginal;
+  const texts = s.memeTexts;
+  // Width/height of the cropped image, for the native text layout.
+  const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
+  const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
+  const art = s.art;
+  const paintPen = s.mode === 'text' && art.layerTab === 'pen';
+
+  return (
+    <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.lg }]}>
+      <View style={styles.canvas}>
+        <CropCanvas
+          key={media.uri}
+          media={media}
+          crop={s.crop}
+          aspectLock={s.aspectLock}
+          onCommitCrop={s.setCrop}
+          cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
+          borderStyle={cutoutShown ? 'none' : s.borderStyle}
+          borderWidthPx={s.borderWidthPx}
+          cutoutUri={cutoutShown ? s.cutout.activeUri : null}
+          subjectOutline={
+            cutoutShown && s.cutout.outlinePx > 0
+              ? { color: s.cutout.outlineColor, radius512: s.cutout.outlinePx }
+              : null
+          }
+          cutoutBackdrop={
+            cutoutShown ? { opacity: s.cutout.backdropOpacity, tint: s.cutout.backdropTint } : null
+          }
+          brush={
+            s.mode === 'cutout' && s.cutout.brushing
+              ? {
+                  size: s.cutout.brushSize,
+                  erase: s.cutout.brushTool === 'erase',
+                  pendingStrokes: s.cutout.pendingStrokes,
+                  onStroke: s.cutout.addStroke,
+                }
+              : null
+          }
+          lookFilter={previewFilter(art.look)}
+          strokes={art.strokes}
+          pen={
+            paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
+          }
+          fitToCrop={s.mode !== 'crop'}
+          texts={texts.texts}
+          textLayouts={textLayouts}
+          selectedTextId={texts.selectedId}
+          textEditing={s.mode === 'text' && art.layerTab !== 'pen'}
+          onSelectText={texts.select}
+          onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
+          onChangeTextBox={texts.setBox}
+          onToggleTextLock={texts.toggleLock}
+          borderColor={s.borderColor}
+          videoRenderer={
+            media.kind === 'video'
+              ? (box) => (
+                  <LoopingVideoPreview
+                    uri={media.uri}
+                    startMs={s.trimStartMs}
+                    endMs={s.trimEndMs}
+                    speedMultiplier={s.speedMultiplier}
+                    playback={s.playback}
+                    paused={paused}
+                    scrubMs={s.scrubMs ?? s.parkedMs}
+                    onProgressMs={s.setPlayheadMs}
+                    box={box}
+                  />
+                )
+              : undefined
+          }
+        />
+        {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
+        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
+        {s.mode === 'trim' && isAnimated ? (
+          <TrimBadge
+            label={
+              s.trimFine
+                ? `Bild ${frameNumber(s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs)} · ${formatTime(
+                    s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
+                    2
+                  )}`
+                : `${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
+                    playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
+                  )}`
+            }
+          />
+        ) : null}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  canvas: { flex: 1 },
+  canvasWrap: {
+    flex: 1,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.xs,
+    paddingBottom: Space.lg,
+  },
+});

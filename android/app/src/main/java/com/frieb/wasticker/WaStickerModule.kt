@@ -11,9 +11,6 @@ import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
-import com.facebook.react.common.LifecycleState
-import com.facebook.react.modules.core.DeviceEventManagerModule
-import java.io.File
 import java.util.concurrent.Executors
 
 /**
@@ -26,6 +23,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   private val worker = Executors.newCachedThreadPool()
   private val requests = ActivityRequests(reactContext, worker)
+  private val events = JsEvents(reactContext)
 
   private val haptics by lazy { StickerHaptics(reactContext) }
 
@@ -47,6 +45,12 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   private fun async(promise: Promise, errorCode: String, block: () -> Any?) =
     worker.runAsync(promise, errorCode, block)
 
+  /** Runs a quick [block] on the calling thread and resolves true. */
+  private inline fun resolveTrue(promise: Promise, block: () -> Unit) {
+    block()
+    promise.resolve(true)
+  }
+
   /** Like [async], but cut-out errors keep their own code (e.g. no ML Kit). */
   private fun asyncCutout(promise: Promise, block: () -> Any?) {
     worker.execute {
@@ -62,15 +66,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   // ---- Events to JS ----
 
-  private fun emit(event: String, payload: Any?) {
-    try {
-      if (reactContext.hasActiveReactInstance()) {
-        reactContext
-          .getJSModule(DeviceEventManagerModule.RCTDeviceEventEmitter::class.java)
-          .emit(event, payload)
-      }
-    } catch (_: Exception) {}
-  }
+  private fun emit(event: String, payload: Any?) = events.emit(event, payload)
 
   fun emitSharedMedia(map: Map<String, Any>) = emit("onSharedMedia", map.toWritableMap())
 
@@ -79,26 +75,6 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun emitIncomingPack() = emit("onIncomingPack", null)
 
   fun emitWatcherStateChanged(running: Boolean) = emit("onWatcherStateChanged", running)
-
-  /** Export progress for the ring in "Sticker wird erstellt", at most every 2 %. */
-  private fun throttledProgress(): ExportProgress {
-    var lastPercent = -1
-    return ExportProgress { fraction, phase, done, total ->
-      val percent = (fraction * 100).toInt()
-      if (percent - lastPercent >= 2 || phase == "read") {
-        lastPercent = percent
-        emit(
-          "onExportProgress",
-          Arguments.createMap().apply {
-            putDouble("fraction", fraction.toDouble())
-            putString("phase", phase)
-            putInt("done", done)
-            putInt("total", total)
-          }
-        )
-      }
-    }
-  }
 
   @ReactMethod
   fun addListener(eventName: String) {
@@ -116,10 +92,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getInitialSharedMedia(promise: Promise) = promise.resolve(WaStickerShareHolder.pendingMedia?.toWritableMap())
 
   @ReactMethod
-  fun clearSharedMedia(promise: Promise) {
-    WaStickerShareHolder.pendingMedia = null
-    promise.resolve(true)
-  }
+  fun clearSharedMedia(promise: Promise) = resolveTrue(promise) { WaStickerShareHolder.pendingMedia = null }
 
   @ReactMethod
   fun requestMediaPermissions(promise: Promise) = requests.requestMediaPermissions(promise)
@@ -227,7 +200,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun renderStickerPreview(options: ReadableMap, promise: Promise) = async(promise, "PREVIEW_ERR") {
-    StickerCalls.renderStickerPreview(reactContext, options)
+    // "Freistellen" on a video: the preview shows "Frame x von y" (same event as saving).
+    StickerCalls.renderStickerPreview(reactContext, options, events.exportProgress())
   }
 
   @ReactMethod
@@ -239,34 +213,13 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun createAndAddSticker(options: ReadableMap, promise: Promise) {
-    worker.execute {
-      try {
-        val result = StickerCalls.createAndAddSticker(reactContext, options, throttledProgress())
-        // "Sticker fertig": the user left the app while the sticker was being made.
-        if (reactContext.lifecycleState != LifecycleState.RESUMED) {
-          val uri = result.getString("stickerUri")?.let { Uri.parse(it) }
-          StickerNotices.showDone(
-            reactContext,
-            result.getString("packName") ?: "Pack",
-            uri?.path?.let { File(it) }
-          )
-        }
-        promise.resolve(result)
-      } catch (e: StickerTooLargeException) {
-        promise.reject(
-          "STICKER_TOO_LARGE",
-          e.message,
-          e,
-          Arguments.createMap().apply {
-            putInt("sizeKb", e.sizeBytes / 1024)
-            putInt("limitKb", 500)
-          }
-        )
-      } catch (e: Exception) {
-        promise.reject("CREATE_STICKER_ERR", e.message ?: "Konvertierungsfehler", e)
-      }
-    }
+    ExportCancel.current.reset()
+    worker.execute { StickerExportCall.run(reactContext, options, events.exportProgress(), promise) }
   }
+
+  /** "Abbrechen" while a sticker is being made: createAndAddSticker then rejects with EXPORT_CANCELLED. */
+  @ReactMethod
+  fun cancelStickerExport(promise: Promise) = resolveTrue(promise) { ExportCancel.current.request() }
 
   // ---- Packs ----
 
@@ -340,10 +293,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun acceptIncomingPack(promise: Promise) = async(promise, "IMPORT_ERR") { IncomingPack.accept(reactContext) }
 
   @ReactMethod
-  fun discardIncomingPack(promise: Promise) {
-    IncomingPack.discard(reactContext)
-    promise.resolve(true)
-  }
+  fun discardIncomingPack(promise: Promise) = resolveTrue(promise) { IncomingPack.discard(reactContext) }
 
   // ---- Sharing and WhatsApp ----
 
@@ -454,19 +404,19 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getAppearanceMode(promise: Promise) = promise.resolve(OverlayPrefs.getAppearanceMode(reactContext))
 
   @ReactMethod
-  fun setAppearanceMode(mode: String, promise: Promise) {
-    OverlayPrefs.setAppearanceMode(reactContext, mode)
-    promise.resolve(true)
-  }
+  fun setAppearanceMode(
+    mode: String,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setAppearanceMode(reactContext, mode) }
 
   @ReactMethod
   fun isOnboardingDone(promise: Promise) = promise.resolve(OverlayPrefs.isOnboardingDone(reactContext))
 
   @ReactMethod
-  fun setOnboardingDone(done: Boolean, promise: Promise) {
-    OverlayPrefs.setOnboardingDone(reactContext, done)
-    promise.resolve(true)
-  }
+  fun setOnboardingDone(
+    done: Boolean,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setOnboardingDone(reactContext, done) }
 
   @ReactMethod
   fun isHapticsEnabled(promise: Promise) = promise.resolve(OverlayPrefs.isHapticsEnabled(reactContext))
@@ -476,21 +426,41 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getAppValue(key: String, promise: Promise) = promise.resolve(OverlayPrefs.getAppValue(reactContext, key))
 
   @ReactMethod
-  fun setAppValue(key: String, value: String?, promise: Promise) {
-    OverlayPrefs.setAppValue(reactContext, key, value)
-    promise.resolve(true)
-  }
+  fun setAppValue(
+    key: String,
+    value: String?,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setAppValue(reactContext, key, value) }
 
   @ReactMethod
-  fun setHapticsEnabled(enabled: Boolean, promise: Promise) {
-    OverlayPrefs.setHapticsEnabled(reactContext, enabled)
-    promise.resolve(true)
-  }
+  fun setHapticsEnabled(
+    enabled: Boolean,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setHapticsEnabled(reactContext, enabled) }
 
   /** Fire-and-forget haptic (see HapticSpecs); the JS side checks the "Vibration" switch. */
   @ReactMethod
   fun haptic(kind: String) {
     haptics.play(kind)
+  }
+
+  /** "Nur bestimmte Apps": app names from screenshots already on the phone. */
+  @ReactMethod
+  fun getScreenshotApps(promise: Promise) = async(promise, "SCREENSHOT_APPS_ERR") {
+    Arguments.fromList(ScreenshotApps.fromGallery(reactContext))
+  }
+
+  /** Installed version name/code and whether the Play Store installed the app ("Update laden" hint). */
+  @ReactMethod
+  fun getAppVersion(promise: Promise) {
+    val v = SystemCalls.appVersion(reactContext)
+    promise.resolve(
+      Arguments.createMap().apply {
+        putString("name", v.name)
+        putInt("code", v.code)
+        putBoolean("fromStore", v.fromStore)
+      },
+    )
   }
 
   /** Tab a widget asked for ("create" / "packs"), cleared on read; null if none. */

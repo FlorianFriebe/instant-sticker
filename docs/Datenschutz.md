@@ -41,6 +41,16 @@ dann selbst eine App und einen Empfänger auswählst.
   Dein Bild verlässt dabei nicht das Handy. Google kann dabei technische Daten wie bei jedem Download
   über die Play-Dienste erfassen.
 
+- **Android-Backup (Google):** Deine Packs sind Teil der automatischen Sicherung von Android. Ist sie
+  auf deinem Handy eingeschaltet, speichert Android sie verschlüsselt in deinem Google-Konto (höchstens
+  25 MB) und spielt sie bei einer Neuinstallation oder einem neuen Handy zurück. Einstellungen,
+  Aufnahmen-Inbox und Fehlerbericht sind davon ausgenommen. Ausschalten kannst du das in den
+  Android-Einstellungen unter Google → Sicherung.
+- **Update-Hinweis (GitHub):** Wurde die App nicht über den Play Store installiert, fragt sie beim Start
+  und höchstens alle sechs Stunden bei GitHub nach, ob es eine neuere Version gibt. Dabei sieht GitHub
+  wie bei jedem Seitenaufruf deine IP-Adresse und die Uhrzeit; die App schickt keine weiteren Daten mit.
+  Es gilt die Datenschutzerklärung von GitHub. Bei Installation über den Play Store entfällt die Abfrage.
+
 Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Daten.
 
 ## Berechtigungen
@@ -49,10 +59,10 @@ Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Dat
 | :--- | :--- |
 | Fotos und Videos | Galerie in der App, Vorlagen für Sticker, Sticker-Fang |
 | Mitteilungen | Hinweis „Sticker-Fang an“ und „Tippen zum Zuschneiden“ |
-| Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast |
+| Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast; ein bewegter Sticker wird fertig gespeichert, auch wenn du die App verlässt |
 | Über anderen Apps einblenden (optional) | neue Aufnahme sofort im Editor öffnen, wenn du das in den Einstellungen einschaltest |
 | Vibration | dezentes Feedback (in den Einstellungen abschaltbar) |
-| Internet | technische Voraussetzung, z. B. für Links in den Play Store; die App sendet selbst keine Daten |
+| Internet | Update-Hinweis von GitHub (nicht bei Play-Store-Installation), Links in den Play Store; die App sendet sonst keine Daten |
 
 Du kannst jede Berechtigung jederzeit in den Android-Einstellungen entziehen.
 

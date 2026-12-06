@@ -149,4 +149,3 @@ export function useMemeTexts(startWithText = false) {
   };
 }
 
-export type MemeTexts = ReturnType<typeof useMemeTexts>;

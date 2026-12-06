@@ -48,7 +48,7 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}', 'App.tsx'],
-    ignores: ['src/motion/**', 'src/theme.ts'],
+    ignores: ['src/motion/**', 'src/theme.ts', 'src/tokens/**'],
     rules: designRules,
   },
   {

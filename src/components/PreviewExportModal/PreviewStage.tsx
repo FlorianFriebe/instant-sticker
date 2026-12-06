@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { StickerFrames } from './StickerFrames';
+import { previewProgressText, useExportProgress } from './useExportProgress';
+
+/** Line under the spinner; mounted only while the preview renders, so it starts empty each time. */
+function PreviewProgressText({ style }: { style: StyleProp<TextStyle> }) {
+  const progress = useExportProgress();
+  return <Text style={style}>{previewProgressText(progress)}</Text>;
+}
 
 interface PreviewStageProps {
   frames: string[];
@@ -40,11 +47,7 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
         {loading || frames.length === 0 ? (
           <View style={styles.loadingWrap}>
             <ActivityIndicator color={colors.accent} size="large" />
-            {isAnimated && (
-              <Text style={[styles.loadingText, { color: colors.textSecondary }]}>
-                Rendere Vorschau…
-              </Text>
-            )}
+            {isAnimated && <PreviewProgressText style={[styles.loadingText, { color: colors.textSecondary }]} />}
           </View>
         ) : (
           <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={Math.round(stage * STICKER_RATIO)} />
@@ -83,6 +86,8 @@ const styles = StyleSheet.create({
   loadingText: {
     fontFamily: Fonts.medium,
     fontSize: FontSize.sm,
+    textAlign: 'center',
+    paddingHorizontal: Space.md,
   },
   pills: {
     flexDirection: 'row',

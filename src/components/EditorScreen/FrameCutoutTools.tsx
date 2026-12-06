@@ -55,7 +55,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
             {on ? 'Hintergrund wird entfernt' : 'Hintergrund entfernen'}
           </Text>
           <Text style={[styles.sub, { color: on ? colors.inverseText : colors.textSecondary }]}>
-            Jedes Bild einzeln, beim Speichern. Dauert etwas länger.
+            Jedes Bild einzeln, in Vorschau und beim Speichern. Der Fortschritt steht dort.
           </Text>
         </View>
       </PressableScale>

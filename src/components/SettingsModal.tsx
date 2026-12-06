@@ -131,7 +131,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <SettingsRow
                   icon={<CloudArrowUp size={18} color={iconColor} weight="bold" />}
                   title="Alle Packs sichern"
-                  subtitle={backup.busy === 'export' ? 'Wird gesichert …' : 'Eine Datei mit allen Packs, z. B. für Google Drive oder ein neues Handy.'}
+                  subtitle={backup.busy === 'export' ? 'Wird gesichert …' : 'Läuft automatisch im Google-Backup des Handys. Hier zusätzlich als eine Datei.'}
                   right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
                   onPress={backup.busy ? undefined : () => void backup.exportAll()}
                 />
