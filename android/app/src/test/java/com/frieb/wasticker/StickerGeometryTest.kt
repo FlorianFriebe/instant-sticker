@@ -255,7 +255,10 @@ class StickerGeometryTest {
   @Test
   fun samplesToleranceIgnoresNoiseButNotMotion() {
     val a = IntArray(100) { 0xFF808080.toInt() }
-    val noisy = a.copyOf().also { it[3] = 0xFF848080.toInt(); it[50] = 0xFF807C80.toInt() }
+    val noisy = a.copyOf().also {
+      it[3] = 0xFF848080.toInt()
+      it[50] = 0xFF807C80.toInt()
+    }
     assertTrue(StickerGeometry.samplesNearlyEqual(a, noisy))
     val moved = a.copyOf().also { for (i in 0 until 5) it[i] = 0xFFFFFFFF.toInt() }
     assertTrue(!StickerGeometry.samplesNearlyEqual(a, moved))
