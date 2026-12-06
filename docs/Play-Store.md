@@ -79,6 +79,9 @@ Vorschlag für die Screenshots: Erstellen-Tab mit Inbox, Editor Zuschnitt, Edito
 | Verschlüsselung bei Übertragung | entfällt, keine Übertragung |
 | Kann der Nutzer Daten löschen lassen? | Ja: in der App löschen oder App deinstallieren |
 
+Hinweis: Der Update-Hinweis von GitHub (`src/app/useUpdateCheck.ts`) fragt nicht, wenn der Play Store
+die App installiert hat (`getAppVersion().fromStore`); Play-Installationen bekommen Updates nur über Play.
+
 Hinweis: Das ML-Kit-Modell zum Freistellen kommt über die Google-Play-Dienste; Google ML Kit
 (on-device) sendet laut Google keine Bilder. Vor dem Absenden den aktuellen Stand der
 [ML-Kit-Datenoffenlegung](https://developers.google.com/ml-kit/android-data-disclosure) prüfen.

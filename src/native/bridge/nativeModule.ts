@@ -1,6 +1,7 @@
 /** The raw native module `WaStickerModule` and its method signatures (see WaStickerModule.kt). */
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import type {
+  AppVersion,
   AppearanceMode,
   BrushStroke,
   CreateStickerResult,
@@ -69,6 +70,7 @@ export interface NativeWaStickerModuleType {
   updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;
   getAppearanceMode(): Promise<string>;
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
+  getAppVersion(): Promise<AppVersion>;
   isOnboardingDone(): Promise<boolean>;
   setOnboardingDone(done: boolean): Promise<boolean>;
   getAppValue(key: string): Promise<string | null>;
