@@ -115,6 +115,13 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // "Home" / "Zum Pack": the sheet empties first, then the editor closes a frame later.
+  // Closing the modal with its content still in place left a grey ghost of the pack chip on screen.
+  const [leaving, setLeaving] = useState(false);
+  const leave = (go: () => void) => {
+    setLeaving(true);
+    requestAnimationFrame(go);
+  };
   const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playback === 'once');
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
@@ -135,6 +142,15 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     setNewPackName('');
     setCreatingPack(false);
   };
+
+  if (leaving) {
+    // Same Modal element as below, so React keeps the window and only drops its content.
+    return (
+      <Modal visible={visible} animationType="slide" statusBarTranslucent navigationBarTranslucent>
+        <View style={[styles.root, { backgroundColor: colors.bg }]} />
+      </Modal>
+    );
+  }
 
   return (
     <Modal
@@ -221,7 +237,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
             onCancel={() => setConfirmDiscard(false)}
             onDiscard={() => {
               setConfirmDiscard(false);
-              onDoneHome();
+              leave(onDoneHome);
             }}
           />
 
@@ -239,8 +255,11 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                     originalDeleted={originalDeleted}
                     onOpenWhatsApp={onOpenWhatsApp}
                     onAddToWhatsApp={() => onActivatePack(saveResult.packIdentifier)}
-                    onHome={onDoneHome}
-                    onOpenPack={() => onDoneOpenPack(saveResult.packIdentifier)}
+                    onHome={() => leave(onDoneHome)}
+                    onOpenPack={() => {
+                      const packId = saveResult.packIdentifier;
+                      leave(() => onDoneOpenPack(packId));
+                    }}
                     onDeleteOriginal={onDeleteOriginal}
                   />
                 ) : (

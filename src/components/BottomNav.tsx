@@ -12,6 +12,8 @@ export type MainTab = 'create' | 'packs';
 interface BottomNavProps {
   active: MainTab;
   onSelect: (tab: MainTab) => void;
+  /** Tap on the tab that is already open: "Erstellen" scrolls to the top, "Packs" goes back to all packs. */
+  onReselect?: (tab: MainTab) => void;
 }
 
 const ITEM_HEIGHT = 48;
@@ -39,7 +41,7 @@ export const MAIN_TABS: MainTab[] = TABS.map((t) => t.id);
  * The orange selection glides (and stretches) to the new tab with a spring and a
  * tick; it can also be dragged across, with resistance past the ends.
  */
-export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect }) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onReselect }) => {
   const { colors } = useTheme();
   const selection = useSlidingIndicator(MAIN_TABS, active);
   const drag = useDragToSelect({
@@ -64,8 +66,8 @@ export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect }) => {
                 key={id}
                 onLayout={selection.onItemLayout(id)}
                 onPress={() => {
-                  if (on) return;
-                  onSelect(id);
+                  if (on) onReselect?.(id);
+                  else onSelect(id);
                 }}
                 accessibilityRole="tab"
                 accessibilityState={{ selected: on }}

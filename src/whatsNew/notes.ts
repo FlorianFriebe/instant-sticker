@@ -106,4 +106,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Erkannter Rahmen sitzt ein paar Pixel weiter innen, ohne hellen Rand',
     ],
   },
+  {
+    id: 13,
+    date: '2026-12-07',
+    items: [
+      'Unten zweimal tippen: Galerie springt nach oben, Packs zur Übersicht',
+      'Pack öffnet schneller, ohne grauen Fleck nach dem Speichern',
+      'Filter-Leiste läuft weich vor dem Filter-Knopf aus',
+    ],
+  },
 ];
