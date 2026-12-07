@@ -86,5 +86,10 @@ export function useAppBootstrap({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [refreshPacks, refreshInboxAndSettings]);
 
-  return { showOnboarding, finishOnboarding: () => setShowOnboarding(false) };
+  return {
+    showOnboarding,
+    finishOnboarding: () => setShowOnboarding(false),
+    /** "Einführung ansehen" in the settings. */
+    replayOnboarding: () => setShowOnboarding(true),
+  };
 }

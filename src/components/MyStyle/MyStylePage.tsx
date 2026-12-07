@@ -22,8 +22,10 @@ interface MyStylePageProps {
   visible: boolean;
   /** Saved style, or the sticker's values when nothing is saved yet. */
   initial: MyStyle;
-  /** The sticker's current values. */
-  fromSticker: () => MyStyle;
+  /** The sticker's current values; left out in the settings, where no sticker is open. */
+  fromSticker?: () => MyStyle;
+  /** Settings only: forget the saved style ("Löschen"). */
+  onDelete?: () => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
   onSave: (style: MyStyle) => void;
@@ -37,6 +39,7 @@ export const MyStylePage: React.FC<MyStylePageProps> = ({ visible, initial, ...r
 function PageBody({
   initial,
   fromSticker,
+  onDelete,
   recentColors,
   onRememberColor,
   onSave,
@@ -161,12 +164,16 @@ function PageBody({
               ))}
             </ScrollView>
             <View style={styles.footer}>
-              <Button
-                label="Vom Sticker übernehmen"
-                variant="secondary"
-                onPress={() => setDraft({ ...fromSticker(), parts: draft.parts })}
-                style={styles.flex}
-              />
+              {fromSticker ? (
+                <Button
+                  label="Vom Sticker übernehmen"
+                  variant="secondary"
+                  onPress={() => setDraft({ ...fromSticker(), parts: draft.parts })}
+                  style={styles.flex}
+                />
+              ) : onDelete ? (
+                <Button label="Löschen" variant="secondary" onPress={onDelete} style={styles.flex} />
+              ) : null}
               <Button label="Speichern" onPress={() => onSave(draft)} style={styles.flex} />
             </View>
           </SafeAreaView>

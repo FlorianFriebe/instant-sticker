@@ -60,6 +60,17 @@ export const DEFAULT_STYLE_PARTS: Record<StylePart, boolean> = {
 
 export const MY_STYLE_KEY = 'myStyle';
 
+/** A new sticker's own values (see useEditorSettings): the start for "Mein Stil" from the settings. */
+export const DEFAULT_MY_STYLE: MyStyle = {
+  aspectLock: 'free',
+  cornerRadiusRatio: 0.105,
+  borderWidthPx: 0,
+  borderColor: '#FFFFFF',
+  textStyle: DEFAULT_TEXT_STYLE,
+  look: NEUTRAL_LOOK,
+  parts: DEFAULT_STYLE_PARTS,
+};
+
 const HEX = /^#[0-9A-Fa-f]{6}$/;
 const ASPECT = /^\d{1,2}:\d{1,2}$/;
 const FILTERS = new Set<LookFilter>(LOOK_FILTERS.map((f) => f.value));

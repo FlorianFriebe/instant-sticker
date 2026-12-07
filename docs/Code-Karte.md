@@ -32,7 +32,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs.
 - `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce (stepped backwards, the player cannot play in reverse) or once (holds the last …
-- `SettingsModal.tsx` – "Einstellungen": appearance, vibration, Sticker-Fang, quick tile, backups and the crash log.
 - `SettingsRow.tsx` – One row in a settings card: icon tile, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
@@ -206,6 +205,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MyStyleRow.tsx` – One setting in the "Mein Stil" overview: name, value, switch; tap opens its control.
 - `StylePreview.tsx` – Sample sticker on top of "Mein Stil": format, corners, outline and text look as "Anwenden" would set them.
 - `stylePreviewMath.ts` – Sample sticker on the "Mein Stil" page: its size per format and which values it shows.
+- `useSavedMyStyle.ts` – Reloads whenever [visible] turns true (the settings open), so edits from the editor show up.
 
 ### `src/components/Onboarding/`
 
@@ -277,6 +277,21 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms).
+
+### `src/components/Settings/`
+
+- `AboutSection.tsx` – Settings section "ÜBER DIE APP": installed version, the news again and "Nach Update suchen".
+- `CatchSection.tsx` – Settings section "STICKER-FANG": open right away, the catch rules and the quick tile.
+- `DesignSection.tsx` – Settings section "DESIGN": light/dark/system and the vibration switch.
+- `EditorSection.tsx` – Settings section "EDITOR": start/end detection for screen recordings and "Mein Stil".
+- `HelpSection.tsx` – Settings section "HILFE": replay the intro, the guide in the wiki, the crash report and privacy.
+- `PacksSection.tsx` – Settings section "PACKS": creator name, backup and restore, storage used and emptying the cache.
+- `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
+- `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the orange switch.
+- `index.tsx` – "Einstellungen": Sticker-Fang first, then packs, editor, design, help and "Über die App".
+- `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
+- `usePublisherName.ts` – Reloads when the settings open; [save] stores the cleaned-up name (empty = back to "Instant Sticker").
+- `useStorageUsage.ts` – "Speicherplatz": measures packs and cache when the settings open and empties the cache on request.
 
 ### `src/components/share/`
 
@@ -424,6 +439,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest plus the sticker WebPs (and optionally the tray icon).
 - `PackBackup.kt` – "Alle Packs sichern": one ZIP that holds every pack as its own pack file ([PackArchive]) plus a small index.
 - `PackIndexJson.kt` – The JSON format of packs_index.json (all packs and their sticker entries).
+- `PackPublisher.kt` – "Dein Name" from the settings: the creator name WhatsApp shows under every pack.
 - `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
@@ -460,3 +476,4 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `HapticSpecs.kt` – What each semantic haptic feels like (see src/motion/haptics.ts).
 - `StickerHaptics.kt` – Plays [HapticSpecs] on the vibration motor.
 - `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.
+- `StorageUsage.kt` – "Speicherplatz" in the settings: how much the packs and the cache take, and emptying the cache.

@@ -10,6 +10,7 @@ import type {
   LoadedMedia,
   MemeTextLayout,
   OverlaySettings,
+  StorageUsage,
   PackShareMode,
   PreviewRenderResult,
   ShareFormat,
@@ -76,6 +77,8 @@ export interface NativeWaStickerModuleType {
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   getAppVersion(): Promise<AppVersion>;
   getScreenshotApps(): Promise<string[]>;
+  getStorageUsage(): Promise<StorageUsage>;
+  clearCache(): Promise<number>;
   isOnboardingDone(): Promise<boolean>;
   setOnboardingDone(done: boolean): Promise<boolean>;
   getAppValue(key: string): Promise<string | null>;

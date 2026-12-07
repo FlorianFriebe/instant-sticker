@@ -8,6 +8,8 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.packs.PackPublisher
 import com.frieb.wasticker.packs.StickerPackStore
 import java.io.File
 import java.io.FileNotFoundException
@@ -107,12 +109,14 @@ class StickerContentProvider : ContentProvider() {
       ANIMATED_STICKER_PACK
     )
     val cursor = MatrixCursor(columns)
+    // "Dein Name" from the settings replaces each pack's stored publisher.
+    val savedPublisher = context?.let { OverlayPrefs.getAppValue(it, PackPublisher.KEY) }
     for (p in packs) {
       cursor.addRow(
         arrayOf<Any>(
           p.identifier,
           p.name,
-          p.publisher,
+          PackPublisher.resolve(savedPublisher, p.publisher),
           p.trayImageFile,
           "",
           "",

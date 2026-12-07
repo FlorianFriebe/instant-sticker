@@ -132,6 +132,12 @@ export interface AppVersion {
   fromStore: boolean;
 }
 
+/** "Speicherplatz" in the settings, in bytes. */
+export interface StorageUsage {
+  packsBytes: number;
+  cacheBytes: number;
+}
+
 /** Normalized crop rectangle in [0..1] relative to original media width/height */
 export interface NormalizedCrop {
   x: number;

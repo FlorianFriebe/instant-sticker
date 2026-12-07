@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import type { AspectLock, LoadedMedia, NormalizedCrop } from '../../types';
 import {
   type Box,
@@ -124,15 +125,18 @@ export function useCropGestures({
     applyViewTf(clampPan(targetZ, panX, panY));
   };
 
-  // Leaving the crop tab: glide to a view where the crop fills the canvas.
+  // Leaving the crop tab: glide to a view where the crop fills the canvas
+  // (jumps there when the phone's "Animationen entfernen" is on).
+  const reduceMotion = useReducedMotion();
   useEffect(() => {
     if (!fitToCrop || baseBox.width <= 0 || baseBox.height <= 0) return;
     const from = viewTfRef.current;
     const to = fitViewToCrop(crop, baseBox, containerSize, FIT_FILL);
+    const duration = reduceMotion ? 0 : FIT_MS;
     const startedAt = Date.now();
     let frame = 0;
     const step = () => {
-      const t = Math.min(1, (Date.now() - startedAt) / FIT_MS);
+      const t = duration > 0 ? Math.min(1, (Date.now() - startedAt) / duration) : 1;
       const k = 1 - (1 - t) * (1 - t) * (1 - t);
       const next = {
         zoom: from.zoom + (to.zoom - from.zoom) * k,
@@ -145,7 +149,7 @@ export function useCropGestures({
     };
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
-  }, [fitToCrop, crop, baseBox, containerSize]);
+  }, [fitToCrop, crop, baseBox, containerSize, reduceMotion]);
 
   const resetZoom = () => {
     applyViewTf({ zoom: 1, panX: 0, panY: 0 });

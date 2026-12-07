@@ -48,10 +48,17 @@ export function useWhatsNew(showOnboarding: boolean | null) {
     };
   }, [showOnboarding]);
 
+  /** "Neuigkeiten" in the settings: the newest bullets again, seen or not. */
+  const showRecent = useCallback(() => {
+    WaStickerBridge.getAppVersion()
+      .catch(() => null)
+      .then((version) => setNote({ versionName: version?.name ?? null, items: unseenItems(WHATS_NEW, 0, false) }));
+  }, []);
+
   const close = useCallback(() => {
     markSeen();
     setNote(null);
   }, []);
 
-  return { note, close };
+  return { note, close, showRecent };
 }

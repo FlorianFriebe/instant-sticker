@@ -48,7 +48,8 @@ object StickerPackStore {
     val stickerFile: File
   )
 
-  private fun rootDir(context: Context): File =
+  /** Folder holding every pack (also measured for "Speicherplatz"). */
+  fun rootDir(context: Context): File =
     File(context.filesDir, ROOT_DIR_NAME).apply { if (!exists()) mkdirs() }
 
   fun packDir(context: Context, packId: String): File =

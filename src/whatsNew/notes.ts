@@ -73,4 +73,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Beim Freistellen zeigt das Bild, dass gerade gearbeitet wird',
     ],
   },
+  {
+    id: 9,
+    date: '2026-12-07',
+    items: [
+      'Einstellungen: dein Name unter den Packs in WhatsApp',
+      'Einstellungen: Speicherplatz sehen und Zwischenspeicher leeren',
+      'Einstellungen: Mein Stil, Neuigkeiten, Update-Suche und Einführung',
+    ],
+  },
 ];
