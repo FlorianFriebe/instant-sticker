@@ -56,7 +56,7 @@ async function callAll(bridge: Bridge) {
 }
 
 /** Wrappers that build their native options from a full style object; dummy args cannot fill them. */
-const NEEDS_FULL_OPTIONS = ['createAndAddSticker', 'layoutMemeText', 'refineCutout', 'renderStickerPreview'];
+const NEEDS_FULL_OPTIONS = ['createAndAddSticker', 'layoutMemeText', 'prepareSticker', 'refineCutout', 'renderStickerPreview'];
 
 describe('WaStickerBridge on a native module', () => {
   it('forwards every other wrapper to the native method of the same name', async () => {

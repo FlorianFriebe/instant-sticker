@@ -23,6 +23,24 @@ import type {
 } from '../../types';
 import type { NativeMemeText, NativeStyleOptions } from './nativeStyle';
 
+/** How a sticker looks and moves, in the flat keys WaStickerModule.kt reads (no pack, no emojis). */
+export type NativeStickerJob = {
+  uri: string;
+  kind: string;
+  cropX: number;
+  cropY: number;
+  cropWidth: number;
+  cropHeight: number;
+  cornerRadiusRatio: number;
+  borderStyle: string;
+  borderWidthPx: number;
+} & NativeStyleOptions & {
+  trimStartMs: number;
+  trimEndMs: number;
+  speedMultiplier: number;
+  playback: string;
+};
+
 export interface NativeWaStickerModuleType {
   getInitialSharedMedia(): Promise<LoadedMedia | null>;
   clearSharedMedia(): Promise<boolean>;
@@ -95,21 +113,9 @@ export interface NativeWaStickerModuleType {
   extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia>;
   orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia>;
   cancelStickerExport(): Promise<boolean>;
-  createAndAddSticker(options: {
-    uri: string;
-    kind: string;
-    cropX: number;
-    cropY: number;
-    cropWidth: number;
-    cropHeight: number;
-    cornerRadiusRatio: number;
-    borderStyle: string;
-    borderWidthPx: number;
-  } & NativeStyleOptions & {
-    trimStartMs: number;
-    trimEndMs: number;
-    speedMultiplier: number;
-    playback: string;
+  prepareSticker(options: NativeStickerJob): Promise<boolean>;
+  discardPreparedSticker(): Promise<boolean>;
+  createAndAddSticker(options: NativeStickerJob & {
     emojis: string[];
     targetPackIdentifier?: string;
     replaceFileName?: string;
