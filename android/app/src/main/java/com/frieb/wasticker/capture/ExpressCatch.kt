@@ -19,27 +19,30 @@ import com.frieb.wasticker.packs.addEncodedSticker
 import com.frieb.wasticker.render.WebpStickerEngine
 
 /**
- * "Express-Fang": a caught screenshot becomes a sticker right away, with the auto crop and
- * rounded corners, in the pack "Sticker-Fang". A notice offers "Bearbeiten" and "Rückgängig".
+ * "Express-Fang": a caught screenshot becomes a sticker right away, with the auto crop and the
+ * look of "Mein Stil" (else rounded corners), in the pack "Sticker-Fang". A notice offers "Bearbeiten" and "Rückgängig".
  */
 internal object ExpressCatch {
   const val PACK_NAME = "Sticker-Fang"
   private const val CHANNEL = "express_catch"
   private const val NOTIF_ID = 49320
-  private const val CORNER_RATIO = 0.105f
   private const val EMOJI = "😂"
 
   /** Saves [uri] as a sticker; false when it failed (the caller then falls back to the inbox). */
   fun save(context: Context, uri: Uri): Boolean = try {
     val crop = SmartCropDetector.detectForUri(context, uri, "image")
+    // "Mein Stil" (its switched-on rounding, outline and look), else the fixed rounding.
+    val style = ExpressStyle.parse(OverlayPrefs.getAppValue(context, ExpressStyle.KEY))
     val spec = WebpStickerEngine.CropStyleSpec(
       cropX = crop.x,
       cropY = crop.y,
       cropWidth = crop.width,
       cropHeight = crop.height,
-      cornerRadiusRatio = CORNER_RATIO,
-      borderStyle = "none",
-      borderWidthPx = 0
+      cornerRadiusRatio = style.cornerRadiusRatio,
+      borderStyle = style.borderStyle,
+      borderWidthPx = style.borderWidthPx,
+      borderColor = style.borderColor,
+      look = style.look
     )
     val encoded = WebpStickerEngine.createStaticSticker(context, uri, spec)
     val outcome = try {

@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.Rect
 import android.graphics.RectF
@@ -38,26 +39,60 @@ object TrayIcons {
     bmp.recycle()
   }
 
-  fun generatePlaceholderWebp(destFile: File, index: Int, animated: Boolean) {
-    val bmp1 = drawBadgeBitmap(StickerGeometry.STICKER_SIZE, "#$index")
-    if (!animated) {
-      val bytes = WebpStickerEngine.compressSingleWebp(bmp1, 75)
-      destFile.writeBytes(bytes)
-      bmp1.recycle()
-    } else {
-      val bmp2 = drawBadgeBitmap(StickerGeometry.STICKER_SIZE, "#$index •")
-      val f1 = WebpAnimMuxer.extractFrameSubChunks(WebpStickerEngine.compressSingleWebp(bmp1, 70), 400)
-      val f2 = WebpAnimMuxer.extractFrameSubChunks(WebpStickerEngine.compressSingleWebp(bmp2, 70), 400)
-      val muxed = WebpAnimMuxer.muxAnimatedWebp(
-        listOf(f1, f2),
-        StickerGeometry.STICKER_SIZE,
-        StickerGeometry.STICKER_SIZE,
-        0
-      )
-      destFile.writeBytes(muxed)
-      bmp1.recycle()
-      bmp2.recycle()
+  /**
+   * Stand-in for a sticker a new pack does not have yet (WhatsApp needs 3): a calm, half-transparent
+   * sticker shape with a peeled corner, no number. Animated packs get two identical frames.
+   */
+  fun generatePlaceholderWebp(destFile: File, animated: Boolean) {
+    val bmp = drawPlaceholderBitmap(StickerGeometry.STICKER_SIZE)
+    try {
+      if (!animated) {
+        destFile.writeBytes(WebpStickerEngine.compressSingleWebp(bmp, 80))
+      } else {
+        val frame = WebpAnimMuxer.extractFrameSubChunks(WebpStickerEngine.compressSingleWebp(bmp, 80), 500)
+        val muxed = WebpAnimMuxer.muxAnimatedWebp(
+          listOf(frame, frame.copy()),
+          StickerGeometry.STICKER_SIZE,
+          StickerGeometry.STICKER_SIZE,
+          0
+        )
+        destFile.writeBytes(muxed)
+      }
+    } finally {
+      bmp.recycle()
     }
+  }
+
+  /** Rounded square in a soft grey with its top-right corner folded over. */
+  private fun drawPlaceholderBitmap(size: Int): Bitmap {
+    val bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bmp)
+    val pad = size * 0.2f
+    val r = size * 0.12f
+    val fold = size * 0.18f
+    val right = size - pad
+    val body = Path().apply {
+      addRoundRect(RectF(pad, pad, right, size - pad), r, r, Path.Direction.CW)
+      // Cut the corner that is peeled off.
+      op(
+        Path().apply {
+          moveTo(right - fold, pad - 1f)
+          lineTo(right + 1f, pad - 1f)
+          lineTo(right + 1f, pad + fold)
+          close()
+        },
+        Path.Op.DIFFERENCE
+      )
+    }
+    canvas.drawPath(body, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(110, 160, 160, 160) })
+    val flap = Path().apply {
+      moveTo(right - fold, pad)
+      lineTo(right, pad + fold)
+      lineTo(right - fold, pad + fold)
+      close()
+    }
+    canvas.drawPath(flap, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(150, 210, 210, 210) })
+    return bmp
   }
 
   private fun drawBadgeBitmap(size: Int, label: String): Bitmap {

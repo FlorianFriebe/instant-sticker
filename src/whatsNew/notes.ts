@@ -123,4 +123,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Animierte Sticker sind schärfer, Text auf Bild-Stickern gestochen scharf',
     ],
   },
+  {
+    id: 15,
+    date: '2026-12-07',
+    items: [
+      'Express-Fang speichert Screenshots in deinem Stil',
+      'Als GIF geteilt: echte Farben und glatte Ecken',
+      'Neue Packs zeigen in WhatsApp ruhige Platzhalter statt Nummern',
+    ],
+  },
 ];
