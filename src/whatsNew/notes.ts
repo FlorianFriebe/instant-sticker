@@ -55,6 +55,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 6,
     date: '2026-12-07',
     items: [
+      'Zuschnitt: Farbe der Kontur direkt unter der Dicke',
+      'Freistellen: Auto und Stift einzeln oder zusammen einschalten',
+      'Freistellen: Hintergrundfarbe auf Wunsch auch im Sticker',
+    ],
+  },
+  {
+    id: 7,
+    date: '2026-12-07',
+    items: [
       'GIFs und Videos: Hintergrund entfernen siehst du sofort im Editor',
       'Beim Freistellen zeigt das Bild, dass gerade gearbeitet wird',
     ],

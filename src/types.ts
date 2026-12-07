@@ -187,6 +187,8 @@ export interface StickerStyleConfig {
   cutoutFrames: boolean;
   /** With a cut-out: sticker outline around the subject in the border colour. */
   subjectOutline: boolean;
+  /** With a cut-out: "#AARRGGBB" filled behind the subject in the sticker, or null. */
+  cutoutBackground: string | null;
   look: LookSettings;
   strokes: PaintStroke[];
   trimStartMs: number;

@@ -143,4 +143,23 @@ class WebpStickerEngineRenderTest {
       assertTrue("outline at $deg° ($hits px)", hits in 5..20)
     }
   }
+
+  @Test
+  fun cutoutBackgroundFillsBehindTheSubjectOnly() {
+    // Red disc on a transparent square; a half-transparent blue background behind it.
+    val src = Bitmap.createBitmap(400, 400, Bitmap.Config.ARGB_8888)
+    for (y in 0 until 400) {
+      for (x in 0 until 400) {
+        if (Math.hypot(x - 200.0, y - 200.0) <= 120.0) src.setPixel(x, y, red)
+      }
+    }
+    val blue = Color.argb(128, 0, 0, 255)
+    val out = render(src, spec(cutout = true).copy(cutoutBackground = blue))
+    assertTrue("subject stays on top", isRed(out.getPixel(256, 256)))
+    val corner = out.getPixel(6, 6)
+    assertTrue("corner is the background", Color.blue(corner) > 200 && Color.alpha(corner) in 120..136)
+
+    val plain = render(src, spec(cutout = true))
+    assertTrue("without background the corner stays empty", isTransparent(plain.getPixel(6, 6)))
+  }
 }

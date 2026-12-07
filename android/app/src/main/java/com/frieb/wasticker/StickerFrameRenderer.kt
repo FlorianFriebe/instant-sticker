@@ -68,6 +68,10 @@ object StickerFrameRenderer {
     LookColors.matrix(spec.look)?.let { imgPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix(it)) }
     val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
 
+    if (spec.cutout && spec.cutoutBackground != null) {
+      canvas.drawRect(dstRect, Paint().apply { color = spec.cutoutBackground })
+    }
+
     if (outlineRadius > 0f) {
       drawSubjectOutline(canvas, source, srcRect, dstRect, outlineRadius, stickerBorderColor(spec))
     }
