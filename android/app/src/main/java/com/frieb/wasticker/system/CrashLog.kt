@@ -3,6 +3,7 @@ package com.frieb.wasticker.system
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import com.frieb.wasticker.BuildConfig
 import java.io.File
 
 /**

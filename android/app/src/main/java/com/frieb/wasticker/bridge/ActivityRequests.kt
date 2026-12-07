@@ -13,7 +13,11 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.modules.core.PermissionAwareActivity
 import com.facebook.react.modules.core.PermissionListener
+import com.frieb.wasticker.StickerCaptureWatcherService
 import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.media.MediaInspector
+import com.frieb.wasticker.media.SharedBatch
+import com.frieb.wasticker.packs.StickerPackStore
 import java.util.concurrent.ExecutorService
 
 /**

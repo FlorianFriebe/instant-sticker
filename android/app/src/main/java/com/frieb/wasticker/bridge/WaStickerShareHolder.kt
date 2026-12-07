@@ -9,6 +9,7 @@ import com.frieb.wasticker.StickerWidgets
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
 import com.frieb.wasticker.media.NewStickerSources
+import com.frieb.wasticker.packs.IncomingPack
 import java.io.File
 import java.util.concurrent.Executors
 

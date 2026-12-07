@@ -11,6 +11,9 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
+import com.frieb.wasticker.packs.PackBackup
+import com.frieb.wasticker.packs.PackShare
+import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerShare
 import java.io.ByteArrayOutputStream
 import java.io.File
