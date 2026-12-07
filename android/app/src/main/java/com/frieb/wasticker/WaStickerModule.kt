@@ -456,6 +456,19 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     haptics.play(kind)
   }
 
+  /**
+   * No edge back gesture in the band topDp..topDp+heightDp (measureInWindow dp),
+   * left and right; heightDp 0 clears it. Used by the trim strip.
+   */
+  @ReactMethod
+  fun setBackGestureGuard(
+    topDp: Double,
+    heightDp: Double,
+  ) {
+    val activity = reactContext.currentActivity ?: return
+    activity.runOnUiThread { BackGestureGuard.apply(activity.window.decorView, topDp, heightDp) }
+  }
+
   /** "Nur bestimmte Apps": app names from screenshots already on the phone. */
   @ReactMethod
   fun getScreenshotApps(promise: Promise) = async(promise, "SCREENSHOT_APPS_ERR") {

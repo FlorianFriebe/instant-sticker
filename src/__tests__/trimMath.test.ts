@@ -6,6 +6,7 @@ import {
   MAX_CLIP_MS,
   MIN_CLIP_MS,
   moveEdge,
+  pickEdge,
   snapToFrame,
   snapToPlayhead,
 } from '../components/EditorScreen/trimMath';
@@ -43,5 +44,21 @@ describe('trimMath', () => {
     const [s, e] = edgeAtPlayhead('start', 19_900, 0, 5000, 20_000);
     expect(e - s).toBeGreaterThanOrEqual(MIN_CLIP_MS);
     expect(e).toBeLessThanOrEqual(20_000);
+  });
+
+  it('grabs handles towards the middle, not towards the screen edge', () => {
+    // Start handle drawn at 9 (strip start), end handle at 291, 18 px wide.
+    expect(pickEdge(30, 9, 291, 18, 28, 8)).toBe('start');
+    expect(pickEdge(48, 9, 291, 18, 28, 8)).toBeNull();
+    expect(pickEdge(270, 9, 291, 18, 28, 8)).toBe('end');
+    expect(pickEdge(150, 9, 291, 18, 28, 8)).toBeNull();
+    // Outside reach is short.
+    expect(pickEdge(104, 120, 291, 18, 28, 8)).toBe('start');
+    expect(pickEdge(101, 120, 291, 18, 28, 8)).toBeNull();
+  });
+
+  it('gives overlapping reaches to the nearer handle', () => {
+    expect(pickEdge(100, 95, 125, 18, 28, 8)).toBe('start');
+    expect(pickEdge(120, 95, 125, 18, 28, 8)).toBe('end');
   });
 });

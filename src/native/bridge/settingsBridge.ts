@@ -59,6 +59,14 @@ export const settingsBridge = {
     NativeWaSticker?.haptic(kind);
   },
 
+  /**
+   * Turns off Android's edge back gesture (left and right) in a band of the
+   * screen, in measureInWindow dp; heightDp 0 gives it back. No-op outside Android.
+   */
+  setBackGestureGuard(topDp: number, heightDp: number): void {
+    NativeWaSticker?.setBackGestureGuard(topDp, heightDp);
+  },
+
   /** True once the intro was finished or skipped; also true outside Android. */
   /** "Nur bestimmte Apps": app names from screenshots on the phone; [] outside Android. */
   async getScreenshotApps(): Promise<string[]> {
