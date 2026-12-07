@@ -91,4 +91,26 @@ class WebpAnimMuxerTest {
     assertEquals(offset, animated.size)
     assertEquals(listOf("VP8X", "ANIM", "ANMF", "ANMF"), seenChunks)
   }
+
+  @Test
+  fun changedAreaFrameKeepsTheCanvasAndStoresItsRectangle() {
+    val sub = buildSyntheticSingleWebp(byteArrayOf(1, 2, 3, 4))
+    val whole = WebpAnimMuxer.extractFrameSubChunks(sub, 100).copy(keepCanvas = true)
+    val part = whole.copy(x = 4, y = 2, width = 3, height = 5)
+    val animated = WebpAnimMuxer.muxAnimatedWebp(listOf(whole, part), 512, 512, 0)
+    // RIFF(12) + VP8X(18) + ANIM(14) = 44: first ANMF starts there.
+    val first = 44
+    val firstSize = ByteBuffer.wrap(animated, first + 4, 4).order(ByteOrder.LITTLE_ENDIAN).int
+    val second = first + 8 + firstSize + (firstSize and 1)
+    assertEquals("ANMF", String(animated, second, 4, Charsets.US_ASCII))
+    val h = second + 8
+    fun le24(at: Int) = (animated[at].toInt() and 0xFF) or ((animated[at + 1].toInt() and 0xFF) shl 8) or
+      ((animated[at + 2].toInt() and 0xFF) shl 16)
+    assertEquals(2, le24(h)) // x / 2
+    assertEquals(1, le24(h + 3)) // y / 2
+    assertEquals(2, le24(h + 6)) // width - 1
+    assertEquals(4, le24(h + 9)) // height - 1
+    assertEquals(0x02, animated[h + 15].toInt() and 0xFF) // no blend, keep canvas
+    assertEquals(511, le24(first + 8 + 6))
+  }
 }

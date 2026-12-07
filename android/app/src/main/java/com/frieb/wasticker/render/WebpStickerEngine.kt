@@ -10,6 +10,10 @@ import com.frieb.wasticker.media.MediaFrames
 import com.frieb.wasticker.media.SubjectCutout
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.util.concurrent.Callable
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
 
 /**
  * Converts cropped images, GIFs, Animated WebPs, and MP4/WebM screen-recordings
@@ -218,17 +222,7 @@ object WebpStickerEngine {
       if (!decoded.isRecycled) decoded.recycle()
     }
 
-    val qualities = intArrayOf(92, 82, 72, 62, 50, 40, 30, 20)
-    var bestBytes: ByteArray? = null
-    for (q in qualities) {
-      val candidate = compressSingleWebp(rendered, q)
-      bestBytes = candidate
-      if (candidate.size <= MAX_STATIC_BYTES) {
-        break
-      }
-    }
-
-    val finalBytes = bestBytes ?: throw IllegalStateException("WebP-Komprimierung fehlgeschlagen.")
+    val finalBytes = encodeStatic(rendered)
     return EncodedStickerOutput(
       bytes = finalBytes,
       previewBitmap = rendered,
@@ -340,31 +334,57 @@ object WebpStickerEngine {
     val loopCount = StickerGeometry.loopCountFor(playback)
     // "Smooth before sharp": quality drops first, frames only as long as it stays fluid.
     val presets = StickerGeometry.animPresets(played.sumOf { it.second })
+    val pool = Executors.newFixedThreadPool(encodeThreads())
+    var attempt = 0
     var chosenBytes: ByteArray? = null
     var chosenCount = played.size
 
+    /** One real encode with [maxFrames] at [quality]; the progress ring moves on per attempt. */
+    fun encode(maxFrames: Int, quality: Int, phase: String = if (attempt == 0) "encode" else "shrink"): ByteArray {
+      val frames = StickerGeometry.subsampleFrames(played, maxFrames)
+      val thisAttempt = attempt++
+      val bytes = encodeFrames(frames, quality, loopCount, pool) { done, total ->
+        onProgress.report(ExportProgress.encodeFraction(thisAttempt, done, total), phase, done, total)
+      }
+      chosenCount = frames.size
+      return bytes
+    }
+
     try {
-      for ((attempt, preset) in presets.withIndex()) {
-        val subsampled = StickerGeometry.subsampleFrames(played, preset.maxFrames)
-        val phase = if (attempt == 0) "encode" else "shrink"
-        val payloads = subsampled.mapIndexed { i, (bmp, durMs) ->
-          val single = compressSingleWebp(bmp, preset.quality)
-          onProgress.report(
-            ExportProgress.encodeFraction(attempt, i + 1, subsampled.size),
-            phase,
-            i + 1,
-            subsampled.size
-          )
-          WebpAnimMuxer.extractFrameSubChunks(single, durMs)
+      val probe = presets.first()
+      val probeBytes = encode(probe.maxFrames, probe.quality)
+      val probeCount = chosenCount
+      chosenBytes = probeBytes
+      if (probeBytes.size <= MAX_ANIMATED_BYTES) {
+        // Room left under the limit goes into a sharper picture (one more encode at most).
+        val sharper = EncodeBudget.sharperQuality(probeBytes.size, probe.quality, MAX_ANIMATED_BYTES)
+        if (sharper != null) {
+          val sharp = encode(probe.maxFrames, sharper, "encode")
+          if (sharp.size <= MAX_ANIMATED_BYTES) chosenBytes = sharp else chosenCount = probeCount
         }
-        val muxed = WebpAnimMuxer.muxAnimatedWebp(payloads, STICKER_SIZE, STICKER_SIZE, loopCount)
-        chosenBytes = muxed
-        chosenCount = payloads.size
-        if (muxed.size <= MAX_ANIMATED_BYTES) {
-          break
+      } else if (presets.size > 1) {
+        // Jump straight to the preset that should fit instead of trying every step on the way.
+        val jump = EncodeBudget.firstLikelyFit(presets, probeBytes.size, probeCount, MAX_ANIMATED_BYTES) {
+          StickerGeometry.subsampleFrames(played, it.maxFrames).size
+        }
+        var i = jump
+        while (i < presets.size) {
+          val bytes = encode(presets[i].maxFrames, presets[i].quality)
+          chosenBytes = bytes
+          if (bytes.size <= MAX_ANIMATED_BYTES) {
+            // Jumped too far (lots of room left): the step before may fit too and is sharper.
+            if (i == jump && i > 1 && bytes.size < MAX_ANIMATED_BYTES * 0.7) {
+              val count = chosenCount
+              val back = encode(presets[i - 1].maxFrames, presets[i - 1].quality)
+              if (back.size <= MAX_ANIMATED_BYTES) chosenBytes = back else chosenCount = count
+            }
+            break
+          }
+          i++
         }
       }
     } finally {
+      pool.shutdownNow()
       stickerFrames.forEach { (bmp, _) ->
         if (!bmp.isRecycled) bmp.recycle()
       }
@@ -396,6 +416,90 @@ object WebpStickerEngine {
       }
     }
     return out
+  }
+
+  /** Threads for encoding frames side by side; one stays free for the rest of the phone. */
+  private fun encodeThreads(): Int =
+    (Runtime.getRuntime().availableProcessors() - 1).coerceIn(1, 4)
+
+  /**
+   * Encodes [frames] as one animated WebP at [quality]. Each frame stores only the rectangle that
+   * changed ("bewegte Stellen", [FrameDelta]); frames are compressed in parallel on [pool].
+   * [onFrame] runs on this thread, in order, so it may throw to cancel.
+   */
+  private fun encodeFrames(
+    frames: List<Pair<Bitmap, Int>>,
+    quality: Int,
+    loopCount: Int,
+    pool: ExecutorService,
+    onFrame: (done: Int, total: Int) -> Unit
+  ): ByteArray {
+    val w = STICKER_SIZE
+    val h = STICKER_SIZE
+    val current = IntArray(w * h)
+    var shown: IntArray? = null
+    val boxes = frames.map { (bmp, _) ->
+      bmp.getPixels(current, 0, w, 0, 0, w, h)
+      val box = FrameDelta.changedBox(shown, current, w, h)
+      val s = shown
+      if (s == null) shown = current.copyOf() else FrameDelta.apply(s, current, w, box)
+      box
+    }
+    val futures = frames.mapIndexed { i, (bmp, durMs) ->
+      pool.submit(
+        Callable {
+          val box = boxes[i]
+          val whole = box.width == w && box.height == h
+          val region = if (whole) bmp else Bitmap.createBitmap(bmp, box.x, box.y, box.width, box.height)
+          try {
+            WebpAnimMuxer.extractFrameSubChunks(compressSingleWebp(region, quality), durMs).copy(
+              x = box.x,
+              y = box.y,
+              width = box.width,
+              height = box.height,
+              keepCanvas = true
+            )
+          } finally {
+            if (region !== bmp) region.recycle()
+          }
+        }
+      )
+    }
+    val payloads = futures.mapIndexed { i, f ->
+      val payload = try {
+        f.get()
+      } catch (e: ExecutionException) {
+        throw e.cause ?: e
+      }
+      onFrame(i + 1, futures.size)
+      payload
+    }
+    return WebpAnimMuxer.muxAnimatedWebp(payloads, w, h, loopCount)
+  }
+
+  /**
+   * Static sticker bytes: lossless when that fits WhatsApp's 100 KB (text stays crisp), else the
+   * highest lossy quality that fits, else the smallest.
+   */
+  private fun encodeStatic(rendered: Bitmap): ByteArray {
+    val lossless = compressLosslessWebp(rendered)
+    if (lossless.size <= MAX_STATIC_BYTES) return lossless
+    val cache = HashMap<Int, ByteArray>()
+    fun at(q: Int) = cache.getOrPut(q) { compressSingleWebp(rendered, q) }
+    val best = EncodeBudget.highestFitting(20, 95) { at(it).size <= MAX_STATIC_BYTES }
+    return at(best ?: 20)
+  }
+
+  /** Lossless WebP of [bitmap] (quality 100 means lossless before Android 11). */
+  private fun compressLosslessWebp(bitmap: Bitmap): ByteArray {
+    val out = ByteArrayOutputStream(64 * 1024)
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+      bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSLESS, 75, out)
+    } else {
+      @Suppress("DEPRECATION")
+      bitmap.compress(Bitmap.CompressFormat.WEBP, 100, out)
+    }
+    return out.toByteArray()
   }
 
   fun compressSingleWebp(bitmap: Bitmap, quality: Int): ByteArray {
