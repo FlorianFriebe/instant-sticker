@@ -100,3 +100,12 @@ export function edgeAtPlayhead(
   s = Math.max(s, e - MAX_CLIP_MS);
   return [Math.min(s, e - MIN_CLIP_MS), e];
 }
+
+/**
+ * Frame the editor cuts out to preview "Freistellen" on a video or GIF: the middle of
+ * the trimmed clip, rounded to whole frames so small handle moves give the same frame.
+ */
+export function cutoutPreviewMs(startMs: number, endMs: number): number {
+  const mid = (Math.max(0, startMs) + Math.max(startMs, endMs)) / 2;
+  return Math.round(Math.round(mid / FRAME_MS) * FRAME_MS);
+}

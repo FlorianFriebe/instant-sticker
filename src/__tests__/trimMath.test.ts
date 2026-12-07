@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  cutoutPreviewMs,
   edgeAtPlayhead,
   fineZoom,
   frameNumber,
@@ -60,5 +61,17 @@ describe('trimMath', () => {
   it('gives overlapping reaches to the nearer handle', () => {
     expect(pickEdge(100, 95, 125, 18, 28, 8)).toBe('start');
     expect(pickEdge(120, 95, 125, 18, 28, 8)).toBe('end');
+  });
+});
+
+describe('cutoutPreviewMs', () => {
+  it('picks the middle of the clip on a whole frame', () => {
+    expect(cutoutPreviewMs(0, 2000)).toBe(1000);
+    expect(cutoutPreviewMs(1000, 1010)).toBe(cutoutPreviewMs(1000, 1012));
+  });
+
+  it('never goes below zero or before the start', () => {
+    expect(cutoutPreviewMs(-500, 0)).toBe(0);
+    expect(cutoutPreviewMs(3000, 1000)).toBe(3000);
   });
 });
