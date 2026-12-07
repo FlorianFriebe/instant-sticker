@@ -428,10 +428,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MediaInspector.kt` – What a picked or shared file is: static image, GIF, animated WebP or video, with size and duration.
 - `NewStickerSources.kt` – Sources for a new sticker besides the gallery: an empty canvas ("Nur Text") and the clipboard.
 - `RegionFinder.kt` – Finds where a GIF or picture sits on a screenshot or screen recording.
+- `SequentialVideoFrames.kt` – Reads the frames of a video clip in one pass through the decoder ("am Stück"), instead of seeking to every single frame the way MediaMetadataRetriever does.
 - `SharedBatch.kt` – Rules for several media shared to the app at once.
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
+- `VideoFramePicker.kt` – Picks which decoded video frames become sticker frames while the video plays through once ([SequentialVideoFrames]): one frame per target time, the frame sho…
+- `YuvToArgb.kt` – Turns one YUV 4:2:0 video frame (the planes a hardware decoder hands out) into ARGB pixels, optionally keeping only every [step]-th pixel to shrink large fra…
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/`
 
@@ -449,8 +452,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/render/`
 
+- `EncodeBudget.kt` – Picks WebP qualities so a sticker fits WhatsApp's size limit with as few encodes as possible: a rough size model for animated presets (one probe encode, then…
 - `ExportCancel.kt` – One cancel switch for the running sticker export ("Abbrechen" in the app or in the notification).
 - `ExportProgress.kt` – Progress of an animated export, for the ring in "Sticker wird erstellt".
+- `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
 - `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned and/or mirrored copy of a photo, which the editor then uses like the original (crop, cut-out and expor…
 - `LookColors.kt` – Colour matrices of the "Look" tab (filter presets, brightness, contrast, saturation).
