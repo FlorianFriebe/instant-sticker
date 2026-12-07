@@ -405,8 +405,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
+- `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
 - `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
+- `StickerJobKey.kt` – Tells whether two sticker requests make the same sticker: the options JS sends, without the parts that only say where it goes (pack, emojis, the sticker it r…
 - `SystemCalls.kt` – System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission.
 - `WaStickerModule.kt` – The React Native module "WaStickerModule": every method JS can call (see src/native/bridge/).
 - `WaStickerShareHolder.kt` – Media shared to the app (and Sticker-Fang taps) waiting until JS is ready to open them.

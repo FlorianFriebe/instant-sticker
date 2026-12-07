@@ -253,6 +253,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     worker.execute { StickerExportCall.run(reactContext, options, events.exportProgress(), promise) }
   }
 
+  /** Starts making the sticker in the background while the preview is open ("Weiter"). */
+  @ReactMethod
+  fun prepareSticker(options: ReadableMap, promise: Promise) = resolveTrue(promise) {
+    PreparedSticker.prepare(reactContext, options)
+  }
+
+  /** The preview closed: drop the sticker prepared for it. */
+  @ReactMethod
+  fun discardPreparedSticker(promise: Promise) = resolveTrue(promise) { PreparedSticker.discard() }
+
   /** "Abbrechen" while a sticker is being made: createAndAddSticker then rejects with EXPORT_CANCELLED. */
   @ReactMethod
   fun cancelStickerExport(promise: Promise) = resolveTrue(promise) { ExportCancel.current.request() }
