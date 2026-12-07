@@ -115,4 +115,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Filter-Leiste läuft weich vor dem Filter-Knopf aus',
     ],
   },
+  {
+    id: 14,
+    date: '2026-12-07',
+    items: [
+      'Videos und Bildschirmaufnahmen werden viel schneller zu Stickern',
+      'Animierte Sticker sind schärfer, Text auf Bild-Stickern gestochen scharf',
+    ],
+  },
 ];

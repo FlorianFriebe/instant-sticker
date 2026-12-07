@@ -254,6 +254,15 @@ object MediaFrames {
       val frameCount = StickerGeometry.videoFrameCount(clipDurationMs, maxFramesCap)
       val stepMs = (clipDurationMs / frameCount).toInt().coerceAtLeast(33)
 
+      // One pass through the decoder (fast); the old seek per frame stays as the fallback.
+      try {
+        return SequentialVideoFrames.read(context, uri, startMs, stepMs, frameCount, maxDecodeDim, onRead)
+      } catch (_: Exception) {
+        onRead(0, frameCount)
+      } catch (_: OutOfMemoryError) {
+        onRead(0, frameCount)
+      }
+
       val videoW = retriever
         .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
         ?.toIntOrNull() ?: 720
