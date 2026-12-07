@@ -126,6 +126,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 15,
     date: '2026-12-07',
+    items: ['Speichern geht fast sofort: der Sticker entsteht schon in der Vorschau'],
+  },
+  {
+    id: 16,
+    date: '2026-12-07',
     items: [
       'Pack teilen: erst die App wählen, dann nur passende Arten',
       'Telegram nur noch einmal im Teilen-Menü, ohne Hinweis-Kasten',
