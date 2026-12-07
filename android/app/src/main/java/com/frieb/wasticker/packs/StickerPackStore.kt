@@ -21,6 +21,9 @@ object StickerPackStore {
   private const val INDEX_FILE_NAME = "packs_index.json"
   private const val BACKUP_FILE_NAME = "packs_index.backup.json"
   private const val MIN_STICKERS = 3
+
+  /** File names of the calm placeholder picture (older numbered ones started with "placeholder_"). */
+  private const val PLACEHOLDER_PREFIX = "placeholder2_"
   const val MAX_STICKERS = 30
 
   data class StickerEntry(
@@ -265,9 +268,9 @@ object StickerPackStore {
 
     val placeholders = mutableListOf<StickerEntry>()
     for (i in 1..MIN_STICKERS) {
-      val fn = "placeholder_${i}_${System.currentTimeMillis()}.webp"
+      val fn = "${PLACEHOLDER_PREFIX}${i}_${System.currentTimeMillis()}.webp"
       val pf = File(dir, fn)
-      TrayIcons.generatePlaceholderWebp(pf, i, animated)
+      TrayIcons.generatePlaceholderWebp(pf, animated)
       placeholders.add(
         StickerEntry(
           fileName = fn,
@@ -304,12 +307,24 @@ object StickerPackStore {
     // Remove entries whose files vanished
     if (pack.stickers.removeAll { !File(dir, it.fileName).exists() }) changed = true
 
+    // Placeholders from before the calm picture (numbered "#1", "#2") are drawn again once.
+    for ((i, entry) in pack.stickers.withIndex()) {
+      if (!entry.isPlaceholder || entry.fileName.startsWith(PLACEHOLDER_PREFIX)) continue
+      val fn = "${PLACEHOLDER_PREFIX}${i + 1}_${System.nanoTime()}.webp"
+      val pf = File(dir, fn)
+      TrayIcons.generatePlaceholderWebp(pf, pack.animated)
+      File(dir, entry.fileName).delete()
+      pack.stickers[i] = entry.copy(fileName = fn, sizeBytes = pf.length())
+      pack.imageDataVersion += 1L
+      changed = true
+    }
+
     // Top up to MIN_STICKERS (3) so WhatsApp never rejects the pack
     var nextPlaceholderIdx = 1
     while (pack.stickers.size < MIN_STICKERS) {
-      val fn = "placeholder_${nextPlaceholderIdx}_${System.nanoTime()}.webp"
+      val fn = "${PLACEHOLDER_PREFIX}${nextPlaceholderIdx}_${System.nanoTime()}.webp"
       val pf = File(dir, fn)
-      TrayIcons.generatePlaceholderWebp(pf, nextPlaceholderIdx, pack.animated)
+      TrayIcons.generatePlaceholderWebp(pf, pack.animated)
       pack.stickers.add(
         StickerEntry(
           fileName = fn,

@@ -6,36 +6,13 @@ import java.io.ByteArrayOutputStream
  * Minimal animated GIF89a encoder for sharing stickers as "GIF".
  * Pure Kotlin (no Android types) so it is covered by JUnit.
  *
- * Colours are mapped to a fixed 6×7×6 palette with 4×4 ordered dithering;
- * pixels with alpha < 128 become transparent (palette index [TRANSPARENT]).
+ * Colours come from a palette made for the sticker ([GifPalette]); see-through pixels use
+ * palette index [TRANSPARENT].
  */
 object GifEncoder {
 
-  const val TRANSPARENT = 252
+  const val TRANSPARENT = GifPalette.TRANSPARENT
   private const val PALETTE_SIZE = 256
-  private val BAYER = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5)
-
-  /** RGB of palette entry [i] as 0xRRGGBB; entries ≥ 252 are black. */
-  fun paletteColor(i: Int): Int {
-    if (i < 0 || i >= TRANSPARENT) return 0
-    val r = i / 42
-    val g = (i / 6) % 7
-    val b = i % 6
-    return ((r * 255 / 5) shl 16) or ((g * 255 / 6) shl 8) or (b * 255 / 5)
-  }
-
-  /** Palette index for one ARGB pixel at (x, y). */
-  fun indexOf(argb: Int, x: Int, y: Int): Int {
-    if ((argb ushr 24) < 128) return TRANSPARENT
-    // Dither offset in [-0.5, 0.5) of one palette step.
-    val d = (BAYER[(y and 3) * 4 + (x and 3)] - 7.5f) / 16f
-    fun level(c: Int, steps: Int): Int =
-      (c * steps / 255f + d + 0.5f).toInt().coerceIn(0, steps)
-    val r = level((argb shr 16) and 0xFF, 5)
-    val g = level((argb shr 8) and 0xFF, 6)
-    val b = level(argb and 0xFF, 5)
-    return r * 42 + g * 6 + b
-  }
 
   /**
    * Encodes [frames] (ARGB, [width]×[height] each) with per-frame [delaysMs].
@@ -51,8 +28,9 @@ object GifEncoder {
     out.write(0xF7) // global colour table, 8 bits, 256 entries
     out.write(0) // background index
     out.write(0) // aspect
+    val palette = GifPalette.build(frames)
     for (i in 0 until PALETTE_SIZE) {
-      val c = paletteColor(i)
+      val c = if (i < palette.colors.size) palette.colors[i] else 0
       out.write((c shr 16) and 0xFF)
       out.write((c shr 8) and 0xFF)
       out.write(c and 0xFF)
@@ -79,7 +57,7 @@ object GifEncoder {
       out.write(0)
       for (y in 0 until height) {
         val row = y * width
-        for (x in 0 until width) indices[row + x] = indexOf(frame[row + x], x, y).toByte()
+        for (x in 0 until width) indices[row + x] = palette.indexOf(frame[row + x], x, y).toByte()
       }
       out.write(8) // LZW minimum code size
       writeSubBlocks(out, lzw(indices))

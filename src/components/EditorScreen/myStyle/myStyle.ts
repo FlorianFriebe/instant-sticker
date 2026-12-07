@@ -1,6 +1,6 @@
 /** "Mein Stil": which settings a saved style carries, and applying it to a new sticker. */
 import type { AspectLock, LookFilter, LookSettings, MemeTextStyle } from '../../../types';
-import { NEUTRAL_LOOK } from '../../../look/lookMath';
+import { lookOps, NEUTRAL_LOOK } from '../../../look/lookMath';
 import { colorName, DEFAULT_TEXT_STYLE, FONT_OPTIONS, LOOK_FILTERS, TEXT_ANIMS } from '../editorOptions';
 
 /** One setting "Mein Stil" can carry; the person switches each on or off. */
@@ -132,7 +132,11 @@ export function parseMyStyle(raw: string | null): MyStyle | null {
   }
 }
 
-export const serializeMyStyle = (s: MyStyle): string => JSON.stringify(s);
+/**
+ * Saved form of "Mein Stil". `lookOps` carries the look as native colour steps, so Express-Fang
+ * (ExpressStyle.kt) can use it without the app open.
+ */
+export const serializeMyStyle = (s: MyStyle): string => JSON.stringify({ ...s, lookOps: lookOps(s.look) });
 
 /** A text's style with the switched-on text parts of `style` put on top. */
 export function styleTextPatch(base: MemeTextStyle, style: MyStyle): MemeTextStyle {
