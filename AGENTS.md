@@ -129,7 +129,7 @@ npm ci                       # Abhängigkeiten
 npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versionen)
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
-npm run knip                 # Toter Code: unbenutzte Dateien, Exporte, Pakete (knip.json)
+npm run deadcode             # Toter Code (knip): unbenutzte Dateien, Exporte, Pakete (knip.json)
 npm test                     # JS-Tests (Jest): src/__tests__/*.test.ts, Komponenten in src/__tests__/components/*.test.tsx
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
 ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml   # Kotlin-Lint (ktlint 1.5.0)
