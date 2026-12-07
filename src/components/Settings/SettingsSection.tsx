@@ -1,6 +1,7 @@
 /** Building blocks of the settings screen: a labelled card section, the divider between rows and the orange switch. */
 import React from 'react';
-import { StyleSheet, Switch, Text, View } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Space } from '../../theme';

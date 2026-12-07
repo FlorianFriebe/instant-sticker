@@ -22,6 +22,9 @@ export const Motion = {
   glide: { duration: 420, bezier: [0.2, 0.8, 0.2, 1] as const },
   /** `quickGlide()`: the base curve for a page that should feel instant (opening a pack). */
   quickGlideMs: 260,
+  /** One breath of a loading placeholder (grey tiles fade between `skeletonDim` and full). */
+  skeletonPulseMs: 900,
+  skeletonDim: 0.45,
   /**
    * Snapping onto a detent (ruler stop, sheet open/closed, trim handle): firm and
    * short (~120 ms). Clamped, so it lands hard without any wobble.

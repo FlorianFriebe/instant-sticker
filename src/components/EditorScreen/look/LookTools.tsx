@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { CircleHalf, Drop, Sliders, Sun, SunHorizon } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';

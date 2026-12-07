@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { Lock, MagnifyingGlassPlus } from '../../icons';
 import { Colors, FontSize, FontWeight, Radii, Space } from '../../theme';
 import type { AspectLock } from '../../types';

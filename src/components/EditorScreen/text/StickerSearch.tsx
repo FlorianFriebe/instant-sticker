@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../ui/Text';
 import { MagnifyingGlass, X } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';

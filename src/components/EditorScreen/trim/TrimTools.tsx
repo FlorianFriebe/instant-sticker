@@ -1,5 +1,6 @@
 import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';

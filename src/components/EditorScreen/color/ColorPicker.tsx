@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../../ui/Text';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../../theme';
 import { hexToPicker, normalizeHex, pickerToHex } from './colorMath';

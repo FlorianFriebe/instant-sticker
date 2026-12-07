@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { emojisForQuery, normalizeWord, suggestEmojis } from '../emoji/emojiKeywords';
 
-import { stickerEmojis } from '../components/EditorScreen/useStickerExport';
+import { isStorageLow, stickerEmojis } from '../components/EditorScreen/useStickerExport';
 
 describe('emojiKeywords', () => {
   it('normalizes', () => {
@@ -35,5 +35,13 @@ describe('stickerEmojis', () => {
   it('puts the chosen first and caps at 3', () => {
     expect(stickerEmojis('🔥', ['😂', '🔥', '💀', '😴'])).toEqual(['🔥', '😂', '💀']);
     expect(stickerEmojis('😂', [])).toEqual(['😂']);
+  });
+});
+
+describe('isStorageLow', () => {
+  it('knows the native STORAGE_LOW code only', () => {
+    expect(isStorageLow({ code: 'STORAGE_LOW', message: 'voll' })).toBe(true);
+    expect(isStorageLow({ code: 'CREATE_STICKER_ERR' })).toBe(false);
+    expect(isStorageLow(null)).toBe(false);
   });
 });

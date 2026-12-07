@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { type GestureResponderEvent, StyleSheet, Text, View } from 'react-native';
+import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { FontSize, Fonts, Radii } from '../../theme';

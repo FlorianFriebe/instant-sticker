@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Modal, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { DownloadSimple, X } from '../../icons';
 import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';

@@ -3,7 +3,8 @@
  * Each section is its own component in this folder; this screen only puts them together.
  */
 import React, { useState } from 'react';
-import { Modal, Platform, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CaretLeft } from '../../icons';
 import { useTheme } from '../../ThemeContext';

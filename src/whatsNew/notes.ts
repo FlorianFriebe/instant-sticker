@@ -154,4 +154,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Freigestellte Videos: eigene Hintergrundfarbe oder Vorschläge',
     ],
   },
+  {
+    id: 19,
+    date: '2026-12-08',
+    items: [
+      'Große Systemschrift: Texte wachsen mit, Knöpfe bleiben heil',
+      'Beim Laden zeigen Galerie und Packs ruhige graue Kacheln',
+      'Ist das Handy fast voll, sagt die App es vor dem Speichern',
+    ],
+  },
 ];

@@ -1,5 +1,6 @@
 import React from 'react';
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, StyleSheet, View } from 'react-native';
+import { Text } from './ui/Text';
 import { ChatCircle, DownloadSimple } from '../icons';
 import { openWhatsAppStore } from '../openWhatsAppStore';
 import { useTheme } from '../ThemeContext';

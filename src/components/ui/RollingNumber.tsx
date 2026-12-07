@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { Text } from './Text';
 import Animated from 'react-native-reanimated';
 import { glide } from '../../motion';
 

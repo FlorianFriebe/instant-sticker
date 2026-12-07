@@ -10,6 +10,7 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
   Abstände `Space`, Radien `Radii`, Schrift `Fonts` + `FontSize`.
 - Marke: Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`. Keine Verläufe.
 - Schrift Inter, Gewicht über `fontFamily: Fonts.semibold` usw., nie `fontWeight`.
+- Große Systemschrift: Texte wachsen höchstens bis `MAX_FONT_SCALE` (1,3) mit. Dafür `Text`/`TextInput` aus `src/components/ui/Text` nehmen.
 - Neuer Wert nötig → semantisch benannten Token in `theme.ts` ergänzen.
 - Android-Teile (Widgets, Mitteilung, Schnelleinstellung) nutzen dieselben Farben aus
   `res/values/colors.xml` und `res/values-night/colors.xml`.
@@ -62,6 +63,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Teilen (Sticker, Auswahl, Pack) | `ShareSheetModal` + `useShareSheet` | `src/components/share` |
 | Aktionen auf Stickern | `StickerActionBar` | `src/components/PacksTab` |
 | Sticker groß ansehen | `StickerViewer` | `src/components/PacksTab` |
+| Laden (Inhalt kommt gleich) | `SkeletonGrid`, `SkeletonPackCards` (graue, ruhig pulsierende Kacheln statt Ladekreis) | `src/components/ui/Skeleton.tsx` |
 | Fortschritt | `ProgressRing` | `src/components/PreviewExportModal` |
 | Sticker-Fang-Symbol | `StickerFangIcon` (Android: `ic_qs_sticker`) | `src/components/ui` |
 | Knopf | `Button`, `GlassButton`, `PressableScale` | `ui`, `motion` |

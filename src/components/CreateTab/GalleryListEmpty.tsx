@@ -1,28 +1,40 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../ui/Text';
 import { Images } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
+import { SkeletonGrid } from '../ui/Skeleton';
+import { CELL_PAD, TILE_GAP } from './galleryLayout';
 import { EmptyState } from './EmptyState';
 
 const ICON_LG = 32;
+/** Rows of grey tiles while the gallery loads: enough to fill the first screen. */
+const SKELETON_ROWS = 5;
 
 interface GalleryListEmptyProps {
   loading: boolean;
+  /** Current grid, so the loading tiles match the real ones. */
+  columns: number;
+  tileSize: number;
   /** Nothing caught and nothing in the gallery at all (not just for this filter). */
   nothingAtAll: boolean;
   onOpenSystemPicker: () => void;
 }
 
-/** What the gallery grid shows without tiles: loading, the full empty state, or "nothing for this filter". */
-export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({ loading, nothingAtAll, onOpenSystemPicker }) => {
+/** What the gallery grid shows without tiles: grey loading tiles, the full empty state, or "nothing for this filter". */
+export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({
+  loading,
+  columns,
+  tileSize,
+  nothingAtAll,
+  onOpenSystemPicker,
+}) => {
   const { colors } = useTheme();
   if (loading) {
     return (
-      <View style={styles.loaderBox}>
-        <ActivityIndicator color={colors.accent} />
-      </View>
+      <SkeletonGrid columns={columns} rows={SKELETON_ROWS} tileSize={tileSize} gap={TILE_GAP} style={styles.skeleton} />
     );
   }
   if (nothingAtAll) {
@@ -45,7 +57,7 @@ export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({ loading, not
 };
 
 const styles = StyleSheet.create({
-  loaderBox: { paddingVertical: Space.xl * 2, alignItems: 'center' },
+  skeleton: { padding: CELL_PAD },
   noMatch: {
     fontFamily: Fonts.medium,
     fontSize: FontSize.md,

@@ -1,6 +1,7 @@
 /** "Dein Name": text field for the creator name WhatsApp shows under every pack. */
 import React, { useState } from 'react';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text, TextInput } from '../ui/Text';
 import { UserCircle } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

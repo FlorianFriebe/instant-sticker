@@ -1,4 +1,5 @@
-import { StyleSheet, Text } from 'react-native';
+import { StyleSheet } from 'react-native';
+import { Text } from '../../ui/Text';
 import { FilmStrip } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../../theme';

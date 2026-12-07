@@ -48,7 +48,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
 - `GalleryFilterBar.tsx` – One row like a phone gallery: the kind of media as chips that scroll sideways, and (on the main page) a fixed filter button on the right for the time range a…
 - `GalleryFilterSheet.tsx` – Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order.
-- `GalleryListEmpty.tsx` – What the gallery grid shows without tiles: loading, the full empty state, or "nothing for this filter".
+- `GalleryListEmpty.tsx` – What the gallery grid shows without tiles: grey loading tiles, the full empty state, or "nothing for this filter".
 - `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
 - `GalleryScrollView.tsx` – Scroll view of the gallery list.
 - `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
@@ -317,8 +317,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
+- `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
 - `StickerFangIcon.tsx` – Sticker-Fang symbol (S2): a sticker with a peeled corner and a lightning bolt.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
+- `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
 - `index.ts` – Shared building blocks of the redesign.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
