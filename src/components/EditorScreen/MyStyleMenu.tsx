@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { BookmarkSimple, SlidersHorizontal, Star } from 'phosphor-react-native';
+import { BookmarkSimple, SlidersHorizontal, Star } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, SheetModal } from '../ui';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from 'phosphor-react-native';
+import { Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, SheetModal } from '../ui';

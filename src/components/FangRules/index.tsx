@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
-import { AppWindow, Lightning } from 'phosphor-react-native';
+import { AppWindow, Lightning } from '../../icons';
 import { PressableScale, toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, Eye, PaintBrush, Sticker } from 'phosphor-react-native';
+import { CaretLeft, Eye, PaintBrush, Sticker } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

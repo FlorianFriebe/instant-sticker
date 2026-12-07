@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { Scissors, Warning } from 'phosphor-react-native';
+import { Scissors, Warning } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, Button } from '../ui';

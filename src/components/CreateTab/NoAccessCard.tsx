@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ImageSquare, Lock } from 'phosphor-react-native';
+import { ImageSquare, Lock } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import { Button, Card } from '../ui';

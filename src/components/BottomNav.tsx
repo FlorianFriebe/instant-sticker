@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
-import { PlusSquare, Stack } from 'phosphor-react-native';
+import { PlusSquare, Stack } from '../icons';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../motion';

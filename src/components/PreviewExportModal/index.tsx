@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, House } from 'phosphor-react-native';
+import { CaretLeft, House } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';

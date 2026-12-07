@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowClockwise, Crop } from 'phosphor-react-native';
+import { ArrowClockwise, Crop } from '../../icons';
 import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
 import { ScrubRuler } from '../ui';

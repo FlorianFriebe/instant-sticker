@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { House } from 'phosphor-react-native';
+import { House } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import { Button } from '../ui';

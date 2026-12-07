@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ArrowsClockwise, CheckCircle, PencilSimple, ShareNetwork, Trash } from 'phosphor-react-native';
+import { ArrowsClockwise, CheckCircle, PencilSimple, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';

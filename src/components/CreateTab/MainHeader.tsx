@@ -1,6 +1,6 @@
 import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
-import { GearSix, Plus } from 'phosphor-react-native';
+import { GearSix, Plus } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { HeaderLayout, Space } from '../../theme';
 import { GlassButton } from '../ui';

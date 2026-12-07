@@ -1,6 +1,6 @@
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowClockwise, FlipHorizontal } from 'phosphor-react-native';
+import { ArrowClockwise, FlipHorizontal } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import { Button } from '../ui';

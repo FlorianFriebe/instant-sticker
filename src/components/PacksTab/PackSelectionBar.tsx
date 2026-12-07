@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsMerge, FloppyDisk, ShareNetwork, Trash } from 'phosphor-react-native';
+import { ArrowsMerge, FloppyDisk, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 

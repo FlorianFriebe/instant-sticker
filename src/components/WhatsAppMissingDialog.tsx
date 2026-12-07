@@ -1,6 +1,6 @@
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { ChatCircle, DownloadSimple } from 'phosphor-react-native';
+import { ChatCircle, DownloadSimple } from '../icons';
 import { openWhatsAppStore } from '../openWhatsAppStore';
 import { useTheme } from '../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../theme';

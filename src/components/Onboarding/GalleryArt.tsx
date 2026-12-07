@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { ImageSquare } from 'phosphor-react-native';
+import { ImageSquare } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Illustration, Radii, Space } from '../../theme';
 

@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Plus, Trash } from 'phosphor-react-native';
+import { Plus, Trash } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, MemeFonts, Radii, Space } from '../../theme';

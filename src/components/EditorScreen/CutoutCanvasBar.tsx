@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowCounterClockwise, Eye, Minus, Plus } from 'phosphor-react-native';
+import { ArrowCounterClockwise, Eye, Minus, Plus } from '../../icons';
 import { haptic, PressableScale } from '../../motion';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { BrushTool, CutoutState } from './useCutout';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
-import { LinkSimple, LinkSimpleBreak } from 'phosphor-react-native';
+import { LinkSimple, LinkSimpleBreak } from '../../icons';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 

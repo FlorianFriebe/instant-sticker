@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { CaretRight } from 'phosphor-react-native';
+import { CaretRight } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Illustration } from '../../theme';
 import { PhoneShot } from './PhoneShot';

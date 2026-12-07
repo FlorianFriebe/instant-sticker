@@ -1,5 +1,5 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { ArrowCircleUp, DownloadSimple } from 'phosphor-react-native';
+import { ArrowCircleUp, DownloadSimple } from '../icons';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../theme';
 import type { LatestRelease } from '../app/updateLogic';

@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { FileZip, Package, Stack, TelegramLogo } from 'phosphor-react-native';
+import { FileZip, Package, Stack, TelegramLogo } from '../../icons';
 import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';

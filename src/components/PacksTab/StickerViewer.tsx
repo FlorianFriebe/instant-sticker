@@ -13,7 +13,7 @@ import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-na
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Star, Tag, X } from 'phosphor-react-native';
+import { Star, Tag, X } from '../../icons';
 import { glide, haptic, PressableScale, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, DarkColors, Fonts, FontSize, Motion, Radii, Space } from '../../theme';

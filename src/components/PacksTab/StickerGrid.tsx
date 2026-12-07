@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { Check, Plus } from 'phosphor-react-native';
+import { Check, Plus } from '../../icons';
 import Animated from 'react-native-reanimated';
 import {
   diagonalIn,

@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Image, type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, CaretRight, MagnifyingGlassPlus } from 'phosphor-react-native';
+import { CaretLeft, CaretRight, MagnifyingGlassPlus } from '../../icons';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Motion, Space } from '../../theme';

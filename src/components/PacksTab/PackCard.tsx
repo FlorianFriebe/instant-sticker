@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, CheckCircle, DotsThreeVertical } from 'phosphor-react-native';
+import { ArrowsClockwise, CheckCircle, DotsThreeVertical } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { PressableScale } from '../../motion';
