@@ -3,7 +3,7 @@
   <string name="widget_recent_label">Zuletzt gemacht</string>
   <string name="widget_recent_description">Deine neuesten Sticker und schnelle Wege in die App</string>
   <string name="widget_catch_label">Sticker-Fang</string>
-  <string name="widget_catch_description">Sticker-Fang mit einem Tipp an- und ausschalten</string>
+  <string name="widget_catch_description">Sticker-Fang direkt an- und ausschalten, Antippen öffnet die App</string>
   <string name="shortcut_catch_on">Sticker-Fang an</string>
   <string name="shortcut_catch_off">Sticker-Fang aus</string>
 </resources>

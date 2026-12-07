@@ -51,4 +51,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-07',
     items: ['Nach einem Update siehst du einmal kurz, was neu ist'],
   },
+  {
+    id: 6,
+    date: '2026-12-07',
+    items: ['Sticker-Fang-Widget: Schalter für an/aus, der Rest öffnet die App'],
+  },
 ];

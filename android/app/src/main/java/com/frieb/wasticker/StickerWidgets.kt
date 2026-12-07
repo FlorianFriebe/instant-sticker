@@ -15,7 +15,8 @@ import java.util.concurrent.Executors
 
 /**
  * Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one
- * "Neuer Sticker" button) and the "Sticker-Fang" switch (2×2).
+ * "Neuer Sticker" button) and "Sticker-Fang" (2×2: switch toggles directly,
+ * the rest opens the app).
  */
 object StickerWidgets {
   const val RECENT_COUNT = 4
@@ -39,9 +40,12 @@ object StickerWidgets {
   /** Open-request for one sticker's large view in the app ("sticker:<pack>:<file>"). Pure, for tests. */
   fun stickerRequest(packId: String, fileName: String): String = "sticker:$packId:$fileName"
 
+  /** Label of the Sticker-Fang widget's switch: what a tap will do. Pure, for tests. */
+  fun catchSwitchLabel(running: Boolean): String = if (running) "Ausschalten" else "Einschalten"
+
   /** Status line of the Sticker-Fang widget, e.g. "An · 3 neue". Pure, for tests. */
   fun catchStatus(running: Boolean, newCount: Int): String = when {
-    !running -> "Aus · Tippen zum Starten"
+    !running -> "Aus"
     newCount > 0 -> "An · $newCount neue"
     else -> "An"
   }
@@ -114,7 +118,19 @@ object StickerWidgets {
     val views = RemoteViews(context.packageName, R.layout.widget_catch)
     val running = StickerCaptureWatcherService.isRunning
     views.setTextViewText(R.id.widget_catch_status, catchStatus(running, OverlayPrefs.getInbox(context).size))
-    views.setOnClickPendingIntent(R.id.widget_root, toggleCatch(context))
+    // The switch toggles without opening the app; the rest of the widget opens
+    // the "Erstellen" tab, where the Sticker-Fang pill and the inbox are.
+    views.setTextViewText(R.id.widget_catch_switch, catchSwitchLabel(running))
+    views.setInt(
+      R.id.widget_catch_switch, "setBackgroundResource",
+      if (running) R.drawable.widget_catch_switch_on else R.drawable.widget_catch_switch_off
+    )
+    views.setTextColor(
+      R.id.widget_catch_switch,
+      context.getColor(if (running) R.color.widget_on_accent else R.color.colorPrimary)
+    )
+    views.setOnClickPendingIntent(R.id.widget_catch_switch, toggleCatch(context))
+    views.setOnClickPendingIntent(R.id.widget_root, openApp(context, "create", 7303))
     return views
   }
 
