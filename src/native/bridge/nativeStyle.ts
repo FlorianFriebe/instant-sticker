@@ -38,6 +38,8 @@ export interface NativeStyleOptions {
   memeTexts: NativeMemeText[];
   cutout: boolean;
   subjectOutline: boolean;
+  /** "#AARRGGBB" behind a cut-out subject, read by `withStyleOptions` in BridgeArgs.kt. */
+  cutoutBackground: string | null;
   /** "Look": colour steps, read by `lookOps` in BridgeArgs.kt. */
   look: LookOp[];
   /** "Text → Stift": lines over the image, read by `paintStrokes` in BridgeArgs.kt. */
@@ -70,6 +72,7 @@ export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     memeTexts: cfg.texts.filter((t) => t.text.trim().length > 0).map(nativeMemeText),
     cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
     subjectOutline: cfg.subjectOutline,
+    cutoutBackground: cfg.cutoutBackground,
     look: lookOps(cfg.look),
     strokes: cfg.strokes,
   };
