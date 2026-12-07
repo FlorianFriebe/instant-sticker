@@ -4,6 +4,7 @@ import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { useShareSheet } from '../share';
+import { findNewPack } from './packSelection';
 
 interface UseStickerActionsArgs {
   pack: StickerPackInfo;
@@ -60,6 +61,24 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     }
   };
 
+  /** "Neues Pack" in the copy sheet: creates the pack, then copies or moves into it. */
+  const copyToNew = async (name: string, move = false) => {
+    if (!copying || busy) return;
+    setBusy(true);
+    let created: StickerPackInfo | undefined;
+    try {
+      const before = await WaStickerBridge.getPacks();
+      const after = await WaStickerBridge.createPack(name, pack.animated);
+      created = findNewPack(before, after, name, pack.animated);
+      if (!created) throw new Error('Das neue Pack wurde nicht gefunden.');
+    } catch (e) {
+      fail(e);
+    } finally {
+      setBusy(false);
+    }
+    if (created) await copyTo(created, move);
+  };
+
   const saveEmojis = async (emojis: string[]) => {
     if (!editing || busy) return;
     setBusy(true);
@@ -102,6 +121,7 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     },
     cancelCopy: () => setCopying(null),
     copyTo,
+    copyToNew,
     editing,
     startEdit: setEditing,
     cancelEdit: () => setEditing(null),

@@ -223,7 +223,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/PacksTab/`
 
-- `CopyToPackSheet.tsx` – "Kopieren": pick the pack that gets the stickers; "Verschieben" takes them out of this pack.
+- `CopyToPackSheet.tsx` – "Kopieren": pick the pack that gets the stickers, or a new one; "Verschieben" takes them out of this pack (into a new pack that splits it).
 - `CreatePackSheet.tsx` – Bottom sheet for a new pack: name + static/animated type.
 - `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
@@ -234,7 +234,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
-- `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, update in WhatsApp, delete.
+- `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
 - `PackSelectionBar.tsx` – Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen.
 - `PlaceBar.tsx` – "Sortieren": tells where to tap and offers "Ans Ende" and "Abbrechen".
 - `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
