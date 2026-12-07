@@ -55,6 +55,9 @@ object WebpStickerEngine {
     /** "Malen": lines over the image, under the texts. */
     val strokes: List<PaintStroke> = emptyList()
   ) {
+    /** The crop as x, y, width, height: video frames are cut out only there ([SubjectCutout.cutFrames]). */
+    fun cutoutCrop(): FloatArray = floatArrayOf(cropX, cropY, cropWidth, cropHeight)
+
     /** A text moves ("Text → Effekt"): a photo then becomes an animated sticker. */
     val hasTextAnimation: Boolean get() = texts.any { TextAnimation.isAnimated(it.style.anim) }
   }
@@ -147,7 +150,7 @@ object WebpStickerEngine {
     }
     // "Freistellen" on a video or GIF: each frame is cut out on its own.
     val frames = if (spec.cutout) {
-      SubjectCutout.cutFrames(sourceFrames) { done, total ->
+      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop()) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {
@@ -268,7 +271,7 @@ object WebpStickerEngine {
 
     // "Freistellen" on a video or GIF: each frame is cut out on its own (part of "read").
     val cutFrames = if (spec.cutout) {
-      SubjectCutout.cutFrames(sourceFrames) { done, total ->
+      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop()) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {

@@ -264,8 +264,9 @@ export function useEditorSettings(media: LoadedMedia) {
     cutoutUri: cutout.activeUri,
     cutoutFrames: frameCut,
     subjectOutline: outline != null && outline.px > 0,
-    cutoutBackground:
-      cutout.active && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
+    cutoutBackground: frameCut
+      ? art.frameBackground
+      : cutout.active && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
         ? hexWithAlpha(cutout.backdropTint, cutout.backdropOpacity)
         : null,
     look: art.look,

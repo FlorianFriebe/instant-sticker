@@ -67,7 +67,9 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
             cutoutShown && outline.px > 0 ? { color: outline.color, radius512: outline.px } : null
           }
           cutoutBackdrop={
-            cutoutShown
+            frameCut && art.frameBackground
+              ? { opacity: 1, tint: art.frameBackground, solid: true }
+              : cutoutShown
               ? {
                   opacity: s.cutout.backdropOpacity,
                   tint: s.cutout.backdropTint,

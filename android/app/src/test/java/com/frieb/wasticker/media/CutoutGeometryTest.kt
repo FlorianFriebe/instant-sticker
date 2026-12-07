@@ -7,6 +7,31 @@ import org.junit.Test
 class CutoutGeometryTest {
 
   @Test
+  fun segmentBoxIsTheCropWithAMargin() {
+    // Crop 0.25..0.75 × 0.5..0.75 on 1000×2000, margin 4 % of the crop size.
+    val box = CutoutGeometry.segmentBox(1000, 2000, 0.25f, 0.5f, 0.5f, 0.25f)!!
+    assertEquals(230, box.left)
+    assertEquals(980, box.top)
+    assertEquals(540, box.width)
+    assertEquals(540, box.height)
+  }
+
+  @Test
+  fun segmentBoxStaysInsideTheFrame() {
+    val box = CutoutGeometry.segmentBox(100, 100, 0f, 0f, 0.5f, 0.5f)!!
+    assertEquals(0, box.left)
+    assertEquals(0, box.top)
+    assertEquals(52, box.width)
+  }
+
+  @Test
+  fun segmentBoxUsesTheWholeFrameForAFullCrop() {
+    assertNull(CutoutGeometry.segmentBox(1000, 1000, 0f, 0f, 1f, 1f))
+    assertNull(CutoutGeometry.segmentBox(1000, 1000, 0.01f, 0.01f, 0.98f, 0.98f))
+    assertNull(CutoutGeometry.segmentBox(0, 1000, 0.2f, 0.2f, 0.5f, 0.5f))
+  }
+
+  @Test
   fun outlineRadiusIsTheKonturValue() {
     assertEquals(0f, CutoutGeometry.outlineRadius(0), 0f)
     assertEquals(0f, CutoutGeometry.outlineRadius(-4), 0f)

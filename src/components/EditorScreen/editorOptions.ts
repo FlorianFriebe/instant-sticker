@@ -188,6 +188,17 @@ export const PALETTE: SwatchColor[] = [
   { label: 'Lila', hex: '#8B5CF6' },
 ];
 
+/** "Freistellen → Hintergrund" for videos: suggested colours behind the cut-out subject. */
+export const BACKGROUND_SWATCHES: SwatchColor[] = [
+  { label: 'Weiß', hex: '#FFFFFF' },
+  { label: 'Schwarz', hex: '#111111' },
+  { label: 'Orange', hex: '#FF6117' },
+  { label: 'Hellblau', hex: '#BFE3FF' },
+  { label: 'Rosa', hex: '#FFC8DD' },
+  { label: 'Mint', hex: '#B9F3D0' },
+  { label: 'Gelb', hex: '#FFD21F' },
+];
+
 /** Hues of the colour wheel on the "Eigene Farbe" dot, clockwise from the top. */
 export const OWN_COLOR_HUES = ['#FF3B3B', '#FFD21F', '#3DDC84', '#3DD8E0', '#3D7BFF', '#8B5CF6'];
 
