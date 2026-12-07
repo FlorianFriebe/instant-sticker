@@ -2,6 +2,7 @@ package com.frieb.wasticker
 
 import android.content.Context
 import android.net.Uri
+import android.util.AtomicFile
 import java.io.File
 
 /**
@@ -14,6 +15,7 @@ object StickerPackStore {
 
   private const val ROOT_DIR_NAME = "sticker_packs"
   private const val INDEX_FILE_NAME = "packs_index.json"
+  private const val BACKUP_FILE_NAME = "packs_index.backup.json"
   private const val MIN_STICKERS = 3
   const val MAX_STICKERS = 30
 
@@ -51,27 +53,65 @@ object StickerPackStore {
   private fun indexFile(context: Context): File =
     File(rootDir(context), INDEX_FILE_NAME)
 
+  /**
+   * Reads the pack index. A damaged index is never silently replaced by an empty list:
+   * it falls back to the last good copy ([BACKUP_FILE_NAME]) and keeps the damaged file aside
+   * (reported in the crash log), so a later save cannot wipe all packs.
+   */
   @Synchronized
   fun loadPacks(context: Context): MutableList<PackRecord> {
-    val file = indexFile(context)
-    if (!file.exists()) return mutableListOf()
-    return try {
-      val list = PackIndexJson.parse(file.readText(Charsets.UTF_8))
-      list.forEach { ensurePackIntegrity(context, it) }
-      list
-    } catch (_: Exception) {
-      mutableListOf()
-    }
+    val index = indexFile(context)
+    val backup = File(index.parentFile, BACKUP_FILE_NAME)
+    val list = readIndex(index)
+      ?: readIndex(backup)?.also { setAsideDamaged(context, index, "Pack-Liste beschädigt, Sicherung geladen") }
+      ?: run {
+        setAsideDamaged(context, index, "Pack-Liste beschädigt, keine Sicherung")
+        return mutableListOf()
+      }
+    val repaired = list.map { ensurePackIntegrity(context, it) }.any { it }
+    if (repaired) savePacks(context, list)
+    return list
   }
 
+  /** Parsed index, or null when [file] is missing, empty or damaged. */
+  private fun readIndex(file: File): MutableList<PackRecord>? =
+    try {
+      PackIndexJson.parse(AtomicFile(file).readFully().toString(Charsets.UTF_8))
+    } catch (_: Exception) {
+      null // missing (FileNotFoundException), empty or damaged
+    }
+
+  private fun setAsideDamaged(context: Context, index: File, message: String) {
+    if (!index.exists()) return
+    val aside = File(index.parentFile, "packs_index.damaged-${System.currentTimeMillis()}.json")
+    index.renameTo(aside)
+    CrashLog.record(context, "packs", "$message (${aside.name})", null)
+  }
+
+  /**
+   * Writes the index atomically: the previous version stays as [BACKUP_FILE_NAME], and a crash
+   * mid-write leaves either the old or the new file, never none.
+   */
   @Synchronized
   internal fun savePacks(context: Context, packs: List<PackRecord>) {
-    val text = PackIndexJson.serialize(packs)
+    val bytes = PackIndexJson.serialize(packs).toByteArray(Charsets.UTF_8)
     val target = indexFile(context)
-    val tmp = File(target.parentFile, "$INDEX_FILE_NAME.tmp")
-    tmp.writeText(text, Charsets.UTF_8)
-    if (target.exists()) target.delete()
-    tmp.renameTo(target)
+    if (readIndex(target) != null) {
+      writeAtomically(File(target.parentFile, BACKUP_FILE_NAME), AtomicFile(target).readFully())
+    }
+    writeAtomically(target, bytes)
+  }
+
+  private fun writeAtomically(file: File, bytes: ByteArray) {
+    val atomic = AtomicFile(file)
+    val out = atomic.startWrite()
+    try {
+      out.write(bytes)
+      atomic.finishWrite(out)
+    } catch (e: Exception) {
+      atomic.failWrite(out)
+      throw e
+    }
   }
 
   @Synchronized
@@ -246,15 +286,18 @@ object StickerPackStore {
     )
   }
 
-  internal fun ensurePackIntegrity(context: Context, pack: PackRecord) {
+  /** Repairs [pack] in place (tray icon, vanished files, at least 3 stickers); true when anything changed. */
+  internal fun ensurePackIntegrity(context: Context, pack: PackRecord): Boolean {
+    var changed = false
     val dir = packDir(context, pack.identifier)
     val trayFile = File(dir, pack.trayImageFile)
     if (!trayFile.exists()) {
       TrayIcons.generateDefaultTrayIconPng(trayFile, pack.animated)
+      changed = true
     }
 
     // Remove entries whose files vanished
-    pack.stickers.removeAll { !File(dir, it.fileName).exists() }
+    if (pack.stickers.removeAll { !File(dir, it.fileName).exists() }) changed = true
 
     // Top up to MIN_STICKERS (3) so WhatsApp never rejects the pack
     var nextPlaceholderIdx = 1
@@ -272,7 +315,9 @@ object StickerPackStore {
         )
       )
       nextPlaceholderIdx++
+      changed = true
     }
+    return changed
   }
 
   internal fun notifyProviderChanged(context: Context, packId: String) {

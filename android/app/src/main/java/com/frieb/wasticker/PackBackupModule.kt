@@ -76,11 +76,11 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
           try {
             act.startActivity(intent)
             promise.resolve(count)
-          } catch (e: Exception) {
+          } catch (e: Throwable) {
             promise.reject("SHARE_ERR", e.message, e)
           }
         }
-      } catch (e: Exception) {
+      } catch (e: Throwable) {
         promise.reject("SHARE_ERR", e.message ?: "Packs konnten nicht geteilt werden.", e)
       }
     }
@@ -104,7 +104,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     exportIds = ids
     try {
       act.startActivityForResult(intent, REQ_EXPORT)
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
       exportPromise = null
       promise.reject("EXPORT_ERR", e.message, e)
     }
@@ -122,7 +122,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     importPromise = promise
     try {
       act.startActivityForResult(intent, REQ_IMPORT)
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
       importPromise = null
       promise.reject("IMPORT_ERR", e.message, e)
     }
@@ -142,7 +142,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
             val out = reactContext.contentResolver.openOutputStream(uri, "wt")
               ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
             prom.resolve(out.use { writeBackup(reactContext, it, ids) })
-          } catch (e: Exception) {
+          } catch (e: Throwable) {
             prom.reject("EXPORT_ERR", e.message ?: "Sicherung konnte nicht gespeichert werden.", e)
           }
         }
@@ -156,7 +156,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
             prom.resolve(restore(reactContext, uri))
           } catch (e: IllegalArgumentException) {
             prom.reject("IMPORT_INVALID", e.message ?: "Das ist keine gültige Sicherung.", e)
-          } catch (e: Exception) {
+          } catch (e: Throwable) {
             prom.reject("IMPORT_ERR", "Die Sicherung konnte nicht gelesen werden.", e)
           }
         }

@@ -41,7 +41,7 @@ internal object StickerExportCall {
           putInt("limitKb", 500)
         },
       )
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
       promise.reject("CREATE_STICKER_ERR", e.message ?: "Konvertierungsfehler", e)
     }
   }
