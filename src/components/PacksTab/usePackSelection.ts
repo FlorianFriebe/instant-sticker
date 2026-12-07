@@ -6,7 +6,7 @@ import { BackLevels, useBackLayer } from '../../navigation';
 import { PackBackupBridge } from '../../native/packBackup';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerPackInfo } from '../../types';
-import { mergePlan, packsLabel, togglePack } from './packSelection';
+import { findNewPack, MAX_PACK_STICKERS, mergePlan, packsLabel, splitPlan, togglePack } from './packSelection';
 
 interface UsePackSelectionArgs {
   packs: StickerPackInfo[];
@@ -22,6 +22,7 @@ interface UsePackSelectionArgs {
 /**
  * Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern,
  * Zusammenführen and Löschen. The selection ends by itself when it is empty.
+ * Also "Aufteilen" of one pack from the pack menu.
  */
 export function usePackSelection({ packs, active, onDeletePack, onRefresh, onShareOne, showToast }: UsePackSelectionArgs) {
   const [ids, setIds] = useState<string[]>([]);
@@ -78,25 +79,69 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
       Alert.alert('Zusammenführen geht nicht', plan.reason);
       return;
     }
-    const others = plan.sources.map((p) => `„${p.name}“`).join(', ');
+    const filling = plan.left > 0;
+    const gone = plan.emptied.map((p) => `„${p.name}“`).join(', ');
+    const text = [
+      filling
+        ? `Es passen nur ${plan.moves.length} Sticker in „${plan.target.name}“ (höchstens ${MAX_PACK_STICKERS}). Die übrigen ${plan.left} bleiben, wo sie sind.`
+        : `Alle Sticker kommen in „${plan.target.name}“.`,
+      gone ? `Danach ${plan.emptied.length === 1 ? 'wird' : 'werden'} ${gone} gelöscht.` : '',
+    ]
+      .filter(Boolean)
+      .join(' ');
+    Alert.alert(filling ? 'Pack auffüllen?' : 'Packs zusammenführen?', text, [
+      { text: 'Abbrechen', style: 'cancel' },
+      {
+        text: filling ? 'Auffüllen' : 'Zusammenführen',
+        onPress: () =>
+          void run(async () => {
+            const emptied = new Set(plan.emptied.map((p) => p.identifier));
+            for (const m of plan.moves) {
+              await WaStickerBridge.copyStickerToPack(m.packId, m.fileName, plan.target.identifier);
+              // Packs that stay give the sticker up; emptied packs are deleted as a whole below.
+              if (!emptied.has(m.packId)) await WaStickerBridge.deleteSticker(m.packId, m.fileName);
+            }
+            for (const p of plan.emptied) await onDeletePack(p.identifier);
+            await onRefresh();
+            haptic('success');
+            showToast(`Zusammengeführt in „${plan.target.name}“`);
+            clear();
+          }, 'Zusammenführen fehlgeschlagen'),
+      },
+    ]);
+  };
+
+  /** "Aufteilen" in the pack menu: the back half moves into a new pack. */
+  const split = (pack: StickerPackInfo) => {
+    const plan = splitPlan(
+      pack,
+      packs.map((p) => p.name)
+    );
+    if (!plan.ok) {
+      Alert.alert('Aufteilen geht nicht', plan.reason);
+      return;
+    }
+    const kept = pack.realStickerCount - plan.fileNames.length;
     Alert.alert(
-      'Packs zusammenführen?',
-      `Alle Sticker kommen in „${plan.target.name}“. Danach werden ${others} gelöscht.`,
+      'Pack aufteilen?',
+      `${kept} Sticker bleiben in „${pack.name}“, die hinteren ${plan.fileNames.length} kommen in das neue Pack „${plan.name}“.`,
       [
         { text: 'Abbrechen', style: 'cancel' },
         {
-          text: 'Zusammenführen',
+          text: 'Aufteilen',
           onPress: () =>
             void run(async () => {
-              for (const m of plan.moves) {
-                await WaStickerBridge.copyStickerToPack(m.packId, m.fileName, plan.target.identifier);
+              const after = await WaStickerBridge.createPack(plan.name, pack.animated);
+              const created = findNewPack(packs, after, plan.name, pack.animated);
+              if (!created) throw new Error('Das neue Pack wurde nicht gefunden.');
+              for (const file of plan.fileNames) {
+                await WaStickerBridge.copyStickerToPack(pack.identifier, file, created.identifier);
+                await WaStickerBridge.deleteSticker(pack.identifier, file);
               }
-              for (const p of plan.sources) await onDeletePack(p.identifier);
               await onRefresh();
               haptic('success');
-              showToast(`Zusammengeführt in „${plan.target.name}“`);
-              clear();
-            }, 'Zusammenführen fehlgeschlagen'),
+              showToast(`Aufgeteilt, neues Pack „${plan.name}“`);
+            }, 'Aufteilen fehlgeschlagen'),
         },
       ]
     );
@@ -127,6 +172,6 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
 
   /** Replaces the whole selection (drag-select). */
   const set = (next: string[]) => setIds(next);
-  return { selected, selecting, busy, start, toggle, set, clear, share, backup, merge, remove };
+  return { selected, selecting, busy, start, toggle, set, clear, share, backup, merge, split, remove };
 }
 

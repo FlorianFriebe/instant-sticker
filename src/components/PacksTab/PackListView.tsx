@@ -228,6 +228,10 @@ export const PackListView: React.FC<PackListViewProps> = ({
               closeMenu();
               selection.start(menuPack.identifier);
             }}
+            onSplit={() => {
+              closeMenu();
+              selection.split(menuPack);
+            }}
           />
         )}
       </SheetModal>

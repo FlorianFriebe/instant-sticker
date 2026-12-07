@@ -20,6 +20,7 @@ export { ArrowsDownUp } from 'phosphor-react-native/src/icons/ArrowsDownUp';
 export { ArrowsLeftRight } from 'phosphor-react-native/src/icons/ArrowsLeftRight';
 export { ArrowsMerge } from 'phosphor-react-native/src/icons/ArrowsMerge';
 export { ArrowsOut } from 'phosphor-react-native/src/icons/ArrowsOut';
+export { ArrowsSplit } from 'phosphor-react-native/src/icons/ArrowsSplit';
 export { BookmarkSimple } from 'phosphor-react-native/src/icons/BookmarkSimple';
 export { BookOpen } from 'phosphor-react-native/src/icons/BookOpen';
 export { Broom } from 'phosphor-react-native/src/icons/Broom';

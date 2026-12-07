@@ -3,6 +3,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { FontSize, MemeFonts, Space } from '../../theme';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
+import { previewFilter } from '../../look/lookMath';
 import { previewValues } from './stylePreviewMath';
 
 /** Largest side of the sample sticker (dp). */
@@ -15,7 +16,8 @@ interface StylePreviewProps {
 
 /**
  * Sample sticker on top of "Mein Stil": format, corners, outline and text look as
- * "Anwenden" would set them. Switched-off parts stay neutral.
+ * "Anwenden" would set them, with the look as a filter. Switched-off parts stay
+ * neutral, and with every text part off the sample shows no text.
  */
 export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
   const { colors } = useTheme();
@@ -34,11 +36,13 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
             borderWidth: v.borderWidth,
             borderColor: v.borderColor,
             backgroundColor: colors.accentSurface,
+            filter: previewFilter(v.look),
           },
         ]}
       >
         <View style={[styles.head, { backgroundColor: colors.accent }]} />
         <View style={[styles.body, { backgroundColor: colors.accent }]} />
+        {v.showText ? (
         <Text
           numberOfLines={1}
           style={[
@@ -54,6 +58,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
         >
           {v.caps ? SAMPLE_TEXT.toUpperCase() : SAMPLE_TEXT}
         </Text>
+        ) : null}
       </View>
     </View>
   );

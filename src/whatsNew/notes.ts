@@ -86,6 +86,22 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 10,
     date: '2026-12-07',
     items: [
+      'Packs aufteilen: im Pack-Menü oder Sticker in ein neues Pack verschieben',
+      'Zusammenführen geht auch über 30 Sticker: das Pack wird aufgefüllt',
+    ],
+  },
+  {
+    id: 11,
+    date: '2026-12-07',
+    items: [
+      'Mein Stil: Format, Schrift, Effekt und Filter jetzt einstellbar',
+      'Mein Stil: die Vorschau zeigt, was du ein- und ausschaltest',
+    ],
+  },
+  {
+    id: 12,
+    date: '2026-12-07',
+    items: [
       'Videos und Bildschirmaufnahmen werden viel schneller zu Stickern',
       'Animierte Sticker sind schärfer, Text auf Bild-Stickern gestochen scharf',
     ],
