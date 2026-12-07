@@ -24,9 +24,15 @@ class StickerWidgetsTest {
 
   @Test
   fun catchStatusTexts() {
-    assertEquals("Aus · Tippen zum Starten", StickerWidgets.catchStatus(false, 5))
+    assertEquals("Aus", StickerWidgets.catchStatus(false, 5))
     assertEquals("An", StickerWidgets.catchStatus(true, 0))
     assertEquals("An · 3 neue", StickerWidgets.catchStatus(true, 3))
+  }
+
+  @Test
+  fun catchSwitchSaysWhatATapDoes() {
+    assertEquals("Einschalten", StickerWidgets.catchSwitchLabel(false))
+    assertEquals("Ausschalten", StickerWidgets.catchSwitchLabel(true))
   }
 
   @Test

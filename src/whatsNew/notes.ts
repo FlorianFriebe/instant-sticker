@@ -60,4 +60,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Freistellen: Hintergrundfarbe auf Wunsch auch im Sticker',
     ],
   },
+  {
+    id: 7,
+    date: '2026-12-07',
+    items: ['Sticker-Fang-Widget: Schalter für an/aus, der Rest öffnet die App'],
+  },
 ];

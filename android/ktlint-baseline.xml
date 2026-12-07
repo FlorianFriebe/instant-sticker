@@ -144,25 +144,6 @@
         <error line="48" column="121" source="standard:max-line-length" />
         <error line="48" column="127" source="standard:argument-list-wrapping" />
     </file>
-    <file name="android/app/src/main/java/com/frieb/wasticker/StickerWidgets.kt">
-        <error line="27" column="26" source="standard:argument-list-wrapping" />
-        <error line="27" column="47" source="standard:argument-list-wrapping" />
-        <error line="27" column="68" source="standard:argument-list-wrapping" />
-        <error line="76" column="16" source="standard:argument-list-wrapping" />
-        <error line="76" column="29" source="standard:argument-list-wrapping" />
-        <error line="76" column="37" source="standard:argument-list-wrapping" />
-        <error line="86" column="16" source="standard:argument-list-wrapping" />
-        <error line="86" column="22" source="standard:argument-list-wrapping" />
-        <error line="86" column="30" source="standard:argument-list-wrapping" />
-        <error line="96" column="17" source="standard:binary-expression-wrapping" />
-        <error line="96" column="49" source="standard:argument-list-wrapping" />
-        <error line="96" column="53" source="standard:argument-list-wrapping" />
-        <error line="96" column="56" source="standard:argument-list-wrapping" />
-        <error line="96" column="90" source="standard:argument-list-wrapping" />
-        <error line="96" column="94" source="standard:argument-list-wrapping" />
-        <error line="96" column="121" source="standard:argument-list-wrapping" />
-        <error line="96" column="121" source="standard:max-line-length" />
-    </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/WebpAnimMuxer.kt">
         <error line="144" column="24" source="standard:paren-spacing" />
         <error line="144" column="39" source="standard:paren-spacing" />
