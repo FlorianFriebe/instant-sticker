@@ -63,7 +63,8 @@ jobs:
         run: npx expo lint
 
       - name: JS unit tests
-        run: npm test -- --ci
+        # --coverage also enforces coverageThreshold in package.json: coverage may not drop.
+        run: npm test -- --ci --coverage
 
       # Unused files, exports and packages (knip.json). Fails the PR, like lint.
       - name: Dead code (knip)
