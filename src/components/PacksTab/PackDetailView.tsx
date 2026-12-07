@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, PencilSimple, ShareNetwork, Stack } from 'phosphor-react-native';
+import { CaretLeft, PencilSimple, ShareNetwork, Stack } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';

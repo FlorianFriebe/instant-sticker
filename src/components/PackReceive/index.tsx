@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Modal, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
-import { DownloadSimple, X } from 'phosphor-react-native';
+import { DownloadSimple, X } from '../../icons';
 import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Colors, Fonts, FontSize, Radii, Space } from '../../theme';

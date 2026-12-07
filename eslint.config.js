@@ -36,6 +36,11 @@ const designRules = {
           name: 'expo-haptics',
           message: "Haptik nur über haptic('…') aus src/motion (respektiert den Schalter „Vibration“).",
         },
+        {
+          name: 'phosphor-react-native',
+          allowTypeImports: true,
+          message: 'Icons aus src/icons.ts importieren (einzeln geladen; der Sammelimport bringt alle 1.500 Icons ins Bundle).',
+        },
       ],
     },
   ],

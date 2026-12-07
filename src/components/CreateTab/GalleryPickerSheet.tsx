@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
-import { FolderOpen } from 'phosphor-react-native';
+import { FolderOpen } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { LoadedMedia } from '../../types';

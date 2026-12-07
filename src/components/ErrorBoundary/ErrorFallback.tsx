@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ArrowClockwise, PaperPlaneTilt, SmileySad } from 'phosphor-react-native';
+import { ArrowClockwise, PaperPlaneTilt, SmileySad } from '../../icons';
 import { CrashLogBridge } from '../../native/crashLog';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

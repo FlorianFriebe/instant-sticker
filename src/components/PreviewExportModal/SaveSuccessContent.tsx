@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ChatCircle, Check, House, SquaresFour, Trash } from 'phosphor-react-native';
+import { ChatCircle, Check, House, SquaresFour, Trash } from '../../icons';
 import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

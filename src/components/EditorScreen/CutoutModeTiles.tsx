@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { PencilSimple, Sparkle } from 'phosphor-react-native';
+import { PencilSimple, Sparkle } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

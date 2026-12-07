@@ -1,5 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { PlusSquare } from 'phosphor-react-native';
+import { PlusSquare } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';

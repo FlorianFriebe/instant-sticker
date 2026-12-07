@@ -1,5 +1,5 @@
 import { StyleSheet, Text } from 'react-native';
-import { FilmStrip } from 'phosphor-react-native';
+import { FilmStrip } from '../../icons';
 import { PressableScale } from '../../motion';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Modal, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
-import { CaretLeft } from 'phosphor-react-native';
+import { CaretLeft } from '../../icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';

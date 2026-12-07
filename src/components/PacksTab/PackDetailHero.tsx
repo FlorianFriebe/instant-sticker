@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, DotsThreeOutline, ImageSquare, Plus, TelegramLogo } from 'phosphor-react-native';
+import { ArrowsClockwise, DotsThreeOutline, ImageSquare, Plus, TelegramLogo } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';

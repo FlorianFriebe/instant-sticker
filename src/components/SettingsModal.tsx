@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, Modal, Platform, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { ArrowSquareOut, ArrowsClockwise, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { ArrowSquareOut, ArrowsClockwise, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from '../icons';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Space } from '../theme';

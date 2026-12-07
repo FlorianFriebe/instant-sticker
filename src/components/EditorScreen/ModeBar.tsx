@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { Crop, FilmStrip, MagicWand, TextT, UserFocus, type Icon } from 'phosphor-react-native';
+import { Crop, FilmStrip, MagicWand, TextT, UserFocus, type Icon } from '../../icons';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

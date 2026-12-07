@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import { MagnifyingGlass, X } from 'phosphor-react-native';
+import { MagnifyingGlass, X } from '../../icons';
 import { PressableScale } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import { useTheme } from '../../ThemeContext';

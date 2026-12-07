@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
-import { ArrowUUpLeft } from 'phosphor-react-native';
+import { ArrowUUpLeft } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';

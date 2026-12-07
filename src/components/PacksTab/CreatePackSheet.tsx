@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { X } from 'phosphor-react-native';
+import { X } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, Button, SegmentedTabs, SheetModal, type SegmentOption } from '../ui';

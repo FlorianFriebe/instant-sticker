@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from 'phosphor-react-native';
+import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../icons';
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

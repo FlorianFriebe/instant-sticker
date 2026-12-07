@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { RefreshControl, ScrollView, type ScrollViewInstance, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { MagnifyingGlass, Plus, X } from 'phosphor-react-native';
+import { MagnifyingGlass, Plus, X } from '../../icons';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';

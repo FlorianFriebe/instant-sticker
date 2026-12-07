@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
-import { ArrowDown, SlidersHorizontal } from 'phosphor-react-native';
+import { ArrowDown, SlidersHorizontal } from '../../icons';
 import { glide, PressableScale, usePagerGesture } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Radii, Space } from '../../theme';

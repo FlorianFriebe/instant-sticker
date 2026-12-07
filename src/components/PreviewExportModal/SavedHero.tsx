@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
-import { Check, Stack } from 'phosphor-react-native';
+import { Check, Stack } from '../../icons';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { glide } from '../../motion';

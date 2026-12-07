@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Trash } from 'phosphor-react-native';
+import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 

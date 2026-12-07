@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { PencilSimple, Smiley, TextT } from 'phosphor-react-native';
+import { PencilSimple, Smiley, TextT } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import { SegmentedTabs } from '../ui';

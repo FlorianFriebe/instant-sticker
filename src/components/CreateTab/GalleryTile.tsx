@@ -1,6 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, Text, View } from 'react-native';
-import { Heart } from 'phosphor-react-native';
+import { Heart } from '../../icons';
 import Animated from 'react-native-reanimated';
 import { diagonalIn, PressableScale } from '../../motion';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';

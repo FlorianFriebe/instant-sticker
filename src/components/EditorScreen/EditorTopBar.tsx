@@ -1,6 +1,6 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from 'phosphor-react-native';
+import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';

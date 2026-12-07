@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ArrowCounterClockwise, CaretLeft, Trash } from 'phosphor-react-native';
+import { ArrowCounterClockwise, CaretLeft, Trash } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

@@ -1,5 +1,5 @@
 import { Modal, StyleSheet, Text, View } from 'react-native';
-import { PaperPlaneTilt, Warning } from 'phosphor-react-native';
+import { PaperPlaneTilt, Warning } from '../icons';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../theme';
 import { Button } from './ui';
