@@ -11,6 +11,7 @@ import { TrimBadge } from './TrimBadge';
 import { frameNumber } from './trimMath';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './useMemeTextLayouts';
+import { useTapToFrame } from './useTapToFrame';
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -21,10 +22,12 @@ interface EditorCanvasProps {
   paused: boolean;
   /** Room kept free for the tool sheet below. */
   reservedBottom: number;
+  /** Start and end were set by "Start und Ende erkennen" (one loop) and not changed since. */
+  autoLoop?: boolean;
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: EditorCanvasProps) {
+export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false }: EditorCanvasProps) {
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const cutoutShown = s.cutout.active && !s.cutout.showOriginal;
   const texts = s.memeTexts;
@@ -33,6 +36,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
   const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
   const art = s.art;
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
+  const cropTab = s.mode === 'crop' && media.textOnly !== true;
+  const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
 
   return (
     <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.lg }]}>
@@ -71,6 +76,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
             paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
           }
           fitToCrop={s.mode !== 'crop'}
+          onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}
           texts={texts.texts}
           textLayouts={textLayouts}
           selectedTextId={texts.selectedId}
@@ -100,6 +106,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
         />
         {s.mode === 'cutout' && s.cutout.active ? <CutoutCanvasBar cutout={s.cutout} /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
+        {cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={
@@ -108,7 +115,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom }: E
                     s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
                     2
                   )}`
-                : `${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
+                : `${autoLoop ? 'Auto · 1 Schleife · ' : ''}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
                     playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
                   )}`
             }

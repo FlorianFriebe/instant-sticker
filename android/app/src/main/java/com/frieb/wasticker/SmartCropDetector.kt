@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
@@ -14,6 +15,8 @@ import kotlin.math.roundToInt
  * Fast (< 15ms) local computer-vision crop detector tuned for:
  *  1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode)
  *  2) Letterboxed screenshots (uniform top/bottom bars)
+ * Screen recordings first look for the area that moves (the GIF), see [RegionFinder].
+ * [detectAtPoint] finds the block around a point the user tapped.
  */
 object SmartCropDetector {
 
@@ -25,7 +28,17 @@ object SmartCropDetector {
     val detectedTikTokSheet: Boolean
   )
 
+  /** Width the frames are scaled to for motion and tap detection. */
+  private const val SCAN_WIDTH = 270
+
   fun detectForUri(context: Context, uri: Uri, kind: String): SuggestedCrop {
+    if (kind == "video") {
+      try {
+        detectMotion(context, uri)?.let { return it }
+      } catch (_: Exception) {
+        // fall back to the first frame below
+      }
+    }
     val bmp: Bitmap? = try {
       if (kind == "video") {
         val retriever = MediaMetadataRetriever()
@@ -37,7 +50,9 @@ object SmartCropDetector {
           }
           retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
         } finally {
-          try { retriever.release() } catch (_: Exception) {}
+          try {
+            retriever.release()
+          } catch (_: Exception) {}
         }
       } else {
         MediaFrames.decodeOrientedBitmap(context, uri)
@@ -77,6 +92,137 @@ object SmartCropDetector {
     } finally {
       if (small !== source && !small.isRecycled) small.recycle()
     }
+  }
+
+  /** Pixels of a bitmap scaled to [SCAN_WIDTH] wide; recycles nothing. */
+  private class Scan(val px: IntArray, val w: Int, val h: Int)
+
+  private fun scan(src: Bitmap): Scan {
+    val w = min(SCAN_WIDTH, src.width).coerceAtLeast(16)
+    val h = (src.height.toFloat() * w / src.width).roundToInt().coerceAtLeast(16)
+    val small = Bitmap.createScaledBitmap(src, w, h, true)
+    val px = IntArray(w * h)
+    small.getPixels(px, 0, w, 0, 0, w, h)
+    if (small !== src) small.recycle()
+    return Scan(px, w, h)
+  }
+
+  /** A frame scaled down by the decoder where possible (much faster than full size). */
+  internal fun frameAt(retriever: MediaMetadataRetriever, ms: Long): Bitmap? {
+    val us = max(0L, ms) * 1000L
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+      val vw = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toIntOrNull() ?: 0
+      val vh = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toIntOrNull() ?: 0
+      if (vw > 0 && vh > 0) {
+        val w = min(SCAN_WIDTH * 2, vw)
+        val h = (vh.toFloat() * w / vw).roundToInt().coerceAtLeast(1)
+        return retriever.getScaledFrameAtTime(us, MediaMetadataRetriever.OPTION_CLOSEST, w, h)
+      }
+    }
+    return retriever.getFrameAtTime(us, MediaMetadataRetriever.OPTION_CLOSEST)
+  }
+
+  /** Last recording scanned for motion, so a tap does not read all frames again. */
+  private var motionCache: Pair<String, List<Scan>>? = null
+
+  private fun cachedVideoFrames(context: Context, uri: Uri): List<Scan> {
+    val key = uri.toString()
+    motionCache?.let { (k, frames) -> if (k == key) return frames }
+    val frames = scanVideoFrames(context, uri, 10)
+    motionCache = key to frames
+    return frames
+  }
+
+  internal fun openRetriever(context: Context, uri: Uri): MediaMetadataRetriever =
+    MediaMetadataRetriever().apply {
+      if (uri.scheme == "file" && uri.path != null) setDataSource(uri.path) else setDataSource(context, uri)
+    }
+
+  /** Up to [count] frames spread over the recording, scaled for scanning. */
+  private fun scanVideoFrames(context: Context, uri: Uri, count: Int): List<Scan> {
+    val retriever = openRetriever(context, uri)
+    try {
+      val durMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+      if (durMs <= 0L) return emptyList()
+      val out = ArrayList<Scan>(count)
+      for (i in 0 until count) {
+        val tMs = (durMs * (0.05 + 0.9 * i / max(1, count - 1))).toLong()
+        val bmp = frameAt(retriever, tMs) ?: continue
+        val sc = scan(bmp)
+        bmp.recycle()
+        if (out.isEmpty() || (sc.w == out[0].w && sc.h == out[0].h)) out.add(sc)
+      }
+      return out
+    } finally {
+      try {
+        retriever.release()
+      } catch (_: Exception) {}
+    }
+  }
+
+  private fun toCrop(box: RegionFinder.Box, w: Int, h: Int, fromMotion: Boolean): SuggestedCrop =
+    SuggestedCrop(
+      box.left.toFloat() / w,
+      box.top.toFloat() / h,
+      box.width.toFloat() / w,
+      box.height.toFloat() / h,
+      fromMotion
+    )
+
+  /** The moving area of a screen recording, grown to the screen background around it. */
+  private fun detectMotion(context: Context, uri: Uri): SuggestedCrop? {
+    val frames = cachedVideoFrames(context, uri)
+    if (frames.size < 3) return null
+    val f0 = frames[0]
+    val box = RegionFinder.motionBox(frames.map { it.px }, f0.w, f0.h) ?: return null
+    val mid = frames[frames.size / 2]
+    val bg = RegionFinder.backgroundColors(mid.px, mid.w, mid.h)
+    val grown = RegionFinder.growToBackground(mid.px, mid.w, mid.h, box, gap = 3, bg = bg)
+    return snapNearSquare(toCrop(grown, mid.w, mid.h, true), f0.w, f0.h)
+  }
+
+  /**
+   * The frame around a tapped point ([nx], [ny] from 0 to 1 on the media). Videos use the frame
+   * at [atMs]; when the tap lies in the moving area, that area wins.
+   */
+  fun detectAtPoint(context: Context, uri: Uri, kind: String, nx: Float, ny: Float, atMs: Long): SuggestedCrop? {
+    if (kind == "video") {
+      val frames = try {
+        cachedVideoFrames(context, uri)
+      } catch (_: Exception) {
+        emptyList()
+      }
+      if (frames.size >= 3) {
+        val f0 = frames[0]
+        val box = RegionFinder.motionBox(frames.map { it.px }, f0.w, f0.h)
+        if (box != null && box.contains((nx * f0.w).toInt(), (ny * f0.h).toInt())) {
+          val bg = RegionFinder.backgroundColors(f0.px, f0.w, f0.h)
+          val grown = RegionFinder.growToBackground(f0.px, f0.w, f0.h, box, gap = 3, bg = bg)
+          return snapNearSquare(toCrop(grown, f0.w, f0.h, true), f0.w, f0.h)
+        }
+      }
+    }
+    val picked: Bitmap? = if (kind == "video") {
+      val retriever = openRetriever(context, uri)
+      try {
+        frameAt(retriever, atMs)
+      } finally {
+        try {
+          retriever.release()
+        } catch (_: Exception) {}
+      }
+    } else {
+      MediaFrames.decodeOrientedBitmap(context, uri)
+    }
+    val bmp = picked ?: return null
+    val sc = try {
+      scan(bmp)
+    } finally {
+      if (!bmp.isRecycled) bmp.recycle()
+    }
+    val box = RegionFinder.tapBox(sc.px, sc.w, sc.h, (nx * sc.w).toInt(), (ny * sc.h).toInt())
+    if (box.width < sc.w * 0.05f || box.height < sc.h * 0.03f) return null
+    return snapNearSquare(toCrop(box, sc.w, sc.h, false), sc.w, sc.h)
   }
 
   /** Square-ish results become exact squares, so the 512×512 sticker has no empty edge. */

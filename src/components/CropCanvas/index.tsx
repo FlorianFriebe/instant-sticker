@@ -35,6 +35,8 @@ interface CropCanvasProps {
   borderWidthPx: number;
   /** Outside the crop tab: zoom so the crop fills the canvas. */
   fitToCrop?: boolean;
+  /** Crop tab: a short tap on the picture ("Tippe aufs GIF"), x/y from 0 to 1. */
+  onTapPoint?: (x: number, y: number) => void;
   texts: MemeTextItem[];
   textLayouts: Record<string, MemeTextLayout>;
   selectedTextId: string | null;
@@ -86,6 +88,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   borderStyle,
   borderWidthPx,
   fitToCrop = false,
+  onTapPoint,
   texts,
   textLayouts,
   selectedTextId,
@@ -112,7 +115,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     zoomToCrop,
     resetZoom,
     responderProps,
-  } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop });
+  } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint });
 
   const cropPx = {
     left: imgBox.left + activeCrop.x * imgBox.width,

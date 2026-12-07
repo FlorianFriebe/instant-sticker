@@ -41,6 +41,8 @@ export interface ThemeColors {
   glassOnAccentBorder: string;
   success: string;
   successSurface: string;
+  /** Middle step of a traffic light ("geht so"), between success and danger. */
+  warning: string;
   danger: string;
   /** Inverted surfaces (snackbar, tooltips). */
   inverse: string;
@@ -91,6 +93,7 @@ export const LightColors: ThemeColors = {
   glassOnAccentBorder: 'rgba(255, 255, 255, 0.45)',
   success: '#178A3E',
   successSurface: '#E3F6E8',
+  warning: '#E0A100',
   danger: '#D93025',
   inverse: Brand.anthracite,
   inverseText: Brand.white,
@@ -131,6 +134,7 @@ export const DarkColors: ThemeColors = {
   glassOnAccentBorder: 'rgba(255, 255, 255, 0.14)',
   success: '#4ADE80',
   successSurface: 'rgba(74, 222, 128, 0.14)',
+  warning: '#F5B83D',
   danger: '#EF4444',
   inverse: '#F2F2F2',
   inverseText: '#141414',

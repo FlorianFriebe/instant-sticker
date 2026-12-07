@@ -12,6 +12,7 @@ import { MyStyleOverlays } from './MyStyleOverlays';
 import { TextEditBar } from './TextEditBar';
 import { ToolSheet } from './ToolSheet';
 import { useEditorBack } from './useEditorBack';
+import { useAutoLoop } from './useAutoLoop';
 import { useEditorSettings } from './useEditorSettings';
 import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';
@@ -57,6 +58,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   // A moving text ("Text → Effekt") makes even a photo an animated sticker.
   const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
+  const autoLoop = useAutoLoop(s, original);
   const ex = useStickerExport({
     media,
     originalUri: original.uri,
@@ -94,6 +96,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         isAnimated={isAnimated}
         paused={ex.previewOpen}
         reservedBottom={sheet.reservedBottom}
+        autoLoop={autoLoop != null}
       />
 
       <ToolSheet

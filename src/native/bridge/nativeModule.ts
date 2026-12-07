@@ -14,6 +14,8 @@ import type {
   PreviewRenderResult,
   ShareFormat,
   ShareTarget,
+  LoopRange,
+  NormalizedCrop,
   SmartCropResult,
   StickerPackInfo,
   SubjectCutoutResult,
@@ -34,6 +36,8 @@ export interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   getGalleryThumbnails(uris: string[]): Promise<string[]>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
+  detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null>;
+  detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null>;
   segmentSubject(uri: string): Promise<SubjectCutoutResult>;
   createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
   layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;

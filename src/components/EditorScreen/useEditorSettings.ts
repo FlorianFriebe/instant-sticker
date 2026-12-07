@@ -299,6 +299,7 @@ export function useEditorSettings(media: LoadedMedia) {
     setCrop,
     autoDetectedTikTok,
     runSmartAutoCrop,
+    autoCropDone,
     applyCropPreset,
     cornerRadiusRatio,
     setCornerRadiusRatio,

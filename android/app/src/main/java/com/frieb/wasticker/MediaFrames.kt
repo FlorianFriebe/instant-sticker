@@ -248,13 +248,9 @@ object MediaFrames {
       val endMs = min(totalDurMs, min(rawEnd, startMs + MAX_DURATION_MS))
       val clipDurationMs = (endMs - startMs).coerceAtLeast(300L)
 
-      val targetFps = when {
-        clipDurationMs <= 3500L -> 14
-        clipDurationMs <= 6500L -> 12
-        else -> 10
-      }
-      val frameCount = ((clipDurationMs * targetFps) / 1000L).toInt().coerceIn(4, maxFramesCap)
-      val stepMs = (clipDurationMs / frameCount).toInt().coerceAtLeast(40)
+      // Up to 30 per second, as many as the sticker can hold (was a fixed 10–14 per second).
+      val frameCount = StickerGeometry.videoFrameCount(clipDurationMs, maxFramesCap)
+      val stepMs = (clipDurationMs / frameCount).toInt().coerceAtLeast(33)
 
       val videoW = retriever
         .extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)
