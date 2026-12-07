@@ -115,4 +115,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Filter-Leiste läuft weich vor dem Filter-Knopf aus',
     ],
   },
+  {
+    id: 14,
+    date: '2026-12-07',
+    items: [
+      'Pack teilen: erst die App wählen, dann nur passende Arten',
+      'Telegram nur noch einmal im Teilen-Menü, ohne Hinweis-Kasten',
+      'Pack-Ansicht aufgeräumt: Teilen nur noch über den Knopf oben',
+    ],
+  },
 ];
