@@ -13,6 +13,7 @@ src/
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
   app/                       App-weiter State aus App.tsx: usePacks, useStickerCatch, useEditorLauncher, useAppBootstrap
+  whatsNew/                  Neuigkeiten-Notiz nach Update: notes.ts (Stichpunkte je PR), Logik, Hook
   native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter), setzt bridge/ zusammen
   native/bridge/             Bridge nach Thema: mediaBridge, packsBridge, settingsBridge, nativeModule (Signaturen), nativeStyle
   native/crashLog.ts         Bridge zum lokalen Absturz-Protokoll (CrashLogBridge, installJsErrorLogging)
@@ -152,6 +153,9 @@ Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht
   automatisch ein Release** (`release-apk.yml`). Änderungen daher über kleine PRs, nicht direkt auf `main`.
 - Ein PR = ein Thema. Lieber mehrere kleine PRs als einen großen.
+- **Neuigkeiten-Notiz:** Jeder PR, den Nutzer bemerken, hängt in `src/whatsNew/notes.ts` einen Eintrag an
+  (nächste `id`, 1 bis 3 kurze deutsche Stichpunkte, je max. 80 Zeichen, ohne Fachbegriffe). Die App zeigt
+  nach einem Update einmal alle neuen Einträge. Rein interne PRs (CI, Refactoring, Tests) bekommen keinen.
 
 ## Expo-APIs
 Expo ändert APIs mit jeder SDK-Version. Vor Code, der Expo-/RN-APIs nutzt, die passende Doku lesen:
