@@ -82,4 +82,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Einstellungen: Mein Stil, Neuigkeiten, Update-Suche und Einführung',
     ],
   },
+  {
+    id: 10,
+    date: '2026-12-07',
+    items: [
+      'Mein Stil: Format, Schrift, Effekt und Filter jetzt einstellbar',
+      'Mein Stil: die Vorschau zeigt, was du ein- und ausschaltest',
+    ],
+  },
 ];
