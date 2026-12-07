@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Files handed to other apps via FileProvider (StickerShare). -->
+<!-- Files handed to other apps via FileProvider (StickerShare; CameraCapture lets the camera app write the photo). -->
 <paths>
   <cache-path name="share" path="share/"/>
+  <cache-path name="camera" path="camera/"/>
 </paths>

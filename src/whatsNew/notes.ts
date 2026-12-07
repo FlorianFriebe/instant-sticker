@@ -163,4 +163,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ist das Handy fast voll, sagt die App es vor dem Speichern',
     ],
   },
+  {
+    id: 20,
+    date: '2026-12-08',
+    items: ['Neu im Plus-Menü: Foto aufnehmen und direkt zum Sticker machen'],
+  },
 ];

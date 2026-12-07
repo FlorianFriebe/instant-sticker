@@ -33,6 +33,7 @@ export { ChatCircle } from 'phosphor-react-native/src/icons/ChatCircle';
 export { Check } from 'phosphor-react-native/src/icons/Check';
 export { CheckCircle } from 'phosphor-react-native/src/icons/CheckCircle';
 export { CircleHalf } from 'phosphor-react-native/src/icons/CircleHalf';
+export { Camera } from 'phosphor-react-native/src/icons/Camera';
 export { Clipboard } from 'phosphor-react-native/src/icons/Clipboard';
 export { CloudArrowDown } from 'phosphor-react-native/src/icons/CloudArrowDown';
 export { CloudArrowUp } from 'phosphor-react-native/src/icons/CloudArrowUp';
