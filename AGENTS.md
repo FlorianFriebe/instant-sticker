@@ -20,7 +20,7 @@ src/
   app/                       App-weiter State aus App.tsx: usePacks, useStickerCatch, useEditorLauncher, useAppBootstrap
   whatsNew/                  Neuigkeiten-Notiz nach Update: notes.ts (Stichpunkte je PR), Logik, Hook
   native/                    Bridge zum Kotlin-Code: waSticker.ts setzt bridge/*Bridge.ts zusammen, nativeModule.ts = Signaturen
-  motion/                    Bewegung und Haptik: haptic(), glide(), PressableScale, TabContent …
+  motion/                    Bewegung und Haptik: haptic(), glide(), quickGlide(), PressableScale, TabContent …
   components/                Screens und UI-Bausteine
     EditorScreen/            Editor; je Werkzeug ein Ordner: crop/ text/ cutout/ trim/ look/ color/ myStyle/
 android/app/src/main/java/com/frieb/wasticker/
@@ -54,6 +54,8 @@ Neue Native-Funktion = drei Stellen (der Test `bridgeContract.test.ts` prüft Na
 `snap` / `press`), die Haptik-Tabelle und welche Bausteine (`ScrubRuler`, `BottomSheet`, `StickerTile`,
 `useBackLayer` …) für welche Aufgabe zu verwenden sind. Der Linter prüft einen Teil davon
 (u. a. `eslint/sheetRules.js`: Sheets scrollen nie, jedes `<Modal>` ist randlos; Sheets im Modal über `SheetModal`).
+Dort stehen auch das Teilen-Sheet („erst Ziel, dann Art“, `packModesFor`) und die untere Leiste
+(Tipp auf den offenen Tab: Galerie nach oben, Packs zur Übersicht).
 
 ### Dateigröße und Aufteilung
 - Ziel: **unter ~300 Zeilen pro Datei**. Große Screens werden aufgeteilt in
@@ -95,6 +97,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
   der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
+- **Mein Stil** (`MyStyle/MyStyleEditor.tsx`) nutzt genau diese Bausteine: jeder Stil-Teil (`StylePart`) hat dort
+  seinen Regler; ein neuer Teil braucht Eintrag in `myStyle.ts`, Regler im Editor und Wirkung in `stylePreviewMath.ts`.
 - **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
 
 ### Bewegung und Haptik
@@ -111,6 +115,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - Außerhalb von Android werfen Bridge-Aufrufe; solche Fehler werden bewusst abgefangen.
 
 ### Kotlin
+- Video-Freistellen (`SubjectCutout.cutFrames`) schneidet nur den Zuschnitt plus Rand aus (`CutoutGeometry.segmentBox`);
+  die Hintergrundfarbe dahinter kommt als `cutoutBackground` im Stil.
 - Neue Logik möglichst als reine Funktionen/Klassen ohne `Context`, damit sie in `src/test` per JUnit testbar ist.
 - Vor Umbauten an `WebpStickerEngine` / `StickerFrameRenderer` / `WebpAnimMuxer` zuerst Tests ergänzen.
   Pixel-Tests mit echtem Bitmap/Canvas laufen über Robolectric (`WebpStickerEngineRenderTest`).
