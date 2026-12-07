@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { CaretRight } from '../../icons';
+import { CaretRight, Plus } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { MAX_STICKERS_PER_PACK } from '../PreviewExportModal/packLimits';
+import { MAX_STICKERS_PER_PACK, nextPackName } from '../PreviewExportModal/packLimits';
 import { BottomSheet, SegmentedTabs, SheetModal } from '../ui';
 
 interface CopyToPackSheetProps {
@@ -15,17 +15,34 @@ interface CopyToPackSheetProps {
   busy: boolean;
   /** `move`: the stickers leave this pack afterwards. */
   onPick: (target: StickerPackInfo, move: boolean) => void;
+  /** "Neues Pack": a new pack with this name gets the stickers (with move: splits the pack). */
+  onPickNew: (name: string, move: boolean) => void;
   onClose: () => void;
 }
 
 type CopyMode = 'copy' | 'move';
 
-/** "Kopieren": pick the pack that gets the stickers; "Verschieben" takes them out of this pack. */
-export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({ pack, packs, fileNames, busy, onPick, onClose }) => {
+/**
+ * "Kopieren": pick the pack that gets the stickers, or a new one; "Verschieben" takes them
+ * out of this pack (into a new pack that splits it).
+ */
+export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
+  pack,
+  packs,
+  fileNames,
+  busy,
+  onPick,
+  onPickNew,
+  onClose,
+}) => {
   const { colors } = useTheme();
   const [mode, setMode] = useState<CopyMode>('copy');
   const move = mode === 'move';
   const count = fileNames?.length ?? 0;
+  const newName = nextPackName(
+    pack.name,
+    packs.map((p) => p.name)
+  );
   const targets = packs.filter((p) => p.identifier !== pack.identifier && p.animated === pack.animated);
   return (
     <SheetModal visible={fileNames != null} onClose={onClose}>
@@ -45,11 +62,18 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({ pack, packs, f
         <Text style={[styles.sub, { color: colors.textSecondary }]}>
           {move ? `In welches Pack? Wird aus „${pack.name}“ entfernt.` : `In welches Pack? Bleibt auch in „${pack.name}“.`}
         </Text>
-        {targets.length === 0 && (
-          <Text style={[styles.sub, { color: colors.textSecondary }]}>
-            Es gibt noch kein anderes {pack.animated ? 'animiertes' : 'statisches'} Pack.
-          </Text>
-        )}
+        <Pressable
+          onPress={() => onPickNew(newName, move)}
+          disabled={busy}
+          accessibilityRole="button"
+          style={({ pressed }) => [styles.row, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <View style={styles.grow}>
+            <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Neues Pack</Text>
+            <Text style={[styles.small, { color: colors.textSecondary }]}>„{newName}“</Text>
+          </View>
+          <Plus size={18} color={colors.textSecondary} weight="bold" />
+        </Pressable>
         {targets.map((p) => {
           const free = MAX_STICKERS_PER_PACK - p.realStickerCount;
           const fits = free >= count;

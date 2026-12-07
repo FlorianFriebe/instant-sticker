@@ -38,6 +38,7 @@ export const PackDetailOverlays: React.FC<PackDetailOverlaysProps> = ({ pack, pa
       fileNames={actions.copying}
       busy={actions.busy}
       onPick={actions.copyTo}
+      onPickNew={actions.copyToNew}
       onClose={actions.cancelCopy}
     />
     <EditStickerSheet

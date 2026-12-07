@@ -82,4 +82,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Einstellungen: Mein Stil, Neuigkeiten, Update-Suche und Einführung',
     ],
   },
+  {
+    id: 10,
+    date: '2026-12-07',
+    items: [
+      'Packs aufteilen: im Pack-Menü oder Sticker in ein neues Pack verschieben',
+      'Zusammenführen geht auch über 30 Sticker: das Pack wird aufgefüllt',
+    ],
+  },
 ];
