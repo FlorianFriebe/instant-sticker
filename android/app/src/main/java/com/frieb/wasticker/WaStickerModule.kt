@@ -22,6 +22,9 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   ReactContextBaseJavaModule(reactContext), ActivityEventListener {
 
   private val worker = Executors.newCachedThreadPool()
+
+  /** Frame analysis (detect…, timeline thumbnails): at most two at once, so big videos can't exhaust memory. */
+  private val analysis = Executors.newFixedThreadPool(2)
   private val requests = ActivityRequests(reactContext, worker)
   private val events = JsEvents(reactContext)
 
@@ -58,7 +61,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         promise.resolve(block())
       } catch (e: SubjectCutout.CutoutException) {
         promise.reject(e.code, e.message, e)
-      } catch (e: Exception) {
+      } catch (e: Throwable) {
         promise.reject("CUTOUT_ERR", e.message, e)
       }
     }
@@ -106,7 +109,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun getLatestGalleryMedia(promise: Promise) =
-    worker.execute { promise.resolve(MediaCalls.latestGalleryMedia(reactContext)) }
+    async(promise, "GALLERY_ERR") { MediaCalls.latestGalleryMedia(reactContext) }
 
   @ReactMethod
   fun getGalleryMediaPage(
@@ -178,18 +181,18 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun detectSmartCrop(uriString: String, kind: String, promise: Promise) =
-    worker.execute { promise.resolve(StickerCalls.detectSmartCrop(reactContext, uriString, kind)) }
+    analysis.runAsync(promise, "DETECT_ERR") { StickerCalls.detectSmartCrop(reactContext, uriString, kind) }
 
   /** "Start und Ende erkennen": one loop of the GIF inside the crop of a recording; null when none. */
   @ReactMethod
   fun detectLoop(uriString: String, crop: ReadableMap, promise: Promise) =
-    worker.execute { promise.resolve(StickerCalls.detectLoop(reactContext, uriString, crop)) }
+    analysis.runAsync(promise, "DETECT_ERR") { StickerCalls.detectLoop(reactContext, uriString, crop) }
 
   /** "Tippe aufs GIF": the frame around a tapped point (0..1 on the media); null when none is found. */
   @ReactMethod
   fun detectCropAtPoint(uriString: String, kind: String, x: Double, y: Double, atMs: Double, promise: Promise) =
-    worker.execute {
-      promise.resolve(StickerCalls.detectCropAtPoint(reactContext, uriString, kind, x, y, atMs))
+    analysis.runAsync(promise, "DETECT_ERR") {
+      StickerCalls.detectCropAtPoint(reactContext, uriString, kind, x, y, atMs)
     }
 
   /** "Freistellen": writes a PNG of the subject with transparent background. */
@@ -218,8 +221,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun getTimelineThumbnails(uriString: String, kind: String, count: Int, promise: Promise) {
-    worker.execute {
-      promise.resolve(StickerCalls.getTimelineThumbnails(reactContext, uriString, kind, count))
+    analysis.runAsync(promise, "THUMBS_ERR") {
+      StickerCalls.getTimelineThumbnails(reactContext, uriString, kind, count)
     }
   }
 
@@ -372,9 +375,9 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun clearCapturedInbox(promise: Promise) {
-    worker.execute {
+    async(promise, "INBOX_ERR") {
       OverlayPrefs.clearInbox(reactContext)
-      promise.resolve(true)
+      true
     }
   }
 

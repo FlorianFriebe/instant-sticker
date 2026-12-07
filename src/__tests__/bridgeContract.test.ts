@@ -81,4 +81,24 @@ describe('native bridge contract', () => {
     const mismatches = [...t].filter(([name, n]) => k.has(name) && k.get(name) !== n);
     expect(mismatches).toEqual([]);
   });
+
+  it('answers every promise, even when the work throws', () => {
+    // A bare `worker.execute { promise.resolve(...) }` leaves JS waiting forever when it throws
+    // (e.g. OutOfMemoryError on a big video). Async work goes through runAsync/asyncCutout.
+    const lines = kotlin.split('\n');
+    const bare = lines
+      .map((line, i) => ({ line, next: lines[i + 1] ?? '' }))
+      .filter(({ line }) => /\.execute \{/.test(line))
+      .filter(({ line, next }) => !/^\s*try \{/.test(next) && !line.includes('StickerExportCall.run'))
+      .map(({ line }) => line.trim());
+    expect(bare).toEqual([]);
+  });
+
+  it('catches Throwable in the shared async helper', () => {
+    const args = readFileSync(
+      join(root, 'android/app/src/main/java/com/frieb/wasticker/BridgeArgs.kt'),
+      'utf8'
+    );
+    expect(args).toMatch(/fun ExecutorService\.runAsync[\s\S]*catch \(e: Throwable\)/);
+  });
 });

@@ -159,8 +159,10 @@ internal fun ExecutorService.runAsync(
   execute {
     try {
       promise.resolve(block())
-    } catch (e: Exception) {
-      promise.reject(errorCode, e.message, e)
+    } catch (e: Throwable) {
+      // Throwable, not Exception: an OutOfMemoryError on a big video must still answer JS,
+      // or its loading indicator spins forever.
+      promise.reject(errorCode, e.message ?: e.toString(), e)
     }
   }
 }
