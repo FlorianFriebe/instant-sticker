@@ -84,4 +84,25 @@ class StickerPackStoreTest {
   }
 
   private fun damagedFiles() = root.listFiles()!!.filter { it.name.startsWith("packs_index.damaged-") }
+
+  @Test
+  fun numberedPlaceholdersAreDrawnAgainOnce() {
+    StickerPackStore.createCustomPack(context, "Katzen", animated = false)
+    val pack = StickerPackStore.loadPacks(context).single()
+    assertTrue(pack.stickers.all { it.isPlaceholder && it.fileName.startsWith("placeholder2_") })
+    // A pack from an older version: its placeholders have the old names.
+    val dir = File(root, pack.identifier)
+    val first = pack.stickers[0]
+    val oldName = "placeholder_1_123.webp"
+    File(dir, first.fileName).renameTo(File(dir, oldName))
+    pack.stickers[0] = first.copy(fileName = oldName)
+    val version = pack.imageDataVersion
+    assertTrue(StickerPackStore.ensurePackIntegrity(context, pack))
+    assertTrue(pack.stickers[0].fileName.startsWith("placeholder2_"))
+    assertTrue(File(dir, pack.stickers[0].fileName).exists())
+    assertTrue(!File(dir, oldName).exists())
+    assertTrue(pack.imageDataVersion > version)
+    // Nothing left to change the second time.
+    assertTrue(!StickerPackStore.ensurePackIntegrity(context, pack))
+  }
 }

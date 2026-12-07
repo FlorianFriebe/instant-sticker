@@ -8,7 +8,7 @@ import {
   styleTextPatch,
   type MyStyle,
 } from '../components/EditorScreen/myStyle/myStyle';
-import { NEUTRAL_LOOK } from '../look/lookMath';
+import { lookOps, NEUTRAL_LOOK } from '../look/lookMath';
 
 const style: MyStyle = {
   aspectLock: '1:1',
@@ -23,6 +23,10 @@ const style: MyStyle = {
 describe('myStyle', () => {
   it('round-trips', () => {
     expect(parseMyStyle(serializeMyStyle(style))).toEqual(style);
+  });
+  it('saves the look as native steps for Express-Fang', () => {
+    const saved = JSON.parse(serializeMyStyle(style)) as { lookOps: unknown };
+    expect(saved.lookOps).toEqual(lookOps(style.look));
   });
   it('rejects missing or broken data', () => {
     expect(parseMyStyle(null)).toBeNull();

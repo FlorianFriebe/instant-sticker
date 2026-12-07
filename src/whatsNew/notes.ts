@@ -128,4 +128,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-07',
     items: ['Speichern geht fast sofort: der Sticker entsteht schon in der Vorschau'],
   },
+  {
+    id: 16,
+    date: '2026-12-07',
+    items: [
+      'Express-Fang speichert Screenshots in deinem Stil',
+      'Als GIF geteilt: echte Farben und glatte Ecken',
+      'Neue Packs zeigen in WhatsApp ruhige Platzhalter statt Nummern',
+    ],
+  },
 ];

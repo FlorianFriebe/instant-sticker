@@ -73,14 +73,6 @@ class GifEncoderTest {
   }
 
   @Test
-  fun transparentAndOpaquePixelsMapToPalette() {
-    assertEquals(GifEncoder.TRANSPARENT, GifEncoder.indexOf(0x00FFFFFF, 0, 0))
-    assertEquals(251, GifEncoder.indexOf(0xFFFFFFFF.toInt(), 0, 0))
-    assertEquals(0, GifEncoder.indexOf(0xFF000000.toInt(), 0, 0))
-    assertEquals(0xFFFFFF, GifEncoder.paletteColor(251))
-  }
-
-  @Test
   fun encodeWritesHeaderFramesAndTrailer() {
     val frame = IntArray(4) { 0xFFFF0000.toInt() }
     val gif = GifEncoder.encode(2, 2, listOf(frame, frame), listOf(100, 100))
