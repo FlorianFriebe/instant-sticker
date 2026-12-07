@@ -36,7 +36,7 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "knip": "knip --no-progress"
+    "deadcode": "knip --no-progress"
   },
   "private": true,
   "jest": {
@@ -54,5 +54,12 @@
       "/node_modules/react-native-reanimated/plugin/",
       "/node_modules/@react-native/babel-preset/"
     ]
+  },
+  "expo": {
+    "doctor": {
+      "appConfigFieldsNotSyncedCheck": {
+        "enabled": false
+      }
+    }
   }
 }

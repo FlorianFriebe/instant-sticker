@@ -67,7 +67,7 @@ jobs:
 
       # Unused files, exports and packages (knip.json). Fails the PR, like lint.
       - name: Dead code (knip)
-        run: npm run knip
+        run: npm run deadcode
 
   kotlin:
     name: Kotlin lint & unit tests
