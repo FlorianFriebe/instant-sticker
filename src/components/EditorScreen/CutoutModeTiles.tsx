@@ -1,59 +1,59 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { PaintBrush, Sparkle } from 'phosphor-react-native';
+import { PencilSimple, Sparkle } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { CutoutMethod } from './useCutout';
 
+export type CutoutToolKey = 'auto' | 'pen';
+
 interface CutoutModeTilesProps {
   method: CutoutMethod | null;
-  /** Method being prepared (ML or empty cut-out loading). */
-  pending: CutoutMethod | null;
-  onSelect: (method: CutoutMethod) => void;
+  /** Tool being prepared (ML or empty cut-out loading). */
+  pending: CutoutToolKey | null;
+  onToggle: (tool: CutoutToolKey) => void;
 }
 
 const TILE = 64;
-const ICON = 15;
+const ICON = 16;
 
-const MODES: { key: CutoutMethod; title: string; sub: string; sparkle: boolean; brush: boolean }[] = [
-  { key: 'auto', title: 'Auto', sub: 'alles erkennen', sparkle: true, brush: false },
-  { key: 'adjust', title: 'Auto + Pinsel', sub: 'dann anpassen', sparkle: true, brush: true },
-  { key: 'manual', title: 'Selbst', sub: 'von Hand malen', sparkle: false, brush: true },
+const TOOLS: { key: CutoutToolKey; title: string; sub: string; Glyph: typeof Sparkle }[] = [
+  { key: 'auto', title: 'Auto', sub: 'Motiv erkennen', Glyph: Sparkle },
+  { key: 'pen', title: 'Stift', sub: 'selbst malen', Glyph: PencilSimple },
 ];
 
+const isOn = (method: CutoutMethod | null, key: CutoutToolKey) =>
+  key === 'auto' ? method === 'auto' || method === 'adjust' : method === 'adjust' || method === 'manual';
+
 /**
- * How the subject is cut out: fully automatic, automatic then corrected with the
- * brush, or painted by hand. Tapping the active tile again turns it off.
+ * Two big buttons, each switched on and off on its own: "Auto" finds the subject,
+ * "Stift" paints it in or out. Both on = start from Auto and correct with the pen.
  */
-export function CutoutModeTiles({ method, pending, onSelect }: CutoutModeTilesProps) {
+export function CutoutModeTiles({ method, pending, onToggle }: CutoutModeTilesProps) {
   const { colors } = useTheme();
   return (
     <View style={styles.row}>
-      {MODES.map((m) => {
-        const on = m.key === method;
-        const busy = m.key === pending && !on;
+      {TOOLS.map(({ key, title, sub, Glyph }) => {
+        const on = isOn(method, key);
+        const busy = key === pending;
         const iconColor = on ? colors.inverseText : colors.accent;
         return (
           <PressableScale
-            key={m.key}
+            key={key}
             onPress={() => {
-              onSelect(m.key);
+              onToggle(key);
             }}
-            accessibilityRole="button"
-            accessibilityLabel={`${m.title}, ${m.sub}`}
-            accessibilityHint={on ? 'Nochmal tippen schaltet Freistellen aus' : undefined}
-            accessibilityState={{ selected: on, busy }}
+            accessibilityRole="switch"
+            accessibilityLabel={`${title}, ${sub}`}
+            accessibilityState={{ checked: on, busy }}
             style={[
               styles.tile,
               { backgroundColor: on ? colors.inverse : colors.segment, opacity: busy ? 0.6 : 1 },
             ]}
           >
-            <View style={styles.icons}>
-              {m.sparkle ? <Sparkle size={ICON} color={iconColor} weight="fill" /> : null}
-              {m.brush ? <PaintBrush size={ICON} color={iconColor} weight="bold" /> : null}
-            </View>
-            <Text style={[styles.title, { color: on ? colors.inverseText : colors.textPrimary }]}>{m.title}</Text>
-            <Text style={[styles.sub, { color: on ? colors.inverseText : colors.textSecondary }]}>{m.sub}</Text>
+            <Glyph size={ICON} color={iconColor} weight={key === 'auto' ? 'fill' : 'bold'} />
+            <Text style={[styles.title, { color: on ? colors.inverseText : colors.textPrimary }]}>{title}</Text>
+            <Text style={[styles.sub, { color: on ? colors.inverseText : colors.textSecondary }]}>{sub}</Text>
           </PressableScale>
         );
       })}
@@ -69,8 +69,8 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
+    gap: Space.xxs,
   },
-  icons: { flexDirection: 'row', gap: 1, marginBottom: Space.xs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.body },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.tiny },
 });

@@ -57,7 +57,8 @@ interface CropCanvasProps {
    * With a cut-out: the removed background stays faintly visible in the editor
    * (`opacity` 0..1, optional `tint` laid over it). Never part of the sticker.
    */
-  cutoutBackdrop?: { opacity: number; tint: string | null } | null;
+  /** `solid`: the background goes into the sticker as a filled colour, shown the same way here. */
+  cutoutBackdrop?: { opacity: number; tint: string | null; solid?: boolean } | null;
   /** "Freistellen" brush: when set, touches paint instead of cropping. */
   brush?: {
     size: number;
@@ -153,8 +154,12 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                     },
                   ]}
                 >
-                  <Image source={{ uri: media.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
-                  {cutoutBackdrop.tint ? (
+                  {cutoutBackdrop.solid && cutoutBackdrop.tint ? (
+                    <View style={[StyleSheet.absoluteFill, { backgroundColor: cutoutBackdrop.tint }]} />
+                  ) : (
+                    <Image source={{ uri: media.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+                  )}
+                  {cutoutBackdrop.tint && !cutoutBackdrop.solid ? (
                     <View style={[StyleSheet.absoluteFill, styles.tint, { backgroundColor: cutoutBackdrop.tint }]} />
                   ) : null}
                 </View>

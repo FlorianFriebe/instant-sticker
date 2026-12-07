@@ -92,7 +92,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Bereich, Schritt und Stufen stehen als `*_RULER`
   in `EditorScreen/editorOptions.ts`, nie in der Komponente.
 - **Farben:** immer `ColorPanel` (Farbpunkte, Farbkreis „Eigene Farbe“, Hex-Feld, „Zuletzt“).
-  Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet.
+  Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet;
+  wo Platz ist (Zuschnitt → Kontur), stehen die Farbpunkte direkt unter dem Regler.
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
 - **Auswahl, die man vergleicht** (z. B. Schriften): `SegmentedTabs` mit `inactiveTone="primary"`.
 - **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet

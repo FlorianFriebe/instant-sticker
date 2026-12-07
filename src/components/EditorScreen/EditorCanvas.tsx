@@ -58,7 +58,13 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : null
           }
           cutoutBackdrop={
-            cutoutShown ? { opacity: s.cutout.backdropOpacity, tint: s.cutout.backdropTint } : null
+            cutoutShown
+              ? {
+                  opacity: s.cutout.backdropOpacity,
+                  tint: s.cutout.backdropTint,
+                  solid: s.cutout.backdropInSticker,
+                }
+              : null
           }
           brush={
             s.mode === 'cutout' && s.cutout.brushing

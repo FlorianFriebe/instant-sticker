@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { BrushStroke, LoadedMedia, NormalizedCrop, SubjectCutoutResult } from '../../types';
+import { toggledMethod } from './cutoutMath';
 import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER } from './editorOptions';
 
 export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -11,6 +12,7 @@ export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
 export type CutoutMethod = 'auto' | 'adjust' | 'manual';
 /** Brush on the canvas: paint the original back in, or clear it. */
 export type BrushTool = 'keep' | 'erase';
+
 
 /**
  * "Freistellen": runs ML Kit subject segmentation once per media (or starts
@@ -29,6 +31,8 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   /** Editor only: how visible the removed background is (0..1) and its tint (null = none). */
   const [backdropOpacity, setBackdropOpacity] = useState(CUTOUT_BACKDROP_RULER.reset / 100);
   const [backdropTint, setBackdropTint] = useState<string | null>('#111111');
+  /** The background goes into the sticker too (a filled colour behind the subject). */
+  const [backdropInSticker, setBackdropInStickerState] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
   const [brushTool, setBrushTool] = useState<BrushTool>('keep');
   const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
@@ -97,14 +101,24 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
       setMethodState(null);
       return;
     }
-    // Brush strokes belong to their starting picture (ML result or empty); "Auto" drops them.
+    // Brush strokes belong to their starting picture (ML result or empty). Turning the pen
+    // off ("Auto + Stift" → "Auto") keeps what was painted.
     const startsEmpty = next === 'manual';
     const kind = startsEmpty ? 'blank' : 'ml';
-    if (next === 'auto' || strokesBase.current !== kind) clearStrokes();
+    if (strokesBase.current !== kind) clearStrokes();
     strokesBase.current = kind;
     setBrushTool('keep');
     const ok = startsEmpty ? await loadBlank() : await loadMl();
     if (ok) setMethodState(next);
+  };
+
+  /** "Auto" and "Stift" are switched on and off on their own; both on = "adjust". */
+  const toggleTool = (tool: 'auto' | 'pen') => selectMethod(toggledMethod(method, tool));
+
+  /** Puts the background into the sticker; it then needs a colour. */
+  const setBackdropInSticker = (on: boolean) => {
+    setBackdropInStickerState(on);
+    if (on && !backdropTint) setBackdropTint('#FFFFFF');
   };
 
   /** Bakes `list` into a new PNG; only the newest request wins. */
@@ -159,6 +173,7 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     available,
     method,
     selectMethod,
+    toggleTool,
     active: activeUri !== null,
     activeUri,
     status,
@@ -171,6 +186,8 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     setBackdropOpacity,
     backdropTint,
     setBackdropTint,
+    backdropInSticker,
+    setBackdropInSticker,
     showOriginal,
     setShowOriginal,
     brushTool,

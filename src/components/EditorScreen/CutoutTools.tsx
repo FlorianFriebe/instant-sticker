@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { CaretLeft, Eye, PaintBrush } from 'phosphor-react-native';
+import { CaretLeft, Eye, PaintBrush, Sticker } from 'phosphor-react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { ScrubRuler, SegmentedTabs } from '../ui';
 import { ColorPanel } from './ColorPanel';
-import { CutoutModeTiles } from './CutoutModeTiles';
+import { toggledMethod } from './cutoutMath';
+import { CutoutModeTiles, type CutoutToolKey } from './CutoutModeTiles';
 import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from './editorOptions';
 import { RingIcon } from './ToolIcons';
-import type { CutoutMethod, CutoutState } from './useCutout';
+import type { CutoutState } from './useCutout';
 
 interface CutoutToolsProps {
   cutout: CutoutState;
@@ -18,31 +19,32 @@ interface CutoutToolsProps {
 }
 
 type CutoutTab = 'brush' | 'backdrop' | 'outline';
+type BackdropUse = 'check' | 'sticker';
 
 const ICON = 15;
 const COLOR_DOT = 24;
 const SWATCHES = PALETTE.slice(0, 6);
 
 /**
- * "Freistellen": three ways to cut out (Auto, Auto + Pinsel, Selbst), then
- * sub-tabs for the brush size, how the removed background shows in the editor
- * (visibility and tint) and the outline around the subject (px and colour).
+ * "Freistellen": two tools switched on and off on their own (Auto, Stift), then
+ * sub-tabs for the brush size, the removed background (to check for leftovers in
+ * the editor, or filled into the sticker) and the outline around the subject.
  */
 export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, onRememberColor }) => {
   const { colors } = useTheme();
   const [tab, setTab] = useState<CutoutTab>('outline');
   const [colorOpen, setColorOpen] = useState(false);
-  const [pending, setPending] = useState<CutoutMethod | null>(null);
+  const [pending, setPending] = useState<CutoutToolKey | null>(null);
   const loading = cutout.status === 'loading';
   const shownTab: CutoutTab = tab === 'brush' && !cutout.brushing ? 'outline' : tab;
 
-  const select = async (m: CutoutMethod) => {
-    const turningOff = cutout.active && m === cutout.method;
-    setPending(turningOff ? null : m);
+  const toggle = async (tool: CutoutToolKey) => {
+    const next = toggledMethod(cutout.active ? cutout.method : null, tool);
+    setPending(next ? tool : null);
     setColorOpen(false);
-    await cutout.selectMethod(m);
+    await cutout.toggleTool(tool);
     setPending(null);
-    if (!turningOff && m !== 'auto') setTab('brush');
+    if (tool === 'pen' && next !== null && next !== 'auto') setTab('brush');
   };
 
   const icon = (Glyph: typeof Eye) =>
@@ -92,7 +94,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
       <View style={styles.statusRow}>
         <ActivityIndicator size="small" color={colors.accent} />
         <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          {pending === 'manual' ? 'Bild wird vorbereitet …' : 'Motiv wird erkannt …'}
+          {pending === 'pen' ? 'Bild wird vorbereitet …' : 'Motiv wird erkannt …'}
         </Text>
       </View>
     );
@@ -125,7 +127,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
         id="cutout-backdrop"
         value={cutout.backdropTint}
         onSelect={cutout.setBackdropTint}
-        allowNone
+        allowNone={!cutout.backdropInSticker}
         swatches={SWATCHES.slice(0, 5)}
         size={26}
         recent={recentColors}
@@ -135,7 +137,19 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
     );
   } else if (shownTab === 'backdrop') {
     body = (
-      <ScrubRuler
+      <View style={styles.stack}>
+        <SegmentedTabs<BackdropUse>
+          height={36}
+          options={[
+            { value: 'check', label: 'Zum Prüfen', icon: icon(Eye) },
+            { value: 'sticker', label: 'Im Sticker', icon: icon(Sticker) },
+          ]}
+          value={cutout.backdropInSticker ? 'sticker' : 'check'}
+          onChange={(v) => {
+            cutout.setBackdropInSticker(v === 'sticker');
+          }}
+        />
+        <ScrubRuler
         value={percent}
         min={CUTOUT_BACKDROP_RULER.min}
         max={CUTOUT_BACKDROP_RULER.max}
@@ -144,10 +158,13 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
         resetValue={CUTOUT_BACKDROP_RULER.reset}
         onChange={(v) => cutout.setBackdropOpacity(v / 100)}
         format={(v) => `${v} %`}
-        caption="sichtbar"
-        accessibilityLabel="Sichtbarkeit des entfernten Hintergrunds"
+        caption={cutout.backdropInSticker ? 'Deckkraft' : 'sichtbar'}
+        accessibilityLabel={
+          cutout.backdropInSticker ? 'Deckkraft des Hintergrunds im Sticker' : 'Sichtbarkeit des entfernten Hintergrunds'
+        }
         accessory={colorButton(cutout.backdropTint, 'Farbe des Hintergrunds')}
       />
+      </View>
     );
   } else if (colorOpen) {
     body = (
@@ -196,7 +213,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
 
   return (
     <View style={styles.stack}>
-      <CutoutModeTiles method={cutout.active ? cutout.method : null} pending={pending} onSelect={select} />
+      <CutoutModeTiles method={cutout.active ? cutout.method : null} pending={pending} onToggle={toggle} />
       {cutout.active && !loading ? (
         <SegmentedTabs<CutoutTab>
           height={36}

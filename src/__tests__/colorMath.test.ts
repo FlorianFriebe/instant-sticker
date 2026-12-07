@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { hexToHsl, hexToPicker, hslToHex, normalizeHex, pickerToHex } from '../components/EditorScreen/colorMath';
+import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, normalizeHex, pickerToHex } from '../components/EditorScreen/colorMath';
 
 describe('colorMath', () => {
   it('normalizes hex input', () => {
@@ -31,5 +31,12 @@ describe('colorMath', () => {
     const p = hexToPicker('#FF0000');
     expect(p.hue).toBeCloseTo(0);
     expect(p.shade).toBeCloseTo(0.5);
+  });
+
+  it('adds opacity as alpha for the native renderer', () => {
+    expect(hexWithAlpha('#ff6117', 1)).toBe('#FFFF6117');
+    expect(hexWithAlpha('#111111', 0.5)).toBe('#80111111');
+    expect(hexWithAlpha('#FFFFFF', 0)).toBe('#00FFFFFF');
+    expect(hexWithAlpha('#FFFFFF', 2)).toBe('#FFFFFFFF');
   });
 });

@@ -1,5 +1,14 @@
 /** Colour helpers for the custom colour picker (pure, no React). */
 
+/** "#RRGGBB" plus opacity (0..1) as "#AARRGGBB" for the native renderer. */
+export function hexWithAlpha(hex: string, opacity: number): string {
+  const a = Math.round(clamp01(opacity) * 255)
+    .toString(16)
+    .padStart(2, '0')
+    .toUpperCase();
+  return `#${a}${hex.replace('#', '').toUpperCase()}`;
+}
+
 export function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
 }

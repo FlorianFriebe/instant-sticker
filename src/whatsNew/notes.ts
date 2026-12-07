@@ -51,4 +51,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-07',
     items: ['Nach einem Update siehst du einmal kurz, was neu ist'],
   },
+  {
+    id: 6,
+    date: '2026-12-07',
+    items: [
+      'Zuschnitt: Farbe der Kontur direkt unter der Dicke',
+      'Freistellen: Auto und Stift einzeln oder zusammen einschalten',
+      'Freistellen: Hintergrundfarbe auf Wunsch auch im Sticker',
+    ],
+  },
 ];
