@@ -124,7 +124,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     ],
   },
   {
-    id: 11,
+    id: 15,
     date: '2026-12-07',
     items: ['Speichern geht fast sofort: der Sticker entsteht schon in der Vorschau'],
   },
