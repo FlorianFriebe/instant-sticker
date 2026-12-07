@@ -137,6 +137,8 @@ prüft bei jedem Pull Request Typecheck, Lint, toten Code (knip), die JS-Tests, 
 der Release-Workflow ruft dieselben Checks auf. Actions immer per Commit-SHA mit `# vX.Y.Z`-Kommentar pinnen.
 Wer Robolectric oder `@Config(sdk = …)` ändert, passt `robolectricSdk` in `android/app/build.gradle` an (Tests laufen offline).
 Reine Hilfsfunktionen (`*Math.ts`, `*Logic.ts` …) bekommen einen Test in `src/__tests__/`.
+Die CI läuft Jest mit `--coverage`: sinkt die Abdeckung unter `coverageThreshold` in `package.json`, schlägt der PR fehl.
+Steigt sie deutlich, die Schwelle im selben PR mit anheben (ganze Prozent, knapp unter dem neuen Wert).
 Komponenten-Tests nutzen `@testing-library/react-native` (v14: `render` und `fireEvent` mit `await`);
 Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
 
