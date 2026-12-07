@@ -1,0 +1,54 @@
+/**
+ * "Neu in dieser Version": short German bullets, one entry per pull request that changes
+ * something people notice. Newest entry at the end, ids grow by one.
+ * Keep each bullet short (one line on the phone) and plain, no internal terms.
+ */
+export interface WhatsNewEntry {
+  /** Grows by one with every new entry; the app remembers the highest one shown. */
+  id: number;
+  /** Merge day, YYYY-MM-DD. Only for people reading this file. */
+  date: string;
+  /** 1 to 3 bullets. */
+  items: string[];
+}
+
+export const WHATS_NEW: WhatsNewEntry[] = [
+  {
+    id: 1,
+    date: '2026-12-06',
+    items: [
+      'Galerie: Zoomen mit zwei Fingern landet dort, wo deine Finger sind',
+      'Sticker-Fang lässt sich per Samsung-Routine oder Tasker an- und ausschalten',
+    ],
+  },
+  {
+    id: 2,
+    date: '2026-12-06',
+    items: [
+      'Hinweis, wenn eine neue Version zum Laden bereitliegt',
+      'Export lässt sich abbrechen',
+      'Packs zusätzlich im Google-Backup sichern',
+    ],
+  },
+  {
+    id: 3,
+    date: '2026-12-06',
+    items: [
+      'Ein „+“ auf beiden Tabs: neuer Sticker oder neues Pack',
+      'Beim Einfügen aus der Zwischenablage siehst du sofort, was passiert',
+    ],
+  },
+  {
+    id: 4,
+    date: '2026-12-07',
+    items: [
+      'Rundung mit den Stufen Eckig, TikTok und Eigene',
+      'Editor-Tabs zeigen das Symbol über dem Namen',
+    ],
+  },
+  {
+    id: 5,
+    date: '2026-12-07',
+    items: ['Nach einem Update siehst du einmal kurz, was neu ist'],
+  },
+];

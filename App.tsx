@@ -20,12 +20,14 @@ import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
 import { Toast } from './src/components/ui';
 import { UpdateDialog } from './src/components/UpdateDialog';
+import { WhatsNewDialog } from './src/components/WhatsNewDialog';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { useAppBootstrap } from './src/app/useAppBootstrap';
 import { useEditorLauncher } from './src/app/useEditorLauncher';
 import { usePacks } from './src/app/usePacks';
 import { useStickerCatch } from './src/app/useStickerCatch';
 import { useUpdateCheck } from './src/app/useUpdateCheck';
+import { useWhatsNew } from './src/whatsNew/useWhatsNew';
 import { TabPager } from './src/motion';
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
@@ -57,6 +59,8 @@ function AppContent() {
     onWatcherChanged: capture.setWatcherRunning,
   });
   const update = useUpdateCheck();
+  const whatsNew = useWhatsNew(showOnboarding);
+  const whatsNewOpen = whatsNew.note !== null && !editorMedia;
 
   /** Pack (and maybe a sticker large) to open on the Packs tab: widget tap or "Zum Pack"; `at` tells repeated taps apart. */
   const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
@@ -229,8 +233,14 @@ function AppContent() {
 
       <CrashNoticeDialog />
 
+      <WhatsNewDialog
+        items={whatsNewOpen ? (whatsNew.note?.items ?? null) : null}
+        versionName={whatsNew.note?.versionName ?? null}
+        onClose={whatsNew.close}
+      />
+
       <UpdateDialog
-        offer={showOnboarding === false ? update.offer : null}
+        offer={showOnboarding === false && !whatsNewOpen ? update.offer : null}
         installedName={update.installedName}
         onDownload={update.download}
         onLater={update.later}
