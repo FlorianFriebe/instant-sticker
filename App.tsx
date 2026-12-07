@@ -66,6 +66,8 @@ function AppContent() {
   const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
   /** Home "+" → "Neues Pack": time stamp the Packs tab reacts to with its new-pack sheet. */
   const [createPackAt, setCreatePackAt] = useState<number | null>(null);
+  /** Tap on the bottom-nav tab that is already open: "Erstellen" scrolls up, "Packs" shows all packs. */
+  const [reselectAt, setReselectAt] = useState<Record<MainTab, number | null>>({ create: null, packs: null });
   const openTabFromWidget = useCallback(
     (request: WidgetRequest) => {
       if (request.kind === 'sticker') {
@@ -168,6 +170,7 @@ function AppContent() {
                   }}
                   onRefreshInbox={refreshInboxAndSettings}
                   onRemoveInboxItem={capture.removeInboxItem}
+                  scrollTopRequest={reselectAt.create}
                   onClearInbox={capture.clearInbox}
                   onNewPack={() => {
                     setCreatePackAt(Date.now());
@@ -189,6 +192,7 @@ function AppContent() {
                   onAdjustSticker={editor.adjustSticker}
                   openRequest={widgetSticker}
                   createPackRequest={createPackAt}
+                  overviewRequest={reselectAt.packs}
                   stickerSources={newStickerSources(
                     editor.openSystemPicker,
                     editor.openTextSticker,
@@ -201,7 +205,11 @@ function AppContent() {
             }
           />
 
-          <BottomNav active={activeTab} onSelect={selectTab} />
+          <BottomNav
+            active={activeTab}
+            onSelect={selectTab}
+            onReselect={(tab) => setReselectAt((prev) => ({ ...prev, [tab]: Date.now() }))}
+          />
 
           {editor.clipboardNotice ? (
             <View style={styles.notice} pointerEvents="none">

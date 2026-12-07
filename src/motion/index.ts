@@ -1,5 +1,5 @@
 /** Motion and haptics building blocks; import them from here. */
-export { glide } from './glide';
+export { glide, quickGlide } from './glide';
 export { measureRect, type ViewHandle, type WindowRect } from './measure';
 export { diagonalIn, listLayout, popIn, shrinkOut } from './listMotion';
 export { useListIntro } from './useListIntro';
