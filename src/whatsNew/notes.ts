@@ -119,6 +119,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 14,
     date: '2026-12-07',
     items: [
+      'Videos und Bildschirmaufnahmen werden viel schneller zu Stickern',
+      'Animierte Sticker sind schärfer, Text auf Bild-Stickern gestochen scharf',
+    ],
+  },
+  {
+    id: 15,
+    date: '2026-12-07',
+    items: [
       'Pack teilen: erst die App wählen, dann nur passende Arten',
       'Telegram nur noch einmal im Teilen-Menü, ohne Hinweis-Kasten',
       'Pack-Ansicht aufgeräumt: Teilen nur noch über den Knopf oben',

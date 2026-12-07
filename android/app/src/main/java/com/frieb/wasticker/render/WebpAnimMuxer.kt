@@ -23,10 +23,22 @@ object WebpAnimMuxer {
   // ANMF flags byte: bit 1 = MUX_NO_BLEND (0x02), bit 0 = MUX_DISPOSE_BACKGROUND (0x01)
   private const val ANMF_FLAGS_NO_BLEND_DISPOSE_BG = 0x03
 
+  // No blend, keep the canvas: the next frame only replaces its own rectangle ("bewegte Stellen").
+  private const val ANMF_FLAGS_NO_BLEND_KEEP = 0x02
+
+  /**
+   * One encoded frame. [width]/[height] 0 = the whole canvas at 0,0. With [keepCanvas] the
+   * picture outside the frame's rectangle stays from the frames before ([x], [y] must be even).
+   */
   data class FramePayload(
     val subChunks: ByteArray,
     val hasAlpha: Boolean,
-    val durationMs: Int
+    val durationMs: Int,
+    val x: Int = 0,
+    val y: Int = 0,
+    val width: Int = 0,
+    val height: Int = 0,
+    val keepCanvas: Boolean = false
   )
 
   data class DecodedWebpFrame(
@@ -141,16 +153,18 @@ object WebpAnimMuxer {
     for (frame in frames) {
       val sub = frame.subChunks
       val anmfPayloadSize = 16 + sub.size
-      anmfStream.write( ascii4("ANMF") )
-      anmfStream.write( leInt32(anmfPayloadSize) )
+      anmfStream.write(ascii4("ANMF"))
+      anmfStream.write(leInt32(anmfPayloadSize))
 
       // 16-byte ANMF frame header
-      anmfStream.write( leInt24(0) ) // Frame X / 2 = 0
-      anmfStream.write( leInt24(0) ) // Frame Y / 2 = 0
-      anmfStream.write( leInt24(canvasWidth - 1) )
-      anmfStream.write( leInt24(canvasHeight - 1) )
-      anmfStream.write( leInt24(frame.durationMs) )
-      anmfStream.write(ANMF_FLAGS_NO_BLEND_DISPOSE_BG)
+      val w = if (frame.width > 0) frame.width else canvasWidth
+      val h = if (frame.height > 0) frame.height else canvasHeight
+      anmfStream.write(leInt24(frame.x / 2)) // Frame X / 2
+      anmfStream.write(leInt24(frame.y / 2)) // Frame Y / 2
+      anmfStream.write(leInt24(w - 1))
+      anmfStream.write(leInt24(h - 1))
+      anmfStream.write(leInt24(frame.durationMs))
+      anmfStream.write(if (frame.keepCanvas) ANMF_FLAGS_NO_BLEND_KEEP else ANMF_FLAGS_NO_BLEND_DISPOSE_BG)
 
       anmfStream.write(sub)
       if ((anmfPayloadSize and 1) == 1) {
