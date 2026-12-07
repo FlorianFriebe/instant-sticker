@@ -3,6 +3,7 @@ import type {
   AppVersion,
   AppearanceMode,
   OverlaySettings,
+  StorageUsage,
 } from '../../types';
 import { NativeWaSticker, requireNative } from './nativeModule';
 
@@ -67,7 +68,6 @@ export const settingsBridge = {
     NativeWaSticker?.setBackGestureGuard(topDp, heightDp);
   },
 
-  /** True once the intro was finished or skipped; also true outside Android. */
   /** "Nur bestimmte Apps": app names from screenshots on the phone; [] outside Android. */
   async getScreenshotApps(): Promise<string[]> {
     if (!NativeWaSticker) return [];
@@ -80,6 +80,19 @@ export const settingsBridge = {
     return NativeWaSticker.getAppVersion();
   },
 
+  /** "Speicherplatz": bytes used by packs and cache; zeros outside Android. */
+  async getStorageUsage(): Promise<StorageUsage> {
+    if (!NativeWaSticker) return { packsBytes: 0, cacheBytes: 0 };
+    return NativeWaSticker.getStorageUsage();
+  },
+
+  /** "Zwischenspeicher leeren": empties the app cache, resolves the bytes freed (0 outside Android). */
+  async clearCache(): Promise<number> {
+    if (!NativeWaSticker) return 0;
+    return NativeWaSticker.clearCache();
+  },
+
+  /** True once the intro was finished or skipped; also true outside Android. */
   async isOnboardingDone(): Promise<boolean> {
     if (!NativeWaSticker) return true;
     return NativeWaSticker.isOnboardingDone();

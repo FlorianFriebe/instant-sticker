@@ -27,7 +27,7 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 
 - Nichts federt nach, nichts dauert länger als 300 ms.
 - Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).
-- „Animationen entfernen“ im System wird respektiert (Reanimated macht das automatisch).
+- „Animationen entfernen“ im System wird respektiert: Reanimated macht das automatisch, eigene Schleifen mit `requestAnimationFrame` fragen `useReducedMotion()` und springen dann ans Ziel. Kein eigener Schalter in der App.
 - Shared Values nur mit `.get()` / `.set()`.
 
 ## 3 · Haptik

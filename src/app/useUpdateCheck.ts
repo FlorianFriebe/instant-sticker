@@ -31,14 +31,20 @@ interface UpdateFound {
   offer: LatestRelease;
 }
 
-/** The newer release to offer, or null (no Android, Play Store install, offline, up to date, dismissed). */
-async function findUpdate(): Promise<UpdateFound | null> {
+/** Outcome of "Nach Update suchen" in the settings. */
+export type ManualCheck = 'checking' | 'current' | 'found' | 'store' | 'offline';
+
+/**
+ * The newer release to offer, or null (no Android, Play Store install, offline, up to date, dismissed).
+ * [ignoreDismissed]: asked by hand, so a version answered with "Später" is offered again.
+ */
+async function findUpdate(ignoreDismissed = false): Promise<UpdateFound | null> {
   try {
     const installed = await WaStickerBridge.getAppVersion();
     if (!installed || installed.fromStore || installed.code <= 1) return null;
     const [latest, dismissed] = await Promise.all([
       fetchLatest(),
-      WaStickerBridge.getAppValue(DISMISSED_KEY),
+      ignoreDismissed ? Promise.resolve(null) : WaStickerBridge.getAppValue(DISMISSED_KEY),
     ]);
     const dismissedCode = dismissed ? Number(dismissed) : null;
     const offer = shouldOffer(installed, latest, Number.isFinite(dismissedCode) ? dismissedCode : null);
@@ -48,9 +54,24 @@ async function findUpdate(): Promise<UpdateFound | null> {
   }
 }
 
+/** "Nach Update suchen": like the automatic check, but says why nothing is offered. */
+async function checkByHand(): Promise<{ result: ManualCheck; found: UpdateFound | null }> {
+  try {
+    const installed = await WaStickerBridge.getAppVersion();
+    if (installed?.fromStore) return { result: 'store', found: null };
+    const latest = await fetchLatest();
+    if (!latest) return { result: 'offline', found: null };
+    const found = await findUpdate(true);
+    return { result: found ? 'found' : 'current', found };
+  } catch {
+    return { result: 'offline', found: null };
+  }
+}
+
 /**
  * Looks on GitHub for a newer release at start and when the app comes back after a few hours.
  * Silent when offline or anything fails; "Später" hides that version until the next one.
+ * [checkNow] is the settings' "Nach Update suchen": the result lands in [manual].
  */
 export function useUpdateCheck() {
   const [found, setFound] = useState<UpdateFound | null>(null);
@@ -74,6 +95,15 @@ export function useUpdateCheck() {
     };
   }, []);
 
+  const [manual, setManual] = useState<ManualCheck | null>(null);
+  const checkNow = useCallback(() => {
+    setManual('checking');
+    checkByHand().then(({ result, found: next }) => {
+      setManual(result);
+      if (next) setFound(next);
+    });
+  }, []);
+
   const offer = found?.offer ?? null;
 
   const download = useCallback(() => {
@@ -87,5 +117,5 @@ export function useUpdateCheck() {
     setFound(null);
   }, [offer]);
 
-  return { offer, installedName: found?.installedName ?? null, download, later };
+  return { offer, installedName: found?.installedName ?? null, download, later, manual, checkNow };
 }

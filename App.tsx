@@ -15,7 +15,7 @@ import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
 import { newStickerSources } from './src/components/CreateTab/NewStickerSheet';
-import { SettingsModal } from './src/components/SettingsModal';
+import { SettingsModal } from './src/components/Settings';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
 import { Toast } from './src/components/ui';
@@ -52,7 +52,7 @@ function AppContent() {
   const { refreshInboxAndSettings } = capture;
   const editor = useEditorLauncher(refreshInboxAndSettings);
   const { editorMedia } = editor;
-  const { showOnboarding, finishOnboarding } = useAppBootstrap({
+  const { showOnboarding, finishOnboarding, replayOnboarding } = useAppBootstrap({
     refreshPacks,
     refreshInboxAndSettings,
     onSharedMedia: editor.openEditor,
@@ -229,6 +229,13 @@ function AppContent() {
         onChangeSettings={capture.changeSettings}
         onAddQuickTile={capture.addQuickTile}
         onPacksRestored={refreshPacks}
+        onReplayOnboarding={() => {
+          setSettingsOpen(false);
+          replayOnboarding();
+        }}
+        onShowWhatsNew={whatsNew.showRecent}
+        updateCheck={update.manual}
+        onCheckUpdate={update.checkNow}
       />
 
       <CrashNoticeDialog />

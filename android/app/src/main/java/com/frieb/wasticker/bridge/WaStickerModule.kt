@@ -31,6 +31,7 @@ import com.frieb.wasticker.render.ExportCancel
 import com.frieb.wasticker.render.ImageOrientation
 import com.frieb.wasticker.system.BackGestureGuard
 import com.frieb.wasticker.system.StickerHaptics
+import com.frieb.wasticker.system.StorageUsage
 import java.util.concurrent.Executors
 
 /**
@@ -509,6 +510,21 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         putBoolean("fromStore", v.fromStore)
       },
     )
+  }
+
+  /** "Speicherplatz": bytes used by the packs and by the cache. */
+  @ReactMethod
+  fun getStorageUsage(promise: Promise) = async(promise, "STORAGE_ERR") {
+    Arguments.createMap().apply {
+      putDouble("packsBytes", StorageUsage.sizeOf(StickerPackStore.rootDir(reactContext)).toDouble())
+      putDouble("cacheBytes", StorageUsage.sizeOf(reactContext.cacheDir).toDouble())
+    }
+  }
+
+  /** "Zwischenspeicher leeren": deletes the whole app cache; resolves the bytes freed. */
+  @ReactMethod
+  fun clearCache(promise: Promise) = async(promise, "CLEAR_CACHE_ERR") {
+    StorageUsage.clear(reactContext.cacheDir).toDouble()
   }
 
   /** Tab a widget asked for ("create" / "packs"), cleared on read; null if none. */
