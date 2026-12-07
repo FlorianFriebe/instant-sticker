@@ -16,6 +16,7 @@ import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation 
 import { useEditorSource } from './useEditorSource';
 import { useMyStyle } from './myStyle/useMyStyle';
 import { styleTextPatch } from './myStyle/myStyle';
+import { insetDetectedCrop } from './crop/detectInset';
 import { useEditHistory } from './useEditHistory';
 import { useLookAndPaint } from './look/useLookAndPaint';
 import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
@@ -87,12 +88,7 @@ export function useEditorSettings(media: LoadedMedia) {
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
       .then((res) => {
         if (!active) return;
-        setCrop({
-          x: res.x,
-          y: res.y,
-          width: res.width,
-          height: res.height,
-        });
+        setCrop(insetDetectedCrop(res, media.width, media.height));
         setAutoDetectedTikTok(res.detectedTikTokSheet);
       })
       .catch(() => {})
@@ -138,7 +134,7 @@ export function useEditorSettings(media: LoadedMedia) {
   const runSmartAutoCrop = async () => {
     const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
     setAspectLock('free');
-    setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+    setCrop(insetDetectedCrop(res, source.width, source.height));
     setAutoDetectedTikTok(res.detectedTikTokSheet);
   };
 

@@ -102,6 +102,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 12,
     date: '2026-12-07',
     items: [
+      'Galerie: bis zu 100 Bilder auf einmal auswählen',
+      'Erkannter Rahmen sitzt ein paar Pixel weiter innen, ohne hellen Rand',
+    ],
+  },
+  {
+    id: 13,
+    date: '2026-12-07',
+    items: [
       'Videos und Bildschirmaufnahmen werden viel schneller zu Stickern',
       'Animierte Sticker sind schärfer, Text auf Bild-Stickern gestochen scharf',
     ],
