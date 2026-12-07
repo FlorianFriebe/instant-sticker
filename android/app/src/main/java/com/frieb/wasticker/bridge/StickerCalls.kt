@@ -23,6 +23,7 @@ import com.frieb.wasticker.render.ExportCancelledException
 import com.frieb.wasticker.render.ExportProgress
 import com.frieb.wasticker.render.StickerFonts
 import com.frieb.wasticker.render.StickerFrameRenderer
+import com.frieb.wasticker.render.StickerTooLargeException
 import com.frieb.wasticker.render.WebpStickerEngine
 import java.io.ByteArrayOutputStream
 import java.io.File
