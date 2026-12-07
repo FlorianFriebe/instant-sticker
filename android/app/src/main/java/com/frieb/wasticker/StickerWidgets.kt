@@ -25,7 +25,10 @@ object StickerWidgets {
 
   private val executor = Executors.newSingleThreadExecutor()
   private val thumbIds = intArrayOf(
-    R.id.widget_thumb_0, R.id.widget_thumb_1, R.id.widget_thumb_2, R.id.widget_thumb_3
+    R.id.widget_thumb_0,
+    R.id.widget_thumb_1,
+    R.id.widget_thumb_2,
+    R.id.widget_thumb_3
   )
 
   /** Newest real stickers across all packs, newest first. Pure, for tests. */
@@ -77,7 +80,10 @@ object StickerWidgets {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
     return PendingIntent.getActivity(
-      context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      context,
+      requestCode,
+      intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
   }
 
@@ -87,7 +93,10 @@ object StickerWidgets {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     return PendingIntent.getActivity(
-      context, 7301, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      context,
+      7301,
+      intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
   }
 
@@ -97,7 +106,11 @@ object StickerWidgets {
     thumbIds.forEachIndexed { i, id ->
       val item = recent.getOrNull(i)
       val bmp = item?.let { (packId, s) -> loadThumb(File(StickerPackStore.packDir(context, packId), s.fileName)) }
-      if (bmp != null) views.setImageViewBitmap(id, bmp) else views.setImageViewResource(id, android.R.color.transparent)
+      if (bmp != null) {
+        views.setImageViewBitmap(id, bmp)
+      } else {
+        views.setImageViewResource(id, android.R.color.transparent)
+      }
       views.setViewVisibility(id, if (recent.isEmpty()) View.GONE else View.VISIBLE)
       val request = item?.let { (packId, s) -> stickerRequest(packId, s.fileName) } ?: "packs"
       views.setOnClickPendingIntent(id, openApp(context, request, 7310 + i))
@@ -122,7 +135,8 @@ object StickerWidgets {
     // the "Erstellen" tab, where the Sticker-Fang pill and the inbox are.
     views.setTextViewText(R.id.widget_catch_switch, catchSwitchLabel(running))
     views.setInt(
-      R.id.widget_catch_switch, "setBackgroundResource",
+      R.id.widget_catch_switch,
+      "setBackgroundResource",
       if (running) R.drawable.widget_catch_switch_on else R.drawable.widget_catch_switch_off
     )
     views.setTextColor(
