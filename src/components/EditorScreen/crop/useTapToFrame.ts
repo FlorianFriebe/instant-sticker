@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../../motion';
+import { insetDetectedCrop } from './detectInset';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { LoadedMedia, NormalizedCrop } from '../../../types';
 
@@ -45,7 +46,7 @@ export function useTapToFrame(
           return;
         }
         haptic('snap');
-        applyCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+        applyCrop(insetDetectedCrop(res, media.width, media.height));
         setState('idle');
       })
       // Outside Android the bridge throws; then there is simply no frame.
