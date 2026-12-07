@@ -2,6 +2,7 @@
 import type { AspectLock } from '../../types';
 import { DEFAULT_TEXT_STYLE } from '../EditorScreen/editorOptions';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
+import { NEUTRAL_LOOK } from '../../look/lookMath';
 
 /** Sticker side in px that border and outline values refer to. */
 const STICKER_PX = 512;
@@ -13,7 +14,10 @@ export function previewSize(lock: AspectLock, box: number): { width: number; hei
   return w >= h ? { width: box, height: Math.round((box * h) / w) } : { width: Math.round((box * w) / h), height: box };
 }
 
-/** What the sample sticker shows: switched-off parts stay neutral, as "Anwenden" leaves them alone. */
+/**
+ * What the sample sticker shows: switched-off parts stay neutral, as "Anwenden" leaves them alone.
+ * With every text part off the sample has no text at all, so switching text off is visible.
+ */
 export function previewValues(style: MyStyle, box: number) {
   const { parts } = style;
   const size = previewSize(parts.format ? style.aspectLock : '1:1', box);
@@ -28,7 +32,9 @@ export function previewValues(style: MyStyle, box: number) {
     font: parts.font ? text.font : DEFAULT_TEXT_STYLE.font,
     textColor: parts.textColor ? text.color : DEFAULT_TEXT_STYLE.color,
     outlineColor: parts.textOutline ? text.outlineColor : DEFAULT_TEXT_STYLE.outlineColor,
-    outlineWidth: (parts.textOutline ? text.outlinePx : DEFAULT_TEXT_STYLE.outlinePx) * scale,
+    outlineWidth: parts.textOutline ? text.outlinePx * scale : 0,
     caps: parts.font ? text.caps : DEFAULT_TEXT_STYLE.caps,
+    showText: parts.font || parts.textColor || parts.textOutline || parts.effect,
+    look: parts.look ? style.look : NEUTRAL_LOOK,
   };
 }

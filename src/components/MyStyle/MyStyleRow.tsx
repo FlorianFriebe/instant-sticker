@@ -9,8 +9,6 @@ interface MyStyleRowProps {
   value: string;
   on: boolean;
   onToggle: (on: boolean) => void;
-  /** Rows whose value can change here open an editor below them. */
-  expandable: boolean;
   expanded: boolean;
   onPress: () => void;
   children?: React.ReactNode;
@@ -24,7 +22,6 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
   value,
   on,
   onToggle,
-  expandable,
   expanded,
   onPress,
   children,
@@ -41,15 +38,15 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
       <View style={styles.row}>
         <Pressable
           onPress={onPress}
-          disabled={!expandable}
-          accessibilityRole={expandable ? 'button' : undefined}
-          accessibilityHint={expandable ? 'Wert ändern' : undefined}
+          accessibilityRole="button"
+          accessibilityHint="Wert ändern"
+          hitSlop={Space.sm}
           style={styles.text}
         >
           <Text style={[styles.label, { color: on ? colors.textPrimary : colors.textSecondary }]}>{label}</Text>
           <View style={styles.valueRow}>
             <Text style={[styles.value, { color: colors.textSecondary }]}>{value}</Text>
-            {expandable ? <Caret size={CARET} color={colors.textSecondary} weight="bold" /> : null}
+            <Caret size={CARET} color={colors.textSecondary} weight="bold" />
           </View>
         </Pressable>
         <Switch

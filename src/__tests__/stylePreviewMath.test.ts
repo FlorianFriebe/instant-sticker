@@ -36,4 +36,18 @@ describe('style preview', () => {
     expect(v.borderWidth).toBe(0);
     expect(v.textColor).toBe(DEFAULT_TEXT_STYLE.color);
   });
+
+  it('drops the text when no text part is on, and the outline when it is off', () => {
+    const textOff = { ...style.parts, font: false, textColor: false, textOutline: false, effect: false };
+    expect(previewValues({ ...style, parts: textOff }, 200).showText).toBe(false);
+    const outlineOff = previewValues({ ...style, parts: { ...style.parts, textOutline: false } }, 200);
+    expect(outlineOff.showText).toBe(true);
+    expect(outlineOff.outlineWidth).toBe(0);
+  });
+
+  it('shows the look only while it is on', () => {
+    const look = { ...NEUTRAL_LOOK, filter: 'bw' as const };
+    expect(previewValues({ ...style, look, parts: { ...style.parts, look: true } }, 200).look.filter).toBe('bw');
+    expect(previewValues({ ...style, look }, 200).look).toEqual(NEUTRAL_LOOK);
+  });
 });

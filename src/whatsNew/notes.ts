@@ -90,4 +90,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Zusammenführen geht auch über 30 Sticker: das Pack wird aufgefüllt',
     ],
   },
+  {
+    id: 11,
+    date: '2026-12-07',
+    items: [
+      'Mein Stil: Format, Schrift, Effekt und Filter jetzt einstellbar',
+      'Mein Stil: die Vorschau zeigt, was du ein- und ausschaltest',
+    ],
+  },
 ];

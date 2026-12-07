@@ -60,6 +60,17 @@ export const DEFAULT_STYLE_PARTS: Record<StylePart, boolean> = {
 
 export const MY_STYLE_KEY = 'myStyle';
 
+/** Formats "Mein Stil" offers (fixed ratios the crop tool also knows). */
+export const STYLE_FORMATS: { label: string; value: AspectLock }[] = [
+  { label: 'Frei', value: 'free' },
+  { label: '1:1', value: '1:1' },
+  { label: '4:5', value: '4:5' },
+  { label: '3:4', value: '3:4' },
+  { label: '4:3', value: '4:3' },
+  { label: '9:16', value: '9:16' },
+  { label: '16:9', value: '16:9' },
+];
+
 /** A new sticker's own values (see useEditorSettings): the start for "Mein Stil" from the settings. */
 export const DEFAULT_MY_STYLE: MyStyle = {
   aspectLock: 'free',
