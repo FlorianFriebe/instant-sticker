@@ -17,6 +17,8 @@ interface UsePacksTabArgs {
   openRequest: StickerOpenRequest | null;
   /** "+" → "Neues Pack" on the home tab: opens the new-pack sheet here; each new time stamp asks again. */
   createPackRequest: number | null;
+  /** Tap on the open "Packs" tab: each new time stamp closes the open pack. */
+  overviewRequest?: number | null;
   /** The tab is on screen. It stays mounted beside "Erstellen" (TabPager), so back only acts while it is shown. */
   active: boolean;
 }
@@ -32,6 +34,7 @@ export function usePacksTab({
   onSetPackTrayIcon,
   openRequest,
   createPackRequest,
+  overviewRequest = null,
   active,
 }: UsePacksTabArgs) {
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
@@ -64,6 +67,17 @@ export function usePacksTab({
     setViewing(openRequest.fileName);
     setMultiSelectMode(false);
     setRenaming(false);
+  }
+
+  // Tab tapped again: back to all packs. A pending delete still runs on its own timer.
+  const [handledOverview, setHandledOverview] = useState<number | null>(null);
+  if (overviewRequest !== null && overviewRequest !== handledOverview) {
+    setHandledOverview(overviewRequest);
+    setSelectedPackId(null);
+    setRenaming(false);
+    setViewing(null);
+    setMultiSelectMode(false);
+    setSelectedFileNames([]);
   }
 
   const [handledCreate, setHandledCreate] = useState<number | null>(null);

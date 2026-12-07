@@ -48,6 +48,8 @@ interface CreateTabProps {
   onClearInbox: () => void;
   /** "+" → "Neues Pack": opens the Packs tab with its new-pack sheet. */
   onNewPack: () => void;
+  /** Tap on the open "Erstellen" tab: each new time stamp scrolls the gallery to the top. */
+  scrollTopRequest?: number | null;
 }
 
 export const CreateTab: React.FC<CreateTabProps> = ({
@@ -63,6 +65,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onRemoveInboxItem,
   onClearInbox,
   onNewPack,
+  scrollTopRequest = null,
 }) => {
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
@@ -73,6 +76,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   /** Nothing left picked ends picking, so the numbers and the bar go away. */
   const updatePicked = (ids: string[]) => setPicked(ids.length > 0 ? ids : null);
   const listRef = useRef<FlashListRef<GalleryMediaItem>>(null);
+  useEffect(() => {
+    if (scrollTopRequest !== null) listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, [scrollTopRequest]);
   const { thumbs, onVisible } = useGalleryThumbs(g.items);
   const live = useLiveScroll();
   const grid = useGalleryZoom({

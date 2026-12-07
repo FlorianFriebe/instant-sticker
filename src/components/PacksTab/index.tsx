@@ -28,6 +28,8 @@ interface PacksTabProps {
   openRequest?: StickerOpenRequest | null;
   /** Home "+" → "Neues Pack": a new time stamp opens the new-pack sheet. */
   createPackRequest?: number | null;
+  /** Tap on the open "Packs" tab: a new time stamp goes back to the list of all packs. */
+  overviewRequest?: number | null;
   /** Header "+": the ways to start a new sticker (same sheet as on the home tab). */
   stickerSources: NewStickerSource[];
 }
@@ -40,11 +42,12 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   onStartSticker,
   openRequest = null,
   createPackRequest = null,
+  overviewRequest = null,
   stickerSources,
   active = true,
   ...actions
 }) => {
-  const state = usePacksTab({ packs, openRequest, createPackRequest, active, ...actions });
+  const state = usePacksTab({ packs, openRequest, createPackRequest, overviewRequest, active, ...actions });
 
   if (state.activePack) {
     return (

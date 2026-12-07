@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated, { interpolate, interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
-import { glide, measureRect, type ViewHandle, type WindowRect } from '../../motion';
+import { measureRect, quickGlide, type ViewHandle, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Radii } from '../../theme';
 
@@ -36,7 +36,7 @@ export function GrowFromCard({ origin, children }: GrowFromCardProps) {
         return;
       }
       from.set({ x: origin.x - page.x, y: origin.y - page.y, width: origin.width, height: origin.height });
-      progress.set(glide(1));
+      progress.set(quickGlide(1));
     });
   };
 
@@ -55,7 +55,7 @@ export function GrowFromCard({ origin, children }: GrowFromCardProps) {
   });
   const contentStyle = useAnimatedStyle(() => ({
     opacity:
-      progress.get() >= 1 ? 1 : from.get() == null ? 0 : interpolate(progress.get(), [0.1, 0.45], [0, 1], 'clamp'),
+      progress.get() >= 1 ? 1 : from.get() == null ? 0 : interpolate(progress.get(), [0, 0.3], [0, 1], 'clamp'),
   }));
 
   if (!origin) return <>{children}</>;
