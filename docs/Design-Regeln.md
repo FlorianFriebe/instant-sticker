@@ -22,6 +22,7 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 | Kurve | Wofür | Gefühl |
 | --- | --- | --- |
 | `glide()` (`Motion.glide`) | Flächen bewegen: Tabs, Sheets, Pillen, Inhalte wechseln | weich auslaufend (K3), 420 ms, schneller Start, kein Überschwingen |
+| `quickGlide()` (`Motion.quickGlideMs`) | Seiten, die sofort da sein sollen: Pack öffnen | dieselbe Kurve, 260 ms |
 | `Motion.snap` | Einrasten: Slider auf Stufe, Sheet auf/zu, Griff an Abspielkopf | straff, ca. 120 ms, kein Nachwippen |
 | `Motion.press` | Drücken und Loslassen von Knöpfen | kaum kleiner (`pressScale`), etwas dunkler |
 
@@ -119,6 +120,15 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   kommt immer zuerst, auch wenn WhatsApp das Pack schon hat; ② „Zu WhatsApp“ ist grau, bis WhatsApp bestätigt,
   dann wird ① ein grüner Haken. Darunter „Home“ und „Zum Pack“, „Original löschen“ als Text-Knopf.
 - Keine KB- oder Frame-Angaben.
+- „Home“ und „Zum Pack“ leeren erst das Vorschau-Modal und schließen den Editor ein Bild später
+  (sonst bleibt beim Schließen ein grauer Geist der Pack-Pille stehen).
+
+### Untere Leiste und Filter
+
+- Tippen auf den Tab, der schon offen ist: „Erstellen“ scrollt die Galerie ganz nach oben, „Packs“ geht
+  zurück zur Übersicht aller Packs (`BottomNav` → `onReselect`).
+- Die Filter-Pillen der Galerie laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
+  nie mit harter Kante.
 
 ## 5 · Zurück
 
