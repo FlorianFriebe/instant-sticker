@@ -1,5 +1,6 @@
 /** Pure helpers for selecting several packs and for the list's card positions. */
 import type { StickerPackInfo } from '../../types';
+import { nextPackName } from '../PreviewExportModal/packLimits';
 
 /** WhatsApp allows at most 30 stickers per pack. */
 export const MAX_PACK_STICKERS = 30;
@@ -44,12 +45,27 @@ export interface MergeMove {
 }
 
 export type MergePlan =
-  | { ok: true; target: StickerPackInfo; sources: StickerPackInfo[]; moves: MergeMove[] }
+  | {
+      ok: true;
+      target: StickerPackInfo;
+      sources: StickerPackInfo[];
+      moves: MergeMove[];
+      /** Source packs that end up empty and are deleted afterwards. */
+      emptied: StickerPackInfo[];
+      /** Stickers that did not fit and stay in their pack. */
+      left: number;
+    }
   | { ok: false; reason: string };
 
+/** Real stickers of a pack, in pack order. */
+function realStickers(p: StickerPackInfo) {
+  return p.stickers.filter((s) => !s.isPlaceholder);
+}
+
 /**
- * "Zusammenführen": all stickers of the selected packs go into the fullest of them,
- * the others are deleted afterwards. Only for packs of one kind and at most 30 stickers.
+ * "Zusammenführen": the stickers of the selected packs go into the fullest of them.
+ * When not all of them fit (WhatsApp: at most 30), the target is filled up and the
+ * rest stays where it is. Packs that end up empty are deleted. Only packs of one kind.
  */
 export function mergePlan(packs: StickerPackInfo[], ids: string[]): MergePlan {
   const chosen = ids
@@ -60,17 +76,40 @@ export function mergePlan(packs: StickerPackInfo[], ids: string[]): MergePlan {
   if (chosen.some((p) => p.animated !== first.animated)) {
     return { ok: false, reason: 'Animierte und statische Packs lassen sich nicht zusammenführen.' };
   }
-  const total = chosen.reduce((sum, p) => sum + p.realStickerCount, 0);
-  if (total > MAX_PACK_STICKERS) {
-    return {
-      ok: false,
-      reason: `Zusammen sind es ${total} Sticker, in ein Pack passen höchstens ${MAX_PACK_STICKERS}.`,
-    };
-  }
   const target = chosen.reduce((best, p) => (p.realStickerCount > best.realStickerCount ? p : best), first);
   const sources = chosen.filter((p) => p !== target);
-  const moves = sources.flatMap((p) =>
-    p.stickers.filter((s) => !s.isPlaceholder).map((s) => ({ packId: p.identifier, fileName: s.fileName }))
-  );
-  return { ok: true, target, sources, moves };
+  const free = Math.max(0, MAX_PACK_STICKERS - target.realStickerCount);
+  if (free === 0) {
+    return { ok: false, reason: `„${target.name}“ ist schon voll (${MAX_PACK_STICKERS} Sticker).` };
+  }
+  const all = sources.flatMap((p) => realStickers(p).map((s) => ({ packId: p.identifier, fileName: s.fileName })));
+  const moves = all.slice(0, free);
+  const rest = all.slice(free);
+  const emptied = sources.filter((p) => !rest.some((m) => m.packId === p.identifier));
+  return { ok: true, target, sources, moves, emptied, left: rest.length };
+}
+
+export type SplitPlan = { ok: true; name: string; fileNames: string[] } | { ok: false; reason: string };
+
+/** "Aufteilen": the back half of a pack moves into a new pack "<Name> 2". */
+export function splitPlan(pack: StickerPackInfo, existingNames: string[]): SplitPlan {
+  const stickers = realStickers(pack);
+  if (stickers.length < 2) return { ok: false, reason: 'Zum Aufteilen braucht das Pack mindestens zwei Sticker.' };
+  const keep = Math.ceil(stickers.length / 2);
+  return {
+    ok: true,
+    name: nextPackName(pack.name, existingNames),
+    fileNames: stickers.slice(keep).map((s) => s.fileName),
+  };
+}
+
+/** The pack that `createPack` just added: new identifier, given name and kind. */
+export function findNewPack(
+  before: StickerPackInfo[],
+  after: StickerPackInfo[],
+  name: string,
+  animated: boolean
+): StickerPackInfo | undefined {
+  const old = new Set(before.map((p) => p.identifier));
+  return after.find((p) => !old.has(p.identifier) && p.name === name && p.animated === animated);
 }

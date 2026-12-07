@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Image, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { ArrowsClockwise, CheckCircle, PencilSimple, ShareNetwork, Trash } from '../../icons';
+import { ArrowsClockwise, ArrowsSplit, CheckCircle, PencilSimple, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
@@ -18,6 +18,8 @@ interface PackMenuSheetProps {
   onDelete: () => void;
   /** "Auswählen": starts selecting several packs with this one. */
   onSelect: () => void;
+  /** "Aufteilen": the back half of the stickers moves into a new pack. */
+  onSplit: () => void;
   /** Swipe down closes the menu. */
   onClose: () => void;
 }
@@ -46,7 +48,7 @@ function MenuRow({ icon, label, danger = false, onPress }: RowProps) {
   );
 }
 
-/** Long press or ⋮ on a pack card: select several, rename, share, update in WhatsApp, delete. */
+/** Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete. */
 export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
   pack,
   onRename,
@@ -54,6 +56,7 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
   onUpdateWhatsApp,
   onDelete,
   onSelect,
+  onSplit,
   onClose,
 }) => {
   const { colors } = useTheme();
@@ -121,6 +124,13 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
               icon={<ShareNetwork size={18} color={colors.textPrimary} />}
               label="Teilen"
               onPress={onShare}
+            />
+          ) : null}
+          {pack.realStickerCount >= 2 ? (
+            <MenuRow
+              icon={<ArrowsSplit size={18} color={colors.textPrimary} />}
+              label="Aufteilen"
+              onPress={onSplit}
             />
           ) : null}
           <MenuRow
