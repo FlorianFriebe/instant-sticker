@@ -7,7 +7,7 @@ import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { PackShareMode, ShareFormat, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, SegmentedTabs } from '../ui';
 import { ShareDestinations } from './ShareDestinations';
-import { effectivePackMode, mainLabel, sendsSingleFiles, shareHint, sheetTitle } from './shareLogic';
+import { effectivePackMode, mainLabel, packModesFor, sendsSingleFiles, shareHint, sheetTitle } from './shareLogic';
 import type { ShareSheetState } from './useShareSheet';
 
 const FORMATS: { value: ShareFormat; label: string }[] = [
@@ -27,7 +27,8 @@ interface ShareSheetProps {
 
 /**
  * The one share sheet for a sticker, a selection and a whole pack
- * (docs/Design-Regeln.md): preview, "ALS", "SENDEN AN", one main button.
+ * (docs/Design-Regeln.md): preview, "WOHIN" (the app), "ALS" (only the ways that app
+ * takes), one line on what arrives, one main button.
  */
 export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
   const { colors } = useTheme();
@@ -40,21 +41,15 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
   const byName = new Map(pack.stickers.map((s) => [s.fileName, s]));
   const previews = files.slice(0, PREVIEW_COUNT).map((f) => byName.get(f)).filter((s) => s != null);
 
-  const modes: { value: PackShareMode; title: string; icon: React.ReactNode }[] = [
-    { value: 'packFile', title: 'Pack-Datei', icon: <Package size={20} color={colors.textPrimary} /> },
-    { value: 'stickers', title: 'Einzeln', icon: <Stack size={20} color={colors.textPrimary} /> },
-    { value: 'gifZip', title: 'GIF-ZIP', icon: <FileZip size={20} color={colors.textPrimary} /> },
-    { value: 'telegram', title: 'Telegram', icon: <TelegramLogo size={20} color={colors.textPrimary} /> },
-  ];
-
-  const pickMode = (m: PackShareMode) => {
-    if (m === mode) return;
-    state.setPackMode(m);
-    // A pack file or ZIP cannot go to the gallery: switch to the first real target.
-    if (m !== 'stickers' && dest === 'gallery') state.setDest(state.installed[0] ?? 'more');
-    // "Telegram" imports into Telegram only.
-    if (m === 'telegram') state.setDest('telegram');
+  const icon = colors.textPrimary;
+  const MODE_INFO: Record<PackShareMode, { title: string; icon: React.ReactNode }> = {
+    packFile: { title: 'Pack-Datei', icon: <Package size={20} color={icon} /> },
+    stickers: { title: 'Einzeln', icon: <Stack size={20} color={icon} /> },
+    gifZip: { title: 'GIF-ZIP', icon: <FileZip size={20} color={icon} /> },
+    telegram: { title: 'Telegram-Pack', icon: <TelegramLogo size={20} color={icon} /> },
   };
+  // First the app, then only the ways that app takes (Flori 2026-12-07).
+  const modes = isPack ? packModesFor(dest) : [];
 
   return (
     <BottomSheet onDismiss={state.close}>
@@ -77,15 +72,20 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
         </View>
       </View>
 
-      <Text style={[styles.label, { color: colors.textSecondary }]}>ALS</Text>
-      {isPack && (
+      <Text style={[styles.label, { color: colors.textSecondary }]}>WOHIN</Text>
+      <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
+
+      {modes.length > 1 || single ? (
+        <Text style={[styles.label, { color: colors.textSecondary }]}>ALS</Text>
+      ) : null}
+      {modes.length > 1 && (
         <View style={styles.modes}>
           {modes.map((m) => {
-            const on = mode === m.value;
+            const on = mode === m;
             return (
               <Pressable
-                key={m.value}
-                onPress={() => pickMode(m.value)}
+                key={m}
+                onPress={() => state.setPackMode(m)}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
                 style={[
@@ -93,8 +93,8 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
                   { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' },
                 ]}
               >
-                {m.icon}
-                <Text style={[styles.modeText, { color: colors.textPrimary }]}>{m.title}</Text>
+                {MODE_INFO[m].icon}
+                <Text style={[styles.modeText, { color: colors.textPrimary }]}>{MODE_INFO[m].title}</Text>
               </Pressable>
             );
           })}
@@ -118,18 +118,6 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
         {shareHint(subject, state.packMode, state.format, dest, count)}
       </Text>
-      {state.steps ? (
-        <View style={[styles.steps, { backgroundColor: colors.accentSurface }]}>
-          {state.steps.map((step, i) => (
-            <Text key={step} style={[styles.step, { color: colors.textPrimary }]}>
-              {`${i + 1}. ${step}`}
-            </Text>
-          ))}
-        </View>
-      ) : null}
-
-      <Text style={[styles.label, { color: colors.textSecondary }]}>SENDEN AN</Text>
-      <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
 
       <Button
         label={mainLabel(dest, count, isPack && mode === 'packFile', isPack && mode === 'telegram')}
@@ -158,8 +146,6 @@ const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
   label: { paddingHorizontal: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
-  steps: { padding: Space.md, borderRadius: Radii.lg, gap: Space.xs },
-  step: { fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   hint: { paddingHorizontal: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   modes: { flexDirection: 'row', gap: Space.sm },
   mode: {

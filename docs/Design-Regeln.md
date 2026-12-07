@@ -103,9 +103,13 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 ### Teilen
 
-- Es gibt nur ein Teilen-Sheet: Vorschau oben, „ALS“ (Format, beim Pack Pack-Datei / Einzeln / GIF-ZIP),
-  „SENDEN AN“ (WhatsApp, Telegram, Galerie, Mehr) und genau ein Hauptknopf, dessen Text sagt, was passiert.
-- Galerie nimmt nur einzelne Dateien; beim Pack schaltet sie auf „Einzeln“.
+- Es gibt nur ein Teilen-Sheet, **erst Ziel, dann Art**: Vorschau oben, „WOHIN“ (WhatsApp, Telegram, Galerie,
+  Andere), darunter „ALS“ nur mit den Arten, die dieses Ziel nimmt (`packModesFor` in `share/shareLogic.ts`:
+  WhatsApp = Pack-Datei/Einzeln, Telegram = Telegram-Pack/Einzeln, Galerie = nur Einzeln, Andere =
+  Pack-Datei/GIF-ZIP/Einzeln), eine Zeile, was ankommt, und genau ein Hauptknopf, dessen Text sagt, was passiert.
+- Jede Option gibt es nur einmal (Telegram nicht als Art und als Ziel), kein farbiger Hinweis-Kasten.
+- In der Pack-Ansicht steht unter „In WhatsApp aktualisieren“ keine eigene Teilen-Zeile: Teilen geht über
+  den Knopf im Kopf.
 
 ### Sticker im Pack
 

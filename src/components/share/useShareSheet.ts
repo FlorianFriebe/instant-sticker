@@ -2,15 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject, StickerPackInfo } from '../../types';
-import {
-  effectivePackMode,
-  type ExportShortcut,
-  gallerySavedText,
-  importSteps,
-  shortcutPreset,
-  stepsSeenKey,
-  subjectFiles,
-} from './shareLogic';
+import { effectivePackMode, gallerySavedText, packModeAfterDest, subjectFiles } from './shareLogic';
 
 const TOAST_MS = 2200;
 
@@ -27,8 +19,6 @@ export function useShareSheet(pack: StickerPackInfo | null) {
   const [installed, setInstalled] = useState<ShareDestination[]>([]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  /** Import steps shown the first time a pack goes to another app via a shortcut. */
-  const [steps, setSteps] = useState<string[] | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => () => {
@@ -41,42 +31,31 @@ export function useShareSheet(pack: StickerPackInfo | null) {
     timer.current = setTimeout(() => setMessage(null), TOAST_MS);
   };
 
-  /** Opens the sheet; a shortcut ("Telegram", "Galerie", "Andere") picks target and mode. */
-  const open = (next: ShareSubject, shortcut?: ExportShortcut) => {
-    const preset = shortcut ? shortcutPreset(shortcut) : null;
+  /** Opens the sheet on the first installed app, with that app's default way to send a pack. */
+  const open = (next: ShareSubject) => {
     setSubject(next);
-    setFormat(preset?.format ?? 'sticker');
-    setPackMode(preset?.packMode ?? 'packFile');
-    setSteps(null);
-    if (preset) setDest(preset.dest);
+    setFormat('sticker');
+    setDest('whatsapp');
+    setPackMode(packModeAfterDest('packFile', 'whatsapp'));
     WaStickerBridge.getShareTargets()
       .then((list) => {
+        const first = list[0] ?? 'more';
         setInstalled(list);
-        if (!preset) setDest(list[0] ?? 'more');
+        setDest(first);
+        setPackMode(packModeAfterDest('packFile', first));
       })
       .catch(() => {
-        if (!preset) setDest('more');
+        setDest('more');
+        setPackMode(packModeAfterDest('packFile', 'more'));
       });
-    if (shortcut) {
-      const key = stepsSeenKey(shortcut);
-      WaStickerBridge.getAppValue(key)
-        .then((seen) => {
-          if (seen) return;
-          setSteps(importSteps(shortcut));
-          return WaStickerBridge.setAppValue(key, '1');
-        })
-        .catch(() => setSteps(importSteps(shortcut)));
-    }
   };
 
   const close = () => setSubject(null);
 
-  /** The gallery takes single files only, so a pack switches to "Einzeln". */
+  /** A new target keeps the pack mode when it offers it (gallery: single files only). */
   const chooseDest = (d: ShareDestination) => {
     setDest(d);
-    if (d === 'gallery') setPackMode('stickers');
-    // The Telegram import only goes to Telegram.
-    else if (d !== 'telegram' && packMode === 'telegram') setPackMode('packFile');
+    setPackMode((m) => packModeAfterDest(m, d));
   };
 
   const packFiles = pack?.stickers.filter((s) => !s.isPlaceholder).map((s) => s.fileName) ?? [];
@@ -116,7 +95,6 @@ export function useShareSheet(pack: StickerPackInfo | null) {
     dest,
     setDest: chooseDest,
     installed,
-    steps,
     busy,
     message,
     open,

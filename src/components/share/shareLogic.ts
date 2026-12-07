@@ -1,4 +1,4 @@
-/** Pure rules for "Teilen": which files a choice shares, the sheet title and the mode per app. */
+/** Pure rules for "Teilen": which files a choice shares, the sheet title and the ways a pack goes to each app. */
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject } from '../../types';
 
 /** File names a subject shares, given all real stickers of the pack. */
@@ -11,6 +11,29 @@ export function subjectFiles(subject: ShareSubject, packFiles: string[]): string
 export function sheetTitle(subject: ShareSubject, count: number): string {
   if (subject.kind === 'pack') return 'Pack teilen';
   return count === 1 ? 'Sticker teilen' : `${count} Sticker teilen`;
+}
+
+/**
+ * Ways a whole pack can go to a target ("Erst Ziel, dann Art", Flori 2026-12-07); the first is
+ * the default. The gallery takes single files only, so it has no choice.
+ */
+export function packModesFor(dest: ShareDestination): PackShareMode[] {
+  switch (dest) {
+    case 'whatsapp':
+      return ['packFile', 'stickers'];
+    case 'telegram':
+      return ['telegram', 'stickers'];
+    case 'gallery':
+      return ['stickers'];
+    default:
+      return ['packFile', 'gifZip', 'stickers'];
+  }
+}
+
+/** Keeps the chosen pack mode when the new target offers it, else that target's default. */
+export function packModeAfterDest(mode: PackShareMode, dest: ShareDestination): PackShareMode {
+  const modes = packModesFor(dest);
+  return modes.includes(mode) ? mode : (modes[0] ?? 'stickers');
 }
 
 /**
@@ -72,46 +95,4 @@ export function shareHint(
 /** Toast after saving to the gallery. */
 export function gallerySavedText(saved: number): string {
   return saved === 1 ? 'In der Galerie gesichert' : `${saved} Sticker in der Galerie gesichert`;
-}
-
-/** Shortcuts under "In WhatsApp aktivieren" in the pack detail: the pack for other apps. */
-export type ExportShortcut = 'telegram' | 'gallery' | 'other';
-
-/** How the share sheet opens for a shortcut. */
-export function shortcutPreset(kind: ExportShortcut): { dest: ShareDestination; packMode: PackShareMode; format: ShareFormat } {
-  switch (kind) {
-    case 'telegram':
-      return { dest: 'telegram', packMode: 'telegram', format: 'sticker' };
-    case 'gallery':
-      return { dest: 'gallery', packMode: 'stickers', format: 'sticker' };
-    default:
-      return { dest: 'more', packMode: 'stickers', format: 'gif' };
-  }
-}
-
-/** Short steps shown the first time a pack goes to another app this way. */
-export function importSteps(kind: ExportShortcut): string[] {
-  switch (kind) {
-    case 'telegram':
-      return [
-        'Telegram öffnet sich und zeigt die Sticker.',
-        'Dort das Sticker-Set anlegen und einen Namen wählen.',
-        'Fertig: das Pack ist in Telegram bei deinen Stickern.',
-      ];
-    case 'gallery':
-      return [
-        'Die Sticker landen im Ordner „Instant-Sticker“ in deiner Galerie.',
-        'In Apps wie Signal, Instagram oder Discord fügst du sie von dort als Bild ein.',
-      ];
-    default:
-      return [
-        'Wähle die App, z. B. Signal, Discord oder Instagram.',
-        'Die Sticker kommen als GIFs an und bleiben dort animiert.',
-      ];
-  }
-}
-
-/** App value that remembers the steps were shown for a shortcut. */
-export function stepsSeenKey(kind: ExportShortcut): string {
-  return `exportStepsSeen.${kind}`;
 }

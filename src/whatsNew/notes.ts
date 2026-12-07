@@ -137,4 +137,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neue Packs zeigen in WhatsApp ruhige Platzhalter statt Nummern',
     ],
   },
+  {
+    id: 17,
+    date: '2026-12-07',
+    items: [
+      'Pack teilen: erst die App wählen, dann nur passende Arten',
+      'Telegram nur noch einmal im Teilen-Menü, ohne Hinweis-Kasten',
+      'Pack-Ansicht aufgeräumt: Teilen nur noch über den Knopf oben',
+    ],
+  },
 ];

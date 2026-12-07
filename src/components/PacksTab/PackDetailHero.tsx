@@ -1,32 +1,24 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { ArrowsClockwise, DotsThreeOutline, ImageSquare, Plus, TelegramLogo } from '../../icons';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import { ArrowsClockwise, Plus } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import type { ExportShortcut } from '../share/shareLogic';
 import { Button, Card } from '../ui';
 import { StatusPill } from './StatusPill';
 
 interface PackDetailHeroProps {
   pack: StickerPackInfo;
   onActivate: () => void;
-  /** The pack for other apps: Telegram import, gallery or any other app. */
-  onExport: (kind: ExportShortcut) => void;
 }
 
-const EXPORT_ICON = 18;
-
-/** Pack card on top of the detail view: preview, name, meta, WhatsApp status and sync actions. */
-export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate, onExport }) => {
+/**
+ * Pack card on top of the detail view: preview, name, meta, WhatsApp status and the WhatsApp button.
+ * Other apps go through the share button in the header (no second row here, Flori 2026-12-07).
+ */
+export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate }) => {
   const { colors } = useTheme();
   const cover = pack.stickers.find((s) => !s.isPlaceholder);
-  const hasStickers = pack.realStickerCount > 0;
-  const exports: { kind: ExportShortcut; label: string; icon: React.ReactNode }[] = [
-    { kind: 'telegram', label: 'Telegram', icon: <TelegramLogo size={EXPORT_ICON} color={colors.textPrimary} /> },
-    { kind: 'gallery', label: 'Galerie', icon: <ImageSquare size={EXPORT_ICON} color={colors.textPrimary} /> },
-    { kind: 'other', label: 'Andere', icon: <DotsThreeOutline size={EXPORT_ICON} color={colors.textPrimary} /> },
-  ];
 
   return (
     <Card style={styles.card}>
@@ -64,28 +56,6 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
         }
       />
 
-      {hasStickers ? (
-        <View style={styles.exportRow}>
-          <Text style={[styles.exportLabel, { color: colors.textSecondary }]}>Auch für</Text>
-          {exports.map((e) => (
-            <Pressable
-              key={e.kind}
-              onPress={() => onExport(e.kind)}
-              accessibilityRole="button"
-              accessibilityLabel={`Pack für ${e.label} exportieren`}
-              style={({ pressed }) => [
-                styles.exportChip,
-                { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 },
-              ]}
-            >
-              {e.icon}
-              <Text style={[styles.exportText, { color: colors.textPrimary }]} numberOfLines={1}>
-                {e.label}
-              </Text>
-            </Pressable>
-          ))}
-        </View>
-      ) : null}
     </Card>
   );
 };
@@ -119,29 +89,6 @@ const styles = StyleSheet.create({
   title: {
     fontFamily: Fonts.bold,
     fontSize: FontSize.title,
-  },
-  exportRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.xs,
-  },
-  exportLabel: {
-    fontFamily: Fonts.regular,
-    fontSize: FontSize.sm,
-    marginRight: Space.xxs,
-  },
-  exportChip: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.xs,
-    paddingVertical: Space.sm,
-    borderRadius: Radii.pill,
-  },
-  exportText: {
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.sm,
   },
   sub: {
     fontFamily: Fonts.regular,

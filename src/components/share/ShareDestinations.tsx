@@ -12,7 +12,7 @@ interface ShareDestinationsProps {
   installed: ShareDestination[];
 }
 
-/** "SENDEN AN" row: WhatsApp, Telegram, Galerie, Mehr. */
+/** "WOHIN" row: WhatsApp, Telegram, Galerie, Andere. */
 export const ShareDestinations: React.FC<ShareDestinationsProps> = ({ value, onChange, installed }) => {
   const { colors } = useTheme();
   const icon = colors.textPrimary;
@@ -20,7 +20,7 @@ export const ShareDestinations: React.FC<ShareDestinationsProps> = ({ value, onC
     { value: 'whatsapp', label: 'WhatsApp', icon: <WhatsappLogo size={24} color={icon} /> },
     { value: 'telegram', label: 'Telegram', icon: <TelegramLogo size={24} color={icon} /> },
     { value: 'gallery', label: 'Galerie', icon: <DownloadSimple size={24} color={icon} /> },
-    { value: 'more', label: 'Mehr', icon: <DotsThree size={24} color={icon} weight="bold" /> },
+    { value: 'more', label: 'Andere', icon: <DotsThree size={24} color={icon} weight="bold" /> },
   ];
   return (
     <View style={styles.row}>

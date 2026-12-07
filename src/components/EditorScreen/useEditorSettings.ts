@@ -98,7 +98,7 @@ export function useEditorSettings(media: LoadedMedia) {
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind, textOnly]);
+  }, [media.uri, media.kind, media.width, media.height, textOnly]);
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {
