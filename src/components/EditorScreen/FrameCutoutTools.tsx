@@ -17,6 +17,10 @@ interface FrameCutoutToolsProps {
   onSelectOutlineColor: (hex: string) => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
+  /** The preview frame is being cut out right now. */
+  working: boolean;
+  /** Why the preview frame could not be cut out, or null. */
+  error: string | null;
 }
 
 const ICON = 18;
@@ -24,8 +28,8 @@ const TILE = 64;
 const COLOR_DOT = 24;
 
 /**
- * "Freistellen" for videos and GIFs: one switch tile. Every frame is cut out on its own
- * when the preview or the sticker is made; the editor canvas still shows the full video.
+ * "Freistellen" for videos and GIFs: one switch tile. The editor canvas shows one cut-out
+ * frame right away; every frame is cut out on its own when the preview or the sticker is made.
  */
 export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   on,
@@ -36,6 +40,8 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   onSelectOutlineColor,
   recentColors,
   onRememberColor,
+  working,
+  error,
 }) => {
   const { colors } = useTheme();
   const [colorOpen, setColorOpen] = useState(false);
@@ -55,7 +61,9 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
             {on ? 'Hintergrund wird entfernt' : 'Hintergrund entfernen'}
           </Text>
           <Text style={[styles.sub, { color: on ? colors.inverseText : colors.textSecondary }]}>
-            Jedes Bild einzeln, in Vorschau und beim Speichern. Der Fortschritt steht dort.
+            {working
+              ? 'Wird gerade im Bild oben entfernt …'
+              : 'Oben siehst du ein Bild davon. Beim Speichern wird jedes Bild freigestellt.'}
           </Text>
         </View>
       </PressableScale>
@@ -112,9 +120,10 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
           }
         />
       ) : null}
+      {on && error ? <Text style={[styles.hint, { color: colors.textSecondary }]}>{error}</Text> : null}
       {!on ? (
         <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          Auf dem Handy, kostenlos, ohne Upload. Die Vorschau vor dem Speichern zeigt das Ergebnis.
+          Auf dem Handy, kostenlos, ohne Upload. Das Ergebnis siehst du gleich oben im Bild.
         </Text>
       ) : null}
     </View>

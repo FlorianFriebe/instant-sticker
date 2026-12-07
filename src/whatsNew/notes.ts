@@ -51,4 +51,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-07',
     items: ['Nach einem Update siehst du einmal kurz, was neu ist'],
   },
+  {
+    id: 6,
+    date: '2026-12-07',
+    items: [
+      'GIFs und Videos: Hintergrund entfernen siehst du sofort im Editor',
+      'Beim Freistellen zeigt das Bild, dass gerade gearbeitet wird',
+    ],
+  },
 ];

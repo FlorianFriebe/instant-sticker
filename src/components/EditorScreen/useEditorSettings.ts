@@ -18,6 +18,7 @@ import { useMyStyle } from './useMyStyle';
 import { styleTextPatch } from './myStyle';
 import { useEditHistory } from './useEditHistory';
 import { useLookAndPaint } from './useLookAndPaint';
+import { useFrameCutoutPreview } from './useFrameCutoutPreview';
 import { mirrorStroke, turnStrokeClockwise } from './paintMath';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
@@ -76,6 +77,8 @@ export function useEditorSettings(media: LoadedMedia) {
   const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
+  /** "Freistellen" on a video or GIF, shown on one frame in the editor before saving. */
+  const frameCutout = useFrameCutoutPreview(source, art.frameCutout, trimStartMs, trimEndMs, mode === 'trim');
 
   // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
   useEffect(() => {
@@ -338,6 +341,7 @@ export function useEditorSettings(media: LoadedMedia) {
     setPlayheadMs,
     timelineThumbs,
     cutout,
+    frameCutout,
     styleConfig,
   };
 }
