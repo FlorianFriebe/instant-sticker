@@ -1,3 +1,4 @@
+/** Types shared by the UI and the native bridge: media, sticker style, packs, gallery and export options. */
 export type MediaKind = 'static' | 'gif' | 'video';
 
 /** How an animated sticker plays: forever, forward then backward, or once. */

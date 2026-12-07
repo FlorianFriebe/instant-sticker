@@ -10,6 +10,7 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.frieb.wasticker.bridge.WaStickerShareHolder
 import expo.modules.ReactActivityDelegateWrapper
 
+/** The one React Native activity; receives shared media and widget taps and hands them to JS. */
 class MainActivity : ReactActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     setTheme(R.style.AppTheme)

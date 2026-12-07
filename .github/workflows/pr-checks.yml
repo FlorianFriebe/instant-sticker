@@ -69,6 +69,10 @@ jobs:
       - name: Dead code (knip)
         run: npm run deadcode
 
+      # docs/Code-Karte.md lists every source file with its purpose; it must match the code.
+      - name: Code map up to date
+        run: node scripts/code-map.js --check
+
   kotlin:
     name: Kotlin lint & unit tests
     needs: changes

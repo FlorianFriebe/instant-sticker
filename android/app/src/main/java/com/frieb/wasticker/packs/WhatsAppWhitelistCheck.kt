@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import com.frieb.wasticker.StickerContentProvider
 
+/** Asks WhatsApp (and WhatsApp Business) whether a pack is already added. */
 object WhatsAppWhitelistCheck {
   private const val CONSUMER_WA = "com.whatsapp"
   private const val BUSINESS_WA = "com.whatsapp.w4b"

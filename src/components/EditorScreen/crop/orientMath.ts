@@ -1,3 +1,4 @@
+/** "Drehen": quarter turns and mirroring of the photo, and how crop boxes move with them. */
 import type { NormalizedCrop } from '../../../types';
 
 /** How the photo is turned: mirrored left/right first (`flipH`), then `turns` × 90° clockwise. */

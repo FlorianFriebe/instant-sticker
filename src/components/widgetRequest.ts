@@ -1,3 +1,4 @@
+/** What a home-screen widget tap asks the app to open (a tab or one sticker), parsed from the native extra. */
 import type { MainTab } from './BottomNav';
 
 /** What a homescreen-widget tap asks the app to show. */

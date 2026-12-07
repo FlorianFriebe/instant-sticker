@@ -1,3 +1,4 @@
+/** Bridge to PackBackupModule.kt: back up, restore and share packs as a file. */
 import { NativeModules } from 'react-native';
 
 /** Result of "Packs wiederherstellen". */

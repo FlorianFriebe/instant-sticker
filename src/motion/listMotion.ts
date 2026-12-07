@@ -1,3 +1,4 @@
+/** List animations: items gliding to new places, popping in and shrinking out. */
 import { Easing, LinearTransition, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { Motion } from '../theme';
 

@@ -1,3 +1,4 @@
+/** "Erstellen" tab: header, Sticker-Fang inbox and the gallery grid to pick a photo, video or GIF. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';

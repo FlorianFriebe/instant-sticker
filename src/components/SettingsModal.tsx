@@ -1,3 +1,4 @@
+/** "Einstellungen": appearance, vibration, Sticker-Fang, quick tile, backups and the crash log. */
 import React from 'react';
 import { Linking, Modal, Platform, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { ArrowSquareOut, ArrowsClockwise, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from '../icons';

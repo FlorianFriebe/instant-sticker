@@ -1,3 +1,4 @@
+/** Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon) and "Kontur" (RingIcon). */
 import Svg, { Circle, Path } from 'react-native-svg';
 
 interface ToolIconProps {

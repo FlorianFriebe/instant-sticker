@@ -1,3 +1,4 @@
+/** List of all packs with header, search, multi-select and the "+" button. */
 import React, { useRef, useState } from 'react';
 import { RefreshControl, ScrollView, type ScrollViewInstance, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';

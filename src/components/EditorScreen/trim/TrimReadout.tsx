@@ -1,3 +1,4 @@
+/** "Trimmen" readouts: the time bubble over a held handle and the start, length and end row. */
 import { StyleSheet, Text, View } from 'react-native';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../../theme';

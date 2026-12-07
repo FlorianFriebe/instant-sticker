@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <baseline version="1.0">
     <file name="android/app/src/main/java/com/frieb/wasticker/MainApplication.kt">
-        <error line="23" column="1" source="standard:indent" />
         <error line="24" column="1" source="standard:indent" />
         <error line="25" column="1" source="standard:indent" />
+        <error line="26" column="1" source="standard:indent" />
     </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/media/MediaInspector.kt">
-        <error line="27" column="33" source="standard:argument-list-wrapping" />
-        <error line="27" column="41" source="standard:argument-list-wrapping" />
-        <error line="27" column="79" source="standard:argument-list-wrapping" />
-        <error line="27" column="85" source="standard:argument-list-wrapping" />
-        <error line="27" column="89" source="standard:binary-expression-wrapping" />
-        <error line="27" column="120" source="standard:max-line-length" />
-        <error line="27" column="123" source="standard:argument-list-wrapping" />
-        <error line="27" column="130" source="standard:argument-list-wrapping" />
+        <error line="28" column="33" source="standard:argument-list-wrapping" />
+        <error line="28" column="41" source="standard:argument-list-wrapping" />
+        <error line="28" column="79" source="standard:argument-list-wrapping" />
+        <error line="28" column="85" source="standard:argument-list-wrapping" />
+        <error line="28" column="89" source="standard:binary-expression-wrapping" />
+        <error line="28" column="120" source="standard:max-line-length" />
+        <error line="28" column="123" source="standard:argument-list-wrapping" />
+        <error line="28" column="130" source="standard:argument-list-wrapping" />
     </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/packs/PackArchive.kt">
         <error line="21" column="3" source="standard:spacing-between-declarations-with-comments" />

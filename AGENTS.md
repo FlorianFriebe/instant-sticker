@@ -6,42 +6,37 @@ Nur Android wird ausgeliefert. UI-Texte und Doku sind **Deutsch**, Code und Komm
 
 ## Projektaufbau
 
+Grober Überblick hier; **jede einzelne Datei mit Zweck steht in [`docs/Code-Karte.md`](docs/Code-Karte.md)**
+(automatisch erzeugt, `npm run codemap`, die CI prüft, ob sie aktuell ist). Jede neue Datei beginnt deshalb mit
+einem kurzen Doku-Kommentar (`/** … */`), dessen erster Satz sagt, wofür sie da ist.
+
 ```
 App.tsx                      Root: Tabs (Erstellen / Packs), Editor-Overlay, Settings, Native-Events
 src/
-  theme.ts                   Design Tokens (Brand, LightColors/DarkColors, Colors, Fonts, Radii, Space, …) – einzige Quelle für Stilwerte
+  theme.ts, tokens/          Design Tokens (Farben, Fonts, Radii, Space, Motion …) – einzige Quelle für Stilwerte
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
+  icons.ts                   Alle genutzten Phosphor-Icons, einzeln importiert (nie aus 'phosphor-react-native')
   app/                       App-weiter State aus App.tsx: usePacks, useStickerCatch, useEditorLauncher, useAppBootstrap
   whatsNew/                  Neuigkeiten-Notiz nach Update: notes.ts (Stichpunkte je PR), Logik, Hook
-  native/waSticker.ts        Typisierte Bridge zum Kotlin-Modul (WaStickerBridge, waStickerEmitter), setzt bridge/ zusammen
-  native/bridge/             Bridge nach Thema: mediaBridge, packsBridge, settingsBridge, nativeModule (Signaturen), nativeStyle
-  native/crashLog.ts         Bridge zum lokalen Absturz-Protokoll (CrashLogBridge, installJsErrorLogging)
-  motion/                    Bewegung und Haptik: haptic(), PressableScale, useSlidingIndicator, useDragToSelect, TabContent
+  native/                    Bridge zum Kotlin-Code: waSticker.ts setzt bridge/*Bridge.ts zusammen, nativeModule.ts = Signaturen
+  motion/                    Bewegung und Haptik: haptic(), glide(), PressableScale, TabContent …
   components/                Screens und UI-Bausteine
+    EditorScreen/            Editor; je Werkzeug ein Ordner: crop/ text/ cutout/ trim/ look/ color/ myStyle/
 android/app/src/main/java/com/frieb/wasticker/
-  WaStickerModule.kt         React-Native-Modul: alle @ReactMethod-Einstiegspunkte, nur dünne Weiterleitungen
-  StickerCalls.kt / PackCalls.kt / MediaCalls.kt / SystemCalls.kt
-                             Arbeit hinter den Bridge-Methoden (Editor/Export, Packs, Medien, System)
-  ActivityRequests.kt        Abläufe mit fremdem Bildschirm: Auswahl, Rechte, Löschen, WhatsApp-Dialog
-  BridgeArgs.kt              Optionen aus JS lesen (ReadableMap) und Maps zurückgeben
-  WebpStickerEngine.kt       Sticker bauen: Vorschau, statischer und animierter WebP-Export (Größenlimits)
-  StickerFrameRenderer.kt    Ein 512×512-Frame: Zuschnitt, Ecken, Rahmen, Freisteller-Kontur, Meme-Text
-  MediaFrames.kt             Quellen lesen: Foto (EXIF), GIF-/WebP-/Video-Frames, Trimm-Vorschaubilder
-  TrayIcons.kt               Pack-Symbole und Platzhalter-Sticker
-  WebpAnimMuxer.kt           Animated-WebP-Muxer (RFC 9649)
-  SmartCropDetector.kt       TikTok-Vorschaufenster-Erkennung
-  StickerPackStore.kt        Pack-Verwaltung (JSON auf Disk)
-  PackBackup.kt / PackBackupModule.kt
-                             „Alle Packs sichern“ / „Packs wiederherstellen“ (Bridge: src/native/packBackup.ts)
-  CrashLog.kt / CrashReport.kt / CrashLogModule.kt
-                             Lokales Absturz-Protokoll; verlässt das Handy nur über „Fehlerbericht senden“
-  StickerContentProvider.kt  ContentProvider, den WhatsApp abfragt
-  StickerCaptureWatcherService.kt / StickerQuickTileService.kt / WatcherToggleActivity.kt
-                             „Sticker-Fang“: Screenshots/Aufnahmen im Hintergrund erkennen
-android/app/src/test/…       JVM-Unit-Tests (JUnit)
+  (Wurzel)                   Alles aus dem Manifest: MainActivity, Dienste, Widgets, Kachel, ContentProvider.
+                             Diese Klassen nie verschieben oder umbenennen: Android merkt sich ihre Namen
+                             (Home-Widgets, Schnelleinstellungs-Kachel, Samsung-Routinen gingen sonst verloren).
+  bridge/                    React-Native-Module (WaStickerModule nur dünne @ReactMethods) und die Arbeit dahinter (*Calls.kt)
+  render/                    Sticker bauen: WebpStickerEngine, StickerFrameRenderer, WebpAnimMuxer, Text, Look, Kontur
+  media/                     Quellen lesen und erkennen: Frames, Galerie, Zuschnitt-/Schleifen-Erkennung, Freistellen
+  packs/                     Pack-Speicher (StickerPackStore, Index-JSON), Sichern, Teilen, Empfangen, Telegram
+  capture/                   „Sticker-Fang“-Regeln, Express-Fang, gespeicherte Einstellungen
+  system/                    Absturz- und Hänger-Protokoll, Cache-Aufräumen, Haptik, Hinweise
+android/app/src/test/…       JVM-Unit-Tests (JUnit, Robolectric), im Paket ihrer Klasse
 docs/                        Nutzer-Doku, wird automatisch ins GitHub-Wiki gespiegelt
   Entscheidungen.md          Bewusste Entscheidungen (kein prebuild, kein Sentry …), vor Grundsatz-Vorschlägen lesen
+  Code-Karte.md              Jede Datei mit Zweck (erzeugt)
 ```
 
 **Wichtig:** `android/` ist **eingecheckt und handgepflegt** (kein Continuous Native Generation).
@@ -50,7 +45,7 @@ es würde die eigenen Kotlin-Dateien überschreiben. Es gibt kein `ios/` und kei
 Navigation ist einfacher State in `App.tsx`.
 
 Neue Native-Funktion = drei Stellen (der Test `bridgeContract.test.ts` prüft Namen und Argumentzahl):
-`@ReactMethod` in `WaStickerModule.kt` (Arbeit in `*Calls.kt`), Signatur in
+`@ReactMethod` in `bridge/WaStickerModule.kt` (Arbeit in `bridge/*Calls.kt`), Signatur in
 `src/native/bridge/nativeModule.ts` + Wrapper im passenden `src/native/bridge/*Bridge.ts`, gemeinsame Typen in `src/types.ts`.
 
 ## Konventionen
@@ -130,6 +125,7 @@ npx expo install <paket>     # Pakete IMMER so hinzufügen (SDK-kompatible Versi
 npx tsc --noEmit             # Typecheck
 npx expo lint                # Lint
 npm run deadcode             # Toter Code (knip): unbenutzte Dateien, Exporte, Pakete (knip.json)
+npm run codemap              # docs/Code-Karte.md neu erzeugen (nach neuen/verschobenen Dateien)
 npm test                     # JS-Tests (Jest): src/__tests__/*.test.ts, Komponenten in src/__tests__/components/*.test.tsx
 cd android && ./gradlew :app:testDebugUnitTest   # Kotlin-Unit-Tests (Android SDK nötig)
 ktlint "android/app/src/**/*.kt" --baseline=android/ktlint-baseline.xml   # Kotlin-Lint (ktlint 1.5.0)

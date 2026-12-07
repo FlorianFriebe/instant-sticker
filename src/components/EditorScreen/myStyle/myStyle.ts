@@ -1,3 +1,4 @@
+/** "Mein Stil": which settings a saved style carries, and applying it to a new sticker. */
 import type { AspectLock, LookFilter, LookSettings, MemeTextStyle } from '../../../types';
 import { NEUTRAL_LOOK } from '../../../look/lookMath';
 import { colorName, DEFAULT_TEXT_STYLE, FONT_OPTIONS, LOOK_FILTERS, TEXT_ANIMS } from '../editorOptions';

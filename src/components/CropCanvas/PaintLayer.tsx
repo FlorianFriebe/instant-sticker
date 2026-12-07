@@ -1,3 +1,4 @@
+/** "Text → Stift" on the canvas: shows the drawn lines and turns touches into new strokes. */
 import React, { useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';

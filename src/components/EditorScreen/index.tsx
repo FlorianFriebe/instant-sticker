@@ -1,3 +1,4 @@
+/** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';

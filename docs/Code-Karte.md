@@ -1,0 +1,462 @@
+# Code-Karte
+
+<!-- Automatisch erzeugt von scripts/code-map.js (npm run codemap). Nicht von Hand ändern. -->
+
+Jede Quelldatei mit dem ersten Satz ihres Doku-Kommentars. Neue Dateien beginnen deshalb mit
+einem kurzen `/** … */`, das sagt, wofür sie da sind.
+
+## App (TypeScript)
+
+### `src/`
+
+- `ThemeContext.tsx` – ThemeProvider and useTheme(): the active colour palette (Hell, Dunkel or System) for all screens.
+- `errorMessage.ts` – Readable text for a caught error of unknown type (native rejections carry `message`).
+- `icons.ts` – Every Phosphor icon the app uses, imported one by one.
+- `openWhatsAppStore.ts` – Opens WhatsApp in the Play Store app, or in the browser without Play Store.
+- `theme.ts` – Instant-Sticker design tokens.
+- `types.ts` – Types shared by the UI and the native bridge: media, sticker style, packs, gallery and export options.
+
+### `src/app/`
+
+- `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
+- `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Fang state and refreshes when the app comes …
+- `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
+- `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
+- `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
+- `useStickerCatch.ts` – "Sticker-Fang": captured inbox, watcher on/off, its settings and the quick tile.
+- `useUpdateCheck.ts` – Looks on GitHub for a newer release at start and when the app comes back after a few hours.
+
+### `src/components/`
+
+- `BottomNav.tsx` – Dark pill with the two main tabs, floating over the content (no background strip).
+- `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
+- `HeaderMorph.tsx` – One orange header surface behind the main tabs.
+- `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce (stepped backwards, the player cannot play in reverse) or once (holds the last …
+- `SettingsModal.tsx` – "Einstellungen": appearance, vibration, Sticker-Fang, quick tile, backups and the crash log.
+- `SettingsRow.tsx` – One row in a settings card: icon tile, title + subtitle, control on the right.
+- `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
+- `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
+- `WhatsNewDialog.tsx` – "Neu in Version …": a short bullet list, shown once after an update.
+- `useCrashLogStatus.ts` – Crash-log status, re-read whenever [active] turns true (e.g.
+- `usePackBackup.ts` – "Alle Packs sichern" and "Packs wiederherstellen" with their result messages.
+- `useWidgetTabRequests.ts` – Opens a tab or a sticker when the app is opened from a homescreen widget.
+- `widgetRequest.ts` – What a home-screen widget tap asks the app to open (a tab or one sticker), parsed from the native extra.
+
+### `src/components/CreateTab/`
+
+- `CaptureInbox.tsx` – Card with the screenshots/recordings caught by "Sticker-Fang" (up to 2 rows).
+- `EmptyState.tsx` – Centered illustration (three tilted cards) with title, text and one button.
+- `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
+- `GalleryFilterBar.tsx` – One row like a phone gallery: the kind of media as chips that scroll sideways, and (on the main page) a fixed filter button on the right for the time range a…
+- `GalleryFilterSheet.tsx` – Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order.
+- `GalleryListEmpty.tsx` – What the gallery grid shows without tiles: loading, the full empty state, or "nothing for this filter".
+- `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
+- `GalleryScrollView.tsx` – Scroll view of the gallery list.
+- `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
+- `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos" and "Weiter".
+- `GalleryTile.tsx` – One rounded square in the gallery grid.
+- `GalleryZoomLayer.tsx` – The photos while two fingers zoom: an opaque layer over the grid (below the header) in which every tile glides between its place in two grids.
+- `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Fang toggle, settings.
+- `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
+- `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
+- `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Fang" on and off.
+- `galleryDates.ts` – "Zeitraum" of the gallery: date chips, quick ranges and month choices with their date bounds.
+- `galleryLayout.ts` – Gallery grid constants: filters, page size, gaps, columns and tile size.
+- `galleryScrub.ts` – Math of the gallery's month bar: thumb position for a scroll offset and the other way round.
+- `gallerySelection.ts` – Gallery multi-select: tap order is kept, the first one opens in the editor.
+- `galleryThumbs.ts` – Which gallery thumbnails to load next for the visible part of the grid, and which source a tile shows.
+- `index.tsx` – "Erstellen" tab: header, Sticker-Fang inbox and the gallery grid to pick a photo, video or GIF.
+- `mediaLabel.ts` – What TalkBack reads for a gallery or inbox tile, e.g.
+- `useGallery.ts` – Paged device gallery with filter, sort, permission state and manual refresh.
+- `useGalleryDragSelect.ts` – Long press on a gallery tile, then drag over others without lifting the finger: every tile between the first and the current one is marked (or unmarked, when…
+- `useGalleryThumbs.ts` – Small tiles for the gallery grid: Android's own thumbnails, cached as files by the native side.
+- `useGalleryZoom.ts` – Gallery columns, changed with two fingers like in the system galleries: every photo glides from its place in the current grid to its place in the next, follo…
+- `useLiveScroll.ts` – Scroll offset of the gallery list, read on the UI thread straight from the native scroll view.
+- `useMonthBar.ts` – State of the month bar on the gallery's right edge: scroll position, list and content height.
+- `zoomMorph.ts` – Math of the gallery pinch zoom: keeps the photo under the fingers in place when the columns change.
+
+### `src/components/CropCanvas/`
+
+- `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen"; strokes are sent normalized to the image.
+- `CropFramePreview.tsx` – Live preview of the sticker frame: corners, border and thirds grid.
+- `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
+- `CropMasks.tsx` – Four dimmed rectangles around the crop area (top, bottom, left, right).
+- `DraggableText.tsx` – Touch area, frame and handles of one text (the text itself is drawn by TextContent).
+- `MemeTextLayer.tsx` – All meme texts over the crop.
+- `PaintLayer.tsx` – "Text → Stift" on the canvas: shows the drawn lines and turns touches into new strokes.
+- `SubjectOutline.tsx` – Preview of the sticker outline: the cut-out tinted in the outline colour and stamped around a circle, like WebpStickerEngine does on the 512 canvas.
+- `TextContent.tsx` – The drawn text of one meme text at its box (no touch handling).
+- `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
+- `ZoomHud.tsx` – Floating top bar: crop size badge + "Ran" zoom-to-crop and 1× reset.
+- `cropMath.ts` – Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits.
+- `index.tsx` – Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures.
+- `memeTextMath.ts` – Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt.
+- `textAnimMath.ts` – Moving text on the canvas: what a text looks like at each moment of its animation loop.
+- `useCropGestures.ts` – Layout, viewport zoom/pan and touch handling of the crop canvas.
+- `useTapTracker.ts` – Tells a short tap from a drag: `start` on touch down, `move` on every move, `end` returns where the tap began (container coordinates) or null.
+- `useTextAnimClock.ts` – Loop position (0..1) for the effect preview of the texts.
+
+### `src/components/EditorScreen/`
+
+- `CanvasWorking.tsx` – Pill in the middle of the editor picture while native code works on it (e.g.
+- `EditorCanvas.tsx` – The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges.
+- `EditorExportModal.tsx` – The 512×512 preview and save sheet of the editor, wired to the export state.
+- `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
+- `EditorTopBar.tsx` – Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
+- `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
+- `ToolDial.tsx` – Row of round tool buttons, each with its name and current value.
+- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon) and "Kontur" (RingIcon).
+- `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
+- `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
+- `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
+- `index.tsx` – Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow.
+- `sheetMath.ts` – The open tool sheet never takes more than this share of the screen when sizing the photo.
+- `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
+- `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Sticker verwerfen?" before leaving (the preview is a Modal and handles back itself).
+- `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
+- `useEditorSource.ts` – The picture the editor works on.
+- `useStickerExport.ts` – State of the 512×512 preview sheet: rendering, target pack, emoji, saving.
+- `useToolSheet.ts` – State and gesture for the editor's tool sheet.
+
+### `src/components/EditorScreen/color/`
+
+- `ColorPanel.tsx` – The one colour control of the editor (frame, text, text outline): a row of colour dots with a rainbow dot for any colour, then a small hex field and the thre…
+- `ColorPicker.tsx` – "Eigene" colour: hue and shade sliders, hex field and recently used colours.
+- `GradientSlider.tsx` – Colour track with a round thumb, used by the custom colour picker.
+- `colorMath.ts` – Colour helpers for the custom colour picker (pure, no React).
+
+### `src/components/EditorScreen/crop/`
+
+- `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
+- `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, Eigene) above the ruler.
+- `CropTools.tsx` – "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each showing its value, with the active tool's controls below.
+- `FormatTiles.tsx` – Format tiles of "Zuschnitt": Auto (smart crop), Voll, Frei, 1:1, 4:5 and an own format with width and height steppers that apply right away.
+- `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right.
+- `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
+- `editorFormat.ts` – German number formatting for the editor (pure, no React).
+- `orientMath.ts` – "Drehen": quarter turns and mirroring of the photo, and how crop boxes move with them.
+- `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
+- `useTapToFrame.ts` – "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the frame around that point and puts the crop there (still adjustable by hand).
+
+### `src/components/EditorScreen/cutout/`
+
+- `CutoutCanvasBar.tsx` – Controls of "Freistellen" that sit on the picture: "Vorher" (hold to see the original) and, while brushing, Behalten / Entfernen / Rückgängig.
+- `CutoutModeTiles.tsx` – Two big buttons, each switched on and off on its own: "Auto" finds the subject, "Stift" paints it in or out.
+- `CutoutTools.tsx` – "Freistellen": two tools switched on and off on their own (Auto, Stift), then sub-tabs for the brush size, the removed background (to check for leftovers in …
+- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch tile.
+- `cutoutMath.ts` – Pure helpers for "Freistellen" (no React).
+- `useCutout.ts` – "Freistellen": runs ML Kit subject segmentation once per media (or starts from an empty cut-out for "Selbst"), brush corrections, the outline around the subj…
+- `useFrameCutoutPreview.ts` – "Freistellen" on a video or GIF, already in the editor: cuts out the middle frame of the trimmed clip (ML Kit, on device), so the removed background shows on…
+
+### `src/components/EditorScreen/look/`
+
+- `LookTools.tsx` – "Look": filter tiles, or Helligkeit / Kontrast / Sättigung on a ruler.
+- `paintMath.ts` – Pen strokes follow the photo when it is turned or mirrored.
+- `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out.
+
+### `src/components/EditorScreen/myStyle/`
+
+- `MyStyleMenu.tsx` – Star in the editor's top bar: apply, remember or adjust "Mein Stil".
+- `MyStyleOverlays.tsx` – The star's menu and the "Stil anpassen" page.
+- `myStyle.ts` – "Mein Stil": which settings a saved style carries, and applying it to a new sticker.
+- `useMyStyle.ts` – "Mein Stil" (star in the editor's top bar): saves the look on the phone, applies the switched-on parts to a sticker, and backs the overview where parts and v…
+
+### `src/components/EditorScreen/text/`
+
+- `LayerTools.tsx` – "Text" tab: everything that goes on top of the picture, as Text / Stift / Sticker.
+- `PenTools.tsx` – "Text → Stift": draw lines on the sticker.
+- `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
+- `TextChips.tsx` – The sticker's texts as numbered chips.
+- `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
+- `TextSizeTools.tsx` – "Größe": Breite · Kette · Höhe in px on the 512 px sticker, with − and + steps.
+- `TextStyleToggles.tsx` – Bold / italic / underline / strike-through / caps toggles for the meme text.
+- `TextTools.tsx` – "Text": chips for the texts, then Schrift / Farbe / Kontur as sub-tabs for the selected text.
+- `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
+- `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
+- `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
+
+### `src/components/EditorScreen/trim/`
+
+- `SmoothnessBar.tsx` – Traffic-light bar under the trim filmstrip: from the start handle, green as far as the sticker stays smooth, then yellow, then red.
+- `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
+- `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the start, length and end row.
+- `TrimStrip.tsx` – Filmstrip with orange start and end handles.
+- `TrimTools.tsx` – "Trimmen": filmstrip with handles (hold one for frame-by-frame), then sub-tabs Tempo (ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (one frame …
+- `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
+- `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
+- `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).
+- `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
+- `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim handles to…
+- `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
+
+### `src/components/ErrorBoundary/`
+
+- `ErrorFallback.tsx` – Full screen shown by ErrorBoundary instead of a blank app.
+- `index.tsx` – Catches render errors anywhere below it, logs them to the local crash log and shows a friendly screen instead of a blank one.
+
+### `src/components/FangRules/`
+
+- `fangRules.ts` – Sticker-Fang rules, read by CaptureRules.kt from app value `fangRules`.
+- `index.tsx` – Sticker-Fang rules in the settings card: "Express-Fang" and "Nur bestimmte Apps".
+- `useFangRules.ts` – Sticker-Fang rules and the apps seen in screenshots, reloaded whenever settings open.
+
+### `src/components/MyStyle/`
+
+- `MyStylePage.tsx` – "Stil anpassen": every setting a style can carry, with its value and a switch.
+- `MyStyleRow.tsx` – One setting in the "Mein Stil" overview: name, value, switch; tap opens its control.
+- `StylePreview.tsx` – Sample sticker on top of "Mein Stil": format, corners, outline and text look as "Anwenden" would set them.
+- `stylePreviewMath.ts` – Sample sticker on the "Mein Stil" page: its size per format and which values it shows.
+
+### `src/components/Onboarding/`
+
+- `CatchArt.tsx` – Onboarding 3: notification for a new screenshot plus the two quick-settings tiles.
+- `GalleryArt.tsx` – Onboarding 2: a card asking for access to photos and videos.
+- `PhoneShot.tsx` – Stylised dark app screenshot with an orange subject, filling its parent.
+- `WelcomeArt.tsx` – Onboarding 1: a screenshot turns into a sticker.
+- `index.tsx` – Three intro screens shown once on first start.
+- `useOnboardingActions.ts` – Native steps behind the onboarding buttons; errors become short alerts.
+
+### `src/components/PackReceive/`
+
+- `index.tsx` – "Pack empfangen": preview of a received pack file with "Pack übernehmen".
+- `useIncomingPack.ts` – Listens for received pack files and imports or discards them.
+
+### `src/components/PacksTab/`
+
+- `CopyToPackSheet.tsx` – "Kopieren": pick the pack that gets the stickers; "Verschieben" takes them out of this pack.
+- `CreatePackSheet.tsx` – Bottom sheet for a new pack: name + static/animated type.
+- `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
+- `EmptyPacks.tsx` – Shown when there are no packs yet.
+- `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
+- `PackCard.tsx` – One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status.
+- `PackDetailHero.tsx` – Pack card on top of the detail view: preview, name, meta, WhatsApp status and sync actions.
+- `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
+- `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
+- `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
+- `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
+- `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, update in WhatsApp, delete.
+- `PackSelectionBar.tsx` – Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen.
+- `PlaceBar.tsx` – "Sortieren": tells where to tap and offers "Ans Ende" and "Abbrechen".
+- `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
+- `StickerActionBar.tsx` – Dark bar with the sticker actions (action mode and full-screen view): Teilen, Kopieren, Bearbeiten (Editor), Löschen.
+- `StickerGrid.tsx` – 4-column grid of the pack's stickers; tap opens the large view, in the action mode it selects.
+- `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
+- `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
+- `UndoBar.tsx` – Floating bar after a delete: countdown ring, message and "Rückgängig".
+- `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
+- `format.ts` – Sticker file size in whole KB, never below 1.
+- `index.tsx` – "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
+- `packSelection.ts` – Pure helpers for selecting several packs and for the list's card positions.
+- `reorderMath.ts` – "Reihenfolge": moves `moving` (in their current order) in front of `target`, or to the end when `target` is null.
+- `sharedStyles.ts` – Layout shared by the pack list, pack detail and edit views.
+- `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
+- `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
+- `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
+- `usePacksTab.ts` – All state and actions of the Packs tab (list view + pack detail view).
+- `usePendingDelete.ts` – Deletes stickers with a delay so the user can undo.
+- `useReorder.ts` – "Sortieren": after picking stickers in the action mode, the next tap on a sticker puts them in front of it ("Ans Ende" puts them last).
+- `useStickerActions.ts` – Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust.
+
+### `src/components/PreviewExportModal/`
+
+- `DiscardDialog.tsx` – "Sticker verwerfen?" before leaving the preview with the home button.
+- `EmojiPicker.tsx` – Emoji tag that WhatsApp uses for sticker search; suggestions from the text come first.
+- `ExportProgressContent.tsx` – Step 1 of the save sheet: the sticker inside a ring that shows real progress.
+- `PackCard.tsx` – Selectable pack tile: 2×2 mosaic of its first stickers, name and count.
+- `PackFullSheet.tsx` – "Pack voll": replace one sticker, start a follow-up pack, or pick another pack.
+- `PackPicker.tsx` – "Ziel-Pack" cards with an inline "Neues Pack" form.
+- `PreviewStage.tsx` – Large 512×512 preview with two info pills underneath; grows into the free space.
+- `ProgressRing.tsx` – Orange ring that fills clockwise from the top, with content in the middle.
+- `SaveButton.tsx` – "Sticker speichern" (U1): on tap the pill narrows into a round progress ring and only then starts saving; when saving stops without a result (pack full, too …
+- `SaveSuccessContent.tsx` – Steps 2 and 3 of the save sheet: the sticker large, then two numbered buttons.
+- `SavedHero.tsx` – Top of the success sheet (E3): the sticker large, then a small copy of it flies into the pack chip below, whose counter rolls up by one.
+- `StickerFrames.tsx` – Sticker frames stacked on top of each other; only the active one is opaque.
+- `TooLargeSheet.tsx` – "Zu groß für WhatsApp": size bar against the 500 KB limit and a one-tap fix.
+- `index.tsx` – "Weiter": preview of the finished sticker, choice of pack and saving with progress.
+- `packLimits.ts` – Pack limits when saving: is a pack full, and the name for the next pack.
+- `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
+- `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
+- `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms).
+
+### `src/components/share/`
+
+- `ShareDestinations.tsx` – "SENDEN AN" row: WhatsApp, Telegram, Galerie, Mehr.
+- `ShareSheet.tsx` – The one share sheet for a sticker, a selection and a whole pack (docs/Design-Regeln.md): preview, "ALS", "SENDEN AN", one main button.
+- `ShareSheetModal.tsx` – The share sheet in a modal with a dimmed backdrop; back and backdrop tap close it.
+- `index.ts` – The one share sheet for a sticker, a selection and a whole pack.
+- `shareLogic.ts` – Pure rules for "Teilen": which files a choice shares, the sheet title and the mode per app.
+- `useShareSheet.ts` – State and native calls of the one share sheet (sticker, selection, pack).
+
+### `src/components/ui/`
+
+- `BottomSheet.tsx` – Docked sheet at the bottom of a screen (share, pack menu, save flow …).
+- `Button.tsx` – Pill button: orange primary, neutral secondary, or plain text.
+- `Card.tsx` – Rounded surface for grouped content (packs, settings sections, captures).
+- `ChainButton.tsx` – Chain for the width/height ratio of a text or sticker layer: closed = orange with a white chain, open = white with a broken orange chain.
+- `Chip.tsx` – Filter or option chip; selected chips are anthracite (light) / white (dark).
+- `Confetti.tsx` – Small confetti burst from the centre of its parent (E5).
+- `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
+- `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
+- `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
+- `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
+- `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
+- `StickerFangIcon.tsx` – Sticker-Fang symbol (S2): a sticker with a peeled corner and a lightning bolt.
+- `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
+- `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
+- `index.ts` – Shared building blocks of the redesign.
+- `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
+- `sheetMath.ts` – Pure gesture maths of `BottomSheet`, usable on the UI thread and in tests.
+
+### `src/emoji/`
+
+- `emojiKeywords.ts` – Words (German, common English and chat slang) for the emojis WhatsApp uses as sticker tags.
+
+### `src/look/`
+
+- `lookMath.ts` – "Look": filter presets and sliders as colour steps, the same that LookColors.kt applies.
+
+### `src/motion/`
+
+- `PressableScale.tsx` – Pressable that sinks in slightly while held and glides back on release, without bouncing.
+- `TabContent.tsx` – Content of the active tab; slides in from the side the user moved towards.
+- `TabPager.tsx` – Main tabs side by side: switching slides the whole visible screen (header included) to the side and the next one follows right behind it.
+- `glide.ts` – Moves a shared value to `to` on the app's base curve (`Motion.glide`): quick start, smooth ease-out, no overshoot.
+- `haptics.ts` – haptic(): semantic vibration (tick, snap, success …) that respects the "Vibration" setting.
+- `index.ts` – Motion and haptics building blocks; import them from here.
+- `listMotion.ts` – List animations: items gliding to new places, popping in and shrinking out.
+- `measure.ts` – Measures a view's place on screen (for morphs), with a timeout.
+- `rubberBand.ts` – Clamp `value` to [min, max] with resistance past the edges: the further the finger goes, the less the element follows (iOS-style rubber band).
+- `useDragToSelect.ts` – Horizontal drag across a tab row: the indicator follows the finger, is squeezed against the row edge (never leaves it) and resists past the first/last item (…
+- `useHapticsSetting.ts` – "Vibration" switch state for Einstellungen; persists natively.
+- `useListIntro.ts` – True while a list builds up for the first time (C3).
+- `useSlidingIndicator.ts` – One indicator (pill, thumb or underline) that glides between items instead of jumping.
+- `useTabDirection.ts` – Which way the user moved between tabs: 1 = to a tab further right, -1 = left, 0 = not moved yet.
+
+### `src/native/bridge/`
+
+- `mediaBridge.ts` – Media in and out: shared/gallery media, smart crop, cut-out, previews, capture inbox, sticker export.
+- `nativeModule.ts` – The raw native module `WaStickerModule` and its method signatures (see WaStickerModule.kt).
+- `nativeStyle.ts` – Converts editor settings into the flat keys WaStickerModule.kt reads.
+- `packsBridge.ts` – Sticker packs: create/edit/delete, WhatsApp, sharing, received packs.
+- `settingsBridge.ts` – Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Fang, quick tile, widgets.
+
+### `src/native/`
+
+- `crashLog.ts` – Bridge to the local crash log (CrashLogModule.kt) and installJsErrorLogging().
+- `packBackup.ts` – Bridge to PackBackupModule.kt: back up, restore and share packs as a file.
+- `waSticker.ts` – Typed bridge to the Kotlin module `WaStickerModule`.
+
+### `src/navigation/`
+
+- `backStack.ts` – Stack of open layers (sheet, selection mode, editor, pack detail …) for the Android back button / gesture.
+- `index.ts` – System back handling: useBackLayer and its levels.
+- `useBackLayer.ts` – Registers an open layer for the system back button / gesture.
+
+### `src/tokens/`
+
+- `colors.ts` – Colour tokens: brand, the light and dark palettes and the static `Colors`.
+- `motion.ts` – Motion tokens for Reanimated (see src/motion).
+
+### `src/whatsNew/`
+
+- `notes.ts` – "Neu in dieser Version": short German bullets, one entry per pull request that changes something people notice.
+- `useWhatsNew.ts` – Shows the "Neu in dieser Version" note once after an update.
+- `whatsNewLogic.ts` – Pure logic for the "Neu in dieser Version" note: which bullets to show once after an update.
+
+## Android (Kotlin)
+
+### `android/app/src/main/java/com/frieb/wasticker/`
+
+- `CaptureActionReceiver.kt` – "Später" / "Verwerfen" buttons of older Sticker-Fang notifications.
+- `CatchShortcutActivity.kt` – Invisible target of the static "Sticker-Fang an/aus" app shortcuts (res/xml/shortcuts.xml).
+- `MainActivity.kt` – The one React Native activity; receives shared media and widget taps and hands them to JS.
+- `MainApplication.kt` – App start: React Native host, the WaSticker packages, crash and hang logging, cache cleanup.
+- `StickerCaptureWatcherService.kt` – Lightweight background MediaStore observer ("Sticker-Fang-Modus").
+- `StickerContentProvider.kt` – Official WhatsApp Custom Sticker ContentProvider implementation.
+- `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
+- `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Fang").
+- `StickerWidgets.kt` – Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one "Neuer Sticker" button) and "Sticker-Fang" (2×2: switch toggles directly, the rest o…
+- `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule) with React Native.
+- `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
+
+### `android/app/src/main/java/com/frieb/wasticker/bridge/`
+
+- `ActivityRequests.kt` – Bridge calls that wait for another screen: permission dialogs, the media picker, Android's delete confirmation and WhatsApp's "add pack" dialog.
+- `BridgeArgs.kt` – Reading the option maps JS sends to WaStickerModule and converting plain maps back.
+- `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
+- `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
+- `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
+- `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
+- `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
+- `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
+- `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
+- `SystemCalls.kt` – System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission.
+- `WaStickerModule.kt` – The React Native module "WaStickerModule": every method JS can call (see src/native/bridge/).
+- `WaStickerShareHolder.kt` – Media shared to the app (and Sticker-Fang taps) waiting until JS is ready to open them.
+
+### `android/app/src/main/java/com/frieb/wasticker/capture/`
+
+- `CaptureRules.kt` – Sticker-Fang rules set in the app (stored by JS as app value [RULES_KEY]): catch only screenshots of chosen apps, and "Express-Fang" (save straight into a pa…
+- `CatchShortcuts.kt` – Pure decision logic for the "Sticker-Fang an/aus" app shortcuts.
+- `ExpressCatch.kt` – "Express-Fang": a caught screenshot becomes a sticker right away, with the auto crop and rounded corners, in the pack "Sticker-Fang".
+- `OverlayPrefs.kt` – Shared preferences for the native Sticker-Fang watcher mode and the captured screenshots/screen-recordings Inbox.
+- `ScreenshotApps.kt` – Apps found in the names of screenshots and screen recordings already on the phone, for the "Nur bestimmte Apps" chips (before, only apps caught while Sticker…
+
+### `android/app/src/main/java/com/frieb/wasticker/media/`
+
+- `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
+- `GalleryMediaQuery.kt` – Paged MediaStore query behind the in-app gallery (filters: all, screenshots, animated, favorites).
+- `GalleryThumbnails.kt` – Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once as JPEG in the cache, so the grid never decodes full camera photos.
+- `LoopDetector.kt` – "Start und Ende erkennen": reads a screen recording in the GIF's area and finds one clean run of the loop (see [LoopFinder] for the math).
+- `LoopFinder.kt` – Finds one clean run of a looping GIF in a screen recording ("Start und Ende erkennen").
+- `MediaFrames.kt` – Reads source media into bitmaps: photos (EXIF-rotated), GIF / animated WebP / video frames, trim thumbnails.
+- `MediaInspector.kt` – What a picked or shared file is: static image, GIF, animated WebP or video, with size and duration.
+- `NewStickerSources.kt` – Sources for a new sticker besides the gallery: an empty canvas ("Nur Text") and the clipboard.
+- `RegionFinder.kt` – Finds where a GIF or picture sits on a screenshot or screen recording.
+- `SharedBatch.kt` – Rules for several media shared to the app at once.
+- `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
+- `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
+- `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
+
+### `android/app/src/main/java/com/frieb/wasticker/packs/`
+
+- `IncomingPack.kt` – "Pack empfangen": a received pack file, validated and unpacked into the cache until the user decides.
+- `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest plus the sticker WebPs (and optionally the tray icon).
+- `PackBackup.kt` – "Alle Packs sichern": one ZIP that holds every pack as its own pack file ([PackArchive]) plus a small index.
+- `PackIndexJson.kt` – The JSON format of packs_index.json (all packs and their sticker entries).
+- `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
+- `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
+- `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
+- `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
+- `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
+- `WhatsAppWhitelistCheck.kt` – Asks WhatsApp (and WhatsApp Business) whether a pack is already added.
+
+### `android/app/src/main/java/com/frieb/wasticker/render/`
+
+- `ExportCancel.kt` – One cancel switch for the running sticker export ("Abbrechen" in the app or in the notification).
+- `ExportProgress.kt` – Progress of an animated export, for the ring in "Sticker wird erstellt".
+- `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
+- `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned and/or mirrored copy of a photo, which the editor then uses like the original (crop, cut-out and expor…
+- `LookColors.kt` – Colour matrices of the "Look" tab (filter presets, brightness, contrast, saturation).
+- `MemeTextStyle.kt` – Look of the meme text, independent of Android so it can be unit tested.
+- `OutlineField.kt` – Smooth outline around a cut-out subject ("Freistellen → Kontur"), free of Android types.
+- `PaintStrokes.kt` – Draws "Malen" lines onto the sticker the way the editor shows them.
+- `StickerFonts.kt` – Typefaces for meme text, loaded once from assets/fonts (the same files React Native uses for the live preview).
+- `StickerFrameRenderer.kt` – Draws one 512×512 sticker frame: crop, corners, frame or cut-out outline, and meme texts.
+- `StickerGeometry.kt` – Pure sticker math used by [WebpStickerEngine]: crop/layout geometry, meme text wrapping, frame subsampling and timing.
+- `TextAnimation.kt` – "Text → Effekt": how a meme text moves over one loop of the sticker.
+- `TrayIcons.kt` – Pack tray icons (96×96 PNG) and the numbered placeholder stickers a new pack starts with.
+- `WebpAnimMuxer.kt` – RFC 9649 compliant WebP RIFF container parser, animated WebP muxer, and animated WebP frame decoder.
+- `WebpStickerEngine.kt` – Converts cropped images, GIFs, Animated WebPs, and MP4/WebM screen-recordings into WhatsApp-compliant 512x512 WebP stickers: - Static: <= 100 KB (512x512 Web…
+
+### `android/app/src/main/java/com/frieb/wasticker/system/`
+
+- `BackGestureGuard.kt` – Turns off Android's edge back gesture in one horizontal band of the screen, so a control near the left or right edge (the trim handles) gets the finger inste…
+- `CacheJanitor.kt` – Clears old temporary files from the app cache once per app start, on a background thread.
+- `CrashLog.kt` – Local crash log.
+- `CrashReport.kt` – Pure formatting for the local crash log ("Fehlerbericht senden").
+- `HangReports.kt` – Pure logic for logging hangs into the local crash log: when a stall of the main thread counts, and which part of an Android ANR trace to keep.
+- `HangWatchdog.kt` – Notes hangs in the local crash log (nothing leaves the phone): - a watchdog thread sees when the main thread stops answering for 2 s or more and keeps its st…
+- `HapticSpecs.kt` – What each semantic haptic feels like (see src/motion/haptics.ts).
+- `StickerHaptics.kt` – Plays [HapticSpecs] on the vibration motor.
+- `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.

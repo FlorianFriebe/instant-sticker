@@ -8,6 +8,7 @@ import com.frieb.wasticker.bridge.CrashLogModule
 import com.frieb.wasticker.bridge.PackBackupModule
 import com.frieb.wasticker.bridge.WaStickerModule
 
+/** Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule) with React Native. */
 class WaStickerPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
     listOf(WaStickerModule(reactContext), CrashLogModule(reactContext), PackBackupModule(reactContext))

@@ -8,6 +8,7 @@
 * [🏪 Play Store](Play-Store)
 * [🔒 Datenschutz](Datenschutz)
 * [🧭 Entscheidungen](Entscheidungen)
+* [🗺️ Code-Karte](Code-Karte)
 
 ---
 **[⬇️ Instant-Sticker.apk laden](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**

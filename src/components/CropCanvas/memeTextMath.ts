@@ -1,3 +1,4 @@
+/** Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt. */
 import type { MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
 
 /** Same limits as MemeTextBox.MIN_SIZE / MAX_SIZE in MemeTextStyle.kt. */

@@ -1,3 +1,4 @@
+/** "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top. */
 import React from 'react';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';

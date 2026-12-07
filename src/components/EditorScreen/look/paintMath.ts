@@ -1,3 +1,4 @@
+/** Pen strokes follow the photo when it is turned or mirrored. */
 import type { PaintStroke } from '../../../types';
 
 /** Points of a stroke after turning the photo clockwise: (x, y) → (1 − y, x). */

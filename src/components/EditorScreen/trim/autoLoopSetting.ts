@@ -1,3 +1,4 @@
+/** Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen. */
 import { useEffect, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
 

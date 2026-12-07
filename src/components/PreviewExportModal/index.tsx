@@ -1,3 +1,4 @@
+/** "Weiter": preview of the finished sticker, choice of pack and saving with progress. */
 import React, { useState } from 'react';
 import { Modal, Platform, Pressable, StatusBar, StyleSheet, Text, View } from 'react-native';
 import { CaretLeft, House } from '../../icons';

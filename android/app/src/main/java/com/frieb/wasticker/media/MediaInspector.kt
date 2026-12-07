@@ -12,6 +12,7 @@ import com.frieb.wasticker.render.WebpStickerEngine
 import java.io.File
 import java.nio.ByteBuffer
 
+/** What a picked or shared file is: static image, GIF, animated WebP or video, with size and duration. */
 object MediaInspector {
 
   fun inspect(

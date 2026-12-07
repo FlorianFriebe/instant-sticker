@@ -14,6 +14,7 @@ import com.frieb.wasticker.system.HangWatchdog
 import expo.modules.ApplicationLifecycleDispatcher
 import expo.modules.ExpoReactHostFactory
 
+/** App start: React Native host, the WaSticker packages, crash and hang logging, cache cleanup. */
 class MainApplication : Application(), ReactApplication {
 
   override val reactHost: ReactHost by lazy {

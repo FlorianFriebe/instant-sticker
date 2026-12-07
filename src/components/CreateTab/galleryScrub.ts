@@ -1,3 +1,4 @@
+/** Math of the gallery's month bar: thumb position for a scroll offset and the other way round. */
 import { tileSizeFor, TILE_GAP } from './galleryLayout';
 
 const MONTHS = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];

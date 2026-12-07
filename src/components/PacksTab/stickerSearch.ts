@@ -1,3 +1,4 @@
+/** Search over all stickers of all packs by their emojis and words. */
 import { emojisForQuery, normalizeWord } from '../../emoji/emojiKeywords';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 

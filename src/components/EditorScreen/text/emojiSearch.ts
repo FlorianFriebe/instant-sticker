@@ -1,3 +1,4 @@
+/** Emoji search for "Sticker": all emojis with German names and words, groups and the search itself. */
 import EMOJI_DATA from '../../../data/emojis.json';
 
 /** One emoji with its German name and search words (CLDR via emojibase-data, MIT). */

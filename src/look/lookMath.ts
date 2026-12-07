@@ -1,3 +1,4 @@
+/** "Look": filter presets and sliders as colour steps, the same that LookColors.kt applies. */
 import type { LookFilter, LookSettings } from '../types';
 
 /** One CSS-style filter step; Kotlin (`LookColors.kt`) builds the same colour matrix. */

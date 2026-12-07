@@ -1,3 +1,4 @@
+/** Pack limits when saving: is a pack full, and the name for the next pack. */
 import type { StickerPackInfo } from '../../types';
 
 /** WhatsApp allows at most 30 stickers per pack (StickerPackStore.MAX_STICKERS). */

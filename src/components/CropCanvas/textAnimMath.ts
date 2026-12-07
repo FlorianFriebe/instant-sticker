@@ -1,3 +1,4 @@
+/** Moving text on the canvas: what a text looks like at each moment of its animation loop. */
 import type { TextAnim } from '../../types';
 
 /** One loop of a moving text, as the sticker plays it (20 frames × 100 ms, see TextAnimation.kt). */

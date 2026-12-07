@@ -1,3 +1,4 @@
+/** Sample sticker on the "Mein Stil" page: its size per format and which values it shows. */
 import type { AspectLock } from '../../types';
 import { DEFAULT_TEXT_STYLE } from '../EditorScreen/editorOptions';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';

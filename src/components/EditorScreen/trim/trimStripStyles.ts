@@ -1,3 +1,4 @@
+/** Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails. */
 import { StyleSheet } from 'react-native';
 import { Colors, Elevation, Fonts, FontSize, Radii, Space } from '../../../theme';
 

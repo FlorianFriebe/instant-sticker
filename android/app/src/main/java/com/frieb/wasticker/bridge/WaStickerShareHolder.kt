@@ -12,6 +12,7 @@ import com.frieb.wasticker.media.NewStickerSources
 import java.io.File
 import java.util.concurrent.Executors
 
+/** Media shared to the app (and Sticker-Fang taps) waiting until JS is ready to open them. */
 object WaStickerShareHolder {
   @Volatile
   var pendingMedia: Map<String, Any>? = null

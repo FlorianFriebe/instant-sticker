@@ -1,3 +1,4 @@
+/** haptic(): semantic vibration (tick, snap, success …) that respects the "Vibration" setting. */
 import { WaStickerBridge } from '../native/waSticker';
 
 /**

@@ -1,3 +1,4 @@
+/** Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust. */
 import { useState } from 'react';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';

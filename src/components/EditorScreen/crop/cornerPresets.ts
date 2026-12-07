@@ -1,3 +1,4 @@
+/** "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to. */
 import { CORNER_RULER } from '../editorOptions';
 
 /** Which quick button of "Rundung" a value belongs to; null when none matches. */
