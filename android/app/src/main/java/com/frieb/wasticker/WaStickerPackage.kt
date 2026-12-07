@@ -4,6 +4,9 @@ import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
+import com.frieb.wasticker.bridge.CrashLogModule
+import com.frieb.wasticker.bridge.PackBackupModule
+import com.frieb.wasticker.bridge.WaStickerModule
 
 class WaStickerPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =

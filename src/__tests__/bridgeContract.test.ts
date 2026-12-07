@@ -10,7 +10,7 @@ import { join } from 'path';
 
 const root = join(__dirname, '..', '..');
 const kotlin = readFileSync(
-  join(root, 'android/app/src/main/java/com/frieb/wasticker/WaStickerModule.kt'),
+  join(root, 'android/app/src/main/java/com/frieb/wasticker/bridge/WaStickerModule.kt'),
   'utf8'
 );
 const ts = readFileSync(join(root, 'src/native/bridge/nativeModule.ts'), 'utf8');
@@ -96,7 +96,7 @@ describe('native bridge contract', () => {
 
   it('catches Throwable in the shared async helper', () => {
     const args = readFileSync(
-      join(root, 'android/app/src/main/java/com/frieb/wasticker/BridgeArgs.kt'),
+      join(root, 'android/app/src/main/java/com/frieb/wasticker/bridge/BridgeArgs.kt'),
       'utf8'
     );
     expect(args).toMatch(/fun ExecutorService\.runAsync[\s\S]*catch \(e: Throwable\)/);

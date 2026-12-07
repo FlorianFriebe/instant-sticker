@@ -1,5 +1,6 @@
 package com.frieb.wasticker
 
+import com.frieb.wasticker.capture.OverlayPrefs
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

@@ -1,0 +1,514 @@
+package com.frieb.wasticker.bridge
+
+import android.app.Activity
+import android.content.Intent
+import android.net.Uri
+import com.facebook.react.bridge.ActivityEventListener
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.Promise
+import com.facebook.react.bridge.ReactApplicationContext
+import com.facebook.react.bridge.ReactContextBaseJavaModule
+import com.facebook.react.bridge.ReactMethod
+import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
+import com.frieb.wasticker.media.GalleryMediaQuery
+import com.frieb.wasticker.media.GalleryThumbnails
+import com.frieb.wasticker.media.MediaInspector
+import com.frieb.wasticker.media.NewStickerSources
+import com.frieb.wasticker.media.SubjectCutout
+import com.frieb.wasticker.system.StickerHaptics
+import java.util.concurrent.Executors
+
+/**
+ * The React Native module "WaStickerModule": every method JS can call (see src/native/bridge/).
+ * Methods stay thin; the work lives in StickerCalls, PackCalls, MediaCalls and SystemCalls.
+ * Flows that wait for another Activity (picker, WhatsApp, delete request, permissions) are in ActivityRequests.
+ */
+class WaStickerModule(private val reactContext: ReactApplicationContext) :
+  ReactContextBaseJavaModule(reactContext), ActivityEventListener {
+
+  private val worker = Executors.newCachedThreadPool()
+
+  /** Frame analysis (detect…, timeline thumbnails): at most two at once, so big videos can't exhaust memory. */
+  private val analysis = Executors.newFixedThreadPool(2)
+  private val requests = ActivityRequests(reactContext, worker)
+  private val events = JsEvents(reactContext)
+
+  private val haptics by lazy { StickerHaptics(reactContext) }
+
+  init {
+    reactContext.addActivityEventListener(this)
+    WaStickerShareHolder.activeModule = this
+  }
+
+  override fun invalidate() {
+    if (WaStickerShareHolder.activeModule === this) {
+      WaStickerShareHolder.activeModule = null
+    }
+    reactContext.removeActivityEventListener(this)
+    super.invalidate()
+  }
+
+  override fun getName(): String = "WaStickerModule"
+
+  private fun async(promise: Promise, errorCode: String, block: () -> Any?) =
+    worker.runAsync(promise, errorCode, block)
+
+  /** Runs a quick [block] on the calling thread and resolves true. */
+  private inline fun resolveTrue(promise: Promise, block: () -> Unit) {
+    block()
+    promise.resolve(true)
+  }
+
+  /** Like [async], but cut-out errors keep their own code (e.g. no ML Kit). */
+  private fun asyncCutout(promise: Promise, block: () -> Any?) {
+    worker.execute {
+      try {
+        promise.resolve(block())
+      } catch (e: SubjectCutout.CutoutException) {
+        promise.reject(e.code, e.message, e)
+      } catch (e: Throwable) {
+        promise.reject("CUTOUT_ERR", e.message, e)
+      }
+    }
+  }
+
+  // ---- Events to JS ----
+
+  private fun emit(event: String, payload: Any?) = events.emit(event, payload)
+
+  fun emitSharedMedia(map: Map<String, Any>) = emit("onSharedMedia", map.toWritableMap())
+
+  fun emitOpenTab(tab: String) = emit("onOpenTab", tab)
+
+  fun emitIncomingPack() = emit("onIncomingPack", null)
+
+  fun emitWatcherStateChanged(running: Boolean) = emit("onWatcherStateChanged", running)
+
+  @ReactMethod
+  fun addListener(eventName: String) {
+    // Required for RN NativeEventEmitter
+  }
+
+  @ReactMethod
+  fun removeListeners(count: Int) {
+    // Required for RN NativeEventEmitter
+  }
+
+  // ---- Media in ----
+
+  @ReactMethod
+  fun getInitialSharedMedia(promise: Promise) = promise.resolve(WaStickerShareHolder.pendingMedia?.toWritableMap())
+
+  @ReactMethod
+  fun clearSharedMedia(promise: Promise) = resolveTrue(promise) { WaStickerShareHolder.pendingMedia = null }
+
+  @ReactMethod
+  fun requestMediaPermissions(promise: Promise) = requests.requestMediaPermissions(promise)
+
+  @ReactMethod
+  fun pickMedia(promise: Promise) = requests.pickMedia(promise)
+
+  /** Deletes a gallery item; Android asks the person first (Android 11+). */
+  @ReactMethod
+  fun deleteGalleryMedia(uriString: String, promise: Promise) = requests.deleteGalleryMedia(uriString, promise)
+
+  @ReactMethod
+  fun getLatestGalleryMedia(promise: Promise) =
+    async(promise, "GALLERY_ERR") { MediaCalls.latestGalleryMedia(reactContext) }
+
+  @ReactMethod
+  fun getGalleryMediaPage(
+    filter: String,
+    sortAsc: Boolean,
+    limit: Int,
+    offset: Int,
+    fromSec: Double,
+    toSec: Double,
+    promise: Promise
+  ) = async(promise, "GALLERY_ERR") {
+    GalleryMediaQuery.queryPage(reactContext, filter, sortAsc, limit, offset, fromSec.toLong(), toSec.toLong())
+  }
+
+  /** Small cached tiles for gallery items (Android thumbnails), "" where there is none. */
+  @ReactMethod
+  fun getGalleryThumbnails(uris: ReadableArray, promise: Promise) = async(promise, "THUMB_ERR") {
+    Arguments.fromList(GalleryThumbnails.forUris(reactContext, uris.toStringList()))
+  }
+
+  @ReactMethod
+  fun inspectMedia(uriString: String, promise: Promise) = async(promise, "INSPECT_ERR") {
+    MediaInspector.inspect(reactContext, Uri.parse(uriString)).toWritableMap()
+  }
+
+  /** "Nur Text": an empty, transparent 512×512 canvas, inspected like any media. */
+  @ReactMethod
+  fun createTextCanvas(promise: Promise) = async(promise, "CANVAS_ERR") {
+    MediaInspector.inspect(reactContext, Uri.fromFile(NewStickerSources.textCanvas(reactContext))).toWritableMap()
+  }
+
+  /** Gallery multi-select: these wait in the Sticker-Fang inbox (first one goes to the editor in JS). */
+  @ReactMethod
+  fun queueInInbox(uris: ReadableArray, promise: Promise) = async(promise, "QUEUE_ERR") {
+    WaStickerShareHolder.queueInInbox(reactContext, uris.toStringList().map { Uri.parse(it) }, "image/*")
+    true
+  }
+
+  /** "Aus Zwischenablage": the copied image or video, or null when there is none. */
+  @ReactMethod
+  fun getClipboardMedia(promise: Promise) = async(promise, "CLIPBOARD_ERR") {
+    NewStickerSources.clipboardMedia(reactContext)?.let {
+      MediaInspector.inspect(reactContext, Uri.fromFile(it)).toWritableMap()
+    }
+  }
+
+  /** "Als Standbild": the frame at [atMs] of a video or GIF as a photo, inspected like any media. */
+  @ReactMethod
+  fun extractStillFrame(uriString: String, kind: String, atMs: Double, promise: Promise) =
+    async(promise, "STILL_ERR") {
+      val file = StillFrame.write(reactContext, Uri.parse(uriString), kind, atMs.toLong())
+      MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
+  /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
+  @ReactMethod
+  fun orientImage(uriString: String, quarterTurns: Int, flipH: Boolean, promise: Promise) =
+    async(promise, "ORIENT_ERR") {
+      val file = ImageOrientation.writeOriented(reactContext, Uri.parse(uriString), quarterTurns, flipH)
+      MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
+  // ---- Editor and export ----
+
+  @ReactMethod
+  fun layoutMemeText(options: ReadableMap, promise: Promise) = async(promise, "LAYOUT_TEXT_FAILED") {
+    StickerCalls.layoutMemeText(reactContext, options)
+  }
+
+  @ReactMethod
+  fun detectSmartCrop(uriString: String, kind: String, promise: Promise) =
+    analysis.runAsync(promise, "DETECT_ERR") { StickerCalls.detectSmartCrop(reactContext, uriString, kind) }
+
+  /** "Start und Ende erkennen": one loop of the GIF inside the crop of a recording; null when none. */
+  @ReactMethod
+  fun detectLoop(uriString: String, crop: ReadableMap, promise: Promise) =
+    analysis.runAsync(promise, "DETECT_ERR") { StickerCalls.detectLoop(reactContext, uriString, crop) }
+
+  /** "Tippe aufs GIF": the frame around a tapped point (0..1 on the media); null when none is found. */
+  @ReactMethod
+  fun detectCropAtPoint(uriString: String, kind: String, x: Double, y: Double, atMs: Double, promise: Promise) =
+    analysis.runAsync(promise, "DETECT_ERR") {
+      StickerCalls.detectCropAtPoint(reactContext, uriString, kind, x, y, atMs)
+    }
+
+  /** "Freistellen": writes a PNG of the subject with transparent background. */
+  @ReactMethod
+  fun segmentSubject(uriString: String, promise: Promise) = asyncCutout(promise) {
+    StickerCalls.segmentSubject(reactContext, uriString)
+  }
+
+  /** Empty (fully transparent) cut-out for painting the subject in by hand ("Selbst"). */
+  @ReactMethod
+  fun createBlankCutout(uriString: String, promise: Promise) = asyncCutout(promise) {
+    StickerCalls.createBlankCutout(reactContext, uriString)
+  }
+
+  /** Brush corrections on a cut-out; returns a new PNG each time. */
+  @ReactMethod
+  fun refineCutout(options: ReadableMap, promise: Promise) = asyncCutout(promise) {
+    StickerCalls.refineCutout(reactContext, options)
+  }
+
+  @ReactMethod
+  fun renderStickerPreview(options: ReadableMap, promise: Promise) = async(promise, "PREVIEW_ERR") {
+    // "Freistellen" on a video: the preview shows "Frame x von y" (same event as saving).
+    StickerCalls.renderStickerPreview(reactContext, options, events.exportProgress())
+  }
+
+  @ReactMethod
+  fun getTimelineThumbnails(uriString: String, kind: String, count: Int, promise: Promise) {
+    analysis.runAsync(promise, "THUMBS_ERR") {
+      StickerCalls.getTimelineThumbnails(reactContext, uriString, kind, count)
+    }
+  }
+
+  @ReactMethod
+  fun createAndAddSticker(options: ReadableMap, promise: Promise) {
+    ExportCancel.current.reset()
+    worker.execute { StickerExportCall.run(reactContext, options, events.exportProgress(), promise) }
+  }
+
+  /** "Abbrechen" while a sticker is being made: createAndAddSticker then rejects with EXPORT_CANCELLED. */
+  @ReactMethod
+  fun cancelStickerExport(promise: Promise) = resolveTrue(promise) { ExportCancel.current.request() }
+
+  // ---- Packs ----
+
+  @ReactMethod
+  fun getPacks(promise: Promise) = async(promise, "GET_PACKS_ERR") { PackCalls.allPacks(reactContext) }
+
+  @ReactMethod
+  fun createPack(name: String, animated: Boolean, promise: Promise) = async(promise, "CREATE_PACK_ERR") {
+    StickerPackStore.createCustomPack(reactContext, name, animated)
+    PackCalls.allPacks(reactContext)
+  }
+
+  @ReactMethod
+  fun renamePack(packIdentifier: String, newName: String, promise: Promise) = async(promise, "RENAME_PACK_ERR") {
+    PackCalls.serializePacks(reactContext, StickerPackStore.renamePack(reactContext, packIdentifier, newName))
+  }
+
+  @ReactMethod
+  fun setPackTrayIcon(packIdentifier: String, fileName: String, promise: Promise) = async(promise, "TRAY_ICON_ERR") {
+    PackCalls.serializePacks(
+      reactContext,
+      StickerPackStore.setPackTrayIconFromSticker(reactContext, packIdentifier, fileName)
+    )
+  }
+
+  @ReactMethod
+  fun setStickerEmojis(packIdentifier: String, fileName: String, emojis: ReadableArray, promise: Promise) =
+    async(promise, "EMOJI_ERR") {
+      PackCalls.serializePacks(
+        reactContext,
+        StickerPackStore.setStickerEmojis(reactContext, packIdentifier, fileName, emojis.toStringList())
+      )
+    }
+
+  @ReactMethod
+  fun deletePack(packIdentifier: String, promise: Promise) = async(promise, "DELETE_PACK_ERR") {
+    PackCalls.serializePacks(reactContext, StickerPackStore.deletePack(reactContext, packIdentifier))
+  }
+
+  @ReactMethod
+  fun deleteSticker(packIdentifier: String, fileName: String, promise: Promise) = async(promise, "DEL_ERR") {
+    PackCalls.serializePacks(reactContext, StickerPackStore.deleteSticker(reactContext, packIdentifier, fileName))
+  }
+
+  @ReactMethod
+  fun copyStickerToPack(packIdentifier: String, fileName: String, targetPackIdentifier: String, promise: Promise) =
+    async(promise, "COPY_ERR") {
+      StickerShare.copyToPack(reactContext, packIdentifier, fileName, targetPackIdentifier)
+      PackCalls.allPacks(reactContext)
+    }
+
+  /** "Reihenfolge": stickers of a pack in this order. */
+  @ReactMethod
+  fun reorderStickers(packIdentifier: String, fileNames: ReadableArray, promise: Promise) =
+    async(promise, "REORDER_ERR") {
+      val names = (0 until fileNames.size()).mapNotNull { fileNames.getString(it) }
+      StickerPackStore.reorderStickers(reactContext, packIdentifier, names)
+      PackCalls.allPacks(reactContext)
+    }
+
+  /** Opens WhatsApp's "add pack" dialog; resolves true once WhatsApp confirms. */
+  @ReactMethod
+  fun activatePackInWhatsApp(packIdentifier: String, promise: Promise) =
+    requests.activatePackInWhatsApp(packIdentifier, promise)
+
+  /** The staged received pack, `{ error }` if the last file was invalid, or null. */
+  @ReactMethod
+  fun getIncomingPack(promise: Promise) = promise.resolve(PackCalls.incomingPack())
+
+  @ReactMethod
+  fun acceptIncomingPack(promise: Promise) = async(promise, "IMPORT_ERR") { IncomingPack.accept(reactContext) }
+
+  @ReactMethod
+  fun discardIncomingPack(promise: Promise) = resolveTrue(promise) { IncomingPack.discard(reactContext) }
+
+  // ---- Sharing and WhatsApp ----
+
+  /** Exports the stickers in [format] and opens [target] (or the system chooser). */
+  @ReactMethod
+  fun shareStickers(
+    packIdentifier: String,
+    fileNames: ReadableArray,
+    format: String,
+    target: String,
+    promise: Promise
+  ) =
+    async(promise, "SHARE_ERR") {
+      val fmt = StickerShare.Format.from(format)
+      val files = StickerShare.exportAll(reactContext, packIdentifier, fileNames.toStringList(), fmt)
+      startShareIntent(StickerShare.share(reactContext, files, fmt, target))
+      true
+    }
+
+  /** Saves the stickers in [format] to Pictures/Instant-Sticker; resolves the number saved. */
+  @ReactMethod
+  fun saveStickersToGallery(packIdentifier: String, fileNames: ReadableArray, format: String, promise: Promise) =
+    async(promise, "GALLERY_SAVE_ERR") {
+      val fmt = StickerShare.Format.from(format)
+      val files = StickerShare.exportAll(reactContext, packIdentifier, fileNames.toStringList(), fmt)
+      files.forEach { StickerShare.saveToGallery(reactContext, it, fmt) }
+      files.size
+    }
+
+  @ReactMethod
+  fun sharePack(packIdentifier: String, mode: String, withExtras: Boolean, target: String, promise: Promise) =
+    async(promise, "SHARE_PACK_ERR") {
+      startShareIntent(PackShare.share(reactContext, packIdentifier, PackShare.Mode.from(mode), withExtras, target))
+      true
+    }
+
+  private fun startShareIntent(intent: Intent) =
+    SystemCalls.startShareIntent(reactContext, reactContext.currentActivity, intent)
+
+  @ReactMethod
+  fun getShareTargets(promise: Promise) {
+    val arr = Arguments.createArray()
+    StickerShare.installedTargets(reactContext).forEach { arr.pushString(it) }
+    promise.resolve(arr)
+  }
+
+  /** True when WhatsApp or WhatsApp Business is installed. */
+  @ReactMethod
+  fun isWhatsAppInstalled(promise: Promise) = promise.resolve(SystemCalls.isWhatsAppInstalled(reactContext))
+
+  @ReactMethod
+  fun openWhatsApp(promise: Promise) = promise.resolve(SystemCalls.openWhatsApp(reactContext))
+
+  // ---- Sticker-Fang ----
+
+  @ReactMethod
+  fun getCapturedInbox(promise: Promise) = async(promise, "INBOX_ERR") { MediaCalls.capturedInbox(reactContext) }
+
+  @ReactMethod
+  fun removeCapturedItem(uriString: String, promise: Promise) = async(promise, "INBOX_DEL_ERR") {
+    OverlayPrefs.removeFromInbox(reactContext, uriString)
+    true
+  }
+
+  @ReactMethod
+  fun clearCapturedInbox(promise: Promise) {
+    async(promise, "INBOX_ERR") {
+      OverlayPrefs.clearInbox(reactContext)
+      true
+    }
+  }
+
+  @ReactMethod
+  fun getOverlaySettings(promise: Promise) {
+    promise.resolve(
+      Arguments.createMap().apply {
+        putBoolean("autoOpenEnabled", OverlayPrefs.isAutoOpenEnabled(reactContext))
+      }
+    )
+  }
+
+  @ReactMethod
+  fun updateOverlaySettings(autoOpenEnabled: Boolean, promise: Promise) {
+    OverlayPrefs.setAutoOpenEnabled(reactContext, autoOpenEnabled)
+    SystemCalls.requestOverlayPermissionIfNeeded(reactContext, autoOpenEnabled)
+    promise.resolve(true)
+  }
+
+  @ReactMethod
+  fun isWatcherRunning(promise: Promise) = promise.resolve(StickerCaptureWatcherService.isRunning)
+
+  /** Starts or stops Sticker-Fang; asks for the notification permission first on Android 13+. */
+  @ReactMethod
+  fun setWatcherRunning(enabled: Boolean, promise: Promise) = requests.setWatcherRunning(enabled, promise)
+
+  @ReactMethod
+  fun requestAddQuickTile(promise: Promise) {
+    try {
+      SystemCalls.requestAddQuickTile(reactContext) { promise.resolve(it) }
+    } catch (e: Exception) {
+      promise.reject("TILE_ERR", e.message, e)
+    }
+  }
+
+  // ---- Saved settings ----
+
+  @ReactMethod
+  fun getAppearanceMode(promise: Promise) = promise.resolve(OverlayPrefs.getAppearanceMode(reactContext))
+
+  @ReactMethod
+  fun setAppearanceMode(
+    mode: String,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setAppearanceMode(reactContext, mode) }
+
+  @ReactMethod
+  fun isOnboardingDone(promise: Promise) = promise.resolve(OverlayPrefs.isOnboardingDone(reactContext))
+
+  @ReactMethod
+  fun setOnboardingDone(
+    done: Boolean,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setOnboardingDone(reactContext, done) }
+
+  @ReactMethod
+  fun isHapticsEnabled(promise: Promise) = promise.resolve(OverlayPrefs.isHapticsEnabled(reactContext))
+
+  /** Small saved values for JS ("Mein Stil" …); null when nothing is saved. */
+  @ReactMethod
+  fun getAppValue(key: String, promise: Promise) = promise.resolve(OverlayPrefs.getAppValue(reactContext, key))
+
+  @ReactMethod
+  fun setAppValue(
+    key: String,
+    value: String?,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setAppValue(reactContext, key, value) }
+
+  @ReactMethod
+  fun setHapticsEnabled(
+    enabled: Boolean,
+    promise: Promise
+  ) = resolveTrue(promise) { OverlayPrefs.setHapticsEnabled(reactContext, enabled) }
+
+  /** Fire-and-forget haptic (see HapticSpecs); the JS side checks the "Vibration" switch. */
+  @ReactMethod
+  fun haptic(kind: String) {
+    haptics.play(kind)
+  }
+
+  /**
+   * No edge back gesture in the band topDp..topDp+heightDp (measureInWindow dp),
+   * left and right; heightDp 0 clears it. Used by the trim strip.
+   */
+  @ReactMethod
+  fun setBackGestureGuard(
+    topDp: Double,
+    heightDp: Double,
+  ) {
+    val activity = reactContext.currentActivity ?: return
+    activity.runOnUiThread { BackGestureGuard.apply(activity.window.decorView, topDp, heightDp) }
+  }
+
+  /** "Nur bestimmte Apps": app names from screenshots already on the phone. */
+  @ReactMethod
+  fun getScreenshotApps(promise: Promise) = async(promise, "SCREENSHOT_APPS_ERR") {
+    Arguments.fromList(ScreenshotApps.fromGallery(reactContext))
+  }
+
+  /** Installed version name/code and whether the Play Store installed the app ("Update laden" hint). */
+  @ReactMethod
+  fun getAppVersion(promise: Promise) {
+    val v = SystemCalls.appVersion(reactContext)
+    promise.resolve(
+      Arguments.createMap().apply {
+        putString("name", v.name)
+        putInt("code", v.code)
+        putBoolean("fromStore", v.fromStore)
+      },
+    )
+  }
+
+  /** Tab a widget asked for ("create" / "packs"), cleared on read; null if none. */
+  @ReactMethod
+  fun consumePendingTab(promise: Promise) {
+    val tab = WaStickerShareHolder.pendingTab
+    WaStickerShareHolder.pendingTab = null
+    promise.resolve(tab)
+  }
+
+  override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) =
+    requests.onActivityResult(requestCode, resultCode, data)
+
+  override fun onNewIntent(intent: Intent) {
+    WaStickerShareHolder.handleIncomingIntent(reactContext, intent)
+  }
+}

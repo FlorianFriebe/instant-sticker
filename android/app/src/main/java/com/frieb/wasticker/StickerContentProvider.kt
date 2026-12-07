@@ -8,6 +8,7 @@ import android.database.Cursor
 import android.database.MatrixCursor
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import com.frieb.wasticker.packs.StickerPackStore
 import java.io.File
 import java.io.FileNotFoundException
 

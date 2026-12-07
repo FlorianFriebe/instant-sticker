@@ -10,6 +10,7 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import com.frieb.wasticker.render.ExportCancel
 
 /**
  * Keeps the app alive while an animated sticker is being made, so the export goes on when the person
