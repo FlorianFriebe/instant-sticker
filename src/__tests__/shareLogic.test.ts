@@ -1,15 +1,14 @@
-/** Rules of the share sheet: which files go, labels, hints and shortcut presets. */
+/** Rules of the share sheet: which files go, labels, hints and the ways a pack goes to each app. */
 import { describe, expect, it } from '@jest/globals';
 import {
   effectivePackMode,
   gallerySavedText,
-  importSteps,
   mainLabel,
   sendsSingleFiles,
   shareHint,
   sheetTitle,
-  shortcutPreset,
-  stepsSeenKey,
+  packModeAfterDest,
+  packModesFor,
   subjectFiles,
 } from '../components/share/shareLogic';
 import type { ShareSubject } from '../types';
@@ -68,13 +67,18 @@ describe('shareLogic', () => {
     expect(gallerySavedText(5)).toBe('5 Sticker in der Galerie gesichert');
   });
 
-  it('opens shortcuts with matching presets and steps', () => {
-    expect(shortcutPreset('telegram')).toEqual({ dest: 'telegram', packMode: 'telegram', format: 'sticker' });
-    expect(shortcutPreset('gallery').dest).toBe('gallery');
-    expect(shortcutPreset('other').format).toBe('gif');
-    for (const kind of ['telegram', 'gallery', 'other'] as const) {
-      expect(importSteps(kind).length).toBeGreaterThan(1);
-      expect(stepsSeenKey(kind)).toBe(`exportStepsSeen.${kind}`);
-    }
+  it('offers each app only the ways it takes, Telegram once', () => {
+    expect(packModesFor('whatsapp')).toEqual(['packFile', 'stickers']);
+    expect(packModesFor('telegram')).toEqual(['telegram', 'stickers']);
+    expect(packModesFor('gallery')).toEqual(['stickers']);
+    expect(packModesFor('more')).toEqual(['packFile', 'gifZip', 'stickers']);
+    for (const d of ['whatsapp', 'gallery', 'more'] as const) expect(packModesFor(d)).not.toContain('telegram');
+  });
+
+  it('keeps the way when the new app takes it', () => {
+    expect(packModeAfterDest('stickers', 'telegram')).toBe('stickers');
+    expect(packModeAfterDest('telegram', 'whatsapp')).toBe('packFile');
+    expect(packModeAfterDest('gifZip', 'gallery')).toBe('stickers');
+    expect(packModeAfterDest('packFile', 'telegram')).toBe('telegram');
   });
 });

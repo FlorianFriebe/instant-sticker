@@ -231,7 +231,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `PackCard.tsx` – One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status.
-- `PackDetailHero.tsx` – Pack card on top of the detail view: preview, name, meta, WhatsApp status and sync actions.
+- `PackDetailHero.tsx` – Pack card on top of the detail view: preview, name, meta, WhatsApp status and the WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
@@ -297,11 +297,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/share/`
 
-- `ShareDestinations.tsx` – "SENDEN AN" row: WhatsApp, Telegram, Galerie, Mehr.
-- `ShareSheet.tsx` – The one share sheet for a sticker, a selection and a whole pack (docs/Design-Regeln.md): preview, "ALS", "SENDEN AN", one main button.
+- `ShareDestinations.tsx` – "WOHIN" row: WhatsApp, Telegram, Galerie, Andere.
+- `ShareSheet.tsx` – The one share sheet for a sticker, a selection and a whole pack (docs/Design-Regeln.md): preview, "WOHIN" (the app), "ALS" (only the ways that app takes), on…
 - `ShareSheetModal.tsx` – The share sheet in a modal with a dimmed backdrop; back and backdrop tap close it.
 - `index.ts` – The one share sheet for a sticker, a selection and a whole pack.
-- `shareLogic.ts` – Pure rules for "Teilen": which files a choice shares, the sheet title and the mode per app.
+- `shareLogic.ts` – Pure rules for "Teilen": which files a choice shares, the sheet title and the ways a pack goes to each app.
 - `useShareSheet.ts` – State and native calls of the one share sheet (sticker, selection, pack).
 
 ### `src/components/ui/`

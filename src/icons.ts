@@ -39,7 +39,6 @@ export { CloudArrowUp } from 'phosphor-react-native/src/icons/CloudArrowUp';
 export { Copy } from 'phosphor-react-native/src/icons/Copy';
 export { Crop } from 'phosphor-react-native/src/icons/Crop';
 export { DotsThree } from 'phosphor-react-native/src/icons/DotsThree';
-export { DotsThreeOutline } from 'phosphor-react-native/src/icons/DotsThreeOutline';
 export { DotsThreeVertical } from 'phosphor-react-native/src/icons/DotsThreeVertical';
 export { DownloadSimple } from 'phosphor-react-native/src/icons/DownloadSimple';
 export { Drop } from 'phosphor-react-native/src/icons/Drop';
