@@ -48,7 +48,3 @@ reagiert 2 s oder länger nicht (höchstens 5 pro App-Start, ohne „abgestürzt
 ## Paket-Updates über Dependabot, gebündelt
 **Entscheidung:** Dependabot schlägt einmal im Monat gebündelte Updates vor. Expo-SDK-Pakete nur als Patch; Minor/Major nur mit einem SDK-Upgrade über `npx expo install`.
 **Grund:** Patches bringen Absturz-Fixes, ohne die SDK-Kompatibilität zu brechen.
-
-## React Compiler an
-**Entscheidung:** `experiments.reactCompiler` ist in `app.json` eingeschaltet (seit Dezember 2026). Er memoisiert Komponenten und Hooks automatisch; `useMemo`/`useCallback`/`memo` braucht es nur noch selten. Läuft nur auf App-Code, nicht auf `node_modules`. Macht eine Komponente Probleme, schaltet `'use no memo';` als erste Zeile ihrer Funktion ihn nur dort ab.
-**Grund:** Weniger unnötiges Neuzeichnen in Galerie und Editor, ohne Handarbeit. Die Lint-Regeln aus `eslint-config-expo` halten den Code compiler-tauglich (z. B. Shared Values mit `.get()`/`.set()`).
