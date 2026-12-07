@@ -1,5 +1,6 @@
 /** Gallery multi-select: tap order is kept, the first one opens in the editor. */
-export const MAX_GALLERY_SELECTION = 20;
+/** Most photos one multi-select takes; the inbox keeps as many (OverlayPrefs.INBOX_MAX). */
+export const MAX_GALLERY_SELECTION = 100;
 
 /** Adds `id` at the end, or takes it out when it is already picked. */
 export function toggleSelected(ids: string[], id: string): string[] {

@@ -19,6 +19,9 @@ object OverlayPrefs {
   private const val KEY_APPEARANCE = "appearance_mode"
   private const val KEY_ONBOARDING_DONE = "onboarding_done"
   private const val KEY_HAPTICS = "haptics_enabled"
+
+  /** Most items the inbox keeps; matches the gallery's multi-select (MAX_GALLERY_SELECTION in JS). */
+  const val INBOX_MAX = 100
   private val APPEARANCE_MODES = setOf("system", "light", "dark")
 
   data class CapturedItem(
@@ -75,7 +78,7 @@ object OverlayPrefs {
   fun addToInbox(context: Context, uriString: String, mimeType: String): Int {
     val list = getInbox(context).filterNot { it.uriString == uriString }.toMutableList()
     list.add(0, CapturedItem(uriString, mimeType, System.currentTimeMillis()))
-    val trimmed = list.take(25)
+    val trimmed = list.take(INBOX_MAX)
     saveInbox(context, trimmed)
     return trimmed.size
   }
