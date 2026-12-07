@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
@@ -80,6 +80,11 @@ export function useStickerExport({
       null
   );
 
+  // Leaving the editor stops a sticker still being prepared in the background.
+  useEffect(() => () => {
+    WaStickerBridge.discardPreparedSticker().catch(() => {});
+  }, []);
+
   const openPreview = async () => {
     setSaveResult(null);
     setOriginalDeleted(false);
@@ -95,6 +100,8 @@ export function useStickerExport({
       );
       setPreviewFrames(result.frames);
       setPreviewFrameDurationMs(result.frameDurationMs);
+      // Make the real sticker while pack and emoji are chosen, so "Speichern" is quick.
+      WaStickerBridge.prepareSticker({ uri: media.uri, kind: media.kind, ...styleConfig }).catch(() => {});
     } catch (err: unknown) {
       Alert.alert('Vorschau-Fehler', errorMessage(err));
       setPreviewOpen(false);
@@ -202,7 +209,10 @@ export function useStickerExport({
 
   return {
     previewOpen,
-    closePreview: () => setPreviewOpen(false),
+    closePreview: () => {
+      setPreviewOpen(false);
+      WaStickerBridge.discardPreparedSticker().catch(() => {});
+    },
     openPreview,
     previewFrames,
     previewFrameDurationMs,

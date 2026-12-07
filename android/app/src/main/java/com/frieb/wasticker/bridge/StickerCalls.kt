@@ -74,17 +74,11 @@ internal object StickerCalls {
     onProgress: ExportProgress,
     cancel: ExportCancel = ExportCancel.current,
   ): WritableMap {
-    val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
-    val kind = options.getString("kind") ?: "static"
-    val spec = options.cropStyleSpec()
-    val trim = options.trimOptions()
     val targetPackId = if (options.hasKey("targetPackIdentifier") && !options.isNull("targetPackIdentifier")) {
       options.getString("targetPackIdentifier")
     } else {
       null
     }
-
-    val specWithText = spec.withStyleOptions(context, options)
 
     val emojis = mutableListOf<String>()
     val emArr: ReadableArray? = options.getArray("emojis")
@@ -95,36 +89,12 @@ internal object StickerCalls {
     }
 
     // Animated exports can take a while: a foreground service keeps them going when the app is left.
-    val slow = kind == "gif" || kind == "video" || specWithText.hasTextAnimation
+    val slow = isSlow(context, options)
     if (slow) StickerExportService.start(context)
     val encoded = try {
-      if (kind == "gif" || kind == "video") {
-        WebpStickerEngine.createAnimatedSticker(
-          context = context,
-          uri = uri,
-          kind = kind,
-          spec = specWithText,
-          trimStartMs = trim.startMs,
-          trimEndMs = trim.endMs,
-          speedMultiplier = trim.speed,
-          playback = trim.playback,
-          onProgress = onProgress
-        )
-      } else if (specWithText.hasTextAnimation) {
-        WebpStickerEngine.createAnimatedFromStill(
-          context = context,
-          uri = uri,
-          spec = specWithText,
-          playback = trim.playback,
-          onProgress = onProgress
-        )
-      } else {
-        WebpStickerEngine.createStaticSticker(
-          context = context,
-          uri = uri,
-          spec = specWithText
-        )
-      }
+      // Usually already built (or being built) since the preview opened ("Weiter").
+      PreparedSticker.take(PreparedSticker.keyOf(options), onProgress, cancel)
+        ?: encodeSticker(context, options, onProgress)
     } finally {
       if (slow) StickerExportService.stop(context)
     }
@@ -166,6 +136,49 @@ internal object StickerCalls {
       putInt("frameCount", encoded.frameCount)
       putBoolean("needsWhatsAppActivation", needsActivation)
       putBoolean("whatsAppPromptLaunched", false)
+    }
+  }
+
+  /** True for stickers that take a while to make (animated): they run under the export service. */
+  private fun isSlow(context: Context, options: ReadableMap): Boolean {
+    val kind = options.getString("kind") ?: "static"
+    return kind == "gif" ||
+      kind == "video" ||
+      options.cropStyleSpec().withStyleOptions(context, options).hasTextAnimation
+  }
+
+  /** Renders and encodes the sticker described by [options] (no pack involved). */
+  fun encodeSticker(
+    context: Context,
+    options: ReadableMap,
+    onProgress: ExportProgress,
+  ): WebpStickerEngine.EncodedStickerOutput {
+    val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
+    val kind = options.getString("kind") ?: "static"
+    val spec = options.cropStyleSpec().withStyleOptions(context, options)
+    val trim = options.trimOptions()
+    return if (kind == "gif" || kind == "video") {
+      WebpStickerEngine.createAnimatedSticker(
+        context = context,
+        uri = uri,
+        kind = kind,
+        spec = spec,
+        trimStartMs = trim.startMs,
+        trimEndMs = trim.endMs,
+        speedMultiplier = trim.speed,
+        playback = trim.playback,
+        onProgress = onProgress
+      )
+    } else if (spec.hasTextAnimation) {
+      WebpStickerEngine.createAnimatedFromStill(
+        context = context,
+        uri = uri,
+        spec = spec,
+        playback = trim.playback,
+        onProgress = onProgress
+      )
+    } else {
+      WebpStickerEngine.createStaticSticker(context = context, uri = uri, spec = spec)
     }
   }
 

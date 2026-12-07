@@ -16,8 +16,31 @@ import type {
   StickerStyleConfig,
   SubjectCutoutResult,
 } from '../../types';
-import { NativeWaSticker, requireNative } from './nativeModule';
+import { NativeWaSticker, requireNative, type NativeStickerJob } from './nativeModule';
 import { styleOptions, nativeMemeText } from './nativeStyle';
+
+/** What a sticker looks like and which media it comes from (no pack, no emojis). */
+export type StickerJobInput = Omit<CreateStickerInput, 'emojis' | 'targetPackIdentifier' | 'replaceFileName'>;
+
+/** The flat options native code reads for one sticker; the same for preparing and saving. */
+function stickerJob(input: StickerJobInput): NativeStickerJob {
+  return {
+    uri: input.cutoutUri ?? input.uri,
+    kind: input.kind,
+    cropX: input.crop.x,
+    cropY: input.crop.y,
+    cropWidth: input.crop.width,
+    cropHeight: input.crop.height,
+    cornerRadiusRatio: input.cornerRadiusRatio,
+    borderStyle: input.borderStyle,
+    borderWidthPx: input.borderWidthPx,
+    ...styleOptions(input),
+    trimStartMs: Math.round(input.trimStartMs),
+    trimEndMs: Math.round(input.trimEndMs),
+    speedMultiplier: input.speedMultiplier,
+    playback: input.playback,
+  };
+}
 
 export const mediaBridge = {
   async getInitialSharedMedia(): Promise<LoadedMedia | null> {
@@ -197,24 +220,23 @@ export const mediaBridge = {
     await NativeWaSticker.cancelStickerExport();
   },
 
+  /** Starts making the sticker in the background while the preview is open; "Speichern" then takes it. */
+  async prepareSticker(input: StickerJobInput): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.prepareSticker(stickerJob(input));
+  },
+
+  /** The preview closed: drop the sticker prepared for it. */
+  async discardPreparedSticker(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.discardPreparedSticker();
+  },
+
   async createAndAddSticker(
     input: CreateStickerInput
   ): Promise<CreateStickerResult> {
     return requireNative().createAndAddSticker({
-      uri: input.cutoutUri ?? input.uri,
-      kind: input.kind,
-      cropX: input.crop.x,
-      cropY: input.crop.y,
-      cropWidth: input.crop.width,
-      cropHeight: input.crop.height,
-      cornerRadiusRatio: input.cornerRadiusRatio,
-      borderStyle: input.borderStyle,
-      borderWidthPx: input.borderWidthPx,
-      ...styleOptions(input),
-      trimStartMs: Math.round(input.trimStartMs),
-      trimEndMs: Math.round(input.trimEndMs),
-      speedMultiplier: input.speedMultiplier,
-      playback: input.playback,
+      ...stickerJob(input),
       emojis: input.emojis.length > 0 ? input.emojis : ['😂'],
       targetPackIdentifier: input.targetPackIdentifier,
       replaceFileName: input.replaceFileName,
