@@ -63,6 +63,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 7,
     date: '2026-12-07',
+    items: ['Sticker-Fang-Widget: Schalter für an/aus, der Rest öffnet die App'],
+  },
+  {
+    id: 8,
+    date: '2026-12-07',
     items: [
       'GIFs und Videos: Hintergrund entfernen siehst du sofort im Editor',
       'Beim Freistellen zeigt das Bild, dass gerade gearbeitet wird',

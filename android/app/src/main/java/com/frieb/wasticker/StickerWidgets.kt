@@ -15,7 +15,8 @@ import java.util.concurrent.Executors
 
 /**
  * Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one
- * "Neuer Sticker" button) and the "Sticker-Fang" switch (2×2).
+ * "Neuer Sticker" button) and "Sticker-Fang" (2×2: switch toggles directly,
+ * the rest opens the app).
  */
 object StickerWidgets {
   const val RECENT_COUNT = 4
@@ -24,7 +25,10 @@ object StickerWidgets {
 
   private val executor = Executors.newSingleThreadExecutor()
   private val thumbIds = intArrayOf(
-    R.id.widget_thumb_0, R.id.widget_thumb_1, R.id.widget_thumb_2, R.id.widget_thumb_3
+    R.id.widget_thumb_0,
+    R.id.widget_thumb_1,
+    R.id.widget_thumb_2,
+    R.id.widget_thumb_3
   )
 
   /** Newest real stickers across all packs, newest first. Pure, for tests. */
@@ -39,9 +43,12 @@ object StickerWidgets {
   /** Open-request for one sticker's large view in the app ("sticker:<pack>:<file>"). Pure, for tests. */
   fun stickerRequest(packId: String, fileName: String): String = "sticker:$packId:$fileName"
 
+  /** Label of the Sticker-Fang widget's switch: what a tap will do. Pure, for tests. */
+  fun catchSwitchLabel(running: Boolean): String = if (running) "Ausschalten" else "Einschalten"
+
   /** Status line of the Sticker-Fang widget, e.g. "An · 3 neue". Pure, for tests. */
   fun catchStatus(running: Boolean, newCount: Int): String = when {
-    !running -> "Aus · Tippen zum Starten"
+    !running -> "Aus"
     newCount > 0 -> "An · $newCount neue"
     else -> "An"
   }
@@ -73,7 +80,10 @@ object StickerWidgets {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
     return PendingIntent.getActivity(
-      context, requestCode, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      context,
+      requestCode,
+      intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
   }
 
@@ -83,7 +93,10 @@ object StickerWidgets {
       addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
     return PendingIntent.getActivity(
-      context, 7301, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+      context,
+      7301,
+      intent,
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
     )
   }
 
@@ -93,7 +106,11 @@ object StickerWidgets {
     thumbIds.forEachIndexed { i, id ->
       val item = recent.getOrNull(i)
       val bmp = item?.let { (packId, s) -> loadThumb(File(StickerPackStore.packDir(context, packId), s.fileName)) }
-      if (bmp != null) views.setImageViewBitmap(id, bmp) else views.setImageViewResource(id, android.R.color.transparent)
+      if (bmp != null) {
+        views.setImageViewBitmap(id, bmp)
+      } else {
+        views.setImageViewResource(id, android.R.color.transparent)
+      }
       views.setViewVisibility(id, if (recent.isEmpty()) View.GONE else View.VISIBLE)
       val request = item?.let { (packId, s) -> stickerRequest(packId, s.fileName) } ?: "packs"
       views.setOnClickPendingIntent(id, openApp(context, request, 7310 + i))
@@ -114,7 +131,20 @@ object StickerWidgets {
     val views = RemoteViews(context.packageName, R.layout.widget_catch)
     val running = StickerCaptureWatcherService.isRunning
     views.setTextViewText(R.id.widget_catch_status, catchStatus(running, OverlayPrefs.getInbox(context).size))
-    views.setOnClickPendingIntent(R.id.widget_root, toggleCatch(context))
+    // The switch toggles without opening the app; the rest of the widget opens
+    // the "Erstellen" tab, where the Sticker-Fang pill and the inbox are.
+    views.setTextViewText(R.id.widget_catch_switch, catchSwitchLabel(running))
+    views.setInt(
+      R.id.widget_catch_switch,
+      "setBackgroundResource",
+      if (running) R.drawable.widget_catch_switch_on else R.drawable.widget_catch_switch_off
+    )
+    views.setTextColor(
+      R.id.widget_catch_switch,
+      context.getColor(if (running) R.color.widget_on_accent else R.color.colorPrimary)
+    )
+    views.setOnClickPendingIntent(R.id.widget_catch_switch, toggleCatch(context))
+    views.setOnClickPendingIntent(R.id.widget_root, openApp(context, "create", 7303))
     return views
   }
 
