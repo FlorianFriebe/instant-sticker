@@ -9,22 +9,22 @@ import type {
   StickerStyleConfig,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
-import { useCutout } from './useCutout';
+import { useCutout } from './cutout/useCutout';
 import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
-import { useMemeTexts } from './useMemeTexts';
-import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './orientMath';
+import { useMemeTexts } from './text/useMemeTexts';
+import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './crop/orientMath';
 import { useEditorSource } from './useEditorSource';
-import { useMyStyle } from './useMyStyle';
-import { styleTextPatch } from './myStyle';
+import { useMyStyle } from './myStyle/useMyStyle';
+import { styleTextPatch } from './myStyle/myStyle';
 import { useEditHistory } from './useEditHistory';
-import { useLookAndPaint } from './useLookAndPaint';
-import { useFrameCutoutPreview } from './useFrameCutoutPreview';
-import { mirrorStroke, turnStrokeClockwise } from './paintMath';
-import { hexWithAlpha } from './colorMath';
-import type { CropTool } from './CropTools';
-import type { TextTab } from './TextTools';
-import type { TrimTab } from './TrimTools';
-import type { TrimEdge } from './TrimStrip';
+import { useLookAndPaint } from './look/useLookAndPaint';
+import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
+import { mirrorStroke, turnStrokeClockwise } from './look/paintMath';
+import { hexWithAlpha } from './color/colorMath';
+import type { CropTool } from './crop/CropTools';
+import type { TextTab } from './text/TextTools';
+import type { TrimTab } from './trim/TrimTools';
+import type { TrimEdge } from './trim/TrimStrip';
 
 const MAX_RECENT_COLORS = 3;
 

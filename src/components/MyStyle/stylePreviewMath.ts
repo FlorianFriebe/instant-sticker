@@ -1,6 +1,6 @@
 import type { AspectLock } from '../../types';
 import { DEFAULT_TEXT_STYLE } from '../EditorScreen/editorOptions';
-import type { MyStyle } from '../EditorScreen/myStyle';
+import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
 
 /** Sticker side in px that border and outline values refer to. */
 const STICKER_PX = 512;

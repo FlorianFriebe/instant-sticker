@@ -6,7 +6,7 @@ import {
   MAX_RECENT_EMOJIS,
   rememberEmoji,
   searchEmojis,
-} from '../components/EditorScreen/emojiSearch';
+} from '../components/EditorScreen/text/emojiSearch';
 
 describe('emoji data', () => {
   it('has the full list with German words', () => {

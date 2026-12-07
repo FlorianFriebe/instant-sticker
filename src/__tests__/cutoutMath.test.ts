@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { toggledMethod } from '../components/EditorScreen/cutoutMath';
+import { toggledMethod } from '../components/EditorScreen/cutout/cutoutMath';
 
 describe('toggledMethod', () => {
   it('switches Auto and Stift on their own', () => {

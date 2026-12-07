@@ -1,14 +1,14 @@
 import type { LoadedMedia } from '../../types';
-import { CropTools } from './CropTools';
-import { CutoutTools } from './CutoutTools';
-import { FrameCutoutTools } from './FrameCutoutTools';
-import { LayerTools } from './LayerTools';
-import { LookTools } from './LookTools';
-import { PenTools } from './PenTools';
-import { StickerSearch } from './StickerSearch';
-import { TextTools } from './TextTools';
-import { TrimTools } from './TrimTools';
-import { useCornerOwn } from './useCornerOwn';
+import { CropTools } from './crop/CropTools';
+import { CutoutTools } from './cutout/CutoutTools';
+import { FrameCutoutTools } from './cutout/FrameCutoutTools';
+import { LayerTools } from './text/LayerTools';
+import { LookTools } from './look/LookTools';
+import { PenTools } from './text/PenTools';
+import { StickerSearch } from './text/StickerSearch';
+import { TextTools } from './text/TextTools';
+import { TrimTools } from './trim/TrimTools';
+import { useCornerOwn } from './crop/useCornerOwn';
 import type { EditorSettings } from './useEditorSettings';
 
 interface EditorToolPanelsProps {

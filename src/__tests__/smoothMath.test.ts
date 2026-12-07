@@ -5,7 +5,7 @@ import {
   smoothLimitsMs,
   smoothnessOf,
   smoothSegments,
-} from '../components/EditorScreen/smoothMath';
+} from '../components/EditorScreen/trim/smoothMath';
 
 describe('smoothMath', () => {
   it('spreads the frame budget over the played time', () => {

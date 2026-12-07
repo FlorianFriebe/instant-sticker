@@ -6,10 +6,10 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { Button, GlassButton, ScrubRuler } from '../ui';
-import { ColorPanel } from '../EditorScreen/ColorPanel';
+import { ColorPanel } from '../EditorScreen/color/ColorPanel';
 import { BORDER_RULER, CORNER_RULER, PALETTE, TEXT_OUTLINE_RULER } from '../EditorScreen/editorOptions';
-import { formatNumber } from '../EditorScreen/editorFormat';
-import { describePart, STYLE_GROUPS, STYLE_PART_LABELS, type MyStyle, type StylePart } from '../EditorScreen/myStyle';
+import { formatNumber } from '../EditorScreen/crop/editorFormat';
+import { describePart, STYLE_GROUPS, STYLE_PART_LABELS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
 import { MyStyleRow } from './MyStyleRow';
 import { StylePreview } from './StylePreview';
 

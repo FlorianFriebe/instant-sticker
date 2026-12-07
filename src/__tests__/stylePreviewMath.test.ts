@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import { previewSize, previewValues } from '../components/MyStyle/stylePreviewMath';
-import { DEFAULT_STYLE_PARTS, type MyStyle } from '../components/EditorScreen/myStyle';
+import { DEFAULT_STYLE_PARTS, type MyStyle } from '../components/EditorScreen/myStyle/myStyle';
 import { DEFAULT_TEXT_STYLE } from '../components/EditorScreen/editorOptions';
 import { NEUTRAL_LOOK } from '../look/lookMath';
 
