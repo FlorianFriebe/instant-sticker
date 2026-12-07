@@ -98,4 +98,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Mein Stil: die Vorschau zeigt, was du ein- und ausschaltest',
     ],
   },
+  {
+    id: 12,
+    date: '2026-12-07',
+    items: [
+      'Galerie: bis zu 100 Bilder auf einmal auswählen',
+      'Erkannter Rahmen sitzt ein paar Pixel weiter innen, ohne hellen Rand',
+    ],
+  },
 ];

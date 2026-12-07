@@ -132,6 +132,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FormatTiles.tsx` – Format tiles of "Zuschnitt": Auto (smart crop), Voll, Frei, 1:1, 4:5 and an own format with width and height steppers that apply right away.
 - `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right.
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
+- `detectInset.ts` – Pulls a detected frame (auto crop, tap-to-frame) a few pixels inward, so no light edge of the source shows.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
 - `orientMath.ts` – "Drehen": quarter turns and mirroring of the photo, and how crop boxes move with them.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
