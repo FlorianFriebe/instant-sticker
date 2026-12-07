@@ -146,4 +146,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Pack-Ansicht aufgeräumt: Teilen nur noch über den Knopf oben',
     ],
   },
+  {
+    id: 18,
+    date: '2026-12-07',
+    items: [
+      'Videos freistellen: nur im gewählten Ausschnitt, weniger Flackern',
+      'Freigestellte Videos: eigene Hintergrundfarbe oder Vorschläge',
+    ],
+  },
 ];

@@ -9,11 +9,13 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.Rect
 import android.graphics.Shader
 import android.net.Uri
 import com.google.android.gms.tasks.Tasks
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmentation
+import com.google.mlkit.vision.segmentation.subject.SubjectSegmenter
 import com.google.mlkit.vision.segmentation.subject.SubjectSegmenterOptions
 import java.io.File
 import java.io.FileOutputStream
@@ -102,10 +104,17 @@ object SubjectCutout {
 
   /**
    * "Freistellen" for videos and GIFs: every frame cut out on its own with one segmenter.
-   * The input bitmaps are recycled; a frame without a subject becomes fully transparent.
-   * Blocking; [onFrame] gets (done, total).
+   * With a [crop] (x, y, width, height normalized) only that part plus a small margin goes to
+   * ML Kit ([CutoutGeometry.segmentBox]), so a screen recording's app around the GIF does not
+   * pull the segmenter off the subject; the result sits at the same place in a full-size frame.
+   * A frame that fails reuses the previous result instead of flashing empty.
+   * The input bitmaps are recycled. Blocking; [onFrame] gets (done, total).
    */
-  fun cutFrames(frames: List<Pair<Bitmap, Int>>, onFrame: (Int, Int) -> Unit = { _, _ -> }): List<Pair<Bitmap, Int>> {
+  fun cutFrames(
+    frames: List<Pair<Bitmap, Int>>,
+    crop: FloatArray? = null,
+    onFrame: (Int, Int) -> Unit = { _, _ -> }
+  ): List<Pair<Bitmap, Int>> {
     val segmenter = try {
       SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
     } catch (e: Exception) {
@@ -116,10 +125,11 @@ object SubjectCutout {
     var firstError: Exception? = null
     try {
       frames.forEachIndexed { i, (bmp, dur) ->
+        val box = crop?.let { CutoutGeometry.segmentBox(bmp.width, bmp.height, it[0], it[1], it[2], it[3]) }
         val fg = try {
-          Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), FRAME_TIMEOUT_S, TimeUnit.SECONDS)
-            .foregroundBitmap
-            .also { failedInARow = 0 }
+          val result = segmentPart(segmenter, bmp, box)
+          failedInARow = 0
+          result
         } catch (e: Exception) {
           if (firstError == null) firstError = e
           failedInARow++
@@ -130,7 +140,10 @@ object SubjectCutout {
         if (failedInARow >= FAIL_FAST_FRAMES && failedInARow == i + 1) {
           throw CutoutException("CUTOUT_UNAVAILABLE", unavailableMessage(firstError))
         }
-        val frame = fg ?: Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
+        val previous = out.lastOrNull()?.first
+        val frame = fg
+          ?: previous?.takeIf { it.width == bmp.width && it.height == bmp.height }?.copy(Bitmap.Config.ARGB_8888, false)
+          ?: Bitmap.createBitmap(bmp.width, bmp.height, Bitmap.Config.ARGB_8888)
         if (frame !== bmp && !bmp.isRecycled) bmp.recycle()
         out.add(frame to dur)
         onFrame(i + 1, frames.size)
@@ -146,6 +159,31 @@ object SubjectCutout {
     } finally {
       segmenter.close()
     }
+  }
+
+  /** Cuts out [bmp], or only its [box] (placed back at its spot in a full-size frame). */
+  private fun segmentPart(
+    segmenter: SubjectSegmenter,
+    bmp: Bitmap,
+    box: CutoutGeometry.PixelBox?
+  ): Bitmap? {
+    val input = if (box != null) Bitmap.createBitmap(bmp, box.left, box.top, box.width, box.height) else bmp
+    try {
+      val cut = Tasks.await(segmenter.process(InputImage.fromBitmap(input, 0)), FRAME_TIMEOUT_S, TimeUnit.SECONDS)
+        .foregroundBitmap
+      return if (box == null || cut == null) cut else placeInFrame(cut, box, bmp.width, bmp.height)
+    } finally {
+      if (input !== bmp && !input.isRecycled) input.recycle()
+    }
+  }
+
+  /** [cut] (the cut-out of [box]) drawn at its place in a transparent [w]×[h] frame; recycles [cut]. */
+  private fun placeInFrame(cut: Bitmap, box: CutoutGeometry.PixelBox, w: Int, h: Int): Bitmap {
+    val full = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    val dst = Rect(box.left, box.top, box.left + box.width, box.top + box.height)
+    Canvas(full).drawBitmap(cut, null, dst, Paint(Paint.FILTER_BITMAP_FLAG))
+    cut.recycle()
+    return full
   }
 
   /**

@@ -123,6 +123,8 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onChangeOutline={art.setFrameOutlinePx}
           outlineColor={art.frameOutlineColor}
           onSelectOutlineColor={art.setFrameOutlineColor}
+          background={art.frameBackground}
+          onSelectBackground={art.setFrameBackground}
           recentColors={s.recentColors}
           onRememberColor={s.rememberColor}
           working={s.frameCutout.working}

@@ -2,12 +2,38 @@ package com.frieb.wasticker.media
 
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit. */
 object CutoutGeometry {
 
   /** Normalized (0..1) box around the visible subject. */
   data class SubjectBounds(val x: Float, val y: Float, val width: Float, val height: Float)
+
+  /** Pixel box (left, top, width, height) inside a frame. */
+  data class PixelBox(val left: Int, val top: Int, val width: Int, val height: Int)
+
+  /** Share of the crop's size added on each side before a video frame is cut out. */
+  const val SEGMENT_MARGIN = 0.04f
+
+  /**
+   * Part of a [frameW]×[frameH] video frame that "Freistellen" hands to ML Kit: the user's crop
+   * ([cropX]..[cropW] normalized) plus a small margin. Cutting out only this part keeps the
+   * segmenter on the sticker's subject instead of the app around it in a screen recording.
+   * Null when the crop covers (almost) the whole frame, so the whole frame is used.
+   */
+  fun segmentBox(frameW: Int, frameH: Int, cropX: Float, cropY: Float, cropW: Float, cropH: Float): PixelBox? {
+    if (frameW <= 0 || frameH <= 0 || cropW <= 0f || cropH <= 0f) return null
+    if (cropW >= 0.97f && cropH >= 0.97f) return null
+    val mx = cropW * SEGMENT_MARGIN
+    val my = cropH * SEGMENT_MARGIN
+    val l = ((cropX - mx) * frameW).roundToInt().coerceIn(0, frameW - 1)
+    val t = ((cropY - my) * frameH).roundToInt().coerceIn(0, frameH - 1)
+    val r = ((cropX + cropW + mx) * frameW).roundToInt().coerceIn(l + 1, frameW)
+    val b = ((cropY + cropH + my) * frameH).roundToInt().coerceIn(t + 1, frameH)
+    if (r - l < 16 || b - t < 16) return null
+    return PixelBox(l, t, r - l, b - t)
+  }
 
   /** Pixels with alpha at or below this count as background. */
   const val ALPHA_THRESHOLD = 24

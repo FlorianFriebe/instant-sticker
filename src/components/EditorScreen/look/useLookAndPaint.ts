@@ -19,6 +19,8 @@ export function useLookAndPaint() {
   const [frameCutout, setFrameCutout] = useState(false);
   const [frameOutlinePx, setFrameOutlinePx] = useState(0);
   const [frameOutlineColor, setFrameOutlineColor] = useState('#FFFFFF');
+  /** Colour filled behind the cut-out subject of a video; null keeps it transparent. */
+  const [frameBackground, setFrameBackground] = useState<string | null>(null);
 
   return {
     look,
@@ -43,6 +45,8 @@ export function useLookAndPaint() {
     setFrameOutlinePx,
     frameOutlineColor,
     setFrameOutlineColor,
+    frameBackground,
+    setFrameBackground,
   };
 }
 
