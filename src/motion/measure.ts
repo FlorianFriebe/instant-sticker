@@ -1,3 +1,4 @@
+/** Measures a view's place on screen (for morphs), with a timeout. */
 import type React from 'react';
 import type { View } from 'react-native';
 

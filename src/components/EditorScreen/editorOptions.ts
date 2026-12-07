@@ -1,3 +1,4 @@
+/** Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists. */
 import { Colors } from '../../theme';
 import type {
   AspectLock,

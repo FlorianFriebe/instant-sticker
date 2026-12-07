@@ -1,5 +1,7 @@
 package com.frieb.wasticker
 
+import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.orderedEntries
 import org.junit.Assert.assertEquals
 import org.junit.Test
 

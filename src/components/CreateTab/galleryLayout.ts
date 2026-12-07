@@ -1,3 +1,4 @@
+/** Gallery grid constants: filters, page size, gaps, columns and tile size. */
 import { Dimensions } from 'react-native';
 import { Space } from '../../theme';
 import type { GalleryFilter } from '../../types';

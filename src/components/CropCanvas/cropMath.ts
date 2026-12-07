@@ -1,3 +1,4 @@
+/** Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits. */
 import type { AspectLock, NormalizedCrop } from '../../types';
 
 /**

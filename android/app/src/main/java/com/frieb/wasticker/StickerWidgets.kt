@@ -10,6 +10,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.view.View
 import android.widget.RemoteViews
+import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.packs.StickerPackStore
 import java.io.File
 import java.util.concurrent.Executors
 

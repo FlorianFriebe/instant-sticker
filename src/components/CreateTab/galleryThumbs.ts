@@ -1,3 +1,4 @@
+/** Which gallery thumbnails to load next for the visible part of the grid, and which source a tile shows. */
 import type { GalleryMediaItem } from '../../types';
 
 /** Visible part of the grid: first and last item index on screen. */

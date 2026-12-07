@@ -1,3 +1,4 @@
+/** Math of the gallery pinch zoom: keeps the photo under the fingers in place when the columns change. */
 import { Space } from '../../theme';
 import { MAX_GALLERY_COLUMNS, MIN_GALLERY_COLUMNS, TILE_GAP, tileSizeFor } from './galleryLayout';
 

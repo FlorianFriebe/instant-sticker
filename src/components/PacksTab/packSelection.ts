@@ -1,3 +1,4 @@
+/** Pure helpers for selecting several packs and for the list's card positions. */
 import type { StickerPackInfo } from '../../types';
 
 /** WhatsApp allows at most 30 stickers per pack. */

@@ -4,15 +4,15 @@ import { Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
-import { BackToVideoChip } from './BackToVideoChip';
+import { BackToVideoChip } from './crop/BackToVideoChip';
 import { CanvasWorking } from './CanvasWorking';
-import { CutoutCanvasBar } from './CutoutCanvasBar';
-import { formatSeconds, formatTime, playbackLengthMs } from './editorFormat';
-import { TrimBadge } from './TrimBadge';
-import { frameNumber } from './trimMath';
+import { CutoutCanvasBar } from './cutout/CutoutCanvasBar';
+import { formatSeconds, formatTime, playbackLengthMs } from './crop/editorFormat';
+import { TrimBadge } from './trim/TrimBadge';
+import { frameNumber } from './trim/trimMath';
 import type { EditorSettings } from './useEditorSettings';
-import { useMemeTextLayouts } from './useMemeTextLayouts';
-import { useTapToFrame } from './useTapToFrame';
+import { useMemeTextLayouts } from './text/useMemeTextLayouts';
+import { useTapToFrame } from './crop/useTapToFrame';
 
 interface EditorCanvasProps {
   s: EditorSettings;

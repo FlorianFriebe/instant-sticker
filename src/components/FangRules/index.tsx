@@ -1,3 +1,4 @@
+/** Sticker-Fang rules in the settings card: "Express-Fang" and "Nur bestimmte Apps". */
 import React from 'react';
 import { StyleSheet, Switch, Text, View } from 'react-native';
 import { AppWindow, Lightning } from '../../icons';

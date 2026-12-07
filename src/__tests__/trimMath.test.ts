@@ -10,7 +10,7 @@ import {
   pickEdge,
   snapToFrame,
   snapToPlayhead,
-} from '../components/EditorScreen/trimMath';
+} from '../components/EditorScreen/trim/trimMath';
 
 describe('trimMath', () => {
   it('keeps the clip between 0.4 and 10 s when moving an edge', () => {

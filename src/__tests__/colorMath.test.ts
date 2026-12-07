@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, normalizeHex, pickerToHex } from '../components/EditorScreen/colorMath';
+import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, normalizeHex, pickerToHex } from '../components/EditorScreen/color/colorMath';
 
 describe('colorMath', () => {
   it('normalizes hex input', () => {

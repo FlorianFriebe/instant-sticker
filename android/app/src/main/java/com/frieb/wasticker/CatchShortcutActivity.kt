@@ -14,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.service.quicksettings.TileService
 import android.widget.Toast
+import com.frieb.wasticker.capture.CatchShortcuts
 
 /**
  * Invisible target of the static "Sticker-Fang an/aus" app shortcuts (res/xml/shortcuts.xml).

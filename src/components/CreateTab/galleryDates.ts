@@ -1,3 +1,4 @@
+/** "Zeitraum" of the gallery: date chips, quick ranges and month choices with their date bounds. */
 import type { GalleryDateRange } from '../../types';
 
 /** "Zeitraum" of the gallery: everything, a quick range, or one calendar month. */

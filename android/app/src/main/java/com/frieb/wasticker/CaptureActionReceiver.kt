@@ -4,6 +4,10 @@ import android.app.NotificationManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.frieb.wasticker.bridge.WaStickerShareHolder
+import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.deleteSticker
 
 /**
  * "Später" / "Verwerfen" buttons of older Sticker-Fang notifications. The compact

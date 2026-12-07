@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { LoadedMedia } from '../../types';
-import { isOriented, NO_ORIENTATION, type Orientation } from './orientMath';
+import { isOriented, NO_ORIENTATION, type Orientation } from './crop/orientMath';
 
 /**
  * The picture the editor works on. Starts as the opened media; "Drehen" swaps in

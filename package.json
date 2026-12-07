@@ -36,7 +36,8 @@
     "web": "expo start --web",
     "lint": "expo lint",
     "test": "jest",
-    "deadcode": "knip --no-progress"
+    "deadcode": "knip --no-progress",
+    "codemap": "node scripts/code-map.js"
   },
   "private": true,
   "jest": {

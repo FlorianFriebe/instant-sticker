@@ -1,3 +1,4 @@
+/** Pure rules for "Teilen": which files a choice shares, the sheet title and the mode per app. */
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject } from '../../types';
 
 /** File names a subject shares, given all real stickers of the pack. */

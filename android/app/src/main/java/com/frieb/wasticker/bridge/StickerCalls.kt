@@ -1,0 +1,333 @@
+package com.frieb.wasticker.bridge
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.net.Uri
+import android.util.Base64
+import com.facebook.react.bridge.Arguments
+import com.facebook.react.bridge.ReadableArray
+import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.WritableArray
+import com.facebook.react.bridge.WritableMap
+import com.frieb.wasticker.StickerExportService
+import com.frieb.wasticker.media.CutoutGeometry
+import com.frieb.wasticker.media.LoopDetector
+import com.frieb.wasticker.media.MediaFrames
+import com.frieb.wasticker.media.SmartCropDetector
+import com.frieb.wasticker.media.SubjectCutout
+import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
+import com.frieb.wasticker.packs.addEncodedSticker
+import com.frieb.wasticker.render.ExportCancel
+import com.frieb.wasticker.render.ExportCancelledException
+import com.frieb.wasticker.render.ExportProgress
+import com.frieb.wasticker.render.StickerFonts
+import com.frieb.wasticker.render.StickerFrameRenderer
+import com.frieb.wasticker.render.StickerTooLargeException
+import com.frieb.wasticker.render.WebpStickerEngine
+import java.io.ByteArrayOutputStream
+import java.io.File
+
+/**
+ * Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs,
+ * smart crop and the final sticker. Each call runs on the caller's (worker) thread,
+ * returns the map JS gets and throws on failure.
+ */
+internal object StickerCalls {
+
+  /**
+   * One meme text for the editor preview, drawn exactly like the export: a PNG (`image`, data URI)
+   * of the box plus `padRatio` on every side, the text size `fontRatio` and the wrapped `lines`.
+   * Ratios are relative to the image width. `aspect` is the width/height of the cropped image,
+   * `pixelWidth` the width of the crop on screen in px (for a sharp image).
+   */
+  fun layoutMemeText(context: Context, options: ReadableMap): WritableMap {
+    StickerFonts.init(context)
+    val item = options.memeTextItem()
+    val aspect = options.optFloat("aspect", 1f).coerceIn(0.05f, 20f)
+    val pixelWidth = options.optFloat("pixelWidth", 512f)
+    // Screen resolution, but the longer side at most 1400 px so the bitmap stays small.
+    var rectW = pixelWidth.coerceIn(256f, 1400f)
+    if (rectW / aspect > 1400f) rectW = 1400f * aspect
+    val rectH = rectW / aspect
+    val rendered = StickerFrameRenderer.renderMemeTextImage(item, rectW, rectH)
+    val png = ByteArrayOutputStream()
+    rendered.bitmap.compress(Bitmap.CompressFormat.PNG, 100, png)
+    rendered.bitmap.recycle()
+    val lines = Arguments.createArray()
+    rendered.fit.lines.forEach { lines.pushString(it) }
+    val result = Arguments.createMap()
+    result.putDouble("fontRatio", (rendered.fit.size / rectW).toDouble())
+    result.putDouble("padRatio", (rendered.pad / rectW).toDouble())
+    result.putArray("lines", lines)
+    result.putString(
+      "image",
+      "data:image/png;base64," + Base64.encodeToString(png.toByteArray(), Base64.NO_WRAP)
+    )
+    return result
+  }
+
+  /** Renders, encodes and stores a sticker; throws [StickerTooLargeException] when it stays over the limit. */
+  fun createAndAddSticker(
+    context: Context,
+    options: ReadableMap,
+    onProgress: ExportProgress,
+    cancel: ExportCancel = ExportCancel.current,
+  ): WritableMap {
+    val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
+    val kind = options.getString("kind") ?: "static"
+    val spec = options.cropStyleSpec()
+    val trim = options.trimOptions()
+    val targetPackId = if (options.hasKey("targetPackIdentifier") && !options.isNull("targetPackIdentifier")) {
+      options.getString("targetPackIdentifier")
+    } else {
+      null
+    }
+
+    val specWithText = spec.withStyleOptions(context, options)
+
+    val emojis = mutableListOf<String>()
+    val emArr: ReadableArray? = options.getArray("emojis")
+    if (emArr != null) {
+      for (i in 0 until emArr.size()) {
+        emArr.getString(i)?.let { emojis.add(it) }
+      }
+    }
+
+    // Animated exports can take a while: a foreground service keeps them going when the app is left.
+    val slow = kind == "gif" || kind == "video" || specWithText.hasTextAnimation
+    if (slow) StickerExportService.start(context)
+    val encoded = try {
+      if (kind == "gif" || kind == "video") {
+        WebpStickerEngine.createAnimatedSticker(
+          context = context,
+          uri = uri,
+          kind = kind,
+          spec = specWithText,
+          trimStartMs = trim.startMs,
+          trimEndMs = trim.endMs,
+          speedMultiplier = trim.speed,
+          playback = trim.playback,
+          onProgress = onProgress
+        )
+      } else if (specWithText.hasTextAnimation) {
+        WebpStickerEngine.createAnimatedFromStill(
+          context = context,
+          uri = uri,
+          spec = specWithText,
+          playback = trim.playback,
+          onProgress = onProgress
+        )
+      } else {
+        WebpStickerEngine.createStaticSticker(
+          context = context,
+          uri = uri,
+          spec = specWithText
+        )
+      }
+    } finally {
+      if (slow) StickerExportService.stop(context)
+    }
+    // "Abbrechen" during the last frame: drop the result instead of saving it.
+    if (cancel.isRequested) {
+      if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
+      throw ExportCancelledException()
+    }
+
+    val outcome = try {
+      StickerPackStore.addEncodedSticker(
+        context = context,
+        stickerBytes = encoded.bytes,
+        preview512 = encoded.previewBitmap,
+        animated = encoded.animated,
+        emojis = emojis,
+        preferredPackId = targetPackId,
+        replaceFileName = if (options.hasKey("replaceFileName") && !options.isNull("replaceFileName")) {
+          options.getString("replaceFileName")
+        } else {
+          null
+        }
+      )
+    } finally {
+      if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
+    }
+
+    // WhatsApp is not asked here: the preview first shows the sticker,
+    // then "In WhatsApp hinzufügen" calls activatePackInWhatsApp.
+    val needsActivation = !WhatsAppWhitelistCheck.isWhitelisted(context, outcome.pack.identifier)
+
+    return Arguments.createMap().apply {
+      putString("packIdentifier", outcome.pack.identifier)
+      putString("packName", outcome.pack.name)
+      putBoolean("animated", outcome.pack.animated)
+      putString("stickerFileName", outcome.entry.fileName)
+      putString("stickerUri", Uri.fromFile(outcome.stickerFile).toString())
+      putInt("sizeBytes", outcome.entry.sizeBytes.toInt())
+      putInt("frameCount", encoded.frameCount)
+      putBoolean("needsWhatsAppActivation", needsActivation)
+      putBoolean("whatsAppPromptLaunched", false)
+    }
+  }
+
+  fun renderStickerPreview(
+    context: Context,
+    options: ReadableMap,
+    onProgress: ExportProgress = ExportProgress { _, _, _, _ -> },
+  ): WritableMap {
+    val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
+    val kind = options.getString("kind") ?: "static"
+    val spec = options.cropStyleSpec().withStyleOptions(context, options)
+    val trim = options.trimOptions()
+
+    val rendered = WebpStickerEngine.renderPreviewResult(
+      context = context,
+      uri = uri,
+      kind = kind,
+      spec = spec,
+      trimStartMs = trim.startMs,
+      trimEndMs = trim.endMs,
+      speedMultiplier = trim.speed,
+      playback = trim.playback,
+      onProgress = onProgress
+    )
+    val arr = Arguments.createArray()
+    rendered.frameFiles.forEach { arr.pushString(Uri.fromFile(it).toString()) }
+    return Arguments.createMap().apply {
+      putArray("frames", arr)
+      putInt("frameDurationMs", rendered.frameDurationMs)
+    }
+  }
+
+  /** One loop of the GIF inside [crop] (x, y, width, height from 0 to 1) of a recording. */
+  fun detectLoop(context: Context, uriString: String, crop: ReadableMap): WritableMap? {
+    val num = { key: String, fallback: Double -> if (crop.hasKey(key)) crop.getDouble(key) else fallback }
+    val found = try {
+      LoopDetector.detect(
+        context,
+        Uri.parse(uriString),
+        num("x", 0.0).toFloat(),
+        num("y", 0.0).toFloat(),
+        num("width", 1.0).toFloat(),
+        num("height", 1.0).toFloat()
+      )
+    } catch (_: Exception) {
+      null
+    } ?: return null
+    return Arguments.createMap().apply {
+      putDouble("startMs", found.first.toDouble())
+      putDouble("endMs", found.second.toDouble())
+    }
+  }
+
+  /** Crop around a tapped point, or null when nothing stands out there. */
+  fun detectCropAtPoint(
+    context: Context,
+    uriString: String,
+    kind: String,
+    x: Double,
+    y: Double,
+    atMs: Double
+  ): WritableMap? {
+    val found = try {
+      SmartCropDetector.detectAtPoint(
+        context,
+        Uri.parse(uriString),
+        kind,
+        x.toFloat().coerceIn(0f, 1f),
+        y.toFloat().coerceIn(0f, 1f),
+        atMs.toLong()
+      )
+    } catch (_: Exception) {
+      null
+    } ?: return null
+    return Arguments.createMap().apply {
+      putDouble("x", found.x.toDouble())
+      putDouble("y", found.y.toDouble())
+      putDouble("width", found.width.toDouble())
+      putDouble("height", found.height.toDouble())
+      putBoolean("detectedTikTokSheet", found.detectedTikTokSheet)
+    }
+  }
+
+  /** Suggested crop; the whole image when detection fails. */
+  fun detectSmartCrop(context: Context, uriString: String, kind: String): WritableMap {
+    val suggested = try {
+      SmartCropDetector.detectForUri(context, Uri.parse(uriString), kind)
+    } catch (_: Exception) {
+      null
+    }
+    return Arguments.createMap().apply {
+      putDouble("x", suggested?.x?.toDouble() ?: 0.0)
+      putDouble("y", suggested?.y?.toDouble() ?: 0.0)
+      putDouble("width", suggested?.width?.toDouble() ?: 1.0)
+      putDouble("height", suggested?.height?.toDouble() ?: 1.0)
+      putBoolean("detectedTikTokSheet", suggested?.detectedTikTokSheet ?: false)
+    }
+  }
+
+  /** "Freistellen": a PNG of the subject with transparent background. */
+  fun segmentSubject(context: Context, uriString: String): WritableMap {
+    val res = SubjectCutout.create(context, Uri.parse(uriString))
+    return Arguments.createMap().apply {
+      putString("cutoutUri", Uri.fromFile(res.file).toString())
+      putInt("width", res.width)
+      putInt("height", res.height)
+      res.bounds?.let {
+        putDouble("subjectX", it.x.toDouble())
+        putDouble("subjectY", it.y.toDouble())
+        putDouble("subjectWidth", it.width.toDouble())
+        putDouble("subjectHeight", it.height.toDouble())
+      }
+    }
+  }
+
+  /** Empty (fully transparent) cut-out for painting the subject in by hand ("Selbst"). */
+  fun createBlankCutout(context: Context, uriString: String): WritableMap {
+    val res = SubjectCutout.blank(context, Uri.parse(uriString))
+    return Arguments.createMap().apply {
+      putString("cutoutUri", Uri.fromFile(res.file).toString())
+      putInt("width", res.width)
+      putInt("height", res.height)
+    }
+  }
+
+  /** Brush corrections on a cut-out; returns a new PNG each time. */
+  fun refineCutout(context: Context, options: ReadableMap): WritableMap {
+    val sourceUri = Uri.parse(options.getString("sourceUri") ?: throw IllegalArgumentException("URI fehlt"))
+    val basePath =
+      Uri.parse(options.getString("baseCutoutUri") ?: throw IllegalArgumentException("Freistellung fehlt")).path
+        ?: throw IllegalArgumentException("Freistellung fehlt")
+    val strokes = mutableListOf<CutoutGeometry.BrushStroke>()
+    options.getArray("strokes")?.let { arr ->
+      for (i in 0 until arr.size()) {
+        val m = arr.getMap(i) ?: continue
+        val pts = m.getArray("points") ?: continue
+        strokes.add(
+          CutoutGeometry.BrushStroke(
+            erase = m.getBoolean("erase"),
+            radius = m.getDouble("radius").toFloat(),
+            points = FloatArray(pts.size()) { j -> pts.getDouble(j).toFloat() }
+          )
+        )
+      }
+    }
+    val file = SubjectCutout.refine(context, sourceUri, File(basePath), strokes)
+    return Arguments.createMap().apply { putString("cutoutUri", Uri.fromFile(file).toString()) }
+  }
+
+  /** Filmstrip frames for "Trimmen"; empty when the media cannot be read. */
+  fun getTimelineThumbnails(context: Context, uriString: String, kind: String, count: Int): WritableArray {
+    val arr = Arguments.createArray()
+    try {
+      MediaFrames.extractTimelineThumbnails(
+        context = context,
+        uri = Uri.parse(uriString),
+        kind = kind,
+        count = count
+      ).forEach { arr.pushString(Uri.fromFile(it).toString()) }
+    } catch (_: Exception) {
+      return Arguments.createArray()
+    }
+    return arr
+  }
+}

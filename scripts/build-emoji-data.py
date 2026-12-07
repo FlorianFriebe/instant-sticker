@@ -2,7 +2,7 @@
 
 Usage: npm pack emojibase-data@18 && tar xzf emojibase-data-*.tgz
        python3 scripts/build-emoji-data.py package/de/compact.json
-Each entry: [emoji, group, "name|tag|tag…"]; groups follow GROUPS in src/components/EditorScreen/emojiSearch.ts.
+Each entry: [emoji, group, "name|tag|tag…"]; groups follow GROUPS in src/components/EditorScreen/text/emojiSearch.ts.
 Skin-tone variants and the "Komponenten" group are left out.
 """
 import json

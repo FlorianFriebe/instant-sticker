@@ -1,0 +1,242 @@
+package com.frieb.wasticker.render
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.Rect
+import android.graphics.RectF
+import com.frieb.wasticker.media.CutoutGeometry
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Draws one 512×512 sticker frame: crop, corners, frame or cut-out outline, and meme texts. */
+object StickerFrameRenderer {
+
+  /**
+   * Renders one cropped source frame onto a transparent 512x512 ARGB_8888 canvas,
+   * preserving non-square aspect ratio, applying rounded corners & optional border.
+   * [progress] (0..1) is the moment in the loop, for moving texts.
+   */
+  fun renderCroppedStickerFrame(source: Bitmap, spec: WebpStickerEngine.CropStyleSpec, progress: Float = 0f): Bitmap {
+    val outlineRadius =
+      if (spec.cutout && spec.subjectOutline) CutoutGeometry.outlineRadius(spec.borderWidthPx) else 0f
+    val layout = if (spec.cutout) {
+      // Reserve the outline's room the same way a frame border would.
+      StickerGeometry.computeLayout(
+        srcWidth = source.width,
+        srcHeight = source.height,
+        cropX = spec.cropX,
+        cropY = spec.cropY,
+        cropWidth = spec.cropWidth,
+        cropHeight = spec.cropHeight,
+        cornerRadiusRatio = 0f,
+        borderStyle = if (outlineRadius > 0f) "outline" else "none",
+        borderWidthPx = (outlineRadius * 2f).roundToInt()
+      ).copy(cornerRadius = 0f, hasBorder = false)
+    } else {
+      StickerGeometry.computeLayout(
+        srcWidth = source.width,
+        srcHeight = source.height,
+        cropX = spec.cropX,
+        cropY = spec.cropY,
+        cropWidth = spec.cropWidth,
+        cropHeight = spec.cropHeight,
+        cornerRadiusRatio = spec.cornerRadiusRatio,
+        borderStyle = spec.borderStyle,
+        borderWidthPx = spec.borderWidthPx
+      )
+    }
+    val dstRect = RectF(
+      layout.dstLeft,
+      layout.dstTop,
+      layout.dstLeft + layout.dstWidth,
+      layout.dstTop + layout.dstHeight
+    )
+    val radius = layout.cornerRadius
+    val hasBorder = layout.hasBorder
+    val strokeW = layout.borderStrokeWidth
+
+    val out = Bitmap.createBitmap(StickerGeometry.STICKER_SIZE, StickerGeometry.STICKER_SIZE, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(out)
+    canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+
+    val imgPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    LookColors.matrix(spec.look)?.let { imgPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix(it)) }
+    val srcRect = Rect(layout.srcLeft, layout.srcTop, layout.srcRight, layout.srcBottom)
+
+    if (spec.cutout && spec.cutoutBackground != null) {
+      canvas.drawRect(dstRect, Paint().apply { color = spec.cutoutBackground })
+    }
+
+    if (outlineRadius > 0f) {
+      drawSubjectOutline(canvas, source, srcRect, dstRect, outlineRadius, stickerBorderColor(spec))
+    }
+
+    val clipSave = canvas.save()
+    if (radius > 0.5f) {
+      val clipPath = Path().apply {
+        addRoundRect(dstRect, radius, radius, Path.Direction.CW)
+      }
+      canvas.clipPath(clipPath)
+    }
+    canvas.drawBitmap(source, srcRect, dstRect, imgPaint)
+    PaintStrokes.draw(canvas, spec.strokes, source.width, source.height, srcRect, dstRect)
+    canvas.restoreToCount(clipSave)
+
+    if (hasBorder) {
+      val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = strokeW
+        color = stickerBorderColor(spec)
+      }
+      if (radius > 0.5f) {
+        canvas.drawRoundRect(dstRect, radius, radius, borderPaint)
+      } else {
+        canvas.drawRect(dstRect, borderPaint)
+      }
+    }
+
+    // Meme texts, each in its own box with its own look.
+    for (item in spec.texts) drawMemeText(canvas, dstRect, item, TextAnimation.effect(item.style.anim, progress))
+
+    return out
+  }
+
+  /**
+   * Draws a smooth outline of [radius] px around the visible pixels of [source] (as drawn
+   * into [dst]): a distance field instead of stamped copies, so the edge is round and clean.
+   */
+  private fun drawSubjectOutline(canvas: Canvas, source: Bitmap, src: Rect, dst: RectF, radius: Float, color: Int) {
+    val size = StickerGeometry.STICKER_SIZE
+    val mask = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    Canvas(mask).drawBitmap(source, src, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
+    val px = IntArray(size * size)
+    mask.getPixels(px, 0, size, 0, 0, size, size)
+    val alpha = OutlineField.alphaBytes(OutlineField.coverage(px, size, size, radius), Color.alpha(color))
+    val rgb = color and 0xFFFFFF
+    for (i in px.indices) px[i] = (alpha[i] shl 24) or rgb
+    mask.setPixels(px, 0, size, 0, 0, size, size)
+    canvas.drawBitmap(mask, 0f, 0f, null)
+    mask.recycle()
+  }
+
+  private fun stickerBorderColor(spec: WebpStickerEngine.CropStyleSpec): Int = when (spec.borderStyle) {
+    "black" -> Color.rgb(18, 18, 18)
+    "custom" -> spec.borderColor
+    else -> Color.WHITE
+  }
+
+  private fun memePaint(style: MemeTextStyle, size: Float): Paint =
+    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+      textSize = size
+      textAlign = Paint.Align.CENTER
+      typeface = StickerFonts.typeface(style)
+      // The bundled fonts have no bold file, and Typeface.BOLD on them does not embolden.
+      isFakeBoldText = style.bold
+      isUnderlineText = style.underline
+      isStrikeThruText = style.strike
+    }
+
+  /**
+   * Size and lines of [item] in a sticker image of [rectW]×[rectH] px: wrapped at the box width
+   * and as large as the box allows. The editor preview asks for the same layout.
+   */
+  fun layoutMemeText(item: MemeTextItem, rectW: Float, rectH: Float): StickerGeometry.TextFit {
+    val text = item.style.displayText(item.text.trim())
+    val layout = item.layoutSize()
+    val paint = memePaint(item.style, 100f)
+    return StickerGeometry.fitText(text, rectW * layout.w, rectH * layout.h) { line, size ->
+      paint.textSize = size
+      paint.measureText(line) + item.style.strokeWidth(size, rectW, rectH)
+    }
+  }
+
+  private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem, effect: TextAnimation.Effect) {
+    if (item.text.isBlank() || effect.alpha <= 0f) return
+    val box = item.box.clamped()
+    val full = layoutMemeText(item, rect.width(), rect.height())
+    val fit = full.copy(lines = TextAnimation.visibleLines(full.lines, effect.words))
+    val centerX = rect.left + rect.width() * box.x
+    val centerY = rect.top + rect.height() * box.y
+    val scale = item.stretchScale()
+    val layer = if (effect.alpha < 1f) {
+      canvas.saveLayerAlpha(null, (effect.alpha * 255f).roundToInt())
+    } else {
+      canvas.save()
+    }
+    canvas.rotate(item.rotation + effect.rotation, centerX, centerY)
+    canvas.scale(scale.w * effect.scale, scale.h * effect.scale, centerX, centerY)
+    drawMemeLines(canvas, item.style, fit, centerX, centerY, rect.width(), rect.height())
+    canvas.restoreToCount(layer)
+  }
+
+  /** Draws laid-out meme text lines centred on ([centerX], [centerY]). */
+  private fun drawMemeLines(
+    canvas: Canvas,
+    style: MemeTextStyle,
+    fit: StickerGeometry.TextFit,
+    centerX: Float,
+    centerY: Float,
+    rectW: Float,
+    rectH: Float
+  ) {
+    val size = fit.size
+    val fillPaint = memePaint(style, size).apply { color = style.color }
+    val stroke = style.strokeWidth(size, rectW, rectH)
+    val strokePaint = if (stroke > 0f) {
+      memePaint(style, size).apply {
+        color = style.outlineColor
+        this.style = Paint.Style.STROKE
+        strokeWidth = stroke
+        strokeJoin = Paint.Join.ROUND
+      }
+    } else {
+      null
+    }
+
+    val lineHeight = size * MemeTextBox.LINE_HEIGHT
+    var y = MemeTextBox.firstBaseline(
+      centerY = centerY,
+      lineCount = fit.lines.size,
+      textSize = size,
+      lineHeight = lineHeight
+    )
+    for (line in fit.lines) {
+      strokePaint?.let { canvas.drawText(line, centerX, y, it) }
+      canvas.drawText(line, centerX, y, fillPaint)
+      y += lineHeight
+    }
+  }
+
+  /** Meme text drawn on its own: [bitmap] is the box plus [pad] px on every side. */
+  class MemeTextImage(val bitmap: Bitmap, val fit: StickerGeometry.TextFit, val pad: Float)
+
+  /**
+   * Renders [item] exactly as the export does, for the editor preview, in a sticker image of
+   * [rectW]×[rectH] px. The padding leaves room for outlines and words wider than the box.
+   */
+  fun renderMemeTextImage(item: MemeTextItem, rectW: Float, rectH: Float): MemeTextImage {
+    val box = item.box.clamped()
+    val boxW = rectW * box.w
+    val boxH = rectH * box.h
+    val fit = layoutMemeText(item, rectW, rectH)
+    val scale = item.stretchScale()
+    var pad = max(fit.size * max(scale.w, scale.h), 0.25f * max(boxW, boxH))
+    // Large boxes: keep the bitmap within 4096 px by shrinking the margin, not the text.
+    pad = pad.coerceAtMost(max(0f, (4096f - max(boxW, boxH)) / 2f))
+    val w = (boxW + 2f * pad).roundToInt().coerceIn(1, 4096)
+    val h = (boxH + 2f * pad).roundToInt().coerceIn(1, 4096)
+    val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+    if (item.text.isNotBlank()) {
+      val canvas = Canvas(bitmap)
+      canvas.scale(scale.w, scale.h, w / 2f, h / 2f)
+      drawMemeLines(canvas, item.style, fit, w / 2f, h / 2f, rectW, rectH)
+    }
+    return MemeTextImage(bitmap, fit, pad)
+  }
+}

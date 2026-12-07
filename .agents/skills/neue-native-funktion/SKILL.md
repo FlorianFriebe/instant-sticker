@@ -8,7 +8,7 @@ description: Neue Kotlin-Funktion für die React-Native-App anlegen und typisier
 Eine Native-Funktion braucht immer **drei Stellen**. Fehlt eine, merkt man es erst zur Laufzeit auf dem Handy.
 
 1. **Kotlin:** `@ReactMethod` im passenden Modul unter `android/app/src/main/java/com/frieb/wasticker/`
-   (`WaStickerModule.kt` bzw. das Themen-Modul, falls es eins gibt, z. B. `PackBackupModule.kt`).
+   (`android/…/bridge/WaStickerModule.kt` bzw. das Themen-Modul, falls es eins gibt, z. B. `PackBackupModule.kt`).
    - Lange Arbeit nie auf dem UI-Thread: so wie die Nachbarn im Modul auf den Hintergrund-Executor wechseln.
    - Ergebnis über `Promise` (`resolve` / `reject(code, message)`), Codes in GROSSBUCHSTABEN wie die vorhandenen.
    - Die eigentliche Logik als reine Funktion ohne `Context` in eine eigene Datei, damit sie per JUnit testbar ist

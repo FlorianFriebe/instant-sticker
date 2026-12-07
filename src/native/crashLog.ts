@@ -1,3 +1,4 @@
+/** Bridge to the local crash log (CrashLogModule.kt) and installJsErrorLogging(). */
 import { NativeModules } from 'react-native';
 
 /** State of the local crash log (see CrashLog.kt). */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { isNeutralLook, lookOps, NEUTRAL_LOOK, previewFilter } from '../look/lookMath';
 import { DEFAULT_TEXT_STYLE, hasMovingText } from '../components/EditorScreen/editorOptions';
-import { mirrorStroke, strokeFromScreen, turnStrokeClockwise } from '../components/EditorScreen/paintMath';
+import { mirrorStroke, strokeFromScreen, turnStrokeClockwise } from '../components/EditorScreen/look/paintMath';
 
 describe('lookOps', () => {
   it('is empty for the neutral look', () => {

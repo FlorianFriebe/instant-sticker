@@ -1,3 +1,4 @@
+/** ThemeProvider and useTheme(): the active colour palette (Hell, Dunkel or System) for all screens. */
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useColorScheme } from 'react-native';
 import { WaStickerBridge } from './native/waSticker';

@@ -1,0 +1,138 @@
+package com.frieb.wasticker.packs
+
+import com.frieb.wasticker.bridge.optString
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.io.OutputStream
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+/**
+ * "Pack-Datei": a ZIP with a manifest plus the sticker WebPs (and optionally the tray icon).
+ * Pure JVM so it can be unit tested; reading validates everything because the file comes from outside.
+ */
+object PackArchive {
+  const val MANIFEST = "instant-sticker-pack.json"
+  const val FORMAT_VERSION = 1
+  const val MAX_STICKERS = 30
+  /** WhatsApp allows 100 KB static / 500 KB animated; leave room but stop zip bombs. */
+  const val MAX_FILE_BYTES = 1_000_000
+  private const val MAX_MANIFEST_BYTES = 64_000
+  private const val MAX_NAME = 32
+
+  data class Entry(val fileName: String, val emojis: List<String>)
+
+  data class Manifest(
+    val name: String,
+    val animated: Boolean,
+    val stickers: List<Entry>,
+    /** File name of the tray icon PNG inside the archive, or null. */
+    val tray: String?
+  )
+
+  class Contents(val manifest: Manifest, val files: Map<String, ByteArray>)
+
+  class InvalidPackException(message: String) : IllegalArgumentException(message)
+
+  /** Plain file names only: no folders, no "..", expected extension. */
+  fun isSafeName(name: String, ext: String): Boolean =
+    name.isNotEmpty() && name.length <= 100 && name.endsWith(".$ext") &&
+      name.none { it == '/' || it == '\\' || it.code < 32 } && !name.startsWith(".")
+
+  fun manifestJson(m: Manifest): String = JSONObject().apply {
+    put("format", FORMAT_VERSION)
+    put("name", m.name)
+    put("animated", m.animated)
+    if (m.tray != null) put("tray", m.tray)
+    put("stickers", JSONArray().apply {
+      m.stickers.forEach { s ->
+        put(JSONObject().apply {
+          put("file", s.fileName)
+          put("emojis", JSONArray().apply { s.emojis.forEach { put(it) } })
+        })
+      }
+    })
+  }.toString()
+
+  fun parseManifest(json: String): Manifest {
+    val root = try { JSONObject(json) } catch (e: Exception) { throw InvalidPackException("Pack-Datei ist beschädigt.") }
+    if (root.optInt("format", 0) != FORMAT_VERSION) throw InvalidPackException("Diese Pack-Datei ist zu neu für deine App-Version.")
+    val name = root.optString("name", "").trim().take(MAX_NAME).ifBlank { "Geteiltes Pack" }
+    val arr = root.optJSONArray("stickers") ?: throw InvalidPackException("Pack-Datei enthält keine Sticker.")
+    val stickers = (0 until minOf(arr.length(), MAX_STICKERS)).map { i ->
+      val o = arr.getJSONObject(i)
+      val file = o.optString("file", "")
+      if (!isSafeName(file, "webp")) throw InvalidPackException("Pack-Datei ist beschädigt.")
+      val em = o.optJSONArray("emojis")
+      val emojis = if (em == null) emptyList() else (0 until minOf(em.length(), 3)).map { em.optString(it) }.filter { it.isNotBlank() }
+      Entry(file, emojis)
+    }
+    if (stickers.isEmpty()) throw InvalidPackException("Pack-Datei enthält keine Sticker.")
+    val tray = root.optString("tray", "").takeIf { isSafeName(it, "png") }
+    return Manifest(name, root.optBoolean("animated", false), stickers, tray)
+  }
+
+  /** Writes manifest and files; [read] returns the bytes of one archive file name. */
+  fun write(out: OutputStream, m: Manifest, read: (String) -> ByteArray) {
+    ZipOutputStream(out).use { zip ->
+      zip.putNextEntry(ZipEntry(MANIFEST))
+      zip.write(manifestJson(m).toByteArray(Charsets.UTF_8))
+      zip.closeEntry()
+      val names = m.stickers.map { it.fileName } + listOfNotNull(m.tray)
+      names.distinct().forEach { name ->
+        zip.putNextEntry(ZipEntry(name))
+        zip.write(read(name))
+        zip.closeEntry()
+      }
+    }
+  }
+
+  /** Reads and validates an archive; unknown entries are ignored. */
+  fun read(input: InputStream): Contents {
+    val raw = HashMap<String, ByteArray>()
+    var manifestText: String? = null
+    ZipInputStream(input).use { zip ->
+      var entry = zip.nextEntry
+      var count = 0
+      while (entry != null) {
+        if (++count > MAX_STICKERS + 10) throw InvalidPackException("Pack-Datei enthält zu viele Dateien.")
+        if (!entry.isDirectory) {
+          val limit = if (entry.name == MANIFEST) MAX_MANIFEST_BYTES else MAX_FILE_BYTES
+          val bytes = readLimited(zip, limit)
+          if (entry.name == MANIFEST) manifestText = String(bytes, Charsets.UTF_8) else raw[entry.name] = bytes
+        }
+        entry = zip.nextEntry
+      }
+    }
+    val manifest = parseManifest(manifestText ?: throw InvalidPackException("Das ist keine Instant-Sticker-Pack-Datei."))
+    val files = HashMap<String, ByteArray>()
+    manifest.stickers.forEach { s ->
+      val bytes = raw[s.fileName] ?: throw InvalidPackException("Pack-Datei ist unvollständig.")
+      if (!isWebp(bytes)) throw InvalidPackException("Pack-Datei enthält ungültige Sticker.")
+      files[s.fileName] = bytes
+    }
+    val tray = manifest.tray?.let { raw[it] }
+    if (tray != null) files[manifest.tray!!] = tray
+    return Contents(manifest.copy(tray = if (tray != null) manifest.tray else null), files)
+  }
+
+  private fun isWebp(b: ByteArray): Boolean =
+    b.size > 12 && b[0] == 'R'.code.toByte() && b[1] == 'I'.code.toByte() && b[2] == 'F'.code.toByte() &&
+      b[3] == 'F'.code.toByte() && b[8] == 'W'.code.toByte() && b[9] == 'E'.code.toByte() &&
+      b[10] == 'B'.code.toByte() && b[11] == 'P'.code.toByte()
+
+  private fun readLimited(input: InputStream, limit: Int): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buf = ByteArray(16 * 1024)
+    while (true) {
+      val n = input.read(buf)
+      if (n < 0) break
+      if (out.size() + n > limit) throw InvalidPackException("Pack-Datei ist zu groß.")
+      out.write(buf, 0, n)
+    }
+    return out.toByteArray()
+  }
+}

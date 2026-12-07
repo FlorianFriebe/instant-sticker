@@ -1,3 +1,4 @@
+/** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
@@ -8,11 +9,11 @@ import { EditorExportModal } from './EditorExportModal';
 import { editorModes, hasMovingText, type EditorMode } from './editorOptions';
 import { EditorToolPanels } from './EditorToolPanels';
 import { EditorTopBar } from './EditorTopBar';
-import { MyStyleOverlays } from './MyStyleOverlays';
-import { TextEditBar } from './TextEditBar';
+import { MyStyleOverlays } from './myStyle/MyStyleOverlays';
+import { TextEditBar } from './text/TextEditBar';
 import { ToolSheet } from './ToolSheet';
 import { useEditorBack } from './useEditorBack';
-import { useAutoLoop } from './useAutoLoop';
+import { useAutoLoop } from './trim/useAutoLoop';
 import { useEditorSettings } from './useEditorSettings';
 import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';

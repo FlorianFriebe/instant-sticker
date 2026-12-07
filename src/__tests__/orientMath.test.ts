@@ -7,7 +7,7 @@ import {
   orientationLabel,
   turnClockwise,
   turnCropClockwise,
-} from '../components/EditorScreen/orientMath';
+} from '../components/EditorScreen/crop/orientMath';
 
 const crop = { x: 0.1, y: 0.2, width: 0.3, height: 0.4 };
 

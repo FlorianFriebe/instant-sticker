@@ -1,3 +1,4 @@
+/** Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures. */
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Colors, Radii } from '../../theme';

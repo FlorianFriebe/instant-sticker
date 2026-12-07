@@ -1,0 +1,93 @@
+package com.frieb.wasticker.system
+
+/**
+ * Pure logic for logging hangs into the local crash log: when a stall of the main thread counts,
+ * and which part of an Android ANR trace to keep. No Context, so it is covered by JVM tests;
+ * the threads and system calls live in [HangWatchdog].
+ */
+object HangReports {
+  /** The main thread did not answer for this long: noted as "Langsam". */
+  const val SLOW_MS = 2_000L
+
+  /** From here on it is a hang the person clearly felt (Android shows "reagiert nicht" at 5 s). */
+  const val HANG_MS = 5_000L
+
+  /** At most this many stalls per app run, so one bad loop cannot flood the log. */
+  const val MAX_PER_RUN = 5
+
+  /** Lines kept from the main thread's part of an ANR trace. */
+  const val TRACE_LINES = 40
+
+  /** Crash-log kind for a stall of [lagMs], or null when it was too short to note. */
+  fun kindFor(lagMs: Long): String? =
+    when {
+      lagMs >= HANG_MS -> "Hänger (Haupt-Thread)"
+      lagMs >= SLOW_MS -> "Langsam (Haupt-Thread)"
+      else -> null
+    }
+
+  fun message(lagMs: Long): String = "Die App hat ${"%.1f".format(
+    java.util.Locale.GERMANY,
+    lagMs / 1000.0
+  )} s nicht reagiert"
+
+  /** The `"main"` thread block of an ANR trace (until the next blank line), at most [TRACE_LINES] lines. */
+  fun mainThreadSection(
+    trace: String,
+    maxLines: Int = TRACE_LINES,
+  ): String? {
+    val lines = trace.lines()
+    val start = lines.indexOfFirst { it.startsWith("\"main\"") }
+    if (start < 0) return null
+    val out = ArrayList<String>()
+    for (i in start until lines.size) {
+      if (i > start && lines[i].isBlank()) break
+      out.add(lines[i])
+      if (out.size >= maxLines) break
+    }
+    return out.joinToString("\n")
+  }
+
+  /**
+   * Follows one stall of the main thread from watchdog samples. Feed it the current lag on every
+   * sample; it returns the finished stall (worst lag and the stack seen then) once the thread is back.
+   */
+  class StallTracker {
+    data class Stall(
+      val lagMs: Long,
+      val stack: String?,
+    )
+
+    private var worstLag = 0L
+    private var worstStack: String? = null
+    private var reported = 0
+
+    /** Forgets a stall in progress (the process was frozen, not the main thread). */
+    fun reset() {
+      worstLag = 0L
+      worstStack = null
+    }
+
+    /** [stackNow] is only read when this sample is the worst of the stall so far. */
+    fun sample(
+      lagMs: Long,
+      stackNow: () -> String?,
+    ): Stall? {
+      if (lagMs >= SLOW_MS) {
+        if (lagMs > worstLag) {
+          val firstHangSample = lagMs >= HANG_MS && worstLag < HANG_MS
+          if (worstStack == null || firstHangSample) worstStack = stackNow()
+          worstLag = lagMs
+        }
+        return null
+      }
+      if (worstLag == 0L) return null
+      val done = Stall(worstLag, worstStack)
+      worstLag = 0L
+      worstStack = null
+      if (reported >= MAX_PER_RUN) return null
+      reported++
+      return done
+    }
+  }
+}

@@ -6,7 +6,7 @@ import {
   cornerChoice,
   isFixedCorner,
   parseOwnCorner,
-} from '../components/EditorScreen/cornerPresets';
+} from '../components/EditorScreen/crop/cornerPresets';
 
 describe('cornerChoice', () => {
   it('lights Eckig and TikTok on their values', () => {

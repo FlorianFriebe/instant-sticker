@@ -1,3 +1,4 @@
+/** "Einstellungen": appearance, vibration, Sticker-Fang, quick tile, backups and the crash log. */
 import React from 'react';
 import { Linking, Modal, Platform, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
 import { ArrowSquareOut, ArrowsClockwise, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from '../icons';
@@ -8,7 +9,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 import { useCrashLogStatus } from './useCrashLogStatus';
-import { useAutoLoopSetting } from './EditorScreen/autoLoopSetting';
+import { useAutoLoopSetting } from './EditorScreen/trim/autoLoopSetting';
 import { usePackBackup } from './usePackBackup';
 import { SettingsRow } from './SettingsRow';
 import { FangRulesRows } from './FangRules';

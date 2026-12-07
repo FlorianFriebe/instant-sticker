@@ -7,7 +7,7 @@ import {
   serializeMyStyle,
   styleTextPatch,
   type MyStyle,
-} from '../components/EditorScreen/myStyle';
+} from '../components/EditorScreen/myStyle/myStyle';
 import { NEUTRAL_LOOK } from '../look/lookMath';
 
 const style: MyStyle = {
