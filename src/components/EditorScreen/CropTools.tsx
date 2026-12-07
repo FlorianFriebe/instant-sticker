@@ -5,7 +5,8 @@ import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
 import { ScrubRuler } from '../ui';
 import { ColorPanel } from './ColorPanel';
-import { BORDER_RULER, colorName, CORNER_RULER, PALETTE } from './editorOptions';
+import { BORDER_RULER, colorName, PALETTE } from './editorOptions';
+import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
 import { FormatTiles, isFullCrop } from './FormatTiles';
 import { ToolDial, type DialItem } from './ToolDial';
@@ -27,6 +28,10 @@ interface CropToolsProps {
   onApplyPreset: (preset: NormalizedCrop) => void;
   cornerRadiusRatio: number;
   onChangeCorner: (ratio: number) => void;
+  /** "Eigene" rounding (%), see useCornerOwn. */
+  cornerOwn: number;
+  onFollowCornerOwn: (percent: number) => void;
+  onSaveCornerOwn: (percent: number) => void;
   borderWidthPx: number;
   onChangeBorderWidth: (px: number) => void;
   borderColor: string;
@@ -85,17 +90,12 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} />
       ) : null}
       {p.tool === 'corner' ? (
-        <ScrubRuler
-          value={Math.round(p.cornerRadiusRatio * 1000) / 10}
-          min={CORNER_RULER.min}
-          max={CORNER_RULER.max}
-          step={CORNER_RULER.step}
-          stops={CORNER_RULER.stops}
-          resetValue={CORNER_RULER.reset}
+        <CornerTools
+          percent={Math.round(p.cornerRadiusRatio * 1000) / 10}
           onChange={(v) => p.onChangeCorner(v / 100)}
-          format={(v) => `${formatNumber(v)} %`}
-          caption="Rundung"
-          accessibilityLabel="Rundung der Ecken"
+          own={p.cornerOwn}
+          onFollowOwn={p.onFollowCornerOwn}
+          onSaveOwn={p.onSaveCornerOwn}
         />
       ) : null}
       {p.tool === 'border' ? (
