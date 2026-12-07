@@ -41,6 +41,8 @@ object WebpStickerEngine {
     val cutout: Boolean = false,
     /** With [cutout]: sticker outline around the subject in the border colour. */
     val subjectOutline: Boolean = false,
+    /** With [cutout]: colour (ARGB) filled behind the subject, "Freistellen → Hintergrund → Im Sticker". */
+    val cutoutBackground: Int? = null,
     /** "Look": colour steps applied to the image (not to frame, lines or texts). */
     val look: List<LookOp> = emptyList(),
     /** "Malen": lines over the image, under the texts. */

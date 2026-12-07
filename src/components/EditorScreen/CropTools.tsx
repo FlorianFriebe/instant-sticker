@@ -1,11 +1,11 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowClockwise, Crop, Drop } from 'phosphor-react-native';
+import { ArrowClockwise, Crop } from 'phosphor-react-native';
 import { Space } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
 import { ScrubRuler } from '../ui';
 import { ColorPanel } from './ColorPanel';
-import { BORDER_RULER, colorName, PALETTE } from './editorOptions';
+import { BORDER_RULER, PALETTE } from './editorOptions';
 import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
 import { FormatTiles, isFullCrop } from './FormatTiles';
@@ -14,7 +14,7 @@ import { CornerIcon, RingIcon } from './ToolIcons';
 import { orientationLabel, type Orientation } from './orientMath';
 import { TurnTools } from './TurnTools';
 
-export type CropTool = 'format' | 'turn' | 'corner' | 'border' | 'color';
+export type CropTool = 'format' | 'turn' | 'corner' | 'border';
 
 interface CropToolsProps {
   tool: CropTool;
@@ -49,8 +49,9 @@ const percent = (ratio: number) => `${formatNumber(ratio * 100)} %`;
 const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
 
 /**
- * "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur, Farbe), each
- * showing its value, with the active tool's controls below.
+ * "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each
+ * showing its value, with the active tool's controls below. "Kontur" holds both the
+ * thickness and the colour, like the outlines in Text and Freistellen.
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
   const formatValue =
@@ -69,7 +70,6 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
       : []),
     { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={ICON} color={c} /> },
     { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={ICON} color={c} /> },
-    { key: 'color', label: 'Farbe', value: colorName(p.borderColor), icon: (c) => <Drop size={ICON} color={c} weight="bold" /> },
   ];
 
   return (
@@ -99,31 +99,33 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         />
       ) : null}
       {p.tool === 'border' ? (
-        <ScrubRuler
-          value={p.borderWidthPx}
-          min={BORDER_RULER.min}
-          max={BORDER_RULER.max}
-          step={BORDER_RULER.step}
-          stops={BORDER_RULER.stops}
-          resetValue={BORDER_RULER.onDefault}
-          onChange={p.onChangeBorderWidth}
-          format={(v) => `${v} px`}
-          caption="Dicke"
-          accessibilityLabel="Dicke der Kontur"
-        />
-      ) : null}
-      {p.tool === 'color' ? (
-        <ColorPanel
-          id="border"
-          value={p.borderColor}
-          onSelect={(hex) => {
-            if (hex) p.onSelectBorderColor(hex);
-          }}
-          swatches={PALETTE}
-          size={32}
-          recent={p.recentColors}
-          onRemember={p.onRememberColor}
-        />
+        <View style={styles.stack}>
+          <ScrubRuler
+            value={p.borderWidthPx}
+            min={BORDER_RULER.min}
+            max={BORDER_RULER.max}
+            step={BORDER_RULER.step}
+            stops={BORDER_RULER.stops}
+            resetValue={BORDER_RULER.onDefault}
+            onChange={p.onChangeBorderWidth}
+            format={(v) => `${v} px`}
+            caption="Dicke"
+            accessibilityLabel="Dicke der Kontur"
+          />
+          <ColorPanel
+            id="border"
+            value={p.borderColor}
+            onSelect={(hex) => {
+              if (!hex) return;
+              p.onSelectBorderColor(hex);
+              if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
+            }}
+            swatches={PALETTE}
+            size={32}
+            recent={p.recentColors}
+            onRemember={p.onRememberColor}
+          />
+        </View>
       ) : null}
     </View>
   );

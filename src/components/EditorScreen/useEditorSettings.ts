@@ -19,6 +19,7 @@ import { styleTextPatch } from './myStyle';
 import { useEditHistory } from './useEditHistory';
 import { useLookAndPaint } from './useLookAndPaint';
 import { mirrorStroke, turnStrokeClockwise } from './paintMath';
+import { hexWithAlpha } from './colorMath';
 import type { CropTool } from './CropTools';
 import type { TextTab } from './TextTools';
 import type { TrimTab } from './TrimTools';
@@ -265,6 +266,10 @@ export function useEditorSettings(media: LoadedMedia) {
     cutoutUri: cutout.activeUri,
     cutoutFrames: frameCut,
     subjectOutline: outline != null && outline.px > 0,
+    cutoutBackground:
+      cutout.active && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
+        ? hexWithAlpha(cutout.backdropTint, cutout.backdropOpacity)
+        : null,
     look: art.look,
     strokes: art.strokes,
     trimStartMs,
