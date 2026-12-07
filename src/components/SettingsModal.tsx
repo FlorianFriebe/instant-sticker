@@ -1,6 +1,6 @@
 import React from 'react';
 import { Linking, Modal, Platform, ScrollView, StatusBar, StyleSheet, Switch, Text, View } from 'react-native';
-import { ArrowSquareOut, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
+import { ArrowSquareOut, ArrowsClockwise, Bug, CloudArrowDown, CloudArrowUp, CaretLeft, CaretRight, CircleHalf, Lightning, Moon, ShieldCheck, SquaresFour, Sun, Vibrate } from 'phosphor-react-native';
 import { toggleHaptic, useHapticsSetting } from '../motion';
 import { useTheme, type AppearanceMode } from '../ThemeContext';
 import { Brand, Fonts, FontSize, Space } from '../theme';
@@ -8,6 +8,7 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { OverlaySettings } from '../types';
 import { Card, GlassButton, SegmentedTabs, type SegmentOption } from './ui';
 import { useCrashLogStatus } from './useCrashLogStatus';
+import { useAutoLoopSetting } from './EditorScreen/autoLoopSetting';
 import { usePackBackup } from './usePackBackup';
 import { SettingsRow } from './SettingsRow';
 import { FangRulesRows } from './FangRules';
@@ -37,6 +38,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const { colors, mode, setMode } = useTheme();
   const [hapticsOn, setHapticsOn] = useHapticsSetting();
+  const [autoLoopOn, setAutoLoopOn] = useAutoLoopSetting();
   const crashLog = useCrashLogStatus(visible);
   const backup = usePackBackup(onPacksRestored);
   const crashSubtitle =
@@ -121,6 +123,28 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   subtitle="Sticker-Fang per Kachel ein- und ausschalten."
                   right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
                   onPress={onAddQuickTile}
+                />
+              </Card>
+            </View>
+
+            <View style={styles.section}>
+              <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>EDITOR</Text>
+              <Card style={styles.listCard}>
+                <SettingsRow
+                  icon={<ArrowsClockwise size={18} color={iconColor} weight="bold" />}
+                  title="Start und Ende erkennen"
+                  subtitle="Setzt bei Bildschirmaufnahmen eines GIFs Start und Ende auf genau eine Schleife."
+                  right={
+                    <Switch
+                      value={autoLoopOn}
+                      onValueChange={(v) => {
+                        toggleHaptic(v);
+                        setAutoLoopOn(v);
+                      }}
+                      trackColor={{ false: colors.segment, true: colors.accent }}
+                      thumbColor={Brand.white}
+                    />
+                  }
                 />
               </Card>
             </View>

@@ -10,6 +10,8 @@ import type {
   MemeTextItem,
   MemeTextLayout,
   PreviewRenderResult,
+  LoopRange,
+  NormalizedCrop,
   SmartCropResult,
   StickerStyleConfig,
   SubjectCutoutResult,
@@ -60,6 +62,21 @@ export const mediaBridge = {
       return { x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false };
     }
     return NativeWaSticker.detectSmartCrop(uri, kind);
+  },
+
+  /** "Start und Ende erkennen": one loop of the GIF inside `crop` of a screen recording, or null. */
+  async detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.detectLoop(uri, crop);
+  },
+
+  /**
+   * "Tippe aufs GIF": the frame around the tapped point (x, y from 0 to 1 on the
+   * media; videos use the frame at `atMs`). Null when nothing stands out there.
+   */
+  async detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.detectCropAtPoint(uri, kind, x, y, atMs);
   },
 
   /** "Freistellen" (ML Kit, on device). Rejects with a German message when unavailable. */

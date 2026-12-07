@@ -13,6 +13,7 @@ import {
   dragCrop,
   getTargetPixelRatio,
 } from './cropMath';
+import { useTapTracker } from './useTapTracker';
 
 interface UseCropGesturesArgs {
   media: LoadedMedia;
@@ -24,6 +25,8 @@ interface UseCropGesturesArgs {
    * (one finger only pans a zoomed view, two fingers still zoom).
    */
   fitToCrop: boolean;
+  /** Crop tab: a short tap on the picture, at x/y from 0 to 1 on the media. */
+  onTapPoint?: (x: number, y: number) => void;
 }
 
 /** Share of the canvas the crop fills after cropping. */
@@ -41,6 +44,7 @@ export function useCropGestures({
   aspectLock,
   onCommitCrop,
   fitToCrop,
+  onTapPoint,
 }: UseCropGesturesArgs) {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [draftCrop, setDraftCrop] = useState<NormalizedCrop | null>(null);
@@ -147,6 +151,11 @@ export function useCropGestures({
     applyViewTf({ zoom: 1, panX: 0, panY: 0 });
   };
 
+  const tap = useTapTracker();
+
+  const insideImage = (x: number, y: number) =>
+    x >= imgBox.left && x <= imgBox.left + imgBox.width && y >= imgBox.top && y <= imgBox.top + imgBox.height;
+
   const dragRef = useRef<{
     mode: DragMode;
     originPageX: number;
@@ -214,20 +223,23 @@ export function useCropGestures({
   const onStartShouldSetResponder = (evt: GestureResponderEvent) => {
     const touches = evt.nativeEvent.touches;
     if (touches && touches.length >= 2) return true;
-    return (
-      detectMode(evt.nativeEvent.locationX, evt.nativeEvent.locationY) !==
-      'NONE'
-    );
+    const { locationX, locationY } = evt.nativeEvent;
+    if (onTapPoint && !fitToCrop && insideImage(locationX, locationY)) return true;
+    return detectMode(locationX, locationY) !== 'NONE';
   };
 
   const onResponderGrant = (evt: GestureResponderEvent) => {
     const touches = evt.nativeEvent.touches;
     if (touches && touches.length >= 2) {
+      tap.cancel();
       beginPinchView(evt);
       return;
     }
     const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
     const mode = detectMode(locationX, locationY);
+    // A short touch on a handle is not a tap on the picture.
+    if (mode === 'NONE' || mode === 'MOVE_CROP') tap.start(locationX, locationY, pageX, pageY);
+    else tap.cancel();
     dragRef.current = {
       mode,
       originPageX: pageX,
@@ -243,6 +255,8 @@ export function useCropGestures({
   const onResponderMove = (evt: GestureResponderEvent) => {
     if (imgBox.width <= 0 || imgBox.height <= 0) return;
     const touches = evt.nativeEvent.touches;
+
+    tap.move(evt.nativeEvent.pageX, evt.nativeEvent.pageY, touches?.length ?? 0);
 
     // 2-Finger Pinch: zooms INTO the image/video (1x..5x) + pans smoothly!
     if (touches && touches.length >= 2) {
@@ -293,6 +307,10 @@ export function useCropGestures({
   };
 
   const onResponderEnd = () => {
+    const at = tap.end();
+    if (at && onTapPoint && !fitToCrop && imgBox.width > 0 && imgBox.height > 0) {
+      onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
+    }
     dragRef.current.mode = 'NONE';
     const committed = draftRef.current;
     draftRef.current = null;
