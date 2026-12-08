@@ -7,6 +7,7 @@ import { FontSize, Fonts, Radii } from '../../theme';
 import { ChainButton } from '../ui';
 import type { MemeTextBox, MemeTextItem } from '../../types';
 import {
+  hasContent,
   isRatioLocked,
   moveTextBox,
   pinchTextBox,
@@ -191,7 +192,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
     />
   );
 
-  const empty = item.text.trim().length === 0;
+  const empty = !hasContent(item);
   const locked = isRatioLocked(item);
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 

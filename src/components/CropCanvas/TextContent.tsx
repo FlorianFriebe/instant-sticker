@@ -4,7 +4,7 @@ import { Text } from '../ui/Text';
 import type { SharedValue } from 'react-native-reanimated';
 import { Colors, MemeFonts } from '../../theme';
 import type { MemeTextItem, MemeTextLayout, MemeTextStyle } from '../../types';
-import { TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
+import { hasContent, TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
 import { isTextAnimated } from './textAnimMath';
 import { TextMotion } from './TextMotion';
 
@@ -47,9 +47,11 @@ interface TextContentProps {
 /** The drawn text of one meme text at its box (no touch handling). */
 export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH, progress }) => {
   const { box } = item;
-  if (item.text.trim().length === 0) return null;
+  if (!hasContent(item)) return null;
   const { sx, sy } = textStretchScale(item);
-  const drawn = layout.image ? (
+  const drawn = item.image ? (
+    <Image source={{ uri: item.image }} fadeDuration={0} resizeMode="contain" style={StyleSheet.absoluteFill} />
+  ) : layout.image ? (
     <TextPicture layout={layout} item={item} cropW={cropW} cropH={cropH} />
   ) : (
     <View style={[styles.lines, { transform: [{ scaleX: sx }, { scaleY: sy }] }]}>

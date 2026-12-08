@@ -170,13 +170,17 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
 - `LayerTools.tsx` – "Text" tab: Text / Stift / Sticker, the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three).
 - `PenTools.tsx` – "Text → Stift": draw lines on the sticker; thickness, colour and taking lines back, row by row.
+- `PictureGrid.tsx` – Square tiles (picture shown whole), scrolling sideways; sheets never scroll up and down.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
+- `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
 - `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Effekt).
-- `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers and pen lines are on the sticker, in the order they were added.
+- `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and pen lines are on the sticker, in the order they were added.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
+- `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
+- `usePictureSources.ts` – Pictures of `source` (null = nothing to load yet).
 
 ### `src/components/EditorScreen/trim/`
 
@@ -474,6 +478,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
 - `GifPalette.kt` – The 256 colours of a shared GIF, chosen for that sticker (median cut over all its frames) instead of one fixed palette, plus how each pixel maps to them.
+- `ImageLayers.kt` – "Text → Sticker" with a picture: a photo from the gallery or one of the user's own stickers placed on the sticker like an emoji.
 - `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned, mirrored and/or slightly tilted copy of a photo, which the editor then uses like the original (crop, …
 - `LookColors.kt` – Colour matrices of the "Look" tab (filter presets, brightness, contrast, saturation).
 - `MemeTextStyle.kt` – Look of the meme text, independent of Android so it can be unit tested.

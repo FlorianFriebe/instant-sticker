@@ -101,10 +101,15 @@ object StickerFrameRenderer {
       }
     }
 
-    // Meme texts, each in its own box with its own look.
-    for (item in spec.texts) drawMemeText(canvas, dstRect, item, TextAnimation.effect(item.style.anim, progress))
+    // Meme texts and pictures, each in its own box with its own look.
+    drawLayers(canvas, dstRect, spec.texts, progress)
 
     return out
+  }
+
+  /** Texts and picture layers over the sticker area [rect], at loop position [progress]. */
+  internal fun drawLayers(canvas: Canvas, rect: RectF, texts: List<MemeTextItem>, progress: Float) {
+    for (item in texts) drawMemeText(canvas, rect, item, TextAnimation.effect(item.style.anim, progress))
   }
 
   /**
@@ -156,7 +161,34 @@ object StickerFrameRenderer {
     }
   }
 
+  /** A picture layer ("Text → Sticker" with a photo or own sticker), fitted into its box. */
+  private fun drawImageLayer(
+    canvas: Canvas,
+    rect: RectF,
+    item: MemeTextItem,
+    image: Bitmap,
+    effect: TextAnimation.Effect
+  ) {
+    if (effect.alpha <= 0f) return
+    val box = item.box.clamped()
+    val centerX = rect.left + rect.width() * box.x
+    val centerY = rect.top + rect.height() * box.y
+    val (w, h) = ImageLayers.fitSize(rect.width() * box.w, rect.height() * box.h, image.width, image.height)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG).apply {
+      alpha = (effect.alpha * 255f).roundToInt()
+    }
+    val layer = canvas.save()
+    canvas.rotate(item.rotation + effect.rotation, centerX, centerY)
+    canvas.scale(effect.scale, effect.scale, centerX, centerY)
+    canvas.drawBitmap(image, null, RectF(centerX - w / 2, centerY - h / 2, centerX + w / 2, centerY + h / 2), paint)
+    canvas.restoreToCount(layer)
+  }
+
   private fun drawMemeText(canvas: Canvas, rect: RectF, item: MemeTextItem, effect: TextAnimation.Effect) {
+    item.image?.let {
+      drawImageLayer(canvas, rect, item, it, effect)
+      return
+    }
     if (item.text.isBlank() || effect.alpha <= 0f) return
     val box = item.box.clamped()
     val full = layoutMemeText(item, rect.width(), rect.height())

@@ -51,7 +51,10 @@ export function useMemeTextLayouts(
         });
     };
 
-    texts.forEach((t) => request(t.id));
+    // Pictures need no text layout.
+    texts.forEach((t) => {
+      if (!t.image) request(t.id);
+    });
   }, [texts, aspect]);
 
   return layouts;

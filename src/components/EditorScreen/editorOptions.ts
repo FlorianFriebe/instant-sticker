@@ -1,5 +1,6 @@
 /** Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists. */
 import { Colors } from '../../theme';
+import { hasContent } from '../CropCanvas/memeTextMath';
 import type {
   AspectLock,
   BorderStyle,
@@ -296,7 +297,7 @@ export const TEXT_SHAPES: { value: TextShape; label: string; short: string; look
 
 /** True when a visible text moves; then even a photo is saved as an animated sticker. */
 export function hasMovingText(texts: MemeTextItem[]): boolean {
-  return texts.some((t) => t.text.trim().length > 0 && (t.style.anim ?? 'none') !== 'none');
+  return texts.some((t) => hasContent(t) && (t.style.anim ?? 'none') !== 'none');
 }
 
 /** Most texts one sticker can carry. */

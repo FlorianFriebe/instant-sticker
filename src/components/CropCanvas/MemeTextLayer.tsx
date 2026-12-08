@@ -4,7 +4,7 @@ import { useTheme } from '../../ThemeContext';
 import type { MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
 import { DraggableText, type Guides } from './DraggableText';
 import type { Box } from './cropMath';
-import { estimateTextLayout, textLayoutSize } from './memeTextMath';
+import { estimateTextLayout, hasContent, textLayoutSize } from './memeTextMath';
 import { isTextAnimated } from './textAnimMath';
 import { TextContent } from './TextContent';
 import { useTextAnimClock } from './useTextAnimClock';
@@ -47,7 +47,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   const { colors } = useTheme();
   const [guides, setGuides] = useState<Guides | null>(null);
   const [touching, setTouching] = useState(false);
-  const moving = texts.some((t) => isTextAnimated(t.style.anim) && t.text.trim().length > 0);
+  const moving = texts.some((t) => isTextAnimated(t.style.anim) && hasContent(t));
   // The effects loop like in the sticker and pause while a finger is on a text.
   const progress = useTextAnimClock(moving && !touching);
   const aspect = cropPx.width / Math.max(1, cropPx.height);
@@ -80,7 +80,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
         <View pointerEvents="box-none" style={[styles.layer, frame]}>
           {texts.map((item) => {
             const selected = item.id === selectedId;
-            if (item.text.trim().length === 0 && !selected) return null;
+            if (!hasContent(item) && !selected) return null;
             return (
               <DraggableText
                 key={item.id}

@@ -42,6 +42,14 @@ describe('buildElements', () => {
     ]);
     expect(els.map(tabOf)).toEqual(['text', 'sticker', 'text', 'pen', 'pen']);
   });
+  it('lists pictures as sticker elements', () => {
+    const els = buildElements([{ ...item('p', ''), image: 'file:///a.webp' }, item('a', 'Hi')], []);
+    expect(els).toEqual([
+      { kind: 'image', id: 'p', uri: 'file:///a.webp' },
+      { kind: 'text', id: 'a', label: 'Hi', num: 1 },
+    ]);
+    expect(tabOf(els[0]!)).toBe('sticker');
+  });
   it('shows an empty text as … and line breaks as spaces', () => {
     expect(chipLabel(item('a', ''))).toBe('…');
     expect(chipLabel(item('a', 'zwei\nZeilen'))).toBe('zwei Zeilen');
