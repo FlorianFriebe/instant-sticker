@@ -6,7 +6,6 @@ import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { BackToVideoChip } from './crop/BackToVideoChip';
 import { CanvasWorking } from './CanvasWorking';
-import { CutoutCanvasBar } from './cutout/CutoutCanvasBar';
 import { formatSeconds, formatTime, playbackLengthMs } from './crop/editorFormat';
 import { TrimBadge } from './trim/TrimBadge';
 import { frameNumber } from './trim/trimMath';
@@ -82,6 +81,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               ? {
                   size: s.cutout.brushSize,
                   erase: s.cutout.brushTool === 'erase',
+                  lasso: s.cutout.brushTool === 'lasso' ? s.cutout.lassoKind : null,
                   pendingStrokes: s.cutout.pendingStrokes,
                   onStroke: s.cutout.addStroke,
                 }
@@ -122,7 +122,6 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : undefined
           }
         />
-        {s.mode === 'cutout' && (s.cutout.active || frame) ? <CutoutCanvasBar cutout={s.cutout} /> : null}
         {s.mode === 'cutout' && frame && !working ? (
           <TrimBadge label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`} />
         ) : null}

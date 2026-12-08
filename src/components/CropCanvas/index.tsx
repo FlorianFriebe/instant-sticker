@@ -64,6 +64,8 @@ interface CropCanvasProps {
   brush?: {
     size: number;
     erase: boolean;
+    /** "Kreis": draw a ring instead of a line. */
+    lasso: 'area' | 'subject' | null;
     pendingStrokes: BrushStroke[];
     onStroke: (stroke: BrushStroke) => void;
   } | null;
@@ -231,6 +233,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               imgBox={imgBox}
               brushSize={brush.size}
               erase={brush.erase}
+              lasso={brush.lasso}
               pendingStrokes={brush.pendingStrokes}
               onStroke={brush.onStroke}
             />

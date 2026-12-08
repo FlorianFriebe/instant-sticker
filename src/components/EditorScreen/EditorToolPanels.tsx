@@ -1,12 +1,12 @@
-import type { LoadedMedia } from '../../types';
-import { CropTools } from './crop/CropTools';
-import { CutoutTools } from './cutout/CutoutTools';
-import { FrameCutoutTools } from './cutout/FrameCutoutTools';
-import { LayerPanel } from './text/LayerPanel';
-import { LookTools } from './look/LookTools';
-import { TrimTools } from './trim/TrimTools';
-import { useCornerOwn } from './crop/useCornerOwn';
-import type { EditorSettings } from './useEditorSettings';
+import type { LoadedMedia } from "../../types";
+import { CropTools } from "./crop/CropTools";
+import { CutoutTools } from "./cutout/CutoutTools";
+import { FrameCutoutTools } from "./cutout/FrameCutoutTools";
+import { LayerPanel } from "./text/LayerPanel";
+import { LookTools } from "./look/LookTools";
+import { TrimTools } from "./trim/TrimTools";
+import { useCornerOwn } from "./crop/useCornerOwn";
+import type { EditorSettings } from "./useEditorSettings";
 
 interface EditorToolPanelsProps {
   s: EditorSettings;
@@ -18,12 +18,17 @@ interface EditorToolPanelsProps {
 }
 
 /** The tools of the active editor tab, shown inside the ToolSheet. */
-export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolPanelsProps) {
+export function EditorToolPanels({
+  s,
+  media,
+  isAnimated,
+  textOnly,
+}: EditorToolPanelsProps) {
   const art = s.art;
   const cornerOwn = useCornerOwn();
   return (
     <>
-      {s.mode === 'crop' && (
+      {s.mode === "crop" && (
         <CropTools
           tool={s.cropTool}
           onSelectTool={s.setCropTool}
@@ -48,29 +53,39 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           turn={
             isAnimated || textOnly
               ? null
-              : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror }
+              : {
+                  orientation: s.orientation,
+                  busy: s.orienting,
+                  onTurn: s.turn,
+                  onMirror: s.mirror,
+                }
           }
         />
       )}
 
-      {s.mode === 'text' && <LayerPanel s={s} stillSource={!isAnimated} />}
+      {s.mode === "text" && <LayerPanel s={s} stillSource={!isAnimated} />}
 
-      {s.mode === 'look' && (
+      {s.mode === "look" && (
         <LookTools
           look={art.look}
           onChange={art.updateLook}
           tab={art.lookTab}
           onSelectTab={art.setLookTab}
-          thumbUri={media.kind === 'video' ? (s.timelineThumbs[0] ?? null) : media.uri}
+          thumbUri={
+            media.kind === "video" ? (s.timelineThumbs[0] ?? null) : media.uri
+          }
         />
       )}
 
-
-      {s.mode === 'cutout' && s.cutout.available && (
-        <CutoutTools cutout={s.cutout} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
+      {s.mode === "cutout" && s.cutout.available && (
+        <CutoutTools
+          cutout={s.cutout}
+          recentColors={s.recentColors}
+          onRememberColor={s.rememberColor}
+        />
       )}
 
-      {s.mode === 'cutout' && isAnimated && (
+      {s.mode === "cutout" && isAnimated && (
         <FrameCutoutTools
           on={art.frameCutout}
           onToggle={art.setFrameCutout}
@@ -84,10 +99,11 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onRememberColor={s.rememberColor}
           working={s.frameCutout.working}
           error={s.frameCutout.error}
+          onPeek={s.cutout.setShowOriginal}
         />
       )}
 
-      {s.mode === 'trim' && isAnimated && (
+      {s.mode === "trim" && isAnimated && (
         <TrimTools
           durationMs={media.durationMs}
           trimStartMs={s.trimStartMs}
@@ -106,7 +122,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onFineChange={s.setTrimFine}
           parkedMs={s.parkedMs}
           onPark={s.setParkedMs}
-          canPlay={media.kind === 'video'}
+          canPlay={media.kind === "video"}
           onMakeStill={s.makeStill}
           stillBusy={s.orienting}
         />

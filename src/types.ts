@@ -318,4 +318,9 @@ export interface BrushStroke {
   erase: boolean;
   radius: number;
   points: number[];
+  /**
+   * `line` (default): a brush line of `radius`. `area`: the closed ring is filled.
+   * `subject`: inside the ring only the subject the phone finds there.
+   */
+  mode?: 'line' | 'area' | 'subject';
 }

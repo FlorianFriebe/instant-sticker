@@ -8,7 +8,8 @@ import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../.
 import { ColorPanel } from '../color/ColorPanel';
 import { toggledMethod } from './cutoutMath';
 import { CutoutModeTiles, type CutoutToolKey } from './CutoutModeTiles';
-import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from '../editorOptions';
+import { BrushTools } from './BrushTools';
+import { CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
 import type { CutoutState } from './useCutout';
 
@@ -70,22 +71,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
       </Text>
     );
   } else if (shownTab === 'brush') {
-    body = (
-      <ToolRow label="Pinsel">
-        <ScrubRuler
-          compact
-          value={cutout.brushSize}
-          min={BRUSH_RULER.min}
-          max={BRUSH_RULER.max}
-          step={BRUSH_RULER.step}
-          stops={BRUSH_RULER.stops}
-          resetValue={BRUSH_RULER.reset}
-          onChange={cutout.setBrushSize}
-          format={(v) => `${v} px`}
-          accessibilityLabel="Pinselgröße"
-        />
-      </ToolRow>
-    );
+    body = <BrushTools cutout={cutout} />;
   } else if (shownTab === 'backdrop') {
     body = (
       <ToolRows>
@@ -183,7 +169,12 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
 
   return (
     <View style={styles.stack}>
-      <CutoutModeTiles method={cutout.active ? cutout.method : null} pending={pending} onToggle={toggle} />
+      <CutoutModeTiles
+        method={cutout.active ? cutout.method : null}
+        pending={pending}
+        onToggle={toggle}
+        onPeek={cutout.active ? cutout.setShowOriginal : null}
+      />
       {cutout.active && !loading ? (
         <SegmentedTabs<CutoutTab>
           height={36}
