@@ -1,25 +1,41 @@
+/**
+ * Compact pack card on top of the pack view: cover, name and count in one row, then the one big
+ * WhatsApp button. It says what it does: orange "In WhatsApp aktualisieren" with what is still
+ * missing ("3 neue Sticker noch nicht drin"), or light "In WhatsApp aktuell ✓" when nothing is.
+ * Other apps go through the share button in the header (no second row here, Flori 2026-12-07).
+ */
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
-import { ArrowsClockwise, Plus } from '../../icons';
+import { changesLabel } from '../../app/waSyncedMath';
+import { usePackChanges } from '../../app/waSynced';
+import { Check, WhatsappLogo } from '../../icons';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { Button, Card } from '../ui';
-import { StatusPill } from './StatusPill';
+import { Card } from '../ui';
+import { Text } from '../ui/Text';
 
 interface PackDetailHeroProps {
   pack: StickerPackInfo;
   onActivate: () => void;
 }
 
-/**
- * Pack card on top of the detail view: preview, name, meta, WhatsApp status and the WhatsApp button.
- * Other apps go through the share button in the header (no second row here, Flori 2026-12-07).
- */
+const COVER = 48;
+const WA_ICON = 22;
+
 export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate }) => {
   const { colors } = useTheme();
   const cover = pack.stickers.find((s) => !s.isPlaceholder);
+  const changes = usePackChanges(pack);
+  const upToDate = pack.addedToWhatsApp && changes !== null && changes.added === 0 && changes.removed === 0;
+  const title = !pack.addedToWhatsApp
+    ? 'Zu WhatsApp hinzufügen'
+    : upToDate
+      ? 'In WhatsApp aktuell'
+      : 'In WhatsApp aktualisieren';
+  const sub = !pack.addedToWhatsApp ? 'Das Pack ist noch nicht in WhatsApp' : upToDate ? '' : changesLabel(changes);
+  const fg = upToDate ? colors.textPrimary : colors.accentOn;
 
   return (
     <Card style={styles.card}>
@@ -34,65 +50,56 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
           )}
         </View>
         <View style={styles.titleCol}>
-          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={2}>
+          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
             {pack.name}
           </Text>
-          <Text style={[styles.sub, { color: colors.textSecondary }]}>
+          <Text style={[styles.meta, { color: colors.textSecondary }]}>
             {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von 30
           </Text>
         </View>
-        <StatusPill active={pack.addedToWhatsApp} activeLabel="Aktiv in WA" pendingLabel="Ausstehend" />
       </View>
 
-      <Button
-        label={pack.addedToWhatsApp ? 'In WhatsApp aktualisieren' : 'In WhatsApp aktivieren'}
+      <PressableScale
         onPress={onActivate}
-        height={40}
-        icon={
-          pack.addedToWhatsApp ? (
-            <ArrowsClockwise size={16} color={colors.accentOn} weight="bold" />
-          ) : (
-            <Plus size={16} color={colors.accentOn} weight="bold" />
-          )
-        }
-      />
-
+        accessibilityRole="button"
+        accessibilityLabel={sub ? `${title}, ${sub}` : title}
+        style={[styles.wa, { backgroundColor: upToDate ? colors.segment : colors.accent }]}
+      >
+        <WhatsappLogo size={WA_ICON} color={fg} weight={upToDate ? 'regular' : 'fill'} />
+        <View style={styles.waText}>
+          <Text style={[styles.waTitle, { color: fg }]} numberOfLines={1}>
+            {title}
+          </Text>
+          {sub ? (
+            <Text style={[styles.waSub, { color: fg }]} numberOfLines={1}>
+              {sub}
+            </Text>
+          ) : null}
+        </View>
+        {upToDate ? <Check size={WA_ICON - 4} color={colors.success} weight="bold" /> : null}
+      </PressableScale>
     </Card>
   );
 };
 
 const styles = StyleSheet.create({
-  card: {
-    padding: Space.md + 2,
-    gap: Space.md,
-  },
-  topRow: {
+  card: { padding: Space.md, gap: Space.md },
+  topRow: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
+  cover: { width: COVER, height: COVER, borderRadius: Radii.md, padding: Space.xxs, overflow: 'hidden' },
+  coverImg: { width: '100%', height: '100%' },
+  titleCol: { flex: 1, minWidth: 0, gap: Space.xxs },
+  title: { fontFamily: Fonts.bold, fontSize: FontSize.lg },
+  meta: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
+  wa: {
+    minHeight: 56,
+    borderRadius: Radii.lg,
+    paddingHorizontal: Space.lg,
+    paddingVertical: Space.sm,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.md,
   },
-  cover: {
-    width: 64,
-    height: 64,
-    borderRadius: Radii.lg,
-    padding: Space.xs,
-    overflow: 'hidden',
-  },
-  coverImg: {
-    width: '100%',
-    height: '100%',
-  },
-  titleCol: {
-    flex: 1,
-    minWidth: 0,
-    gap: Space.xs - 1,
-  },
-  title: {
-    fontFamily: Fonts.bold,
-    fontSize: FontSize.title,
-  },
-  sub: {
-    fontFamily: Fonts.regular,
-    fontSize: FontSize.body,
-  },
+  waText: { flex: 1, minWidth: 0 },
+  waTitle: { fontFamily: Fonts.bold, fontSize: FontSize.md },
+  waSub: { fontFamily: Fonts.medium, fontSize: FontSize.sm, opacity: 0.9 },
 });

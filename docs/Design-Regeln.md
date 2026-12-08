@@ -178,8 +178,12 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   höchstens 400 dp (`ContentLayout.dialogMaxWidth`). Die Knöpfe oben in Galerie und Packs bleiben als Gruppe in der
   Mitte (`ContentLayout.headerMaxWidth`), statt sich über die Breite zu ziehen.
 - **Galerie** quer 4–12 Spalten (Start 7), hochkant 3–8 (Start 4); beim Drehen bleibt die Kachelgröße.
-- **Packs** quer: Liste auf der Bedienseite neben dem offenen Pack; hochkant zwei hohe Karten mit 3×3-Vorschau; ein offenes
-  Pack zeigt alle 30 Plätze ohne Scrollen (`fitGrid`).
+- **Packs** starten auf der Übersicht großer Karten mit 3×3-Vorschau (quer drei, hochkant zwei je Reihe). Ist quer ein
+  Pack offen, schwebt „Alle Packs“ als graue Karte auf der Bedienseite daneben (Knopf und Griff klappen sie ein, der Griff
+  tauscht die Seite); zurück führt zur Übersicht. Ein offenes Pack zeigt alle 30 Plätze ohne Scrollen (`fitGrid`).
+- **Pack-Kopf** (auch am Handy): kompakte Karte (Bild, Name, Anzahl), darunter ein großer WhatsApp-Knopf, der sagt, was er
+  tut: orange „In WhatsApp aktualisieren“ mit zweiter Zeile, was fehlt („3 neue Sticker noch nicht drin“, `waSynced`), hell
+  „In WhatsApp aktuell ✓“, wenn nichts fehlt. „Auswählen“ ist ein runder Icon-Knopf wie Teilen und Bearbeiten.
 
 ## 5 · Zurück
 

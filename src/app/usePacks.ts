@@ -4,6 +4,7 @@ import { errorMessage } from '../errorMessage';
 import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { StickerPackInfo } from '../types';
+import { markPackSynced } from './waSynced';
 
 /** All sticker packs plus the pack actions shared by the editor and the Packs tab. */
 export function usePacks() {
@@ -12,19 +13,25 @@ export function usePacks() {
   /** False until the first load finished (ok or not): the Packs tab shows grey cards meanwhile. */
   const [loaded, setLoaded] = useState(false);
 
-  const refreshPacks = useCallback(async () => {
+  /** Loads the packs; the list, or null when it failed. */
+  const loadPacks = useCallback(async (): Promise<StickerPackInfo[] | null> => {
     try {
       const list = await WaStickerBridge.getPacks();
       setPacks(list);
+      return list;
     } catch (e) {
       // Outside Android the bridge throws on purpose; on a phone tell the person.
-      if (Platform.OS !== 'android') return;
+      if (Platform.OS !== 'android') return null;
       logHandledError('Packs laden', e);
       Alert.alert('Packs konnten nicht geladen werden', 'Deine Sticker sind noch da. Zieh die Liste nach unten, um es nochmal zu versuchen.');
     } finally {
       setLoaded(true);
     }
+    return null;
   }, []);
+  const refreshPacks = useCallback(async () => {
+    await loadPacks();
+  }, [loadPacks]);
 
   /** Runs a pack change and shows the new list, or the error. */
   const update = async (change: () => Promise<StickerPackInfo[]>) => {
@@ -49,7 +56,10 @@ export function usePacks() {
   const activatePack = async (packId: string): Promise<boolean> => {
     try {
       const added = await WaStickerBridge.activatePackInWhatsApp(packId);
-      await refreshPacks();
+      const list = await loadPacks();
+      // WhatsApp took the pack: its stickers now count as "drin" (pack view, "aktuell ✓").
+      const pack = list?.find((p) => p.identifier === packId);
+      if (added && pack) markPackSynced(pack);
       return added;
     } catch (err: unknown) {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {

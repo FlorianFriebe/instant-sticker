@@ -27,6 +27,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
 - `useStickerCatch.ts` – "Sticker-Fang": captured inbox, watcher on/off, its settings and the quick tile.
 - `useUpdateCheck.ts` – Looks on GitHub for a newer release at start and when the app comes back after a few hours.
+- `waSynced.ts` – Remembers which stickers each pack had when it last went to WhatsApp (app value "waSynced"), so the pack view can say "3 neue Sticker noch nicht drin" or "In…
+- `waSyncedMath.ts` – Which stickers of a pack WhatsApp already has: the app remembers the sticker files of each pack when it was last sent to WhatsApp, and compares them with the…
 
 ### `src/components/`
 
@@ -261,7 +263,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `PackCard.tsx` – One pack in the list: preview, name, type and count, refresh button, fill bar and WhatsApp status.
-- `PackDetailHero.tsx` – Pack card on top of the detail view: preview, name, meta, WhatsApp status and the WhatsApp button.
+- `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.

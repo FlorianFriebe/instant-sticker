@@ -1,12 +1,16 @@
 /**
  * "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
- * Tablets across show the list beside the open pack (list on the control side, see handSide);
- * tablets upright show the list as a grid of tall cards.
+ * Tablets start on the overview of big cards (3 per row across, 2 upright); across, an open
+ * pack gets all packs beside it as a floating card on the control side (see handSide), which
+ * folds away to a handle and moves to the other side with it.
  */
-import React, { useEffect } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useHandSide } from '../../app/handSide';
-import { SideLayout } from '../../theme';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { type HandSide, useHandSide } from '../../app/handSide';
+import { useTheme } from '../../ThemeContext';
+import { Radii, SideLayout, Space } from '../../theme';
+import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { SideHandle } from '../ui/SideHandle';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
@@ -63,20 +67,24 @@ export const PacksTab: React.FC<PacksTabProps> = ({
 }) => {
   const [sort, setSort] = usePackSort();
   const [side, setSide] = useHandSide();
+  const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
+  /** Tablet across: the "Alle Packs" card beside the open pack is folded away. */
+  const [folded, setFolded] = useState(false);
   const packs = sortPacks(storedPacks, sort);
   const { width, height } = useWindowDimensions();
   const wide = width >= WIDE_WINDOW;
-  const split = wide && width > height && packs.length > 0;
-  const state = usePacksTab({ packs, openRequest, createPackRequest, overviewRequest, active, split, ...actions });
+  const across = wide && width > height;
+  const state = usePacksTab({
+    packs,
+    openRequest,
+    createPackRequest,
+    overviewRequest,
+    active,
+    ...actions,
+  });
 
-  // Beside the list there is always a pack open: the first one until another is chosen.
-  const first = packs[0]?.identifier;
-  const { activePack, openPack } = state;
-  useEffect(() => {
-    if (split && !activePack && first) openPack(first, null);
-  }, [split, activePack, first, openPack]);
-
-  const list = (
+  const list = (inCard?: { onFold: () => void; side: HandSide }) => (
     <PackListView
       packs={packs}
       loaded={packsLoaded}
@@ -88,42 +96,66 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       stickerSources={stickerSources}
       sort={sort}
       onSort={setSort}
-      layout={wide && !split ? 'grid' : 'list'}
-      cardVariant={split ? 'side' : wide ? 'tall' : 'row'}
-      currentId={split ? (state.activePack?.identifier ?? null) : null}
+      layout={wide && !inCard ? 'grid' : 'list'}
+      columns={across ? 3 : 2}
+      cardVariant={inCard ? 'side' : wide ? 'tall' : 'row'}
+      currentId={inCard ? (state.activePack?.identifier ?? null) : null}
+      inCard={inCard}
     />
   );
 
-  if (split) {
-    const listSide = (
-      <View style={styles.side}>
-        {side === 'right' && <SideHandle side="right" onSwitch={() => setSide('left')} />}
-        <View style={styles.sideList}>{list}</View>
-        {side === 'left' && <SideHandle side="left" onSwitch={() => setSide('right')} />}
-      </View>
-    );
+  // Tablet across with a pack open: the pack, and all packs as a floating card on the control side.
+  if (across && state.activePack) {
+    const switchSide = () => setSide(side === 'right' ? 'left' : 'right');
+    const handle = <SideHandle side={side} onSwitch={switchSide} onToggle={() => setFolded(!folded)} folded={folded} />;
     const detail = (
       <View style={styles.detail}>
-        {state.activePack && (
-          <PackDetailView
-            pack={state.activePack}
-            packs={packs}
-            onRefresh={actions.onRefresh}
-            state={state}
-            onActivatePack={onActivatePack}
-            onNewSticker={onNewSticker}
-            onAdjustSticker={onAdjustSticker}
-            onStartSticker={onStartSticker}
-            embedded
-          />
-        )}
+        <PackDetailView
+          pack={state.activePack}
+          packs={packs}
+          onRefresh={actions.onRefresh}
+          state={state}
+          onActivatePack={onActivatePack}
+          onNewSticker={onNewSticker}
+          onAdjustSticker={onAdjustSticker}
+          onStartSticker={onStartSticker}
+        />
+      </View>
+    );
+    if (folded) {
+      return (
+        <View style={styles.row}>
+          {detail}
+          <View
+            pointerEvents="box-none"
+            style={[styles.floating, side === 'right' ? styles.floatRight : styles.floatLeft]}
+          >
+            {handle}
+          </View>
+        </View>
+      );
+    }
+    const card = (
+      <View
+        style={[
+          styles.card,
+          {
+            backgroundColor: colors.segment,
+            marginTop: insets.top + Space.md,
+            marginBottom: BOTTOM_NAV_SPACE,
+          },
+        ]}
+      >
+        {list({ onFold: () => setFolded(true), side })}
       </View>
     );
     return (
       <View style={styles.row}>
-        {side === 'left' && listSide}
+        {side === 'left' && card}
+        {side === 'left' && handle}
         {detail}
-        {side === 'right' && listSide}
+        {side === 'right' && handle}
+        {side === 'right' && card}
       </View>
     );
   }
@@ -145,12 +177,26 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     );
   }
 
-  return list;
+  return list();
 };
 
 const styles = StyleSheet.create({
-  row: { flex: 1, flexDirection: 'row' },
-  detail: { flex: 1 },
-  side: { width: SideLayout.packListWidth + SideLayout.grabWidth, flexDirection: 'row' },
-  sideList: { flex: 1 },
+  row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  detail: { flex: 1, alignSelf: 'stretch' },
+  card: {
+    width: SideLayout.packListWidth,
+    alignSelf: 'stretch',
+    marginHorizontal: Space.md,
+    borderRadius: Radii.xl,
+    overflow: 'hidden',
+  },
+  floating: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    justifyContent: 'center',
+    zIndex: 2,
+  },
+  floatRight: { right: SideLayout.foldedInset },
+  floatLeft: { left: SideLayout.foldedInset },
 });

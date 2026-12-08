@@ -10,7 +10,8 @@ import {
 } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { ArrowsDownUp, MagnifyingGlass, Plus, X } from '../../icons';
+import { ArrowsDownUp, CaretLeft, CaretRight, MagnifyingGlass, Plus, X } from '../../icons';
+import type { HandSide } from '../../app/handSide';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
@@ -68,6 +69,13 @@ interface PackListViewProps {
   cardVariant?: 'row' | 'side' | 'tall';
   /** Pack open beside the list (tablet across). */
   currentId?: string | null;
+  /** Cards per row in the "grid" layout (tablet across: 3, upright: 2). */
+  columns?: number;
+  /**
+   * Tablet across with a pack open: the list is a floating card beside it, headed "Alle Packs"
+   * with a button that folds it away (instead of the orange "Packs" header).
+   */
+  inCard?: { onFold: () => void; side: HandSide };
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({
@@ -84,12 +92,15 @@ export const PackListView: React.FC<PackListViewProps> = ({
   layout = 'list',
   cardVariant = 'row',
   currentId = null,
+  columns = 2,
+  inCard,
 }) => {
   const { colors } = useTheme();
   const [sorting, setSorting] = useState(false);
   const [listWidth, setListWidth] = useState(0);
-  // Two cards per row in the grid layout.
-  const cardWidth = layout === 'grid' && listWidth > 0 ? (listWidth - Space.lg * 2 - Space.md) / 2 : undefined;
+  // `columns` cards per row in the grid layout.
+  const cardWidth =
+    layout === 'grid' && listWidth > 0 ? (listWidth - Space.lg * 2 - Space.md * (columns - 1)) / columns : undefined;
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
   const [sharePackId, setSharePackId] = useState<string | null>(null);
@@ -128,8 +139,25 @@ export const PackListView: React.FC<PackListViewProps> = ({
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
     <View style={sharedStyles.root}>
       {/* Header colour runs behind the status bar, so its icons stay light. */}
-      <StatusBar barStyle="light-content" />
-      <View style={styles.header}>
+      {inCard ? null : <StatusBar barStyle="light-content" />}
+      {inCard ? (
+        <View style={styles.cardHeader}>
+          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Alle Packs</Text>
+          <GlassButton
+            size={ICON_BTN}
+            accessibilityLabel="Liste einklappen"
+            onPress={inCard.onFold}
+            icon={
+              inCard.side === 'right' ? (
+                <CaretRight size={ICON_SIZE} color={colors.textPrimary} weight="bold" />
+              ) : (
+                <CaretLeft size={ICON_SIZE} color={colors.textPrimary} weight="bold" />
+              )
+            }
+          />
+        </View>
+      ) : null}
+      <View style={[styles.header, inCard ? styles.hidden : null]}>
         {selection.selecting ? (
           <>
             <GlassButton
@@ -338,6 +366,15 @@ const styles = StyleSheet.create({
     maxWidth: ContentLayout.headerMaxWidth,
     alignSelf: 'center',
   },
+  cardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Space.sm,
+    paddingHorizontal: Space.lg,
+    paddingTop: Space.md,
+  },
+  cardTitle: { flex: 1, fontFamily: Fonts.bold, fontSize: FontSize.lg },
+  hidden: { display: 'none' },
   title: {
     flex: 1,
     marginLeft: Space.xs,
