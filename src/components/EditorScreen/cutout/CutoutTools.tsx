@@ -10,7 +10,7 @@ import { toggledMethod } from './cutoutMath';
 import { CutoutModeTiles, type CutoutToolKey } from './CutoutModeTiles';
 import { BrushTools } from './BrushTools';
 import { CutoutPreviewTiles } from './CutoutPreviewTiles';
-import { CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from '../editorOptions';
+import { CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
 import type { CutoutPreset, CutoutState } from './useCutout';
 
@@ -23,7 +23,6 @@ interface CutoutToolsProps {
 type CutoutTab = 'brush' | 'backdrop' | 'outline';
 
 const ICON = 15;
-const SWATCHES = PALETTE.slice(0, 6);
 
 /**
  * "Freistellen": two tools switched on and off on their own (Auto, Stift), then
@@ -130,11 +129,10 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
             value={cutout.backdropTint}
             onSelect={cutout.setBackdropTint}
             allowNone={!cutout.backdropInSticker}
-            swatches={SWATCHES.slice(0, 5)}
+            slots={6}
             size={Control.swatch}
             recent={recentColors}
             onRemember={onRememberColor}
-            recentCount={cutout.backdropInSticker ? 2 : 1}
           />
         </ToolRow>
       </ToolRows>
@@ -165,11 +163,10 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
               cutout.setOutlineColor(hex);
               if (cutout.outlinePx <= 0) cutout.setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
             }}
-            swatches={SWATCHES.slice(0, 6)}
+            slots={7}
             size={Control.swatch}
             recent={recentColors}
             onRemember={onRememberColor}
-            recentCount={2}
           />
         </ToolRow>
       </ToolRows>

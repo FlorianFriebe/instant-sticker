@@ -22,6 +22,7 @@ import { CropMasks } from './CropMasks';
 import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
+import { PipetteLayer } from './PipetteLayer';
 import { useCropGestures } from './useCropGestures';
 
 export { fitCropToAspectLock } from './cropMath';
@@ -52,6 +53,8 @@ interface CropCanvasProps {
   borderColor?: string;
   /** Still images: show this cut-out PNG instead of the media. */
   cutoutUri?: string | null;
+  /** Pipette on: touches read a colour from the picture instead of cropping. */
+  pipette?: { sample: (nx: number, ny: number) => Promise<string>; onPick: (hex: string) => void } | null;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
   subjectOutline?: { color: string; radius512: number } | null;
   /**
@@ -105,6 +108,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   onToggleTextLock,
   borderColor = '#FFFFFF',
   cutoutUri = null,
+  pipette = null,
   subjectOutline = null,
   cutoutBackdrop = null,
   brush = null,
@@ -235,6 +239,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               onStroke={brush.onStroke}
             />
           ) : null}
+
+          {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
 
           <ZoomHud
             aspectLock={aspectLock}

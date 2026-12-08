@@ -5,7 +5,7 @@ import { Control, Space } from '../../../theme';
 import type { AspectLock, NormalizedCrop } from '../../../types';
 import { ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
-import { BORDER_RULER, PALETTE } from '../editorOptions';
+import { BORDER_RULER } from '../editorOptions';
 import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
 import { FormatTiles, isFullCrop } from './FormatTiles';
@@ -123,11 +123,10 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
                 p.onSelectBorderColor(hex);
                 if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
               }}
-              swatches={PALETTE.slice(0, 6)}
+              slots={7}
               size={Control.swatch}
               recent={p.recentColors}
               onRemember={p.onRememberColor}
-              recentCount={2}
             />
           </ToolRow>
         </ToolRows>

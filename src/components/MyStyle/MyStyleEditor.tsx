@@ -8,7 +8,6 @@ import { formatNumber } from '../EditorScreen/crop/editorFormat';
 import {
   BORDER_RULER,
   CORNER_RULER,
-  PALETTE,
   TEXT_ANIMS,
   TEXT_OUTLINE_RULER,
 } from '../EditorScreen/editorOptions';
@@ -43,7 +42,7 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
       onSelect={(hex) => {
         if (hex) onSelect(hex);
       }}
-      swatches={PALETTE}
+      slots={7}
       size={Control.swatchWide}
       recent={recentColors}
       onRemember={onRememberColor}

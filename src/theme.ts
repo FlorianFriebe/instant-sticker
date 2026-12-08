@@ -49,6 +49,8 @@ export const Elevation = {
   accentGlow: '0px 6px 16px rgba(255, 97, 23, 0.35)',
   /** Ring around a handle that is being held (Trimmen, Bild für Bild). */
   handleRing: '0px 0px 0px 4px rgba(255, 97, 23, 0.35)',
+  /** Shadow under the pipette loupe, so it stands out on any picture. */
+  loupe: '0px 2px 8px rgba(0, 0, 0, 0.35)',
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */

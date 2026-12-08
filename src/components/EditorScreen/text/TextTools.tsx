@@ -13,7 +13,7 @@ import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { Text } from '../../ui/Text';
 import { ColorPanel } from '../color/ColorPanel';
 import { FontRows } from './FontRows';
-import { PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
+import { TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
 
 /** Which colour drop button is open under "Farbe". */
 export type TextColorOpen = 'color' | 'outline' | null;
@@ -30,7 +30,6 @@ interface TextToolsProps {
   stillSource: boolean;
 }
 
-const SWATCHES = PALETTE.slice(0, 7);
 const EFFECT_ICON = 17;
 
 export const TextTools: React.FC<TextToolsProps> = ({
@@ -53,7 +52,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
       onSelect={(hex) => {
         if (hex) onPick(hex);
       }}
-      swatches={SWATCHES}
+      slots={7}
       size={Control.swatch}
       recent={recentColors}
       onRemember={onRememberColor}

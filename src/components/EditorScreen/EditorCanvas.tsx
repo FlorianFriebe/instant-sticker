@@ -12,6 +12,8 @@ import { frameNumber } from './trim/trimMath';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
 import { useTapToFrame } from './crop/useTapToFrame';
+import { pickWithPipette, usePipetteOwner } from './color/pipette';
+import { usePipetteSample } from './color/usePipetteSample';
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -48,6 +50,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
   const cropTab = s.mode === 'crop' && media.textOnly !== true;
   const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
+  const pipetteOn = usePipetteOwner() !== null;
+  const pipetteSample = usePipetteSample(media, s.parkedMs ?? s.playheadMs);
 
   return (
     <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.xs }]}>
@@ -62,6 +66,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           borderStyle={cutoutShown ? 'none' : s.borderStyle}
           borderWidthPx={s.borderWidthPx}
           cutoutUri={cutoutUri}
+          pipette={pipetteOn ? { sample: pipetteSample, onPick: pickWithPipette } : null}
           subjectOutline={
             cutoutShown && outline.px > 0 ? { color: outline.color, radius512: outline.px } : null
           }

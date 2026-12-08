@@ -14,6 +14,7 @@ import com.facebook.react.bridge.ReadableMap
 import com.frieb.wasticker.StickerCaptureWatcherService
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.capture.ScreenshotApps
+import com.frieb.wasticker.media.ColorSampler
 import com.frieb.wasticker.media.GalleryMediaQuery
 import com.frieb.wasticker.media.GalleryThumbnails
 import com.frieb.wasticker.media.MediaInspector
@@ -196,6 +197,13 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     async(promise, "STILL_ERR") {
       val file = StillFrame.write(reactContext, Uri.parse(uriString), kind, atMs.toLong())
       MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
+  /** Editor pipette: colour of the photo [uriString] at [nx], [ny] (0..1) as "#RRGGBB". */
+  @ReactMethod
+  fun sampleColor(uriString: String, nx: Double, ny: Double, promise: Promise) =
+    async(promise, "SAMPLE_ERR") {
+      ColorSampler.sample(reactContext, Uri.parse(uriString), nx, ny)
     }
 
   /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
