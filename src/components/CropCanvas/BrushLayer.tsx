@@ -1,9 +1,9 @@
-import React, { useRef, useState } from "react";
-import { type GestureResponderEvent, StyleSheet, View } from "react-native";
-import Svg, { Polygon, Polyline } from "react-native-svg";
-import { Colors } from "../../theme";
-import type { BrushStroke } from "../../types";
-import type { Box } from "./cropMath";
+import React, { useRef, useState } from 'react';
+import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
+import Svg, { Polygon, Polyline } from 'react-native-svg';
+import { Colors } from '../../theme';
+import type { BrushStroke } from '../../types';
+import type { Box } from './cropMath';
 
 interface BrushLayerProps {
   imgBox: Box;
@@ -11,7 +11,7 @@ interface BrushLayerProps {
   brushSize: number;
   erase: boolean;
   /** "Kreis": the finger draws a ring; its inside is filled (`area`) or searched for the subject (`subject`). */
-  lasso: "area" | "subject" | null;
+  lasso: 'area' | 'subject' | null;
   /** Finished strokes not yet baked into the cut-out PNG. */
   pendingStrokes: BrushStroke[];
   onStroke: (stroke: BrushStroke) => void;
@@ -21,7 +21,7 @@ interface BrushLayerProps {
 const MIN_STEP = 2;
 /** Width of the ring line while drawing "Kreis" (dp). */
 const LASSO_LINE = 3;
-const LASSO_DASH = "8 6";
+const LASSO_DASH = '8 6';
 
 /** Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image. */
 export const BrushLayer: React.FC<BrushLayerProps> = ({
@@ -57,17 +57,10 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
     setLive([]);
     if (p.length < 2) return;
     const norm = p.map((v, i) =>
-      i % 2 === 0
-        ? (v - imgBox.left) / Math.max(1, imgBox.width)
-        : (v - imgBox.top) / Math.max(1, imgBox.height),
+      i % 2 === 0 ? (v - imgBox.left) / Math.max(1, imgBox.width) : (v - imgBox.top) / Math.max(1, imgBox.height)
     );
     if (lasso && p.length >= 6) {
-      onStroke({
-        erase: false,
-        radius: LASSO_LINE / 2 / longSide,
-        points: norm,
-        mode: lasso,
-      });
+      onStroke({ erase: false, radius: LASSO_LINE / 2 / longSide, points: norm, mode: lasso });
       return;
     }
     if (lasso) return;
@@ -76,12 +69,8 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
 
   const toScreen = (s: BrushStroke) =>
     s.points
-      .map((v, i) =>
-        i % 2 === 0
-          ? imgBox.left + v * imgBox.width
-          : imgBox.top + v * imgBox.height,
-      )
-      .join(",");
+      .map((v, i) => (i % 2 === 0 ? imgBox.left + v * imgBox.width : imgBox.top + v * imgBox.height))
+      .join(',');
 
   const ring = (key: string, pts: string) => (
     <Polygon
@@ -128,23 +117,21 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
     >
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
         <Svg style={StyleSheet.absoluteFill}>
-          {pendingStrokes.map((s, i) =>
-            s.mode === "area" || s.mode === "subject"
-              ? ring(`p${i}`, toScreen(s))
-              : line(`p${i}`, toScreen(s), s.radius * 2 * longSide, s.erase),
-          )}
-          {live.length >= 2 && lasso
-            ? ring("live", live.join(","))
-            : live.length >= 2
-              ? line(
-                  "live",
-                  live.length === 2
-                    ? `${live[0]},${live[1]} ${live[0]! + 0.1},${live[1]}`
-                    : live.join(","),
-                  brushSize,
-                  erase,
-                )
-              : null}
+        {pendingStrokes.map((s, i) =>
+          s.mode === 'area' || s.mode === 'subject'
+            ? ring(`p${i}`, toScreen(s))
+            : line(`p${i}`, toScreen(s), s.radius * 2 * longSide, s.erase)
+        )}
+        {live.length >= 2 && lasso
+          ? ring('live', live.join(','))
+          : live.length >= 2
+          ? line(
+              'live',
+              live.length === 2 ? `${live[0]},${live[1]} ${live[0]! + 0.1},${live[1]}` : live.join(','),
+              brushSize,
+              erase
+            )
+          : null}
         </Svg>
       </View>
     </View>

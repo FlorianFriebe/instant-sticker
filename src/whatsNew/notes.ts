@@ -204,4 +204,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ruhiger: keine Zoom-Knöpfe und Hinweise mehr, Doppeltipp zoomt zurück',
     ],
   },
+  {
+    id: 26,
+    date: '2026-12-08',
+    items: [
+      'Freistellen: neues Werkzeug „Kreis“, nur den Rand malen',
+      'Kreis findet das Motiv darin oder nimmt die ganze Fläche',
+      'Pinsel-Knöpfe und Vorher-Auge liegen unten im Werkzeug-Bereich, nicht im Bild',
+    ],
+  },
 ];
