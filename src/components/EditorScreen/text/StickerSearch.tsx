@@ -25,7 +25,7 @@ interface StickerSearchProps {
 }
 
 /** Rows of the result grid; it scrolls sideways, never up and down (sheets grow, they don't scroll). */
-const ROWS = 4;
+const ROWS = 2;
 const CELL = 44;
 const ICON = 16;
 type Category = 'recent' | number;
