@@ -1,6 +1,7 @@
 /**
  * Strip of everything on the sticker (texts, emoji stickers, every pen line), shown in
- * Text, Stift and Sticker. Tap selects (and switches to the element's sub-tab), × deletes.
+ * Text, Stift and Sticker. Tap selects (and switches to the element's sub-tab), × deletes;
+ * next to a selected text or sticker sit the chain and the scissor (cut at the picture's edge).
  */
 import React from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
@@ -10,6 +11,7 @@ import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, MemeFonts, Radii, Space } from '../../../theme';
 import { EditorButton } from '../../ui';
 import { Text } from '../../ui/Text';
+import { ScissorIcon } from '../ToolIcons';
 import type { CanvasElement } from './elementList';
 
 interface ElementStripProps {
@@ -23,6 +25,9 @@ interface ElementStripProps {
   /** Chain of the selected text or emoji: closed = it only grows evenly. */
   locked: boolean;
   onToggleLock: () => void;
+  /** Scissor of the selected text or emoji: on = cut off at the picture's edge. */
+  clipped: boolean;
+  onToggleClip: () => void;
   /** "+" at the end (Text: a new text); none = no button. */
   onAdd?: () => void;
   addLabel?: string;
@@ -41,6 +46,8 @@ export function ElementStrip({
   onRemove,
   locked,
   onToggleLock,
+  clipped,
+  onToggleClip,
   onAdd,
   addLabel,
 }: ElementStripProps) {
@@ -108,6 +115,16 @@ export function ElementStrip({
                 accessibilityLabel="Seitenverhältnis halten"
                 icon={(c) => (locked ? <LinkSimple size={16} color={c} weight="bold" /> : <LinkSimpleBreak size={16} color={c} weight="bold" />)}
                 onPress={onToggleLock}
+              />
+            ) : null}
+            {on && el.kind !== 'line' ? (
+              <EditorButton
+                square
+                selected={clipped}
+                role="switch"
+                accessibilityLabel={clipped ? 'Am Bildrand abgeschnitten' : 'Ganz zeigen, auch über den Bildrand'}
+                icon={(c) => <ScissorIcon size={16} color={c} crossed={!clipped} />}
+                onPress={onToggleClip}
               />
             ) : null}
           </React.Fragment>

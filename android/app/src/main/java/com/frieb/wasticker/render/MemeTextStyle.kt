@@ -112,7 +112,9 @@ data class MemeTextItem(
   /** Clockwise rotation in degrees around the box centre. */
   val rotation: Float = 0f,
   val imageUri: String? = null,
-  val image: Bitmap? = null
+  val image: Bitmap? = null,
+  /** "Schere": cut off at the picture's edge (with its rounding) instead of reaching past it. */
+  val clip: Boolean = false
 ) {
   /** Width and height the text is laid out in (fractions of the image). */
   fun layoutSize(): TextStretch {

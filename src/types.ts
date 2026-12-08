@@ -70,6 +70,11 @@ export interface MemeTextItem {
    * (keeping its shape) instead of `text`.
    */
   image?: string;
+  /**
+   * "Schere": true = cut off at the picture's edge (with its rounding); missing or
+   * false = whole, it may reach past the picture into the free sticker area.
+   */
+  clip?: boolean;
 }
 
 /**

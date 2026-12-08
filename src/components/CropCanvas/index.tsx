@@ -229,6 +229,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {/* Above the crop gestures so the texts can be grabbed in text mode. */}
           <MemeTextLayer
             cropPx={cropPx}
+            cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio}
             texts={texts}
             layouts={textLayouts}
             selectedId={selectedTextId}

@@ -16,6 +16,7 @@ describe('ElementStrip', () => {
   it('selects any element and deletes the selected one with ×', async () => {
     const onSelect = jest.fn();
     const onRemove = jest.fn();
+    const onToggleClip = jest.fn();
     await render(
       <ThemeProvider>
         <ElementStrip
@@ -26,6 +27,8 @@ describe('ElementStrip', () => {
           onRemove={onRemove}
           locked
           onToggleLock={() => {}}
+          clipped={false}
+          onToggleClip={onToggleClip}
         />
       </ThemeProvider>
     );
@@ -36,6 +39,9 @@ describe('ElementStrip', () => {
     await fireEvent.press(screen.getByLabelText('Sticker 😺 löschen'));
     expect(onRemove).toHaveBeenCalledWith(elements[1]);
     expect(screen.getByLabelText('Seitenverhältnis halten')).toBeTruthy();
+    // New layers stay whole; the scissor cuts them at the picture's edge.
+    await fireEvent.press(screen.getByLabelText('Ganz zeigen, auch über den Bildrand'));
+    expect(onToggleClip).toHaveBeenCalled();
   });
 });
 

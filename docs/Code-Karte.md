@@ -108,7 +108,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditorTopBar.tsx` – Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
 - `ToolDial.tsx` – Row of round tool buttons, each with its name and current value.
-- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon) and "Kontur" (RingIcon).
+- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon) and the "Schere" switch (ScissorIcon, plain or crossed out).
 - `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.

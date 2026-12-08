@@ -131,6 +131,23 @@ class WebpStickerEngineRenderTest {
   }
 
   @Test
+  fun scissorCutsTheTextAtThePictureEdge() {
+    // Wide picture: it fills the middle band, free sticker area above and below.
+    val blue = Color.rgb(20, 60, 230)
+    fun banner(clip: Boolean) = MemeTextItem(
+      text = "HALLO",
+      style = MemeTextStyle(shape = TextShapes.BANNER, shapeColor = blue, outlinePx = 0f),
+      box = MemeTextBox(0.5f, 0.05f, 0.6f, 0.3f),
+      clip = clip
+    )
+    fun blueAbove(out: Bitmap) = (0 until 512).sumOf { x -> (0 until 120).count { y -> out.getPixel(x, y) == blue } }
+    val whole = render(source(400, 200), spec().copy(texts = listOf(banner(false))))
+    val cut = render(source(400, 200), spec().copy(texts = listOf(banner(true))))
+    assertTrue("whole text reaches past the picture", blueAbove(whole) > 0)
+    assertEquals("cut text stays inside the picture", 0, blueAbove(cut))
+  }
+
+  @Test
   fun paintStrokeIsDrawnOverTheImage() {
     val line = PaintStroke(Color.WHITE, 0.05f, floatArrayOf(0.1f, 0.5f, 0.9f, 0.5f))
     val out = render(source(400, 400), spec().copy(strokes = listOf(line)))

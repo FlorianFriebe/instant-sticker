@@ -54,7 +54,8 @@ internal fun ReadableMap.memeTextStyle(): MemeTextStyle {
 
 /**
  * One meme text: `text`, box `x`, `y`, `w`, `h`, optional `stretchW`/`stretchH`, rotation `r` (degrees)
- * and the style keys; with `image` (a uri) the layer is that picture instead of text.
+ * and the style keys; with `image` (a uri) the layer is that picture instead of text; `clip`
+ * cuts it off at the picture's edge.
  */
 internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
   text = optString("text") ?: "",
@@ -71,7 +72,8 @@ internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
     null
   },
   rotation = optFloat("r", 0f),
-  imageUri = optString("image")?.takeIf { it.isNotBlank() }
+  imageUri = optString("image")?.takeIf { it.isNotBlank() },
+  clip = optBool("clip", false)
 )
 
 /** The `memeTexts` array; texts without visible characters (and no picture) are left out. */

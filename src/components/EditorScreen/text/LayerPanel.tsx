@@ -56,6 +56,10 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
           onToggleLock={() => {
             if (selected) texts.toggleLock(selected.id);
           }}
+          clipped={selected?.clip === true}
+          onToggleClip={() => {
+            if (selected) texts.toggleClip(selected.id);
+          }}
           onAdd={tab === 'text' && texts.canAdd ? texts.add : undefined}
           addLabel="Text hinzufügen"
         />

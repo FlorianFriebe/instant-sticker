@@ -98,8 +98,9 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   `swatches` (z. B. Video-Hintergrund). Eckig (`Radii.swatch`), gewählt = Ring in `colors.selection`.
   Text- und Konturfarbe sind Aufklapp-Knöpfe nebeneinander; das Feld klappt darunter auf.
 - **Elemente auf dem Sticker:** `ElementStrip` (Texte, Emoji-Sticker, jede Linie) steht in Text, Stift und Sticker;
-  das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis).
-- **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
+  das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis) und die Schere
+  (`MemeTextItem.clip`: an der Bildkante samt Rundung abschneiden; neu = ganz, darf in die freie Sticker-Fläche ragen).
+- **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`), „Kontur“ (`RingIcon`) und „Schere“ (`ScissorIcon`) aus `ToolIcons.tsx`.
 - **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
   nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %

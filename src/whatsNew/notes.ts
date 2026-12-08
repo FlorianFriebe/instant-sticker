@@ -313,4 +313,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Farben: 7 eigene Felder und Pipette, lange drücken ändert ein Feld'],
   },
+  {
+    id: 41,
+    date: '2026-12-08',
+    items: ['Schere bei Text und Sticker: an der Bildkante abschneiden oder ganz zeigen'],
+  },
 ];
