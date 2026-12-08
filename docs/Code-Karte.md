@@ -213,7 +213,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PreviewPopup.tsx` – Floating chat preview (tablet): opens from the "Vorschau" button or line and stays open while the settings change; only × or a swipe down closes it.
 - `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
 - `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
-- `SideRail.tsx` – Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, "Mein Stil", the editor tabs (icon over name), and undo / redo at the bottom.
+- `SideRail.tsx` – Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, home, "Mein Stil", the editor tabs (icon over name), and undo / redo at th…
 - `editorFrame.ts` – Which editor layout fits the window: phone sheet, tablet side panel (across) or wide sheet (upright).
 - `useChatPreview.ts` – Chat preview (tablet): the real sticker, rendered natively a moment after the last change, so the user sees it at phone-chat size.
 - `useWideEditor.ts` – State of the tablet editor: which layout fits the window, the control side, the folded side panel (folds itself while a text is typed) and the floating chat …
@@ -353,7 +353,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
-- `SideHandle.tsx` – Vertical handle on the inner edge of a tablet side panel (editor tools, pack list).
+- `SideHandle.tsx` – Vertical handle on the inner edge of a tablet side panel (editor tools, pack list): a small white tab fixed to the panel, half over the image.
 - `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
 - `StickerFangIcon.tsx` – Sticker-Fang symbol (S2): a sticker with a peeled corner and a lightning bolt.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
@@ -365,6 +365,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `index.ts` – Shared building blocks of the redesign.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
 - `sheetMath.ts` – Pure gesture maths of `BottomSheet`, usable on the UI thread and in tests.
+- `sideHandleMath.ts` – What letting go of the side-panel handle does: move the panel across, fold it in or out, or nothing.
 
 ### `src/emoji/`
 
