@@ -319,7 +319,8 @@ internal object StickerCalls {
           CutoutGeometry.BrushStroke(
             erase = m.getBoolean("erase"),
             radius = m.getDouble("radius").toFloat(),
-            points = FloatArray(pts.size()) { j -> pts.getDouble(j).toFloat() }
+            points = FloatArray(pts.size()) { j -> pts.getDouble(j).toFloat() },
+            mode = if (m.hasKey("mode")) m.getString("mode") ?: CutoutGeometry.MODE_LINE else CutoutGeometry.MODE_LINE
           )
         )
       }

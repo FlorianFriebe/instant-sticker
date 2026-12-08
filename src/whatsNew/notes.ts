@@ -214,4 +214,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Text-Effekte mit Symbolen, Stift zeigt seine Dicke als Punkt am Regler'],
   },
+  {
+    id: 28,
+    date: '2026-12-08',
+    items: [
+      'Freistellen: neues Werkzeug „Kreis“, nur den Rand malen',
+      'Kreis findet das Motiv darin oder nimmt die ganze Fläche',
+      'Pinsel-Knöpfe und Vorher-Auge liegen unten im Werkzeug-Bereich, nicht im Bild',
+    ],
+  },
 ];

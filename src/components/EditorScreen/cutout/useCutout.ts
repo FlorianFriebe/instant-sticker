@@ -11,7 +11,9 @@ export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
  */
 export type CutoutMethod = 'auto' | 'adjust' | 'manual';
 /** Brush on the canvas: paint the original back in, or clear it. */
-export type BrushTool = 'keep' | 'erase';
+export type BrushTool = 'keep' | 'erase' | 'lasso';
+/** "Kreis": find the subject inside the ring, or keep the whole area. */
+export type LassoKind = 'subject' | 'area';
 
 
 /**
@@ -35,6 +37,7 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   const [backdropInSticker, setBackdropInStickerState] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
   const [brushTool, setBrushTool] = useState<BrushTool>('keep');
+  const [lassoKind, setLassoKind] = useState<LassoKind>('subject');
   const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
   const [strokes, setStrokes] = useState<BrushStroke[]>([]);
   /** Strokes already baked into `refinedUri`. */
@@ -192,6 +195,8 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     setShowOriginal,
     brushTool,
     setBrushTool,
+    lassoKind,
+    setLassoKind,
     /** Canvas acts as a brush ("Auto + Pinsel" or "Selbst"). */
     brushing: activeUri !== null && method !== 'auto',
     brushSize,

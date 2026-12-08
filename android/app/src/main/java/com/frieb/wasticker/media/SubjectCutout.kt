@@ -224,7 +224,7 @@ object SubjectCutout {
     val w = result.width
     val h = result.height
 
-    val needsOriginal = strokes.any { !it.erase }
+    val needsOriginal = strokes.any { !it.erase || it.mode != CutoutGeometry.MODE_LINE }
     val original: Bitmap? = if (needsOriginal) {
       val decoded = MediaFrames.decodeOrientedBitmap(context, sourceUri)
         ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
@@ -246,6 +246,10 @@ object SubjectCutout {
     for (stroke in strokes) {
       val px = CutoutGeometry.strokePixels(stroke.points, w, h)
       if (px.size < 2) continue
+      if (stroke.mode != CutoutGeometry.MODE_LINE) {
+        applyRing(context, canvas, original, px, stroke, baseFile, w, h)
+        continue
+      }
       val path = Path().apply {
         moveTo(px[0], px[1])
         // A single tap still leaves a round dot.
@@ -269,6 +273,92 @@ object SubjectCutout {
     result.recycle()
     return out
   }
+
+  /**
+   * "Kreis": fills the ring with the original picture ("area"), or only the subject the
+   * segmenter finds inside the ring ("subject"; falls back to the area when it finds none).
+   * The segmenter result is cached per ring, because every refine replays all strokes.
+   */
+  private fun applyRing(
+    context: Context,
+    canvas: Canvas,
+    original: Bitmap?,
+    px: FloatArray,
+    stroke: CutoutGeometry.BrushStroke,
+    baseFile: File,
+    w: Int,
+    h: Int
+  ) {
+    val src = original ?: return
+    val box = CutoutGeometry.ringBox(px, w, h) ?: return
+    val bw = box[2] - box[0]
+    val bh = box[3] - box[1]
+    val ring = Path().apply {
+      moveTo(px[0] - box[0], px[1] - box[1])
+      var i = 2
+      while (i + 1 < px.size) {
+        lineTo(px[i] - box[0], px[i + 1] - box[1])
+        i += 2
+      }
+      close()
+    }
+    val mask = Bitmap.createBitmap(bw, bh, Bitmap.Config.ARGB_8888)
+    val mc = Canvas(mask)
+    mc.drawPath(ring, Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL })
+    if (stroke.mode == CutoutGeometry.MODE_SUBJECT) {
+      val key = baseFile.name + ":" + stroke.points.joinToString(",")
+      val subject = ringSubject(context, src, box, hash(key))
+      if (subject != null) {
+        mc.drawBitmap(subject, 0f, 0f, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_IN) })
+        subject.recycle()
+      }
+    }
+    // Mask now holds the alpha to replace; give it the original's colours there.
+    mc.drawBitmap(
+      src,
+      Rect(box[0], box[1], box[2], box[3]),
+      Rect(0, 0, bw, bh),
+      Paint().apply {
+        xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+      }
+    )
+    val x = box[0].toFloat()
+    val y = box[1].toFloat()
+    if (stroke.erase) {
+      canvas.drawBitmap(mask, x, y, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) })
+    } else {
+      canvas.drawBitmap(mask, x, y, Paint().apply { xfermode = PorterDuffXfermode(PorterDuff.Mode.DST_OUT) })
+      canvas.drawBitmap(mask, x, y, Paint())
+    }
+    mask.recycle()
+  }
+
+  /** Subject inside [box] of [src] (alpha = subject), cached as a PNG; null when none is found. */
+  private fun ringSubject(context: Context, src: Bitmap, box: IntArray, key: String): Bitmap? {
+    val dir = File(context.cacheDir, "cutouts").apply { mkdirs() }
+    val file = File(dir, "ring_$key.png")
+    if (file.exists()) BitmapFactory.decodeFile(file.absolutePath)?.let { return it }
+    val part = Bitmap.createBitmap(src, box[0], box[1], box[2] - box[0], box[3] - box[1])
+    val segmenter = try {
+      SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
+    } catch (e: Exception) {
+      part.recycle()
+      return null
+    }
+    return try {
+      val fg = Tasks.await(segmenter.process(InputImage.fromBitmap(part, 0)), RING_TIMEOUT_S, TimeUnit.SECONDS)
+        .foregroundBitmap ?: return null
+      FileOutputStream(file).use { fg.compress(Bitmap.CompressFormat.PNG, 100, it) }
+      fg
+    } catch (e: Exception) {
+      null
+    } finally {
+      segmenter.close()
+      part.recycle()
+    }
+  }
+
+  private const val RING_TIMEOUT_S = 30L
 
   private fun strokePaint() = Paint(Paint.ANTI_ALIAS_FLAG).apply {
     style = Paint.Style.STROKE
