@@ -103,7 +103,9 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
   nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
-  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`).
+  der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`). Alles, was nicht in den
+  Sticker kommt (auch die abgerundeten Ecken), ist auf der Arbeitsfläche abgedunkelt (`CropMasks`); mit welcher Rundung
+  ein neuer Sticker startet, steht in den Einstellungen (`useCornerStart`).
 - **Mein Stil** (`MyStyle/MyStyleEditor.tsx`) nutzt genau diese Bausteine: jeder Stil-Teil (`StylePart`) hat dort
   seinen Regler; ein neuer Teil braucht Eintrag in `myStyle.ts`, Regler im Editor und Wirkung in `stylePreviewMath.ts`.
 - **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.

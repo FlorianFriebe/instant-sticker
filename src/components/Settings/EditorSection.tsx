@@ -1,6 +1,9 @@
-/** Settings section "EDITOR": start/end detection for screen recordings, "Mein Stil" and the tablet control side. */
+/** Settings section "EDITOR": "Mein Stil", the rounding new stickers start with, start/end detection and the tablet control side. */
 import React from 'react';
 import { ArrowsClockwise, ArrowsLeftRight, CaretRight, Star } from '../../icons';
+import { CornerIcon } from '../EditorScreen/ToolIcons';
+import { useCornerStart } from '../EditorScreen/crop/cornerStart';
+import { CornerStartRow } from './CornerStartRow';
 import { useHandSide } from '../../app/handSide';
 import { useTheme } from '../../ThemeContext';
 import { useAutoLoopSetting } from '../EditorScreen/trim/autoLoopSetting';
@@ -18,6 +21,7 @@ export const EditorSection: React.FC<EditorSectionProps> = ({ hasStyle, onOpenMy
   const iconColor = colors.textPrimary;
   const [autoLoopOn, setAutoLoopOn] = useAutoLoopSetting();
   const [side, setSide] = useHandSide();
+  const [cornerStart, setCornerStart] = useCornerStart();
   return (
     <SettingsSection label="EDITOR">
       <SettingsRow
@@ -30,6 +34,12 @@ export const EditorSection: React.FC<EditorSectionProps> = ({ hasStyle, onOpenMy
         }
         right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
         onPress={onOpenMyStyle}
+      />
+      <SettingsDivider />
+      <CornerStartRow
+        icon={<CornerIcon size={18} color={iconColor} />}
+        value={cornerStart}
+        onChange={setCornerStart}
       />
       <SettingsDivider />
       <SettingsRow

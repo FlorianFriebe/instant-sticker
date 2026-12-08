@@ -27,6 +27,7 @@ import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
 import type { TrimTab } from './trim/TrimTools';
 import type { TrimEdge } from './trim/TrimStrip';
+import { useStartCorner } from './crop/useStartCorner';
 
 const MAX_RECENT_COLORS = 3;
 
@@ -56,6 +57,7 @@ export function useEditorSettings(media: LoadedMedia) {
   const [autoCropDone, setAutoCropDone] = useState(textOnly);
 
   const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(textOnly ? 0 : 0.105);
+  useStartCorner(textOnly, setCornerRadiusRatio);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
   const [borderWidthPx, setBorderWidthPx] = useState(0);
   const [borderColor, setBorderColor] = useState('#FFFFFF');
