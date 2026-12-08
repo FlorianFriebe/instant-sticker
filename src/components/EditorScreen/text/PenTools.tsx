@@ -6,7 +6,7 @@ import { ArrowCounterClockwise, Trash } from '../../../icons';
 import { Control, Radii } from '../../../theme';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
-import { PALETTE, PEN_RULER } from '../editorOptions';
+import { PEN_RULER } from '../editorOptions';
 
 interface PenToolsProps {
   penColor: string;
@@ -22,7 +22,6 @@ interface PenToolsProps {
 
 const ICON = 15;
 /** Fewer squares than on a row of its own, so the last own colours still fit beside the label. */
-const SWATCHES = PALETTE.slice(0, 5);
 
 export const PenTools: React.FC<PenToolsProps> = ({
   penColor,
@@ -58,11 +57,10 @@ export const PenTools: React.FC<PenToolsProps> = ({
         onSelect={(hex) => {
           if (hex) onSelectPenColor(hex);
         }}
-        swatches={SWATCHES}
+        slots={7}
         size={Control.swatch}
         recent={recentColors}
         onRemember={onRememberColor}
-        recentCount={2}
       />
     </ToolRow>
     <ToolRow label="Zurück">
