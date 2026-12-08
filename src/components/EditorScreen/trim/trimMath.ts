@@ -109,3 +109,21 @@ export function cutoutPreviewMs(startMs: number, endMs: number): number {
   const mid = (Math.max(0, startMs) + Math.max(startMs, endMs)) / 2;
   return Math.round(Math.round(mid / FRAME_MS) * FRAME_MS);
 }
+
+/** Seconds with one decimal and a comma, without unit: 3200 → "3,2". */
+function sec(ms: number): string {
+  return (Math.max(0, ms) / 1000).toFixed(1).replace('.', ',');
+}
+
+/** Row under the trim strip: 400, 3200 → "0,4 – 3,2 s · 2,8 s". */
+export function rangeLabel(startMs: number, endMs: number): string {
+  return `${sec(startMs)} – ${sec(endMs)} s · ${sec(endMs - startMs)} s`;
+}
+
+/**
+ * Left edge of the "Anfang | Ende" buttons centred on the playhead at `x`,
+ * kept inside a strip of `width` (both buttons together are `boxWidth` wide).
+ */
+export function cutBoxLeft(x: number, boxWidth: number, width: number): number {
+  return clamp(x - boxWidth / 2, 0, Math.max(0, width - boxWidth));
+}
