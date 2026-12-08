@@ -59,3 +59,12 @@ export function hexToPicker(hex: string): { hue: number; shade: number } {
   const { h, l } = hexToHsl(hex);
   return { hue: h, shade: 1 - l };
 }
+
+/** True when dark marks (icons, text) read better on this colour than white ones. */
+export function isLightColor(hex: string): boolean {
+  const n = normalizeHex(hex) ?? '#000000';
+  const r = parseInt(n.slice(1, 3), 16) / 255;
+  const g = parseInt(n.slice(3, 5), 16) / 255;
+  const b = parseInt(n.slice(5, 7), 16) / 255;
+  return 0.299 * r + 0.587 * g + 0.114 * b > 0.6;
+}
