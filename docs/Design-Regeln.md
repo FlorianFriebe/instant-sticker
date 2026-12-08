@@ -80,12 +80,14 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
   `Control.swatch` 24 / `swatchWide` 28, `Radii.control` 10, `Radii.swatch` 6; Farben `control`, `controlOn`,
   `controlOnText`, `selection` (hell und dunkel in `tokens/colors.ts`).
 - Eine Knopfform: grau, gewählt dunkel (hell) bzw. weiß (dunkel). Keine gemischten Kacheln, Pillen und Segmente in einem Tab.
+- Wo Symbole allein unklar wären (Text-Effekte), steht das Symbol über einem kurzen Wort: `EditorButton stacked` (`Control.tallHeight` 48).
 - Jede Reihe beginnt mit einem kleinen grauen Wort. Aufklapp-Knöpfe zeigen ihren Wert und klappen ihr Feld direkt darunter auf.
 - Farbfelder sind eckig; die zuletzt genutzten eigenen Farben stehen immer sichtbar hinter einem Strich, dann „+“.
 
 ### ScrubRuler (alle Zahlenwerte)
 
 - Im Editor mit `compact`: die Skala liegt im grauen Knopffeld, der Wert steht rechts daneben.
+  `valueView` zeigt statt der Zahl etwas Sichtbares (Stift: ein Punkt in echter Dicke und Farbe).
 
 - Die orange Nadel steht fest in der Mitte, die Skala gleitet unter dem Finger.
 - Jeder Schritt ist ein Teilstrich (`tick`), jede fünfte Linie ist lang.

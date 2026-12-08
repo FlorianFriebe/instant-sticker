@@ -108,6 +108,8 @@ export const Control = {
   swatchWide: 28,
   /** Element chips above Text / Stift / Sticker (a bit taller for the orange ring). */
   chipHeight: 36,
+  /** Stacked EditorButton: icon above a short word. */
+  tallHeight: 48,
 } as const;
 
 /** Font sizes in use across the app (dp). */

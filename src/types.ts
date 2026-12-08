@@ -174,6 +174,8 @@ export type LookFilter = 'none' | 'bw' | 'sepia' | 'warm' | 'fade' | 'vivid';
 /** "Look": filter plus brightness / contrast / saturation in % (-50..50, 0 = unchanged). */
 export interface LookSettings {
   filter: LookFilter;
+  /** How strongly the filter applies, 0–100 % (missing = 100). */
+  strength?: number;
   brightness: number;
   contrast: number;
   saturation: number;

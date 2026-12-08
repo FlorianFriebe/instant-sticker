@@ -150,7 +150,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/look/`
 
-- `LookTools.tsx` – "Look": filter tiles, or Helligkeit / Kontrast / Sättigung on a ruler.
+- `LookTools.tsx` – "Look": filter tiles with their strength, or Helligkeit / Kontrast / Sättigung on a ruler.
 - `paintMath.ts` – Pen strokes follow the photo when it is turned or mirrored.
 - `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out.
 
