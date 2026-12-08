@@ -119,7 +119,7 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
   const animated = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
 
   return (
-    <Animated.View onLayout={onLayout} style={[style, animated]}>
+    <Animated.View onLayout={onLayout} style={[styles.width, style, animated]}>
       <GestureDetector gesture={grab}>
         <View
           accessible
@@ -139,6 +139,8 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
 }
 
 const styles = StyleSheet.create({
+  // Phones: full width. Tablets and wide windows: centred, no wider than a large phone.
+  width: { width: '100%', maxWidth: SheetLayout.maxWidth, alignSelf: 'center' },
   sheet: {
     borderTopLeftRadius: Radii.sheet,
     borderTopRightRadius: Radii.sheet,

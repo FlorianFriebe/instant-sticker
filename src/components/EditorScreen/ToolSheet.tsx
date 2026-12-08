@@ -30,6 +30,8 @@ interface ToolSheetProps {
   toolsHeight?: number;
   /** Shown at the right end of the handle strip (tablet: "Vorschau"). */
   accessory?: React.ReactNode;
+  /** Below the tools (tablet upright: undo and "Weiter"). */
+  footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -50,6 +52,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   direction,
   toolsHeight = EditorLayout.toolsHeight,
   accessory,
+  footer,
   children,
 }) => {
   // Height of the tools, gliding when another tab (or sub-tab) is taller or shorter. -1 = not measured yet.
@@ -127,6 +130,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
             </TabContent>
           </View>
         </Animated.View>
+        {footer}
       </Animated.View>
       <View pointerEvents="none" style={[styles.filler, { backgroundColor: colors.sheet }]} />
     </Animated.View>

@@ -15,8 +15,10 @@ interface EditorTopBarProps {
   onRedo: () => void;
   /** Star: "Mein Stil" menu. */
   onStyle: () => void;
-  /** Left-handed (tablet upright): "Fertig" on the left, undo on the right. */
+  /** Left-handed (tablet upright): back on the right, the star on the left. */
   mirrored?: boolean;
+  /** Tablet upright: undo and "Weiter" sit at the bottom of the sheet; only back and the star stay here. */
+  slim?: boolean;
 }
 
 /** Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below. */
@@ -29,6 +31,7 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
   onRedo,
   onStyle,
   mirrored = false,
+  slim = false,
 }) => {
   const { colors } = useTheme();
   const step = (label: string, on: boolean, onPress: () => void, icon: React.ReactNode) => (
@@ -51,8 +54,10 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
           size={44}
           style={{ backgroundColor: colors.card }}
         />
-        {step('Rückgängig', canUndo, onUndo, <ArrowArcLeft size={20} color={colors.textPrimary} weight="bold" />)}
-        {step('Wiederholen', canRedo, onRedo, <ArrowArcRight size={20} color={colors.textPrimary} weight="bold" />)}
+        {!slim &&
+          step('Rückgängig', canUndo, onUndo, <ArrowArcLeft size={20} color={colors.textPrimary} weight="bold" />)}
+        {!slim &&
+          step('Wiederholen', canRedo, onRedo, <ArrowArcRight size={20} color={colors.textPrimary} weight="bold" />)}
       </View>
       <View style={styles.right}>
         <GlassButton
@@ -62,16 +67,15 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
           size={44}
           style={{ backgroundColor: colors.card }}
         />
-        <Pressable
-          onPress={onDone}
-          accessibilityRole="button"
-          style={({ pressed }) => [
-            styles.done,
-            { backgroundColor: pressed ? colors.accentPressed : colors.accent },
-          ]}
-        >
-          <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
-        </Pressable>
+        {!slim && (
+          <Pressable
+            onPress={onDone}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.done, { backgroundColor: pressed ? colors.accentPressed : colors.accent }]}
+          >
+            <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
+          </Pressable>
+        )}
       </View>
     </View>
   );

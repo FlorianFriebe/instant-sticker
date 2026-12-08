@@ -24,6 +24,7 @@ import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
 import { PreviewPopup } from './wide/PreviewPopup';
+import { SheetActions } from './wide/SheetActions';
 import { SidePanel } from './wide/SidePanel';
 import { useWideEditor } from './wide/useWideEditor';
 
@@ -164,6 +165,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onRedo={s.history.redo}
             onStyle={s.myStyle.openMenu}
             mirrored={wide.frame === 'tall' && wide.side === 'left'}
+            slim={wide.frame === 'tall'}
           />
           {canvas}
         </>
@@ -184,6 +186,18 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           onToolsHeight={sheet.onToolsHeight}
           direction={toolDirection}
           toolsHeight={wide.frame === 'tall' ? WideEditor.sheetToolsHeight : undefined}
+          footer={
+            wide.frame === 'tall' ? (
+              <SheetActions
+                canUndo={s.history.canUndo}
+                canRedo={s.history.canRedo}
+                onUndo={s.history.undo}
+                onRedo={s.history.redo}
+                onDone={ex.openPreview}
+                mirrored={wide.side === 'left'}
+              />
+            ) : undefined
+          }
           accessory={
             wide.frame === 'tall' ? (
               <EditorButton
