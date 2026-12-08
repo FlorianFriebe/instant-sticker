@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from '../../icons';
+import { Camera, Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, SheetModal } from '../ui';
@@ -101,12 +101,23 @@ export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
 };
 
 /** Files, text only and the clipboard; with `onGallery` (Packs tab) the in-app gallery first. */
-export function newStickerSources(
-  onPickFiles: () => void,
-  onTextOnly: () => void,
-  onClipboard: () => void,
-  onGallery?: () => void
-): NewStickerSource[] {
+interface StickerSourceActions {
+  onPickFiles: () => void;
+  /** "Foto aufnehmen": the camera app. */
+  onCamera: () => void;
+  onTextOnly: () => void;
+  onClipboard: () => void;
+  /** Packs tab only: back to the in-app gallery. */
+  onGallery?: () => void;
+}
+
+export function newStickerSources({
+  onPickFiles,
+  onCamera,
+  onTextOnly,
+  onClipboard,
+  onGallery,
+}: StickerSourceActions): NewStickerSource[] {
   const gallery: NewStickerSource[] = onGallery
     ? [
         {
@@ -126,6 +137,13 @@ export function newStickerSources(
       sub: 'Google Fotos, Downloads; auch mehrere auf einmal',
       icon: (c) => <FolderOpen size={ICON} color={c} />,
       onPress: onPickFiles,
+    },
+    {
+      key: 'camera',
+      label: 'Foto aufnehmen',
+      sub: 'Mit der Kamera, direkt in den Editor',
+      icon: (c) => <Camera size={ICON} color={c} />,
+      onPress: onCamera,
     },
     {
       key: 'text',
