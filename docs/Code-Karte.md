@@ -130,13 +130,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
 - `CropTools.tsx` – "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each showing its value, with the active tool's controls below.
 - `FormatTiles.tsx` – "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei, then 1:1, 4:5 and an own format whose width and height steps apply right a…
-- `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right.
+- `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right, and tilt it degree by degree with the "Winkel" ruler (zoomed in so no corners …
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
 - `detectInset.ts` – Pulls a detected frame (auto crop, tap-to-frame) a few pixels inward, so no light edge of the source shows.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
-- `orientMath.ts` – "Drehen": quarter turns and mirroring of the photo, and how crop boxes move with them.
+- `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
 - `useTapToFrame.ts` – "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the frame around that point and puts the crop there (still adjustable by hand).
+- `useTilt.ts` – Keeps the ruler's value while the tilted copy of the photo is made.
 
 ### `src/components/EditorScreen/cutout/`
 
@@ -472,7 +473,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
 - `GifPalette.kt` – The 256 colours of a shared GIF, chosen for that sticker (median cut over all its frames) instead of one fixed palette, plus how each pixel maps to them.
-- `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned and/or mirrored copy of a photo, which the editor then uses like the original (crop, cut-out and expor…
+- `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned, mirrored and/or slightly tilted copy of a photo, which the editor then uses like the original (crop, …
 - `LookColors.kt` – Colour matrices of the "Look" tab (filter presets, brightness, contrast, saturation).
 - `MemeTextStyle.kt` – Look of the meme text, independent of Android so it can be unit tested.
 - `OutlineField.kt` – Smooth outline around a cut-out subject ("Freistellen → Kontur"), free of Android types.

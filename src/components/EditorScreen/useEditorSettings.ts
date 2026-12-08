@@ -14,6 +14,7 @@ import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } 
 import { useMemeTexts } from './text/useMemeTexts';
 import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './crop/orientMath';
 import { useEditorSource } from './useEditorSource';
+import { useTilt } from './crop/useTilt';
 import { useMyStyle } from './myStyle/useMyStyle';
 import { styleTextPatch } from './myStyle/myStyle';
 import { insetDetectedCrop } from './crop/detectInset';
@@ -170,6 +171,14 @@ export function useEditorSettings(media: LoadedMedia) {
     });
   };
 
+  const tilt = useTilt(pic.orientation, (next) =>
+    reorient(
+      next,
+      (c) => c,
+      (s) => s
+    )
+  );
+
   /** "Als Standbild": continue with the frame at `atMs` as a photo, in "Zuschnitt". */
   const makeStill = (atMs: number) => {
     if (!isAnimated) return;
@@ -285,6 +294,7 @@ export function useEditorSettings(media: LoadedMedia) {
     orienting: pic.busy,
     turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise, turnStrokeClockwise),
     mirror: () => reorient(mirror(pic.orientation), mirrorCrop, mirrorStroke),
+    tilt,
     makeStill,
     canBackToVideo,
     backToVideo,

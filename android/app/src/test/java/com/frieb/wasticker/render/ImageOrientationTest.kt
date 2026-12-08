@@ -61,4 +61,29 @@ class ImageOrientationTest {
     val out = ImageOrientation.transform(marked(), 1, true)
     assertEquals(Color.RED, out.getPixel(1, 2))
   }
+
+  @Test
+  fun fillScaleGrowsWithTheTilt() {
+    assertEquals(1.0, ImageOrientation.fillScale(400, 300, 0.0), 1e-9)
+    assertEquals(Math.sqrt(2.0), ImageOrientation.fillScale(100, 100, 45.0), 1e-9)
+    assertEquals(ImageOrientation.fillScale(400, 300, 10.0), ImageOrientation.fillScale(400, 300, -10.0), 1e-9)
+    // Beyond the ruler counts as the ruler's end.
+    assertEquals(ImageOrientation.fillScale(400, 300, 45.0), ImageOrientation.fillScale(400, 300, 80.0), 1e-9)
+  }
+
+  @Test
+  fun tiltKeepsShapeAndHasNoEmptyCorners() {
+    val src = Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
+    val out = ImageOrientation.tilt(src, 12.0)
+    assertEquals(2.0, out.width.toDouble() / out.height, 0.05)
+    for ((x, y) in listOf(0 to 0, out.width - 1 to 0, 0 to out.height - 1, out.width - 1 to out.height - 1)) {
+      assertEquals(255, Color.alpha(out.getPixel(x, y)))
+    }
+  }
+
+  @Test
+  fun noTiltReturnsSource() {
+    val src = marked()
+    assertSame(src, ImageOrientation.tilt(src, 0.0))
+  }
 }

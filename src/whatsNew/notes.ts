@@ -232,4 +232,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Abspielen, Länge und wie flüssig es wird in einer Reihe',
     ],
   },
+  {
+    id: 30,
+    date: '2026-12-08',
+    items: [
+      'Drehen: neuer Regler „Winkel“, Foto gradweise schräg stellen',
+      'Das Bild zoomt dabei so weit, dass keine leeren Ecken entstehen',
+    ],
+  },
 ];
