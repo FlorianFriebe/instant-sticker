@@ -236,6 +236,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 30,
     date: '2026-12-08',
     items: [
+      'Freistellen zeigt vier Vorschauen: Original, Motiv, Mit Kontur, Auf Weiß',
+      'Ein Tipp auf eine Vorschau übernimmt sie, danach wie gewohnt anpassen',
+    ],
+  },
+  {
+    id: 31,
+    date: '2026-12-08',
+    items: [
       'Drehen: neuer Regler „Winkel“, Foto gradweise schräg stellen',
       'Das Bild zoomt dabei so weit, dass keine leeren Ecken entstehen',
     ],

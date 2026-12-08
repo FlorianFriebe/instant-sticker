@@ -14,7 +14,8 @@ export type CutoutMethod = 'auto' | 'adjust' | 'manual';
 export type BrushTool = 'keep' | 'erase' | 'lasso';
 /** "Kreis": find the subject inside the ring, or keep the whole area. */
 export type LassoKind = 'subject' | 'area';
-
+/** Preview tiles of the empty "Freistellen" tab: subject only, with white outline, on white. */
+export type CutoutPreset = 'subject' | 'outline' | 'white';
 
 /**
  * "Freistellen": runs ML Kit subject segmentation once per media (or starts
@@ -45,6 +46,12 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   const [refinedUri, setRefinedUri] = useState<string | null>(null);
   const refineRequest = useRef(0);
   const strokesBase = useRef<'ml' | 'blank' | null>(null);
+  /** Running or finished segmentation, shared by the silent preview and "Auto". */
+  const mlRun = useRef<Promise<SubjectCutoutResult> | null>(null);
+  /** The crop moves onto the subject once, when the cut-out is first used (not for the preview). */
+  const subjectCropped = useRef(false);
+  /** The quiet preview failed once; "Auto" still tries again and shows the error. */
+  const previewFailed = useRef(false);
 
   const available = media.kind === 'static';
   const base = method === 'manual' ? blankResult : method ? mlResult : null;
@@ -54,26 +61,80 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     setError(e instanceof Error ? e.message : fallback);
   };
 
+  /** Segments once; later calls get the same result. */
+  const segment = (): Promise<SubjectCutoutResult> => {
+    if (!mlRun.current) {
+      const run = WaStickerBridge.segmentSubject(media.uri);
+      mlRun.current = run;
+      run.then(
+        (res) => {
+          if (mlRun.current === run) setMlResult(res);
+        },
+        () => {
+          if (mlRun.current === run) mlRun.current = null;
+        }
+      );
+    }
+    return mlRun.current;
+  };
+
+  const cropToSubject = (res: SubjectCutoutResult) => {
+    if (subjectCropped.current) return;
+    subjectCropped.current = true;
+    if (
+      res.subjectX !== undefined &&
+      res.subjectY !== undefined &&
+      res.subjectWidth !== undefined &&
+      res.subjectHeight !== undefined
+    ) {
+      onSubjectCrop({ x: res.subjectX, y: res.subjectY, width: res.subjectWidth, height: res.subjectHeight });
+    }
+  };
+
   const loadMl = async (): Promise<boolean> => {
-    if (mlResult) return true;
+    if (mlResult) {
+      cropToSubject(mlResult);
+      return true;
+    }
     setStatus('loading');
     setError(null);
     try {
-      const res = await WaStickerBridge.segmentSubject(media.uri);
+      const res = await segment();
       setMlResult(res);
       setStatus('ready');
-      if (
-        res.subjectX !== undefined &&
-        res.subjectY !== undefined &&
-        res.subjectWidth !== undefined &&
-        res.subjectHeight !== undefined
-      ) {
-        onSubjectCrop({ x: res.subjectX, y: res.subjectY, width: res.subjectWidth, height: res.subjectHeight });
-      }
+      cropToSubject(res);
       return true;
     } catch (e) {
       fail(e, 'Freistellen hat nicht geklappt.');
       return false;
+    }
+  };
+
+  /** Empty tab: finds the subject quietly for the preview tiles (errors only hide them). */
+  const preparePreview = () => {
+    if (!available || mlResult || previewFailed.current) return;
+    segment().catch(() => {
+      previewFailed.current = true;
+    });
+  };
+
+  /** A preview tile was tapped: "Auto" with the look of that tile. */
+  const applyPreset = async (preset: CutoutPreset) => {
+    const ok = method === 'auto' || method === 'adjust' ? true : await selectMethod('auto');
+    if (ok === false) return;
+    if (preset === 'white') {
+      setOutlinePx(0);
+      setBackdropInStickerState(true);
+      setBackdropTint('#FFFFFF');
+      setBackdropOpacity(1);
+      return;
+    }
+    setBackdropInStickerState(false);
+    if (preset === 'subject') {
+      setOutlinePx(0);
+    } else {
+      setOutlineColor('#FFFFFF');
+      setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
     }
   };
 
@@ -99,10 +160,10 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   };
 
   /** Picks a method; picking the active one again (or null) turns cutting out off. */
-  const selectMethod = async (next: CutoutMethod | null) => {
+  const selectMethod = async (next: CutoutMethod | null): Promise<boolean> => {
     if (next === null || next === method) {
       setMethodState(null);
-      return;
+      return false;
     }
     // Brush strokes belong to their starting picture (ML result or empty). Turning the pen
     // off ("Auto + Stift" → "Auto") keeps what was painted.
@@ -113,6 +174,7 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     setBrushTool('keep');
     const ok = startsEmpty ? await loadBlank() : await loadMl();
     if (ok) setMethodState(next);
+    return ok;
   };
 
   /** "Auto" and "Stift" are switched on and off on their own; both on = "adjust". */
@@ -162,6 +224,9 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   const reset = () => {
     clearStrokes();
     strokesBase.current = null;
+    mlRun.current = null;
+    subjectCropped.current = false;
+    previewFailed.current = false;
     setMlResult(null);
     setBlankResult(null);
     setMethodState(null);
@@ -177,6 +242,12 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     method,
     selectMethod,
     toggleTool,
+    /** Picture before cutting out, for the "Original" tile. */
+    sourceUri: media.uri,
+    /** Cut-out subject for the preview tiles once segmentation finished (also before "Auto"). */
+    previewUri: available ? mlResult?.cutoutUri ?? null : null,
+    preparePreview,
+    applyPreset,
     active: activeUri !== null,
     activeUri,
     status,

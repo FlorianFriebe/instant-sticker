@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { Eye, PaintBrush, Sticker } from '../../../icons';
@@ -9,9 +9,10 @@ import { ColorPanel } from '../color/ColorPanel';
 import { toggledMethod } from './cutoutMath';
 import { CutoutModeTiles, type CutoutToolKey } from './CutoutModeTiles';
 import { BrushTools } from './BrushTools';
+import { CutoutPreviewTiles } from './CutoutPreviewTiles';
 import { CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, PALETTE } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
-import type { CutoutState } from './useCutout';
+import type { CutoutPreset, CutoutState } from './useCutout';
 
 interface CutoutToolsProps {
   cutout: CutoutState;
@@ -44,6 +45,19 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
     if (tool === 'pen' && next !== null && next !== 'auto') setTab('brush');
   };
 
+  // Find the subject quietly while the tab is open, for the preview tiles.
+  const { active, preparePreview } = cutout;
+  useEffect(() => {
+    if (!active) preparePreview();
+  }, [active, preparePreview]);
+
+  const pick = async (preset: CutoutPreset) => {
+    setPending('auto');
+    await cutout.applyPreset(preset);
+    setPending(null);
+    setTab('outline');
+  };
+
   const icon = (Glyph: typeof Eye) =>
     function TabIcon(on: boolean) {
       return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
@@ -66,9 +80,14 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
     body = <Text style={[styles.hint, { color: colors.danger }]}>{cutout.error}</Text>;
   } else if (!cutout.active) {
     body = (
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>
-        Entfernt den Hintergrund direkt auf dem Handy. Kostenlos, ohne Upload.
-      </Text>
+      <>
+        <CutoutPreviewTiles
+          sourceUri={cutout.sourceUri}
+          previewUri={cutout.previewUri}
+          onPick={(preset) => void pick(preset)}
+        />
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>Auf dem Handy, kostenlos, ohne Upload.</Text>
+      </>
     );
   } else if (shownTab === 'brush') {
     body = <BrushTools cutout={cutout} />;
