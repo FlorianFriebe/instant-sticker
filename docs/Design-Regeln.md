@@ -152,6 +152,26 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - Die Filter-Pillen der Galerie laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
   nie mit harter Kante.
 
+### Tablet, Drehen und geteilter Bildschirm
+
+Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splitscreen, Pop-up-Fenster, Foldables):
+
+- **Drehen:** Handys bleiben hochkant, ab 600 dp kleinster Breite dreht die App frei (`OrientationPolicy`).
+- **Editor** (`EditorScreen/wide/editorFrame.ts`): unter 600 dp das Sheet wie am Handy; ab 600 dp hochkant das
+  breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2}`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`);
+  ab 840 dp quer die **Seitenleiste** (`SidePanel`): Tab-Leiste am äußeren Rand, Einstellungen untereinander
+  (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten, Griff (`SideHandle`) innen: tippen oder nach außen ziehen
+  klappt ein, auf die andere Seite ziehen tauscht die Seite. Beim Tippen eines Textes klappt sie von selbst ein.
+- **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
+- **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
+- **Chat-Vorschau** (nur Tablet): echter Sticker in Handy-Chat-Größe; quer oben in der Leiste, beim Text-Tab als Zeile,
+  hochkant über den Knopf „Vorschau“ als schwebendes Fenster, das erst × oder Wischen schließt.
+- **Niedriges Fenster** (unter 480 dp): einzige Ausnahme, in der die Werkzeuge scrollen dürfen.
+- **Sheets** sind höchstens `SheetLayout.maxWidth` (560 dp) breit und stehen unten mittig.
+- **Galerie** quer 4–12 Spalten (Start 7), hochkant 3–8 (Start 4); beim Drehen bleibt die Kachelgröße.
+- **Packs** quer: Liste auf der Bedienseite neben dem offenen Pack; hochkant zwei hohe Karten mit 3×3-Vorschau; ein offenes
+  Pack zeigt alle 30 Plätze ohne Scrollen (`fitGrid`).
+
 ## 5 · Zurück
 
 - Jede Ebene, die sich öffnet (Sheet, Menü, Auswahlmodus, Editor, Pack-Detail, Einstellungen),

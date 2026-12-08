@@ -15,6 +15,8 @@ interface EditorTopBarProps {
   onRedo: () => void;
   /** Star: "Mein Stil" menu. */
   onStyle: () => void;
+  /** Left-handed (tablet upright): "Fertig" on the left, undo on the right. */
+  mirrored?: boolean;
 }
 
 /** Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below. */
@@ -26,6 +28,7 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
   onUndo,
   onRedo,
   onStyle,
+  mirrored = false,
 }) => {
   const { colors } = useTheme();
   const step = (label: string, on: boolean, onPress: () => void, icon: React.ReactNode) => (
@@ -39,7 +42,7 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
     />
   );
   return (
-    <View style={styles.bar}>
+    <View style={[styles.bar, mirrored && styles.mirrored]}>
       <View style={styles.left}>
         <GlassButton
           icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
@@ -75,6 +78,7 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
 };
 
 const styles = StyleSheet.create({
+  mirrored: { flexDirection: 'row-reverse' },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',

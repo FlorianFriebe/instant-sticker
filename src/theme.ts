@@ -128,6 +128,34 @@ export const Control = {
   layerSwitchWidth: 120,
 } as const;
 
+/**
+ * Editor controls on tablets: farther from the thumb, so every target is bigger
+ * (44 dp instead of 34). Used through `useControl()` (src/components/ui/controlSize).
+ */
+export const WideControl = {
+  ...Control,
+  height: 44,
+  gap: 6,
+  rowGap: 12,
+  labelWidth: 64,
+  swatch: 32,
+  swatchWide: 34,
+  chipHeight: 44,
+  tallHeight: 56,
+} as const;
+
+/** Editor on tablets: side panel (across) and wide sheet (upright). */
+export const WideEditor = {
+  /** Tab rail at the outer edge of the side panel. */
+  railWidth: 84,
+  /** Settings column of the side panel. */
+  columnWidth: 420,
+  /** Upright: every tab's tool area is this tall, so switching tabs never jumps. */
+  sheetToolsHeight: 300,
+  /** Sticker in the chat preview: about its size in a phone chat. */
+  chatSticker: 150,
+} as const;
+
 /** Font sizes in use across the app (dp). */
 export const FontSize = {
   micro: 9,

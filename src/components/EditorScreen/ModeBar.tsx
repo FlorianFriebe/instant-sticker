@@ -16,7 +16,7 @@ interface ModeBarProps {
   modes: EditorMode[];
 }
 
-const MODE_ICONS: Record<EditorMode, Icon> = {
+export const MODE_ICONS: Record<EditorMode, Icon> = {
   crop: Crop,
   text: TextT,
   look: MagicWand,

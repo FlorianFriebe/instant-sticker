@@ -9,6 +9,7 @@ import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
 import com.facebook.react.defaults.DefaultReactActivityDelegate
+import com.frieb.wasticker.bridge.MediaDropTarget
 import com.frieb.wasticker.bridge.WaStickerShareHolder
 import com.frieb.wasticker.system.OrientationPolicy
 import expo.modules.ReactActivityDelegateWrapper
@@ -19,6 +20,7 @@ class MainActivity : ReactActivity() {
     setTheme(R.style.AppTheme)
     super.onCreate(null)
     applyOrientationPolicy(resources.configuration)
+    MediaDropTarget.attach(this)
     WaStickerShareHolder.handleIncomingIntent(this, intent)
   }
 
