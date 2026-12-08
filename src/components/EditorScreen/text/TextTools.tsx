@@ -1,18 +1,18 @@
 /**
  * "Text → Text": every setting of the selected text on one page, row by row
- * (Schrift, Stil, Farbe, Form, Effekt). Text and outline colour sit side by side
+ * (Schrift, Stil, Farbe, Effekt). Text and outline colour sit side by side
  * and open their colour squares below; nothing hides behind sub-tabs.
  */
-import React, { useState } from 'react';
+import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize } from '../../../theme';
-import type { MemeTextStyle, TextShape } from '../../../types';
+import type { MemeTextStyle } from '../../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { Text } from '../../ui/Text';
 import { ColorPanel } from '../color/ColorPanel';
 import { FontRows } from './FontRows';
-import { PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER, TEXT_SHAPES } from '../editorOptions';
+import { PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
 
 /** Which colour drop button is open under "Farbe". */
 export type TextColorOpen = 'color' | 'outline' | null;
@@ -41,11 +41,6 @@ export const TextTools: React.FC<TextToolsProps> = ({
   stillSource,
 }) => {
   const { colors } = useTheme();
-  const shape = textStyle.shape ?? 'none';
-  const shapeName = TEXT_SHAPES.find((s) => s.value === shape)?.short ?? '';
-  /** With a bubble or banner, "Text" colours either the letters or the shape. */
-  const [onShape, setOnShape] = useState(false);
-  const shapeTarget = shape !== 'none' && onShape;
   const px = textStyle.outlinePx;
   const toggle = (which: Exclude<TextColorOpen, null>) => onToggleOpen(open === which ? null : which);
 
@@ -70,7 +65,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
       <ToolRow label="Farbe">
         <EditorButton
           label="Text"
-          swatch={shapeTarget ? (textStyle.shapeColor ?? '#FFFFFF') : textStyle.color}
+          swatch={textStyle.color}
           drop
           selected={open === 'color'}
           accessibilityLabel="Textfarbe"
@@ -87,19 +82,9 @@ export const TextTools: React.FC<TextToolsProps> = ({
         />
       </ToolRow>
 
-      {open === 'color' && shape !== 'none' ? (
-        <ToolRow>
-          <EditorButton label="Schrift" selected={!onShape} onPress={() => setOnShape(false)} />
-          <EditorButton label={shapeName} selected={onShape} onPress={() => setOnShape(true)} />
-        </ToolRow>
-      ) : null}
       {open === 'color' ? (
         <ToolRow>
-          {panel(
-            shapeTarget ? (textStyle.shapeColor ?? '#FFFFFF') : textStyle.color,
-            (hex) => onChangeTextStyle(shapeTarget ? { shapeColor: hex } : { color: hex }),
-            shapeTarget ? 'text-shape-color' : 'text-color'
-          )}
+          {panel(textStyle.color, (hex) => onChangeTextStyle({ color: hex }), 'text-color')}
         </ToolRow>
       ) : null}
       {open === 'outline' ? (
@@ -128,21 +113,6 @@ export const TextTools: React.FC<TextToolsProps> = ({
           </ToolRow>
         </>
       ) : null}
-
-      <ToolRow label="Form">
-        {TEXT_SHAPES.map((s) => (
-          <EditorButton
-            key={s.value}
-            label={s.short}
-            selected={shape === s.value}
-            accessibilityLabel={`Form ${s.label}`}
-            onPress={() => {
-              setOnShape(false);
-              onChangeTextStyle({ ...s.look, shape: s.value as TextShape });
-            }}
-          />
-        ))}
-      </ToolRow>
 
       <ToolRow label="Effekt">
         {TEXT_ANIMS.map((a) => (
