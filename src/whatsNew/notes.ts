@@ -214,4 +214,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Text-Effekte mit Symbolen, Stift zeigt seine Dicke als Punkt am Regler'],
   },
+  {
+    id: 29,
+    date: '2026-12-08',
+    items: [
+      'Trimmen: weiße Linie halten zeigt Bild für Bild',
+      'Loslassen, dann Anfang oder Ende genau dort setzen',
+      'Abspielen, Länge und wie flüssig es wird in einer Reihe',
+    ],
+  },
 ];

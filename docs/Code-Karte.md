@@ -178,11 +178,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/trim/`
 
-- `SmoothnessBar.tsx` – Traffic-light bar under the trim filmstrip: from the start handle, green as far as the sticker stays smooth, then yellow, then red.
+- `CutButtons.tsx` – Two buttons centred on the playhead line, inside the strip.
+- `SmoothnessBar.tsx` – How smooth the trimmed clip will be saved: a thin colour line under the strip and a dot with one word.
+- `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
-- `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the start, length and end row.
+- `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen": filmstrip with handles (hold one for frame-by-frame), then sub-tabs Tempo (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (on…
+- `TrimTools.tsx` – "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame), a white playhead (hold it for frame by frame, let go for "Anfang | End…
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
 - `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).
