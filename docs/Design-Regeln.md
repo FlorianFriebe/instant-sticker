@@ -167,8 +167,10 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   „Mein Stil“ das Haus: fragt „Sticker verwerfen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
-- **Chat-Vorschau** (nur Tablet): echter Sticker in Handy-Chat-Größe; quer oben in der Leiste, beim Text-Tab als Zeile,
-  hochkant über den Knopf „Vorschau“ als schwebendes Fenster, das erst × oder Wischen schließt.
+- **Chat-Vorschau** (nur Tablet): ein echter Chat-Ausschnitt (Kopf mit Name, Nachricht vom Gegenüber, dein Sticker
+  als gesendete Nachricht mit Uhrzeit und Häkchen), Sticker in Handy-Chat-Größe; quer oben in der Leiste, beim Text-Tab
+  kompakt ohne Kopf und Nachricht, hochkant über den Knopf „Vorschau“ als schwebendes Fenster, das erst × oder Wischen
+  schließt. Animierte Sticker laufen erst, wenn alle Bilder geladen sind (alle gestapelt, nur das aktuelle sichtbar).
 - **Niedriges Fenster** (unter 480 dp): einzige Ausnahme, in der die Werkzeuge scrollen dürfen.
 - **Sheets** sind höchstens `SheetLayout.maxWidth` (560 dp) breit und stehen unten mittig.
 - **Breite Seiten** ohne Raster (Einstellungen, Mein Stil, Onboarding, Pack empfangen) stehen in einer Spalte von

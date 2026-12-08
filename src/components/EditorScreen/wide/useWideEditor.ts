@@ -17,18 +17,16 @@ interface WideEditorOptions {
   typing: boolean;
   /** The export preview is open: no chat preview renders meanwhile. */
   exporting: boolean;
-  /** Tab with many settings: the preview is a line there (side panel). */
-  fullTab: boolean;
 }
 
-export function useWideEditor({ media, config, animated, typing, exporting, fullTab }: WideEditorOptions) {
+export function useWideEditor({ media, config, animated, typing, exporting }: WideEditorOptions) {
   const { width, height } = useWindowDimensions();
   const frame = editorFrameFor(width, height);
   const [side, setSide] = useHandSide();
   const [folded, setFolded] = useState(false);
   const [popup, setPopup] = useState(false);
   const panelOpen = !folded && !typing;
-  const previewShown = frame === 'side' ? popup || (panelOpen && !fullTab) : frame === 'tall' && popup;
+  const previewShown = frame === 'side' ? popup || panelOpen : frame === 'tall' && popup;
   const preview = useChatPreview(media, config, animated, previewShown && !exporting);
   return {
     frame,
