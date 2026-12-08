@@ -106,6 +106,7 @@ export interface NativeWaStickerModuleType {
   haptic(kind: string): void;
   setBackGestureGuard(topDp: number, heightDp: number): void;
   pickMedia(): Promise<LoadedMedia | null>;
+  createSlideshow(uris: string[]): Promise<LoadedMedia>;
   takePhoto(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createTextCanvas(): Promise<LoadedMedia>;

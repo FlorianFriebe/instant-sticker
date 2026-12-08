@@ -20,6 +20,7 @@ object CacheJanitor {
       "cutouts",
       "stills",
       "clipboard",
+      "slideshow",
       "camera",
       "canvas",
       "share",

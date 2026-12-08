@@ -52,7 +52,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
 - `GalleryScrollView.tsx` – Scroll view of the gallery list.
 - `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
-- `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos" and "Weiter".
+- `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos", "Animation" (2 to 10 photos) and "Weiter".
 - `GalleryTile.tsx` – One rounded square in the gallery grid.
 - `GalleryZoomLayer.tsx` – The photos while two fingers zoom: an opaque layer over the grid (below the header) in which every tile glides between its place in two grids.
 - `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Fang toggle, settings.
@@ -72,6 +72,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useGalleryZoom.ts` – Gallery columns, changed with two fingers like in the system galleries: every photo glides from its place in the current grid to its place in the next, follo…
 - `useLiveScroll.ts` – Scroll offset of the gallery list, read on the UI thread straight from the native scroll view.
 - `useMonthBar.ts` – State of the month bar on the gallery's right edge: scroll position, list and content height.
+- `useSlideshow.ts` – "Als Animation" in the gallery selection: photos in tap order become one animated sticker in the editor.
 - `zoomMorph.ts` – Math of the gallery pinch zoom: keeps the photo under the fingers in place when the columns change.
 
 ### `src/components/CropCanvas/`
@@ -439,6 +440,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `RegionFinder.kt` – Finds where a GIF or picture sits on a screenshot or screen recording.
 - `SequentialVideoFrames.kt` – Reads the frames of a video clip in one pass through the decoder ("am Stück"), instead of seeking to every single frame the way MediaMetadataRetriever does.
 - `SharedBatch.kt` – Rules for several media shared to the app at once.
+- `Slideshow.kt` – "Als Animation": several photos become one animated WebP (a flip book), which the editor then opens like a GIF (crop, text, tempo in "Trimmen").
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.

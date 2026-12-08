@@ -181,6 +181,11 @@ export const mediaBridge = {
     return requireNative().pickMedia();
   },
 
+  /** "Als Animation": photos (in this order) as one animated source for the editor. */
+  async createSlideshow(uris: string[]): Promise<LoadedMedia> {
+    return requireNative().createSlideshow(uris);
+  },
+
   /** "Foto aufnehmen": the phone's camera app; null when no photo was taken. */
   async takePhoto(): Promise<LoadedMedia | null> {
     return requireNative().takePhoto();
