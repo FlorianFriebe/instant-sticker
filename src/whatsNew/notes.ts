@@ -292,4 +292,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Haus-Knopf in der Leiste, Bild steht mittig und frei von der Gestenleiste',
     ],
   },
+  {
+    id: 38,
+    date: '2026-12-08',
+    items: [
+      'Tablet: Chat-Vorschau sieht aus wie ein echter Chat, auch im Text-Tab',
+      'GIFs laufen in der Vorschau flüssig, ohne nachzuladen',
+    ],
+  },
 ];

@@ -7,11 +7,10 @@
  * panel to the other side.
  */
 import React, { useEffect, useRef } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HandSide } from '../../../app/handSide';
-import { Eye } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, SideLayout, Space, WideControl, WideEditor } from '../../../theme';
@@ -28,9 +27,8 @@ interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   onToggle: () => void;
   onSwitchSide: () => void;
   preview: ChatPreviewState;
-  /** Tabs with many settings (Text) show the preview as one line that opens the floating preview. */
-  previewAsLine: boolean;
-  onOpenPreview: () => void;
+  /** Tabs with many settings (Text) show the preview without the chat head and message. */
+  previewCompact: boolean;
   /** Orange "Weiter" at the bottom of the column. */
   onDone: () => void;
   /** Low window: the settings may scroll (the only exception to "never scroll"). */
@@ -44,8 +42,7 @@ export function SidePanel({
   onToggle,
   onSwitchSide,
   preview,
-  previewAsLine,
-  onOpenPreview,
+  previewCompact,
   onDone,
   low,
   children,
@@ -95,18 +92,7 @@ export function SidePanel({
   );
   const column = (
     <View style={[styles.column, pad, { backgroundColor: colors.sheet }]}>
-      {previewAsLine ? (
-        <Pressable
-          onPress={onOpenPreview}
-          accessibilityRole="button"
-          style={[styles.line, { backgroundColor: colors.chat }]}
-        >
-          <Eye size={18} color={colors.textPrimary} weight="bold" />
-          <Text style={[styles.lineText, { color: colors.textPrimary }]}>Vorschau im Chat</Text>
-        </Pressable>
-      ) : (
-        <ChatPreview preview={preview} />
-      )}
+      <ChatPreview preview={preview} compact={previewCompact} />
       {low ? (
         // Decided exception (2026-12-08): only in a low window (under 480 dp) may the tools scroll.
         // eslint-disable-next-line sheets/sheet-no-scroll
@@ -167,15 +153,6 @@ const styles = StyleSheet.create({
   bottom: { justifyContent: 'flex-end' },
   scrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
   tools: { gap: WideControl.rowGap },
-  line: {
-    height: WideControl.height,
-    borderRadius: Radii.control,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    paddingHorizontal: Space.md,
-  },
-  lineText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
   done: { height: 52, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
 });

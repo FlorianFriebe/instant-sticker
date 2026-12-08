@@ -42,8 +42,7 @@ export function PreviewPopup({ preview, onClose, style }: PreviewPopupProps) {
   return (
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.card, { backgroundColor: colors.sheet }, style, moved]}>
-        <ChatPreview preview={preview} />
-        <View style={styles.close}>
+        <View style={styles.top}>
           <GlassButton
             size={36}
             onPress={onClose}
@@ -52,12 +51,13 @@ export function PreviewPopup({ preview, onClose, style }: PreviewPopupProps) {
             style={{ backgroundColor: colors.card }}
           />
         </View>
+        <ChatPreview preview={preview} />
       </Animated.View>
     </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { position: 'absolute', width: 300, padding: Space.sm, borderRadius: Radii.sheet, elevation: 12 },
-  close: { position: 'absolute', top: Space.sm, right: Space.sm },
+  card: { position: 'absolute', width: 320, padding: Space.sm, gap: Space.sm, borderRadius: Radii.sheet, elevation: 12 },
+  top: { alignItems: 'flex-end' },
 });

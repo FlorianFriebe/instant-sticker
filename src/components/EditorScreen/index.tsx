@@ -94,7 +94,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     animated: exportAnimated,
     typing: editingItem != null,
     exporting: ex.previewOpen,
-    fullTab: s.mode === 'text',
   });
   const modes = editorModes(isAnimated, original.textOnly === true);
   const tools = <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />;
@@ -136,8 +135,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onToggle={wide.togglePanel}
             onSwitchSide={wide.switchSide}
             preview={wide.preview}
-            previewAsLine={s.mode === 'text'}
-            onOpenPreview={wide.openPopup}
+            previewCompact={s.mode === 'text'}
             onDone={ex.openPreview}
             low={wide.low}
             mode={s.mode}
