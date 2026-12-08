@@ -66,6 +66,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           borderStyle={cutoutShown ? 'none' : s.borderStyle}
           borderWidthPx={s.borderWidthPx}
           cutoutUri={cutoutUri}
+          tiltPreviewDeg={s.tilt.previewDeg}
           pipette={pipetteOn ? { sample: pipetteSample, onPick: pickWithPipette } : null}
           subjectOutline={
             cutoutShown && outline.px > 0 ? { color: outline.color, radius512: outline.px } : null

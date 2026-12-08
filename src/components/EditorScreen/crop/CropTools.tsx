@@ -11,8 +11,8 @@ import { formatNumber } from './editorFormat';
 import { FormatTiles, isFullCrop } from './FormatTiles';
 import { ToolDial, type DialItem } from '../ToolDial';
 import { CornerIcon, RingIcon } from '../ToolIcons';
-import { orientationLabel, type Orientation } from './orientMath';
-import { TurnTools } from './TurnTools';
+import { orientationLabel, withAngle, type Orientation } from './orientMath';
+import { TurnTools, type TiltControl } from './TurnTools';
 
 export type CropTool = 'format' | 'turn' | 'corner' | 'border';
 
@@ -39,7 +39,13 @@ interface CropToolsProps {
   recentColors: string[];
   onRememberColor: (hex: string) => void;
   /** "Drehen" (photos only); null hides the tool. */
-  turn: { orientation: Orientation; busy: boolean; onTurn: () => void; onMirror: () => void } | null;
+  turn: {
+    orientation: Orientation;
+    busy: boolean;
+    onTurn: () => void;
+    onMirror: () => void;
+    tilt: TiltControl;
+  } | null;
 }
 
 const FULL_PRESET: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
@@ -63,7 +69,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
           {
             key: 'turn' as const,
             label: 'Drehen',
-            value: orientationLabel(p.turn.orientation),
+            value: orientationLabel(withAngle(p.turn.orientation, p.turn.tilt.angle)),
             icon: (c: string) => <ArrowClockwise size={ICON} color={c} weight="bold" />,
           },
         ]
@@ -87,7 +93,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         />
       ) : null}
       {p.tool === 'turn' && p.turn ? (
-        <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} />
+        <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} tilt={p.turn.tilt} />
       ) : null}
       {p.tool === 'corner' ? (
         <CornerTools

@@ -223,10 +223,11 @@ export const mediaBridge = {
 
   /**
    * "Drehen" / "Spiegeln": copy of the photo, mirrored left/right first (when `flipH`)
-   * and then turned `quarterTurns` × 90° clockwise. Always pass the original `uri`.
+   * then turned `quarterTurns` × 90° clockwise and tilted `angleDeg` clockwise (zoomed in to
+   * fill). Always pass the original `uri`.
    */
-  async orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia> {
-    return requireNative().orientImage(uri, quarterTurns, flipH);
+  async orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg = 0): Promise<LoadedMedia> {
+    return requireNative().orientImage(uri, quarterTurns, flipH, angleDeg);
   },
 
   /** Stops a running createAndAddSticker, which then rejects with code EXPORT_CANCELLED. */

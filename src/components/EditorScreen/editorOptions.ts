@@ -237,6 +237,19 @@ export const DEFAULT_TEXT_STYLE: MemeTextStyle = {
   caps: true,
 };
 
+/** "Zuschnitt → Drehen → Winkel": small tilt of the photo in degrees (zoomed in to fill). */
+export const ANGLE_RULER = {
+  min: -45,
+  max: 45,
+  step: 1,
+  reset: 0,
+  stops: [
+    { value: -45, label: '−45°' },
+    { value: 0, label: '0°' },
+    { value: 45, label: '45°' },
+  ],
+};
+
 /** "Trimmen → Tempo" ruler; double tap resets to 1×. */
 export const SPEED_RULER = {
   min: 0.5,

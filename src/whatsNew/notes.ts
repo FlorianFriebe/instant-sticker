@@ -244,6 +244,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 31,
     date: '2026-12-08',
     items: [
+      'Drehen: neuer Regler „Winkel“, Foto gradweise schräg stellen',
+      'Das Bild zoomt dabei so weit, dass keine leeren Ecken entstehen',
+    ],
+  },
+  {
+    id: 32,
+    date: '2026-12-08',
+    items: [
       'Farbfelder lange drücken und eigene Farbe festlegen, sie bleiben gespeichert',
       'Pipette: Farbe direkt aus dem Bild nehmen, mit Lupe',
       'Farbrad statt Plus für jede beliebige Farbe',
