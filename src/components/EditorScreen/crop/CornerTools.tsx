@@ -25,19 +25,20 @@ const GLYPH_MAX_RADIUS = GLYPH / 2;
 const pct = (v: number) => `${formatNumber(v)} %`;
 
 /**
- * "Rundung": three quick buttons (Eckig, TikTok, Eigene) above the ruler. Moving the
+ * "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler. Moving the
  * ruler away from Eckig/TikTok lands on "Eigene", which remembers the value.
  */
 export const CornerTools: React.FC<CornerToolsProps> = ({ percent, onChange, own, onFollowOwn, onSaveOwn }) => {
   const choice = cornerChoice(percent, own);
 
-  const button = (key: CornerChoice, label: string, value: number, detail?: string) => {
+  /** `label` is spoken; `shown` replaces it on the button ("Eigene" only shows its value). */
+  const button = (key: CornerChoice, label: string, value: number, detail?: string, shown: string = label) => {
     const radius = Math.min(GLYPH_MAX_RADIUS, (GLYPH * value) / CORNER_RULER.max);
     return (
       <EditorButton
         key={key}
-        label={label}
-        value={detail}
+        label={shown}
+        value={shown === label ? detail : undefined}
         selected={choice === key}
         accessibilityLabel={`Rundung ${label}${detail ? ` ${detail}` : ''}`}
         icon={(c) => <View style={[styles.glyph, { borderColor: c, borderRadius: radius }]} />}
@@ -51,7 +52,7 @@ export const CornerTools: React.FC<CornerToolsProps> = ({ percent, onChange, own
       <ToolRow label="Ecken">
         {button('square', 'Eckig', CORNER_SQUARE)}
         {button('tiktok', 'TikTok', CORNER_TIKTOK)}
-        {button('own', 'Eigene', own, pct(own))}
+        {button('own', 'Eigene', own, pct(own), pct(own))}
       </ToolRow>
       <ToolRow label="Rundung">
         <ScrubRuler

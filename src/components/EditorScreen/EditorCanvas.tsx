@@ -51,7 +51,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
 
   return (
-    <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.lg }]}>
+    <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.xs }]}>
       <View style={styles.canvas}>
         <CropCanvas
           key={media.uri}
