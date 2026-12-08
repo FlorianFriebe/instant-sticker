@@ -82,7 +82,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image.
 - `CropFramePreview.tsx` – Live preview of the sticker frame: corners, border and thirds grid.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
-- `CropMasks.tsx` – Four dimmed rectangles around the crop area (top, bottom, left, right).
+- `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
 - `DraggableText.tsx` – Touch area, frame and handles of one text (the text itself is drawn by TextContent).
 - `MemeTextLayer.tsx` – All meme texts over the crop.
 - `PaintLayer.tsx` – "Text → Stift" on the canvas: shows the drawn lines and turns touches into new strokes.
@@ -141,10 +141,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FormatTiles.tsx` – "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei, then 1:1, 4:5 and an own format whose width and height steps apply right a…
 - `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right, and tilt it degree by degree with the "Winkel" ruler (zoomed in so no corners …
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
+- `cornerStart.ts` – "Neue Sticker starten mit": the rounding every new sticker opens with (Eckig, TikTok or the user's own), chosen in the settings and kept as an app value.
 - `detectInset.ts` – Pulls a detected frame (auto crop, tap-to-frame) a few pixels inward, so no light edge of the source shows.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
 - `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
+- `useStartCorner.ts` – Puts the rounding chosen under "Neue Sticker starten mit" on a newly opened sticker.
 - `useTapToFrame.ts` – "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the frame around that point and puts the crop there (still adjustable by hand).
 - `useTilt.ts` – Keeps the ruler's value while the tilted copy of the photo is made.
 
@@ -209,7 +211,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/wide/`
 
-- `ChatPreview.tsx` – Chat preview (tablet editor): the sticker as big as it shows in a phone chat, on a chat background, so small details can be checked at their real size.
+- `ChatPreview.tsx` – Chat preview (tablet editor): a small piece of a real chat (name on top, a message from the other person, your sticker as a sent message with time and ticks)…
 - `PreviewPopup.tsx` – Floating chat preview (tablet): opens from the "Vorschau" button or line and stays open while the settings change; only × or a swipe down closes it.
 - `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
 - `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
@@ -318,8 +320,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `AboutSection.tsx` – Settings section "ÜBER DIE APP": installed version, the news again and "Nach Update suchen".
 - `CatchSection.tsx` – Settings section "STICKER-FANG": open right away, the catch rules and the quick tile.
+- `CornerStartRow.tsx` – Settings row "Neue Sticker starten mit": the rounding a new sticker opens with (Eckig, TikTok, Eigene).
 - `DesignSection.tsx` – Settings section "DESIGN": light/dark/system and the vibration switch.
-- `EditorSection.tsx` – Settings section "EDITOR": start/end detection for screen recordings, "Mein Stil" and the tablet control side.
+- `EditorSection.tsx` – Settings section "EDITOR": "Mein Stil", the rounding new stickers start with, start/end detection and the tablet control side.
 - `HelpSection.tsx` – Settings section "HILFE": replay the intro, the guide in the wiki, the crash report and privacy.
 - `PacksSection.tsx` – Settings section "PACKS": creator name, backup and restore, storage used and emptying the cache.
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.

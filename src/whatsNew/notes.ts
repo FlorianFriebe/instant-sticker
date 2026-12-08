@@ -300,4 +300,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'GIFs laufen in der Vorschau flüssig, ohne nachzuladen',
     ],
   },
+  {
+    id: 39,
+    date: '2026-12-08',
+    items: [
+      'Zuschnitt: abgerundete Ecken sind abgedunkelt, die Rundung ist gut zu sehen',
+      'Einstellungen: wähle, mit welcher Rundung neue Sticker starten (z. B. Eckig)',
+    ],
+  },
 ];

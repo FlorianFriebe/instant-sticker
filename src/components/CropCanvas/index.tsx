@@ -210,7 +210,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
 
           <PaintStrokesView imgBox={imgBox} strokes={strokes} highlight={highlightStroke} />
 
-          <CropMasks imgBox={imgBox} cropPx={cropPx} />
+          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} />
 
           <CropFramePreview
             cropPx={cropPx}
