@@ -6,7 +6,7 @@ import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize } from '../../../theme';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
-import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER, PALETTE } from '../editorOptions';
+import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
 import { PeekButton } from './CutoutModeTiles';
 
@@ -100,7 +100,6 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
               allowNone
               swatches={BACKGROUND_SWATCHES}
               size={Control.swatch}
-              recentCount={2}
               recent={recentColors}
               onRemember={onRememberColor}
             />
@@ -133,9 +132,8 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
                 onSelectOutlineColor(hex);
                 if (outlinePx <= 0) onChangeOutline(CUTOUT_OUTLINE_RULER.reset);
               }}
-              swatches={PALETTE.slice(0, 6)}
+              slots={7}
               size={Control.swatch}
-              recentCount={2}
               recent={recentColors}
               onRemember={onRememberColor}
             />

@@ -216,6 +216,11 @@ export const mediaBridge = {
     return requireNative().extractStillFrame(uri, kind, Math.max(0, Math.round(atMs)));
   },
 
+  /** Editor pipette: colour of the photo at `nx`, `ny` (0..1 of the picture) as "#RRGGBB". */
+  async sampleColor(uri: string, nx: number, ny: number): Promise<string> {
+    return requireNative().sampleColor(uri, nx, ny);
+  },
+
   /**
    * "Drehen" / "Spiegeln": copy of the photo, mirrored left/right first (when `flipH`)
    * then turned `quarterTurns` × 90° clockwise and tilted `angleDeg` clockwise (zoomed in to

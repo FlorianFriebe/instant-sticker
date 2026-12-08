@@ -84,6 +84,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DraggableText.tsx` – Touch area, frame and handles of one text (the text itself is drawn by TextContent).
 - `MemeTextLayer.tsx` – All meme texts over the crop.
 - `PaintLayer.tsx` – "Text → Stift" on the canvas: shows the drawn lines and turns touches into new strokes.
+- `PipetteLayer.tsx` – Covers the canvas while the pipette is on.
 - `SubjectOutline.tsx` – Preview of the sticker outline: the cut-out tinted in the outline colour and stamped around a circle, like WebpStickerEngine does on the 512 canvas.
 - `TextContent.tsx` – The drawn text of one meme text at its box (no touch handling).
 - `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
@@ -121,8 +122,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ColorPanel.tsx` – Squares with `Radii.swatch`; the selected one gets an orange ring (`colors.selection`).
 - `ColorPicker.tsx` – "Eigene" colour: hue and shade sliders, hex field and recently used colours.
+- `ColorSheet.tsx` – Colour field, hex code, recent colours and "Fertig" (plus "Standardfarben" for a square).
+- `ColorWheelIcon.tsx` – Twelve hue slices around a small dot.
 - `GradientSlider.tsx` – Colour track with a round thumb, used by the custom colour picker.
 - `colorMath.ts` – Colour helpers for the custom colour picker (pure, no React).
+- `paletteMath.ts` – The user's own colour squares: parsing the stored list and changing one square (no React).
+- `pipette.ts` – Pipette between a colour row and the canvas: a row starts it with what to do with the picked colour; the canvas shows the loupe while it is on and hands the …
+- `usePalette.ts` – Current squares plus changing one (live while the picker moves) and going back to the defaults.
+- `usePipetteSample.ts` – `sample(nx, ny)` for the canvas pipette.
 
 ### `src/components/EditorScreen/crop/`
 
@@ -169,7 +176,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
 - `LayerTools.tsx` – "Text" tab: Text / Stift / Sticker, the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three).
-- `PenTools.tsx` – "Text → Stift": draw lines on the sticker; thickness, colour and taking lines back, row by row.
+- `PenTools.tsx` – Fewer squares than on a row of its own, so the last own colours still fit beside the label.
 - `PictureGrid.tsx` – Square tiles (picture shown whole), scrolling sideways; sheets never scroll up and down.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
@@ -438,6 +445,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/media/`
 
+- `ColorSampler.kt` – Editor pipette: the colour of a photo at a point, averaged over a few pixels so a single noisy pixel does not decide.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
 - `GalleryMediaQuery.kt` – Paged MediaStore query behind the in-app gallery (filters: all, screenshots, animated, favorites).
 - `GalleryThumbnails.kt` – Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once as JPEG in the cache, so the grid never decodes full camera photos.

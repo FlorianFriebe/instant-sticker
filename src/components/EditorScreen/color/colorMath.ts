@@ -59,19 +59,3 @@ export function hexToPicker(hex: string): { hue: number; shade: number } {
   const { h, l } = hexToHsl(hex);
   return { hue: h, shade: 1 - l };
 }
-
-/**
- * Own colours shown after the swatches of `ColorPanel`: newest first, without the
- * ones that already are a swatch, at most `max`.
- */
-export function recentToShow(recent: string[], swatches: string[], max: number): string[] {
-  const preset = new Set(swatches.map((h) => h.toUpperCase()));
-  const out: string[] = [];
-  for (const hex of recent) {
-    const key = hex.toUpperCase();
-    if (preset.has(key) || out.some((o) => o.toUpperCase() === key)) continue;
-    out.push(hex);
-    if (out.length >= max) break;
-  }
-  return out;
-}
