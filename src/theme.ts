@@ -75,6 +75,22 @@ export const SheetLayout = {
   maxWidth: 560,
 } as const;
 
+/**
+ * Widths on wide screens (tablets, landscape). Pages without a grid (settings, success,
+ * onboarding, forms) keep their content in one centred column; big buttons and dialogs
+ * stay narrow and centred instead of stretching across the screen.
+ */
+export const ContentLayout = {
+  /** Widest a page column gets; centred on wider screens. */
+  maxWidth: 640,
+  /** Widest a big button (or a row of them) gets; centred. */
+  buttonsMaxWidth: 400,
+  /** Widest a dialog card gets; centred. */
+  dialogMaxWidth: 400,
+  /** Widest the row of header buttons gets on the main tabs; centred. */
+  headerMaxWidth: 480,
+} as const;
+
 /** Tablet side panel: the vertical handle on its inner edge (src/components/ui/SideHandle). */
 export const SideLayout = {
   /** Touch strip of the handle. */

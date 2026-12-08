@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { GearSix, Plus } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { HeaderLayout, Space } from '../../theme';
+import { ContentLayout, HeaderLayout, Space } from '../../theme';
 import { GlassButton } from '../ui';
 import { StickerFangToggle } from './StickerFangToggle';
 
@@ -63,5 +63,9 @@ const styles = StyleSheet.create({
     paddingTop: STATUS_BAR + Space.lg,
     paddingBottom: Space.lg,
     minHeight: MAIN_HEADER_HEIGHT,
+    // Wide screens: the buttons stay together in the middle instead of stretching.
+    width: '100%',
+    maxWidth: ContentLayout.headerMaxWidth,
+    alignSelf: 'center',
   },
 });

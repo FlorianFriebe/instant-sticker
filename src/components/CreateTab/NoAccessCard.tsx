@@ -4,7 +4,7 @@ import { Text } from '../ui/Text';
 import { ImageSquare, Lock } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
-import { Button, Card } from '../ui';
+import { Button, Card, contentColumn } from '../ui';
 
 interface NoAccessCardProps {
   onAllow: () => void;
@@ -47,7 +47,7 @@ export const NoAccessCard: React.FC<NoAccessCardProps> = ({ onAllow, onPickSelec
 
 const styles = StyleSheet.create({
   wrap: { gap: Space.lg + 2 },
-  card: { gap: Space.md },
+  card: { ...contentColumn, gap: Space.md },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   icon: {
     width: 48,

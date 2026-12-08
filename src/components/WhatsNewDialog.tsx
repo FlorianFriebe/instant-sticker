@@ -2,7 +2,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { Text } from './ui/Text';
 import { Sparkle } from '../icons';
 import { useTheme } from '../ThemeContext';
-import { Fonts, FontSize, Radii, SheetLayout, Space } from '../theme';
+import { ContentLayout, Fonts, FontSize, Radii, Space } from '../theme';
 import { Button } from './ui';
 
 interface WhatsNewDialogProps {
@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   card: {
     // Tablets: no wider than a sheet, centred.
     width: '100%',
-    maxWidth: SheetLayout.maxWidth,
+    maxWidth: ContentLayout.dialogMaxWidth,
     alignSelf: 'center',
     paddingTop: Space.xl,
     paddingHorizontal: Space.lg + Space.xs,

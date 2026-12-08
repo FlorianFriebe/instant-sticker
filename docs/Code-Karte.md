@@ -360,6 +360,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
+- `contentColumn.ts` – A page column (settings, success, onboarding): full width on phones, centred at most 640 dp on tablets.
 - `controlSize.tsx` – Size of the editor controls: `Control` on phones, the bigger `WideControl` on tablets.
 - `index.ts` – Shared building blocks of the redesign.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).

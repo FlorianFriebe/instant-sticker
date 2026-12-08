@@ -6,7 +6,7 @@ import { CaretLeft } from '../../icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
-import { Button, GlassButton } from '../ui';
+import { Button, buttonsColumn, contentColumn, GlassButton } from '../ui';
 import { describePart, STYLE_GROUPS, STYLE_PART_LABELS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
 import { MyStyleEditor } from './MyStyleEditor';
 import { MyStyleRow } from './MyStyleRow';
@@ -123,6 +123,7 @@ function PageBody({
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: {
+    ...contentColumn,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
@@ -131,9 +132,9 @@ const styles = StyleSheet.create({
     paddingBottom: Space.md,
   },
   title: { flex: 1, marginLeft: Space.xs, fontFamily: Fonts.bold, fontSize: FontSize.headline },
-  content: { paddingHorizontal: Space.lg, paddingBottom: Space.xl, gap: Space.lg },
+  content: { ...contentColumn, paddingHorizontal: Space.lg, paddingBottom: Space.xl, gap: Space.lg },
   intro: { fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.45 },
   group: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
-  footer: { flexDirection: 'row', gap: Space.sm, paddingHorizontal: Space.lg, paddingVertical: Space.md },
+  footer: { ...buttonsColumn, flexDirection: 'row', gap: Space.sm, paddingHorizontal: Space.lg, paddingVertical: Space.md },
   flex: { flex: 1 },
 });

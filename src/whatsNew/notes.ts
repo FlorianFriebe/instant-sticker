@@ -279,4 +279,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Bilder im geteilten Bildschirm einfach in die App ziehen',
     ],
   },
+  {
+    id: 36,
+    date: '2026-12-08',
+    items: ['Tablet: Einstellungen, Knöpfe und Dialoge stehen schmal in der Mitte'],
+  },
 ];

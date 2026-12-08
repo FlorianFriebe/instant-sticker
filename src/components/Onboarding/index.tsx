@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, SheetLayout, Space } from '../../theme';
-import { Button } from '../ui';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Button, buttonsColumn, contentColumn } from '../ui';
 import { CatchArt } from './CatchArt';
 import { GalleryArt } from './GalleryArt';
 import { useOnboardingActions } from './useOnboardingActions';
@@ -123,15 +123,13 @@ const styles = StyleSheet.create({
   artArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   // Tablets: text and button keep a phone's width, centred.
   footer: {
-    width: '100%',
-    maxWidth: SheetLayout.maxWidth,
-    alignSelf: 'center',
+    ...contentColumn,
     paddingHorizontal: Space.xl,
     paddingBottom: Space.xl + Space.xs,
     gap: Space.md,
   },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.hero, lineHeight: FontSize.hero * 1.1 },
   text: { fontFamily: Fonts.regular, fontSize: FontSize.lg, lineHeight: FontSize.lg * 1.5 },
-  primary: { marginTop: Space.sm + 2 },
+  primary: { ...buttonsColumn, marginTop: Space.sm + 2 },
   spacer: { height: 40 },
 });

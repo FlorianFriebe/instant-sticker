@@ -3,7 +3,7 @@ import { Modal, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { House } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, SheetLayout, Space } from '../../theme';
+import { Colors, ContentLayout, Fonts, FontSize, Radii, Space } from '../../theme';
 import { Button } from '../ui';
 
 interface DiscardDialogProps {
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
   card: {
     // Tablets: no wider than a sheet, centred.
     width: '100%',
-    maxWidth: SheetLayout.maxWidth,
+    maxWidth: ContentLayout.dialogMaxWidth,
     alignSelf: 'center',
     paddingTop: Space.xl,
     paddingHorizontal: Space.lg + Space.xs,
