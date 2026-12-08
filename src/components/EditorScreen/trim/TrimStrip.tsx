@@ -1,8 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, type LayoutChangeEvent, View } from 'react-native';
-import { haptic } from '../../../motion';
+import { haptic, measureRect, type ViewHandle } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Motion } from '../../../theme';
+import { Control, Motion, Space } from '../../../theme';
 import { HANDLE, styles } from './trimStripStyles';
 import { formatTime } from '../crop/editorFormat';
 import {
@@ -244,6 +244,14 @@ export function TrimStrip({
     guardLayout();
   };
 
+  // "Anfang | Ende" float above the strip, or below it when the strip is close to the top.
+  const [noRoomAbove, setNoRoomAbove] = useState(false);
+  const wrapRef = useRef<ViewHandle>(null);
+  useEffect(() => {
+    if (parkedMs === null) return;
+    measureRect(wrapRef.current, (r) => setNoRoomAbove(r !== null && r.y < Control.height * 2 + Space.xl));
+  }, [parkedMs]);
+
   const grip = (on: boolean, left: number, ring = false) => <Grip held={on} left={left} ring={ring} />;
 
   let content: React.ReactNode = null;
@@ -324,7 +332,7 @@ export function TrimStrip({
       ) : null}
       <View style={styles.row}>
         {fine ? stepButton(-1) : null}
-        <View style={styles.stripWrap}>
+        <View ref={wrapRef} style={styles.stripWrap}>
           <View
             ref={guardRef}
             onLayout={onLayout}
@@ -345,7 +353,13 @@ export function TrimStrip({
             <TrimTimeBubble ms={shownMs(held)} x={handleX(shownMs(held))} width={width} />
           ) : null}
           {showCut ? (
-            <CutButtons x={((parkedMs ?? 0) / dur) * width} width={width} stripHeight={STRIP} onCut={onCut} />
+            <CutButtons
+              x={((parkedMs ?? 0) / dur) * width}
+              width={width}
+              stripHeight={STRIP}
+              below={noRoomAbove}
+              onCut={onCut}
+            />
           ) : null}
         </View>
         {fine ? stepButton(1) : null}

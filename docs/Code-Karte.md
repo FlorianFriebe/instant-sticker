@@ -33,7 +33,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BottomNav.tsx` – Dark pill with the two main tabs, floating over the content (no background strip).
 - `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs.
-- `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce (stepped backwards, the player cannot play in reverse) or once (holds the last …
+- `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce (backwards by seeking in the player's scrubbing mode along a clock of its own, …
 - `SettingsRow.tsx` – One row in a settings card: icon tile, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
@@ -194,7 +194,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/trim/`
 
-- `CutButtons.tsx` – Two buttons centred on the playhead line, inside the strip.
+- `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
 - `SmoothnessBar.tsx` – How smooth the trimmed clip will be saved: a thin colour line under the strip and a dot with one word.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.

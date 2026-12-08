@@ -24,12 +24,13 @@ interface LoopingVideoPreviewProps {
   };
 }
 
-/** How often the range is checked and, for "Hin und her", how far each backward step goes. */
-const TICK_MS = 50;
+/** How often the range is checked and, for "Hin und her", how often a backward frame is shown. */
+const TICK_MS = 33;
 
 /**
  * Video of the trimmed range, played the way the sticker will run: loop,
- * bounce (stepped backwards, the player cannot play in reverse) or once
+ * bounce (backwards by seeking in the player's scrubbing mode along a clock of its
+ * own, because the player cannot play in reverse and reports seeks late) or once
  * (holds the last frame, then starts again so it can be watched again).
  */
 export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
@@ -94,10 +95,18 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     if (endSec <= startSec + 0.05) return;
     let phase: 'forward' | 'backward' | 'hold' = 'forward';
     let holdUntil = 0;
+    /** Backward run: when it started and from which time (seconds). */
+    let backStartedAt = 0;
+    let backFrom = endSec;
+
+    const scrubbing = (on: boolean) => {
+      player.scrubbingModeOptions = { scrubbingModeEnabled: on };
+    };
 
     const restart = () => {
+      if (phase === 'backward') scrubbing(false);
       phase = 'forward';
-      player.seekBy(startSec - player.currentTime);
+      player.currentTime = startSec;
       player.play();
     };
 
@@ -111,19 +120,29 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       } else {
         player.pause();
         phase = 'backward';
+        backStartedAt = Date.now();
+        backFrom = Math.min(player.currentTime, endSec);
+        scrubbing(true);
       }
     };
 
     const tick = () => {
       try {
+        if (phase === 'backward') {
+          // Own clock: the player's time trails the seeks, so stepping from it stutters.
+          const next = backFrom - ((Date.now() - backStartedAt) / 1000) * speedMultiplier;
+          if (next <= startSec) {
+            restart();
+          } else {
+            onProgressMs?.(next * 1000);
+            player.currentTime = next;
+          }
+          return;
+        }
         const t = player.currentTime;
         onProgressMs?.(t * 1000);
         if (phase === 'hold') {
           if (Date.now() >= holdUntil) restart();
-        } else if (phase === 'backward') {
-          const next = t - (TICK_MS / 1000) * speedMultiplier;
-          if (next <= startSec) restart();
-          else player.seekBy(next - t);
         } else if (t < startSec - 0.12) {
           restart();
         } else if (t >= endSec - 0.03) {
@@ -146,6 +165,13 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       timeSub.remove();
       endSub.remove();
       clearInterval(guard);
+      if (phase === 'backward') {
+        try {
+          scrubbing(false);
+        } catch {
+          // player already released
+        }
+      }
     };
   }, [player, startMs, endMs, paused, scrubMs, onProgressMs, playback, speedMultiplier]);
 
