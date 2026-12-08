@@ -204,4 +204,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ruhiger: keine Zoom-Knöpfe und Hinweise mehr, Doppeltipp zoomt zurück',
     ],
   },
+  {
+    id: 26,
+    date: '2026-12-08',
+    items: ['Look: neuer Regler „Stärke“, wie kräftig der Filter wirkt'],
+  },
 ];
