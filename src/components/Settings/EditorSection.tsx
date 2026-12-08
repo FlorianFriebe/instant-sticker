@@ -1,6 +1,7 @@
-/** Settings section "EDITOR": start/end detection for screen recordings and "Mein Stil". */
+/** Settings section "EDITOR": start/end detection for screen recordings, "Mein Stil" and the tablet control side. */
 import React from 'react';
-import { ArrowsClockwise, CaretRight, Star } from '../../icons';
+import { ArrowsClockwise, ArrowsLeftRight, CaretRight, Star } from '../../icons';
+import { useHandSide } from '../../app/handSide';
 import { useTheme } from '../../ThemeContext';
 import { useAutoLoopSetting } from '../EditorScreen/trim/autoLoopSetting';
 import { SettingsRow } from '../SettingsRow';
@@ -16,6 +17,7 @@ export const EditorSection: React.FC<EditorSectionProps> = ({ hasStyle, onOpenMy
   const { colors } = useTheme();
   const iconColor = colors.textPrimary;
   const [autoLoopOn, setAutoLoopOn] = useAutoLoopSetting();
+  const [side, setSide] = useHandSide();
   return (
     <SettingsSection label="EDITOR">
       <SettingsRow
@@ -35,6 +37,13 @@ export const EditorSection: React.FC<EditorSectionProps> = ({ hasStyle, onOpenMy
         title="Start und Ende erkennen"
         subtitle="Setzt bei Bildschirmaufnahmen eines GIFs Start und Ende auf genau eine Schleife."
         right={<SettingsSwitch value={autoLoopOn} onChange={setAutoLoopOn} />}
+      />
+      <SettingsDivider />
+      <SettingsRow
+        icon={<ArrowsLeftRight size={18} color={iconColor} weight="bold" />}
+        title="Bedienung links (Tablet)"
+        subtitle="Werkzeuge und Pack-Liste stehen links. Geht auch, indem du den Griff auf die andere Seite ziehst."
+        right={<SettingsSwitch value={side === 'left'} onChange={(on) => setSide(on ? 'left' : 'right')} />}
       />
     </SettingsSection>
   );

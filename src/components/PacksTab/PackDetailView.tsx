@@ -20,6 +20,7 @@ import { UndoBar } from './UndoBar';
 import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
+import { usePackGridFit } from './usePackGridFit';
 import { useReorder } from './useReorder';
 import { useStickerActions } from './useStickerActions';
 
@@ -40,6 +41,8 @@ interface PackDetailViewProps {
   onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
   /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
+  /** Beside the pack list (tablet across): no back button, the list is right there. */
+  embedded?: boolean;
 }
 
 export const PackDetailView: React.FC<PackDetailViewProps> = ({
@@ -51,9 +54,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   onNewSticker,
   onAdjustSticker,
   onStartSticker,
+  embedded = false,
 }) => {
   const { colors } = useTheme();
   const [picking, setPicking] = useState(false);
+  const gridFit = usePackGridFit();
   const actions = useStickerActions({
     pack,
     onRefresh,
@@ -102,12 +107,14 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   return (
     <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
       <View style={sharedStyles.topBar}>
-        <GlassButton
-          icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-          onPress={state.closePack}
-          accessibilityLabel="Zurück zu den Packs"
-          size={44}
-        />
+        {!embedded && (
+          <GlassButton
+            icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+            onPress={state.closePack}
+            accessibilityLabel="Zurück zu den Packs"
+            size={44}
+          />
+        )}
         <View style={sharedStyles.spacer} />
         {realStickers.length > 0 && (
           <Pressable
@@ -149,6 +156,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       </View>
 
       <ScrollView
+        onLayout={gridFit.onViewportLayout}
         contentContainerStyle={[
           styles.content,
           multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE },
@@ -167,14 +175,17 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 Noch keine Sticker in diesem Pack.
               </Text>
             </Card>
-            <StickerGrid
-              stickers={[]}
-              multiSelectMode={false}
-              selectedFileNames={[]}
-              onPressSticker={state.pressSticker}
-              onLongPressSticker={state.longPressSticker}
-              onAddNew={() => setPicking(true)}
-            />
+            <View onLayout={gridFit.onGridLayout}>
+              <StickerGrid
+                stickers={[]}
+                multiSelectMode={false}
+                selectedFileNames={[]}
+                onPressSticker={state.pressSticker}
+                onLongPressSticker={state.longPressSticker}
+                onAddNew={() => setPicking(true)}
+                fit={gridFit.fit}
+              />
+            </View>
           </>
         ) : (
           <>
@@ -186,14 +197,17 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 </Text>
               )}
             </View>
-            <StickerGrid
-              stickers={realStickers}
-              multiSelectMode={multiSelectMode}
-              selectedFileNames={selectedFileNames}
-              onPressSticker={(st, origin) => (reorder.placing ? reorder.placeBefore(st) : state.pressSticker(st, origin))}
-              onLongPressSticker={state.longPressSticker}
-              onAddNew={canAddSticker ? () => setPicking(true) : undefined}
-            />
+            <View onLayout={gridFit.onGridLayout}>
+              <StickerGrid
+                stickers={realStickers}
+                multiSelectMode={multiSelectMode}
+                selectedFileNames={selectedFileNames}
+                onPressSticker={(st, origin) => (reorder.placing ? reorder.placeBefore(st) : state.pressSticker(st, origin))}
+                onLongPressSticker={state.longPressSticker}
+                onAddNew={canAddSticker ? () => setPicking(true) : undefined}
+                fit={gridFit.fit}
+              />
+            </View>
           </>
         )}
       </ScrollView>

@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { glide } from '../../motion';
+import { SheetLayout } from '../../theme';
 import { useTheme } from '../../ThemeContext';
 
 interface SheetModalProps {
@@ -49,7 +50,7 @@ export function SheetModal({ visible, onClose, animationType = 'fade', avoidKeyb
           />
           <Body {...bodyProps}>
             <Pressable style={styles.fill} onPress={onClose} accessibilityLabel="Schließen" />
-            <Animated.View key={slide.openCount} onLayout={slide.onSheetLayout} style={slide.sheetStyle}>
+            <Animated.View key={slide.openCount} onLayout={slide.onSheetLayout} style={[styles.sheet, slide.sheetStyle]}>
               {children}
             </Animated.View>
           </Body>
@@ -108,4 +109,6 @@ function useSheetSlide(visible: boolean, enabled: boolean) {
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   bottom: { justifyContent: 'flex-end' },
+  // Phones: full width. Tablets and wide windows: centred, no wider than a large phone.
+  sheet: { width: '100%', maxWidth: SheetLayout.maxWidth, alignSelf: 'center' },
 });

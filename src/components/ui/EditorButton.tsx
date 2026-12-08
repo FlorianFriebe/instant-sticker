@@ -5,6 +5,7 @@ import { CaretDown } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../theme';
+import { useControl } from './controlSize';
 import { Text } from './Text';
 
 interface EditorButtonProps {
@@ -62,6 +63,7 @@ export function EditorButton({
   style,
 }: EditorButtonProps) {
   const { colors } = useTheme();
+  const c = useControl();
   const fg = selected ? colors.controlOnText : colors.textPrimary;
   return (
     <PressableScale
@@ -76,6 +78,8 @@ export function EditorButton({
         styles.base,
         square ? styles.square : grow ? styles.grow : styles.own,
         stacked ? styles.stacked : null,
+        { height: stacked ? c.tallHeight : c.height },
+        square ? { width: c.height } : null,
         { backgroundColor: selected ? colors.controlOn : colors.control, opacity: disabled ? 0.4 : 1 },
         style,
       ]}

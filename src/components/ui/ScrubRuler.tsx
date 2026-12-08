@@ -17,6 +17,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { haptic, rubberBand } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { useControl } from './controlSize';
 import { feedbackFor, magnetize, posFromValue, scaleLength, settlePos, stepCount, valueFromPos, type RulerGeometry } from './rulerMath';
 
 export interface RulerStop {
@@ -99,6 +100,7 @@ export function ScrubRuler({
   valueView,
 }: ScrubRulerProps) {
   const { colors } = useTheme();
+  const ch = useControl().height;
   const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [width, setWidth] = useState(0);
   const geometry = useMemo<RulerGeometry>(() => ({ min, max, step, pitch: PITCH }), [min, max, step]);
@@ -232,13 +234,13 @@ export function ScrubRuler({
   const count = stepCount(geometry);
   const stopSet = new Set(stopValues.map((v) => Math.round(posFromValue(v, geometry) / PITCH)));
 
-  const trackHeight = compact ? Control.height : RULER_HEIGHT + LABEL_HEIGHT;
+  const trackHeight = compact ? ch : RULER_HEIGHT + LABEL_HEIGHT;
   const fadeColor = compact ? colors.control : colors.sheet;
   const ruler = (
     <GestureDetector gesture={gesture}>
       <View
         onLayout={onLayout}
-        style={compact ? [styles.track, { backgroundColor: colors.control }] : styles.ruler}
+        style={compact ? [styles.track, { height: ch, backgroundColor: colors.control }] : styles.ruler}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={accessibilityLabel}
@@ -257,7 +259,7 @@ export function ScrubRuler({
                   key={k}
                   style={[
                     styles.tick,
-                    compact ? { top: (Control.height - h) / 2 } : styles.tickBottom,
+                    compact ? { top: (ch - h) / 2 } : styles.tickBottom,
                     {
                       left: k * PITCH - TICK_WIDTH / 2,
                       height: h,
@@ -308,7 +310,12 @@ export function ScrubRuler({
         ) : null}
         <Animated.View
           pointerEvents="none"
-          style={[styles.needle, compact ? styles.needleCompact : null, { backgroundColor: colors.accent }, needleStyle]}
+          style={[
+            styles.needle,
+            compact ? [styles.needleCompact, { height: ch - 2 * COMPACT_NEEDLE_INSET }] : null,
+            { backgroundColor: colors.accent },
+            needleStyle,
+          ]}
         />
       </View>
     </GestureDetector>
@@ -319,7 +326,7 @@ export function ScrubRuler({
       <View style={styles.compactRow}>
         {ruler}
         {valueView ? (
-          <View style={styles.compactValueView} accessible accessibilityLabel={format(value)}>
+          <View style={[styles.compactValueView, { height: ch }]} accessible accessibilityLabel={format(value)}>
             {valueView(value)}
           </View>
         ) : (

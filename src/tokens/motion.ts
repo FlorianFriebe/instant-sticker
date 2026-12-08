@@ -46,6 +46,10 @@ export const Motion = {
   swipeCommitVelocity: 500,
   /** Horizontal travel (dp) before a swipe takes over from a tap. */
   swipeActivate: 12,
+  /** Side handle (tablet): dragging it this far toward the middle moves the panel to the other side … */
+  sideSwitch: 140,
+  /** … and this far toward the edge folds the panel in. */
+  sideCollapse: 48,
   /** Gallery zoom: a pinch below this (log scale) does nothing yet, so a two-finger touch does not zoom. */
   zoomDeadZone: 0.03,
   /** Gallery zoom: let go past this share of the way to the next grid and the photos settle there. */

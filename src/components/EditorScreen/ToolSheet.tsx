@@ -26,6 +26,10 @@ interface ToolSheetProps {
   onToolsHeight: (height: number) => void;
   /** -1, 0 or 1: side the new tab's tools slide in from. */
   direction: number;
+  /** Tablet upright: every tab's tools get this height, so switching tabs never jumps. */
+  toolsHeight?: number;
+  /** Shown at the right end of the handle strip (tablet: "Vorschau"). */
+  accessory?: React.ReactNode;
   children: React.ReactNode;
 }
 
@@ -44,6 +48,8 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   onSheetHeight,
   onToolsHeight,
   direction,
+  toolsHeight = EditorLayout.toolsHeight,
+  accessory,
   children,
 }) => {
   // Height of the tools, gliding when another tab (or sub-tab) is taller or shorter. -1 = not measured yet.
@@ -97,6 +103,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
               <View style={[styles.handle, { backgroundColor: colors.handle }]} />
             </View>
           </GestureDetector>
+          {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
           <ModeBar
             mode={mode}
             onSelectMode={(m) => {
@@ -114,7 +121,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
       >
         {/* Never scrolls: a tab with more tools makes the sheet taller, gliding to the new height. */}
         <Animated.View style={[styles.morph, morphStyle]}>
-          <View style={styles.toolPanel} onLayout={onPanelLayout}>
+          <View style={[styles.toolPanel, { minHeight: toolsHeight }]} onLayout={onPanelLayout}>
             <TabContent tabKey={mode} direction={direction}>
               {children}
             </TabContent>
@@ -146,6 +153,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  accessory: { position: 'absolute', top: -Space.xs, right: 0 },
   handle: {
     width: SheetLayout.handleWidth,
     height: SheetLayout.handleHeight,

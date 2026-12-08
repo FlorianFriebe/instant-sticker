@@ -18,6 +18,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/app/`
 
+- `appChoice.ts` – Small shared choices kept as app values (e.g.
+- `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Fang state and refreshes when the app comes …
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
@@ -205,6 +207,16 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim handles to…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
 
+### `src/components/EditorScreen/wide/`
+
+- `ChatPreview.tsx` – Chat preview (tablet editor): the sticker as big as it shows in a phone chat, on a chat background, so small details can be checked at their real size.
+- `PreviewPopup.tsx` – Floating chat preview (tablet): opens from the "Vorschau" button or line and stays open while the settings change; only × or a swipe down closes it.
+- `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
+- `SideRail.tsx` – Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, "Mein Stil", the editor tabs (icon over name), and undo / redo at the bottom.
+- `editorFrame.ts` – Which editor layout fits the window: phone sheet, tablet side panel (across) or wide sheet (upright).
+- `useChatPreview.ts` – Chat preview (tablet): the real sticker, rendered natively a moment after the last change, so the user sees it at phone-chat size.
+- `useWideEditor.ts` – State of the tablet editor: which layout fits the window, the control side, the folded side panel (folds itself while a text is typed) and the floating chat …
+
 ### `src/components/ErrorBoundary/`
 
 - `ErrorFallback.tsx` – Full screen shown by ErrorBoundary instead of a blank app.
@@ -246,7 +258,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
-- `PackCard.tsx` – One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status.
+- `PackCard.tsx` – One pack in the list: preview, name, type and count, refresh button, fill bar and WhatsApp status.
 - `PackDetailHero.tsx` – Pack card on top of the detail view: preview, name, meta, WhatsApp status and the WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
@@ -254,22 +266,27 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
 - `PackSelectionBar.tsx` – Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen.
+- `PackSortSheet.tsx` – Sheet behind the sort button of the pack list: last edited first, as created, or by name.
 - `PlaceBar.tsx` – "Sortieren": tells where to tap and offers "Ans Ende" and "Abbrechen".
 - `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
 - `StickerActionBar.tsx` – Dark bar with the sticker actions (action mode and full-screen view): Teilen, Kopieren, Bearbeiten (Editor), Löschen.
-- `StickerGrid.tsx` – 4-column grid of the pack's stickers; tap opens the large view, in the action mode it selects.
+- `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones); tap opens the large view, in the action mode it selects.
 - `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
 - `UndoBar.tsx` – Floating bar after a delete: countdown ring, message and "Rückgängig".
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.
 - `index.tsx` – "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
+- `packGridMath.ts` – Size of the sticker tiles when a whole pack (30 places) should fit without scrolling.
 - `packSelection.ts` – Pure helpers for selecting several packs and for the list's card positions.
+- `packSort.ts` – Order of the pack list: last edited first (default), as created, or by name.
 - `reorderMath.ts` – "Reihenfolge": moves `moving` (in their current order) in front of `target`, or to the end when `target` is null.
 - `sharedStyles.ts` – Layout shared by the pack list, pack detail and edit views.
 - `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
+- `usePackGridFit.ts` – Tablets and wide windows: measures the free space below the pack header so all 30 places of a pack fit as large as possible without scrolling.
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
+- `usePackSort.ts` – Chosen order of the pack list, kept in the app (default: last edited first).
 - `usePacksTab.ts` – All state and actions of the Packs tab (list view + pack detail view).
 - `usePendingDelete.ts` – Deletes stickers with a delay so the user can undo.
 - `useReorder.ts` – "Sortieren": after picking stickers in the action mode, the next tap on a sticker puts them in front of it ("Ans Ende" puts them last).
@@ -301,7 +318,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `AboutSection.tsx` – Settings section "ÜBER DIE APP": installed version, the news again and "Nach Update suchen".
 - `CatchSection.tsx` – Settings section "STICKER-FANG": open right away, the catch rules and the quick tile.
 - `DesignSection.tsx` – Settings section "DESIGN": light/dark/system and the vibration switch.
-- `EditorSection.tsx` – Settings section "EDITOR": start/end detection for screen recordings and "Mein Stil".
+- `EditorSection.tsx` – Settings section "EDITOR": start/end detection for screen recordings, "Mein Stil" and the tablet control side.
 - `HelpSection.tsx` – Settings section "HILFE": replay the intro, the guide in the wiki, the crash report and privacy.
 - `PacksSection.tsx` – Settings section "PACKS": creator name, backup and restore, storage used and emptying the cache.
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
@@ -332,14 +349,17 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
+- `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
+- `SideHandle.tsx` – Vertical handle on the inner edge of a tablet side panel (editor tools, pack list).
 - `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
 - `StickerFangIcon.tsx` – Sticker-Fang symbol (S2): a sticker with a peeled corner and a lightning bolt.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
+- `controlSize.tsx` – Size of the editor controls: `Control` on phones, the bigger `WideControl` on tablets.
 - `index.ts` – Shared building blocks of the redesign.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
 - `sheetMath.ts` – Pure gesture maths of `BottomSheet`, usable on the UI thread and in tests.
@@ -424,6 +444,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
+- `MediaDropTarget.kt` – Split screen and tablets: an image or video dragged from another app (gallery, browser, files) onto Instant-Sticker opens the editor with it, the same way as…
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
 - `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
@@ -510,6 +531,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `HangReports.kt` – Pure logic for logging hangs into the local crash log: when a stall of the main thread counts, and which part of an Android ANR trace to keep.
 - `HangWatchdog.kt` – Notes hangs in the local crash log (nothing leaves the phone): - a watchdog thread sees when the main thread stops answering for 2 s or more and keeps its st…
 - `HapticSpecs.kt` – What each semantic haptic feels like (see src/motion/haptics.ts).
+- `OrientationPolicy.kt` – Which screens may rotate: from 600 dp smallest width (tablets, unfolded foldables) the app turns with the device; phones stay portrait.
 - `StickerHaptics.kt` – Plays [HapticSpecs] on the vibration motor.
 - `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.
 - `StorageUsage.kt` – "Speicherplatz" in the settings: how much the packs and the cache take, and emptying the cache.

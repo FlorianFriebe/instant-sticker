@@ -270,4 +270,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Text-Tab so hoch wie die anderen Tabs: Umschalter und Elemente in einer Zeile'],
   },
+  {
+    id: 35,
+    date: '2026-12-08',
+    items: [
+      'Tablet: App dreht mit, Editor mit Seitenleiste und Chat-Vorschau',
+      'Packs sortieren, auf dem Tablet Liste und Pack nebeneinander',
+      'Bilder im geteilten Bildschirm einfach in die App ziehen',
+    ],
+  },
 ];

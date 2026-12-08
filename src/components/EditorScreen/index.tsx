@@ -1,6 +1,11 @@
 /** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Space, WideEditor } from '../../theme';
+import { ControlSizeProvider } from '../ui/controlSize';
+import { EditorButton } from '../ui';
+import { Eye } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import type { LoadedMedia, StickerPackInfo } from '../../types';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
@@ -18,6 +23,9 @@ import { useEditorSettings } from './useEditorSettings';
 import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
+import { PreviewPopup } from './wide/PreviewPopup';
+import { SidePanel } from './wide/SidePanel';
+import { useWideEditor } from './wide/useWideEditor';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
 const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'cutout', 'trim'];
@@ -78,44 +86,126 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
   const art = s.art;
   const back = useEditorBack(editingItem != null, texts.finishEditing, onBack);
+  const insets = useSafeAreaInsets();
+  const wide = useWideEditor({
+    media,
+    config: s.styleConfig,
+    animated: exportAnimated,
+    typing: editingItem != null,
+    exporting: ex.previewOpen,
+    fullTab: s.mode === 'text',
+  });
+  const modes = editorModes(isAnimated, original.textOnly === true);
+  const tools = <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />;
+  const popup = wide.popup ? (
+    <PreviewPopup
+      preview={wide.preview}
+      onClose={wide.closePopup}
+      style={
+        wide.frame === 'side'
+          ? {
+              top: insets.top + Space.lg,
+              [wide.side]: WideEditor.columnWidth + WideEditor.railWidth + Space.xl,
+            }
+          : { bottom: sheet.reservedBottom + Space.md, [wide.side]: Space.lg }
+      }
+    />
+  ) : null;
+
+  const canvas = (
+    <EditorCanvas
+      s={s}
+      media={media}
+      isAnimated={isAnimated}
+      paused={ex.previewOpen}
+      reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
+      autoLoop={autoLoop != null}
+    />
+  );
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      <EditorTopBar
-        onBack={onBack}
-        onDone={ex.openPreview}
-        canUndo={s.history.canUndo}
-        canRedo={s.history.canRedo}
-        onUndo={s.history.undo}
-        onRedo={s.history.redo}
-        onStyle={s.myStyle.openMenu}
-      />
+      {wide.frame === 'side' ? (
+        // Tablet across: image and one side panel with everything on the control side.
+        <View style={styles.row}>
+          {wide.side === 'right' && <View style={[styles.canvasArea, { paddingTop: insets.top }]}>{canvas}</View>}
+          <SidePanel
+            side={wide.side}
+            collapsed={!wide.panelOpen}
+            onToggle={wide.togglePanel}
+            onSwitchSide={wide.switchSide}
+            preview={wide.preview}
+            previewAsLine={s.mode === 'text'}
+            onOpenPreview={wide.openPopup}
+            onDone={ex.openPreview}
+            low={wide.low}
+            mode={s.mode}
+            modes={modes}
+            onSelectMode={s.setMode}
+            onBack={onBack}
+            onStyle={s.myStyle.openMenu}
+            canUndo={s.history.canUndo}
+            canRedo={s.history.canRedo}
+            onUndo={s.history.undo}
+            onRedo={s.history.redo}
+          >
+            {tools}
+          </SidePanel>
+          {wide.side === 'left' && <View style={[styles.canvasArea, { paddingTop: insets.top }]}>{canvas}</View>}
+        </View>
+      ) : (
+        <>
+          <EditorTopBar
+            onBack={onBack}
+            onDone={ex.openPreview}
+            canUndo={s.history.canUndo}
+            canRedo={s.history.canRedo}
+            onUndo={s.history.undo}
+            onRedo={s.history.redo}
+            onStyle={s.myStyle.openMenu}
+            mirrored={wide.frame === 'tall' && wide.side === 'left'}
+          />
+          {canvas}
+        </>
+      )}
 
-      <EditorCanvas
-        s={s}
-        media={media}
-        isAnimated={isAnimated}
-        paused={ex.previewOpen}
-        reservedBottom={sheet.reservedBottom}
-        autoLoop={autoLoop != null}
-      />
-
-      <ToolSheet
-        mode={s.mode}
-        onSelectMode={s.setMode}
-        modes={editorModes(isAnimated, original.textOnly === true)}
-        collapsed={sheet.collapsed}
-        onToggle={sheet.toggle}
-        onExpand={sheet.expand}
-        drag={sheet.drag}
-        sheetStyle={sheet.sheetStyle}
-        toolsStyle={sheet.toolsStyle}
-        onSheetHeight={sheet.onSheetHeight}
-        onToolsHeight={sheet.onToolsHeight}
-        direction={toolDirection}
-      >
-        <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />
-      </ToolSheet>
+      {wide.frame !== 'side' && (
+        <ToolSheet
+          mode={s.mode}
+          onSelectMode={s.setMode}
+          modes={modes}
+          collapsed={sheet.collapsed}
+          onToggle={sheet.toggle}
+          onExpand={sheet.expand}
+          drag={sheet.drag}
+          sheetStyle={sheet.sheetStyle}
+          toolsStyle={sheet.toolsStyle}
+          onSheetHeight={sheet.onSheetHeight}
+          onToolsHeight={sheet.onToolsHeight}
+          direction={toolDirection}
+          toolsHeight={wide.frame === 'tall' ? WideEditor.sheetToolsHeight : undefined}
+          accessory={
+            wide.frame === 'tall' ? (
+              <EditorButton
+                label="Vorschau"
+                grow={false}
+                selected={wide.popup}
+                icon={(c) => <Eye size={16} color={c} weight="bold" />}
+                onPress={wide.popup ? wide.closePopup : wide.openPopup}
+              />
+            ) : undefined
+          }
+        >
+          {wide.frame === 'tall' ? (
+            <ControlSizeProvider wide columns={2}>
+              {tools}
+            </ControlSizeProvider>
+          ) : (
+            tools
+          )}
+        </ToolSheet>
+      )}
+      {popup}
 
       {s.mode === 'text' && art.layerTab === 'text' && editingItem ? (
         <TextEditBar
@@ -156,4 +246,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  row: { flex: 1, flexDirection: 'row' },
+  canvasArea: { flex: 1 },
 });

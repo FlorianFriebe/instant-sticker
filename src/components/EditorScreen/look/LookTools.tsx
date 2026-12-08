@@ -8,6 +8,8 @@ import { Control, Fonts, FontSize, Radii, Space } from "../../../theme";
 import type { LookSettings } from "../../../types";
 import { previewFilter } from "../../../look/lookMath";
 import { ScrubRuler, SegmentedTabs, ToolRow } from "../../ui";
+import { useStackedTabs } from "../../ui/controlSize";
+import { SectionTitle } from "../../ui/SectionTitle";
 import {
   LOOK_FILTERS,
   LOOK_RULER,
@@ -49,6 +51,7 @@ export const LookTools: React.FC<LookToolsProps> = ({
 }) => {
   const { colors } = useTheme();
   const [light, setLight] = useState<LightKey>("brightness");
+  const stacked = useStackedTabs();
   const icon = (Glyph: typeof Sun) =>
     function TabIcon(on: boolean) {
       return (
@@ -60,18 +63,7 @@ export const LookTools: React.FC<LookToolsProps> = ({
       );
     };
 
-  return (
-    <View style={styles.stack}>
-      <SegmentedTabs<LookTab>
-        height={36}
-        options={[
-          { value: "filter", label: "Filter", icon: icon(Sliders) },
-          { value: "light", label: "Licht", icon: icon(Sun) },
-        ]}
-        value={tab}
-        onChange={onSelectTab}
-      />
-      {tab === "filter" ? (
+  const filterPart = (
         <>
           <View style={styles.tiles}>
             {LOOK_FILTERS.map((f) => {
@@ -134,7 +126,8 @@ export const LookTools: React.FC<LookToolsProps> = ({
             </ToolRow>
           </View>
         </>
-      ) : (
+  );
+  const lightPart = (
         <>
           <ToolDial<LightKey>
             items={LIGHT.map((l) => ({
@@ -173,7 +166,32 @@ export const LookTools: React.FC<LookToolsProps> = ({
             />
           </ToolRow>
         </>
-      )}
+  );
+
+  // Tablet side panel: Filter and Licht below each other, no switch.
+  if (stacked) {
+    return (
+      <View style={styles.stack}>
+        <SectionTitle>Filter</SectionTitle>
+        {filterPart}
+        <SectionTitle>Licht</SectionTitle>
+        {lightPart}
+      </View>
+    );
+  }
+
+  return (
+    <View style={styles.stack}>
+      <SegmentedTabs<LookTab>
+        height={36}
+        options={[
+          { value: "filter", label: "Filter", icon: icon(Sliders) },
+          { value: "light", label: "Licht", icon: icon(Sun) },
+        ]}
+        value={tab}
+        onChange={onSelectTab}
+      />
+      {tab === "filter" ? filterPart : lightPart}
     </View>
   );
 };

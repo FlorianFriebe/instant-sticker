@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import { Motion } from '../../theme';
-import { GALLERY_COLUMNS, GALLERY_COLUMNS_KEY, parseColumns, tileSizeFor } from './galleryLayout';
+import { WIDE_WINDOW, columnsForTile, galleryGridFor, parseColumns, tileSizeFor } from './galleryLayout';
 import {
   anchorAt,
   scrollFor,
@@ -28,6 +28,8 @@ export interface ZoomView {
   /** Real scroll offset of the list while the zoom layer covers it. */
   list: number;
   gridTop: number;
+  /** Grid width during this zoom. */
+  width: number;
 }
 
 /** Tiles the zoom layer draws: every photo visible in the grid or its neighbours. */
@@ -47,6 +49,9 @@ interface GalleryZoomOptions {
   scrollTo: (offset: number) => void;
   /** Off while several photos are being picked. */
   enabled: boolean;
+  /** Window size: the column range and start value depend on it (phone, tablet across, upright). */
+  width: number;
+  height: number;
 }
 
 const settle = Easing.bezier(...Motion.zoomCurve);
@@ -80,8 +85,9 @@ function createMorphStore(): MorphStore {
  * photo under them kept in place. Letting go glides on into the nearer grid; then the list
  * takes the new column count and offset, exactly where the zoom layer stopped.
  */
-export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoomOptions) {
-  const [columns, setColumns] = useState(GALLERY_COLUMNS);
+export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, height }: GalleryZoomOptions) {
+  const grid = galleryGridFor(width, height);
+  const [columns, setColumns] = useState(grid.initial);
   const [pinching, setPinching] = useState(false);
   const [morph] = useState(createMorphStore);
   const pending = useRef<number | null>(null);
@@ -90,19 +96,30 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
     columnsNow.current = columns;
   }, [columns]);
 
-  const cols = useSharedValue(GALLERY_COLUMNS);
+  const cols = useSharedValue(grid.initial);
+  const gridW = useSharedValue(width);
+  const minCols = useSharedValue(grid.min);
+  const maxCols = useSharedValue(grid.max);
   // One shared value per measure: several layouts arrive at once and must not overwrite each other.
   const gridTop = useSharedValue(0);
-  const height = useSharedValue(0);
+  const viewH = useSharedValue(0);
   const total = useSharedValue(0);
   const tail = useSharedValue(0);
   const frameNow = (): GridFrame => {
     'worklet';
-    return { gridTop: gridTop.get(), height: height.get(), count: total.get(), tail: tail.get() };
+    return {
+      gridTop: gridTop.get(),
+      height: viewH.get(),
+      count: total.get(),
+      tail: tail.get(),
+      width: gridW.get(),
+      min: minCols.get(),
+      max: maxCols.get(),
+    };
   };
   const anchor = useSharedValue<ZoomAnchor | null>(null);
-  const zoom = useSharedValue({ a: GALLERY_COLUMNS, b: GALLERY_COLUMNS, base: 0, p: 0 });
-  const view = useSharedValue<ZoomView>({ a: 0, sA: 0, b: 0, sB: 0, list: 0, gridTop: 0 });
+  const zoom = useSharedValue({ a: grid.initial, b: grid.initial, base: 0, p: 0 });
+  const view = useSharedValue<ZoomView>({ a: 0, sA: 0, b: 0, sB: 0, list: 0, gridTop: 0, width });
   const progress = useSharedValue(0);
   /** True while the zoom layer covers the list. */
   const active = useSharedValue(false);
@@ -110,17 +127,31 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
   const layerShown = useSharedValue(false);
   /** A pinch that began while the last one was still handing over: ignored. */
   const ignored = useSharedValue(false);
-  const nearest = useSharedValue(GALLERY_COLUMNS);
+  const nearest = useSharedValue(grid.initial);
 
   useEffect(() => {
-    WaStickerBridge.getAppValue(GALLERY_COLUMNS_KEY)
-      .then((v) => {
-        const n = parseColumns(v);
-        cols.set(n);
-        setColumns(n);
-      })
+    gridW.set(width);
+  }, [width, gridW]);
+
+  // Each window shape keeps its own columns: turning a tablet loads the other shape's value.
+  const { key, min, max, initial } = grid;
+  useEffect(() => {
+    minCols.set(min);
+    maxCols.set(max);
+    let live = true;
+    const apply = (n: number) => {
+      if (!live) return;
+      cols.set(n);
+      setColumns(n);
+    };
+    apply(initial);
+    WaStickerBridge.getAppValue(key)
+      .then((v) => apply(parseColumns(v, { min, max, initial })))
       .catch(() => undefined);
-  }, [cols]);
+    return () => {
+      live = false;
+    };
+  }, [key, min, max, initial, cols, minCols, maxCols]);
 
   useEffect(() => {
     total.set(count);
@@ -137,7 +168,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
       first = Math.min(first, r.first);
       last = Math.max(last, r.last);
     }
-    morph.set({ first, last, baseSize: tileSizeFor(startCols) });
+    morph.set({ first, last, baseSize: tileSizeFor(startCols, f.width) });
   };
 
   /** Hand-over waiting for the list to draw the new grid: target offset and last tile it must show. */
@@ -189,7 +220,14 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
     haptic('snap');
     pending.current = offset;
     setColumns(to);
-    WaStickerBridge.setAppValue(GALLERY_COLUMNS_KEY, String(to)).catch(() => undefined);
+    WaStickerBridge.setAppValue(grid.key, String(to)).catch(() => undefined);
+    // Tablets: the other orientation gets the columns with the same tile size, so turning
+    // the device keeps the photos as big as they are now.
+    if (width >= WIDE_WINDOW && height >= WIDE_WINDOW) {
+      const other = galleryGridFor(height, width);
+      const n = columnsForTile(tileSizeFor(to, width), other.width, other.min, other.max);
+      WaStickerBridge.setAppValue(other.key, String(n)).catch(() => undefined);
+    }
   };
 
   // The list has its new column count: move it to where the zoom layer stopped and keep the layer
@@ -233,7 +271,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
       const f = frameNow();
       anchor.set(anchorAt(e.focalX, e.focalY, start, scroll, f));
       zoom.set({ a: start, b: start, base: 0, p: 0 });
-      view.set({ a: start, sA: scroll, b: start, sB: scroll, list: scroll, gridTop: f.gridTop });
+      view.set({ a: start, sA: scroll, b: start, sB: scroll, list: scroll, gridTop: f.gridTop, width: f.width });
       progress.set(0);
       nearest.set(start);
       active.set(true);
@@ -244,7 +282,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
       'worklet';
       if (ignored.get()) return;
       const prev = zoom.get();
-      const next = zoomStep(prev, pinchLog(e.scale, Motion.zoomDeadZone));
+      const next = zoomStep(prev, pinchLog(e.scale, Motion.zoomDeadZone), frameNow());
       zoom.set(next);
       if (next.a !== prev.a || next.b !== prev.b) place(next.a, next.b);
       if (next.a !== prev.a) scheduleOnRN(showTiles, next.a, view.get().list, cols.get());
@@ -285,6 +323,8 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
 
   return {
     columns,
+    /** Width of the grid (the window). */
+    width,
     pinch,
     /** True while two fingers are on the grid (the list must not scroll then). */
     pinching,
@@ -296,7 +336,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled }: GalleryZoo
     layerShown,
     listStyle,
     onShown,
-    onGridLayout: (e: LayoutChangeEvent) => height.set(e.nativeEvent.layout.height),
+    onGridLayout: (e: LayoutChangeEvent) => viewH.set(e.nativeEvent.layout.height),
     onHeaderLayout: (e: LayoutChangeEvent) => gridTop.set(e.nativeEvent.layout.height),
     onFooterLayout: (e: LayoutChangeEvent) => tail.set(e.nativeEvent.layout.height),
   };

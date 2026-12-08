@@ -7,7 +7,8 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Eyedropper } from '../../../icons';
 import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Radii, Space } from '../../../theme';
+import { Control, Radii, Space } from '../../../theme';
+import { useControl } from '../../ui/controlSize';
 import { ColorSheet } from './ColorSheet';
 import { ColorWheelIcon } from './ColorWheelIcon';
 import { stopPipette, togglePipette, usePipetteOwner } from './pipette';
@@ -50,13 +51,16 @@ export function ColorPanel({
   slots,
   swatches,
   allowNone = false,
-  size,
+  size: baseSize,
   recent,
   onRemember,
   id,
   leading,
 }: ColorPanelProps) {
   const { colors } = useTheme();
+  // Tablets: the standard square sizes grow with the other controls.
+  const c = useControl();
+  const size = baseSize === Control.swatch ? c.swatch : baseSize === Control.swatchWide ? c.swatchWide : baseSize;
   const { palette, setSlot, reset, save } = usePalette();
   const [sheet, setSheet] = useState<Sheet>(null);
   const pipetteOn = usePipetteOwner() === id;

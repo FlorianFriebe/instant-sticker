@@ -29,9 +29,11 @@ interface StickerGridProps {
   onLongPressSticker: (sticker: StickerItemInfo) => void;
   /** Shows a "+ Neu" tile first that starts a new sticker for this pack. */
   onAddNew?: () => void;
+  /** Tablets: columns and tile side so the whole pack fits (packGridMath.fitGrid); phones: 4 across. */
+  fit?: { columns: number; tile: number } | null;
 }
 
-/** 4-column grid of the pack's stickers; tap opens the large view, in the action mode it selects. */
+/** Grid of the pack's stickers (4 across on phones); tap opens the large view, in the action mode it selects. */
 export const StickerGrid: React.FC<StickerGridProps> = ({
   stickers,
   multiSelectMode,
@@ -39,11 +41,13 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   onPressSticker,
   onLongPressSticker,
   onAddNew,
+  fit = null,
 }) => {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
+  const columns = fit?.columns ?? COLUMNS;
   // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
-  const tileSize = Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
+  const tileSize = fit?.tile ?? Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
   // C3: the grid builds up diagonally when the pack opens; later stickers pop in (C6)
   // and removed ones shrink away while the rest move up (C4).
   const intro = useListIntro(true);
@@ -54,7 +58,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
     else measureRect(tiles.current.get(st.fileName) ?? null, (rect) => onPressSticker(st, rect));
   };
   return (
-    <View style={styles.grid}>
+    <View style={[styles.grid, fit && { width: columns * tileSize + (columns - 1) * Space.sm, alignSelf: 'center' }]}>
       {onAddNew && (
         <Pressable
           onPress={onAddNew}
@@ -76,7 +80,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
         return (
           <Animated.View
             key={st.fileName}
-            entering={intro ? diagonalIn(i + offset, COLUMNS) : popIn}
+            entering={intro ? diagonalIn(i + offset, columns) : popIn}
             exiting={shrinkOut}
             layout={listLayout}
           >

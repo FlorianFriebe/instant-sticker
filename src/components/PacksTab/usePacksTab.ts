@@ -21,6 +21,8 @@ interface UsePacksTabArgs {
   overviewRequest?: number | null;
   /** The tab is on screen. It stays mounted beside "Erstellen" (TabPager), so back only acts while it is shown. */
   active: boolean;
+  /** Tablet across: list and pack side by side, so back does not close the pack. */
+  split?: boolean;
 }
 
 /** All state and actions of the Packs tab (list view + pack detail view). */
@@ -36,6 +38,7 @@ export function usePacksTab({
   createPackRequest,
   overviewRequest = null,
   active,
+  split = false,
 }: UsePacksTabArgs) {
   const [selectedPackId, setSelectedPackId] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
@@ -167,7 +170,7 @@ export function usePacksTab({
 
   // System back: selection / rename first, then the pack itself.
   // The full-screen view is a Modal and closes itself on back.
-  useBackLayer(active && activePack != null, closePack, BackLevels.screen);
+  useBackLayer(active && activePack != null && !split, closePack, BackLevels.screen);
   useBackLayer(active && multiSelectMode, exitSelection, BackLevels.mode);
   useBackLayer(active && renaming, () => setRenaming(false), BackLevels.mode);
 

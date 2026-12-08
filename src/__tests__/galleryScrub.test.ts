@@ -17,11 +17,11 @@ describe('gallery month bar', () => {
   });
 
   it('finds the first tile at the top of the view', () => {
-    const pitch = tileSizeFor(3) + TILE_GAP;
-    expect(firstIndexAt(0, 100, 3, 50)).toBe(0);
-    expect(firstIndexAt(100 + pitch * 4 + 1, 100, 3, 50)).toBe(12);
-    expect(firstIndexAt(1e6, 100, 3, 50)).toBe(49);
-    expect(firstIndexAt(0, 0, 3, 0)).toBe(-1);
+    const pitch = tileSizeFor(3, 390) + TILE_GAP;
+    expect(firstIndexAt(0, 100, 3, 50, 390)).toBe(0);
+    expect(firstIndexAt(100 + pitch * 4 + 1, 100, 3, 50, 390)).toBe(12);
+    expect(firstIndexAt(1e6, 100, 3, 50, 390)).toBe(49);
+    expect(firstIndexAt(0, 0, 3, 0, 390)).toBe(-1);
   });
 
   it('names the month', () => {

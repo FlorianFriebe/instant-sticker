@@ -71,6 +71,18 @@ export const SheetLayout = {
   handleHeight: 5,
   /** Sheet-coloured area below a sheet, shown when it is pulled up. */
   filler: 1200,
+  /** Widest a sheet gets; on tablets it stays centred at the bottom at this width. */
+  maxWidth: 560,
+} as const;
+
+/** Tablet side panel: the vertical handle on its inner edge (src/components/ui/SideHandle). */
+export const SideLayout = {
+  /** Touch strip of the handle. */
+  grabWidth: 28,
+  barWidth: 6,
+  barHeight: 72,
+  /** Pack list beside the open pack (tablet across). */
+  packListWidth: 380,
 } as const;
 
 /** Sticker tiles (src/components/ui/StickerTile). */
@@ -114,6 +126,34 @@ export const Control = {
   tallHeight: 48,
   /** Text / Stift / Sticker as three icons, in one row with the element strip. */
   layerSwitchWidth: 120,
+} as const;
+
+/**
+ * Editor controls on tablets: farther from the thumb, so every target is bigger
+ * (44 dp instead of 34). Used through `useControl()` (src/components/ui/controlSize).
+ */
+export const WideControl = {
+  ...Control,
+  height: 44,
+  gap: 6,
+  rowGap: 12,
+  labelWidth: 64,
+  swatch: 32,
+  swatchWide: 34,
+  chipHeight: 44,
+  tallHeight: 56,
+} as const;
+
+/** Editor on tablets: side panel (across) and wide sheet (upright). */
+export const WideEditor = {
+  /** Tab rail at the outer edge of the side panel. */
+  railWidth: 84,
+  /** Settings column of the side panel. */
+  columnWidth: 420,
+  /** Upright: every tab's tool area is this tall, so switching tabs never jumps. */
+  sheetToolsHeight: 300,
+  /** Sticker in the chat preview: about its size in a phone chat. */
+  chatSticker: 150,
 } as const;
 
 /** Font sizes in use across the app (dp). */

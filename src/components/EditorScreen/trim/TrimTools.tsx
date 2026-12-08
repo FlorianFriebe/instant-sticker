@@ -7,6 +7,8 @@ import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { Playback } from '../../../types';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
+import { useStackedTabs } from '../../ui/controlSize';
+import { SectionTitle } from '../../ui/SectionTitle';
 import { formatSpeed, formatTime } from '../crop/editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
 import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
@@ -53,6 +55,7 @@ const FPS_LABEL = '30 fps';
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
+  const stacked = useStackedTabs();
   const showStrip = p.durationMs > 500;
   const cut = (edge: TrimEdge) => {
     const at = p.parkedMs;
@@ -68,8 +71,8 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
       return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
     };
 
-  return (
-    <View style={styles.stack}>
+  const timeline = (
+    <>
       {showStrip ? (
         <TrimStrip
           durationMs={p.durationMs}
@@ -97,7 +100,55 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
       ) : null}
       {showStrip && !p.fine ? <PlayheadRow {...p} /> : null}
 
-      {p.fine ? (
+    </>
+  );
+  const parts: Record<TrimTab, React.ReactNode> = {
+    still: (
+            <ToolRows>
+              <ToolRow label="Bild">
+                <EditorButton
+                  label={p.stillBusy ? 'Einen Moment …' : `Standbild bei ${formatTime(p.parkedMs ?? p.playheadMs, 1)}`}
+                  icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}
+                  disabled={p.stillBusy}
+                  onPress={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)}
+                />
+              </ToolRow>
+            </ToolRows>
+    ),
+    speed: (
+            <ToolRows>
+              <ToolRow label="Tempo">
+                <ScrubRuler
+                  compact
+                  value={p.speedMultiplier}
+                  min={SPEED_RULER.min}
+                  max={SPEED_RULER.max}
+                  step={SPEED_RULER.step}
+                  stops={SPEED_RULER.stops}
+                  resetValue={SPEED_RULER.reset}
+                  onChange={p.onSelectSpeed}
+                  format={formatSpeed}
+                  accessibilityLabel="Tempo"
+                />
+              </ToolRow>
+            </ToolRows>
+    ),
+    playback: (
+            <ToolRows>
+              <ToolRow label="Ablauf">
+                {PLAYBACK_OPTIONS.map((o) => (
+                  <EditorButton
+                    key={o.value}
+                    label={o.label}
+                    selected={p.playback === o.value}
+                    onPress={() => p.onSelectPlayback(o.value)}
+                  />
+                ))}
+              </ToolRow>
+            </ToolRows>
+    ),
+  };
+  const settings = p.fine ? (
         <View style={[styles.banner, { backgroundColor: colors.accentSurface }]}>
           <Text style={[styles.bannerText, { color: colors.textPrimary }]}>
             Finger halten und schieben · ‹ › ein Bild
@@ -115,8 +166,17 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
           </PressableScale>
         </View>
-      ) : (
-        <>
+  ) : stacked ? (
+    <>
+      <SectionTitle>Tempo</SectionTitle>
+      {parts.speed}
+      <SectionTitle>Abspielen</SectionTitle>
+      {parts.playback}
+      <SectionTitle>Standbild</SectionTitle>
+      {parts.still}
+    </>
+  ) : (
+    <>
           <SegmentedTabs<TrimTab>
             height={36}
             options={[
@@ -127,50 +187,15 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             value={p.tab}
             onChange={p.onSelectTab}
           />
-          {p.tab === 'still' ? (
-            <ToolRows>
-              <ToolRow label="Bild">
-                <EditorButton
-                  label={p.stillBusy ? 'Einen Moment …' : `Standbild bei ${formatTime(p.parkedMs ?? p.playheadMs, 1)}`}
-                  icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}
-                  disabled={p.stillBusy}
-                  onPress={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)}
-                />
-              </ToolRow>
-            </ToolRows>
-          ) : p.tab === 'speed' ? (
-            <ToolRows>
-              <ToolRow label="Tempo">
-                <ScrubRuler
-                  compact
-                  value={p.speedMultiplier}
-                  min={SPEED_RULER.min}
-                  max={SPEED_RULER.max}
-                  step={SPEED_RULER.step}
-                  stops={SPEED_RULER.stops}
-                  resetValue={SPEED_RULER.reset}
-                  onChange={p.onSelectSpeed}
-                  format={formatSpeed}
-                  accessibilityLabel="Tempo"
-                />
-              </ToolRow>
-            </ToolRows>
-          ) : (
-            <ToolRows>
-              <ToolRow label="Ablauf">
-                {PLAYBACK_OPTIONS.map((o) => (
-                  <EditorButton
-                    key={o.value}
-                    label={o.label}
-                    selected={p.playback === o.value}
-                    onPress={() => p.onSelectPlayback(o.value)}
-                  />
-                ))}
-              </ToolRow>
-            </ToolRows>
-          )}
-        </>
-      )}
+      {parts[p.tab]}
+    </>
+  );
+
+  // Tablet side panel: settings first, the timeline at the bottom of the panel.
+  return (
+    <View style={styles.stack}>
+      {stacked ? settings : timeline}
+      {stacked ? timeline : settings}
     </View>
   );
 };

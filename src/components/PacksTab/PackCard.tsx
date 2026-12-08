@@ -5,7 +5,7 @@ import { ArrowsClockwise, CheckCircle, DotsThreeVertical } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { PressableScale } from '../../motion';
-import type { StickerPackInfo } from '../../types';
+import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { StatusPill } from './StatusPill';
 
 /** WhatsApp allows at most 30 stickers per pack. */
@@ -23,9 +23,44 @@ interface PackCardProps {
   /** Several packs are being selected: a tap selects, the card shows a check instead of its buttons. */
   selecting?: boolean;
   selected?: boolean;
+  /**
+   * "row": phone list with a 2×2 preview. "side": tablet list beside the open pack, 3×3 preview.
+   * "tall": tablet overview grid, a large 3×3 preview above the name.
+   */
+  variant?: 'row' | 'side' | 'tall';
+  /** The pack open beside the list (tablet across): orange ring. */
+  current?: boolean;
 }
 
-/** One pack in the list: 2×2 preview, name, type and count, refresh button, fill bar and WhatsApp status. */
+/** Preview of the first stickers: `size` × `size` squares filling the given box. */
+function PreviewGrid({ stickers, size, style }: { stickers: StickerItemInfo[]; size: 2 | 3; style: object }) {
+  const { colors } = useTheme();
+  const rows = Array.from({ length: size }, (_, r) => r);
+  return (
+    <View style={[styles.previewGrid, style]}>
+      {rows.map((r) => (
+        <View key={r} style={styles.previewRow}>
+          {rows.map((c) => {
+            const st = stickers[r * size + c];
+            return (
+              <View key={c} style={[styles.previewCell, { backgroundColor: colors.segment }]}>
+                {st && (
+                  <Image
+                    source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
+                    style={styles.previewImg}
+                    resizeMode="contain"
+                  />
+                )}
+              </View>
+            );
+          })}
+        </View>
+      ))}
+    </View>
+  );
+}
+
+/** One pack in the list: preview, name, type and count, refresh button, fill bar and WhatsApp status. */
 export const PackCard: React.FC<PackCardProps> = ({
   pack,
   onPress,
@@ -33,9 +68,12 @@ export const PackCard: React.FC<PackCardProps> = ({
   onUpdate,
   selecting = false,
   selected = false,
+  variant = 'row',
+  current = false,
 }) => {
   const { colors } = useTheme();
-  const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4);
+  const grid = variant === 'row' ? 2 : 3;
+  const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, grid * grid);
   const fill = Math.min(1, pack.realStickerCount / MAX_STICKERS);
 
   return (
@@ -48,26 +86,18 @@ export const PackCard: React.FC<PackCardProps> = ({
       accessibilityState={selecting ? { selected } : undefined}
       style={[
         styles.card,
-        { backgroundColor: colors.card, borderColor: selected ? colors.accent : 'transparent' },
+        { backgroundColor: colors.card, borderColor: selected || current ? colors.accent : 'transparent' },
       ]}
     >
+      {variant === 'tall' && <PreviewGrid stickers={previews} size={3} style={styles.previewTall} />}
       <View style={styles.headerRow}>
-        <View style={styles.previewGrid}>
-          {[0, 1, 2, 3].map((i) => {
-            const st = previews[i];
-            return (
-              <View key={i} style={[styles.previewCell, { backgroundColor: colors.segment }]}>
-                {st && (
-                  <Image
-                    source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
-                    style={styles.previewImg}
-                    resizeMode="contain"
-                  />
-                )}
-              </View>
-            );
-          })}
-        </View>
+        {variant !== 'tall' && (
+          <PreviewGrid
+            stickers={previews}
+            size={grid}
+            style={variant === 'side' ? styles.previewSide : styles.previewSmall}
+          />
+        )}
         <View style={styles.titleCol}>
           <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
             {pack.name}
@@ -143,16 +173,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.md,
   },
-  previewGrid: {
-    width: 52,
-    height: 52,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Space.xxs,
-  },
+  previewGrid: { gap: Space.xxs },
+  previewSmall: { width: 52, height: 52 },
+  previewSide: { width: 78, height: 78 },
+  previewTall: { width: '100%', aspectRatio: 1, gap: Space.xs },
+  previewRow: { flex: 1, flexDirection: 'row', gap: Space.xxs },
   previewCell: {
-    width: 24.5,
-    height: 24.5,
+    flex: 1,
     borderRadius: Radii.sm,
     overflow: 'hidden',
   },

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../ui/Text';
 import { X } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -8,7 +8,7 @@ import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { listLayout, popIn, PressableScale, shrinkOut } from '../../motion';
 import type { LoadedMedia } from '../../types';
 import { Card } from '../ui';
-import { INBOX_GAP, INBOX_MAX_COLLAPSED, INBOX_TILE_SIZE, formatDuration } from './galleryLayout';
+import { INBOX_GAP, formatDuration, inboxColumnsFor, inboxTileSize } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
 
 interface CaptureInboxProps {
@@ -25,9 +25,15 @@ const GO_HEIGHT = 36;
 export const CaptureInbox: React.FC<CaptureInboxProps> = ({ items, onSelectMedia, onRemoveItem, onClear }) => {
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);
+  // More columns in wide windows (tablet, unfolded foldable); the card always shows 2 rows at most.
+  const { width } = useWindowDimensions();
+  const columns = inboxColumnsFor(width);
+  const side = inboxTileSize(width, columns);
+  const tileSize = { width: side, height: side };
+  const maxCollapsed = columns * 2;
 
-  const overflow = !expanded && items.length > INBOX_MAX_COLLAPSED;
-  const visible = overflow ? items.slice(0, INBOX_MAX_COLLAPSED - 1) : items;
+  const overflow = !expanded && items.length > maxCollapsed;
+  const visible = overflow ? items.slice(0, maxCollapsed - 1) : items;
   const hiddenCount = items.length - visible.length;
 
   return (
@@ -62,7 +68,7 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({ items, onSelectMedia
                 accessibilityRole="button"
                 accessibilityLabel={`Aufnahme: ${mediaLabel(cap)}`}
                 accessibilityHint="Öffnet den Editor"
-                style={[styles.tile, { backgroundColor: colors.thumb }]}
+                style={[styles.tile, tileSize, { backgroundColor: colors.thumb }]}
               >
                 <Image source={{ uri: cap.uri }} style={styles.img} resizeMode="cover" />
                 {cap.kind !== 'static' && (
@@ -88,7 +94,7 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({ items, onSelectMedia
               <Pressable
                 onPress={() => setExpanded(true)}
                 accessibilityLabel="Alle Aufnahmen zeigen"
-                style={[styles.tile, styles.more, { backgroundColor: colors.segment }]}
+                style={[styles.tile, tileSize, styles.more, { backgroundColor: colors.segment }]}
               >
                 <Text style={[styles.moreText, { color: colors.textPrimary }]}>+{hiddenCount}</Text>
               </Pressable>
@@ -114,8 +120,6 @@ const styles = StyleSheet.create({
   goText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: INBOX_GAP },
   tile: {
-    width: INBOX_TILE_SIZE,
-    height: INBOX_TILE_SIZE,
     borderRadius: Radii.md,
     overflow: 'hidden',
   },

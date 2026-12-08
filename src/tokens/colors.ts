@@ -26,6 +26,8 @@ export interface ThemeColors {
   line: string;
   /** Drag handle on top of bottom sheets. */
   handle: string;
+  /** Chat preview (tablet editor): background like a messenger chat. */
+  chat: string;
   accent: string;
   accentPressed: string;
   /** Text and icons on top of `accent`. */
@@ -89,6 +91,7 @@ export const LightColors: ThemeColors = {
   textSecondary: '#7A7A7A',
   line: Brand.grey,
   handle: '#D4D4D4',
+  chat: '#EFEAE2',
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
   accentOn: Brand.white,
@@ -134,6 +137,7 @@ export const DarkColors: ThemeColors = {
   textSecondary: '#9A9A9A',
   line: '#333333',
   handle: '#4A4A4A',
+  chat: '#0B141A',
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
   accentOn: Brand.white,

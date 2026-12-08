@@ -16,6 +16,8 @@ interface DragSelectOptions {
   listRef: React.RefObject<{ scrollToOffset: (p: { offset: number; animated?: boolean }) => void } | null>;
   /** Columns of the grid right now (pinch changes them). */
   columns: number;
+  /** Grid width (the window). */
+  width: number;
 }
 
 interface DragState {
@@ -33,7 +35,7 @@ interface DragState {
  * every tile between the first and the current one is marked (or unmarked, when the
  * drag started on a marked tile). Near the top or bottom edge the list scrolls on by itself.
  */
-export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns }: DragSelectOptions) {
+export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns, width }: DragSelectOptions) {
   const [dragging, setDragging] = useState(false);
   const scrollY = useRef(0);
   const viewHeight = useRef(0);
@@ -42,16 +44,16 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns }
   const frame = useRef<number | null>(null);
 
   // Latest values for gesture callbacks, which are created once per render.
-  const latest = useRef({ ids, picked, onChange, columns });
+  const latest = useRef({ ids, picked, onChange, columns, width });
   useEffect(() => {
-    latest.current = { ids, picked, onChange, columns };
+    latest.current = { ids, picked, onChange, columns, width };
   });
 
   const geometry = (): GridGeometry => ({
     top: gridTop.current,
     left: Space.lg,
-    pitch: tileSizeFor(latest.current.columns) + TILE_GAP,
-    tileSize: tileSizeFor(latest.current.columns),
+    pitch: tileSizeFor(latest.current.columns, latest.current.width) + TILE_GAP,
+    tileSize: tileSizeFor(latest.current.columns, latest.current.width),
     columns: latest.current.columns,
     count: latest.current.ids.length,
   });
