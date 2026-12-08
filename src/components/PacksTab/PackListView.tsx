@@ -1,6 +1,14 @@
 /** List of all packs with header, search, multi-select and the "+" button. */
 import React, { useRef, useState } from 'react';
-import { RefreshControl, ScrollView, type ScrollViewInstance, StatusBar, StyleSheet, Text, View } from 'react-native';
+import {
+  RefreshControl,
+  ScrollView,
+  type ScrollViewInstance,
+  StatusBar,
+  StyleSheet,
+  View,
+} from 'react-native';
+import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { MagnifyingGlass, Plus, X } from '../../icons';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
@@ -14,6 +22,7 @@ import { GlassButton, SheetModal, Toast } from '../ui';
 import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
+import { SkeletonPackCards } from '../ui/Skeleton';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
 import { PackSelectionBar } from './PackSelectionBar';
@@ -29,9 +38,13 @@ const ICON_BTN = 44;
 /** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
 export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + HeaderLayout.row;
 const ICON_SIZE = 20;
+/** Grey cards while the packs load. */
+const SKELETON_CARDS = 4;
 
 interface PackListViewProps {
   packs: StickerPackInfo[];
+  /** False until the first load finished: grey cards instead of "Noch keine Packs". */
+  loaded: boolean;
   state: PacksTabState;
   /** Adds or refreshes a pack in WhatsApp straight from its card. */
   onActivatePack: (packIdentifier: string) => void;
@@ -45,6 +58,7 @@ interface PackListViewProps {
 
 export const PackListView: React.FC<PackListViewProps> = ({
   packs,
+  loaded,
   state,
   onActivatePack,
   onDeletePack,
@@ -128,7 +142,11 @@ export const PackListView: React.FC<PackListViewProps> = ({
         )}
       </View>
 
-      {packs.length === 0 ? (
+      {!loaded && packs.length === 0 ? (
+        <View style={styles.list}>
+          <SkeletonPackCards count={SKELETON_CARDS} />
+        </View>
+      ) : packs.length === 0 ? (
         <EmptyPacks onCreate={state.openCreating} />
       ) : (
         <GestureDetector gesture={dragSelect.gesture}>

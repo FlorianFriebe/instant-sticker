@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { Check } from '../../icons';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';

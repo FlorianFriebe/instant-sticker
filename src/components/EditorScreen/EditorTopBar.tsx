@@ -1,5 +1,6 @@
 import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';

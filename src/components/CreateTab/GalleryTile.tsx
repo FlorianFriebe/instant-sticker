@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { Heart } from '../../icons';
 import Animated from 'react-native-reanimated';
 import { diagonalIn, PressableScale } from '../../motion';

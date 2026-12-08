@@ -1,6 +1,7 @@
 package com.frieb.wasticker.system
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -31,5 +32,30 @@ class StorageUsageTest {
     assertEquals(35L, StorageUsage.clear(root))
     assertTrue(root.isDirectory)
     assertEquals(0, root.listFiles()!!.size)
+  }
+
+  @Test
+  fun lowBelowLimit() {
+    assertTrue(StorageUsage.isLow(StorageUsage.LOW_SPACE_BYTES - 1))
+    assertFalse(StorageUsage.isLow(StorageUsage.LOW_SPACE_BYTES))
+  }
+
+  @Test
+  fun freeUpKeepsRecentScratchAndDropsThumbs() {
+    val cache = Files.createTempDirectory("cache").toFile()
+    val now = 10_000_000L
+    File(cache, CacheJanitor.THUMBS_DIR).mkdirs()
+    File(cache, "${CacheJanitor.THUMBS_DIR}/t.jpg").writeBytes(ByteArray(7))
+    File(cache, "stills").mkdirs()
+    val old = File(cache, "stills/old.png").apply { writeBytes(ByteArray(5)) }
+    old.setLastModified(now - StorageUsage.RECENT_SCRATCH_MS - 1)
+    val fresh = File(cache, "stills/fresh.png").apply { writeBytes(ByteArray(3)) }
+    fresh.setLastModified(now - 1_000)
+    val other = File(cache, "other.bin").apply { writeBytes(ByteArray(4)) }
+
+    assertEquals(12L, StorageUsage.freeUpCache(cache, now))
+    assertFalse(old.exists())
+    assertTrue(fresh.exists())
+    assertTrue(other.exists())
   }
 }

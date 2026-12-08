@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, type TextStyle, View } from 'react-native';
+import { Image, StyleSheet, type TextStyle, View } from 'react-native';
+import { Text } from '../ui/Text';
 import type { SharedValue } from 'react-native-reanimated';
 import { Colors, MemeFonts } from '../../theme';
 import type { MemeTextItem, MemeTextLayout, MemeTextStyle } from '../../types';

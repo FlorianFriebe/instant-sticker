@@ -111,6 +111,7 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 
 ### TypeScript / React
 - Funktionskomponenten mit typisierten Props (`interface XProps`). Kein `any`.
+- `Text` und `TextInput` aus `src/components/ui/Text` (Schrift wächst mit der Systemschrift höchstens bis `MAX_FONT_SCALE`), nie aus `react-native` (Linter).
 - Native-Aufrufe nur über `WaStickerBridge`, nie direkt über `NativeModules`.
 - Außerhalb von Android werfen Bridge-Aufrufe; solche Fehler werden bewusst abgefangen.
 

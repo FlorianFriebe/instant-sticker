@@ -161,7 +161,11 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   );
 
   const listEmpty = (
-    <GalleryListEmpty loading={g.loading} nothingAtAll={nothingAtAll} onOpenSystemPicker={onOpenSystemPicker} />
+    <GalleryListEmpty
+      loading={g.loading}
+      columns={grid.columns}
+      tileSize={tileSize}
+      nothingAtAll={nothingAtAll} onOpenSystemPicker={onOpenSystemPicker} />
   );
 
   return (

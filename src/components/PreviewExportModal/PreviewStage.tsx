@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View, type StyleProp, type TextStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, View, type StyleProp, type TextStyle } from 'react-native';
+import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { StickerFrames } from './StickerFrames';

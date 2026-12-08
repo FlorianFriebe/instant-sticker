@@ -1,6 +1,7 @@
 /** One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers. */
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { CaretLeft, PencilSimple, ShareNetwork, Stack } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';

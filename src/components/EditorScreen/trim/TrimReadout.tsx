@@ -1,5 +1,6 @@
 /** "Trimmen" readouts: the time bubble over a held handle and the start, length and end row. */
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../../theme';
 import { formatSeconds, formatTime } from '../crop/editorFormat';

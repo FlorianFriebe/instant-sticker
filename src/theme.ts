@@ -103,6 +103,12 @@ export const FontSize = {
   hero: 30,
 } as const;
 
+/**
+ * Largest system font scale the app follows. Bigger Android font settings still
+ * grow text up to this factor, so buttons, tool dials and sheets keep their shape.
+ */
+export const MAX_FONT_SCALE = 1.3;
+
 export const FontWeight = {
   semibold: '600',
   bold: '700',

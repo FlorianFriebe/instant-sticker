@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Modal, Platform, StatusBar, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, StatusBar, StyleSheet, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
 import { CaretLeft } from '../../icons';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';

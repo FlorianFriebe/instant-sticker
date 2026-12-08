@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -24,6 +24,24 @@ function tooLargeSizeKb(err: unknown): number | null {
   const e = err as { code?: string; userInfo?: { sizeKb?: number } | null };
   if (e.code !== 'STICKER_TOO_LARGE') return null;
   return e.userInfo?.sizeKb ?? 0;
+}
+
+/** True when the phone had too little free space to save (Kotlin STORAGE_LOW). */
+export function isStorageLow(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && (err as { code?: string }).code === 'STORAGE_LOW';
+}
+
+/** "Speicher fast voll": what happened and a way to Android's storage page. */
+function alertStorageLow(err: unknown) {
+  Alert.alert('Speicher fast voll', errorMessage(err), [
+    { text: 'OK', style: 'cancel' },
+    {
+      text: 'Speicher öffnen',
+      onPress: () => {
+        Linking.sendIntent('android.settings.INTERNAL_STORAGE_SETTINGS').catch(() => {});
+      },
+    },
+  ]);
 }
 
 const DEFAULT_EMOJI = '😂';
@@ -141,6 +159,8 @@ export function useStickerExport({
         // "Abbrechen": back to the preview, nothing saved.
       } else if (tooLarge !== null) {
         setTooLargeKb(tooLarge);
+      } else if (isStorageLow(err)) {
+        alertStorageLow(err);
       } else {
         Alert.alert(
           'Speichern fehlgeschlagen',

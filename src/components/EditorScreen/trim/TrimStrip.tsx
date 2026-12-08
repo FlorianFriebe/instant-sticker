@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Image, type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
+import { Image, type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { CaretLeft, CaretRight, MagnifyingGlassPlus } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';

@@ -181,6 +181,7 @@ function AppContent() {
                 <PacksTab
                   active={isActive}
                   packs={packs.packs}
+                  packsLoaded={packs.loaded}
                   onRefresh={refreshPacks}
                   onCreatePack={packs.createPack}
                   onRenamePack={packs.renamePack}

@@ -1,7 +1,8 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { useState } from 'react';
-import { Pressable, Text } from 'react-native';
+import { Pressable } from 'react-native';
+import { Text } from '../../components/ui/Text';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { ThemeProvider } from '../../ThemeContext';
 

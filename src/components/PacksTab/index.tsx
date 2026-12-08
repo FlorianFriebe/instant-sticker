@@ -11,6 +11,8 @@ interface PacksTabProps {
   /** The tab is on screen (it stays mounted beside "Erstellen"). */
   active?: boolean;
   packs: StickerPackInfo[];
+  /** False until the first pack load finished: grey cards instead of the empty state. */
+  packsLoaded?: boolean;
   onRefresh: () => Promise<void> | void;
   onCreatePack: (name: string, animated: boolean) => void;
   onRenamePack: (packIdentifier: string, newName: string) => void;
@@ -36,6 +38,7 @@ interface PacksTabProps {
 
 export const PacksTab: React.FC<PacksTabProps> = ({
   packs,
+  packsLoaded = true,
   onActivatePack,
   onNewSticker,
   onAdjustSticker,
@@ -69,6 +72,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   return (
     <PackListView
       packs={packs}
+      loaded={packsLoaded}
       state={state}
       onActivatePack={onActivatePack}
       onDeletePack={actions.onDeletePack}

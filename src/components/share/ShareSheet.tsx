@@ -1,5 +1,6 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Text } from '../ui/Text';
 import { FileZip, Package, Stack, TelegramLogo } from '../../icons';
 import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';

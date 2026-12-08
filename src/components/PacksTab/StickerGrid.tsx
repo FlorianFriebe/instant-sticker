@@ -1,5 +1,6 @@
 import React, { useRef } from 'react';
-import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Text } from '../ui/Text';
 import { Check, Plus } from '../../icons';
 import Animated from 'react-native-reanimated';
 import {

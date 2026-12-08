@@ -9,6 +9,8 @@ import type { StickerPackInfo } from '../types';
 export function usePacks() {
   const [packs, setPacks] = useState<StickerPackInfo[]>([]);
   const [whatsAppMissing, setWhatsAppMissing] = useState(false);
+  /** False until the first load finished (ok or not): the Packs tab shows grey cards meanwhile. */
+  const [loaded, setLoaded] = useState(false);
 
   const refreshPacks = useCallback(async () => {
     try {
@@ -19,6 +21,8 @@ export function usePacks() {
       if (Platform.OS !== 'android') return;
       logHandledError('Packs laden', e);
       Alert.alert('Packs konnten nicht geladen werden', 'Deine Sticker sind noch da. Zieh die Liste nach unten, um es nochmal zu versuchen.');
+    } finally {
+      setLoaded(true);
     }
   }, []);
 
@@ -59,6 +63,7 @@ export function usePacks() {
 
   return {
     packs,
+    loaded,
     refreshPacks,
     createPack,
     renamePack,

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { Text } from '../../ui/Text';
 import { ArrowCounterClockwise, Eye, Minus, Plus } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../../theme';
