@@ -196,7 +196,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     ],
   },
   {
-    id: 26,
+    id: 25,
     date: '2026-12-08',
     items: ['Look: neuer Regler „Stärke“, wie kräftig der Filter wirkt'],
   },
