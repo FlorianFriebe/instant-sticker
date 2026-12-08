@@ -3,7 +3,7 @@
  * Text, Stift and Sticker. Tap selects (and switches to the element's sub-tab), × deletes.
  */
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { LinkSimple, LinkSimpleBreak, Plus, Scribble, X } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
@@ -54,7 +54,13 @@ export function ElementStrip({
         const on = isSel(el);
         const key = el.kind === 'line' ? `line-${el.index}` : el.id;
         const name =
-          el.kind === 'text' ? `Text ${el.num}: ${el.label}` : el.kind === 'emoji' ? `Sticker ${el.label}` : `Linie ${el.index + 1}`;
+          el.kind === 'text'
+            ? `Text ${el.num}: ${el.label}`
+            : el.kind === 'emoji'
+              ? `Sticker ${el.label}`
+              : el.kind === 'image'
+                ? 'Bild-Sticker'
+                : `Linie ${el.index + 1}`;
         return (
           <React.Fragment key={key}>
             <PressableScale
@@ -77,6 +83,8 @@ export function ElementStrip({
                 </>
               ) : el.kind === 'emoji' ? (
                 <Text style={styles.emoji}>{el.label}</Text>
+              ) : el.kind === 'image' ? (
+                <Image source={{ uri: el.uri }} style={styles.picture} resizeMode="contain" />
               ) : (
                 <Scribble size={LINE_ICON} color={el.color} weight="bold" />
               )}
@@ -138,6 +146,7 @@ const styles = StyleSheet.create({
   num: { fontFamily: Fonts.bold, fontSize: FontSize.xs },
   label: { maxWidth: LABEL_MAX, fontFamily: MemeFonts.meme, fontSize: FontSize.md },
   emoji: { fontSize: FontSize.xl },
+  picture: { width: Control.chipHeight - Space.sm, height: Control.chipHeight - Space.sm },
   x: { width: X_SIZE, height: X_SIZE, borderRadius: Radii.xs, alignItems: 'center', justifyContent: 'center' },
   add: { borderStyle: 'dashed', borderWidth: 1.5, paddingHorizontal: 0 },
   addWide: { paddingHorizontal: Space.md },

@@ -257,4 +257,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Farbrad statt Plus für jede beliebige Farbe',
     ],
   },
+  {
+    id: 33,
+    date: '2026-12-08',
+    items: [
+      'Sticker-Tab: neben Emojis auch Fotos aus der Galerie einfügen',
+      'Unter „Meine“ eigene Sticker auf einen neuen Sticker setzen',
+    ],
+  },
 ];

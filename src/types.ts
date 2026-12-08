@@ -65,6 +65,11 @@ export interface MemeTextItem {
    * the side handles and "Breite"/"Höhe" pull it out of shape. Editor only.
    */
   locked?: boolean;
+  /**
+   * "Text → Sticker" with a picture: uri of a photo or own sticker shown in `box`
+   * (keeping its shape) instead of `text`.
+   */
+  image?: string;
 }
 
 /**

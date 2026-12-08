@@ -32,6 +32,8 @@ export interface NativeMemeText extends NativeTextStyleKeys {
   h: number;
   stretchW?: number;
   stretchH?: number;
+  /** Picture layer: uri drawn in the box instead of `text` (`ImageLayers` in Kotlin). */
+  image?: string;
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -67,13 +69,14 @@ function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
 
 export function nativeMemeText(item: MemeTextItem): NativeMemeText {
   const stretch = item.stretch ? { stretchW: item.stretch.w, stretchH: item.stretch.h } : {};
-  return { text: item.text, ...item.box, ...stretch, ...textStyleKeys(item.style) };
+  const image = item.image ? { image: item.image } : {};
+  return { text: item.text, ...item.box, ...stretch, ...image, ...textStyleKeys(item.style) };
 }
 
 export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
   return {
     borderColor: cfg.borderColor,
-    memeTexts: cfg.texts.filter((t) => t.text.trim().length > 0).map(nativeMemeText),
+    memeTexts: cfg.texts.filter((t) => t.image !== undefined || t.text.trim().length > 0).map(nativeMemeText),
     cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
     subjectOutline: cfg.subjectOutline,
     cutoutBackground: cfg.cutoutBackground,

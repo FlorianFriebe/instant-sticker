@@ -7,6 +7,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
+import com.frieb.wasticker.render.ImageLayers
 import com.frieb.wasticker.render.LookOp
 import com.frieb.wasticker.render.MemeTextBox
 import com.frieb.wasticker.render.MemeTextItem
@@ -51,7 +52,10 @@ internal fun ReadableMap.memeTextStyle(): MemeTextStyle {
   )
 }
 
-/** One meme text: `text`, box `x`, `y`, `w`, `h`, optional `stretchW`/`stretchH`, rotation `r` (degrees) and the style keys. */
+/**
+ * One meme text: `text`, box `x`, `y`, `w`, `h`, optional `stretchW`/`stretchH`, rotation `r` (degrees)
+ * and the style keys; with `image` (a uri) the layer is that picture instead of text.
+ */
 internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
   text = optString("text") ?: "",
   style = memeTextStyle(),
@@ -66,16 +70,17 @@ internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
   } else {
     null
   },
-  rotation = optFloat("r", 0f)
+  rotation = optFloat("r", 0f),
+  imageUri = optString("image")?.takeIf { it.isNotBlank() }
 )
 
-/** The `memeTexts` array; texts without visible characters are left out. */
+/** The `memeTexts` array; texts without visible characters (and no picture) are left out. */
 internal fun ReadableMap.memeTexts(): List<MemeTextItem> {
   if (!hasKey("memeTexts") || isNull("memeTexts")) return emptyList()
   val arr = getArray("memeTexts") ?: return emptyList()
   return (0 until arr.size())
     .mapNotNull { arr.getMap(it)?.memeTextItem() }
-    .filter { it.text.isNotBlank() }
+    .filter { it.text.isNotBlank() || it.imageUri != null }
 }
 
 /** Crop, corners and frame from `cropX` … `borderWidthPx` (preview and export use the same keys). */
@@ -97,7 +102,7 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
   StickerFonts.init(context)
   return copy(
     borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
-    texts = options.memeTexts(),
+    texts = ImageLayers.withPictures(context, options.memeTexts()),
     cutout = options.optBool("cutout", false),
     subjectOutline = options.optBool("subjectOutline", false),
     cutoutBackground = options.optString("cutoutBackground")

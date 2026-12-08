@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react';
 import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../../types';
-import { isRatioLocked, newTextBox, undistortBox } from '../../CropCanvas/memeTextMath';
+import { hasContent, isRatioLocked, newTextBox, undistortBox } from '../../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from '../editorOptions';
 
 /** Box of the first text on an empty canvas: centred, nearly the whole sticker. */
 const TEXT_ONLY_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.9, h: 0.6 };
 /** A new emoji layer: a third of the sticker, in the middle. */
 const EMOJI_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.34, h: 0.34 };
+/** A placed picture starts a bit larger than an emoji; it keeps its shape inside the box. */
+const IMAGE_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.45, h: 0.45 };
 const EMOJI_STYLE: MemeTextStyle = { ...DEFAULT_TEXT_STYLE, outlinePx: 0, bold: false, caps: false };
 
 /**
@@ -66,6 +68,19 @@ export function useMemeTexts(startWithText = false) {
     setSelectedId(id);
   };
 
+  /** "Text → Sticker → Galerie / Meine Sticker": a picture as its own layer in the middle, selected. */
+  const addImage = (uri: string) => {
+    if (texts.length >= MAX_MEME_TEXTS) return;
+    if (editingId) finishEditing();
+    counter.current += 1;
+    const id = `t${counter.current}`;
+    setTexts((prev) => [
+      ...prev,
+      { id, text: '', image: uri, style: EMOJI_STYLE, box: IMAGE_BOX, stretch: { w: IMAGE_BOX.w, h: IMAGE_BOX.h } },
+    ]);
+    setSelectedId(id);
+  };
+
   const remove = (id: string) => {
     setTexts((prev) => prev.filter((t) => t.id !== id));
     setSelectedId((cur) => (cur === id ? null : cur));
@@ -76,7 +91,7 @@ export function useMemeTexts(startWithText = false) {
   const finishEditing = () => {
     const item = texts.find((t) => t.id === editingId);
     setEditingId(null);
-    if (item && item.text.trim().length === 0) remove(item.id);
+    if (item && !hasContent(item)) remove(item.id);
   };
 
   const select = (id: string | null) => {
@@ -86,6 +101,8 @@ export function useMemeTexts(startWithText = false) {
 
   const edit = (id: string) => {
     setSelectedId(id);
+    // A picture has no words to type.
+    if (texts.find((t) => t.id === id)?.image) return;
     setEditingId(id);
   };
 
@@ -128,6 +145,7 @@ export function useMemeTexts(startWithText = false) {
     activeStyle: selected?.style ?? nextStyle,
     add,
     addEmoji,
+    addImage,
     remove,
     select,
     edit,

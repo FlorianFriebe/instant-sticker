@@ -4,7 +4,7 @@ import { ElementStrip } from './ElementStrip';
 import { buildElements, tabOf, type CanvasElement } from './elementList';
 import { LayerTools } from './LayerTools';
 import { PenTools } from './PenTools';
-import { StickerSearch } from './StickerSearch';
+import { StickerSources } from './StickerSources';
 import { TextTools } from './TextTools';
 import { isRatioLocked } from '../../CropCanvas/memeTextMath';
 
@@ -84,7 +84,7 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
           onRememberColor={s.rememberColor}
         />
       }
-      sticker={<StickerSearch canAdd={texts.canAdd} onAdd={texts.addEmoji} />}
+      sticker={<StickerSources canAdd={texts.canAdd} onAddEmoji={texts.addEmoji} onAddImage={texts.addImage} />}
     />
   );
 }
