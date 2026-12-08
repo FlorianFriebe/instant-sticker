@@ -160,8 +160,11 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - **Editor** (`EditorScreen/wide/editorFrame.ts`): unter 600 dp das Sheet wie am Handy; ab 600 dp hochkant das
   breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2}`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`);
   ab 840 dp quer die **Seitenleiste** (`SidePanel`): Tab-Leiste am äußeren Rand, Einstellungen untereinander
-  (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten, Griff (`SideHandle`) innen: tippen oder nach außen ziehen
-  klappt ein, auf die andere Seite ziehen tauscht die Seite. Beim Tippen eines Textes klappt sie von selbst ein.
+  (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten. Der Griff (`SideHandle`) ist ein weißer Reiter fest an
+  der Innenkante, halb über dem Bild: nach außen ziehen schiebt die Leiste sichtbar mit (ab einem Drittel klappt sie ein),
+  tippen klappt ein und aus, auf die andere Seite ziehen tauscht die Seite. Eingeklappt schwebt nur der Reiter
+  `SideLayout.foldedInset` vom Rand über dem Bild. Beim Tippen eines Textes klappt sie von selbst ein. In der Leiste über
+  „Mein Stil“ das Haus: fragt „Sticker verwerfen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
 - **Chat-Vorschau** (nur Tablet): echter Sticker in Handy-Chat-Größe; quer oben in der Leiste, beim Text-Tab als Zeile,

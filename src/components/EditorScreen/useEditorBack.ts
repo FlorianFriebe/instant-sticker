@@ -14,6 +14,8 @@ export function useEditorBack(editingText: boolean, finishEditing: () => void, o
 
   return {
     confirmVisible,
+    /** Home button: ask "Sticker verwerfen?" right away. */
+    confirm: () => setConfirmVisible(true),
     cancel: () => setConfirmVisible(false),
     discard: () => {
       setConfirmVisible(false);

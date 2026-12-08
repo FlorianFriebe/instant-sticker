@@ -129,7 +129,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       {wide.frame === 'side' ? (
         // Tablet across: image and one side panel with everything on the control side.
         <View style={styles.row}>
-          {wide.side === 'right' && <View style={[styles.canvasArea, { paddingTop: insets.top }]}>{canvas}</View>}
+          {wide.side === 'right' && <View style={[styles.canvasArea, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{canvas}</View>}
           <SidePanel
             side={wide.side}
             collapsed={!wide.panelOpen}
@@ -144,6 +144,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             modes={modes}
             onSelectMode={s.setMode}
             onBack={onBack}
+            onHome={back.confirm}
             onStyle={s.myStyle.openMenu}
             canUndo={s.history.canUndo}
             canRedo={s.history.canRedo}
@@ -152,7 +153,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           >
             {tools}
           </SidePanel>
-          {wide.side === 'left' && <View style={[styles.canvasArea, { paddingTop: insets.top }]}>{canvas}</View>}
+          {wide.side === 'left' && <View style={[styles.canvasArea, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{canvas}</View>}
         </View>
       ) : (
         <>

@@ -1,18 +1,20 @@
 /**
  * Editor on a tablet across: one side panel with everything on the control side (right, or left
  * for left-handers): tab rail at the outer edge, settings column (chat preview on top, the tab's
- * settings below each other, "Weiter" at the bottom) and the handle on the inner edge. Drag the
- * handle to the edge or tap it to fold the panel in (only the image shows); drag it across to
- * move the panel to the other side.
+ * settings below each other, "Weiter" at the bottom) and the handle fixed to its inner edge. Drag
+ * the handle toward the edge and the panel slides away with the finger (let go past a third, or
+ * tap: it folds in and only the image and the floating handle show); drag it across to move the
+ * panel to the other side.
  */
-import type React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HandSide } from '../../../app/handSide';
 import { Eye } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
+import { Fonts, FontSize, Motion, Radii, SideLayout, Space, WideControl, WideEditor } from '../../../theme';
 import { ControlSizeProvider } from '../../ui/controlSize';
 import { SideHandle } from '../../ui/SideHandle';
 import { Text } from '../../ui/Text';
@@ -51,10 +53,39 @@ export function SidePanel({
 }: SidePanelProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const handle = <SideHandle side={side} onSwitch={onSwitchSide} onToggle={onToggle} />;
+  // How far the panel is pushed toward the edge while the handle is dragged (0 = open).
+  const offset = useSharedValue(0);
+  const wasCollapsed = useRef(collapsed);
+  useEffect(() => {
+    // Opening again: slide in from the edge.
+    if (wasCollapsed.current && !collapsed) {
+      offset.set(PANEL_WIDTH);
+      offset.set(withSpring(0, Motion.snap));
+    }
+    wasCollapsed.current = collapsed;
+  }, [collapsed, offset]);
+  const outward = side === 'right' ? 1 : -1;
+  const slide = useAnimatedStyle(() => ({ transform: [{ translateX: offset.get() * outward }] }));
+  const handle = (
+    <SideHandle
+      side={side}
+      onSwitch={onSwitchSide}
+      onToggle={onToggle}
+      folded={collapsed}
+      panelWidth={PANEL_WIDTH}
+      offset={offset}
+    />
+  );
   if (collapsed) {
-    // Only a small grip at the edge stays; the image gets the whole width.
-    return <View style={[styles.grip, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{handle}</View>;
+    // Folded: only the white tab floats over the image, as far from the edge as the image's margin.
+    return (
+      <View
+        pointerEvents="box-none"
+        style={[styles.floating, side === 'right' ? styles.floatRight : styles.floatLeft, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      >
+        {handle}
+      </View>
+    );
   }
   const pad = { paddingTop: insets.top + Space.md, paddingBottom: insets.bottom + Space.md };
   const tools = (
@@ -100,19 +131,35 @@ export function SidePanel({
     </View>
   );
   return (
-    <View style={styles.panel}>
+    // The panel reaches half a tab over the image (transparent strip), so the whole tab can be touched.
+    <Animated.View style={[styles.panel, side === 'right' ? styles.overlapLeft : styles.overlapRight, slide]}>
       {side === 'left' && railView}
-      {side === 'right' && handle}
+      {side === 'right' && <View style={styles.reach} />}
       {column}
-      {side === 'left' && handle}
+      {side === 'left' && <View style={styles.reach} />}
       {side === 'right' && railView}
-    </View>
+      {/* Fixed to the inner edge, half over the image; moves with the panel. */}
+      <View pointerEvents="box-none" style={[styles.edge, side === 'right' ? styles.edgeLeft : styles.edgeRight]}>
+        {handle}
+      </View>
+    </Animated.View>
   );
 }
 
+/** Column plus rail: how far the panel slides out when folded. */
+const PANEL_WIDTH = WideEditor.columnWidth + WideEditor.railWidth;
+
 const styles = StyleSheet.create({
-  panel: { flexDirection: 'row' },
-  grip: { justifyContent: 'center' },
+  panel: { flexDirection: 'row', zIndex: 2 },
+  floating: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center', zIndex: 2 },
+  floatRight: { right: SideLayout.foldedInset },
+  floatLeft: { left: SideLayout.foldedInset },
+  edge: { position: 'absolute', top: 0, bottom: 0, justifyContent: 'center' },
+  edgeLeft: { left: 0 },
+  edgeRight: { right: 0 },
+  reach: { width: SideLayout.tabWidth / 2 },
+  overlapLeft: { marginLeft: -SideLayout.tabWidth / 2 },
+  overlapRight: { marginRight: -SideLayout.tabWidth / 2 },
   column: { width: WideEditor.columnWidth, paddingHorizontal: Space.lg, gap: Space.md },
   railWrap: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
   fill: { flex: 1 },

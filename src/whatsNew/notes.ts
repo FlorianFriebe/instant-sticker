@@ -284,4 +284,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Tablet: Einstellungen, Knöpfe und Dialoge stehen schmal in der Mitte'],
   },
+  {
+    id: 37,
+    date: '2026-12-08',
+    items: [
+      'Tablet-Editor: Leiste sichtbar wegschieben, eingeklappt bleibt nur der Griff',
+      'Haus-Knopf in der Leiste, Bild steht mittig und frei von der Gestenleiste',
+    ],
+  },
 ];

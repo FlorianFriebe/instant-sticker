@@ -1,10 +1,10 @@
 /**
- * Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, "Mein Stil",
+ * Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, home, "Mein Stil",
  * the editor tabs (icon over name), and undo / redo at the bottom.
  */
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../../icons';
+import { ArrowArcLeft, ArrowArcRight, CaretLeft, House, Star } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
@@ -19,6 +19,8 @@ interface SideRailProps {
   modes: EditorMode[];
   onSelectMode: (mode: EditorMode) => void;
   onBack: () => void;
+  /** "Startseite": asks "Sticker verwerfen?" like pressing back again and again. */
+  onHome: () => void;
   onStyle: () => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -73,6 +75,7 @@ export function SideRail(p: SideRailProps) {
   return (
     <View style={[styles.rail, { backgroundColor: colors.sheet }]}>
       <RailButton label="Zurück" icon={(c) => <CaretLeft size={ICON} color={c} weight="bold" />} onPress={p.onBack} />
+      <RailButton label="Startseite" icon={(c) => <House size={ICON} color={c} weight="bold" />} onPress={p.onHome} />
       <RailButton label="Mein Stil" icon={(c) => <Star size={ICON} color={c} weight="bold" />} onPress={p.onStyle} />
       <View style={[styles.line, { backgroundColor: colors.line }]} />
       <View style={styles.modes} accessibilityRole="tablist">

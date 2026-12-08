@@ -95,8 +95,13 @@ export const ContentLayout = {
 export const SideLayout = {
   /** Touch strip of the handle. */
   grabWidth: 28,
-  barWidth: 6,
-  barHeight: 72,
+  /** White tab of the handle, fixed to the panel's inner edge (half over the image). */
+  tabWidth: 28,
+  tabHeight: 104,
+  barWidth: 5,
+  barHeight: 64,
+  /** Folded panel: gap between the floating tab and the screen edge. */
+  foldedInset: 16,
   /** Pack list beside the open pack (tablet across). */
   packListWidth: 380,
 } as const;
