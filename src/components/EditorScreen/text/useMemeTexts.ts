@@ -163,6 +163,8 @@ export function useMemeTexts(startWithText = false) {
           return isRatioLocked(t) ? { ...t, locked: false } : { ...t, locked: true, box: undistortBox(t) };
         })
       ),
+    /** "Schere": cut this layer off at the picture's edge, or let it reach past it. */
+    toggleClip: (id: string) => setTexts((prev) => prev.map((t) => (t.id === id ? { ...t, clip: !t.clip } : t))),
     updateStyle,
   };
 }

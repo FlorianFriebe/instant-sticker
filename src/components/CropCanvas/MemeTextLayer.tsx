@@ -11,6 +11,8 @@ import { useTextAnimClock } from './useTextAnimClock';
 
 interface MemeTextLayerProps {
   cropPx: Box;
+  /** Rounding of the picture (share of the shorter side): layers with the scissor are cut there. */
+  cornerRadiusRatio: number;
   texts: MemeTextItem[];
   /** Native layouts by text id; missing ones are estimated. */
   layouts: Record<string, MemeTextLayout>;
@@ -29,12 +31,14 @@ interface MemeTextLayerProps {
 const GHOST_OPACITY = 0.35;
 
 /**
- * All meme texts over the crop. The texts are drawn clipped to the crop (as the
- * sticker cuts them); in text mode the parts outside show faintly and each text
- * can be selected, moved, stretched with its handles and pinched with two fingers.
+ * All meme texts over the crop. Each is drawn cut off as the sticker cuts it: with the
+ * scissor at the picture's (rounded) edge, without it at the square sticker around the
+ * picture. In text mode the parts outside show faintly and each text can be selected,
+ * moved, stretched with its handles and pinched with two fingers.
  */
 export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   cropPx,
+  cornerRadiusRatio,
   texts,
   layouts,
   selectedId,
@@ -56,25 +60,42 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   const layoutOf = (item: MemeTextItem) =>
     layouts[item.id] ??
     estimateTextLayout(item.text, item.style.caps, { ...item.box, ...textLayoutSize(item) }, aspect);
-  const content = texts.map((item) => (
-    <TextContent
-      key={item.id}
-      item={item}
-      layout={layoutOf(item)}
-      cropW={cropPx.width}
-      cropH={cropPx.height}
-      progress={progress}
-    />
-  ));
+  // The sticker is the square around the picture: unclipped layers are cut off only there.
+  const side = Math.max(cropPx.width, cropPx.height);
+  const square = { left: (cropPx.width - side) / 2, top: (cropPx.height - side) / 2, width: side, height: side };
+  const radius = Math.min(cropPx.width, cropPx.height) * cornerRadiusRatio;
+  const content = (list: MemeTextItem[]) =>
+    list.map((item) => (
+      <TextContent
+        key={item.id}
+        item={item}
+        layout={layoutOf(item)}
+        cropW={cropPx.width}
+        cropH={cropPx.height}
+        progress={progress}
+      />
+    ));
+  const whole = texts.filter((t) => !t.clip);
+  const clipped = texts.filter((t) => t.clip);
   return (
     <>
       {editing ? (
         <View pointerEvents="none" style={[styles.layer, frame, { opacity: GHOST_OPACITY }]}>
-          {content}
+          {content(texts)}
         </View>
       ) : null}
-      <View pointerEvents="none" style={[styles.layer, styles.clip, frame]}>
-        {content}
+      <View pointerEvents="none" style={[styles.layer, frame]}>
+        {/* Unclipped layers: frame of the whole sticker square, texts still placed in the picture. */}
+        {whole.length > 0 ? (
+          <View style={[styles.layer, styles.clip, square]}>
+            <View style={[styles.layer, { left: -square.left, top: -square.top, width: cropPx.width, height: cropPx.height }]}>
+              {content(whole)}
+            </View>
+          </View>
+        ) : null}
+        {clipped.length > 0 ? (
+          <View style={[styles.layer, styles.clip, styles.fill, { borderRadius: radius }]}>{content(clipped)}</View>
+        ) : null}
       </View>
       {editing ? (
         <View pointerEvents="box-none" style={[styles.layer, frame]}>
@@ -126,6 +147,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
 const styles = StyleSheet.create({
   layer: { position: 'absolute' },
   clip: { overflow: 'hidden' },
+  fill: { left: 0, top: 0, right: 0, bottom: 0 },
   guideV: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, marginLeft: -0.5 },
   guideH: { position: 'absolute', top: '50%', left: 0, right: 0, height: 1, marginTop: -0.5 },
   guideAngle: { position: 'absolute', height: 1, marginTop: -0.5 },

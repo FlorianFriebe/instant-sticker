@@ -1,5 +1,8 @@
-/** Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon) and "Kontur" (RingIcon). */
-import Svg, { Circle, Path } from 'react-native-svg';
+/**
+ * Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon) and the
+ * "Schere" switch (ScissorIcon, plain or crossed out).
+ */
+import Svg, { Circle, Line, Path } from 'react-native-svg';
 
 interface ToolIconProps {
   size: number;
@@ -24,6 +27,21 @@ export function RingIcon({ size, color }: ToolIconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx={12} cy={12} r={8} stroke={color} strokeWidth={STROKE} />
       <Circle cx={12} cy={12} r={4} stroke={color} strokeWidth={STROKE} />
+    </Svg>
+  );
+}
+
+/** "Schere": cut off at the picture's edge; `crossed` = not cut, the layer stays whole. */
+export function ScissorIcon({ size, color, crossed = false }: ToolIconProps & { crossed?: boolean }) {
+  const line = { stroke: color, strokeWidth: STROKE, strokeLinecap: 'round' as const };
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Circle cx={6} cy={6} r={3} stroke={color} strokeWidth={STROKE} />
+      <Circle cx={6} cy={18} r={3} stroke={color} strokeWidth={STROKE} />
+      <Line x1={20} y1={4} x2={8.1} y2={15.9} {...line} />
+      <Line x1={14.5} y1={14.5} x2={20} y2={20} {...line} />
+      <Line x1={8.1} y1={8.1} x2={12} y2={12} {...line} />
+      {crossed ? <Line x1={3} y1={21} x2={21} y2={3} {...line} /> : null}
     </Svg>
   );
 }

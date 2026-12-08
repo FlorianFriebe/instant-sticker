@@ -102,14 +102,28 @@ object StickerFrameRenderer {
     }
 
     // Meme texts and pictures, each in its own box with its own look.
-    drawLayers(canvas, dstRect, spec.texts, progress)
+    drawLayers(canvas, dstRect, spec.texts, progress, radius)
 
     return out
   }
 
-  /** Texts and picture layers over the sticker area [rect], at loop position [progress]. */
-  internal fun drawLayers(canvas: Canvas, rect: RectF, texts: List<MemeTextItem>, progress: Float) {
-    for (item in texts) drawMemeText(canvas, rect, item, TextAnimation.effect(item.style.anim, progress))
+  /**
+   * Texts and picture layers over the sticker area [rect], at loop position [progress]. Layers
+   * with `clip` are cut off at [rect] with its rounding [radius]; the others may reach past it.
+   */
+  internal fun drawLayers(canvas: Canvas, rect: RectF, texts: List<MemeTextItem>, progress: Float, radius: Float = 0f) {
+    for (item in texts) {
+      val save = canvas.save()
+      if (item.clip) {
+        if (radius > 0.5f) {
+          canvas.clipPath(Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) })
+        } else {
+          canvas.clipRect(rect)
+        }
+      }
+      drawMemeText(canvas, rect, item, TextAnimation.effect(item.style.anim, progress))
+      canvas.restoreToCount(save)
+    }
   }
 
   /**
