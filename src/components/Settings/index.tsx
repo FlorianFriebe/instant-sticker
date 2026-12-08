@@ -14,7 +14,7 @@ import type { OverlaySettings } from '../../types';
 import { DEFAULT_MY_STYLE } from '../EditorScreen/myStyle/myStyle';
 import { MyStylePage } from '../MyStyle/MyStylePage';
 import { useSavedMyStyle } from '../MyStyle/useSavedMyStyle';
-import { GlassButton } from '../ui';
+import { contentColumn, GlassButton } from '../ui';
 import { AboutSection } from './AboutSection';
 import { CatchSection } from './CatchSection';
 import { DesignSection } from './DesignSection';
@@ -129,6 +129,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
+    ...contentColumn,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
@@ -144,6 +145,7 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   content: {
+    ...contentColumn,
     paddingHorizontal: Space.lg,
     paddingBottom: Space.xl,
     gap: Space.lg,

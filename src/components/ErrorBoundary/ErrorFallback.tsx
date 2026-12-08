@@ -5,7 +5,7 @@ import { ArrowClockwise, PaperPlaneTilt, SmileySad } from '../../icons';
 import { CrashLogBridge } from '../../native/crashLog';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { Button } from '../ui';
+import { Button, buttonsColumn } from '../ui';
 
 interface ErrorFallbackProps {
   onRetry: () => void;
@@ -76,5 +76,5 @@ const styles = StyleSheet.create({
     lineHeight: FontSize.md * 1.45,
     textAlign: 'center',
   },
-  actions: { alignSelf: 'stretch', gap: Space.sm, marginTop: Space.sm },
+  actions: { ...buttonsColumn, gap: Space.sm, marginTop: Space.sm },
 });

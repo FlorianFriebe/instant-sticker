@@ -8,7 +8,7 @@ import { Brand, Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { IncomingPackInfo } from '../../types';
 import { formatMb } from '../PacksTab/format';
-import { Button, GlassButton, StickerTile } from '../ui';
+import { Button, buttonsColumn, contentColumn, GlassButton, StickerTile } from '../ui';
 import { STATUS_BAR_INSET } from '../PacksTab/sharedStyles';
 
 const PREVIEW_COUNT = 8;
@@ -103,12 +103,13 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
 const styles = StyleSheet.create({
   root: { flex: 1 },
   header: {
+    ...contentColumn,
     paddingHorizontal: Space.lg,
     paddingTop: STATUS_BAR_INSET + Space.xl,
     paddingBottom: Space.md,
     flexDirection: 'row',
   },
-  content: { paddingHorizontal: Space.lg, paddingBottom: Space.lg },
+  content: { ...contentColumn, paddingHorizontal: Space.lg, paddingBottom: Space.lg },
   hero: { alignItems: 'center', gap: Space.sm + 2, paddingHorizontal: Space.sm },
   cover: {
     width: 110,
@@ -142,7 +143,7 @@ const styles = StyleSheet.create({
     gap: Space.sm,
   },
   more: { marginTop: Space.sm + 2, textAlign: 'center', fontFamily: Fonts.regular, fontSize: FontSize.body },
-  footer: { paddingHorizontal: Space.lg, paddingBottom: Space.xl + 4, gap: Space.sm + 2 },
+  footer: { ...buttonsColumn, paddingHorizontal: Space.lg, paddingBottom: Space.xl + 4, gap: Space.sm + 2 },
   toggle: {
     flexDirection: 'row',
     alignItems: 'center',

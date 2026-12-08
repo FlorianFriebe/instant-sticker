@@ -168,6 +168,10 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   hochkant über den Knopf „Vorschau“ als schwebendes Fenster, das erst × oder Wischen schließt.
 - **Niedriges Fenster** (unter 480 dp): einzige Ausnahme, in der die Werkzeuge scrollen dürfen.
 - **Sheets** sind höchstens `SheetLayout.maxWidth` (560 dp) breit und stehen unten mittig.
+- **Breite Seiten** ohne Raster (Einstellungen, Mein Stil, Onboarding, Pack empfangen) stehen in einer Spalte von
+  höchstens 640 dp in der Mitte (`contentColumn`), große Knöpfe höchstens 400 dp (`buttonsColumn`), Dialog-Karten
+  höchstens 400 dp (`ContentLayout.dialogMaxWidth`). Die Knöpfe oben in Galerie und Packs bleiben als Gruppe in der
+  Mitte (`ContentLayout.headerMaxWidth`), statt sich über die Breite zu ziehen.
 - **Galerie** quer 4–12 Spalten (Start 7), hochkant 3–8 (Start 4); beim Drehen bleibt die Kachelgröße.
 - **Packs** quer: Liste auf der Bedienseite neben dem offenen Pack; hochkant zwei hohe Karten mit 3×3-Vorschau; ein offenes
   Pack zeigt alle 30 Plätze ohne Scrollen (`fitGrid`).
