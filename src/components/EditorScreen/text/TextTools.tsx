@@ -5,10 +5,11 @@ import { ArrowsOut, CaretLeft, Drop, Sparkle, TextAa } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../../theme';
-import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../../types';
+import type { MemeTextBox, MemeTextItem, MemeTextStyle, TextShape } from '../../../types';
 import { ScrubRuler, SegmentedTabs } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
-import { FONT_OPTIONS, PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
+import { FONT_OPTIONS, PALETTE, TEXT_ANIMS, TEXT_OUTLINE_RULER, TEXT_SHAPES } from '../editorOptions';
+import { TextColorTools } from './TextColorTools';
 import { TextChips } from './TextChips';
 import { TextSizeTools } from './TextSizeTools';
 import { TextStyleToggles } from './TextStyleToggles';
@@ -40,8 +41,7 @@ interface TextToolsProps {
 }
 
 const ICON = 15;
-/** Text colour: seven dots; outline colour: five next to the back chip. */
-const TEXT_SWATCHES = PALETTE.slice(0, 7);
+/** Outline colour: dots next to the back chip (text colour: TextColorTools). */
 const OUTLINE_SWATCHES = PALETTE.slice(0, 6);
 const COLOR_DOT = 24;
 
@@ -122,20 +122,25 @@ export const TextTools: React.FC<TextToolsProps> = ({
             style={textStyle}
             onToggle={(key) => onChangeTextStyle({ [key]: !textStyle[key] })}
           />
+          <SegmentedTabs<TextShape>
+            height={36}
+            inactiveTone="primary"
+            options={TEXT_SHAPES.map((s) => ({ value: s.value, label: s.label }))}
+            value={textStyle.shape ?? 'none'}
+            onChange={(shape) => {
+              const look = TEXT_SHAPES.find((s) => s.value === shape)?.look ?? {};
+              onChangeTextStyle({ ...look, shape });
+            }}
+          />
         </>
       ) : null}
 
       {tab === 'color' ? (
-        <ColorPanel
-          id="text-color"
-          value={textStyle.color}
-          onSelect={(hex) => {
-            if (hex) onChangeTextStyle({ color: hex });
-          }}
-          swatches={TEXT_SWATCHES}
-          size={28}
-          recent={recentColors}
-          onRemember={onRememberColor}
+        <TextColorTools
+          textStyle={textStyle}
+          onChangeTextStyle={onChangeTextStyle}
+          recentColors={recentColors}
+          onRememberColor={onRememberColor}
         />
       ) : null}
 

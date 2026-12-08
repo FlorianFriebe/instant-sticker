@@ -168,4 +168,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Neu im Plus-Menü: Foto aufnehmen und direkt zum Sticker machen'],
   },
+  {
+    id: 21,
+    date: '2026-12-08',
+    items: ['Text als Sprechblase oder Banner: unter Text → Schrift, Farbe frei wählbar'],
+  },
 ];

@@ -9,6 +9,7 @@ import type {
   MemeTextStyle,
   Playback,
   TextAnim,
+  TextShape,
 } from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
@@ -254,6 +255,20 @@ export const TEXT_ANIMS: { value: TextAnim; label: string }[] = [
   { value: 'wiggle', label: 'Wackeln' },
   { value: 'pulse', label: 'Pulsieren' },
   { value: 'words', label: 'Wort für Wort' },
+];
+
+/**
+ * "Text → Form": choosing a shape also sets a fitting text look (dark text on a white
+ * bubble, white text on an orange banner); "Ohne" brings back the meme outline.
+ */
+export const TEXT_SHAPES: { value: TextShape; label: string; look: Partial<MemeTextStyle> }[] = [
+  { value: 'none', label: 'Ohne', look: { color: '#FFFFFF', outlineColor: '#000000', outlinePx: 4 } },
+  {
+    value: 'bubble',
+    label: 'Sprechblase',
+    look: { shapeColor: '#FFFFFF', color: '#000000', outlineColor: '#000000', outlinePx: 0 },
+  },
+  { value: 'banner', label: 'Banner', look: { shapeColor: '#FF6117', color: '#FFFFFF', outlinePx: 0 } },
 ];
 
 /** True when a visible text moves; then even a photo is saved as an animated sticker. */

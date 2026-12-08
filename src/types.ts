@@ -24,7 +24,14 @@ export interface MemeTextStyle {
   caps: boolean;
   /** "Text → Effekt"; missing = still. A moving text makes a photo an animated sticker. */
   anim?: TextAnim;
+  /** "Text → Form": speech bubble or banner behind the text; missing = none. */
+  shape?: TextShape;
+  /** Fill of `shape` as "#RRGGBB". */
+  shapeColor?: string;
 }
+
+/** "Text → Form": what is drawn behind a text. */
+export type TextShape = 'none' | 'bubble' | 'banner';
 
 /** "Text → Effekt": how a text moves in each loop of the sticker. */
 export type TextAnim = 'none' | 'fade' | 'wiggle' | 'pulse' | 'words';
