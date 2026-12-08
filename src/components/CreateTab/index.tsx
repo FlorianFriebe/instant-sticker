@@ -26,7 +26,9 @@ import { GalleryScrollRef, GalleryScrollView } from './GalleryScrollView';
 import { useLiveScroll } from './useLiveScroll';
 import { useGallery } from './useGallery';
 import { GallerySelectionBar } from './GallerySelectionBar';
-import { toggleSelected } from './gallerySelection';
+import { canMakeSlideshow, toggleSelected } from './gallerySelection';
+import { useSlideshow } from './useSlideshow';
+import { Toast } from '../ui';
 import { useGalleryDragSelect } from './useGalleryDragSelect';
 import { WaStickerBridge } from '../../native/waSticker';
 import { logHandledError } from '../../native/crashLog';
@@ -69,6 +71,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 }) => {
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
+  const slideshow = useSlideshow(onSelectMedia);
   const [newOpen, setNewOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
   /** Multi-select (long press): picked gallery ids in tap order; null = not picking. */
@@ -124,6 +127,13 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       }
     }
     await g.handleTapGalleryItem(first);
+  };
+
+  const pickedKinds = (picked ?? []).map((id) => g.items.find((it) => it.id === id)?.kind ?? 'video');
+  const makeSlideshow = () => {
+    const uris = (picked ?? []).flatMap((id) => g.items.find((it) => it.id === id)?.uri ?? []);
+    setPicked(null);
+    slideshow.make(uris);
   };
 
   // Nothing caught and nothing in the gallery: show the full empty state.
@@ -292,7 +302,16 @@ export const CreateTab: React.FC<CreateTabProps> = ({
 
       {picked ? (
         <View style={styles.toastWrap}>
-          <GallerySelectionBar count={picked.length} onCancel={() => setPicked(null)} onMake={makeFromPicked} />
+          <GallerySelectionBar
+            count={picked.length}
+            onCancel={() => setPicked(null)}
+            onMake={makeFromPicked}
+            onMakeAnimation={canMakeSlideshow(pickedKinds) ? makeSlideshow : undefined}
+          />
+        </View>
+      ) : slideshow.making ? (
+        <View style={styles.toastWrap}>
+          <Toast message="Animation wird aus den Fotos gebaut …" />
         </View>
       ) : null}
     </View>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { dragSelection, edgeStrength, gridIndexAt, MAX_GALLERY_SELECTION, pickedLabel, toggleSelected } from '../components/CreateTab/gallerySelection';
+import { canMakeSlideshow, dragSelection, edgeStrength, gridIndexAt, MAX_GALLERY_SELECTION, pickedLabel, toggleSelected } from '../components/CreateTab/gallerySelection';
 
 describe('toggleSelected', () => {
   it('keeps tap order and removes on second tap', () => {
@@ -61,5 +61,15 @@ describe('edgeStrength', () => {
     expect(edgeStrength(32, 600, 64)).toBeCloseTo(-0.5);
     expect(edgeStrength(600 - 16, 600, 64)).toBeCloseTo(0.75);
     expect(edgeStrength(700, 600, 64)).toBe(1);
+  });
+});
+
+describe('canMakeSlideshow', () => {
+  it('takes 2 to 10 still photos only', () => {
+    expect(canMakeSlideshow(['static'])).toBe(false);
+    expect(canMakeSlideshow(['static', 'static'])).toBe(true);
+    expect(canMakeSlideshow(Array(10).fill('static'))).toBe(true);
+    expect(canMakeSlideshow(Array(11).fill('static'))).toBe(false);
+    expect(canMakeSlideshow(['static', 'video'])).toBe(false);
   });
 });

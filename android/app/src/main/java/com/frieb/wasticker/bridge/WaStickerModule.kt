@@ -18,6 +18,7 @@ import com.frieb.wasticker.media.GalleryMediaQuery
 import com.frieb.wasticker.media.GalleryThumbnails
 import com.frieb.wasticker.media.MediaInspector
 import com.frieb.wasticker.media.NewStickerSources
+import com.frieb.wasticker.media.Slideshow
 import com.frieb.wasticker.media.StillFrame
 import com.frieb.wasticker.media.SubjectCutout
 import com.frieb.wasticker.packs.IncomingPack
@@ -175,6 +176,13 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     NewStickerSources.clipboardMedia(reactContext)?.let {
       MediaInspector.inspect(reactContext, Uri.fromFile(it)).toWritableMap()
     }
+  }
+
+  /** "Als Animation": 2 to 10 photos as one animated sticker source, inspected like a GIF. */
+  @ReactMethod
+  fun createSlideshow(uris: ReadableArray, promise: Promise) = async(promise, "SLIDESHOW_ERR") {
+    val file = Slideshow.build(reactContext, uris.toStringList().map { Uri.parse(it) })
+    MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
   }
 
   /** "Als Standbild": the frame at [atMs] of a video or GIF as a photo, inspected like any media. */

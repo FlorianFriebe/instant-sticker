@@ -163,4 +163,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ist das Handy fast voll, sagt die App es vor dem Speichern',
     ],
   },
+  {
+    id: 20,
+    date: '2026-12-08',
+    items: ['Mehrere Fotos wählen, „Animation“ tippen: ein Daumenkino-Sticker entsteht'],
+  },
 ];

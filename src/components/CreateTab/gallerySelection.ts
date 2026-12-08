@@ -2,6 +2,15 @@
 /** Most photos one multi-select takes; the inbox keeps as many (OverlayPrefs.INBOX_MAX). */
 export const MAX_GALLERY_SELECTION = 100;
 
+/** "Als Animation" takes 2 to 10 photos (Slideshow.kt MIN_PHOTOS / MAX_PHOTOS). */
+export const SLIDESHOW_MIN = 2;
+export const SLIDESHOW_MAX = 10;
+
+/** True when the picked items can become one animation: 2 to 10, all still photos. */
+export function canMakeSlideshow(kinds: string[]): boolean {
+  return kinds.length >= SLIDESHOW_MIN && kinds.length <= SLIDESHOW_MAX && kinds.every((k) => k === 'static');
+}
+
 /** Adds `id` at the end, or takes it out when it is already picked. */
 export function toggleSelected(ids: string[], id: string): string[] {
   if (ids.includes(id)) return ids.filter((x) => x !== id);
