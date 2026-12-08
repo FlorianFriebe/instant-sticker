@@ -4,10 +4,10 @@ import { Text } from '../../ui/Text';
 import { CircleHalf, Drop, Sliders, Sun, SunHorizon } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { LookSettings } from '../../../types';
 import { previewFilter } from '../../../look/lookMath';
-import { ScrubRuler, SegmentedTabs } from '../../ui';
+import { ScrubRuler, SegmentedTabs, ToolRow } from '../../ui';
 import { LOOK_FILTERS, LOOK_RULER } from '../editorOptions';
 import { ToolDial } from '../ToolDial';
 
@@ -66,7 +66,7 @@ export const LookTools: React.FC<LookToolsProps> = ({ look, onChange, tab, onSel
                 accessibilityRole="button"
                 accessibilityLabel={`Filter ${f.label}`}
                 accessibilityState={{ selected: on }}
-                style={[styles.tile, { backgroundColor: on ? colors.inverse : colors.segment }]}
+                style={[styles.tile, { backgroundColor: on ? colors.controlOn : colors.control }]}
               >
                 {thumbUri ? (
                   <Image
@@ -78,7 +78,7 @@ export const LookTools: React.FC<LookToolsProps> = ({ look, onChange, tab, onSel
                 )}
                 <Text
                   numberOfLines={1}
-                  style={[styles.tileLabel, { color: on ? colors.inverseText : colors.textPrimary }]}
+                  style={[styles.tileLabel, { color: on ? colors.controlOnText : colors.textPrimary }]}
                 >
                   {f.label}
                 </Text>
@@ -102,7 +102,9 @@ export const LookTools: React.FC<LookToolsProps> = ({ look, onChange, tab, onSel
             active={light}
             onSelect={setLight}
           />
+          <ToolRow label={LIGHT.find((l) => l.key === light)?.caption}>
           <ScrubRuler
+            compact
             value={look[light]}
             min={LOOK_RULER.min}
             max={LOOK_RULER.max}
@@ -111,9 +113,9 @@ export const LookTools: React.FC<LookToolsProps> = ({ look, onChange, tab, onSel
             resetValue={LOOK_RULER.reset}
             onChange={(v) => onChange({ [light]: v })}
             format={signed}
-            caption={LIGHT.find((l) => l.key === light)?.caption}
             accessibilityLabel={LIGHT.find((l) => l.key === light)?.label ?? ''}
           />
+          </ToolRow>
         </>
       )}
     </View>
@@ -121,15 +123,15 @@ export const LookTools: React.FC<LookToolsProps> = ({ look, onChange, tab, onSel
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.lg },
-  tiles: { flexDirection: 'row', gap: Space.xs },
+  stack: { gap: Control.rowGap + Control.gap },
+  tiles: { flexDirection: 'row', gap: Control.gap },
   tile: {
     flex: 1,
     alignItems: 'center',
     gap: Space.xs,
     paddingVertical: Space.sm,
-    borderRadius: Radii.lg,
+    borderRadius: Radii.control,
   },
-  thumb: { width: THUMB, height: THUMB, borderRadius: Radii.sm },
+  thumb: { width: THUMB, height: THUMB, borderRadius: Radii.swatch },
   tileLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.tiny },
 });

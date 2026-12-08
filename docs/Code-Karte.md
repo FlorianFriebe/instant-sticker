@@ -130,7 +130,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, Eigene) above the ruler.
 - `CropTools.tsx` – "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each showing its value, with the active tool's controls below.
-- `FormatTiles.tsx` – Format tiles of "Zuschnitt": Auto (smart crop), Voll, Frei, 1:1, 4:5 and an own format with width and height steppers that apply right away.
+- `FormatTiles.tsx` – "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei, then 1:1, 4:5 and an own format whose width and height steps apply right a…
 - `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right.
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
 - `detectInset.ts` – Pulls a detected frame (auto crop, tap-to-frame) a few pixels inward, so no light edge of the source shows.
@@ -144,7 +144,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CutoutCanvasBar.tsx` – Controls of "Freistellen" that sit on the picture: "Vorher" (hold to see the original) and, while brushing, Behalten / Entfernen / Rückgängig.
 - `CutoutModeTiles.tsx` – Two big buttons, each switched on and off on its own: "Auto" finds the subject, "Stift" paints it in or out.
 - `CutoutTools.tsx` – "Freistellen": two tools switched on and off on their own (Auto, Stift), then sub-tabs for the brush size, the removed background (to check for leftovers in …
-- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch tile, then "Hintergrund" (a colour of your own or a suggestion behind the subject, or none) and "Kontur".
+- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch, then "Hintergrund" (a colour of your own or a suggestion behind the subject, or none) and "Kontur".
 - `cutoutMath.ts` – Pure helpers for "Freistellen" (no React).
 - `useCutout.ts` – "Freistellen": runs ML Kit subject segmentation once per media (or starts from an empty cut-out for "Selbst"), brush corrections, the outline around the subj…
 - `useFrameCutoutPreview.ts` – "Freistellen" on a video or GIF, already in the editor: cuts out the middle frame of the trimmed clip (ML Kit, on device), so the removed background shows on…
@@ -183,7 +183,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the start, length and end row.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen": filmstrip with handles (hold one for frame-by-frame), then sub-tabs Tempo (ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (one frame …
+- `TrimTools.tsx` – "Trimmen": filmstrip with handles (hold one for frame-by-frame), then sub-tabs Tempo (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (on…
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
 - `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).

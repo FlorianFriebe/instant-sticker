@@ -1,9 +1,9 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
-import { Space } from '../../../theme';
+import { Control, Space } from '../../../theme';
 import type { AspectLock, NormalizedCrop } from '../../../types';
-import { ScrubRuler } from '../../ui';
+import { ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
 import { BORDER_RULER, PALETTE } from '../editorOptions';
 import { CornerTools } from './CornerTools';
@@ -99,33 +99,38 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         />
       ) : null}
       {p.tool === 'border' ? (
-        <View style={styles.stack}>
-          <ScrubRuler
-            value={p.borderWidthPx}
-            min={BORDER_RULER.min}
-            max={BORDER_RULER.max}
-            step={BORDER_RULER.step}
-            stops={BORDER_RULER.stops}
-            resetValue={BORDER_RULER.onDefault}
-            onChange={p.onChangeBorderWidth}
-            format={(v) => `${v} px`}
-            caption="Dicke"
-            accessibilityLabel="Dicke der Kontur"
-          />
-          <ColorPanel
-            id="border"
-            value={p.borderColor}
-            onSelect={(hex) => {
-              if (!hex) return;
-              p.onSelectBorderColor(hex);
-              if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
-            }}
-            swatches={PALETTE}
-            size={32}
-            recent={p.recentColors}
-            onRemember={p.onRememberColor}
-          />
-        </View>
+        <ToolRows>
+          <ToolRow label="Dicke">
+            <ScrubRuler
+              compact
+              value={p.borderWidthPx}
+              min={BORDER_RULER.min}
+              max={BORDER_RULER.max}
+              step={BORDER_RULER.step}
+              stops={BORDER_RULER.stops}
+              resetValue={BORDER_RULER.onDefault}
+              onChange={p.onChangeBorderWidth}
+              format={(v) => `${v} px`}
+              accessibilityLabel="Dicke der Kontur"
+            />
+          </ToolRow>
+          <ToolRow label="Farbe">
+            <ColorPanel
+              id="border"
+              value={p.borderColor}
+              onSelect={(hex) => {
+                if (!hex) return;
+                p.onSelectBorderColor(hex);
+                if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
+              }}
+              swatches={PALETTE.slice(0, 6)}
+              size={Control.swatch}
+              recent={p.recentColors}
+              onRemember={p.onRememberColor}
+              recentCount={2}
+            />
+          </ToolRow>
+        </ToolRows>
       ) : null}
     </View>
   );

@@ -1,10 +1,7 @@
+/** "Zuschnitt → Rundung": Eckig, TikTok and an own value as buttons, then the compact ruler. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '../../ui/Text';
-import { PressableScale } from '../../../motion';
-import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
-import { ScrubRuler } from '../../ui';
+import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { CORNER_RULER } from '../editorOptions';
 import { formatNumber } from './editorFormat';
 import { CORNER_SQUARE, CORNER_TIKTOK, cornerChoice, type CornerChoice } from './cornerPresets';
@@ -21,8 +18,7 @@ interface CornerToolsProps {
   onSaveOwn: (percent: number) => void;
 }
 
-const TILE = 44;
-const GLYPH = 18;
+const GLYPH = 14;
 /** Largest corner radius of the small shape glyph (a 30 % rounding draws as a circle-ish square). */
 const GLYPH_MAX_RADIUS = GLYPH / 2;
 
@@ -33,71 +29,52 @@ const pct = (v: number) => `${formatNumber(v)} %`;
  * ruler away from Eckig/TikTok lands on "Eigene", which remembers the value.
  */
 export const CornerTools: React.FC<CornerToolsProps> = ({ percent, onChange, own, onFollowOwn, onSaveOwn }) => {
-  const { colors } = useTheme();
   const choice = cornerChoice(percent, own);
 
   const button = (key: CornerChoice, label: string, value: number, detail?: string) => {
-    const on = choice === key;
-    const fg = on ? colors.inverseText : colors.textPrimary;
     const radius = Math.min(GLYPH_MAX_RADIUS, (GLYPH * value) / CORNER_RULER.max);
     return (
-      <PressableScale
+      <EditorButton
         key={key}
-        onPress={() => onChange(value)}
-        accessibilityRole="button"
+        label={label}
+        value={detail}
+        selected={choice === key}
         accessibilityLabel={`Rundung ${label}${detail ? ` ${detail}` : ''}`}
-        accessibilityState={{ selected: on }}
-        style={[styles.tile, { backgroundColor: on ? colors.inverse : colors.segment }]}
-      >
-        <View style={[styles.glyph, { borderColor: fg, borderRadius: radius }]} />
-        <Text numberOfLines={1} style={[styles.label, { color: fg }]}>
-          {label}
-          {detail ? <Text style={styles.detail}> {detail}</Text> : null}
-        </Text>
-      </PressableScale>
+        icon={(c) => <View style={[styles.glyph, { borderColor: c, borderRadius: radius }]} />}
+        onPress={() => onChange(value)}
+      />
     );
   };
 
   return (
-    <View style={styles.stack}>
-      <View style={styles.row}>
+    <ToolRows>
+      <ToolRow label="Ecken">
         {button('square', 'Eckig', CORNER_SQUARE)}
         {button('tiktok', 'TikTok', CORNER_TIKTOK)}
         {button('own', 'Eigene', own, pct(own))}
-      </View>
-      <ScrubRuler
-        value={percent}
-        min={CORNER_RULER.min}
-        max={CORNER_RULER.max}
-        step={CORNER_RULER.step}
-        stops={CORNER_RULER.stops}
-        resetValue={CORNER_RULER.reset}
-        onChange={(v) => {
-          onChange(v);
-          onFollowOwn(v);
-        }}
-        onChangeEnd={onSaveOwn}
-        format={pct}
-        caption="Rundung"
-        accessibilityLabel="Rundung der Ecken"
-      />
-    </View>
+      </ToolRow>
+      <ToolRow label="Rundung">
+        <ScrubRuler
+          compact
+          value={percent}
+          min={CORNER_RULER.min}
+          max={CORNER_RULER.max}
+          step={CORNER_RULER.step}
+          stops={CORNER_RULER.stops}
+          resetValue={CORNER_RULER.reset}
+          onChange={(v) => {
+            onChange(v);
+            onFollowOwn(v);
+          }}
+          onChangeEnd={onSaveOwn}
+          format={pct}
+          accessibilityLabel="Rundung der Ecken"
+        />
+      </ToolRow>
+    </ToolRows>
   );
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.md },
-  row: { flexDirection: 'row', gap: Space.xs },
-  tile: {
-    flex: 1,
-    height: TILE,
-    borderRadius: Radii.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.sm,
-  },
   glyph: { width: GLYPH, height: GLYPH, borderWidth: 2 },
-  label: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  detail: { fontFamily: Fonts.medium },
 });

@@ -1,10 +1,11 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useState } from 'react';
+import { StyleSheet } from 'react-native';
 import { Text } from '../../ui/Text';
-import { Plus, Sparkle } from '../../../icons';
-import { haptic, PressableScale } from '../../../motion';
+import { Check, Minus, Plus, Sparkle } from '../../../icons';
+import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Fonts, FontSize } from '../../../theme';
+import { EditorButton, ToolRow, ToolRows } from '../../ui';
 import type { AspectLock, NormalizedCrop } from '../../../types';
 import { CUSTOM_ASPECT_MAX, FORMAT_PRESETS } from '../editorOptions';
 
@@ -18,16 +19,14 @@ interface FormatTilesProps {
   onFull: () => void;
 }
 
-const TILE = 50;
-const STEPPER = 48;
-const STEP_BUTTON = 30;
+const ICON = 15;
 
 export const isFullCrop = (c: NormalizedCrop) => c.x < 0.002 && c.y < 0.002 && c.width > 0.996 && c.height > 0.996;
 export const isCustomAspect = (lock: AspectLock) => lock !== 'free' && !FORMAT_PRESETS.some((p) => p.value === lock);
 
 /**
- * Format tiles of "Zuschnitt": Auto (smart crop), Voll, Frei, 1:1, 4:5 and an
- * own format with width and height steppers that apply right away.
+ * "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei,
+ * then 1:1, 4:5 and an own format whose width and height steps apply right away.
  */
 export function FormatTiles({
   aspectLock,
@@ -53,154 +52,91 @@ export function FormatTiles({
     haptic('tick');
     applyCustom({ ...customAspect, [side]: v });
   };
-
-  // Auto, Voll and Frei choose how to crop and sit on a deeper grey than the fixed formats.
-  const tile = (
-    key: string,
-    label: string,
-    on: boolean,
-    onPress: () => void,
-    glyph: React.ReactNode,
-    dashed = false,
-    mode = false
-  ) => (
-    <PressableScale
-      key={key}
-      onPress={() => {
-        onPress();
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={`Format ${label}`}
-      accessibilityState={{ selected: on }}
-      style={[
-        styles.tile,
-        { backgroundColor: on ? colors.inverse : mode ? colors.segmentDeep : colors.segment },
-        dashed && !on ? [styles.dashed, { borderColor: colors.handle, backgroundColor: 'transparent' }] : null,
-      ]}
-    >
-      {glyph}
-      <Text style={[styles.tileLabel, { color: on ? colors.inverseText : colors.textPrimary }]}>{label}</Text>
-    </PressableScale>
-  );
-
-  const frame = (w: number, h: number, on: boolean, dashed = false) => (
-    <View
-      style={[
-        styles.frame,
-        { width: w, height: h, borderColor: on ? colors.inverseText : colors.textPrimary },
-        dashed ? styles.frameDashed : null,
-      ]}
-    />
-  );
-
-  const stepButton = (side: 'w' | 'h', label: string, delta: number) => (
-    <PressableScale
-      onPress={() => step(side, delta)}
-      accessibilityRole="button"
-      accessibilityLabel={`${label} ${delta < 0 ? 'kleiner' : 'größer'}`}
-      hitSlop={Space.xs}
-      style={[styles.stepButton, { backgroundColor: colors.segmentOn }]}
-    >
-      <Text style={[styles.stepSign, { color: colors.textPrimary }]}>{delta < 0 ? '−' : '+'}</Text>
-    </PressableScale>
-  );
-
   const stepper = (side: 'w' | 'h', label: string) => (
-    <View style={[styles.stepper, { backgroundColor: colors.segment }]}>
-      {stepButton(side, label, -1)}
-      <View style={styles.stepValue}>
-        <Text style={[styles.stepLabel, { color: colors.textSecondary }]}>{label}</Text>
-        <Text style={[styles.stepNumber, { color: colors.textPrimary }]}>{customAspect[side]}</Text>
-      </View>
-      {stepButton(side, label, 1)}
-    </View>
+    <ToolRow label={label}>
+      <EditorButton
+        square
+        accessibilityLabel={`${label} kleiner`}
+        icon={(c) => <Minus size={ICON} color={c} weight="bold" />}
+        onPress={() => step(side, -1)}
+      />
+      <EditorButton label={String(customAspect[side])} accessibilityLabel={`${label} ${customAspect[side]}`} onPress={() => {}} />
+      <EditorButton
+        square
+        accessibilityLabel={`${label} größer`}
+        icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
+        onPress={() => step(side, 1)}
+      />
+    </ToolRow>
   );
+  const choose = (fn: () => void) => () => {
+    setEditing(false);
+    fn();
+  };
 
   return (
-    <View style={styles.stack}>
-      <View style={styles.row}>
-        {tile('auto', 'Auto', false, () => {
-          setEditing(false);
-          onAutoCrop();
-        }, <Sparkle size={16} color={colors.textPrimary} weight="fill" />, false, true)}
-        {tile('full', 'Voll', full, () => {
-          setEditing(false);
-          onFull();
-        }, frame(22, 22, full), false, true)}
-        {FORMAT_PRESETS.map((p) => {
-          const on = aspectLock === p.value && !(p.value === 'free' && full);
-          return tile(p.value, p.label, on, () => {
-            setEditing(false);
-            onSelectAspect(p.value);
-          }, frame(p.iconW, p.iconH, on, p.value === 'free'), false, p.value === 'free');
-        })}
-        {tile('custom', custom ? aspectLock : 'Eigenes', custom, () => {
-          if (custom) setEditing((e) => !e);
-          else {
-            setEditing(true);
-            applyCustom(customAspect);
-          }
-        }, <Plus size={16} color={custom ? colors.inverseText : colors.textPrimary} weight="bold" />, true)}
-      </View>
+    <ToolRows>
+      <ToolRow label="Format">
+        <EditorButton
+          label="Auto"
+          accessibilityLabel="Format Auto"
+          icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
+          onPress={choose(onAutoCrop)}
+        />
+        <EditorButton label="Voll" accessibilityLabel="Format Voll" selected={full} onPress={choose(onFull)} />
+        <EditorButton
+          label="Frei"
+          accessibilityLabel="Format Frei"
+          selected={aspectLock === 'free' && !full}
+          onPress={choose(() => onSelectAspect('free'))}
+        />
+      </ToolRow>
+      <ToolRow label="Seiten">
+        {FORMAT_PRESETS.filter((p) => p.value !== 'free').map((p) => (
+          <EditorButton
+            key={p.value}
+            label={p.label}
+            accessibilityLabel={`Format ${p.label}`}
+            selected={aspectLock === p.value}
+            onPress={choose(() => onSelectAspect(p.value))}
+          />
+        ))}
+        <EditorButton
+          label={custom ? aspectLock : 'Eigenes'}
+          accessibilityLabel="Format Eigenes"
+          selected={custom}
+          drop={custom}
+          onPress={() => {
+            if (custom) setEditing((e) => !e);
+            else {
+              setEditing(true);
+              applyCustom(customAspect);
+            }
+          }}
+        />
+      </ToolRow>
       {custom && editing ? (
-        <View style={[styles.row, styles.center]}>
+        <>
           {stepper('w', 'Breite')}
-          <Text style={[styles.colon, { color: colors.textSecondary }]}>:</Text>
           {stepper('h', 'Höhe')}
-          <PressableScale
-            onPress={() => {
-              haptic('success');
-              setEditing(false);
-            }}
-            accessibilityRole="button"
-            style={[styles.keep, { backgroundColor: colors.accent }]}
-          >
-            <Text style={[styles.keepLabel, { color: colors.accentOn }]}>Merken</Text>
-          </PressableScale>
-        </View>
+          <ToolRow>
+            <EditorButton
+              label="Merken"
+              selected
+              icon={(c) => <Check size={ICON} color={c} weight="bold" />}
+              onPress={() => {
+                haptic('success');
+                setEditing(false);
+              }}
+            />
+          </ToolRow>
+        </>
       ) : null}
       <Text style={[styles.hint, { color: colors.textSecondary }]}>Im Bild die Ecken ziehen · zwei Finger zoomen</Text>
-    </View>
+    </ToolRows>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.md },
-  row: { flexDirection: 'row', gap: Space.xs },
-  center: { alignItems: 'center', gap: Space.sm },
-  tile: {
-    flex: 1,
-    height: TILE,
-    borderRadius: Radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.xs,
-  },
-  dashed: { borderWidth: 1.5, borderStyle: 'dashed' },
-  tileLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.tiny },
-  frame: { borderWidth: 2, borderRadius: Radii.xs },
-  frameDashed: { borderStyle: 'dashed' },
-  stepper: {
-    flex: 1,
-    height: STEPPER,
-    borderRadius: Radii.lg,
-    paddingHorizontal: Space.xs,
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  stepButton: {
-    width: STEP_BUTTON,
-    height: STEP_BUTTON,
-    borderRadius: Radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  stepSign: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
-  stepValue: { flex: 1, alignItems: 'center' },
-  stepLabel: { fontFamily: Fonts.medium, fontSize: FontSize.tiny },
-  stepNumber: { fontFamily: Fonts.bold, fontSize: FontSize.title },
-  colon: { fontFamily: Fonts.bold, fontSize: FontSize.title },
-  keep: { height: STEPPER, paddingHorizontal: Space.lg, borderRadius: Radii.lg, justifyContent: 'center' },
-  keepLabel: { fontFamily: Fonts.bold, fontSize: FontSize.body },
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });
