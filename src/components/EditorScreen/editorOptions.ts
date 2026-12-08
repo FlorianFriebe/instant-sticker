@@ -46,6 +46,19 @@ export const LOOK_FILTERS: { value: LookFilter; label: string }[] = [
   { value: 'vivid', label: 'Kräftig' },
 ];
 
+/** "Look → Filter → Stärke": how strongly the filter applies, in %. */
+export const LOOK_STRENGTH_RULER = {
+  min: 0,
+  max: 100,
+  step: 5,
+  reset: 100,
+  stops: [
+    { value: 0, label: 'Aus' },
+    { value: 50, label: '50 %' },
+    { value: 100, label: 'Voll' },
+  ],
+};
+
 /** "Look → Licht": Helligkeit, Kontrast and Sättigung in % (0 = unchanged). */
 export const LOOK_RULER = {
   min: -50,

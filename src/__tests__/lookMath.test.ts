@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { isNeutralLook, lookOps, NEUTRAL_LOOK, previewFilter } from '../look/lookMath';
+import { isNeutralLook, lookOps, NEUTRAL_LOOK, previewFilter, scaleOp } from '../look/lookMath';
 import { DEFAULT_TEXT_STYLE, hasMovingText } from '../components/EditorScreen/editorOptions';
 import { mirrorStroke, strokeFromScreen, turnStrokeClockwise } from '../components/EditorScreen/look/paintMath';
 
@@ -16,6 +16,16 @@ describe('lookOps', () => {
       { op: 'brightness', amount: 1.2 },
       { op: 'saturate', amount: 0.5 },
     ]);
+  });
+
+  it('scales the preset by its strength', () => {
+    expect(lookOps({ ...NEUTRAL_LOOK, filter: 'bw', strength: 50 })).toEqual([
+      { op: 'grayscale', amount: 0.5 },
+      { op: 'contrast', amount: 1.05 },
+    ]);
+    expect(lookOps({ ...NEUTRAL_LOOK, filter: 'vivid', strength: 100 })).toEqual(lookOps({ ...NEUTRAL_LOOK, filter: 'vivid' }));
+    expect(isNeutralLook({ ...NEUTRAL_LOOK, filter: 'sepia', strength: 0 })).toBe(true);
+    expect(scaleOp({ op: 'saturate', amount: 0.7 }, 0)).toEqual({ op: 'saturate', amount: 1 });
   });
 
   it('gives React Native the same steps', () => {

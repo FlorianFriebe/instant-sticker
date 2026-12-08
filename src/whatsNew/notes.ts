@@ -207,6 +207,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 26,
     date: '2026-12-08',
+    items: ['Look: neuer Regler „Stärke“, wie kräftig der Filter wirkt'],
+  },
+  {
+    id: 27,
+    date: '2026-12-08',
     items: ['Text-Effekte mit Symbolen, Stift zeigt seine Dicke als Punkt am Regler'],
   },
 ];
