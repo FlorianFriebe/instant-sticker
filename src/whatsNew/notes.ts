@@ -343,4 +343,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tablet: Packs starten auf der Übersicht, „Alle Packs“ als Karte daneben',
     ],
   },
+  {
+    id: 45,
+    date: '2026-12-08',
+    items: ['Sticker-Fang: sechs App-Vorschläge mit Icon, jede andere App per Suche'],
+  },
 ];

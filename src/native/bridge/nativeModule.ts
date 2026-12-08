@@ -15,6 +15,7 @@ import type {
   PreviewRenderResult,
   ShareFormat,
   ShareTarget,
+  InstalledApp,
   LoopRange,
   NormalizedCrop,
   SmartCropResult,
@@ -97,6 +98,7 @@ export interface NativeWaStickerModuleType {
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   getAppVersion(): Promise<AppVersion>;
   getScreenshotApps(): Promise<string[]>;
+  getLaunchableApps(): Promise<InstalledApp[]>;
   getStorageUsage(): Promise<StorageUsage>;
   clearCache(): Promise<number>;
   isOnboardingDone(): Promise<boolean>;

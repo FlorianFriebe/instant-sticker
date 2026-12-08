@@ -12,6 +12,7 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.frieb.wasticker.StickerCaptureWatcherService
+import com.frieb.wasticker.capture.InstalledApps
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.capture.ScreenshotApps
 import com.frieb.wasticker.media.ColorSampler
@@ -528,6 +529,22 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun getScreenshotApps(promise: Promise) = async(promise, "SCREENSHOT_APPS_ERR") {
     Arguments.fromList(ScreenshotApps.fromGallery(reactContext))
+  }
+
+  /** "Nur bestimmte Apps → Andere App suchen": apps with a launcher icon (name, package, icon uri). */
+  @ReactMethod
+  fun getLaunchableApps(promise: Promise) = async(promise, "INSTALLED_APPS_ERR") {
+    Arguments.createArray().apply {
+      for (app in InstalledApps.list(reactContext)) {
+        pushMap(
+          Arguments.createMap().apply {
+            putString("label", app.label)
+            putString("packageName", app.packageName)
+            putString("iconUri", app.iconUri)
+          }
+        )
+      }
+    }
   }
 
   /** Installed version name/code and whether the Play Store installed the app ("Update laden" hint). */
