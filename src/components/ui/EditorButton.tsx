@@ -21,6 +21,8 @@ interface EditorButtonProps {
   drop?: boolean;
   /** Icon-only button: a square of `Control.height`. */
   square?: boolean;
+  /** Icon above a short label, `Control.tallHeight` high (e.g. text effects). */
+  stacked?: boolean;
   /** `true` (default) shares the row with its neighbours; `false` keeps its own width. */
   grow?: boolean;
   disabled?: boolean;
@@ -45,6 +47,7 @@ export function EditorButton({
   selected = false,
   drop = false,
   square = false,
+  stacked = false,
   grow = true,
   disabled = false,
   onPress,
@@ -65,6 +68,7 @@ export function EditorButton({
       style={[
         styles.base,
         square ? styles.square : grow ? styles.grow : styles.own,
+        stacked ? styles.stacked : null,
         { backgroundColor: selected ? colors.controlOn : colors.control, opacity: disabled ? 0.4 : 1 },
         style,
       ]}
@@ -72,7 +76,7 @@ export function EditorButton({
       {icon ? icon(fg) : null}
       {swatch ? <View style={[styles.swatch, { backgroundColor: swatch, borderColor: colors.handle }]} /> : null}
       {label ? (
-        <Text numberOfLines={1} style={[styles.label, { color: fg }, labelStyle]}>
+        <Text numberOfLines={1} style={[stacked ? styles.labelSmall : styles.label, { color: fg }, labelStyle]}>
           {label}
         </Text>
       ) : null}
@@ -98,7 +102,9 @@ const styles = StyleSheet.create({
   grow: { flex: 1, minWidth: 0, paddingHorizontal: Space.xs },
   own: { paddingHorizontal: Space.md },
   square: { width: Control.height },
+  stacked: { height: Control.tallHeight, flexDirection: 'column', gap: Space.xxs },
   swatch: { width: Space.lg, height: Space.lg, borderRadius: Radii.xs, borderWidth: StyleSheet.hairlineWidth },
   label: { flexShrink: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  labelSmall: { flexShrink: 1, fontFamily: Fonts.semibold, fontSize: FontSize.xs },
   value: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
 });

@@ -7,7 +7,8 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize } from '../../../theme';
-import type { MemeTextStyle } from '../../../types';
+import type { MemeTextStyle, TextAnim } from '../../../types';
+import { CircleDashed, Heartbeat, Prohibit, TextAlignLeft, WaveSine } from '../../../icons';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { Text } from '../../ui/Text';
 import { ColorPanel } from '../color/ColorPanel';
@@ -30,6 +31,7 @@ interface TextToolsProps {
 }
 
 const SWATCHES = PALETTE.slice(0, 7);
+const EFFECT_ICON = 17;
 
 export const TextTools: React.FC<TextToolsProps> = ({
   textStyle,
@@ -118,7 +120,9 @@ export const TextTools: React.FC<TextToolsProps> = ({
         {TEXT_ANIMS.map((a) => (
           <EditorButton
             key={a.value}
+            stacked
             label={a.short}
+            icon={(c) => <EffectIcon anim={a.value} color={c} />}
             selected={(textStyle.anim ?? 'none') === a.value}
             accessibilityLabel={`Effekt ${a.label}`}
             onPress={() => onChangeTextStyle({ anim: a.value })}
@@ -137,3 +141,18 @@ export const TextTools: React.FC<TextToolsProps> = ({
 const styles = StyleSheet.create({
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });
+
+/** Symbol of a text effect, shown above its short name. */
+function EffectIcon({ anim, color }: { anim: TextAnim; color: string }) {
+  const Glyph =
+    anim === 'fade'
+      ? CircleDashed
+      : anim === 'wiggle'
+        ? WaveSine
+        : anim === 'pulse'
+          ? Heartbeat
+          : anim === 'words'
+            ? TextAlignLeft
+            : Prohibit;
+  return <Glyph size={EFFECT_ICON} color={color} weight="bold" />;
+}
