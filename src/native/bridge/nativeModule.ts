@@ -107,6 +107,7 @@ export interface NativeWaStickerModuleType {
   setBackGestureGuard(topDp: number, heightDp: number): void;
   pickMedia(): Promise<LoadedMedia | null>;
   createSlideshow(uris: string[]): Promise<LoadedMedia>;
+  takePhoto(): Promise<LoadedMedia | null>;
   inspectMedia(uri: string): Promise<LoadedMedia>;
   createTextCanvas(): Promise<LoadedMedia>;
   getClipboardMedia(): Promise<LoadedMedia | null>;

@@ -21,6 +21,7 @@ object CacheJanitor {
       "stills",
       "clipboard",
       "slideshow",
+      "camera",
       "canvas",
       "share",
       "shared_inputs",

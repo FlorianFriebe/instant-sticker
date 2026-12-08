@@ -168,6 +168,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PenTools.tsx` – "Text → Stift": draw lines on the sticker.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `TextChips.tsx` – The sticker's texts as numbered chips.
+- `TextColorTools.tsx` – "Text → Farbe": colour of the text, and with a speech bubble or banner a switch to colour the shape behind it instead.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
 - `TextSizeTools.tsx` – "Größe": Breite · Kette · Höhe in px on the 512 px sticker, with − and + steps.
 - `TextStyleToggles.tsx` – Bold / italic / underline / strike-through / caps toggles for the meme text.
@@ -403,6 +404,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ActivityRequests.kt` – Bridge calls that wait for another screen: permission dialogs, the media picker, Android's delete confirmation and WhatsApp's "add pack" dialog.
 - `BridgeArgs.kt` – Reading the option maps JS sends to WaStickerModule and converting plain maps back.
+- `CameraCapture.kt` – "Foto aufnehmen": opens the phone's camera app, which writes the photo into our cache (shared through the FileProvider), then resolves it inspected like any …
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
@@ -476,6 +478,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerFrameRenderer.kt` – Draws one 512×512 sticker frame: crop, corners, frame or cut-out outline, and meme texts.
 - `StickerGeometry.kt` – Pure sticker math used by [WebpStickerEngine]: crop/layout geometry, meme text wrapping, frame subsampling and timing.
 - `TextAnimation.kt` – "Text → Effekt": how a meme text moves over one loop of the sticker.
+- `TextShapes.kt` – "Text → Form": a speech bubble or a banner behind a text.
 - `TrayIcons.kt` – Pack tray icons (96×96 PNG) and the numbered placeholder stickers a new pack starts with.
 - `WebpAnimMuxer.kt` – RFC 9649 compliant WebP RIFF container parser, animated WebP muxer, and animated WebP frame decoder.
 - `WebpStickerEngine.kt` – Converts cropped images, GIFs, Animated WebPs, and MP4/WebM screen-recordings into WhatsApp-compliant 512x512 WebP stickers: - Static: <= 100 KB (512x512 Web…

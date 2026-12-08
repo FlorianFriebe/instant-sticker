@@ -18,7 +18,11 @@ data class MemeTextStyle(
   val strike: Boolean = false,
   val caps: Boolean = true,
   /** "Text → Effekt", see [TextAnimation]. */
-  val anim: String = TextAnimation.NONE
+  val anim: String = TextAnimation.NONE,
+  /** "Text → Form": speech bubble or banner behind the text, see [TextShapes]. */
+  val shape: String = TextShapes.NONE,
+  /** Fill of [shape] (ARGB). */
+  val shapeColor: Int = WHITE
 ) {
   fun displayText(raw: String): String = if (caps) raw.uppercase() else raw
 

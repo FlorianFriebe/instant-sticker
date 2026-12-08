@@ -164,6 +164,7 @@ function AppContent() {
                   onOpenSystemPicker={editor.openSystemPicker}
                   onTextSticker={editor.openTextSticker}
                   onClipboardSticker={editor.openClipboard}
+                  onCameraSticker={editor.openCamera}
                   onOpenSettings={() => {
                     refreshInboxAndSettings();
                     setSettingsOpen(true);
@@ -194,12 +195,13 @@ function AppContent() {
                   openRequest={widgetSticker}
                   createPackRequest={createPackAt}
                   overviewRequest={reselectAt.packs}
-                  stickerSources={newStickerSources(
-                    editor.openSystemPicker,
-                    editor.openTextSticker,
-                    editor.openClipboard,
-                    () => selectTab('create')
-                  )}
+                  stickerSources={newStickerSources({
+                    onPickFiles: editor.openSystemPicker,
+                    onCamera: editor.openCamera,
+                    onTextOnly: editor.openTextSticker,
+                    onClipboard: editor.openClipboard,
+                    onGallery: () => selectTab('create'),
+                  })}
                   onStartSticker={(packId, media) => editor.openEditor(media, packId)}
                 />
               )

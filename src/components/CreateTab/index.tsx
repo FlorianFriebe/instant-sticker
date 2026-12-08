@@ -44,6 +44,8 @@ interface CreateTabProps {
   onTextSticker: () => void;
   /** "Aus Zwischenablage": opens the copied image in the editor. */
   onClipboardSticker: () => void;
+  /** "Foto aufnehmen" in the "+" sheet. */
+  onCameraSticker: () => void;
   onOpenSettings: () => void;
   onRefreshInbox: () => Promise<void>;
   onRemoveInboxItem: (uri: string) => void;
@@ -62,6 +64,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onOpenSystemPicker,
   onTextSticker,
   onClipboardSticker,
+  onCameraSticker,
   onOpenSettings,
   onRefreshInbox,
   onRemoveInboxItem,
@@ -175,7 +178,9 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       loading={g.loading}
       columns={grid.columns}
       tileSize={tileSize}
-      nothingAtAll={nothingAtAll} onOpenSystemPicker={onOpenSystemPicker} />
+      nothingAtAll={nothingAtAll}
+      onOpenSystemPicker={onOpenSystemPicker}
+    />
   );
 
   return (
@@ -201,7 +206,12 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       />
       <NewStickerSheet
         visible={newOpen}
-        sources={newStickerSources(onOpenSystemPicker, onTextSticker, onClipboardSticker)}
+        sources={newStickerSources({
+          onPickFiles: onOpenSystemPicker,
+          onCamera: onCameraSticker,
+          onTextOnly: onTextSticker,
+          onClipboard: onClipboardSticker,
+        })}
         onNewPack={onNewPack}
         onClose={() => setNewOpen(false)}
       />

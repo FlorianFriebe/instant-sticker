@@ -115,6 +115,22 @@ class WebpStickerEngineRenderTest {
   }
 
   @Test
+  fun bannerIsDrawnBehindTheText() {
+    val blue = Color.rgb(20, 60, 230)
+    val text = MemeTextItem(
+      text = "HALLO",
+      style = MemeTextStyle(shape = TextShapes.BANNER, shapeColor = blue, outlinePx = 0f),
+      box = MemeTextBox(0.5f, 0.5f, 0.5f, 0.15f)
+    )
+    val out = render(source(400, 400), spec().copy(texts = listOf(text)))
+    val px = IntArray(512 * 512)
+    out.getPixels(px, 0, 512, 0, 0, 512, 512)
+    // The banner is at least as wide as the text box and a text line high.
+    assertTrue(px.count { it == blue } > 256 * 30)
+    assertTrue(isRed(out.getPixel(256, 60)))
+  }
+
+  @Test
   fun paintStrokeIsDrawnOverTheImage() {
     val line = PaintStroke(Color.WHITE, 0.05f, floatArrayOf(0.1f, 0.5f, 0.9f, 0.5f))
     val out = render(source(400, 400), spec().copy(strokes = listOf(line)))

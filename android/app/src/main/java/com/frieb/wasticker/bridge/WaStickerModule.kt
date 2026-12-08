@@ -48,6 +48,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   /** Frame analysis (detect…, timeline thumbnails): at most two at once, so big videos can't exhaust memory. */
   private val analysis = Executors.newFixedThreadPool(2)
   private val requests = ActivityRequests(reactContext, worker)
+  private val camera = CameraCapture(reactContext, worker)
   private val events = JsEvents(reactContext)
 
   private val haptics by lazy { StickerHaptics(reactContext) }
@@ -124,6 +125,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun pickMedia(promise: Promise) = requests.pickMedia(promise)
+
+  /** "Foto aufnehmen": the camera app, then the photo inspected; null when cancelled. */
+  @ReactMethod
+  fun takePhoto(promise: Promise) = camera.takePhoto(promise)
 
   /** Deletes a gallery item; Android asks the person first (Android 11+). */
   @ReactMethod
@@ -553,8 +558,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(tab)
   }
 
-  override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) =
+  override fun onActivityResult(activity: Activity, requestCode: Int, resultCode: Int, data: Intent?) {
     requests.onActivityResult(requestCode, resultCode, data)
+    camera.onActivityResult(requestCode, resultCode)
+  }
 
   override fun onNewIntent(intent: Intent) {
     WaStickerShareHolder.handleIncomingIntent(reactContext, intent)

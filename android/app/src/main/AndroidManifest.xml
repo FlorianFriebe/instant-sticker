@@ -12,6 +12,9 @@
   <uses-permission android:name="android.permission.VIBRATE"/>
 
   <queries>
+    <intent>
+      <action android:name="android.media.action.IMAGE_CAPTURE"/>
+    </intent>
     <package android:name="com.whatsapp"/>
     <package android:name="com.whatsapp.w4b"/>
     <package android:name="org.telegram.messenger"/>

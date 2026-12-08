@@ -200,6 +200,18 @@ object StickerFrameRenderer {
     }
 
     val lineHeight = size * MemeTextBox.LINE_HEIGHT
+    if (style.shape != TextShapes.NONE && fit.lines.isNotEmpty()) {
+      val textW = fit.lines.maxOf { fillPaint.measureText(it) }
+      val textH = lineHeight * (fit.lines.size - 1) + size
+      drawTextShape(
+        canvas,
+        style,
+        TextShapes.body(style.shape, centerX, centerY, textW, textH, size),
+        size,
+        rectW,
+        rectH
+      )
+    }
     var y = MemeTextBox.firstBaseline(
       centerY = centerY,
       lineCount = fit.lines.size,
@@ -212,6 +224,58 @@ object StickerFrameRenderer {
       y += lineHeight
     }
   }
+
+  /** Speech bubble (with tail and a thin border) or notched banner behind a text. */
+  private fun drawTextShape(
+    canvas: Canvas,
+    style: MemeTextStyle,
+    body: TextShapes.Body,
+    size: Float,
+    rectW: Float,
+    rectH: Float
+  ) {
+    val path = Path()
+    if (style.shape == TextShapes.BUBBLE) {
+      path.addRoundRect(
+        RectF(body.left, body.top, body.right, body.bottom),
+        body.radius,
+        body.radius,
+        Path.Direction.CW
+      )
+      val t = TextShapes.tail(body, size)
+      val tail = Path().apply {
+        moveTo(t.baseLeft, t.baseY)
+        lineTo(t.baseRight, t.baseY)
+        lineTo(t.tipX, t.tipY)
+        close()
+      }
+      path.op(tail, Path.Op.UNION)
+    } else {
+      val d = TextShapes.notch(body)
+      val cy = (body.top + body.bottom) / 2f
+      path.moveTo(body.left - d, body.top)
+      path.lineTo(body.right + d, body.top)
+      path.lineTo(body.right, cy)
+      path.lineTo(body.right + d, body.bottom)
+      path.lineTo(body.left - d, body.bottom)
+      path.lineTo(body.left, cy)
+      path.close()
+    }
+    canvas.drawPath(path, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = style.shapeColor })
+    if (style.shape == TextShapes.BUBBLE) {
+      val scale = max(rectW, rectH) / MemeTextStyle.STICKER_PX
+      val border = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = style.outlineColor
+        this.style = Paint.Style.STROKE
+        strokeWidth = max(1.5f, BUBBLE_BORDER_PX * scale)
+        strokeJoin = Paint.Join.ROUND
+      }
+      canvas.drawPath(path, border)
+    }
+  }
+
+  /** Border of a speech bubble in px on the 512 px sticker. */
+  private const val BUBBLE_BORDER_PX = 3f
 
   /** Meme text drawn on its own: [bitmap] is the box plus [pad] px on every side. */
   class MemeTextImage(val bitmap: Bitmap, val fit: StickerGeometry.TextFit, val pad: Float)
@@ -227,6 +291,8 @@ object StickerFrameRenderer {
     val fit = layoutMemeText(item, rectW, rectH)
     val scale = item.stretchScale()
     var pad = max(fit.size * max(scale.w, scale.h), 0.25f * max(boxW, boxH))
+    // Bubble tail and banner ends reach past the text.
+    pad = max(pad, TextShapes.reach(item.style.shape, fit.size, boxH) * max(scale.w, scale.h))
     // Large boxes: keep the bitmap within 4096 px by shrinking the margin, not the text.
     pad = pad.coerceAtMost(max(0f, (4096f - max(boxW, boxH)) / 2f))
     val w = (boxW + 2f * pad).roundToInt().coerceIn(1, 4096)
