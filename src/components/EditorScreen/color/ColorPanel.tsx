@@ -1,16 +1,17 @@
 /**
- * The one colour control of the editor: the user's own colour squares (long press
- * changes one, kept in the app), then the pipette and the colour wheel for any colour.
+ * The one colour control of the editor: the user's own colour squares (long press opens
+ * the colour wheel for that square, kept in the app), then the pipette for a colour from the picture.
  */
 import React, { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Eyedropper } from '../../../icons';
 import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
+import { Brand } from '../../../theme';
+import { isLightColor } from './colorMath';
 import { Control, Radii, Space } from '../../../theme';
 import { useControl } from '../../ui/controlSize';
 import { ColorSheet } from './ColorSheet';
-import { ColorWheelIcon } from './ColorWheelIcon';
 import { stopPipette, togglePipette, usePipetteOwner } from './pipette';
 import { paletteLabel, usePalette } from './usePalette';
 import type { SwatchColor } from '../editorOptions';
@@ -39,11 +40,12 @@ const RING = 2;
 const RING_GAP = 2;
 const FALLBACK_PICK = '#3D7BFF';
 
-type Sheet = { kind: 'pick' } | { kind: 'slot'; index: number } | null;
+type Sheet = { kind: 'slot'; index: number } | null;
 
 /**
  * Squares with `Radii.swatch`; the selected one gets an orange ring (`colors.selection`).
- * The pipette takes a colour from the picture on the canvas; the wheel opens any colour.
+ * The pipette takes a colour from the picture on the canvas and then shows that colour;
+ * any other colour goes onto a square by long press (colour wheel and hex in the sheet).
  */
 export function ColorPanel({
   value,
@@ -130,44 +132,29 @@ export function ColorPanel({
         {square(
           'pipette',
           'Pipette: Farbe aus dem Bild nehmen',
-          pipetteOn,
+          pipetteOn || !known,
           () =>
             togglePipette(id, (hex) => {
               onSelect(hex);
               onRemember(hex);
             }),
-          <View style={[styles.fill, styles.center, { backgroundColor: pipetteOn ? colors.controlOn : colors.control }]}>
-            <Eyedropper size={size * 0.6} color={pipetteOn ? colors.controlOnText : colors.textPrimary} weight="bold" />
+          // A colour from the picture (not on a square) shows here, with the pipette on top.
+          <View
+            style={[
+              styles.fill,
+              styles.center,
+              { backgroundColor: !known && value ? value : pipetteOn ? colors.controlOn : colors.control },
+            ]}
+          >
+            <Eyedropper
+              size={size * 0.6}
+              color={!known && value ? isLightColor(value) ? Brand.anthracite : Brand.white : pipetteOn ? colors.controlOnText : colors.textPrimary}
+              weight="bold"
+            />
           </View>
-        )}
-        {square(
-          'wheel',
-          'Eigene Farbe',
-          !known,
-          () => {
-            stopPipette();
-            setSheet({ kind: 'pick' });
-          },
-          !known && value ? (
-            fill(value)
-          ) : (
-            <View style={[styles.fill, styles.center, { backgroundColor: colors.sheet }]}>
-              <ColorWheelIcon size={size} centre={colors.sheet} />
-            </View>
-          )
         )}
       </View>
 
-      <ColorSheet
-        visible={sheet?.kind === 'pick'}
-        title="Eigene Farbe"
-        value={value && !known ? value : FALLBACK_PICK}
-        onChange={onSelect}
-        onCommit={onRemember}
-        onClose={() => setSheet(null)}
-        recent={recent}
-        id={id}
-      />
       <ColorSheet
         visible={sheet?.kind === 'slot'}
         title="Farbfeld ändern"

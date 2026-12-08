@@ -59,7 +59,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
 | Elemente auf dem Sticker | `ElementStrip` (× löscht, Kette daneben) | `EditorScreen/text` |
 | Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
-| Farbe wählen | `ColorPanel` (eigene Felder, Pipette, Farbrad) | `src/components/EditorScreen` |
+| Farbe wählen | `ColorPanel` (7 eigene Felder, Pipette; Farbrad per langem Druck) | `src/components/EditorScreen` |
 | Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |
 | Unten eingeblendete Fläche | `BottomSheet` (in einem Modal: `SheetModal`) | `src/components/ui` |
 | Sticker als Kachel | `StickerTile` | `src/components/ui` |
@@ -82,7 +82,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Eine Knopfform: grau, gewählt dunkel (hell) bzw. weiß (dunkel). Keine gemischten Kacheln, Pillen und Segmente in einem Tab.
 - Wo Symbole allein unklar wären (Text-Effekte), steht das Symbol über einem kurzen Wort: `EditorButton stacked` (`Control.tallHeight` 48).
 - Jede Reihe beginnt mit einem kleinen grauen Wort. Aufklapp-Knöpfe zeigen ihren Wert und klappen ihr Feld direkt darunter auf.
-- Farbfelder sind eckig und gehören dem Nutzer: lange drücken ändert ein Feld (gespeichert, in allen Farbreihen gleich), „Standardfarben“ setzt zurück. Hinter einem Strich folgen Pipette und Farbrad, kein „+“.
+- Farbfelder sind eckig und gehören dem Nutzer: geändert wird ein Feld per langem Druck (gespeichert, in allen Farbreihen gleich), „Standardfarben“ setzt zurück. Lange drücken öffnet für dieses Feld das Farbrad (Farbfeld, Hex-Code, zuletzt genutzte Farben). Hinter einem Strich folgt nur die Pipette; eine Farbe aus dem Bild zeigt sich danach im Pipetten-Feld. Kein Farbrad-Knopf, kein „+“.
 
 ### ScrubRuler (alle Zahlenwerte)
 

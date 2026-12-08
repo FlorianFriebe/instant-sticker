@@ -125,7 +125,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ColorPanel.tsx` – Squares with `Radii.swatch`; the selected one gets an orange ring (`colors.selection`).
 - `ColorPicker.tsx` – "Eigene" colour: hue and shade sliders, hex field and recently used colours.
 - `ColorSheet.tsx` – Colour field, hex code, recent colours and "Fertig" (plus "Standardfarben" for a square).
-- `ColorWheelIcon.tsx` – Twelve hue slices around a small dot.
 - `GradientSlider.tsx` – Colour track with a round thumb, used by the custom colour picker.
 - `colorMath.ts` – Colour helpers for the custom colour picker (pure, no React).
 - `paletteMath.ts` – The user's own colour squares: parsing the stored list and changing one square (no React).

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, normalizeHex, pickerToHex } from '../components/EditorScreen/color/colorMath';
+import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, isLightColor, normalizeHex, pickerToHex } from '../components/EditorScreen/color/colorMath';
 
 describe('colorMath', () => {
   it('normalizes hex input', () => {
@@ -38,5 +38,14 @@ describe('colorMath', () => {
     expect(hexWithAlpha('#111111', 0.5)).toBe('#80111111');
     expect(hexWithAlpha('#FFFFFF', 0)).toBe('#00FFFFFF');
     expect(hexWithAlpha('#FFFFFF', 2)).toBe('#FFFFFFFF');
+  });
+});
+
+describe('isLightColor', () => {
+  it('tells light from dark colours', () => {
+    expect(isLightColor('#FFFFFF')).toBe(true);
+    expect(isLightColor('#FFE14D')).toBe(true);
+    expect(isLightColor('#252525')).toBe(false);
+    expect(isLightColor('#2F80ED')).toBe(false);
   });
 });
