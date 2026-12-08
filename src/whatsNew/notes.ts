@@ -195,4 +195,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Schmale Regler direkt in der Reihe, Farben mit zuletzt genutzten',
     ],
   },
+  {
+    id: 26,
+    date: '2026-12-08',
+    items: ['Look: neuer Regler „Stärke“, wie kräftig der Filter wirkt'],
+  },
 ];
