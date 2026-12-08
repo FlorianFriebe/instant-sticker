@@ -71,6 +71,8 @@ export const SheetLayout = {
   handleHeight: 5,
   /** Sheet-coloured area below a sheet, shown when it is pulled up. */
   filler: 1200,
+  /** Widest a sheet gets; on tablets it stays centred at the bottom at this width. */
+  maxWidth: 560,
 } as const;
 
 /** Sticker tiles (src/components/ui/StickerTile). */
