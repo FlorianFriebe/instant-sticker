@@ -198,6 +198,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 25,
     date: '2026-12-08',
+    items: [
+      'Der Sticker nutzt im Editor die ganze Höhe bis zum Werkzeug-Bereich',
+      'Malen mit Pinsel und Stift springt nicht mehr mitten im Strich',
+      'Ruhiger: keine Zoom-Knöpfe und Hinweise mehr, Doppeltipp zoomt zurück',
+    ],
+  },
+  {
+    id: 26,
+    date: '2026-12-08',
     items: ['Text-Effekte mit Symbolen, Stift zeigt seine Dicke als Punkt am Regler'],
   },
 ];

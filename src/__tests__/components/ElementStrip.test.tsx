@@ -56,12 +56,13 @@ describe('TextTools', () => {
         />
       </ThemeProvider>
     );
-    for (const label of ['Schrift Meme', 'Fett', 'Textfarbe', 'Textkontur', 'Form Banner', 'Effekt Wackeln']) {
+    for (const label of ['Schrift Meme', 'Fett', 'Textfarbe', 'Textkontur', 'Effekt Wackeln']) {
       expect(screen.getByLabelText(label)).toBeTruthy();
     }
     await fireEvent.press(screen.getByLabelText('Textkontur'));
     expect(onToggleOpen).toHaveBeenCalledWith('outline');
-    await fireEvent.press(screen.getByLabelText('Form Banner'));
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ shape: 'banner' }));
+    expect(screen.queryByLabelText('Form Banner')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Effekt Wackeln'));
+    expect(onChange).toHaveBeenCalledWith({ anim: 'wiggle' });
   });
 });

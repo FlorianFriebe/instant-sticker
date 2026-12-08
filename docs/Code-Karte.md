@@ -87,7 +87,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SubjectOutline.tsx` – Preview of the sticker outline: the cut-out tinted in the outline colour and stamped around a circle, like WebpStickerEngine does on the 512 canvas.
 - `TextContent.tsx` – The drawn text of one meme text at its box (no touch handling).
 - `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
-- `ZoomHud.tsx` – Floating top bar: crop size badge + "Ran" zoom-to-crop and 1× reset.
+- `ZoomHud.tsx` – Floating top-left badge with the crop size in pixels (zoom has no buttons: pinch, double tap resets).
 - `cropMath.ts` – Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits.
 - `index.tsx` – Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures.
 - `memeTextMath.ts` – Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt.
@@ -110,7 +110,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
 - `index.tsx` – Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow.
-- `sheetMath.ts` – The open tool sheet never takes more than this share of the screen when sizing the photo.
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
 - `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Sticker verwerfen?" before leaving (the preview is a Modal and handles back itself).
 - `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
@@ -128,7 +127,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/crop/`
 
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
-- `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, Eigene) above the ruler.
+- `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
 - `CropTools.tsx` – "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each showing its value, with the active tool's controls below.
 - `FormatTiles.tsx` – "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei, then 1:1, 4:5 and an own format whose width and height steps apply right a…
 - `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right.
@@ -167,11 +166,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
-- `LayerTools.tsx` – "Text" tab: Text / Stift / Sticker, the strip of everything on the sticker, then the sub-tab's tools.
+- `LayerTools.tsx` – "Text" tab: Text / Stift / Sticker, the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three).
 - `PenTools.tsx` – "Text → Stift": draw lines on the sticker; thickness, colour and taking lines back, row by row.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
-- `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Form, Effekt).
+- `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Effekt).
 - `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers and pen lines are on the sticker, in the order they were added.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.

@@ -160,7 +160,6 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
                   ))}
                 </ToolRow>
               </ToolRows>
-              <Text style={[styles.hint, { color: colors.textSecondary }]}>Wie der Sticker in WhatsApp abläuft</Text>
             </>
           )}
         </>

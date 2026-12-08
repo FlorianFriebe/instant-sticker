@@ -116,9 +116,6 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     onLayout,
     imgBox,
     activeCrop,
-    viewZoom,
-    zoomToCrop,
-    resetZoom,
     responderProps,
   } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint });
 
@@ -240,9 +237,6 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             aspectLock={aspectLock}
             pixelW={pixelW}
             pixelH={pixelH}
-            zoom={viewZoom}
-            onZoomToCrop={zoomToCrop}
-            onResetZoom={resetZoom}
           />
         </>
       )}

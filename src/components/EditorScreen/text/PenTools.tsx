@@ -1,12 +1,12 @@
 /** "Text → Stift": draw lines on the sticker; thickness, colour and taking lines back, row by row. */
-import React from "react";
-import { StyleSheet, View } from "react-native";
-import { useTheme } from "../../../ThemeContext";
-import { ArrowCounterClockwise, Trash } from "../../../icons";
-import { Control, Radii } from "../../../theme";
-import { EditorButton, ScrubRuler, ToolRow, ToolRows } from "../../ui";
-import { ColorPanel } from "../color/ColorPanel";
-import { PALETTE, PEN_RULER } from "../editorOptions";
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useTheme } from '../../../ThemeContext';
+import { ArrowCounterClockwise, Trash } from '../../../icons';
+import { Control, Radii } from '../../../theme';
+import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
+import { ColorPanel } from '../color/ColorPanel';
+import { PALETTE, PEN_RULER } from '../editorOptions';
 
 interface PenToolsProps {
   penColor: string;
@@ -68,9 +68,7 @@ export const PenTools: React.FC<PenToolsProps> = ({
     <ToolRow label="Zurück">
       <EditorButton
         label="Letzte Linie"
-        icon={(c) => (
-          <ArrowCounterClockwise size={ICON} color={c} weight="bold" />
-        )}
+        icon={(c) => <ArrowCounterClockwise size={ICON} color={c} weight="bold" />}
         disabled={strokeCount === 0}
         onPress={onRemoveLast}
       />
@@ -89,19 +87,7 @@ export const PenTools: React.FC<PenToolsProps> = ({
 function PenDot({ size, color }: { size: number; color: string }) {
   const { colors } = useTheme();
   const d = Math.max(2, Math.min(size, Control.height - 4));
-  return (
-    <View
-      style={[
-        styles.dot,
-        {
-          width: d,
-          height: d,
-          backgroundColor: color,
-          borderColor: colors.handle,
-        },
-      ]}
-    />
-  );
+  return <View style={[styles.dot, { width: d, height: d, backgroundColor: color, borderColor: colors.handle }]} />;
 }
 
 const styles = StyleSheet.create({
