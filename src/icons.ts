@@ -67,6 +67,7 @@ export { LinkSimpleBreak } from 'phosphor-react-native/src/icons/LinkSimpleBreak
 export { Lock } from 'phosphor-react-native/src/icons/Lock';
 export { MagicWand } from 'phosphor-react-native/src/icons/MagicWand';
 export { MagnifyingGlass } from 'phosphor-react-native/src/icons/MagnifyingGlass';
+export { Lasso } from 'phosphor-react-native/src/icons/Lasso';
 export { MagnifyingGlassPlus } from 'phosphor-react-native/src/icons/MagnifyingGlassPlus';
 export { Minus } from 'phosphor-react-native/src/icons/Minus';
 export { Moon } from 'phosphor-react-native/src/icons/Moon';

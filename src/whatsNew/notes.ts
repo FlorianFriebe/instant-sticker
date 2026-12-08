@@ -218,6 +218,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 28,
     date: '2026-12-08',
     items: [
+      'Freistellen: neues Werkzeug „Kreis“, nur den Rand malen',
+      'Kreis findet das Motiv darin oder nimmt die ganze Fläche',
+      'Pinsel-Knöpfe und Vorher-Auge liegen unten im Werkzeug-Bereich, nicht im Bild',
+    ],
+  },
+  {
+    id: 29,
+    date: '2026-12-08',
+    items: [
       'Trimmen: weiße Linie halten zeigt Bild für Bild',
       'Loslassen, dann Anfang oder Ende genau dort setzen',
       'Abspielen, Länge und wie flüssig es wird in einer Reihe',

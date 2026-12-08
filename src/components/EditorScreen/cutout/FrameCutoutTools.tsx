@@ -8,6 +8,7 @@ import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../.
 import { ColorPanel } from '../color/ColorPanel';
 import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER, PALETTE } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
+import { PeekButton } from './CutoutModeTiles';
 
 type FrameTab = 'background' | 'outline';
 
@@ -27,6 +28,8 @@ interface FrameCutoutToolsProps {
   working: boolean;
   /** Why the preview frame could not be cut out, or null. */
   error: string | null;
+  /** Held down: the canvas shows the frame before cutting out. */
+  onPeek: (on: boolean) => void;
 }
 
 const ICON = 15;
@@ -49,6 +52,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   onRememberColor,
   working,
   error,
+  onPeek,
 }) => {
   const { colors } = useTheme();
   const [tab, setTab] = useState<FrameTab>('background');
@@ -66,6 +70,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
             icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
             onPress={() => onToggle(!on)}
           />
+          {on ? <PeekButton onPeek={onPeek} /> : null}
         </ToolRow>
       </ToolRows>
 

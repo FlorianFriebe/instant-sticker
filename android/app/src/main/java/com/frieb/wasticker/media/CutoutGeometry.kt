@@ -76,9 +76,42 @@ object CutoutGeometry {
 
   /**
    * One brush stroke of the cut-out correction. [points] are x,y pairs normalized to the
-   * image (0..1); [radius] is normalized to the image's longer side.
+   * image (0..1); [radius] is normalized to the image's longer side. [mode]: "line" (a brush
+   * line), "area" (the closed ring is filled) or "subject" (inside the ring only the subject).
    */
-  class BrushStroke(val erase: Boolean, val radius: Float, val points: FloatArray)
+  class BrushStroke(
+    val erase: Boolean,
+    val radius: Float,
+    val points: FloatArray,
+    val mode: String = MODE_LINE
+  )
+
+  const val MODE_LINE = "line"
+  const val MODE_AREA = "area"
+  const val MODE_SUBJECT = "subject"
+
+  /** Pixel box around a ring's points ([px] in pixels), grown by [margin] px, clamped; null below 3 points. */
+  fun ringBox(px: FloatArray, width: Int, height: Int, margin: Int = 4): IntArray? {
+    if (px.size < 6 || width <= 0 || height <= 0) return null
+    var minX = Float.MAX_VALUE
+    var minY = Float.MAX_VALUE
+    var maxX = -Float.MAX_VALUE
+    var maxY = -Float.MAX_VALUE
+    var i = 0
+    while (i + 1 < px.size) {
+      minX = min(minX, px[i])
+      maxX = max(maxX, px[i])
+      minY = min(minY, px[i + 1])
+      maxY = max(maxY, px[i + 1])
+      i += 2
+    }
+    val left = max(0, minX.toInt() - margin)
+    val top = max(0, minY.toInt() - margin)
+    val right = min(width, maxX.toInt() + margin + 1)
+    val bottom = min(height, maxY.toInt() + margin + 1)
+    if (right - left < 2 || bottom - top < 2) return null
+    return intArrayOf(left, top, right, bottom)
+  }
 
   /** Converts a stroke's normalized points to pixels of a [width]×[height] image. */
   fun strokePixels(points: FloatArray, width: Int, height: Int): FloatArray =

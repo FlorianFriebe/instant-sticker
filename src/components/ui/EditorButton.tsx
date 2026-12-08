@@ -26,7 +26,10 @@ interface EditorButtonProps {
   /** `true` (default) shares the row with its neighbours; `false` keeps its own width. */
   grow?: boolean;
   disabled?: boolean;
-  onPress: () => void;
+  onPress?: () => void;
+  /** For hold buttons ("Vorher halten"). */
+  onPressIn?: () => void;
+  onPressOut?: () => void;
   /** Overrides the label font (font choices show their own typeface). */
   labelStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
@@ -51,6 +54,8 @@ export function EditorButton({
   grow = true,
   disabled = false,
   onPress,
+  onPressIn,
+  onPressOut,
   labelStyle,
   accessibilityLabel,
   role = 'button',
@@ -61,6 +66,8 @@ export function EditorButton({
   return (
     <PressableScale
       onPress={onPress}
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       disabled={disabled}
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? [label, value].filter(Boolean).join(' ')}

@@ -77,7 +77,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/CropCanvas/`
 
-- `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen"; strokes are sent normalized to the image.
+- `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image.
 - `CropFramePreview.tsx` – Live preview of the sticker frame: corners, border and thirds grid.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
 - `CropMasks.tsx` – Four dimmed rectangles around the crop area (top, bottom, left, right).
@@ -140,7 +140,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/cutout/`
 
-- `CutoutCanvasBar.tsx` – Controls of "Freistellen" that sit on the picture: "Vorher" (hold to see the original) and, while brushing, Behalten / Entfernen / Rückgängig.
+- `BrushTools.tsx` – Every brush control lies in the sheet, nothing floats over the picture.
 - `CutoutModeTiles.tsx` – Two big buttons, each switched on and off on its own: "Auto" finds the subject, "Stift" paints it in or out.
 - `CutoutTools.tsx` – "Freistellen": two tools switched on and off on their own (Auto, Stift), then sub-tabs for the brush size, the removed background (to check for leftovers in …
 - `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch, then "Hintergrund" (a colour of your own or a suggestion behind the subject, or none) and "Kontur".

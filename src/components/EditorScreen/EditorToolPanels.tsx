@@ -84,6 +84,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onRememberColor={s.rememberColor}
           working={s.frameCutout.working}
           error={s.frameCutout.error}
+          onPeek={s.cutout.setShowOriginal}
         />
       )}
 
