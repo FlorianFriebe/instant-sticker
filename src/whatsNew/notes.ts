@@ -195,4 +195,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Schmale Regler direkt in der Reihe, Farben mit zuletzt genutzten',
     ],
   },
+  {
+    id: 25,
+    date: '2026-12-08',
+    items: [
+      'Der Sticker nutzt im Editor die ganze Höhe bis zum Werkzeug-Bereich',
+      'Malen mit Pinsel und Stift springt nicht mehr mitten im Strich',
+      'Ruhiger: keine Zoom-Knöpfe und Hinweise mehr, Doppeltipp zoomt zurück',
+    ],
+  },
 ];

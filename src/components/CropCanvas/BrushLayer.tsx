@@ -34,11 +34,16 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
 }) => {
   const [live, setLive] = useState<number[]>([]);
   const points = useRef<number[]>([]);
+  /** Page position of this layer's corner, taken when the finger lands. */
+  const origin = useRef({ x: 0, y: 0 });
   const longSide = Math.max(1, imgBox.width, imgBox.height);
 
+  // locationX/Y are relative to whatever view is under the finger right now, so they jump
+  // when the finger crosses another view mid-stroke. Page coordinates minus the layer's
+  // corner (fixed at touch down) stay in one space for the whole stroke.
   const add = (e: GestureResponderEvent) => {
-    const x = e.nativeEvent.locationX;
-    const y = e.nativeEvent.locationY;
+    const x = e.nativeEvent.pageX - origin.current.x;
+    const y = e.nativeEvent.pageY - origin.current.y;
     const p = points.current;
     const n = p.length;
     if (n >= 2 && Math.hypot(x - p[n - 2]!, y - p[n - 1]!) < MIN_STEP) return;
@@ -111,6 +116,10 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
       onResponderTerminationRequest={() => false}
       onResponderGrant={(e) => {
         points.current = [];
+        origin.current = {
+          x: e.nativeEvent.pageX - e.nativeEvent.locationX,
+          y: e.nativeEvent.pageY - e.nativeEvent.locationY,
+        };
         add(e);
       }}
       onResponderMove={add}

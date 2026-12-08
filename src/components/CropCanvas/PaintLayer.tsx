@@ -65,10 +65,12 @@ interface PenLayerProps {
 export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke }) => {
   const [live, setLive] = useState<number[]>([]);
   const points = useRef<number[]>([]);
+  /** Page position of this layer's corner, taken at touch down (see BrushLayer). */
+  const origin = useRef({ x: 0, y: 0 });
 
   const add = (e: GestureResponderEvent) => {
-    const x = e.nativeEvent.locationX;
-    const y = e.nativeEvent.locationY;
+    const x = e.nativeEvent.pageX - origin.current.x;
+    const y = e.nativeEvent.pageY - origin.current.y;
     const p = points.current;
     const n = p.length;
     if (n >= 2 && Math.hypot(x - p[n - 2]!, y - p[n - 1]!) < MIN_STEP) return;
@@ -94,6 +96,10 @@ export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStrok
       onResponderTerminationRequest={() => false}
       onResponderGrant={(e) => {
         points.current = [];
+        origin.current = {
+          x: e.nativeEvent.pageX - e.nativeEvent.locationX,
+          y: e.nativeEvent.pageY - e.nativeEvent.locationY,
+        };
         add(e);
       }}
       onResponderMove={add}
