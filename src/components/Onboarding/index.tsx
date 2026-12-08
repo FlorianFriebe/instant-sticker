@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, SheetLayout, Space } from '../../theme';
 import { Button } from '../ui';
 import { CatchArt } from './CatchArt';
 import { GalleryArt } from './GalleryArt';
@@ -121,7 +121,15 @@ const styles = StyleSheet.create({
   dotActive: { width: 22 },
   skip: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
   artArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-  footer: { paddingHorizontal: Space.xl, paddingBottom: Space.xl + Space.xs, gap: Space.md },
+  // Tablets: text and button keep a phone's width, centred.
+  footer: {
+    width: '100%',
+    maxWidth: SheetLayout.maxWidth,
+    alignSelf: 'center',
+    paddingHorizontal: Space.xl,
+    paddingBottom: Space.xl + Space.xs,
+    gap: Space.md,
+  },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.hero, lineHeight: FontSize.hero * 1.1 },
   text: { fontFamily: Fonts.regular, fontSize: FontSize.lg, lineHeight: FontSize.lg * 1.5 },
   primary: { marginTop: Space.sm + 2 },

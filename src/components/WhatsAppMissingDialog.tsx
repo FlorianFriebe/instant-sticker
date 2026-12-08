@@ -4,7 +4,7 @@ import { Text } from './ui/Text';
 import { ChatCircle, DownloadSimple } from '../icons';
 import { openWhatsAppStore } from '../openWhatsAppStore';
 import { useTheme } from '../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../theme';
+import { Colors, Fonts, FontSize, Radii, SheetLayout, Space } from '../theme';
 import { Button } from './ui';
 
 interface WhatsAppMissingDialogProps {
@@ -57,6 +57,10 @@ export const WhatsAppMissingDialog: React.FC<WhatsAppMissingDialogProps> = ({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: Space.xl },
   card: {
+    // Tablets: no wider than a sheet, centred.
+    width: '100%',
+    maxWidth: SheetLayout.maxWidth,
+    alignSelf: 'center',
     paddingTop: Space.xl,
     paddingHorizontal: Space.lg + Space.xs,
     paddingBottom: Space.lg + Space.xs,

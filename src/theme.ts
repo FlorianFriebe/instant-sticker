@@ -151,7 +151,7 @@ export const WideEditor = {
   /** Settings column of the side panel. */
   columnWidth: 420,
   /** Upright: every tab's tool area is this tall, so switching tabs never jumps. */
-  sheetToolsHeight: 300,
+  sheetToolsHeight: 260,
   /** Sticker in the chat preview: about its size in a phone chat. */
   chatSticker: 150,
 } as const;
