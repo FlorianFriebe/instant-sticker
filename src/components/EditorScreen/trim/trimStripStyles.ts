@@ -9,10 +9,6 @@ const STEP_BUTTON = 40;
 /** Layout of the trim filmstrip (TrimStrip). */
 export const styles = StyleSheet.create({
   stack: { gap: Space.sm },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  headLeft: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
-  headAccent: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  headValue: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   /** Inset from the sheet edge so handles stay clear of the back-gesture zone. */
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md },
   stripWrap: { flex: 1 },
@@ -39,6 +35,8 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     overflow: 'visible',
   },
+  /** Playhead while held frame by frame: a little wider. */
+  playheadHeld: { width: 4 },
   /** Round top on a stopped playhead, so it reads as something to grab. */
   playheadKnob: { width: 11, height: 11, marginTop: -2, borderRadius: Radii.pill, backgroundColor: Colors.white },
   handle: {

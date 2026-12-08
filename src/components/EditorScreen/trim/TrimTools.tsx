@@ -1,17 +1,17 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
-import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
+import { ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { Playback } from '../../../types';
-import { Button, EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
+import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
 import { formatSpeed, formatTime } from '../crop/editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
-import { SmoothnessBar } from './SmoothnessBar';
+import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
-import { edgeAtPlayhead } from './trimMath';
+import { edgeAtPlayhead, rangeLabel } from './trimMath';
 
 export type TrimTab = 'speed' | 'playback' | 'still';
 
@@ -46,13 +46,22 @@ const ICON = 15;
 const FPS_LABEL = '30 fps';
 
 /**
- * "Trimmen": filmstrip with handles (hold one for frame-by-frame), then
- * sub-tabs Tempo (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild
- * (one frame as a static sticker).
+ * "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame),
+ * a white playhead (hold it for frame by frame, let go for "Anfang | Ende"), a thin
+ * smoothness line, the row play/pause · range · smoothness, then sub-tabs Tempo
+ * (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (one frame as a static sticker).
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
   const showStrip = p.durationMs > 500;
+  const cut = (edge: TrimEdge) => {
+    const at = p.parkedMs;
+    if (at === null) return;
+    const [s, e] = edgeAtPlayhead(edge, at, p.trimStartMs, p.trimEndMs, p.durationMs);
+    haptic('snap');
+    p.onChangeRange(s, e);
+    p.onPark(null);
+  };
 
   const icon = (Glyph: typeof Gauge) =>
     function TabIcon(on: boolean) {
@@ -74,10 +83,11 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
           onFineChange={p.onFineChange}
           parkedMs={p.parkedMs}
           onPark={p.onPark}
+          onCut={cut}
         />
       ) : null}
       {showStrip && !p.fine ? (
-        <SmoothnessBar
+        <SmoothnessLine
           durationMs={p.durationMs}
           startMs={p.trimStartMs}
           endMs={p.trimEndMs}
@@ -118,17 +128,16 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             onChange={p.onSelectTab}
           />
           {p.tab === 'still' ? (
-            <>
-              <Button
-                label={`Bild bei ${formatTime(p.parkedMs ?? p.playheadMs, 1)} nehmen`}
-                icon={<ImageIcon size={18} color={colors.accentOn} weight="bold" />}
-                onPress={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)}
-                loading={p.stillBusy}
-              />
-              <Text style={[styles.hint, { color: colors.textSecondary }]}>
-                Pausieren oder weiße Linie ziehen, dann wird daraus ein Sticker ohne Bewegung, auch zum Freistellen.
-              </Text>
-            </>
+            <ToolRows>
+              <ToolRow label="Bild">
+                <EditorButton
+                  label={p.stillBusy ? 'Einen Moment …' : `Standbild bei ${formatTime(p.parkedMs ?? p.playheadMs, 1)}`}
+                  icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}
+                  disabled={p.stillBusy}
+                  onPress={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)}
+                />
+              </ToolRow>
+            </ToolRows>
           ) : p.tab === 'speed' ? (
             <ToolRows>
               <ToolRow label="Tempo">
@@ -147,20 +156,18 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
               </ToolRow>
             </ToolRows>
           ) : (
-            <>
-              <ToolRows>
-                <ToolRow label="Ablauf">
-                  {PLAYBACK_OPTIONS.map((o) => (
-                    <EditorButton
-                      key={o.value}
-                      label={o.label}
-                      selected={p.playback === o.value}
-                      onPress={() => p.onSelectPlayback(o.value)}
-                    />
-                  ))}
-                </ToolRow>
-              </ToolRows>
-            </>
+            <ToolRows>
+              <ToolRow label="Ablauf">
+                {PLAYBACK_OPTIONS.map((o) => (
+                  <EditorButton
+                    key={o.value}
+                    label={o.label}
+                    selected={p.playback === o.value}
+                    onPress={() => p.onSelectPlayback(o.value)}
+                  />
+                ))}
+              </ToolRow>
+            </ToolRows>
           )}
         </>
       )}
@@ -168,67 +175,38 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   );
 };
 
-/**
- * Under the strip: play / pause, and while the playhead is stopped the chips
- * that put the start or the end right there.
- */
+/** Under the strip: play / pause, "start – end · length", and how smooth it will be saved. */
 function PlayheadRow(p: TrimToolsProps) {
   const { colors } = useTheme();
   const parked = p.parkedMs;
-  const toggle = () => {
-    p.onPark(parked === null ? p.playheadMs : null);
-  };
-  const setEdge = (edge: TrimEdge) => {
-    if (parked === null) return;
-    const [s, e] = edgeAtPlayhead(edge, parked, p.trimStartMs, p.trimEndMs, p.durationMs);
-    haptic('snap');
-    p.onChangeRange(s, e);
-    p.onPark(null);
-  };
-  const chip = (edge: TrimEdge) => (
-    <EditorButton
-      label={edge === 'start' ? 'Anfang hier' : 'Ende hier'}
-      icon={(c) =>
-        edge === 'start' ? (
-          <ArrowLineLeft size={ICON} color={c} weight="bold" />
-        ) : (
-          <ArrowLineRight size={ICON} color={c} weight="bold" />
-        )
-      }
-      onPress={() => setEdge(edge)}
-    />
-  );
   return (
     <View style={styles.playRow}>
       {p.canPlay ? (
         <EditorButton
           square
-          onPress={toggle}
+          grow={false}
+          onPress={() => p.onPark(parked === null ? p.playheadMs : null)}
           accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
           icon={(c) =>
-            parked === null ? <Pause size={ICON} color={c} weight="fill" /> : <Play size={ICON} color={c} weight="fill" />
+            parked === null ? (
+              <Pause size={ICON} color={c} weight="fill" />
+            ) : (
+              <Play size={ICON} color={c} weight="fill" />
+            )
           }
         />
       ) : null}
-      {parked !== null ? (
-        <>
-          {chip('start')}
-          <Text style={[styles.time, { color: colors.textSecondary }]}>{formatTime(parked, 1)}</Text>
-          {chip('end')}
-        </>
-      ) : (
-        <Text style={[styles.hint, styles.grow, { color: colors.textSecondary }]}>
-          Weiße Linie ziehen, um eine Stelle zu suchen
-        </Text>
-      )}
+      <Text style={[styles.range, { color: colors.textPrimary }]} numberOfLines={1}>
+        {rangeLabel(p.trimStartMs, p.trimEndMs)}
+      </Text>
+      <SmoothnessBadge startMs={p.trimStartMs} endMs={p.trimEndMs} speed={p.speedMultiplier} playback={p.playback} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  playRow: { flexDirection: 'row', alignItems: 'center', gap: Control.gap, marginTop: -Space.sm },
-  time: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  grow: { flex: 1, textAlign: 'left' },
+  playRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: -Space.xs },
+  range: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   stack: { gap: Control.rowGap + Control.gap },
   banner: {
     flexDirection: 'row',
@@ -243,5 +221,4 @@ const styles = StyleSheet.create({
   fps: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
   done: { height: 36, paddingHorizontal: Space.lg, borderRadius: Radii.pill, justifyContent: 'center' },
   doneText: { fontFamily: Fonts.bold, fontSize: FontSize.body },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });

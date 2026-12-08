@@ -1,9 +1,10 @@
-/** "Trimmen" readouts: the time bubble over a held handle and the start, length and end row. */
+/** "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head. */
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
+import { MagnifyingGlassPlus } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../../theme';
-import { formatSeconds, formatTime } from '../crop/editorFormat';
+import { formatTime } from '../crop/editorFormat';
 
 /** Size of the time bubble over a held trim handle. */
 const BUBBLE_W = 76;
@@ -27,19 +28,21 @@ export function TrimTimeBubble({ ms, x, width }: TrimTimeBubbleProps) {
   );
 }
 
-interface TrimLengthRowProps {
-  startMs: number;
-  endMs: number;
+interface FrameHeadProps {
+  /** Time and frame number, e.g. "Start 0:01,27 · Bild 39". */
+  text: string;
 }
 
-/** Under the strip: start time, clip length, end time. */
-export function TrimLengthRow({ startMs, endMs }: TrimLengthRowProps) {
+/** Over the zoomed strip: "Bild für Bild" and where the finger is. */
+export function FrameHead({ text }: FrameHeadProps) {
   const { colors } = useTheme();
   return (
-    <View style={styles.row}>
-      <Text style={[styles.edge, { color: colors.textSecondary }]}>{formatTime(startMs, 2)}</Text>
-      <Text style={[styles.length, { color: colors.textPrimary }]}>{`Länge ${formatSeconds(endMs - startMs)}`}</Text>
-      <Text style={[styles.edge, { color: colors.textSecondary }]}>{formatTime(endMs, 2)}</Text>
+    <View style={styles.head}>
+      <View style={styles.headLeft}>
+        <MagnifyingGlassPlus size={14} color={colors.accent} weight="bold" />
+        <Text style={[styles.headAccent, { color: colors.accent }]}>Bild für Bild</Text>
+      </View>
+      <Text style={[styles.headValue, { color: colors.textPrimary }]}>{text}</Text>
     </View>
   );
 }
@@ -55,7 +58,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bubbleText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  row: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: Space.md },
-  edge: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  length: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
+  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  headLeft: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  headAccent: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
+  headValue: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });

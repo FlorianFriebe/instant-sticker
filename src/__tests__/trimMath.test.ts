@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  cutBoxLeft,
   cutoutPreviewMs,
   edgeAtPlayhead,
   fineZoom,
@@ -8,6 +9,7 @@ import {
   MIN_CLIP_MS,
   moveEdge,
   pickEdge,
+  rangeLabel,
   snapToFrame,
   snapToPlayhead,
 } from '../components/EditorScreen/trim/trimMath';
@@ -22,7 +24,7 @@ describe('trimMath', () => {
   });
 
   it('snaps to whole frames at 30 fps', () => {
-    expect(snapToFrame(50)).toBeCloseTo(1000 / 30 * 2);
+    expect(snapToFrame(50)).toBeCloseTo((1000 / 30) * 2);
     expect(frameNumber(0)).toBe(1);
     expect(frameNumber(1000)).toBe(31);
   });
@@ -73,5 +75,24 @@ describe('cutoutPreviewMs', () => {
   it('never goes below zero or before the start', () => {
     expect(cutoutPreviewMs(-500, 0)).toBe(0);
     expect(cutoutPreviewMs(3000, 1000)).toBe(3000);
+  });
+});
+
+describe('rangeLabel', () => {
+  it('shows start, end and length in seconds', () => {
+    expect(rangeLabel(400, 3200)).toBe('0,4 – 3,2 s · 2,8 s');
+    expect(rangeLabel(0, 0)).toBe('0,0 – 0,0 s · 0,0 s');
+  });
+});
+
+describe('cutBoxLeft', () => {
+  it('centres the buttons on the playhead', () => {
+    expect(cutBoxLeft(150, 100, 300)).toBe(100);
+  });
+
+  it('keeps the buttons inside the strip', () => {
+    expect(cutBoxLeft(10, 100, 300)).toBe(0);
+    expect(cutBoxLeft(290, 100, 300)).toBe(200);
+    expect(cutBoxLeft(50, 400, 300)).toBe(0);
   });
 });
