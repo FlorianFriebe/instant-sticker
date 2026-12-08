@@ -240,4 +240,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ein Tipp auf eine Vorschau übernimmt sie, danach wie gewohnt anpassen',
     ],
   },
+  {
+    id: 31,
+    date: '2026-12-08',
+    items: [
+      'Drehen: neuer Regler „Winkel“, Foto gradweise schräg stellen',
+      'Das Bild zoomt dabei so weit, dass keine leeren Ecken entstehen',
+    ],
+  },
 ];

@@ -22,6 +22,7 @@ import { CropMasks } from './CropMasks';
 import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
+import { fillScale } from '../EditorScreen/crop/orientMath';
 import { useCropGestures } from './useCropGestures';
 
 export { fitCropToAspectLock } from './cropMath';
@@ -52,6 +53,8 @@ interface CropCanvasProps {
   borderColor?: string;
   /** Still images: show this cut-out PNG instead of the media. */
   cutoutUri?: string | null;
+  /** "Winkel" ruler moved, tilted copy not made yet: turn the picture this much more (degrees). */
+  tiltPreviewDeg?: number;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
   subjectOutline?: { color: string; radius512: number } | null;
   /**
@@ -105,6 +108,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   onToggleTextLock,
   borderColor = '#FFFFFF',
   cutoutUri = null,
+  tiltPreviewDeg = 0,
   subjectOutline = null,
   cutoutBackdrop = null,
   brush = null,
@@ -185,6 +189,14 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                     width: imgBox.width,
                     height: imgBox.height,
                   },
+                  tiltPreviewDeg
+                    ? {
+                        transform: [
+                          { rotate: `${tiltPreviewDeg}deg` },
+                          { scale: fillScale(imgBox.width, imgBox.height, tiltPreviewDeg) },
+                        ],
+                      }
+                    : null,
                 ]}
                 resizeMode="stretch"
               />

@@ -48,7 +48,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           turn={
             isAnimated || textOnly
               ? null
-              : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror }
+              : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror, tilt: s.tilt }
           }
         />
       )}

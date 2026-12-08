@@ -113,7 +113,7 @@ export interface NativeWaStickerModuleType {
   getClipboardMedia(): Promise<LoadedMedia | null>;
   queueInInbox(uris: string[]): Promise<boolean>;
   extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia>;
-  orientImage(uri: string, quarterTurns: number, flipH: boolean): Promise<LoadedMedia>;
+  orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg: number): Promise<LoadedMedia>;
   cancelStickerExport(): Promise<boolean>;
   prepareSticker(options: NativeStickerJob): Promise<boolean>;
   discardPreparedSticker(): Promise<boolean>;

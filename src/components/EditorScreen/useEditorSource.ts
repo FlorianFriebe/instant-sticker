@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { LoadedMedia } from '../../types';
 import { isOriented, NO_ORIENTATION, type Orientation } from './crop/orientMath';
@@ -13,6 +13,9 @@ export function useEditorSource(media: LoadedMedia) {
   const [source, setSource] = useState<LoadedMedia>(media);
   const [orientation, setOrientation] = useState<Orientation>(NO_ORIENTATION);
   const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+  /** Newest swap asked for while one was running (e.g. the "Winkel" ruler); runs next. */
+  const queued = useRef<(() => Promise<void>) | null>(null);
 
   /** Keeps the name and origin of the opened media on a derived picture. */
   const derived = (next: LoadedMedia): LoadedMedia => ({
@@ -21,23 +24,37 @@ export function useEditorSource(media: LoadedMedia) {
     fromShareIntent: media.fromShareIntent,
   });
 
-  /** Runs one swap at a time; `onApplied` gets the new picture. Errors keep the old one. */
-  const swap = async (load: () => Promise<LoadedMedia>, apply: (next: LoadedMedia) => void) => {
-    if (busy) return;
+  /**
+   * Runs one swap at a time; `onApplied` gets the new picture. Errors keep the old one.
+   * A swap asked for meanwhile waits, and only the newest one waiting runs.
+   */
+  const swap = async (load: () => Promise<LoadedMedia>, apply: (next: LoadedMedia) => void): Promise<void> => {
+    if (running.current) {
+      queued.current = () => swap(load, apply);
+      return;
+    }
+    running.current = true;
     setBusy(true);
     try {
       apply(derived(await load()));
     } catch {
       // Outside Android or unreadable media: keep the picture as it is.
     } finally {
+      running.current = false;
       setBusy(false);
+      const next = queued.current;
+      queued.current = null;
+      if (next) void next();
     }
   };
 
   /** Turns or mirrors the photo to `next`. */
   const orient = (next: Orientation, onApplied: (next: LoadedMedia) => void) =>
     swap(
-      () => (isOriented(next) ? WaStickerBridge.orientImage(base.uri, next.turns, next.flipH) : Promise.resolve(base)),
+      () =>
+        isOriented(next)
+          ? WaStickerBridge.orientImage(base.uri, next.turns, next.flipH, next.angle ?? 0)
+          : Promise.resolve(base),
       (picture) => {
         setOrientation(next);
         setSource(picture);
@@ -59,7 +76,7 @@ export function useEditorSource(media: LoadedMedia) {
 
   /** "Zurück zum Video": back to the opened video or GIF after "Als Standbild". */
   const restoreOriginal = () => {
-    if (busy) return;
+    if (running.current) return;
     setBase(media);
     setOrientation(NO_ORIENTATION);
     setSource(media);
