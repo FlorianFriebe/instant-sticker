@@ -167,6 +167,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PenTools.tsx` – "Text → Stift": draw lines on the sticker.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `TextChips.tsx` – The sticker's texts as numbered chips.
+- `TextColorTools.tsx` – "Text → Farbe": colour of the text, and with a speech bubble or banner a switch to colour the shape behind it instead.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
 - `TextSizeTools.tsx` – "Größe": Breite · Kette · Höhe in px on the 512 px sticker, with − and + steps.
 - `TextStyleToggles.tsx` – Bold / italic / underline / strike-through / caps toggles for the meme text.
@@ -474,6 +475,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerFrameRenderer.kt` – Draws one 512×512 sticker frame: crop, corners, frame or cut-out outline, and meme texts.
 - `StickerGeometry.kt` – Pure sticker math used by [WebpStickerEngine]: crop/layout geometry, meme text wrapping, frame subsampling and timing.
 - `TextAnimation.kt` – "Text → Effekt": how a meme text moves over one loop of the sticker.
+- `TextShapes.kt` – "Text → Form": a speech bubble or a banner behind a text.
 - `TrayIcons.kt` – Pack tray icons (96×96 PNG) and the numbered placeholder stickers a new pack starts with.
 - `WebpAnimMuxer.kt` – RFC 9649 compliant WebP RIFF container parser, animated WebP muxer, and animated WebP frame decoder.
 - `WebpStickerEngine.kt` – Converts cropped images, GIFs, Animated WebPs, and MP4/WebM screen-recordings into WhatsApp-compliant 512x512 WebP stickers: - Static: <= 100 KB (512x512 Web…

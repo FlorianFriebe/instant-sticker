@@ -163,4 +163,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ist das Handy fast voll, sagt die App es vor dem Speichern',
     ],
   },
+  {
+    id: 21,
+    date: '2026-12-08',
+    items: ['Text als Sprechblase oder Banner: unter Text → Schrift, Farbe frei wählbar'],
+  },
 ];

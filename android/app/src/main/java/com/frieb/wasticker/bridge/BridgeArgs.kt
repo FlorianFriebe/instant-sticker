@@ -15,6 +15,7 @@ import com.frieb.wasticker.render.PaintStroke
 import com.frieb.wasticker.render.StickerColors
 import com.frieb.wasticker.render.StickerFonts
 import com.frieb.wasticker.render.TextAnimation
+import com.frieb.wasticker.render.TextShapes
 import com.frieb.wasticker.render.TextStretch
 import com.frieb.wasticker.render.WebpStickerEngine
 import java.util.concurrent.ExecutorService
@@ -44,7 +45,9 @@ internal fun ReadableMap.memeTextStyle(): MemeTextStyle {
     underline = optBool("textUnderline", defaults.underline),
     strike = optBool("textStrike", defaults.strike),
     caps = optBool("textCaps", defaults.caps),
-    anim = TextAnimation.normalize(optString("textAnim"))
+    anim = TextAnimation.normalize(optString("textAnim")),
+    shape = TextShapes.normalize(optString("textShape")),
+    shapeColor = StickerColors.parseHex(optString("textShapeColor"), defaults.shapeColor)
   )
 }
 

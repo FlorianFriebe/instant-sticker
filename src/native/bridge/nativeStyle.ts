@@ -19,6 +19,8 @@ export interface NativeTextStyleKeys {
   textStrike: boolean;
   textCaps: boolean;
   textAnim: string;
+  textShape: string;
+  textShapeColor: string;
 }
 
 /** One entry of `memeTexts`, read by `memeTextItem` in WaStickerModule.kt. */
@@ -58,6 +60,8 @@ function textStyleKeys(t: MemeTextStyle): NativeTextStyleKeys {
     textStrike: t.strike,
     textCaps: t.caps,
     textAnim: t.anim ?? 'none',
+    textShape: t.shape ?? 'none',
+    textShapeColor: t.shapeColor ?? '#FFFFFF',
   };
 }
 
