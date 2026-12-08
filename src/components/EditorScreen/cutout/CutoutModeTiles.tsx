@@ -1,9 +1,6 @@
-import { StyleSheet, View } from 'react-native';
-import { Text } from '../../ui/Text';
+/** "Freistellen → Modus": Auto and Stift, each switched on and off on its own. */
 import { PencilSimple, Sparkle } from '../../../icons';
-import { PressableScale } from '../../../motion';
-import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { EditorButton, ToolRow } from '../../ui';
 import type { CutoutMethod } from './useCutout';
 
 export type CutoutToolKey = 'auto' | 'pen';
@@ -15,8 +12,7 @@ interface CutoutModeTilesProps {
   onToggle: (tool: CutoutToolKey) => void;
 }
 
-const TILE = 64;
-const ICON = 16;
+const ICON = 15;
 
 const TOOLS: { key: CutoutToolKey; title: string; sub: string; Glyph: typeof Sparkle }[] = [
   { key: 'auto', title: 'Auto', sub: 'Motiv erkennen', Glyph: Sparkle },
@@ -31,47 +27,20 @@ const isOn = (method: CutoutMethod | null, key: CutoutToolKey) =>
  * "Stift" paints it in or out. Both on = start from Auto and correct with the pen.
  */
 export function CutoutModeTiles({ method, pending, onToggle }: CutoutModeTilesProps) {
-  const { colors } = useTheme();
   return (
-    <View style={styles.row}>
-      {TOOLS.map(({ key, title, sub, Glyph }) => {
-        const on = isOn(method, key);
-        const busy = key === pending;
-        const iconColor = on ? colors.inverseText : colors.accent;
-        return (
-          <PressableScale
-            key={key}
-            onPress={() => {
-              onToggle(key);
-            }}
-            accessibilityRole="switch"
-            accessibilityLabel={`${title}, ${sub}`}
-            accessibilityState={{ checked: on, busy }}
-            style={[
-              styles.tile,
-              { backgroundColor: on ? colors.inverse : colors.segment, opacity: busy ? 0.6 : 1 },
-            ]}
-          >
-            <Glyph size={ICON} color={iconColor} weight={key === 'auto' ? 'fill' : 'bold'} />
-            <Text style={[styles.title, { color: on ? colors.inverseText : colors.textPrimary }]}>{title}</Text>
-            <Text style={[styles.sub, { color: on ? colors.inverseText : colors.textSecondary }]}>{sub}</Text>
-          </PressableScale>
-        );
-      })}
-    </View>
+    <ToolRow label="Modus">
+      {TOOLS.map(({ key, title, sub, Glyph }) => (
+        <EditorButton
+          key={key}
+          label={title}
+          role="switch"
+          selected={isOn(method, key)}
+          disabled={key === pending}
+          accessibilityLabel={`${title}, ${sub}`}
+          icon={(c) => <Glyph size={ICON} color={c} weight={key === 'auto' ? 'fill' : 'bold'} />}
+          onPress={() => onToggle(key)}
+        />
+      ))}
+    </ToolRow>
   );
 }
-
-const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: Space.xs },
-  tile: {
-    flex: 1,
-    height: TILE,
-    borderRadius: Radii.lg,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.xxs,
-  },
-  title: { fontFamily: Fonts.bold, fontSize: FontSize.body },
-  sub: { fontFamily: Fonts.regular, fontSize: FontSize.tiny },
-});

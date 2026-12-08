@@ -187,4 +187,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Bis zu 10 Texte und Sticker, ruhigere Knöpfe und eckige Farbfelder',
     ],
   },
+  {
+    id: 24,
+    date: '2026-12-08',
+    items: [
+      'Zuschnitt, Look, Freistellen und Trimmen im gleichen ruhigen Knopf-Stil',
+      'Schmale Regler direkt in der Reihe, Farben mit zuletzt genutzten',
+    ],
+  },
 ];

@@ -4,9 +4,9 @@ import { Text } from '../../ui/Text';
 import { ArrowLineLeft, ArrowLineRight, ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { Playback } from '../../../types';
-import { Button, ScrubRuler, SegmentedTabs } from '../../ui';
+import { Button, EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
 import { formatSpeed, formatTime } from '../crop/editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
 import { SmoothnessBar } from './SmoothnessBar';
@@ -47,7 +47,7 @@ const FPS_LABEL = '30 fps';
 
 /**
  * "Trimmen": filmstrip with handles (hold one for frame-by-frame), then
- * sub-tabs Tempo (ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild
+ * sub-tabs Tempo (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild
  * (one frame as a static sticker).
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
@@ -130,26 +130,36 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
               </Text>
             </>
           ) : p.tab === 'speed' ? (
-            <ScrubRuler
-              value={p.speedMultiplier}
-              min={SPEED_RULER.min}
-              max={SPEED_RULER.max}
-              step={SPEED_RULER.step}
-              stops={SPEED_RULER.stops}
-              resetValue={SPEED_RULER.reset}
-              onChange={p.onSelectSpeed}
-              format={formatSpeed}
-              caption="Tempo"
-              accessibilityLabel="Tempo"
-            />
+            <ToolRows>
+              <ToolRow label="Tempo">
+                <ScrubRuler
+                  compact
+                  value={p.speedMultiplier}
+                  min={SPEED_RULER.min}
+                  max={SPEED_RULER.max}
+                  step={SPEED_RULER.step}
+                  stops={SPEED_RULER.stops}
+                  resetValue={SPEED_RULER.reset}
+                  onChange={p.onSelectSpeed}
+                  format={formatSpeed}
+                  accessibilityLabel="Tempo"
+                />
+              </ToolRow>
+            </ToolRows>
           ) : (
             <>
-              <SegmentedTabs<Playback>
-                height={36}
-                options={PLAYBACK_OPTIONS}
-                value={p.playback}
-                onChange={p.onSelectPlayback}
-              />
+              <ToolRows>
+                <ToolRow label="Ablauf">
+                  {PLAYBACK_OPTIONS.map((o) => (
+                    <EditorButton
+                      key={o.value}
+                      label={o.label}
+                      selected={p.playback === o.value}
+                      onPress={() => p.onSelectPlayback(o.value)}
+                    />
+                  ))}
+                </ToolRow>
+              </ToolRows>
               <Text style={[styles.hint, { color: colors.textSecondary }]}>Wie der Sticker in WhatsApp abläuft</Text>
             </>
           )}
@@ -177,31 +187,29 @@ function PlayheadRow(p: TrimToolsProps) {
     p.onPark(null);
   };
   const chip = (edge: TrimEdge) => (
-    <PressableScale
+    <EditorButton
+      label={edge === 'start' ? 'Anfang hier' : 'Ende hier'}
+      icon={(c) =>
+        edge === 'start' ? (
+          <ArrowLineLeft size={ICON} color={c} weight="bold" />
+        ) : (
+          <ArrowLineRight size={ICON} color={c} weight="bold" />
+        )
+      }
       onPress={() => setEdge(edge)}
-      accessibilityRole="button"
-      style={[styles.chip, { backgroundColor: colors.accentSurface }]}
-    >
-      {edge === 'start' ? <ArrowLineLeft size={ICON} color={colors.accent} weight="bold" /> : null}
-      <Text style={[styles.chipText, { color: colors.accent }]}>{edge === 'start' ? 'Anfang hier' : 'Ende hier'}</Text>
-      {edge === 'end' ? <ArrowLineRight size={ICON} color={colors.accent} weight="bold" /> : null}
-    </PressableScale>
+    />
   );
   return (
     <View style={styles.playRow}>
       {p.canPlay ? (
-        <PressableScale
+        <EditorButton
+          square
           onPress={toggle}
-          accessibilityRole="button"
           accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
-          style={[styles.play, { backgroundColor: colors.segment }]}
-        >
-          {parked === null ? (
-            <Pause size={16} color={colors.textPrimary} weight="fill" />
-          ) : (
-            <Play size={16} color={colors.textPrimary} weight="fill" />
-          )}
-        </PressableScale>
+          icon={(c) =>
+            parked === null ? <Pause size={ICON} color={c} weight="fill" /> : <Play size={ICON} color={c} weight="fill" />
+          }
+        />
       ) : null}
       {parked !== null ? (
         <>
@@ -219,21 +227,10 @@ function PlayheadRow(p: TrimToolsProps) {
 }
 
 const styles = StyleSheet.create({
-  playRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: -Space.sm },
-  play: { width: 36, height: 36, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
-  chip: {
-    flex: 1,
-    height: 36,
-    borderRadius: Radii.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: Space.xs,
-  },
-  chipText: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
+  playRow: { flexDirection: 'row', alignItems: 'center', gap: Control.gap, marginTop: -Space.sm },
   time: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   grow: { flex: 1, textAlign: 'left' },
-  stack: { gap: Space.lg },
+  stack: { gap: Control.rowGap + Control.gap },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

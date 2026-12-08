@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
-import { CaretLeft, Eye, PaintBrush, Sticker } from '../../../icons';
-import { PressableScale } from '../../../motion';
+import { Eye, PaintBrush, Sticker } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
-import { ScrubRuler, SegmentedTabs } from '../../ui';
+import { Control, Fonts, FontSize, Space } from '../../../theme';
+import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
 import { toggledMethod } from './cutoutMath';
 import { CutoutModeTiles, type CutoutToolKey } from './CutoutModeTiles';
@@ -20,10 +19,8 @@ interface CutoutToolsProps {
 }
 
 type CutoutTab = 'brush' | 'backdrop' | 'outline';
-type BackdropUse = 'check' | 'sticker';
 
 const ICON = 15;
-const COLOR_DOT = 24;
 const SWATCHES = PALETTE.slice(0, 6);
 
 /**
@@ -34,7 +31,6 @@ const SWATCHES = PALETTE.slice(0, 6);
 export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, onRememberColor }) => {
   const { colors } = useTheme();
   const [tab, setTab] = useState<CutoutTab>('outline');
-  const [colorOpen, setColorOpen] = useState(false);
   const [pending, setPending] = useState<CutoutToolKey | null>(null);
   const loading = cutout.status === 'loading';
   const shownTab: CutoutTab = tab === 'brush' && !cutout.brushing ? 'outline' : tab;
@@ -42,7 +38,6 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
   const toggle = async (tool: CutoutToolKey) => {
     const next = toggledMethod(cutout.active ? cutout.method : null, tool);
     setPending(next ? tool : null);
-    setColorOpen(false);
     await cutout.toggleTool(tool);
     setPending(null);
     if (tool === 'pen' && next !== null && next !== 'auto') setTab('brush');
@@ -52,39 +47,6 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
     function TabIcon(on: boolean) {
       return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
     };
-
-  const colorButton = (hex: string | null, label: string) => (
-    <PressableScale
-      onPress={() => {
-        setColorOpen(true);
-      }}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={[styles.chip, { backgroundColor: colors.segment }]}
-    >
-      <View
-        style={[
-          styles.colorDot,
-          { backgroundColor: hex ?? colors.segment, borderColor: colors.segmentOn },
-        ]}
-      />
-      <Text style={[styles.chipLabel, { color: colors.textPrimary }]}>Farbe</Text>
-    </PressableScale>
-  );
-
-  const backChip = (label: string) => (
-    <PressableScale
-      onPress={() => {
-        setColorOpen(false);
-      }}
-      accessibilityRole="button"
-      accessibilityLabel="Zurück"
-      style={[styles.chip, styles.back, { backgroundColor: colors.segment }]}
-    >
-      <CaretLeft size={14} color={colors.textPrimary} weight="bold" />
-      <Text style={[styles.chipLabel, { color: colors.textPrimary }]}>{label}</Text>
-    </PressableScale>
-  );
 
   const percent = Math.round(cutout.backdropOpacity * 100);
   const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
@@ -109,96 +71,103 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
     );
   } else if (shownTab === 'brush') {
     body = (
-      <ScrubRuler
-        value={cutout.brushSize}
-        min={BRUSH_RULER.min}
-        max={BRUSH_RULER.max}
-        step={BRUSH_RULER.step}
-        stops={BRUSH_RULER.stops}
-        resetValue={BRUSH_RULER.reset}
-        onChange={cutout.setBrushSize}
-        format={(v) => `${v} px`}
-        caption="Pinsel"
-        accessibilityLabel="Pinselgröße"
-      />
-    );
-  } else if (shownTab === 'backdrop' && colorOpen) {
-    body = (
-      <ColorPanel
-        id="cutout-backdrop"
-        value={cutout.backdropTint}
-        onSelect={cutout.setBackdropTint}
-        allowNone={!cutout.backdropInSticker}
-        swatches={SWATCHES.slice(0, 5)}
-        size={26}
-        recent={recentColors}
-        onRemember={onRememberColor}
-        leading={backChip(`${percent} %`)}
-      />
+      <ToolRow label="Pinsel">
+        <ScrubRuler
+          compact
+          value={cutout.brushSize}
+          min={BRUSH_RULER.min}
+          max={BRUSH_RULER.max}
+          step={BRUSH_RULER.step}
+          stops={BRUSH_RULER.stops}
+          resetValue={BRUSH_RULER.reset}
+          onChange={cutout.setBrushSize}
+          format={(v) => `${v} px`}
+          accessibilityLabel="Pinselgröße"
+        />
+      </ToolRow>
     );
   } else if (shownTab === 'backdrop') {
     body = (
-      <View style={styles.stack}>
-        <SegmentedTabs<BackdropUse>
-          height={36}
-          options={[
-            { value: 'check', label: 'Zum Prüfen', icon: icon(Eye) },
-            { value: 'sticker', label: 'Im Sticker', icon: icon(Sticker) },
-          ]}
-          value={cutout.backdropInSticker ? 'sticker' : 'check'}
-          onChange={(v) => {
-            cutout.setBackdropInSticker(v === 'sticker');
-          }}
-        />
-        <ScrubRuler
-        value={percent}
-        min={CUTOUT_BACKDROP_RULER.min}
-        max={CUTOUT_BACKDROP_RULER.max}
-        step={CUTOUT_BACKDROP_RULER.step}
-        stops={CUTOUT_BACKDROP_RULER.stops}
-        resetValue={CUTOUT_BACKDROP_RULER.reset}
-        onChange={(v) => cutout.setBackdropOpacity(v / 100)}
-        format={(v) => `${v} %`}
-        caption={cutout.backdropInSticker ? 'Deckkraft' : 'sichtbar'}
-        accessibilityLabel={
-          cutout.backdropInSticker ? 'Deckkraft des Hintergrunds im Sticker' : 'Sichtbarkeit des entfernten Hintergrunds'
-        }
-        accessory={colorButton(cutout.backdropTint, 'Farbe des Hintergrunds')}
-      />
-      </View>
-    );
-  } else if (colorOpen) {
-    body = (
-      <ColorPanel
-        id="cutout-outline"
-        value={cutout.outlineColor}
-        onSelect={(hex) => {
-          if (!hex) return;
-          cutout.setOutlineColor(hex);
-          if (cutout.outlinePx <= 0) cutout.setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
-        }}
-        swatches={SWATCHES}
-        size={26}
-        recent={recentColors}
-        onRemember={onRememberColor}
-        leading={backChip(pxLabel(cutout.outlinePx))}
-      />
+      <ToolRows>
+        <ToolRow label="Zeigen">
+          <EditorButton
+            label="Zum Prüfen"
+            icon={(c) => <Eye size={ICON} color={c} weight="bold" />}
+            selected={!cutout.backdropInSticker}
+            onPress={() => cutout.setBackdropInSticker(false)}
+          />
+          <EditorButton
+            label="Im Sticker"
+            icon={(c) => <Sticker size={ICON} color={c} weight="bold" />}
+            selected={cutout.backdropInSticker}
+            onPress={() => cutout.setBackdropInSticker(true)}
+          />
+        </ToolRow>
+        <ToolRow label={cutout.backdropInSticker ? 'Deckkraft' : 'Sichtbar'}>
+          <ScrubRuler
+            compact
+            value={percent}
+            min={CUTOUT_BACKDROP_RULER.min}
+            max={CUTOUT_BACKDROP_RULER.max}
+            step={CUTOUT_BACKDROP_RULER.step}
+            stops={CUTOUT_BACKDROP_RULER.stops}
+            resetValue={CUTOUT_BACKDROP_RULER.reset}
+            onChange={(v) => cutout.setBackdropOpacity(v / 100)}
+            format={(v) => `${v} %`}
+            accessibilityLabel={
+              cutout.backdropInSticker ? 'Deckkraft des Hintergrunds im Sticker' : 'Sichtbarkeit des entfernten Hintergrunds'
+            }
+          />
+        </ToolRow>
+        <ToolRow label="Farbe">
+          <ColorPanel
+            id="cutout-backdrop"
+            value={cutout.backdropTint}
+            onSelect={cutout.setBackdropTint}
+            allowNone={!cutout.backdropInSticker}
+            swatches={SWATCHES.slice(0, 5)}
+            size={Control.swatch}
+            recent={recentColors}
+            onRemember={onRememberColor}
+            recentCount={cutout.backdropInSticker ? 2 : 1}
+          />
+        </ToolRow>
+      </ToolRows>
     );
   } else {
     body = (
-      <ScrubRuler
-        value={cutout.outlinePx}
-        min={CUTOUT_OUTLINE_RULER.min}
-        max={CUTOUT_OUTLINE_RULER.max}
-        step={CUTOUT_OUTLINE_RULER.step}
-        stops={CUTOUT_OUTLINE_RULER.stops}
-        resetValue={CUTOUT_OUTLINE_RULER.reset}
-        onChange={cutout.setOutlinePx}
-        format={pxLabel}
-        caption="Kontur"
-        accessibilityLabel="Dicke der Kontur ums Motiv"
-        accessory={colorButton(cutout.outlineColor, 'Farbe der Kontur')}
-      />
+      <ToolRows>
+        <ToolRow label="Dicke">
+          <ScrubRuler
+            compact
+            value={cutout.outlinePx}
+            min={CUTOUT_OUTLINE_RULER.min}
+            max={CUTOUT_OUTLINE_RULER.max}
+            step={CUTOUT_OUTLINE_RULER.step}
+            stops={CUTOUT_OUTLINE_RULER.stops}
+            resetValue={CUTOUT_OUTLINE_RULER.reset}
+            onChange={cutout.setOutlinePx}
+            format={pxLabel}
+            accessibilityLabel="Dicke der Kontur ums Motiv"
+          />
+        </ToolRow>
+        <ToolRow label="Farbe">
+          <ColorPanel
+            id="cutout-outline"
+            value={cutout.outlineColor}
+            onSelect={(hex) => {
+              if (!hex) return;
+              cutout.setOutlineColor(hex);
+              if (cutout.outlinePx <= 0) cutout.setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
+            }}
+            swatches={SWATCHES.slice(0, 6)}
+            size={Control.swatch}
+            recent={recentColors}
+            onRemember={onRememberColor}
+            recentCount={2}
+          />
+        </ToolRow>
+      </ToolRows>
     );
   }
 
@@ -220,10 +189,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
           height={36}
           options={tabs}
           value={shownTab}
-          onChange={(t) => {
-            setColorOpen(false);
-            setTab(t);
-          }}
+          onChange={setTab}
         />
       ) : null}
       {body}
@@ -232,19 +198,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, 
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.lg },
+  stack: { gap: Control.rowGap + Control.gap },
   statusRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
-  chip: {
-    height: 32,
-    paddingLeft: Space.xs,
-    paddingRight: Space.md,
-    borderRadius: Radii.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-  },
-  back: { paddingLeft: Space.sm, gap: Space.xs },
-  colorDot: { width: COLOR_DOT, height: COLOR_DOT, borderRadius: Radii.pill, borderWidth: 2 },
-  chipLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });
