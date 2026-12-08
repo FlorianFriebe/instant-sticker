@@ -385,4 +385,14 @@ class StickerGeometryTest {
     assertEquals(1f, c.width, 0f)
     assertEquals(1f, c.height, 0f)
   }
+
+  @Test
+  fun pictureRectMapsTheWholePictureOntoTheSticker() {
+    // Right half of a 200x100 picture drawn into 0..512 x 0..512.
+    val r = StickerGeometry.pictureRect(200, 100, floatArrayOf(100f, 0f, 200f, 100f), floatArrayOf(0f, 0f, 512f, 512f))
+    assertEquals(-512f, r[0], 0.01f)
+    assertEquals(0f, r[1], 0.01f)
+    assertEquals(512f, r[2], 0.01f)
+    assertEquals(512f, r[3], 0.01f)
+  }
 }

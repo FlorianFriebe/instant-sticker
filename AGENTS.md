@@ -126,6 +126,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - Außerhalb von Android werfen Bridge-Aufrufe; solche Fehler werden bewusst abgefangen.
 
 ### Kotlin
+- Foto-Freistellen: Pinselstriche und Glätte (`EdgeSmooth`, Alpha nur absenken, nie neue Pixel) backt `SubjectCutout.refine`
+  in ein neues PNG; die Kontur endet mit `cutoutClip` am Bildrand (`StickerGeometry.pictureRect`).
 - Video-Freistellen (`SubjectCutout.cutFrames`) schneidet nur den Zuschnitt plus Rand aus (`CutoutGeometry.segmentBox`);
   die Hintergrundfarbe dahinter kommt als `cutoutBackground` im Stil.
 - Neue Logik möglichst als reine Funktionen/Klassen ohne `Context`, damit sie in `src/test` per JUnit testbar ist.

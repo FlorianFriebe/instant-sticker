@@ -120,13 +120,14 @@ export const mediaBridge = {
     return requireNative().createBlankCutout(uri);
   },
 
-  /** Replays brush strokes on the ML cut-out and returns a new PNG. */
+  /** Replays brush strokes on the ML cut-out, smooths its edge ("Glätte" 0..100) and returns a new PNG. */
   async refineCutout(
     sourceUri: string,
     baseCutoutUri: string,
-    strokes: BrushStroke[]
+    strokes: BrushStroke[],
+    smooth: number
   ): Promise<string> {
-    const res = await requireNative().refineCutout({ sourceUri, baseCutoutUri, strokes });
+    const res = await requireNative().refineCutout({ sourceUri, baseCutoutUri, strokes, smooth });
     return res.cutoutUri;
   },
 

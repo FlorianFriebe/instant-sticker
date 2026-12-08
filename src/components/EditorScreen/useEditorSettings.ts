@@ -281,6 +281,7 @@ export function useEditorSettings(media: LoadedMedia) {
       : cutout.active && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
         ? hexWithAlpha(cutout.backdropTint, cutout.backdropOpacity)
         : null,
+    cutoutClip: frameCut || cutout.clipAtEdge,
     look: art.look,
     strokes: art.strokes,
     trimStartMs,

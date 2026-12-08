@@ -344,4 +344,19 @@ object StickerGeometry {
     val hdr = String(bytes, 0, 6, Charsets.US_ASCII)
     return hdr == "GIF87a" || hdr == "GIF89a"
   }
+
+  /**
+   * Where the whole picture ([srcW]×[srcH]) lies on the sticker when its part [src] (left, top,
+   * right, bottom in picture px) is drawn into [dst] (sticker px): left, top, right, bottom.
+   */
+  fun pictureRect(srcW: Int, srcH: Int, src: FloatArray, dst: FloatArray): FloatArray {
+    val sx = (dst[2] - dst[0]) / max(1f, src[2] - src[0])
+    val sy = (dst[3] - dst[1]) / max(1f, src[3] - src[1])
+    return floatArrayOf(
+      dst[0] - src[0] * sx,
+      dst[1] - src[1] * sy,
+      dst[0] + (srcW - src[0]) * sx,
+      dst[1] + (srcH - src[1]) * sy
+    )
+  }
 }

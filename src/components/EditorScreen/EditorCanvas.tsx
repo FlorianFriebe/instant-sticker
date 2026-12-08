@@ -69,7 +69,9 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           tiltPreviewDeg={s.tilt.previewDeg}
           pipette={pipetteOn ? { sample: pipetteSample, onPick: pickWithPipette } : null}
           subjectOutline={
-            cutoutShown && outline.px > 0 ? { color: outline.color, radius512: outline.px } : null
+            cutoutShown && outline.px > 0
+              ? { color: outline.color, radius512: outline.px, clipAtEdge: frameCut || s.cutout.clipAtEdge }
+              : null
           }
           cutoutBackdrop={
             frameCut && art.frameBackground
@@ -86,8 +88,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
             s.mode === 'cutout' && s.cutout.brushing
               ? {
                   size: s.cutout.brushSize,
-                  erase: s.cutout.brushTool === 'erase',
-                  lasso: s.cutout.brushTool === 'lasso' ? s.cutout.lassoKind : null,
+                  erase: !s.cutout.penAdd,
+                  lasso: s.cutout.penKind === 'ring' ? s.cutout.lassoKind : null,
                   pendingStrokes: s.cutout.pendingStrokes,
                   onStroke: s.cutout.addStroke,
                 }

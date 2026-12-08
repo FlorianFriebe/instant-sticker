@@ -8,7 +8,7 @@ import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../.
 import { ColorPanel } from '../color/ColorPanel';
 import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
-import { PeekButton } from './CutoutModeTiles';
+import { PeekButton } from './PeekButton';
 
 type FrameTab = 'background' | 'outline';
 

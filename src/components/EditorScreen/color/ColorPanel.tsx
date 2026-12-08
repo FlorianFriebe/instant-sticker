@@ -24,6 +24,8 @@ interface ColorPanelProps {
   /** Fixed squares instead of the user's own (e.g. video backgrounds); these cannot be changed. */
   swatches?: SwatchColor[];
   allowNone?: boolean;
+  /** Look of the "none" square: crossed out ("Aus", default) or a checkerboard ("Transparent"). */
+  none?: 'off' | 'transparent';
   /** Side of a square: `Control.swatch` inside a `ToolRow`, `Control.swatchWide` on a row of its own. */
   size: number;
   /** Colours picked by hex, wheel or pipette, newest first (shown in the sheet). */
@@ -52,6 +54,7 @@ export function ColorPanel({
   slots,
   swatches,
   allowNone = false,
+  none = 'off',
   size: baseSize,
   recent,
   onRemember,
@@ -111,10 +114,18 @@ export function ColorPanel({
       {leading}
       <View style={styles.squares}>
         {allowNone
-          ? square('none', 'Aus', value === null, () => onSelect(null), (
-              <View style={[styles.fill, styles.center, { backgroundColor: colors.control }]}>
-                <View style={[styles.slash, { width: size * 1.4, backgroundColor: colors.textSecondary }]} />
-              </View>
+          ? square('none', none === 'transparent' ? 'Transparent' : 'Aus', value === null, () => onSelect(null), (
+              none === 'transparent' ? (
+                <View style={[styles.fill, styles.checker, { backgroundColor: colors.sheet }]}>
+                  {[0, 1, 2, 3].map((i) => (
+                    <View key={i} style={[styles.cell, { backgroundColor: i === 0 || i === 3 ? colors.control : colors.sheet }]} />
+                  ))}
+                </View>
+              ) : (
+                <View style={[styles.fill, styles.center, { backgroundColor: colors.control }]}>
+                  <View style={[styles.slash, { width: size * 1.4, backgroundColor: colors.textSecondary }]} />
+                </View>
+              )
             ))
           : null}
         {list.map((c, i) =>
@@ -183,6 +194,8 @@ const styles = StyleSheet.create({
   square: { borderRadius: Radii.swatch, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
   fill: { flex: 1 },
   center: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  checker: { flexDirection: 'row', flexWrap: 'wrap' },
+  cell: { width: '50%', height: '50%' },
   slash: { height: 2, transform: [{ rotate: '-45deg' }] },
   line: { width: StyleSheet.hairlineWidth * 2, marginHorizontal: Space.xxs },
 });

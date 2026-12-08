@@ -59,7 +59,7 @@ interface CropCanvasProps {
   /** "Winkel" ruler moved, tilted copy not made yet: turn the picture this much more (degrees). */
   tiltPreviewDeg?: number;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
-  subjectOutline?: { color: string; radius512: number } | null;
+  subjectOutline?: { color: string; radius512: number; clipAtEdge: boolean } | null;
   /**
    * With a cut-out: the removed background stays faintly visible in the editor
    * (`opacity` 0..1, optional `tint` laid over it). Never part of the sticker.
@@ -181,6 +181,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                   imgBox={imgBox}
                   radius={subjectOutline.radius512 * stickerPx}
                   color={subjectOutline.color}
+                  clipAtEdge={subjectOutline.clipAtEdge}
                 />
               ) : null}
               <Image
