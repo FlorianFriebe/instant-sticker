@@ -75,6 +75,16 @@ export const SheetLayout = {
   maxWidth: 560,
 } as const;
 
+/** Tablet side panel: the vertical handle on its inner edge (src/components/ui/SideHandle). */
+export const SideLayout = {
+  /** Touch strip of the handle. */
+  grabWidth: 28,
+  barWidth: 6,
+  barHeight: 72,
+  /** Pack list beside the open pack (tablet across). */
+  packListWidth: 380,
+} as const;
+
 /** Sticker tiles (src/components/ui/StickerTile). */
 export const TileLayout = {
   /** Ring inside the tile edge, not selected. */

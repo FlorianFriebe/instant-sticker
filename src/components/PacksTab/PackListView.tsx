@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { MagnifyingGlass, Plus, X } from '../../icons';
+import { ArrowsDownUp, MagnifyingGlass, Plus, X } from '../../icons';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
@@ -25,6 +25,8 @@ import { EmptyPacks } from './EmptyPacks';
 import { SkeletonPackCards } from '../ui/Skeleton';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
+import { PackSortSheet } from './PackSortSheet';
+import type { PackSort } from './packSort';
 import { PackSelectionBar } from './PackSelectionBar';
 import { packsLabel } from './packSelection';
 import { usePackDragSelect } from './usePackDragSelect';
@@ -54,6 +56,18 @@ interface PackListViewProps {
   active: boolean;
   /** Header "+": ways to start a sticker; the sheet adds "Neues Pack" on top. */
   stickerSources: NewStickerSource[];
+  /** Order of the packs (they come sorted) and changing it. */
+  sort: PackSort;
+  onSort: (sort: PackSort) => void;
+  /**
+   * "list": cards below each other (phone, list beside the open pack). "grid": two tall cards
+   * per row (tablet upright).
+   */
+  layout?: 'list' | 'grid';
+  /** Card look (see PackCard). */
+  cardVariant?: 'row' | 'side' | 'tall';
+  /** Pack open beside the list (tablet across). */
+  currentId?: string | null;
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({
@@ -65,8 +79,17 @@ export const PackListView: React.FC<PackListViewProps> = ({
   onRefresh,
   active,
   stickerSources,
+  sort,
+  onSort,
+  layout = 'list',
+  cardVariant = 'row',
+  currentId = null,
 }) => {
   const { colors } = useTheme();
+  const [sorting, setSorting] = useState(false);
+  const [listWidth, setListWidth] = useState(0);
+  // Two cards per row in the grid layout.
+  const cardWidth = layout === 'grid' && listWidth > 0 ? (listWidth - Space.lg * 2 - Space.md) / 2 : undefined;
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
   const [sharePackId, setSharePackId] = useState<string | null>(null);
@@ -129,6 +152,15 @@ export const PackListView: React.FC<PackListViewProps> = ({
               icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
             />
             <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
+            {packs.length > 1 ? (
+              <GlassButton
+                onAccent
+                size={ICON_BTN}
+                accessibilityLabel="Packs sortieren"
+                onPress={() => setSorting(true)}
+                icon={<ArrowsDownUp size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+              />
+            ) : null}
             {packs.some((p) => p.realStickerCount > 0) ? (
               <GlassButton
                 onAccent
@@ -155,8 +187,11 @@ export const PackListView: React.FC<PackListViewProps> = ({
             scrollEnabled={!dragSelect.dragging}
             onScroll={dragSelect.onScroll}
             scrollEventThrottle={16}
-            onLayout={dragSelect.onListLayout}
-            contentContainerStyle={styles.list}
+            onLayout={(e) => {
+              dragSelect.onListLayout(e);
+              setListWidth(e.nativeEvent.layout.width);
+            }}
+            contentContainerStyle={[styles.list, layout === 'grid' && styles.grid]}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
@@ -175,6 +210,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
                   exiting={shrinkOut}
                   layout={listLayout}
                   onLayout={(e) => dragSelect.onRowLayout(pack.identifier, e)}
+                  style={cardWidth ? { width: cardWidth } : undefined}
                 >
                   <View
                     collapsable={false}
@@ -192,6 +228,8 @@ export const PackListView: React.FC<PackListViewProps> = ({
                       }
                       onMenu={() => setMenuPackId(pack.identifier)}
                       onUpdate={() => onActivatePack(pack.identifier)}
+                      variant={cardVariant}
+                      current={pack.identifier === currentId}
                     />
                   </View>
                 </Animated.View>
@@ -256,6 +294,8 @@ export const PackListView: React.FC<PackListViewProps> = ({
 
       <ShareSheetModal pack={sharePack} state={packShare} />
 
+      <PackSortSheet visible={sorting} sort={sort} onChange={onSort} onClose={() => setSorting(false)} />
+
       <StickerSearchSheet
         visible={searching}
         packs={packs}
@@ -307,6 +347,7 @@ const styles = StyleSheet.create({
     paddingBottom: BOTTOM_NAV_SPACE + Space.md,
     gap: Space.sm + 2,
   },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.md, rowGap: Space.md },
   toast: {
     position: 'absolute',
     left: Space.lg,

@@ -1,10 +1,21 @@
-/** "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top. */
-import React from 'react';
+/**
+ * "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
+ * Tablets across show the list beside the open pack (list on the control side, see handSide);
+ * tablets upright show the list as a grid of tall cards.
+ */
+import React, { useEffect } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useHandSide } from '../../app/handSide';
+import { SideLayout } from '../../theme';
+import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
+import { SideHandle } from '../ui/SideHandle';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { GrowFromCard } from './GrowFromCard';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
+import { sortPacks } from './packSort';
+import { usePackSort } from './usePackSort';
 import { usePacksTab } from './usePacksTab';
 
 interface PacksTabProps {
@@ -37,7 +48,7 @@ interface PacksTabProps {
 }
 
 export const PacksTab: React.FC<PacksTabProps> = ({
-  packs,
+  packs: storedPacks,
   packsLoaded = true,
   onActivatePack,
   onNewSticker,
@@ -50,7 +61,72 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   active = true,
   ...actions
 }) => {
-  const state = usePacksTab({ packs, openRequest, createPackRequest, overviewRequest, active, ...actions });
+  const [sort, setSort] = usePackSort();
+  const [side, setSide] = useHandSide();
+  const packs = sortPacks(storedPacks, sort);
+  const { width, height } = useWindowDimensions();
+  const wide = width >= WIDE_WINDOW;
+  const split = wide && width > height && packs.length > 0;
+  const state = usePacksTab({ packs, openRequest, createPackRequest, overviewRequest, active, split, ...actions });
+
+  // Beside the list there is always a pack open: the first one until another is chosen.
+  const first = packs[0]?.identifier;
+  const { activePack, openPack } = state;
+  useEffect(() => {
+    if (split && !activePack && first) openPack(first, null);
+  }, [split, activePack, first, openPack]);
+
+  const list = (
+    <PackListView
+      packs={packs}
+      loaded={packsLoaded}
+      state={state}
+      onActivatePack={onActivatePack}
+      onDeletePack={actions.onDeletePack}
+      onRefresh={actions.onRefresh}
+      active={active}
+      stickerSources={stickerSources}
+      sort={sort}
+      onSort={setSort}
+      layout={wide && !split ? 'grid' : 'list'}
+      cardVariant={split ? 'side' : wide ? 'tall' : 'row'}
+      currentId={split ? (state.activePack?.identifier ?? null) : null}
+    />
+  );
+
+  if (split) {
+    const listSide = (
+      <View style={styles.side}>
+        {side === 'right' && <SideHandle side="right" onSwitch={() => setSide('left')} />}
+        <View style={styles.sideList}>{list}</View>
+        {side === 'left' && <SideHandle side="left" onSwitch={() => setSide('right')} />}
+      </View>
+    );
+    const detail = (
+      <View style={styles.detail}>
+        {state.activePack && (
+          <PackDetailView
+            pack={state.activePack}
+            packs={packs}
+            onRefresh={actions.onRefresh}
+            state={state}
+            onActivatePack={onActivatePack}
+            onNewSticker={onNewSticker}
+            onAdjustSticker={onAdjustSticker}
+            onStartSticker={onStartSticker}
+            embedded
+          />
+        )}
+      </View>
+    );
+    return (
+      <View style={styles.row}>
+        {side === 'left' && listSide}
+        {detail}
+        {side === 'right' && listSide}
+      </View>
+    );
+  }
 
   if (state.activePack) {
     return (
@@ -69,16 +145,12 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     );
   }
 
-  return (
-    <PackListView
-      packs={packs}
-      loaded={packsLoaded}
-      state={state}
-      onActivatePack={onActivatePack}
-      onDeletePack={actions.onDeletePack}
-      onRefresh={actions.onRefresh}
-      active={active}
-      stickerSources={stickerSources}
-    />
-  );
+  return list;
 };
+
+const styles = StyleSheet.create({
+  row: { flex: 1, flexDirection: 'row' },
+  detail: { flex: 1 },
+  side: { width: SideLayout.packListWidth + SideLayout.grabWidth, flexDirection: 'row' },
+  sideList: { flex: 1 },
+});
