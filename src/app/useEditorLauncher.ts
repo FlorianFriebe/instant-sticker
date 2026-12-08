@@ -26,6 +26,16 @@ export function useEditorLauncher(onClosed: () => void) {
     }
   };
 
+  /** "Foto aufnehmen": the camera app, then the photo in the editor. */
+  const openCamera = async () => {
+    try {
+      const photo = await WaStickerBridge.takePhoto();
+      if (photo) setEditorMedia(photo);
+    } catch (err: unknown) {
+      Alert.alert('Kamera', errorMessage(err));
+    }
+  };
+
   /** "Nur Text": editor on an empty, transparent canvas. */
   const openTextSticker = async () => {
     try {
@@ -68,6 +78,7 @@ export function useEditorLauncher(onClosed: () => void) {
     editorPackId,
     openEditor,
     openSystemPicker,
+    openCamera,
     openTextSticker,
     openClipboard: clipboard.openClipboard,
     clipboardNotice: clipboard.notice,

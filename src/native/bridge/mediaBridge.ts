@@ -181,6 +181,11 @@ export const mediaBridge = {
     return requireNative().pickMedia();
   },
 
+  /** "Foto aufnehmen": the phone's camera app; null when no photo was taken. */
+  async takePhoto(): Promise<LoadedMedia | null> {
+    return requireNative().takePhoto();
+  },
+
   async inspectMedia(uri: string): Promise<LoadedMedia> {
     return requireNative().inspectMedia(uri);
   },

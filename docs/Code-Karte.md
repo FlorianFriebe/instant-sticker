@@ -402,6 +402,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ActivityRequests.kt` – Bridge calls that wait for another screen: permission dialogs, the media picker, Android's delete confirmation and WhatsApp's "add pack" dialog.
 - `BridgeArgs.kt` – Reading the option maps JS sends to WaStickerModule and converting plain maps back.
+- `CameraCapture.kt` – "Foto aufnehmen": opens the phone's camera app, which writes the photo into our cache (shared through the FileProvider), then resolves it inspected like any …
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
