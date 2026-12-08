@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
 import type { PaintStroke } from '../../types';
+import { useTheme } from '../../ThemeContext';
 import { strokeFromScreen } from '../EditorScreen/look/paintMath';
 import type { Box } from './cropMath';
 
@@ -29,13 +30,23 @@ const line = (key: string, points: string, width: number, color: string) => (
   />
 );
 
+/** Extra width of the orange halo around the line picked in the element strip (dp). */
+const HALO = 8;
+
 /** "Text → Stift" lines as the sticker will show them (under the crop masks). */
-export const PaintStrokesView: React.FC<{ imgBox: Box; strokes: PaintStroke[] }> = ({ imgBox, strokes }) => {
+export const PaintStrokesView: React.FC<{ imgBox: Box; strokes: PaintStroke[]; highlight?: number | null }> = ({
+  imgBox,
+  strokes,
+  highlight = null,
+}) => {
+  const { colors } = useTheme();
   if (strokes.length === 0) return null;
   const longSide = Math.max(1, imgBox.width, imgBox.height);
+  const picked = highlight !== null ? strokes[highlight] : undefined;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg style={StyleSheet.absoluteFill}>
+        {picked ? line('halo', toScreen(imgBox, picked), picked.width * longSide + HALO, colors.selection) : null}
         {strokes.map((s, i) => line(`s${i}`, toScreen(imgBox, s), s.width * longSide, s.color))}
       </Svg>
     </View>

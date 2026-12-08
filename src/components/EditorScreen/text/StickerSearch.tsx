@@ -1,11 +1,14 @@
+/** "Text → Sticker": emoji categories with a search button in front, and the emoji grid. */
 import React, { useEffect, useMemo, useState } from 'react';
-import { FlatList, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../ui/Text';
 import { MagnifyingGlass, X } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { EditorButton } from '../../ui';
+import { MAX_MEME_TEXTS } from '../editorOptions';
 import {
   ALL_EMOJIS,
   EMOJI_GROUPS,
@@ -24,8 +27,6 @@ interface StickerSearchProps {
 /** Rows of the result grid; it scrolls sideways, never up and down (sheets grow, they don't scroll). */
 const ROWS = 4;
 const CELL = 44;
-const SEARCH_HEIGHT = 40;
-const CHIP_HEIGHT = 30;
 const ICON = 16;
 type Category = 'recent' | number;
 
@@ -45,6 +46,8 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const [category, setCategory] = useState<Category>(0);
+  /** The lens turns the category row into the search field. */
+  const [searchOpen, setSearchOpen] = useState(false);
 
   useEffect(() => {
     WaStickerBridge.getAppValue(RECENT_EMOJIS_KEY)
@@ -82,49 +85,56 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
 
   return (
     <View style={styles.stack}>
-      <View style={[styles.search, { backgroundColor: colors.segment }]}>
-        <MagnifyingGlass size={ICON} color={colors.textSecondary} weight="bold" />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Sticker suchen, z. B. Katze"
-          placeholderTextColor={colors.textSecondary}
-          autoCorrect={false}
-          returnKeyType="search"
-          accessibilityLabel="Sticker suchen"
-          style={[styles.input, { color: colors.textPrimary }]}
-        />
-        {searching ? (
-          <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel="Suche leeren" hitSlop={8}>
-            <X size={ICON} color={colors.textSecondary} weight="bold" />
-          </Pressable>
-        ) : null}
-      </View>
-
+      {searchOpen ? (
+        <View style={styles.searchRow}>
+          <View style={[styles.search, { backgroundColor: colors.sheet, borderColor: colors.selection }]}>
+            <MagnifyingGlass size={ICON} color={colors.textSecondary} weight="bold" />
+            <TextInput
+              value={query}
+              onChangeText={setQuery}
+              placeholder="Sticker suchen, z. B. Katze"
+              placeholderTextColor={colors.textSecondary}
+              autoCorrect={false}
+              autoFocus
+              returnKeyType="search"
+              accessibilityLabel="Sticker suchen"
+              style={[styles.input, { color: colors.textPrimary }]}
+            />
+          </View>
+          <EditorButton
+            square
+            accessibilityLabel="Suche schließen"
+            icon={(c) => <X size={ICON} color={c} weight="bold" />}
+            onPress={() => {
+              setQuery('');
+              setSearchOpen(false);
+            }}
+          />
+        </View>
+      ) : (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+          <EditorButton
+            square
+            accessibilityLabel="Sticker suchen"
+            icon={(c) => <MagnifyingGlass size={ICON} color={c} weight="bold" />}
+            onPress={() => setSearchOpen(true)}
+          />
+          {chips.map((c) => (
+            <EditorButton
+              key={String(c.key)}
+              label={c.label}
+              grow={false}
+              selected={c.key === category}
+              onPress={() => setCategory(c.key)}
+            />
+          ))}
+        </ScrollView>
+      )}
       {searching ? (
         <Text style={[styles.count, { color: colors.textSecondary }]}>
           {results.length === 0 ? 'Nichts gefunden. Anderes Wort probieren?' : `${results.length} Treffer`}
         </Text>
-      ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {chips.map((c) => {
-            const on = c.key === category;
-            return (
-              <PressableScale
-                key={String(c.key)}
-                onPress={() => setCategory(c.key)}
-                accessibilityRole="button"
-                accessibilityState={{ selected: on }}
-                style={[styles.chip, { backgroundColor: on ? colors.inverse : colors.segment }]}
-              >
-                <Text style={[styles.chipText, { color: on ? colors.inverseText : colors.textPrimary }]}>
-                  {c.label}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </ScrollView>
-      )}
+      ) : null}
 
       <FlatList
         horizontal
@@ -151,31 +161,27 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
         )}
       />
       {!canAdd ? (
-        <Text style={[styles.count, { color: colors.textSecondary }]}>Höchstens 5 Texte und Sticker pro Sticker.</Text>
+        <Text style={[styles.count, { color: colors.textSecondary }]}>{`Höchstens ${MAX_MEME_TEXTS} Texte und Sticker pro Sticker.`}</Text>
       ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.md },
+  stack: { gap: Control.rowGap },
+  searchRow: { flexDirection: 'row', gap: Control.gap },
   search: {
-    height: SEARCH_HEIGHT,
-    borderRadius: Radii.pill,
+    flex: 1,
+    height: Control.height,
+    borderRadius: Radii.control,
+    borderWidth: 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: Space.sm,
     paddingHorizontal: Space.md,
   },
   input: { flex: 1, padding: 0, fontFamily: Fonts.medium, fontSize: FontSize.md },
-  chips: { gap: Space.xs },
-  chip: {
-    height: CHIP_HEIGHT,
-    paddingHorizontal: Space.md,
-    borderRadius: Radii.pill,
-    justifyContent: 'center',
-  },
-  chipText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  chips: { gap: Control.gap },
   count: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
   grid: { height: CELL * ROWS },
   cell: { width: CELL, height: CELL, alignItems: 'center', justifyContent: 'center' },

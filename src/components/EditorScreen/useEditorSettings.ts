@@ -23,7 +23,7 @@ import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
 import { mirrorStroke, turnStrokeClockwise } from './look/paintMath';
 import { hexWithAlpha } from './color/colorMath';
 import type { CropTool } from './crop/CropTools';
-import type { TextTab } from './text/TextTools';
+import type { TextColorOpen } from './text/TextTools';
 import type { TrimTab } from './trim/TrimTools';
 import type { TrimEdge } from './trim/TrimStrip';
 
@@ -44,7 +44,8 @@ export function useEditorSettings(media: LoadedMedia) {
   const [mode, setMode] = useState<EditorMode>(textOnly ? 'text' : 'crop');
   /** Open tool of "Zuschnitt" and sub-tab of "Text", kept when switching tabs. */
   const [cropTool, setCropTool] = useState<CropTool>('format');
-  const [textTab, setTextTab] = useState<TextTab>('font');
+  /** "Text": which colour drop button (Text / Kontur) is open. */
+  const [textColorOpen, setTextColorOpen] = useState<TextColorOpen>(null);
   const [aspectLock, setAspectLock] = useState<AspectLock>(textOnly ? '1:1' : 'free');
   const [crop, setCrop] = useState<NormalizedCrop>(
     textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }
@@ -295,8 +296,8 @@ export function useEditorSettings(media: LoadedMedia) {
     },
     cropTool,
     setCropTool,
-    textTab,
-    setTextTab,
+    textColorOpen,
+    setTextColorOpen,
     aspectLock,
     selectAspect,
     crop,

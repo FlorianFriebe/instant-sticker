@@ -1,0 +1,60 @@
+/** "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil. */
+import { Fonts, MemeFonts } from '../../../theme';
+import type { MemeTextStyle } from '../../../types';
+import { EditorButton, ToolRow } from '../../ui';
+import { FONT_OPTIONS } from '../editorOptions';
+
+type ToggleKey = 'bold' | 'italic' | 'underline' | 'strike' | 'caps';
+const TOGGLES: { key: ToggleKey; label: string; a11y: string }[] = [
+  { key: 'bold', label: 'B', a11y: 'Fett' },
+  { key: 'italic', label: 'I', a11y: 'Kursiv' },
+  { key: 'underline', label: 'U', a11y: 'Unterstrichen' },
+  { key: 'strike', label: 'S', a11y: 'Durchgestrichen' },
+  { key: 'caps', label: 'AA', a11y: 'Großbuchstaben' },
+];
+/** Each toggle shows what it does. */
+const TOGGLE_LOOK: Record<ToggleKey, object> = {
+  bold: { fontFamily: Fonts.bold },
+  italic: { fontStyle: 'italic' },
+  underline: { textDecorationLine: 'underline' },
+  strike: { textDecorationLine: 'line-through' },
+  caps: { fontFamily: Fonts.bold },
+};
+const FONT_LOOK = Object.fromEntries(FONT_OPTIONS.map((f) => [f.value, { fontFamily: MemeFonts[f.value] }]));
+
+interface FontRowsProps {
+  textStyle: MemeTextStyle;
+  onChange: (patch: Partial<MemeTextStyle>) => void;
+}
+
+export function FontRows({ textStyle, onChange }: FontRowsProps) {
+  return (
+    <>
+      <ToolRow label="Schrift">
+        {FONT_OPTIONS.map((f) => (
+          <EditorButton
+            key={f.value}
+            label={f.label}
+            selected={textStyle.font === f.value}
+            labelStyle={FONT_LOOK[f.value]}
+            accessibilityLabel={`Schrift ${f.label}`}
+            onPress={() => onChange({ font: f.value })}
+          />
+        ))}
+      </ToolRow>
+      <ToolRow label="Stil">
+        {TOGGLES.map((t) => (
+          <EditorButton
+            key={t.key}
+            label={t.label}
+            role="switch"
+            selected={textStyle[t.key]}
+            labelStyle={TOGGLE_LOOK[t.key]}
+            accessibilityLabel={t.a11y}
+            onPress={() => onChange({ [t.key]: !textStyle[t.key] })}
+          />
+        ))}
+      </ToolRow>
+    </>
+  );
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, normalizeHex, pickerToHex } from '../components/EditorScreen/color/colorMath';
+import { hexToHsl, hexToPicker, hexWithAlpha, hslToHex, normalizeHex, pickerToHex, recentToShow } from '../components/EditorScreen/color/colorMath';
 
 describe('colorMath', () => {
   it('normalizes hex input', () => {
@@ -38,5 +38,16 @@ describe('colorMath', () => {
     expect(hexWithAlpha('#111111', 0.5)).toBe('#80111111');
     expect(hexWithAlpha('#FFFFFF', 0)).toBe('#00FFFFFF');
     expect(hexWithAlpha('#FFFFFF', 2)).toBe('#FFFFFFFF');
+  });
+});
+
+describe('recentToShow', () => {
+  it('skips swatches and doubles, keeps the newest first', () => {
+    expect(recentToShow(['#ff0000', '#FFFFFF', '#FF0000', '#00ff00', '#0000ff', '#123456'], ['#FFFFFF'], 3)).toEqual([
+      '#ff0000',
+      '#00ff00',
+      '#0000ff',
+    ]);
+    expect(recentToShow([], ['#FFFFFF'], 3)).toEqual([]);
   });
 });

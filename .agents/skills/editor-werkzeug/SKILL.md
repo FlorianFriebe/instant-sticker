@@ -8,9 +8,11 @@ description: Ein Werkzeug oder einen Tab im Sticker-Editor anlegen oder umbauen 
 Zuerst `docs/Design-Regeln.md` und den Abschnitt „Editor-Bausteine“ in `AGENTS.md` lesen.
 
 ## Bausteine, nichts anderes
+- Jede Wahl, jeder Schalter, jeder Aufklapp-Knopf: `EditorButton` (eine Knopfform, Tokens `Control`, `Radii.control`).
+- Einstellungen untereinander: `ToolRow` in `ToolRows` (graues Wort links). Unter-Tabs nur, wenn eine Seite nicht passt.
 - Werkzeugwahl: `ToolDial` oder `SegmentedTabs` (Höhe 36, Icon optional).
-- Zahlen: `ScrubRuler`. Bereich, Schritt und Stufen als `*_RULER` in `src/components/EditorScreen/editorOptions.ts`.
-- Farben: `ColorPanel` (in `EditorScreen/color/`).
+- Zahlen: `ScrubRuler` mit `compact`. Bereich, Schritt und Stufen als `*_RULER` in `src/components/EditorScreen/editorOptions.ts`.
+- Farben: `ColorPanel` (in `EditorScreen/color/`), eckige Felder, Zuletzt, „+“.
 - Icons: Phosphor, außer `CornerIcon` und `RingIcon` aus `ToolIcons.tsx`.
 - Höhe mindestens `EditorLayout.toolsHeight`; mehr Inhalt lässt das Sheet wachsen, es scrollt nie.
 

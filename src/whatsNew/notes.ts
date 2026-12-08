@@ -178,4 +178,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Mehrere Fotos wählen, „Animation“ tippen: ein Daumenkino-Sticker entsteht'],
   },
+  {
+    id: 23,
+    date: '2026-12-08',
+    items: [
+      'Text: alle Einstellungen auf einer Seite, Farbe und Kontur nebeneinander',
+      'Leiste mit allen Texten, Stickern und Linien: antippen, mit × löschen',
+      'Bis zu 10 Texte und Sticker, ruhigere Knöpfe und eckige Farbfelder',
+    ],
+  },
 ];

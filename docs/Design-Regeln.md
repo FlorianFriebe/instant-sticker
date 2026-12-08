@@ -55,8 +55,11 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 | Aufgabe | Baustein | Wo |
 | --- | --- | --- |
-| Zahlenwert einstellen | `ScrubRuler` | `src/components/ui` |
-| Farbe wählen | `ColorPanel` | `src/components/EditorScreen` |
+| Auswahl, Schalter, Aufklapp-Knopf im Editor | `EditorButton` (eine Knopfform) | `src/components/ui` |
+| Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
+| Elemente auf dem Sticker | `ElementStrip` (× löscht, Kette daneben) | `EditorScreen/text` |
+| Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
+| Farbe wählen | `ColorPanel` (eckige Felder, Zuletzt, „+“) | `src/components/EditorScreen` |
 | Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |
 | Unten eingeblendete Fläche | `BottomSheet` (in einem Modal: `SheetModal`) | `src/components/ui` |
 | Sticker als Kachel | `StickerTile` | `src/components/ui` |
@@ -71,7 +74,18 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Gemalte Linien | `PaintStrokesView`, `PenLayer` (Punkte normiert aufs Bild) | `src/components/CropCanvas` |
 | Zurück-Taste / -Geste | `useBackLayer` | `src/navigation` |
 
+### Editor-Knöpfe (ein Finish für alle Tabs)
+
+- Tokens in `src/theme.ts`: `Control.height` 34, `Control.gap` 4, `Control.rowGap` 10, `Control.labelWidth` 50,
+  `Control.swatch` 24 / `swatchWide` 28, `Radii.control` 10, `Radii.swatch` 6; Farben `control`, `controlOn`,
+  `controlOnText`, `selection` (hell und dunkel in `tokens/colors.ts`).
+- Eine Knopfform: grau, gewählt dunkel (hell) bzw. weiß (dunkel). Keine gemischten Kacheln, Pillen und Segmente in einem Tab.
+- Jede Reihe beginnt mit einem kleinen grauen Wort. Aufklapp-Knöpfe zeigen ihren Wert und klappen ihr Feld direkt darunter auf.
+- Farbfelder sind eckig; die zuletzt genutzten eigenen Farben stehen immer sichtbar hinter einem Strich, dann „+“.
+
 ### ScrubRuler (alle Zahlenwerte)
+
+- Im Editor mit `compact`: die Skala liegt im grauen Knopffeld, der Wert steht rechts daneben.
 
 - Die orange Nadel steht fest in der Mitte, die Skala gleitet unter dem Finger.
 - Jeder Schritt ist ein Teilstrich (`tick`), jede fünfte Linie ist lang.

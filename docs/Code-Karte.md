@@ -120,7 +120,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/color/`
 
-- `ColorPanel.tsx` – The one colour control of the editor (frame, text, text outline): a row of colour dots with a rainbow dot for any colour, then a small hex field and the thre…
+- `ColorPanel.tsx` – Squares with `Radii.swatch`; the selected one gets an orange ring (`colors.selection`).
 - `ColorPicker.tsx` – "Eigene" colour: hue and shade sliders, hex field and recently used colours.
 - `GradientSlider.tsx` – Colour track with a round thumb, used by the custom colour picker.
 - `colorMath.ts` – Colour helpers for the custom colour picker (pure, no React).
@@ -164,15 +164,15 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/text/`
 
-- `LayerTools.tsx` – "Text" tab: everything that goes on top of the picture, as Text / Stift / Sticker.
-- `PenTools.tsx` – "Text → Stift": draw lines on the sticker.
+- `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
+- `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
+- `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
+- `LayerTools.tsx` – "Text" tab: Text / Stift / Sticker, the strip of everything on the sticker, then the sub-tab's tools.
+- `PenTools.tsx` – "Text → Stift": draw lines on the sticker; thickness, colour and taking lines back, row by row.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
-- `TextChips.tsx` – The sticker's texts as numbered chips.
-- `TextColorTools.tsx` – "Text → Farbe": colour of the text, and with a speech bubble or banner a switch to colour the shape behind it instead.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
-- `TextSizeTools.tsx` – "Größe": Breite · Kette · Höhe in px on the 512 px sticker, with − and + steps.
-- `TextStyleToggles.tsx` – Bold / italic / underline / strike-through / caps toggles for the meme text.
-- `TextTools.tsx` – "Text": chips for the texts, then Schrift / Farbe / Kontur as sub-tabs for the selected text.
+- `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Form, Effekt).
+- `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers and pen lines are on the sticker, in the order they were added.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
@@ -314,6 +314,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ChainButton.tsx` – Chain for the width/height ratio of a text or sticker layer: closed = orange with a white chain, open = white with a broken orange chain.
 - `Chip.tsx` – Filter or option chip; selected chips are anthracite (light) / white (dark).
 - `Confetti.tsx` – Small confetti burst from the centre of its parent (E5).
+- `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
@@ -324,6 +325,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
+- `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
 - `index.ts` – Shared building blocks of the redesign.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
 - `sheetMath.ts` – Pure gesture maths of `BottomSheet`, usable on the UI thread and in tests.

@@ -2,11 +2,8 @@ import type { LoadedMedia } from '../../types';
 import { CropTools } from './crop/CropTools';
 import { CutoutTools } from './cutout/CutoutTools';
 import { FrameCutoutTools } from './cutout/FrameCutoutTools';
-import { LayerTools } from './text/LayerTools';
+import { LayerPanel } from './text/LayerPanel';
 import { LookTools } from './look/LookTools';
-import { PenTools } from './text/PenTools';
-import { StickerSearch } from './text/StickerSearch';
-import { TextTools } from './text/TextTools';
 import { TrimTools } from './trim/TrimTools';
 import { useCornerOwn } from './crop/useCornerOwn';
 import type { EditorSettings } from './useEditorSettings';
@@ -22,10 +19,8 @@ interface EditorToolPanelsProps {
 
 /** The tools of the active editor tab, shown inside the ToolSheet. */
 export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolPanelsProps) {
-  const texts = s.memeTexts;
   const art = s.art;
   const cornerOwn = useCornerOwn();
-  const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
   return (
     <>
       {s.mode === 'crop' && (
@@ -58,47 +53,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
         />
       )}
 
-      {s.mode === 'text' && (
-        <LayerTools
-          tab={art.layerTab}
-          onSelectTab={art.setLayerTab}
-          text={
-            <TextTools
-              texts={texts.texts}
-              selectedId={texts.selectedId}
-              canAdd={texts.canAdd}
-              onAdd={texts.add}
-              onSelect={texts.select}
-              onEdit={texts.edit}
-              onRemove={texts.remove}
-              tab={s.textTab}
-              onSelectTab={s.setTextTab}
-              textStyle={texts.activeStyle}
-              onChangeTextStyle={texts.updateStyle}
-              recentColors={s.recentColors}
-              onRememberColor={s.rememberColor}
-              stillSource={!isAnimated}
-              aspect={cropAspect}
-              onChangeBox={texts.setBox}
-              onToggleLock={texts.toggleLock}
-            />
-          }
-          pen={
-            <PenTools
-              penColor={art.penColor}
-              onSelectPenColor={art.setPenColor}
-              penSize={art.penSize}
-              onChangePenSize={art.setPenSize}
-              strokeCount={art.strokes.length}
-              onRemoveLast={art.removeLastStroke}
-              onClear={art.clearStrokes}
-              recentColors={s.recentColors}
-              onRememberColor={s.rememberColor}
-            />
-          }
-          sticker={<StickerSearch canAdd={texts.canAdd} onAdd={texts.addEmoji} />}
-        />
-      )}
+      {s.mode === 'text' && <LayerPanel s={s} stillSource={!isAnimated} />}
 
       {s.mode === 'look' && (
         <LookTools
