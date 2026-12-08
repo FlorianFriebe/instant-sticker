@@ -46,6 +46,8 @@ export interface NativeStyleOptions {
   subjectOutline: boolean;
   /** "#AARRGGBB" behind a cut-out subject, read by `withStyleOptions` in BridgeArgs.kt. */
   cutoutBackground: string | null;
+  /** Outline stops at the picture's edge, read by `withStyleOptions` in BridgeArgs.kt. */
+  cutoutClip: boolean;
   /** "Look": colour steps, read by `lookOps` in BridgeArgs.kt. */
   look: LookOp[];
   /** "Text → Stift": lines over the image, read by `paintStrokes` in BridgeArgs.kt. */
@@ -83,6 +85,7 @@ export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
     subjectOutline: cfg.subjectOutline,
     cutoutBackground: cfg.cutoutBackground,
+    cutoutClip: cfg.cutoutClip,
     look: lookOps(cfg.look),
     strokes: cfg.strokes,
   };

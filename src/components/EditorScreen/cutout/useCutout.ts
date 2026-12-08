@@ -1,8 +1,8 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { BrushStroke, LoadedMedia, NormalizedCrop, SubjectCutoutResult } from '../../../types';
 import { toggledMethod } from './cutoutMath';
-import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER } from '../editorOptions';
+import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, CUTOUT_SMOOTH_RULER } from '../editorOptions';
 
 export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
 /**
@@ -10,12 +10,10 @@ export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
  * with the brush, "manual" starts empty and the subject is painted in.
  */
 export type CutoutMethod = 'auto' | 'adjust' | 'manual';
-/** Brush on the canvas: paint the original back in, or clear it. */
-export type BrushTool = 'keep' | 'erase' | 'lasso';
+/** "Stift": a brush line, or a ring ("Kreis") whose inside is added or removed. */
+export type PenKind = 'brush' | 'ring';
 /** "Kreis": find the subject inside the ring, or keep the whole area. */
 export type LassoKind = 'subject' | 'area';
-/** Preview tiles of the empty "Freistellen" tab: subject only, with white outline, on white. */
-export type CutoutPreset = 'subject' | 'outline' | 'white';
 
 /**
  * "Freistellen": runs ML Kit subject segmentation once per media (or starts
@@ -37,7 +35,14 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   /** The background goes into the sticker too (a filled colour behind the subject). */
   const [backdropInSticker, setBackdropInStickerState] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
-  const [brushTool, setBrushTool] = useState<BrushTool>('keep');
+  const [penKind, setPenKind] = useState<PenKind>('brush');
+  /** The small +/- switch: the pen adds to the selection, or takes away. */
+  const [penAdd, setPenAdd] = useState(true);
+  /** "Rand → Glätte" 0..100: smooths the edge, never stair-stepped. */
+  const [smooth, setSmoothState] = useState(CUTOUT_SMOOTH_RULER.reset);
+  /** "Rand → Schnitt": the outline stops at the picture's edge (default) or runs along it. */
+  const [clipAtEdge, setClipAtEdge] = useState(true);
+  const smoothTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [lassoKind, setLassoKind] = useState<LassoKind>('subject');
   const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
   const [strokes, setStrokes] = useState<BrushStroke[]>([]);
@@ -91,10 +96,10 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     }
   };
 
-  const loadMl = async (): Promise<boolean> => {
+  const loadMl = async (): Promise<SubjectCutoutResult | null> => {
     if (mlResult) {
       cropToSubject(mlResult);
-      return true;
+      return mlResult;
     }
     setStatus('loading');
     setError(null);
@@ -103,10 +108,10 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
       setMlResult(res);
       setStatus('ready');
       cropToSubject(res);
-      return true;
+      return res;
     } catch (e) {
       fail(e, 'Freistellen hat nicht geklappt.');
-      return false;
+      return null;
     }
   };
 
@@ -118,37 +123,18 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     });
   };
 
-  /** A preview tile was tapped: "Auto" with the look of that tile. */
-  const applyPreset = async (preset: CutoutPreset) => {
-    const ok = method === 'auto' || method === 'adjust' ? true : await selectMethod('auto');
-    if (ok === false) return;
-    if (preset === 'white') {
-      setOutlinePx(0);
-      setBackdropInStickerState(true);
-      setBackdropTint('#FFFFFF');
-      setBackdropOpacity(1);
-      return;
-    }
-    setBackdropInStickerState(false);
-    if (preset === 'subject') {
-      setOutlinePx(0);
-    } else {
-      setOutlineColor('#FFFFFF');
-      setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
-    }
-  };
-
-  const loadBlank = async (): Promise<boolean> => {
-    if (blankResult) return true;
+  const loadBlank = async (): Promise<SubjectCutoutResult | null> => {
+    if (blankResult) return blankResult;
     setStatus('loading');
     setError(null);
     try {
-      setBlankResult(await WaStickerBridge.createBlankCutout(media.uri));
+      const res = await WaStickerBridge.createBlankCutout(media.uri);
+      setBlankResult(res);
       setStatus('ready');
-      return true;
+      return res;
     } catch (e) {
       fail(e, 'Freistellen hat nicht geklappt.');
-      return false;
+      return null;
     }
   };
 
@@ -169,34 +155,37 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     // off ("Auto + Stift" → "Auto") keeps what was painted.
     const startsEmpty = next === 'manual';
     const kind = startsEmpty ? 'blank' : 'ml';
+    const keep = strokesBase.current === kind ? strokes : [];
     if (strokesBase.current !== kind) clearStrokes();
     strokesBase.current = kind;
-    setBrushTool('keep');
-    const ok = startsEmpty ? await loadBlank() : await loadMl();
-    if (ok) setMethodState(next);
-    return ok;
+    const res = startsEmpty ? await loadBlank() : await loadMl();
+    if (!res) return false;
+    setMethodState(next);
+    // The starting picture gets its edge smoothed right away.
+    void refine(keep, smooth, res.cutoutUri);
+    return true;
   };
 
   /** "Auto" and "Stift" are switched on and off on their own; both on = "adjust". */
   const toggleTool = (tool: 'auto' | 'pen') => selectMethod(toggledMethod(method, tool));
 
-  /** Puts the background into the sticker; it then needs a colour. */
-  const setBackdropInSticker = (on: boolean) => {
-    setBackdropInStickerState(on);
-    if (on && !backdropTint) setBackdropTint('#FFFFFF');
+  /** "Rand → Hintergrund": a colour filled behind the subject in the sticker, or null = transparent. */
+  const setBackground = (hex: string | null) => {
+    setBackdropInStickerState(hex !== null);
+    if (hex) {
+      setBackdropTint(hex);
+      setBackdropOpacity(1);
+    } else {
+      setBackdropOpacity(CUTOUT_BACKDROP_RULER.reset / 100);
+    }
   };
 
-  /** Bakes `list` into a new PNG; only the newest request wins. */
-  const refine = async (list: BrushStroke[]) => {
-    if (!base) return;
+  /** Bakes `list` and the smoothing into a new PNG; only the newest request wins. */
+  const refine = async (list: BrushStroke[], smoothing = smooth, baseUri = base?.cutoutUri) => {
+    if (!baseUri) return;
     const id = ++refineRequest.current;
-    if (list.length === 0) {
-      setRefinedUri(null);
-      setAppliedCount(0);
-      return;
-    }
     try {
-      const uri = await WaStickerBridge.refineCutout(media.uri, base.cutoutUri, list);
+      const uri = await WaStickerBridge.refineCutout(media.uri, baseUri, list, smoothing);
       if (id !== refineRequest.current) return;
       setRefinedUri(uri);
       setAppliedCount(list.length);
@@ -218,6 +207,38 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     setStrokes(next);
     setAppliedCount((n) => Math.min(n, next.length));
     void refine(next);
+  };
+
+  useEffect(
+    () => () => {
+      if (smoothTimer.current) clearTimeout(smoothTimer.current);
+    },
+    []
+  );
+
+  /** "Glätte": the ruler moves at once, the picture follows when the finger rests. */
+  const setSmooth = (v: number) => {
+    setSmoothState(v);
+    if (smoothTimer.current) clearTimeout(smoothTimer.current);
+    smoothTimer.current = setTimeout(() => void refine(strokes, v), SMOOTH_DELAY_MS);
+  };
+
+  /** "Auswahl löschen": every stroke goes and cutting out is off again. */
+  const clearSelection = () => {
+    clearStrokes();
+    strokesBase.current = null;
+    setMethodState(null);
+  };
+
+  /** Pinsel or Kreis: picking one switches the pen on, picking the active one again switches it off. */
+  const pickPen = async (kind: PenKind) => {
+    const penOn = method === 'adjust' || method === 'manual';
+    if (penOn && kind === penKind) {
+      await selectMethod(toggledMethod(method, 'pen'));
+      return;
+    }
+    setPenKind(kind);
+    if (!penOn) await selectMethod(toggledMethod(method, 'pen'));
   };
 
   /** Forgets every result, e.g. after the photo was turned. */
@@ -244,10 +265,8 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     toggleTool,
     /** Picture before cutting out, for the "Original" tile. */
     sourceUri: media.uri,
-    /** Cut-out subject for the preview tiles once segmentation finished (also before "Auto"). */
-    previewUri: available ? mlResult?.cutoutUri ?? null : null,
+    /** Finds the subject quietly while the tab is open, so "Motiv erkennen" is quick. */
     preparePreview,
-    applyPreset,
     active: activeUri !== null,
     activeUri,
     status,
@@ -261,11 +280,18 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     backdropTint,
     setBackdropTint,
     backdropInSticker,
-    setBackdropInSticker,
+    setBackground,
+    smooth,
+    setSmooth,
+    clipAtEdge,
+    setClipAtEdge,
+    clearSelection,
+    pickPen,
     showOriginal,
     setShowOriginal,
-    brushTool,
-    setBrushTool,
+    penKind,
+    penAdd,
+    setPenAdd,
     lassoKind,
     setLassoKind,
     /** Canvas acts as a brush ("Auto + Pinsel" or "Selbst"). */
@@ -281,3 +307,6 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
 }
 
 export type CutoutState = ReturnType<typeof useCutout>;
+
+/** Pause after the last "Glätte" change before the edge is computed again. */
+const SMOOTH_DELAY_MS = 250;

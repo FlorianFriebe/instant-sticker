@@ -209,13 +209,15 @@ object SubjectCutout {
   /**
    * Applies brush corrections to the ML cut-out [baseFile]: "Entfernen" clears pixels,
    * "Behalten" paints the original image back. Strokes are always replayed on the
-   * untouched base, so undo is just a shorter list. Blocking.
+   * untouched base, so undo is just a shorter list. Then the edge is smoothed
+   * ("Glätte" [smooth] 0..100, never stair-stepped, [EdgeSmooth]). Blocking.
    */
   fun refine(
     context: Context,
     sourceUri: Uri,
     baseFile: File,
-    strokes: List<CutoutGeometry.BrushStroke>
+    strokes: List<CutoutGeometry.BrushStroke>,
+    smooth: Int = 0
   ): File {
     val base = BitmapFactory.decodeFile(baseFile.absolutePath)
       ?: throw CutoutException("CUTOUT_READ", "Freistellung nicht gefunden. Bitte neu starten.")
@@ -265,6 +267,11 @@ object SubjectCutout {
       canvas.drawPath(path, paint)
     }
     original?.recycle()
+
+    val argb = IntArray(w * h)
+    result.getPixels(argb, 0, w, 0, 0, w, h)
+    EdgeSmooth.apply(argb, w, h, EdgeSmooth.radiusFor(smooth, w, h))
+    result.setPixels(argb, 0, w, 0, 0, w, h)
 
     val prefix = baseFile.nameWithoutExtension + "_r"
     baseFile.parentFile?.listFiles()?.forEach { if (it.name.startsWith(prefix)) it.delete() }

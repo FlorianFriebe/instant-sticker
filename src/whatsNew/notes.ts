@@ -318,4 +318,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Schere bei Text und Sticker: an der Bildkante abschneiden oder ganz zeigen'],
   },
+  {
+    id: 42,
+    date: '2026-12-08',
+    items: [
+      'Freistellen neu: „Auswahl“ (Auto und Stift zusammen) und „Rand“',
+      'Glatte Schnittkante mit Glätte-Regler, Hintergrund auch durchsichtig',
+      'Schere: Kontur hört am Bildrand auf oder läuft daran entlang',
+    ],
+  },
 ];

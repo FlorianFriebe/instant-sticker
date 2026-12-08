@@ -110,6 +110,7 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
     cutoutBackground = options.optString("cutoutBackground")
       ?.let { StickerColors.parseHex(it, Color.TRANSPARENT) }
       ?.takeIf { Color.alpha(it) > 0 },
+    cutoutClip = options.optBool("cutoutClip", false),
     look = options.lookOps(),
     strokes = options.paintStrokes()
   )

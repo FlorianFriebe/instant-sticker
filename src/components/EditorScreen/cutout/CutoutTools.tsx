@@ -1,18 +1,19 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
-import { Text } from '../../ui/Text';
-import { Eye, PaintBrush, Sticker } from '../../../icons';
-import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Space } from '../../../theme';
-import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
-import { ColorPanel } from '../color/ColorPanel';
-import { toggledMethod } from './cutoutMath';
-import { CutoutModeTiles, type CutoutToolKey } from './CutoutModeTiles';
-import { BrushTools } from './BrushTools';
-import { CutoutPreviewTiles } from './CutoutPreviewTiles';
-import { CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER } from '../editorOptions';
-import { RingIcon } from '../ToolIcons';
-import type { CutoutPreset, CutoutState } from './useCutout';
+/**
+ * "Freistellen" for photos: two sub-tabs. "Auswahl" finds the subject automatically and/or picks
+ * it with the pen (always both possible), "Rand" sets outline, smoothness, background and the scissor.
+ */
+import React, { useEffect, useState } from "react";
+import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { Selection } from "../../../icons";
+import { useTheme } from "../../../ThemeContext";
+import { Control, Fonts, FontSize, Space } from "../../../theme";
+import { SegmentedTabs } from "../../ui";
+import { Text } from "../../ui/Text";
+import { RingIcon } from "../ToolIcons";
+import { toggledMethod } from "./cutoutMath";
+import { EdgeTools } from "./EdgeTools";
+import { SelectionTools } from "./SelectionTools";
+import type { CutoutState, PenKind } from "./useCutout";
 
 interface CutoutToolsProps {
   cutout: CutoutState;
@@ -20,192 +21,126 @@ interface CutoutToolsProps {
   onRememberColor: (hex: string) => void;
 }
 
-type CutoutTab = 'brush' | 'backdrop' | 'outline';
+type CutoutTab = "select" | "edge";
 
 const ICON = 15;
 
-/**
- * "Freistellen": two tools switched on and off on their own (Auto, Stift), then
- * sub-tabs for the brush size, the removed background (to check for leftovers in
- * the editor, or filled into the sticker) and the outline around the subject.
- */
-export const CutoutTools: React.FC<CutoutToolsProps> = ({ cutout, recentColors, onRememberColor }) => {
+export const CutoutTools: React.FC<CutoutToolsProps> = ({
+  cutout,
+  recentColors,
+  onRememberColor,
+}) => {
   const { colors } = useTheme();
-  const [tab, setTab] = useState<CutoutTab>('outline');
-  const [pending, setPending] = useState<CutoutToolKey | null>(null);
-  const loading = cutout.status === 'loading';
-  const shownTab: CutoutTab = tab === 'brush' && !cutout.brushing ? 'outline' : tab;
+  const [tab, setTab] = useState<CutoutTab>("select");
+  const [pending, setPending] = useState<"auto" | "pen" | null>(null);
+  const loading = cutout.status === "loading";
 
-  const toggle = async (tool: CutoutToolKey) => {
-    const next = toggledMethod(cutout.active ? cutout.method : null, tool);
-    setPending(next ? tool : null);
-    await cutout.toggleTool(tool);
-    setPending(null);
-    if (tool === 'pen' && next !== null && next !== 'auto') setTab('brush');
-  };
-
-  // Find the subject quietly while the tab is open, for the preview tiles.
+  // Find the subject quietly while the tab is open, so "Motiv erkennen" is quick.
   const { active, preparePreview } = cutout;
   useEffect(() => {
     if (!active) preparePreview();
   }, [active, preparePreview]);
 
-  const pick = async (preset: CutoutPreset) => {
-    setPending('auto');
-    await cutout.applyPreset(preset);
+  const toggleAuto = async () => {
+    const next = toggledMethod(cutout.active ? cutout.method : null, "auto");
+    setPending(next ? "auto" : null);
+    await cutout.toggleTool("auto");
     setPending(null);
-    setTab('outline');
+  };
+  const pickPen = async (kind: PenKind) => {
+    setPending("pen");
+    await cutout.pickPen(kind);
+    setPending(null);
   };
 
-  const icon = (Glyph: typeof Eye) =>
-    function TabIcon(on: boolean) {
-      return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
-    };
-
-  const percent = Math.round(cutout.backdropOpacity * 100);
-  const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
-
-  let body: React.ReactNode = null;
+  let status: React.ReactNode = null;
   if (loading) {
-    body = (
+    status = (
       <View style={styles.statusRow}>
         <ActivityIndicator size="small" color={colors.accent} />
         <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          {pending === 'pen' ? 'Bild wird vorbereitet …' : 'Motiv wird erkannt …'}
+          {pending === "pen"
+            ? "Bild wird vorbereitet …"
+            : "Motiv wird erkannt …"}
         </Text>
       </View>
     );
-  } else if (cutout.status === 'error' && cutout.error && !cutout.active) {
-    body = <Text style={[styles.hint, { color: colors.danger }]}>{cutout.error}</Text>;
+  } else if (cutout.status === "error" && cutout.error) {
+    status = (
+      <Text style={[styles.hint, { color: colors.danger }]}>
+        {cutout.error}
+      </Text>
+    );
   } else if (!cutout.active) {
-    body = (
-      <>
-        <CutoutPreviewTiles
-          sourceUri={cutout.sourceUri}
-          previewUri={cutout.previewUri}
-          onPick={(preset) => void pick(preset)}
-        />
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>Auf dem Handy, kostenlos, ohne Upload.</Text>
-      </>
-    );
-  } else if (shownTab === 'brush') {
-    body = <BrushTools cutout={cutout} />;
-  } else if (shownTab === 'backdrop') {
-    body = (
-      <ToolRows>
-        <ToolRow label="Zeigen">
-          <EditorButton
-            label="Zum Prüfen"
-            icon={(c) => <Eye size={ICON} color={c} weight="bold" />}
-            selected={!cutout.backdropInSticker}
-            onPress={() => cutout.setBackdropInSticker(false)}
-          />
-          <EditorButton
-            label="Im Sticker"
-            icon={(c) => <Sticker size={ICON} color={c} weight="bold" />}
-            selected={cutout.backdropInSticker}
-            onPress={() => cutout.setBackdropInSticker(true)}
-          />
-        </ToolRow>
-        <ToolRow label={cutout.backdropInSticker ? 'Deckkraft' : 'Sichtbar'}>
-          <ScrubRuler
-            compact
-            value={percent}
-            min={CUTOUT_BACKDROP_RULER.min}
-            max={CUTOUT_BACKDROP_RULER.max}
-            step={CUTOUT_BACKDROP_RULER.step}
-            stops={CUTOUT_BACKDROP_RULER.stops}
-            resetValue={CUTOUT_BACKDROP_RULER.reset}
-            onChange={(v) => cutout.setBackdropOpacity(v / 100)}
-            format={(v) => `${v} %`}
-            accessibilityLabel={
-              cutout.backdropInSticker ? 'Deckkraft des Hintergrunds im Sticker' : 'Sichtbarkeit des entfernten Hintergrunds'
-            }
-          />
-        </ToolRow>
-        <ToolRow label="Farbe">
-          <ColorPanel
-            id="cutout-backdrop"
-            value={cutout.backdropTint}
-            onSelect={cutout.setBackdropTint}
-            allowNone={!cutout.backdropInSticker}
-            slots={6}
-            size={Control.swatch}
-            recent={recentColors}
-            onRemember={onRememberColor}
-          />
-        </ToolRow>
-      </ToolRows>
-    );
-  } else {
-    body = (
-      <ToolRows>
-        <ToolRow label="Dicke">
-          <ScrubRuler
-            compact
-            value={cutout.outlinePx}
-            min={CUTOUT_OUTLINE_RULER.min}
-            max={CUTOUT_OUTLINE_RULER.max}
-            step={CUTOUT_OUTLINE_RULER.step}
-            stops={CUTOUT_OUTLINE_RULER.stops}
-            resetValue={CUTOUT_OUTLINE_RULER.reset}
-            onChange={cutout.setOutlinePx}
-            format={pxLabel}
-            accessibilityLabel="Dicke der Kontur ums Motiv"
-          />
-        </ToolRow>
-        <ToolRow label="Farbe">
-          <ColorPanel
-            id="cutout-outline"
-            value={cutout.outlineColor}
-            onSelect={(hex) => {
-              if (!hex) return;
-              cutout.setOutlineColor(hex);
-              if (cutout.outlinePx <= 0) cutout.setOutlinePx(CUTOUT_OUTLINE_RULER.reset);
-            }}
-            slots={7}
-            size={Control.swatch}
-            recent={recentColors}
-            onRemember={onRememberColor}
-          />
-        </ToolRow>
-      </ToolRows>
+    status = (
+      <Text style={[styles.hint, { color: colors.textSecondary }]}>
+        {tab === "edge"
+          ? "Erst unter „Auswahl“ das Motiv wählen."
+          : "Auf dem Handy, kostenlos, ohne Upload."}
+      </Text>
     );
   }
 
-  const tabs = [
-    ...(cutout.brushing ? [{ value: 'brush' as const, label: 'Pinsel', icon: icon(PaintBrush) }] : []),
-    { value: 'backdrop' as const, label: 'Hintergrund', icon: icon(Eye) },
-    {
-      value: 'outline' as const,
-      label: 'Kontur',
-      icon: (on: boolean) => <RingIcon size={ICON} color={on ? colors.accent : colors.textSecondary} />,
-    },
-  ];
-
   return (
     <View style={styles.stack}>
-      <CutoutModeTiles
-        method={cutout.active ? cutout.method : null}
-        pending={pending}
-        onToggle={toggle}
-        onPeek={cutout.active ? cutout.setShowOriginal : null}
+      <SegmentedTabs<CutoutTab>
+        height={36}
+        options={[
+          {
+            value: "select",
+            label: "Auswahl",
+            icon: (on: boolean) => (
+              <Selection
+                size={ICON}
+                color={on ? colors.accent : colors.textSecondary}
+                weight="bold"
+              />
+            ),
+          },
+          {
+            value: "edge",
+            label: "Rand",
+            icon: (on: boolean) => (
+              <RingIcon
+                size={ICON}
+                color={on ? colors.accent : colors.textSecondary}
+              />
+            ),
+          },
+        ]}
+        value={tab}
+        onChange={setTab}
       />
-      {cutout.active && !loading ? (
-        <SegmentedTabs<CutoutTab>
-          height={36}
-          options={tabs}
-          value={shownTab}
-          onChange={setTab}
+      {tab === "select" ? (
+        <SelectionTools
+          cutout={cutout}
+          pending={pending}
+          onToggleAuto={() => void toggleAuto()}
+          onPickPen={(k) => void pickPen(k)}
+        />
+      ) : cutout.active ? (
+        <EdgeTools
+          cutout={cutout}
+          recentColors={recentColors}
+          onRememberColor={onRememberColor}
         />
       ) : null}
-      {body}
+      {status}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap + Control.gap },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
+  statusRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: Space.sm,
+  },
+  hint: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.sm,
+    textAlign: "center",
+  },
 });

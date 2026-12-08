@@ -60,7 +60,7 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
       i % 2 === 0 ? (v - imgBox.left) / Math.max(1, imgBox.width) : (v - imgBox.top) / Math.max(1, imgBox.height)
     );
     if (lasso && p.length >= 6) {
-      onStroke({ erase: false, radius: LASSO_LINE / 2 / longSide, points: norm, mode: lasso });
+      onStroke({ erase, radius: LASSO_LINE / 2 / longSide, points: norm, mode: lasso });
       return;
     }
     if (lasso) return;

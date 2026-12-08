@@ -1,19 +1,23 @@
-import { StyleSheet, View } from 'react-native';
-import { previewFilter } from '../../look/lookMath';
-import { Space } from '../../theme';
-import type { LoadedMedia } from '../../types';
-import { CropCanvas } from '../CropCanvas';
-import { LoopingVideoPreview } from '../LoopingVideoPreview';
-import { BackToVideoChip } from './crop/BackToVideoChip';
-import { CanvasWorking } from './CanvasWorking';
-import { formatSeconds, formatTime, playbackLengthMs } from './crop/editorFormat';
-import { TrimBadge } from './trim/TrimBadge';
-import { frameNumber } from './trim/trimMath';
-import type { EditorSettings } from './useEditorSettings';
-import { useMemeTextLayouts } from './text/useMemeTextLayouts';
-import { useTapToFrame } from './crop/useTapToFrame';
-import { pickWithPipette, usePipetteOwner } from './color/pipette';
-import { usePipetteSample } from './color/usePipetteSample';
+import { StyleSheet, View } from "react-native";
+import { previewFilter } from "../../look/lookMath";
+import { Space } from "../../theme";
+import type { LoadedMedia } from "../../types";
+import { CropCanvas } from "../CropCanvas";
+import { LoopingVideoPreview } from "../LoopingVideoPreview";
+import { BackToVideoChip } from "./crop/BackToVideoChip";
+import { CanvasWorking } from "./CanvasWorking";
+import {
+  formatSeconds,
+  formatTime,
+  playbackLengthMs,
+} from "./crop/editorFormat";
+import { TrimBadge } from "./trim/TrimBadge";
+import { frameNumber } from "./trim/trimMath";
+import type { EditorSettings } from "./useEditorSettings";
+import { useMemeTextLayouts } from "./text/useMemeTextLayouts";
+import { useTapToFrame } from "./crop/useTapToFrame";
+import { pickWithPipette, usePipetteOwner } from "./color/pipette";
+import { usePipetteSample } from "./color/usePipetteSample";
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -29,32 +33,53 @@ interface EditorCanvasProps {
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false }: EditorCanvasProps) {
+export function EditorCanvas({
+  s,
+  media,
+  isAnimated,
+  paused,
+  reservedBottom,
+  autoLoop = false,
+}: EditorCanvasProps) {
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const stillCut = s.cutout.active && !s.cutout.showOriginal;
   // Videos and GIFs: one cut-out frame stands in for the clip (not while trimming).
   const frame = s.frameCutout.preview;
-  const frameCut = frame !== null && s.mode !== 'trim' && !s.cutout.showOriginal;
+  const frameCut =
+    frame !== null && s.mode !== "trim" && !s.cutout.showOriginal;
   const cutoutShown = stillCut || frameCut;
-  const cutoutUri = stillCut ? s.cutout.activeUri : frameCut ? frame.cutoutUri : null;
+  const cutoutUri = stillCut
+    ? s.cutout.activeUri
+    : frameCut
+      ? frame.cutoutUri
+      : null;
   const outline = stillCut
     ? { px: s.cutout.outlinePx, color: s.cutout.outlineColor }
     : { px: s.art.frameOutlinePx, color: s.art.frameOutlineColor };
-  const shownMedia: LoadedMedia = frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : media;
-  const working = s.cutout.status === 'loading' || s.frameCutout.working;
+  const shownMedia: LoadedMedia = frameCut
+    ? { ...media, kind: "static", uri: frame.stillUri }
+    : media;
+  const working = s.cutout.status === "loading" || s.frameCutout.working;
   const texts = s.memeTexts;
   // Width/height of the cropped image, for the native text layout.
-  const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
+  const cropAspect =
+    (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
   const textLayouts = useMemeTextLayouts(texts.texts, cropAspect);
   const art = s.art;
-  const paintPen = s.mode === 'text' && art.layerTab === 'pen';
-  const cropTab = s.mode === 'crop' && media.textOnly !== true;
-  const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
+  const paintPen = s.mode === "text" && art.layerTab === "pen";
+  const cropTab = s.mode === "crop" && media.textOnly !== true;
+  const tapFrame = useTapToFrame(
+    media,
+    s.parkedMs ?? s.playheadMs,
+    s.applyCropPreset,
+  );
   const pipetteOn = usePipetteOwner() !== null;
   const pipetteSample = usePipetteSample(media, s.parkedMs ?? s.playheadMs);
 
   return (
-    <View style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.xs }]}>
+    <View
+      style={[styles.canvasWrap, { paddingBottom: reservedBottom + Space.xs }]}
+    >
       <View style={styles.canvas}>
         <CropCanvas
           key={media.uri}
@@ -63,31 +88,42 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           aspectLock={s.aspectLock}
           onCommitCrop={s.setCrop}
           cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
-          borderStyle={cutoutShown ? 'none' : s.borderStyle}
+          borderStyle={cutoutShown ? "none" : s.borderStyle}
           borderWidthPx={s.borderWidthPx}
           cutoutUri={cutoutUri}
           tiltPreviewDeg={s.tilt.previewDeg}
-          pipette={pipetteOn ? { sample: pipetteSample, onPick: pickWithPipette } : null}
+          pipette={
+            pipetteOn
+              ? { sample: pipetteSample, onPick: pickWithPipette }
+              : null
+          }
           subjectOutline={
-            cutoutShown && outline.px > 0 ? { color: outline.color, radius512: outline.px } : null
+            cutoutShown && outline.px > 0
+              ? {
+                  color: outline.color,
+                  radius512: outline.px,
+                  clipAtEdge: frameCut || s.cutout.clipAtEdge,
+                }
+              : null
           }
           cutoutBackdrop={
             frameCut && art.frameBackground
               ? { opacity: 1, tint: art.frameBackground, solid: true }
               : cutoutShown
-              ? {
-                  opacity: s.cutout.backdropOpacity,
-                  tint: s.cutout.backdropTint,
-                  solid: s.cutout.backdropInSticker,
-                }
-              : null
+                ? {
+                    opacity: s.cutout.backdropOpacity,
+                    tint: s.cutout.backdropTint,
+                    solid: s.cutout.backdropInSticker,
+                  }
+                : null
           }
           brush={
-            s.mode === 'cutout' && s.cutout.brushing
+            s.mode === "cutout" && s.cutout.brushing
               ? {
                   size: s.cutout.brushSize,
-                  erase: s.cutout.brushTool === 'erase',
-                  lasso: s.cutout.brushTool === 'lasso' ? s.cutout.lassoKind : null,
+                  erase: !s.cutout.penAdd,
+                  lasso:
+                    s.cutout.penKind === "ring" ? s.cutout.lassoKind : null,
                   pendingStrokes: s.cutout.pendingStrokes,
                   onStroke: s.cutout.addStroke,
                 }
@@ -97,21 +133,27 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           strokes={art.strokes}
           highlightStroke={paintPen ? art.selectedStroke : null}
           pen={
-            paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
+            paintPen
+              ? {
+                  color: art.penColor,
+                  size: art.penSize,
+                  onStroke: art.addStroke,
+                }
+              : null
           }
-          fitToCrop={s.mode !== 'crop'}
+          fitToCrop={s.mode !== "crop"}
           onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}
           texts={texts.texts}
           textLayouts={textLayouts}
           selectedTextId={texts.selectedId}
-          textEditing={s.mode === 'text' && art.layerTab !== 'pen'}
+          textEditing={s.mode === "text" && art.layerTab !== "pen"}
           onSelectText={texts.select}
-          onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
+          onEditText={art.layerTab === "text" ? texts.edit : texts.select}
           onChangeTextBox={texts.setBox}
           onToggleTextLock={texts.toggleLock}
           borderColor={s.borderColor}
           videoRenderer={
-            media.kind === 'video'
+            media.kind === "video"
               ? (box) => (
                   <LoopingVideoPreview
                     uri={media.uri}
@@ -128,22 +170,32 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : undefined
           }
         />
-        {s.mode === 'cutout' && frame && !working ? (
-          <TrimBadge label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`} />
+        {s.mode === "cutout" && frame && !working ? (
+          <TrimBadge
+            label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`}
+          />
         ) : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
-        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
-        {cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} /> : null}
-        {s.mode === 'trim' && isAnimated ? (
+        {s.canBackToVideo && s.mode !== "cutout" ? (
+          <BackToVideoChip onPress={s.backToVideo} />
+        ) : null}
+        {cropTab && tapFrame.label ? (
+          <TrimBadge label={tapFrame.label} />
+        ) : null}
+        {s.mode === "trim" && isAnimated ? (
           <TrimBadge
             label={
               s.trimFine
-                ? `Bild ${frameNumber(s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs)} · ${formatTime(
-                    s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
-                    2
+                ? `Bild ${frameNumber(s.trimFine === "start" ? s.trimStartMs : s.trimEndMs)} · ${formatTime(
+                    s.trimFine === "start" ? s.trimStartMs : s.trimEndMs,
+                    2,
                   )}`
-                : `${autoLoop ? 'Auto · 1 Schleife · ' : ''}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
-                    playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
+                : `${autoLoop ? "Auto · 1 Schleife · " : ""}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
+                    playbackLengthMs(
+                      s.trimStartMs,
+                      s.trimEndMs,
+                      s.speedMultiplier,
+                    ),
                   )}`
             }
           />

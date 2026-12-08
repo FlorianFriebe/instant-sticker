@@ -304,7 +304,7 @@ internal object StickerCalls {
     }
   }
 
-  /** Brush corrections on a cut-out; returns a new PNG each time. */
+  /** Brush corrections and edge smoothing ("Glätte", `smooth` 0..100) on a cut-out; returns a new PNG each time. */
   fun refineCutout(context: Context, options: ReadableMap): WritableMap {
     val sourceUri = Uri.parse(options.getString("sourceUri") ?: throw IllegalArgumentException("URI fehlt"))
     val basePath =
@@ -325,7 +325,8 @@ internal object StickerCalls {
         )
       }
     }
-    val file = SubjectCutout.refine(context, sourceUri, File(basePath), strokes)
+    val smooth = if (options.hasKey("smooth") && !options.isNull("smooth")) options.getInt("smooth") else 0
+    val file = SubjectCutout.refine(context, sourceUri, File(basePath), strokes, smooth)
     return Arguments.createMap().apply { putString("cutoutUri", Uri.fromFile(file).toString()) }
   }
 

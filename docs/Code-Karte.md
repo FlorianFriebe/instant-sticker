@@ -151,11 +151,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/cutout/`
 
-- `BrushTools.tsx` – Every brush control lies in the sheet, nothing floats over the picture.
-- `CutoutModeTiles.tsx` – Two big buttons, each switched on and off on its own: "Auto" finds the subject, "Stift" paints it in or out.
-- `CutoutPreviewTiles.tsx` – Four equal tiles in one row.
-- `CutoutTools.tsx` – "Freistellen": two tools switched on and off on their own (Auto, Stift), then sub-tabs for the brush size, the removed background (to check for leftovers in …
+- `CutoutTools.tsx` – "Freistellen" for photos: two sub-tabs.
+- `EdgeTools.tsx` – "Freistellen → Rand": outline around the subject, how smooth the cut edge is, the colour behind the subject (first square = transparent) and the scissor: the…
 - `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch, then "Hintergrund" (a colour of your own or a suggestion behind the subject, or none) and "Kontur".
+- `PeekButton.tsx` – Lies in the sheet, never on the picture.
+- `SelectionTools.tsx` – "Freistellen → Auswahl": find the subject automatically and/or pick it with the pen, both at any time.
 - `cutoutMath.ts` – Pure helpers for "Freistellen" (no React).
 - `useCutout.ts` – "Freistellen": runs ML Kit subject segmentation once per media (or starts from an empty cut-out for "Selbst"), brush corrections, the outline around the subj…
 - `useFrameCutoutPreview.ts` – "Freistellen" on a video or GIF, already in the editor: cuts out the middle frame of the trimmed clip (ML Kit, on device), so the removed background shows on…
@@ -473,6 +473,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ColorSampler.kt` – Editor pipette: the colour of a photo at a point, averaged over a few pixels so a single noisy pixel does not decide.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
+- `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.
 - `GalleryMediaQuery.kt` – Paged MediaStore query behind the in-app gallery (filters: all, screenshots, animated, favorites).
 - `GalleryThumbnails.kt` – Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once as JPEG in the cache, so the grid never decodes full camera photos.
 - `LoopDetector.kt` – "Start und Ende erkennen": reads a screen recording in the GIF's area and finds one clean run of the loop (see [LoopFinder] for the math).

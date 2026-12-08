@@ -1,16 +1,22 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
-import { Text } from '../../ui/Text';
-import { PaintBucket, Sparkle } from '../../../icons';
-import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize } from '../../../theme';
-import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
-import { ColorPanel } from '../color/ColorPanel';
-import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER } from '../editorOptions';
-import { RingIcon } from '../ToolIcons';
-import { PeekButton } from './CutoutModeTiles';
+import React, { useState } from "react";
+import { StyleSheet, View } from "react-native";
+import { Text } from "../../ui/Text";
+import { PaintBucket, Sparkle } from "../../../icons";
+import { useTheme } from "../../../ThemeContext";
+import { Control, Fonts, FontSize } from "../../../theme";
+import {
+  EditorButton,
+  ScrubRuler,
+  SegmentedTabs,
+  ToolRow,
+  ToolRows,
+} from "../../ui";
+import { ColorPanel } from "../color/ColorPanel";
+import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER } from "../editorOptions";
+import { RingIcon } from "../ToolIcons";
+import { PeekButton } from "./PeekButton";
 
-type FrameTab = 'background' | 'outline';
+type FrameTab = "background" | "outline";
 
 interface FrameCutoutToolsProps {
   on: boolean;
@@ -55,9 +61,15 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   onPeek,
 }) => {
   const { colors } = useTheme();
-  const [tab, setTab] = useState<FrameTab>('background');
-  const tabIcon = (sel: boolean) => <PaintBucket size={ICON} color={sel ? colors.accent : colors.textSecondary} weight="bold" />;
-  const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
+  const [tab, setTab] = useState<FrameTab>("background");
+  const tabIcon = (sel: boolean) => (
+    <PaintBucket
+      size={ICON}
+      color={sel ? colors.accent : colors.textSecondary}
+      weight="bold"
+    />
+  );
+  const pxLabel = (v: number) => (v <= 0 ? "Aus" : `${v} px`);
 
   return (
     <View style={styles.stack}>
@@ -66,7 +78,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
           <EditorButton
             role="switch"
             selected={on}
-            label={on ? 'Hintergrund wird entfernt' : 'Hintergrund entfernen'}
+            label={on ? "Hintergrund wird entfernt" : "Hintergrund entfernen"}
             icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
             onPress={() => onToggle(!on)}
           />
@@ -78,11 +90,16 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
         <SegmentedTabs<FrameTab>
           height={36}
           options={[
-            { value: 'background', label: 'Hintergrund', icon: tabIcon },
+            { value: "background", label: "Hintergrund", icon: tabIcon },
             {
-              value: 'outline',
-              label: 'Kontur',
-              icon: (sel: boolean) => <RingIcon size={ICON} color={sel ? colors.accent : colors.textSecondary} />,
+              value: "outline",
+              label: "Kontur",
+              icon: (sel: boolean) => (
+                <RingIcon
+                  size={ICON}
+                  color={sel ? colors.accent : colors.textSecondary}
+                />
+              ),
             },
           ]}
           value={tab}
@@ -90,7 +107,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
         />
       ) : null}
 
-      {on && tab === 'background' ? (
+      {on && tab === "background" ? (
         <ToolRows>
           <ToolRow label="Farbe">
             <ColorPanel
@@ -107,7 +124,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
         </ToolRows>
       ) : null}
 
-      {on && tab === 'outline' ? (
+      {on && tab === "outline" ? (
         <ToolRows>
           <ToolRow label="Dicke">
             <ScrubRuler
@@ -143,16 +160,16 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
 
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
         {!on
-          ? 'Auf dem Handy, kostenlos, ohne Upload. Das Ergebnis siehst du gleich oben im Bild.'
+          ? "Auf dem Handy, kostenlos, ohne Upload. Das Ergebnis siehst du gleich oben im Bild."
           : error
             ? error
             : working
-              ? 'Wird gerade im Bild oben entfernt …'
-              : tab === 'background'
+              ? "Wird gerade im Bild oben entfernt …"
+              : tab === "background"
                 ? background
-                  ? 'Diese Farbe füllt den Hintergrund im Sticker.'
-                  : 'Ohne Farbe bleibt der Hintergrund durchsichtig.'
-                : 'Beim Speichern wird jedes Bild freigestellt.'}
+                  ? "Diese Farbe füllt den Hintergrund im Sticker."
+                  : "Ohne Farbe bleibt der Hintergrund durchsichtig."
+                : "Beim Speichern wird jedes Bild freigestellt."}
       </Text>
     </View>
   );
@@ -160,5 +177,9 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
 
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap + Control.gap },
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
+  hint: {
+    fontFamily: Fonts.regular,
+    fontSize: FontSize.sm,
+    textAlign: "center",
+  },
 });

@@ -64,6 +64,8 @@ export interface NativeWaStickerModuleType {
     sourceUri: string;
     baseCutoutUri: string;
     strokes: BrushStroke[];
+    /** "Glätte" 0..100: the edge is smoothed (always at least a little). */
+    smooth: number;
   }): Promise<{ cutoutUri: string }>;
   renderStickerPreview(options: {
     uri: string;

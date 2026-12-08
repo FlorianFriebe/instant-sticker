@@ -215,6 +215,8 @@ export interface StickerStyleConfig {
   subjectOutline: boolean;
   /** With a cut-out: "#AARRGGBB" filled behind the subject in the sticker, or null. */
   cutoutBackground: string | null;
+  /** With a cut-out: the outline stops at the picture's edge ("Rand → Schnitt", default on). */
+  cutoutClip: boolean;
   look: LookSettings;
   strokes: PaintStroke[];
   trimStartMs: number;

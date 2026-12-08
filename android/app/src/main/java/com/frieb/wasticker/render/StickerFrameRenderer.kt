@@ -74,7 +74,19 @@ object StickerFrameRenderer {
     }
 
     if (outlineRadius > 0f) {
+      val save = canvas.save()
+      // "Schnitt": where the subject touches the picture's edge, the outline stops there.
+      if (spec.cutoutClip) {
+        val r = StickerGeometry.pictureRect(
+          source.width,
+          source.height,
+          floatArrayOf(srcRect.left.toFloat(), srcRect.top.toFloat(), srcRect.right.toFloat(), srcRect.bottom.toFloat()),
+          floatArrayOf(dstRect.left, dstRect.top, dstRect.right, dstRect.bottom)
+        )
+        canvas.clipRect(r[0], r[1], r[2], r[3])
+      }
       drawSubjectOutline(canvas, source, srcRect, dstRect, outlineRadius, stickerBorderColor(spec))
+      canvas.restoreToCount(save)
     }
 
     val clipSave = canvas.save()

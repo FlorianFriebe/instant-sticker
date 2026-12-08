@@ -166,6 +166,19 @@ export const CUTOUT_BACKDROP_RULER = {
   ],
 };
 
+/** "Freistellen → Rand → Glätte" in %: how smooth the cut edge is (0 still anti-aliased). */
+export const CUTOUT_SMOOTH_RULER = {
+  min: 0,
+  max: 100,
+  step: 5,
+  reset: 30,
+  stops: [
+    { value: 0, label: 'Fein' },
+    { value: 30, label: 'Weich' },
+    { value: 100, label: 'Rund' },
+  ],
+};
+
 /** "Freistellen → Pinsel": brush diameter in dp on screen. */
 export const BRUSH_RULER = {
   min: 8,

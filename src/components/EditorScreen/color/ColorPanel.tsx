@@ -2,18 +2,18 @@
  * The one colour control of the editor: the user's own colour squares (long press opens
  * the colour wheel for that square, kept in the app), then the pipette for a colour from the picture.
  */
-import React, { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Eyedropper } from '../../../icons';
-import { haptic } from '../../../motion';
-import { useTheme } from '../../../ThemeContext';
-import { isLightColor } from './colorMath';
-import { Brand, Control, Radii, Space } from '../../../theme';
-import { useControl } from '../../ui/controlSize';
-import { ColorSheet } from './ColorSheet';
-import { stopPipette, togglePipette, usePipetteOwner } from './pipette';
-import { paletteLabel, usePalette } from './usePalette';
-import type { SwatchColor } from '../editorOptions';
+import React, { useEffect, useState } from "react";
+import { Pressable, StyleSheet, View } from "react-native";
+import { Eyedropper } from "../../../icons";
+import { haptic } from "../../../motion";
+import { useTheme } from "../../../ThemeContext";
+import { isLightColor } from "./colorMath";
+import { Brand, Control, Radii, Space } from "../../../theme";
+import { useControl } from "../../ui/controlSize";
+import { ColorSheet } from "./ColorSheet";
+import { stopPipette, togglePipette, usePipetteOwner } from "./pipette";
+import { paletteLabel, usePalette } from "./usePalette";
+import type { SwatchColor } from "../editorOptions";
 
 interface ColorPanelProps {
   /** Selected colour, or null for "none" (only with `allowNone`). */
@@ -24,6 +24,8 @@ interface ColorPanelProps {
   /** Fixed squares instead of the user's own (e.g. video backgrounds); these cannot be changed. */
   swatches?: SwatchColor[];
   allowNone?: boolean;
+  /** Look of the "none" square: crossed out ("Aus", default) or a checkerboard ("Transparent"). */
+  none?: "off" | "transparent";
   /** Side of a square: `Control.swatch` inside a `ToolRow`, `Control.swatchWide` on a row of its own. */
   size: number;
   /** Colours picked by hex, wheel or pipette, newest first (shown in the sheet). */
@@ -37,9 +39,9 @@ interface ColorPanelProps {
 
 const RING = 2;
 const RING_GAP = 2;
-const FALLBACK_PICK = '#3D7BFF';
+const FALLBACK_PICK = "#3D7BFF";
 
-type Sheet = { kind: 'slot'; index: number } | null;
+type Sheet = { kind: "slot"; index: number } | null;
 
 /**
  * Squares with `Radii.swatch`; the selected one gets an orange ring (`colors.selection`).
@@ -52,6 +54,7 @@ export function ColorPanel({
   slots,
   swatches,
   allowNone = false,
+  none = "off",
   size: baseSize,
   recent,
   onRemember,
@@ -61,15 +64,23 @@ export function ColorPanel({
   const { colors } = useTheme();
   // Tablets: the standard square sizes grow with the other controls.
   const c = useControl();
-  const size = baseSize === Control.swatch ? c.swatch : baseSize === Control.swatchWide ? c.swatchWide : baseSize;
+  const size =
+    baseSize === Control.swatch
+      ? c.swatch
+      : baseSize === Control.swatchWide
+        ? c.swatchWide
+        : baseSize;
   const { palette, setSlot, reset, save } = usePalette();
   const [sheet, setSheet] = useState<Sheet>(null);
   const pipetteOn = usePipetteOwner() === id;
   const own = swatches === undefined;
   const list: SwatchColor[] = own
-    ? palette.slice(0, slots ?? palette.length).map((hex, i) => ({ hex, label: paletteLabel(i, hex) }))
+    ? palette
+        .slice(0, slots ?? palette.length)
+        .map((hex, i) => ({ hex, label: paletteLabel(i, hex) }))
     : swatches;
-  const same = (a: string | null, b: string | null) => (a ?? '').toUpperCase() === (b ?? '').toUpperCase();
+  const same = (a: string | null, b: string | null) =>
+    (a ?? "").toUpperCase() === (b ?? "").toUpperCase();
   const known = value === null || list.some((c) => same(c.hex, value));
 
   // The pipette belongs to this row: turn it off when the row goes away.
@@ -81,7 +92,7 @@ export function ColorPanel({
     active: boolean,
     onPress: () => void,
     inner: React.ReactNode,
-    onLongPress?: () => void
+    onLongPress?: () => void,
   ) => (
     <Pressable
       key={key}
@@ -89,21 +100,38 @@ export function ColorPanel({
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityHint={onLongPress ? 'Lange drücken, um die Farbe zu ändern' : undefined}
+      accessibilityHint={
+        onLongPress ? "Lange drücken, um die Farbe zu ändern" : undefined
+      }
       accessibilityState={{ selected: active }}
       hitSlop={Space.xxs}
-      style={[styles.ring, { borderColor: active ? colors.selection : 'transparent', borderRadius: Radii.swatch + RING_GAP }]}
+      style={[
+        styles.ring,
+        {
+          borderColor: active ? colors.selection : "transparent",
+          borderRadius: Radii.swatch + RING_GAP,
+        },
+      ]}
     >
-      <View style={[styles.square, { width: size, height: size, borderColor: colors.handle }]}>{inner}</View>
+      <View
+        style={[
+          styles.square,
+          { width: size, height: size, borderColor: colors.handle },
+        ]}
+      >
+        {inner}
+      </View>
     </Pressable>
   );
-  const fill = (hex: string) => <View style={[styles.fill, { backgroundColor: hex }]} />;
+  const fill = (hex: string) => (
+    <View style={[styles.fill, { backgroundColor: hex }]} />
+  );
   const editSlot = (index: number) => {
-    haptic('dragStart');
+    haptic("dragStart");
     stopPipette();
-    setSheet({ kind: 'slot', index });
+    setSheet({ kind: "slot", index });
   };
-  const slotIndex = sheet?.kind === 'slot' ? sheet.index : -1;
+  const slotIndex = sheet?.kind === "slot" ? sheet.index : -1;
   const slotColor = palette[slotIndex] ?? FALLBACK_PICK;
 
   return (
@@ -111,11 +139,52 @@ export function ColorPanel({
       {leading}
       <View style={styles.squares}>
         {allowNone
-          ? square('none', 'Aus', value === null, () => onSelect(null), (
-              <View style={[styles.fill, styles.center, { backgroundColor: colors.control }]}>
-                <View style={[styles.slash, { width: size * 1.4, backgroundColor: colors.textSecondary }]} />
-              </View>
-            ))
+          ? square(
+              "none",
+              none === "transparent" ? "Transparent" : "Aus",
+              value === null,
+              () => onSelect(null),
+              none === "transparent" ? (
+                <View
+                  style={[
+                    styles.fill,
+                    styles.checker,
+                    { backgroundColor: colors.sheet },
+                  ]}
+                >
+                  {[0, 1, 2, 3].map((i) => (
+                    <View
+                      key={i}
+                      style={[
+                        styles.cell,
+                        {
+                          backgroundColor:
+                            i === 0 || i === 3 ? colors.control : colors.sheet,
+                        },
+                      ]}
+                    />
+                  ))}
+                </View>
+              ) : (
+                <View
+                  style={[
+                    styles.fill,
+                    styles.center,
+                    { backgroundColor: colors.control },
+                  ]}
+                >
+                  <View
+                    style={[
+                      styles.slash,
+                      {
+                        width: size * 1.4,
+                        backgroundColor: colors.textSecondary,
+                      },
+                    ]}
+                  />
+                </View>
+              ),
+            )
           : null}
         {list.map((c, i) =>
           square(
@@ -124,13 +193,18 @@ export function ColorPanel({
             same(c.hex, value),
             () => onSelect(c.hex),
             fill(c.hex),
-            own ? () => editSlot(i) : undefined
-          )
+            own ? () => editSlot(i) : undefined,
+          ),
         )}
-        <View style={[styles.line, { height: size - Space.xs, backgroundColor: colors.handle }]} />
+        <View
+          style={[
+            styles.line,
+            { height: size - Space.xs, backgroundColor: colors.handle },
+          ]}
+        />
         {square(
-          'pipette',
-          'Pipette: Farbe aus dem Bild nehmen',
+          "pipette",
+          "Pipette: Farbe aus dem Bild nehmen",
           pipetteOn || !known,
           () =>
             togglePipette(id, (hex) => {
@@ -142,20 +216,35 @@ export function ColorPanel({
             style={[
               styles.fill,
               styles.center,
-              { backgroundColor: !known && value ? value : pipetteOn ? colors.controlOn : colors.control },
+              {
+                backgroundColor:
+                  !known && value
+                    ? value
+                    : pipetteOn
+                      ? colors.controlOn
+                      : colors.control,
+              },
             ]}
           >
             <Eyedropper
               size={size * 0.6}
-              color={!known && value ? isLightColor(value) ? Brand.anthracite : Brand.white : pipetteOn ? colors.controlOnText : colors.textPrimary}
+              color={
+                !known && value
+                  ? isLightColor(value)
+                    ? Brand.anthracite
+                    : Brand.white
+                  : pipetteOn
+                    ? colors.controlOnText
+                    : colors.textPrimary
+              }
               weight="bold"
             />
-          </View>
+          </View>,
         )}
       </View>
 
       <ColorSheet
-        visible={sheet?.kind === 'slot'}
+        visible={sheet?.kind === "slot"}
         title="Farbfeld ändern"
         value={slotColor}
         onChange={(hex) => {
@@ -177,12 +266,34 @@ export function ColorPanel({
 }
 
 const styles = StyleSheet.create({
-  row: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  squares: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  row: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Space.sm,
+  },
+  squares: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
   ring: { borderWidth: RING, padding: RING_GAP - 1 },
-  square: { borderRadius: Radii.swatch, borderWidth: StyleSheet.hairlineWidth, overflow: 'hidden' },
+  square: {
+    borderRadius: Radii.swatch,
+    borderWidth: StyleSheet.hairlineWidth,
+    overflow: "hidden",
+  },
   fill: { flex: 1 },
-  center: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  slash: { height: 2, transform: [{ rotate: '-45deg' }] },
+  center: {
+    alignItems: "center",
+    justifyContent: "center",
+    overflow: "hidden",
+  },
+  checker: { flexDirection: "row", flexWrap: "wrap" },
+  cell: { width: "50%", height: "50%" },
+  slash: { height: 2, transform: [{ rotate: "-45deg" }] },
   line: { width: StyleSheet.hairlineWidth * 2, marginHorizontal: Space.xxs },
 });

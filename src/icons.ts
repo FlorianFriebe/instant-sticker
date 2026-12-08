@@ -84,6 +84,7 @@ export { Plus } from 'phosphor-react-native/src/icons/Plus';
 export { PlusSquare } from 'phosphor-react-native/src/icons/PlusSquare';
 export { Prohibit } from 'phosphor-react-native/src/icons/Prohibit';
 export { Scissors } from 'phosphor-react-native/src/icons/Scissors';
+export { Selection } from 'phosphor-react-native/src/icons/Selection';
 export { ShareNetwork } from 'phosphor-react-native/src/icons/ShareNetwork';
 export { ShieldCheck } from 'phosphor-react-native/src/icons/ShieldCheck';
 export { Sliders } from 'phosphor-react-native/src/icons/Sliders';
