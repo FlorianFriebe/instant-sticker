@@ -327,4 +327,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Schere: Kontur hört am Bildrand auf oder läuft daran entlang',
     ],
   },
+  {
+    id: 43,
+    date: '2026-12-08',
+    items: [
+      'Trimmen: Anfang und Ende als runde Knöpfe über der Leiste',
+      '„Hin und her“ läuft in der Vorschau rückwärts flüssig',
+    ],
+  },
 ];
