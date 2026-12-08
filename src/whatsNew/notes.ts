@@ -195,4 +195,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Schmale Regler direkt in der Reihe, Farben mit zuletzt genutzten',
     ],
   },
+  {
+    id: 25,
+    date: '2026-12-08',
+    items: ['Text-Effekte mit Symbolen, Stift zeigt seine Dicke als Punkt am Regler'],
+  },
 ];

@@ -1,7 +1,12 @@
-import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { Text } from './Text';
-import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
+import { Text } from "./Text";
+import {
+  GestureDetector,
+  useCompetingGestures,
+  usePanGesture,
+  useTapGesture,
+} from "react-native-gesture-handler";
 import Animated, {
   cancelAnimation,
   useAnimatedReaction,
@@ -11,13 +16,22 @@ import Animated, {
   withSequence,
   withSpring,
   withTiming,
-} from 'react-native-reanimated';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { scheduleOnRN } from 'react-native-worklets';
-import { haptic, rubberBand } from '../../motion';
-import { useTheme } from '../../ThemeContext';
-import { Control, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
-import { feedbackFor, magnetize, posFromValue, scaleLength, settlePos, stepCount, valueFromPos, type RulerGeometry } from './rulerMath';
+} from "react-native-reanimated";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { scheduleOnRN } from "react-native-worklets";
+import { haptic, rubberBand } from "../../motion";
+import { useTheme } from "../../ThemeContext";
+import { Control, Fonts, FontSize, Motion, Radii, Space } from "../../theme";
+import {
+  feedbackFor,
+  magnetize,
+  posFromValue,
+  scaleLength,
+  settlePos,
+  stepCount,
+  valueFromPos,
+  type RulerGeometry,
+} from "./rulerMath";
 
 export interface RulerStop {
   value: number;
@@ -48,6 +62,8 @@ interface ScrubRulerProps {
    * with the value on its right, without caption, stop names or accessory.
    */
   compact?: boolean;
+  /** Compact only: drawn in place of the value text (e.g. a dot as thick as the pen). */
+  valueView?: (value: number) => React.ReactNode;
 }
 
 /** Distance between two steps on screen (dp). */
@@ -94,13 +110,20 @@ export function ScrubRuler({
   accessory,
   accessibilityLabel,
   compact = false,
+  valueView,
 }: ScrubRulerProps) {
   const { colors } = useTheme();
-  const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   const [width, setWidth] = useState(0);
-  const geometry = useMemo<RulerGeometry>(() => ({ min, max, step, pitch: PITCH }), [min, max, step]);
+  const geometry = useMemo<RulerGeometry>(
+    () => ({ min, max, step, pitch: PITCH }),
+    [min, max, step],
+  );
   const stopValues = useMemo(() => stops.map((s) => s.value), [stops]);
-  const stopPositions = useMemo(() => stopValues.map((v) => posFromValue(v, geometry)), [stopValues, geometry]);
+  const stopPositions = useMemo(
+    () => stopValues.map((v) => posFromValue(v, geometry)),
+    [stopValues, geometry],
+  );
   const length = scaleLength(geometry);
 
   const pos = useSharedValue(posFromValue(value, geometry));
@@ -116,12 +139,12 @@ export function ScrubRuler({
     lastEmitted.current = next;
     const kind = feedbackFor(next, stopValues, min, max);
     haptic(kind);
-    if (kind === 'snap') {
+    if (kind === "snap") {
       needleWidth.set(
         withSequence(
           withTiming(NEEDLE_SNAP, { duration: Motion.snapPulseMs }),
-          withTiming(NEEDLE, { duration: Motion.snapPulseMs })
-        )
+          withTiming(NEEDLE, { duration: Motion.snapPulseMs }),
+        ),
       );
     }
     onChange(next);
@@ -135,8 +158,9 @@ export function ScrubRuler({
   useAnimatedReaction(
     () => valueFromPos(pos.get(), geometry),
     (next, prev) => {
-      if (driving.get() && prev !== null && next !== prev) scheduleOnRN(emit, next);
-    }
+      if (driving.get() && prev !== null && next !== prev)
+        scheduleOnRN(emit, next);
+    },
   );
 
   // Outside changes (double tap, other controls) move the scale to the value.
@@ -144,50 +168,75 @@ export function ScrubRuler({
     lastEmitted.current = value;
     if (driving.get()) return;
     const target = posFromValue(value, geometry);
-    if (Math.abs(pos.get() - target) > 0.5) pos.set(withSpring(target, Motion.snap));
+    if (Math.abs(pos.get() - target) > 0.5)
+      pos.set(withSpring(target, Motion.snap));
   }, [value, geometry, pos, driving]);
 
   const settleTo = (target: number) => {
-    'worklet';
+    "worklet";
     const final = valueFromPos(target, geometry);
     pos.set(
       withSpring(target, Motion.snap, (done) => {
         if (done) scheduleOnRN(settled, final);
-      })
+      }),
     );
   };
 
   const pan = usePanGesture({
     activeOffsetX: [-Motion.swipeActivate / 2, Motion.swipeActivate / 2],
     onBegin: () => {
-      'worklet';
+      "worklet";
       cancelAnimation(pos);
     },
     onActivate: () => {
-      'worklet';
+      "worklet";
       driving.set(true);
       startPos.set(pos.get());
     },
     onUpdate: (e) => {
-      'worklet';
-      const raw = rubberBand(startPos.get() - e.translationX, 0, length, Math.max(1, length), Motion.rubberBand);
+      "worklet";
+      const raw = rubberBand(
+        startPos.get() - e.translationX,
+        0,
+        length,
+        Math.max(1, length),
+        Motion.rubberBand,
+      );
       pos.set(magnetize(raw, stopPositions, Motion.rulerMagnet));
     },
     onDeactivate: (e) => {
-      'worklet';
+      "worklet";
       const out = pos.get() < 0 || pos.get() > length;
       // Hold on a stop the finger left it on; otherwise coast with the fling.
-      if (out || magnetize(pos.get(), stopPositions, Motion.rulerMagnet) !== pos.get() || Math.abs(e.velocityX) < 50) {
-        settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
+      if (
+        out ||
+        magnetize(pos.get(), stopPositions, Motion.rulerMagnet) !== pos.get() ||
+        Math.abs(e.velocityX) < 50
+      ) {
+        settleTo(
+          settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry),
+        );
         return;
       }
       pos.set(
         withDecay(
-          { velocity: -e.velocityX, deceleration: Motion.rulerDeceleration, clamp: [0, length] },
+          {
+            velocity: -e.velocityX,
+            deceleration: Motion.rulerDeceleration,
+            clamp: [0, length],
+          },
           (done) => {
-            if (done) settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
-          }
-        )
+            if (done)
+              settleTo(
+                settlePos(
+                  pos.get(),
+                  stopPositions,
+                  Motion.rulerMagnet,
+                  geometry,
+                ),
+              );
+          },
+        ),
       );
     },
   });
@@ -203,31 +252,44 @@ export function ScrubRuler({
     lastTap.current = now;
     const dir = x < width / 2 ? -1 : 1;
     driving.set(true);
-    settleTo(Math.min(length, Math.max(0, Math.round(pos.get() / PITCH + dir) * PITCH)));
+    settleTo(
+      Math.min(
+        length,
+        Math.max(0, Math.round(pos.get() / PITCH + dir) * PITCH),
+      ),
+    );
   };
   const tap = useTapGesture({
     onActivate: (e) => {
-      'worklet';
+      "worklet";
       scheduleOnRN(tapAt, e.x);
     },
   });
   const gesture = useCompetingGestures(pan, tap);
 
-  const scaleStyle = useAnimatedStyle(() => ({ transform: [{ translateX: width / 2 - pos.get() }] }));
+  const scaleStyle = useAnimatedStyle(() => ({
+    transform: [{ translateX: width / 2 - pos.get() }],
+  }));
   const needleStyle = useAnimatedStyle(() => ({
     width: needleWidth.get(),
     marginLeft: -needleWidth.get() / 2,
   }));
 
-  const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width);
+  const onLayout = (e: LayoutChangeEvent) =>
+    setWidth(e.nativeEvent.layout.width);
   const nudge = (dir: number) => {
-    const next = Math.min(max, Math.max(min, Number((value + dir * step).toFixed(4))));
+    const next = Math.min(
+      max,
+      Math.max(min, Number((value + dir * step).toFixed(4))),
+    );
     emit(next);
     onChangeEnd?.(next);
   };
 
   const count = stepCount(geometry);
-  const stopSet = new Set(stopValues.map((v) => Math.round(posFromValue(v, geometry) / PITCH)));
+  const stopSet = new Set(
+    stopValues.map((v) => Math.round(posFromValue(v, geometry) / PITCH)),
+  );
 
   const trackHeight = compact ? Control.height : RULER_HEIGHT + LABEL_HEIGHT;
   const fadeColor = compact ? colors.control : colors.sheet;
@@ -235,30 +297,49 @@ export function ScrubRuler({
     <GestureDetector gesture={gesture}>
       <View
         onLayout={onLayout}
-        style={compact ? [styles.track, { backgroundColor: colors.control }] : styles.ruler}
+        style={
+          compact
+            ? [styles.track, { backgroundColor: colors.control }]
+            : styles.ruler
+        }
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={accessibilityLabel}
         accessibilityValue={{ text: format(value) }}
-        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-        onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+        accessibilityActions={[{ name: "increment" }, { name: "decrement" }]}
+        onAccessibilityAction={(e) =>
+          nudge(e.nativeEvent.actionName === "increment" ? 1 : -1)
+        }
       >
         {width > 0 ? (
-          <Animated.View pointerEvents="none" style={[styles.scale, { width: length }, scaleStyle]}>
+          <Animated.View
+            pointerEvents="none"
+            style={[styles.scale, { width: length }, scaleStyle]}
+          >
             {Array.from({ length: count + 1 }, (_, k) => {
               const named = stopSet.has(k);
               const big = named || k % BIG_EVERY === 0;
-              const h = compact ? (big ? COMPACT_TICK_BIG : COMPACT_TICK_SMALL) : big ? TICK_BIG : TICK_SMALL;
+              const h = compact
+                ? big
+                  ? COMPACT_TICK_BIG
+                  : COMPACT_TICK_SMALL
+                : big
+                  ? TICK_BIG
+                  : TICK_SMALL;
               return (
                 <View
                   key={k}
                   style={[
                     styles.tick,
-                    compact ? { top: (Control.height - h) / 2 } : styles.tickBottom,
+                    compact
+                      ? { top: (Control.height - h) / 2 }
+                      : styles.tickBottom,
                     {
                       left: k * PITCH - TICK_WIDTH / 2,
                       height: h,
-                      backgroundColor: big ? colors.textSecondary : colors.handle,
+                      backgroundColor: big
+                        ? colors.textSecondary
+                        : colors.handle,
                     },
                   ]}
                 />
@@ -275,7 +356,8 @@ export function ScrubRuler({
                       style={[
                         styles.stop,
                         {
-                          left: posFromValue(s.value, geometry) - LABEL_WIDTH / 2,
+                          left:
+                            posFromValue(s.value, geometry) - LABEL_WIDTH / 2,
                           color: on ? colors.accent : colors.textSecondary,
                           fontFamily: on ? Fonts.semibold : Fonts.medium,
                         },
@@ -288,7 +370,12 @@ export function ScrubRuler({
           </Animated.View>
         ) : null}
         {width > 0 ? (
-          <Svg pointerEvents="none" width={width} height={trackHeight} style={StyleSheet.absoluteFill}>
+          <Svg
+            pointerEvents="none"
+            width={width}
+            height={trackHeight}
+            style={StyleSheet.absoluteFill}
+          >
             <Defs>
               <LinearGradient id={`${fadeId}-l`} x1="0" y1="0" x2="1" y2="0">
                 <Stop offset="0" stopColor={fadeColor} stopOpacity={1} />
@@ -299,13 +386,30 @@ export function ScrubRuler({
                 <Stop offset="1" stopColor={fadeColor} stopOpacity={1} />
               </LinearGradient>
             </Defs>
-            <Rect x={0} y={0} width={width * FADE} height={trackHeight} fill={`url(#${fadeId}-l)`} />
-            <Rect x={width * (1 - FADE)} y={0} width={width * FADE} height={trackHeight} fill={`url(#${fadeId}-r)`} />
+            <Rect
+              x={0}
+              y={0}
+              width={width * FADE}
+              height={trackHeight}
+              fill={`url(#${fadeId}-l)`}
+            />
+            <Rect
+              x={width * (1 - FADE)}
+              y={0}
+              width={width * FADE}
+              height={trackHeight}
+              fill={`url(#${fadeId}-r)`}
+            />
           </Svg>
         ) : null}
         <Animated.View
           pointerEvents="none"
-          style={[styles.needle, compact ? styles.needleCompact : null, { backgroundColor: colors.accent }, needleStyle]}
+          style={[
+            styles.needle,
+            compact ? styles.needleCompact : null,
+            { backgroundColor: colors.accent },
+            needleStyle,
+          ]}
         />
       </View>
     </GestureDetector>
@@ -315,9 +419,22 @@ export function ScrubRuler({
     return (
       <View style={styles.compactRow}>
         {ruler}
-        <Text numberOfLines={1} style={[styles.compactValue, { color: colors.textPrimary }]}>
-          {format(value)}
-        </Text>
+        {valueView ? (
+          <View
+            style={styles.compactValueView}
+            accessible
+            accessibilityLabel={format(value)}
+          >
+            {valueView(value)}
+          </View>
+        ) : (
+          <Text
+            numberOfLines={1}
+            style={[styles.compactValue, { color: colors.textPrimary }]}
+          >
+            {format(value)}
+          </Text>
+        )}
       </View>
     );
   }
@@ -327,7 +444,11 @@ export function ScrubRuler({
       <View style={styles.head}>
         <Text style={[styles.value, { color: colors.textPrimary }]}>
           {format(value)}
-          {caption ? <Text style={[styles.caption, { color: colors.textSecondary }]}>{`  ${caption}`}</Text> : null}
+          {caption ? (
+            <Text
+              style={[styles.caption, { color: colors.textSecondary }]}
+            >{`  ${caption}`}</Text>
+          ) : null}
         </Text>
         {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
       </View>
@@ -338,30 +459,65 @@ export function ScrubRuler({
 
 const styles = StyleSheet.create({
   root: { gap: Space.xs },
-  head: { alignItems: 'center', justifyContent: 'center', minHeight: 32 },
+  head: { alignItems: "center", justifyContent: "center", minHeight: 32 },
   value: { fontFamily: Fonts.bold, fontSize: FontSize.display },
   caption: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  accessory: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
-  ruler: { height: RULER_HEIGHT + LABEL_HEIGHT, marginHorizontal: Space.sm, overflow: 'hidden' },
-  scale: { position: 'absolute', left: 0, top: 0, bottom: 0 },
-  tick: { position: 'absolute', width: TICK_WIDTH, borderRadius: 1 },
+  accessory: {
+    position: "absolute",
+    right: 0,
+    top: 0,
+    bottom: 0,
+    justifyContent: "center",
+  },
+  ruler: {
+    height: RULER_HEIGHT + LABEL_HEIGHT,
+    marginHorizontal: Space.sm,
+    overflow: "hidden",
+  },
+  scale: { position: "absolute", left: 0, top: 0, bottom: 0 },
+  tick: { position: "absolute", width: TICK_WIDTH, borderRadius: 1 },
   tickBottom: { bottom: LABEL_HEIGHT },
-  compactRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  track: { flex: 1, height: Control.height, borderRadius: Radii.control, overflow: 'hidden' },
-  needleCompact: { top: COMPACT_NEEDLE_INSET, height: Control.height - 2 * COMPACT_NEEDLE_INSET },
-  compactValue: { width: COMPACT_VALUE_WIDTH, textAlign: 'right', fontFamily: Fonts.bold, fontSize: FontSize.md },
+  compactRow: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: Space.sm,
+  },
+  track: {
+    flex: 1,
+    height: Control.height,
+    borderRadius: Radii.control,
+    overflow: "hidden",
+  },
+  needleCompact: {
+    top: COMPACT_NEEDLE_INSET,
+    height: Control.height - 2 * COMPACT_NEEDLE_INSET,
+  },
+  compactValueView: {
+    width: COMPACT_VALUE_WIDTH,
+    height: Control.height,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  compactValue: {
+    width: COMPACT_VALUE_WIDTH,
+    textAlign: "right",
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.md,
+  },
   needle: {
-    position: 'absolute',
-    left: '50%',
+    position: "absolute",
+    left: "50%",
     top: 0,
     height: RULER_HEIGHT,
     borderRadius: NEEDLE / 2,
   },
   stop: {
-    position: 'absolute',
+    position: "absolute",
     top: RULER_HEIGHT + 2,
     width: LABEL_WIDTH,
-    textAlign: 'center',
+    textAlign: "center",
     fontSize: FontSize.xs,
   },
 });
