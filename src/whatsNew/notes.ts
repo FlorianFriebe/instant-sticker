@@ -307,6 +307,8 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Zuschnitt: abgerundete Ecken sind abgedunkelt, die Rundung ist gut zu sehen',
       'Einstellungen: wähle, mit welcher Rundung neue Sticker starten (z. B. Eckig)',
     ],
+  },
+  {
     id: 40,
     date: '2026-12-08',
     items: ['Farben: 7 eigene Felder und Pipette, lange drücken ändert ein Feld'],
