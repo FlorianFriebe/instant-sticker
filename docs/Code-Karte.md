@@ -228,6 +228,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/FangRules/`
 
+- `AppSearchSheet.tsx` – "Andere App suchen": search the installed apps by name and tick the ones Sticker-Fang should catch.
+- `appPickerMath.ts` – "Nur bestimmte Apps": suggestions and the search in installed apps.
 - `fangRules.ts` – Sticker-Fang rules, read by CaptureRules.kt from app value `fangRules`.
 - `index.tsx` – Sticker-Fang rules in the settings card: "Express-Fang" and "Nur bestimmte Apps".
 - `useFangRules.ts` – Sticker-Fang rules and the apps seen in screenshots, reloaded whenever settings open.
@@ -468,8 +470,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CatchShortcuts.kt` – Pure decision logic for the "Sticker-Fang an/aus" app shortcuts.
 - `ExpressCatch.kt` – "Express-Fang": a caught screenshot becomes a sticker right away, with the auto crop and the look of "Mein Stil" (else rounded corners), in the pack "Sticker…
 - `ExpressStyle.kt` – The look of an "Express-Fang" sticker: "Mein Stil" (app value [KEY], saved by src/components/EditorScreen/myStyle/myStyle.ts) with only its switched-on parts…
+- `InstalledApps.kt` – Apps with a launcher icon, for "Nur bestimmte Apps → Andere App suchen": name, package and a small icon PNG in the cache (written once per app).
 - `OverlayPrefs.kt` – Shared preferences for the native Sticker-Fang watcher mode and the captured screenshots/screen-recordings Inbox.
-- `ScreenshotApps.kt` – Apps found in the names of screenshots and screen recordings already on the phone, for the "Nur bestimmte Apps" chips (before, only apps caught while Sticker…
+- `ScreenshotApps.kt` – Apps found in the names of screenshots and screen recordings already on the phone, for the "Nur bestimmte Apps" suggestions: most screenshots in the last 30 …
 
 ### `android/app/src/main/java/com/frieb/wasticker/media/`
 

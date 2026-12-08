@@ -280,6 +280,15 @@ export interface IncomingPackInfo {
   previewUris: string[];
 }
 
+/** An app with a launcher icon ("Nur bestimmte Apps → Andere App suchen"). */
+export interface InstalledApp {
+  /** Name as on the home screen; screenshot file names carry the same name. */
+  label: string;
+  packageName: string;
+  /** Small icon PNG in the cache, or null. */
+  iconUri: string | null;
+}
+
 export interface StickerPackInfo {
   identifier: string;
   name: string;

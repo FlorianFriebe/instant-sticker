@@ -2,6 +2,7 @@
 import type {
   AppVersion,
   AppearanceMode,
+  InstalledApp,
   OverlaySettings,
   StorageUsage,
 } from '../../types';
@@ -72,6 +73,12 @@ export const settingsBridge = {
   async getScreenshotApps(): Promise<string[]> {
     if (!NativeWaSticker) return [];
     return NativeWaSticker.getScreenshotApps();
+  },
+
+  /** "Andere App suchen": apps with a launcher icon, sorted by name; [] outside Android. */
+  async getLaunchableApps(): Promise<InstalledApp[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getLaunchableApps();
   },
 
   /** Installed version; null outside Android. */
