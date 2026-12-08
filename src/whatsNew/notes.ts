@@ -223,4 +223,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Pinsel-Knöpfe und Vorher-Auge liegen unten im Werkzeug-Bereich, nicht im Bild',
     ],
   },
+  {
+    id: 29,
+    date: '2026-12-08',
+    items: [
+      'Freistellen zeigt vier Vorschauen: Original, Motiv, Mit Kontur, Auf Weiß',
+      'Ein Tipp auf eine Vorschau übernimmt sie, danach wie gewohnt anpassen',
+    ],
+  },
 ];

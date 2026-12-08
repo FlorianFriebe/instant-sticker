@@ -142,6 +142,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `BrushTools.tsx` – Every brush control lies in the sheet, nothing floats over the picture.
 - `CutoutModeTiles.tsx` – Two big buttons, each switched on and off on its own: "Auto" finds the subject, "Stift" paints it in or out.
+- `CutoutPreviewTiles.tsx` – Four equal tiles in one row.
 - `CutoutTools.tsx` – "Freistellen": two tools switched on and off on their own (Auto, Stift), then sub-tabs for the brush size, the removed background (to check for leftovers in …
 - `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch, then "Hintergrund" (a colour of your own or a suggestion behind the subject, or none) and "Kontur".
 - `cutoutMath.ts` – Pure helpers for "Freistellen" (no React).
