@@ -335,4 +335,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       '„Hin und her“ läuft in der Vorschau rückwärts flüssig',
     ],
   },
+  {
+    id: 44,
+    date: '2026-12-08',
+    items: [
+      'Pack: WhatsApp-Knopf zeigt, wie viele neue Sticker noch nicht drin sind',
+      'Tablet: Packs starten auf der Übersicht, „Alle Packs“ als Karte daneben',
+    ],
+  },
 ];

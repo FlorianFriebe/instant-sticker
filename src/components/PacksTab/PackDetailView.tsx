@@ -1,8 +1,8 @@
 /** One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers. */
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { CaretLeft, PencilSimple, ShareNetwork, Stack } from '../../icons';
+import { CaretLeft, Check, CheckSquare, PencilSimple, ShareNetwork, Stack } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -117,25 +117,20 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         )}
         <View style={sharedStyles.spacer} />
         {realStickers.length > 0 && (
-          <Pressable
+          // "Auswählen" is an icon like the other header buttons; on = dark with a check ("Fertig").
+          <GlassButton
+            icon={
+              multiSelectMode ? (
+                <Check size={20} color={colors.inverseText} weight="bold" />
+              ) : (
+                <CheckSquare size={20} color={colors.textPrimary} weight="regular" />
+              )
+            }
             onPress={state.toggleMultiSelectMode}
-            accessibilityRole="button"
-            style={[
-              sharedStyles.pillBtn,
-              multiSelectMode
-                ? { backgroundColor: colors.inverse }
-                : [styles.glass, { backgroundColor: colors.glass, borderColor: colors.glassBorder }],
-            ]}
-          >
-            <Text
-              style={[
-                sharedStyles.pillBtnText,
-                { color: multiSelectMode ? colors.inverseText : colors.textPrimary },
-              ]}
-            >
-              {multiSelectMode ? 'Fertig' : 'Auswählen'}
-            </Text>
-          </Pressable>
+            accessibilityLabel={multiSelectMode ? 'Auswahl fertig' : 'Sticker auswählen'}
+            size={44}
+            style={multiSelectMode ? { backgroundColor: colors.inverse } : undefined}
+          />
         )}
         {!multiSelectMode && realStickers.length > 0 && (
           <GlassButton
@@ -273,9 +268,6 @@ const styles = StyleSheet.create({
     left: Space.lg,
     right: Space.lg,
     bottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE + Space.md,
-  },
-  glass: {
-    borderWidth: 1,
   },
   content: {
     paddingHorizontal: Space.lg,
