@@ -86,7 +86,11 @@ const ZoomTile = React.memo<ZoomTileProps>(({ index, item, source, baseSize, vie
   const { colors } = useTheme();
   const tileStyle = useAnimatedStyle(() => {
     const v = view.get();
-    const r = mixRect(cellRect(index, v.a, v.sA, v.gridTop), cellRect(index, v.b, v.sB, v.gridTop), progress.get());
+    const r = mixRect(
+      cellRect(index, v.a, v.sA, v.gridTop, v.width),
+      cellRect(index, v.b, v.sB, v.gridTop, v.width),
+      progress.get()
+    );
     const k = r.size / baseSize;
     // The list's tiles keep the same corner radius at every size.
     return { borderRadius: Radii.lg / k, transform: [{ translateX: r.x }, { translateY: r.y }, { scale: k }] };

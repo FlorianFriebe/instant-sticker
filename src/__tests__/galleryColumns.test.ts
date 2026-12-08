@@ -1,22 +1,59 @@
 import { describe, expect, it } from '@jest/globals';
-import { Dimensions } from 'react-native';
-import { parseColumns, tileSizeFor, CELL_PAD, GRID_INSET } from '../components/CreateTab/galleryLayout';
+import {
+  CELL_PAD,
+  GRID_INSET,
+  columnsForTile,
+  galleryGridFor,
+  inboxColumnsFor,
+  inboxTileSize,
+  parseColumns,
+  tileSizeFor,
+} from '../components/CreateTab/galleryLayout';
 
 describe('gallery columns', () => {
   it('lines the tiles up inside equal list cells', () => {
-    const width = Dimensions.get('window').width;
-    for (const columns of [2, 3, 6]) {
-      const cell = (width - 2 * GRID_INSET) / columns;
-      const tile = tileSizeFor(columns);
-      expect(cell - 2 * CELL_PAD - tile).toBeGreaterThanOrEqual(0);
-      expect(cell - 2 * CELL_PAD - tile).toBeLessThan(1);
-      expect(GRID_INSET + CELL_PAD).toBe(16);
+    for (const width of [390, 800, 1280]) {
+      for (const columns of [2, 3, 6, 12]) {
+        const cell = (width - 2 * GRID_INSET) / columns;
+        const tile = tileSizeFor(columns, width);
+        expect(cell - 2 * CELL_PAD - tile).toBeGreaterThanOrEqual(0);
+        expect(cell - 2 * CELL_PAD - tile).toBeLessThan(1);
+      }
     }
+    expect(GRID_INSET + CELL_PAD).toBe(16);
   });
 
-  it('reads the saved value', () => {
-    expect(parseColumns('5')).toBe(5);
-    expect(parseColumns(null)).toBe(3);
-    expect(parseColumns('9')).toBe(3);
+  it('reads the saved value within the grid range', () => {
+    const phone = galleryGridFor(390, 850);
+    expect(parseColumns('5', phone)).toBe(5);
+    expect(parseColumns(null, phone)).toBe(3);
+    expect(parseColumns('9', phone)).toBe(3);
+    const across = galleryGridFor(1280, 800);
+    expect(parseColumns('9', across)).toBe(9);
+    expect(parseColumns('13', across)).toBe(7);
+  });
+
+  it('starts tablets at 7 columns across and 4 upright, with their own saved values', () => {
+    const across = galleryGridFor(1280, 800);
+    const upright = galleryGridFor(800, 1280);
+    expect([across.min, across.max, across.initial]).toEqual([4, 12, 7]);
+    expect([upright.min, upright.max, upright.initial]).toEqual([3, 8, 4]);
+    expect(new Set([across.key, upright.key, galleryGridFor(390, 850).key]).size).toBe(3);
+    // Both start at about the same tile size.
+    expect(Math.abs(tileSizeFor(7, 1280) - tileSizeFor(4, 800))).toBeLessThan(20);
+  });
+
+  it('keeps the tile size when the tablet turns', () => {
+    const tile = tileSizeFor(7, 1280);
+    expect(columnsForTile(tile, 800, 3, 8)).toBe(4);
+    expect(columnsForTile(tileSizeFor(10, 1280), 800, 3, 8)).toBe(6);
+    expect(columnsForTile(10, 800, 3, 8)).toBe(8);
+  });
+
+  it('gives the new-captures card more columns in wide windows', () => {
+    expect(inboxColumnsFor(390)).toBe(5);
+    expect(inboxColumnsFor(1280)).toBe(10);
+    const cols = inboxColumnsFor(800);
+    expect(inboxTileSize(800, cols) * cols).toBeLessThanOrEqual(800 - 56);
   });
 });

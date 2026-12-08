@@ -3,13 +3,13 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, View, useWindowDime
 import { Text } from '../ui/Text';
 import { FolderOpen } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, SheetLayout, Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
 import { BottomSheet, SheetModal } from '../ui';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { NoAccessCard } from './NoAccessCard';
-import { GALLERY_COLUMNS, TILE_GAP, TILE_SIZE } from './galleryLayout';
+import { GALLERY_COLUMNS, TILE_GAP, tileSizeFor } from './galleryLayout';
 import { tileSource } from './galleryThumbs';
 import { useGallery } from './useGallery';
 import { useGalleryThumbs } from './useGalleryThumbs';
@@ -37,7 +37,9 @@ export const GalleryPickerSheet: React.FC<GalleryPickerSheetProps> = ({ visible,
 
 function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPickerSheetProps, 'visible'>) {
   const { colors } = useTheme();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
+  // The sheet is at most SheetLayout.maxWidth wide (tablets), so are its tiles' rows.
+  const tileSize = tileSizeFor(GALLERY_COLUMNS, Math.min(width, SheetLayout.maxWidth));
   const g = useGallery({
     onSelectMedia: (media) => {
       onClose();
@@ -106,7 +108,7 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
               <GalleryTile
                 item={item}
                 source={tileSource(item, thumbs[item.id])}
-                size={TILE_SIZE}
+                size={tileSize}
                 columns={GALLERY_COLUMNS}
                 onPress={() => g.handleTapGalleryItem(item)}
               />

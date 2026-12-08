@@ -9,12 +9,14 @@ interface MonthBarOptions {
   scrollY: SharedValue<number>;
   items: GalleryMediaItem[];
   columns: number;
+  /** Grid width. */
+  width: number;
   /** Content y of the first grid row (below the list header). */
   gridTop: () => number;
 }
 
 /** State of the month bar on the gallery's right edge: scroll position, list and content height. */
-export function useMonthBar({ scrollY, items, columns, gridTop }: MonthBarOptions) {
+export function useMonthBar({ scrollY, items, columns, width, gridTop }: MonthBarOptions) {
   const [listHeight, setListHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
   /** Height of the list header (inbox, filter pills): the bar starts below it. */
@@ -30,7 +32,7 @@ export function useMonthBar({ scrollY, items, columns, gridTop }: MonthBarOption
     trackTop: headerHeight,
     trackHeight: Math.max(0, listHeight - BOTTOM_NAV_SPACE - headerHeight),
     labelAt: (offset: number) => {
-      const item = items[firstIndexAt(offset, gridTop(), columns, items.length)];
+      const item = items[firstIndexAt(offset, gridTop(), columns, items.length, width)];
       return item ? monthLabel(item.dateAddedSec) : null;
     },
   };

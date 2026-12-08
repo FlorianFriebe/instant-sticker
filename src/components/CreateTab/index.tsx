@@ -1,6 +1,6 @@
 /** "Erstellen" tab: header, Sticker-Fang inbox and the gallery grid to pick a photo, video or GIF. */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
@@ -87,11 +87,14 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   }, [scrollTopRequest]);
   const { thumbs, onVisible } = useGalleryThumbs(g.items);
   const live = useLiveScroll();
+  const win = useWindowDimensions();
   const grid = useGalleryZoom({
     count: g.items.length,
     scrollY: live.scrollY,
     scrollTo: (offset) => listRef.current?.scrollToOffset({ offset, animated: false }),
     enabled: picked === null,
+    width: win.width,
+    height: win.height,
   });
   const drag = useGalleryDragSelect({
     ids: g.items.map((it) => it.id),
@@ -99,9 +102,16 @@ export const CreateTab: React.FC<CreateTabProps> = ({
     onChange: updatePicked,
     listRef,
     columns: grid.columns,
+    width: grid.width,
   });
-  const tileSize = tileSizeFor(grid.columns);
-  const months = useMonthBar({ scrollY: live.scrollY, items: g.items, columns: grid.columns, gridTop: () => drag.scrollInfo().gridTop });
+  const tileSize = tileSizeFor(grid.columns, grid.width);
+  const months = useMonthBar({
+    scrollY: live.scrollY,
+    items: g.items,
+    columns: grid.columns,
+    width: grid.width,
+    gridTop: () => drag.scrollInfo().gridTop,
+  });
   // Two fingers change the grid size; a long press starts marking. Whichever starts first wins.
   const gridGesture = useCompetingGestures(grid.pinch, drag.gesture);
 

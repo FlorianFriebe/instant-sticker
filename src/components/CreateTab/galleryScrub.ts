@@ -22,9 +22,9 @@ export function scrubOffset(y: number, trackHeight: number, thumb: number, maxSc
 }
 
 /** Index of the first tile in the row at the top of the view for this offset. */
-export function firstIndexAt(scrollY: number, gridTop: number, columns: number, count: number): number {
+export function firstIndexAt(scrollY: number, gridTop: number, columns: number, count: number, width: number): number {
   if (count === 0) return -1;
-  const pitch = tileSizeFor(columns) + TILE_GAP;
+  const pitch = tileSizeFor(columns, width) + TILE_GAP;
   const row = Math.max(0, Math.floor((scrollY - gridTop) / pitch));
   return Math.min(count - 1, row * columns);
 }
