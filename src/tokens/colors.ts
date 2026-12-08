@@ -68,6 +68,13 @@ export interface ThemeColors {
   accentSurface: string;
   /** Near-black background of the full-screen sticker view. */
   viewer: string;
+  /** Editor buttons (`EditorButton`, compact ruler track, colour row). */
+  control: string;
+  /** Selected editor button and its text. */
+  controlOn: string;
+  controlOnText: string;
+  /** Ring around the selected colour square and the selected element chip. */
+  selection: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -109,6 +116,10 @@ export const LightColors: ThemeColors = {
   inverseTrack: 'rgba(255, 255, 255, 0.2)',
   accentSurface: 'rgba(255, 97, 23, 0.12)',
   viewer: 'rgba(12, 12, 12, 0.94)',
+  control: Brand.grey,
+  controlOn: Brand.anthracite,
+  controlOnText: Brand.white,
+  selection: Brand.orange,
 };
 
 export const DarkColors: ThemeColors = {
@@ -150,6 +161,10 @@ export const DarkColors: ThemeColors = {
   inverseTrack: 'rgba(0, 0, 0, 0.12)',
   accentSurface: 'rgba(255, 97, 23, 0.16)',
   viewer: 'rgba(8, 8, 8, 0.96)',
+  control: '#2E2E2E',
+  controlOn: '#F2F2F2',
+  controlOnText: '#141414',
+  selection: Brand.orange,
 };
 
 /**

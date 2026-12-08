@@ -71,6 +71,8 @@ interface CropCanvasProps {
   lookFilter?: LookFilterStyle;
   /** "Text → Stift" lines, shown in every tab. */
   strokes?: PaintStroke[];
+  /** Line picked in the element strip: drawn with an orange halo. */
+  highlightStroke?: number | null;
   /** "Text → Stift": when set, touches draw instead of cropping. */
   pen?: { color: string; size: number; onStroke: (stroke: PaintStroke) => void } | null;
   videoRenderer?: (frameStyle: {
@@ -106,6 +108,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   brush = null,
   lookFilter,
   strokes = [],
+  highlightStroke = null,
   pen = null,
   videoRenderer,
 }) => {
@@ -190,7 +193,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           )}
           </View>
 
-          <PaintStrokesView imgBox={imgBox} strokes={strokes} />
+          <PaintStrokesView imgBox={imgBox} strokes={strokes} highlight={highlightStroke} />
 
           <CropMasks imgBox={imgBox} cropPx={cropPx} />
 

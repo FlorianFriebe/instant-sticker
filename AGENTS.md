@@ -83,16 +83,21 @@ Dort stehen auch das Teilen-Sheet („erst Ziel, dann Art“, `packModesFor`) un
 ### Editor-Bausteine (für alle Werkzeug-Tabs gleich)
 Neue oder überarbeitete Editor-Tabs setzen sich nur aus diesen Bausteinen zusammen, damit Zuschnitt,
 Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
-- **Werkzeugwahl:** `ToolDial` (runde 50-px-Knöpfe mit Name und Wert, aktiv orange mit `Elevation.accentGlow`)
-  oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36).
-- **Zahlenwerte:** immer `ScrubRuler` (großer Wert, Strichskala mit auslaufenden Enden, benannte Stufen,
-  ▲ unter der nächsten Stufe, Doppeltipp setzt zurück). Bereich, Schritt und Stufen stehen als `*_RULER`
-  in `EditorScreen/editorOptions.ts`, nie in der Komponente.
-- **Farben:** immer `ColorPanel` (Farbpunkte, Farbkreis „Eigene Farbe“, Hex-Feld, „Zuletzt“).
-  Für eine Kontur: Regler mit „Farbe“-Knopf, der zu den Farbpunkten mit „‹ Wert“-Zurück-Chip umschaltet;
-  wo Platz ist (Zuschnitt → Kontur), stehen die Farbpunkte direkt unter dem Regler.
+- **Eine Knopfform:** jede Wahl, jeder Schalter, jeder Aufklapp-Knopf ist ein `EditorButton` (Höhe `Control.height`,
+  Rundung `Radii.control`, grau `colors.control`, gewählt `colors.controlOn`). Werte, die man vergleicht (Schriften),
+  zeigen ihr eigenes Aussehen im Knopf. Keine eigenen Kacheln, Pillen oder Kreise für Auswahlen.
+- **Reihen:** Einstellungen stehen als `ToolRow` (graues Wort links, `Control.labelWidth`) in `ToolRows`
+  untereinander. Unter-Tabs nur, wo eine Seite sonst nicht passt (Freistellen, Trimmen, Look).
+- **Werkzeugwahl:** `ToolDial` (Zuschnitt) oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36).
+- **Zahlenwerte:** `ScrubRuler` mit `compact` in einer `ToolRow` (Skala im grauen Feld, Wert rechts, benannte
+  Stufen rasten ein, Doppeltipp setzt zurück). Der große `ScrubRuler` nur noch, wo noch nicht umgestellt.
+  Bereich, Schritt und Stufen stehen als `*_RULER` in `EditorScreen/editorOptions.ts`, nie in der Komponente.
+- **Farben:** immer `ColorPanel`: eckige Farbfelder (`Radii.swatch`), dahinter nach einem Strich die zuletzt
+  genutzten eigenen Farben, dann „+“ (Farbfeld und Hex-Code im Sheet). Gewählt = Ring in `colors.selection`.
+  Text- und Konturfarbe sind Aufklapp-Knöpfe nebeneinander; das Feld klappt darunter auf.
+- **Elemente auf dem Sticker:** `ElementStrip` (Texte, Emoji-Sticker, jede Linie) steht in Text, Stift und Sticker;
+  das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis).
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`) und „Kontur“ (`RingIcon`) aus `ToolIcons.tsx`.
-- **Auswahl, die man vergleicht** (z. B. Schriften): `SegmentedTabs` mit `inactiveTone="primary"`.
 - **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
   nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %

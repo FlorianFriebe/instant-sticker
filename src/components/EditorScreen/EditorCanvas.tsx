@@ -89,6 +89,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           }
           lookFilter={previewFilter(art.look)}
           strokes={art.strokes}
+          highlightStroke={paintPen ? art.selectedStroke : null}
           pen={
             paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
           }

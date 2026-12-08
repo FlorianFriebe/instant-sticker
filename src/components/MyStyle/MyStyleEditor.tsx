@@ -6,20 +6,19 @@ import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { LookSettings, MemeTextStyle } from '../../types';
-import { Chip, ScrubRuler, SegmentedTabs } from '../ui';
+import { Chip, ScrubRuler, ToolRows } from '../ui';
 import { ColorPanel } from '../EditorScreen/color/ColorPanel';
 import { formatNumber } from '../EditorScreen/crop/editorFormat';
 import {
   BORDER_RULER,
   CORNER_RULER,
-  FONT_OPTIONS,
   PALETTE,
   TEXT_ANIMS,
   TEXT_OUTLINE_RULER,
 } from '../EditorScreen/editorOptions';
 import { LookTools, type LookTab } from '../EditorScreen/look/LookTools';
 import { STYLE_FORMATS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
-import { TextStyleToggles } from '../EditorScreen/text/TextStyleToggles';
+import { FontRows } from '../EditorScreen/text/FontRows';
 
 interface MyStyleEditorProps {
   part: StylePart;
@@ -103,16 +102,9 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
       return color('style-border', draft.borderColor, (hex) => onPatch({ borderColor: hex }));
     case 'font':
       return (
-        <View style={styles.stack}>
-          <SegmentedTabs
-            height={36}
-            inactiveTone="primary"
-            options={FONT_OPTIONS}
-            value={text.font}
-            onChange={(font) => onPatchText({ font })}
-          />
-          <TextStyleToggles style={text} onToggle={(key) => onPatchText({ [key]: !text[key] })} />
-        </View>
+        <ToolRows>
+          <FontRows textStyle={text} onChange={onPatchText} />
+        </ToolRows>
       );
     case 'textColor':
       return color('style-text', text.color, (hex) => onPatchText({ color: hex }));

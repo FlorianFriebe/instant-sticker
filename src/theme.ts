@@ -27,6 +27,10 @@ export const Radii = {
   card: 24,
   /** Top corners of bottom sheets. */
   sheet: 28,
+  /** Every editor control: choice buttons, drop buttons, compact rulers, element chips. */
+  control: 10,
+  /** Colour squares of `ColorPanel`. */
+  swatch: 6,
   pill: 999,
 } as const;
 
@@ -83,6 +87,27 @@ export const EditorLayout = {
    * never scrolls.
    */
   toolsHeight: 224,
+} as const;
+
+/**
+ * Editor controls: one button shape for every choice in the tool tabs
+ * (`EditorButton`, `ToolRow`, compact `ScrubRuler`, `ColorPanel`). See docs/Design-Regeln.md.
+ */
+export const Control = {
+  /** Height of every button, drop button, compact ruler and search field. */
+  height: 34,
+  /** Between buttons of one row. */
+  gap: 4,
+  /** Between rows. */
+  rowGap: 10,
+  /** Grey word at the left of a `ToolRow`. */
+  labelWidth: 50,
+  /** Colour square of `ColorPanel` inside a row. */
+  swatch: 24,
+  /** Colour square of `ColorPanel` on a row of its own. */
+  swatchWide: 28,
+  /** Element chips above Text / Stift / Sticker (a bit taller for the orange ring). */
+  chipHeight: 36,
 } as const;
 
 /** Font sizes in use across the app (dp). */

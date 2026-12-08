@@ -16,7 +16,7 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic, rubberBand } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Motion, Space } from '../../theme';
+import { Control, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { feedbackFor, magnetize, posFromValue, scaleLength, settlePos, stepCount, valueFromPos, type RulerGeometry } from './rulerMath';
 
 export interface RulerStop {
@@ -43,6 +43,11 @@ interface ScrubRulerProps {
   /** Extra control at the top right (e.g. the colour button of the text outline). */
   accessory?: React.ReactNode;
   accessibilityLabel: string;
+  /**
+   * Standard in the editor rows: the scale sits in a grey track of `Control.height`
+   * with the value on its right, without caption, stop names or accessory.
+   */
+  compact?: boolean;
 }
 
 /** Distance between two steps on screen (dp). */
@@ -61,6 +66,11 @@ const BIG_EVERY = 5;
 const DOUBLE_TAP_MS = 280;
 /** Share of the ruler width that fades out at each end. */
 const FADE = 0.22;
+/** Compact track: shorter ticks, centred, and room on the right for the value. */
+const COMPACT_TICK_SMALL = 8;
+const COMPACT_TICK_BIG = 14;
+const COMPACT_NEEDLE_INSET = 6;
+const COMPACT_VALUE_WIDTH = 52;
 
 /**
  * The control for every numeric value (Rundung, Kontur, Textkontur, Tempo,
@@ -83,6 +93,7 @@ export function ScrubRuler({
   resetValue,
   accessory,
   accessibilityLabel,
+  compact = false,
 }: ScrubRulerProps) {
   const { colors } = useTheme();
   const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
@@ -218,6 +229,99 @@ export function ScrubRuler({
   const count = stepCount(geometry);
   const stopSet = new Set(stopValues.map((v) => Math.round(posFromValue(v, geometry) / PITCH)));
 
+  const trackHeight = compact ? Control.height : RULER_HEIGHT + LABEL_HEIGHT;
+  const fadeColor = compact ? colors.control : colors.sheet;
+  const ruler = (
+    <GestureDetector gesture={gesture}>
+      <View
+        onLayout={onLayout}
+        style={compact ? [styles.track, { backgroundColor: colors.control }] : styles.ruler}
+        accessible
+        accessibilityRole="adjustable"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityValue={{ text: format(value) }}
+        accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
+        onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
+      >
+        {width > 0 ? (
+          <Animated.View pointerEvents="none" style={[styles.scale, { width: length }, scaleStyle]}>
+            {Array.from({ length: count + 1 }, (_, k) => {
+              const named = stopSet.has(k);
+              const big = named || k % BIG_EVERY === 0;
+              const h = compact ? (big ? COMPACT_TICK_BIG : COMPACT_TICK_SMALL) : big ? TICK_BIG : TICK_SMALL;
+              return (
+                <View
+                  key={k}
+                  style={[
+                    styles.tick,
+                    compact ? { top: (Control.height - h) / 2 } : styles.tickBottom,
+                    {
+                      left: k * PITCH - TICK_WIDTH / 2,
+                      height: h,
+                      backgroundColor: big ? colors.textSecondary : colors.handle,
+                    },
+                  ]}
+                />
+              );
+            })}
+            {compact
+              ? null
+              : stops.map((s) => {
+                  const on = Math.abs(s.value - value) < 1e-6;
+                  return (
+                    <Text
+                      key={s.value}
+                      numberOfLines={1}
+                      style={[
+                        styles.stop,
+                        {
+                          left: posFromValue(s.value, geometry) - LABEL_WIDTH / 2,
+                          color: on ? colors.accent : colors.textSecondary,
+                          fontFamily: on ? Fonts.semibold : Fonts.medium,
+                        },
+                      ]}
+                    >
+                      {s.label}
+                    </Text>
+                  );
+                })}
+          </Animated.View>
+        ) : null}
+        {width > 0 ? (
+          <Svg pointerEvents="none" width={width} height={trackHeight} style={StyleSheet.absoluteFill}>
+            <Defs>
+              <LinearGradient id={`${fadeId}-l`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={fadeColor} stopOpacity={1} />
+                <Stop offset="1" stopColor={fadeColor} stopOpacity={0} />
+              </LinearGradient>
+              <LinearGradient id={`${fadeId}-r`} x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor={fadeColor} stopOpacity={0} />
+                <Stop offset="1" stopColor={fadeColor} stopOpacity={1} />
+              </LinearGradient>
+            </Defs>
+            <Rect x={0} y={0} width={width * FADE} height={trackHeight} fill={`url(#${fadeId}-l)`} />
+            <Rect x={width * (1 - FADE)} y={0} width={width * FADE} height={trackHeight} fill={`url(#${fadeId}-r)`} />
+          </Svg>
+        ) : null}
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.needle, compact ? styles.needleCompact : null, { backgroundColor: colors.accent }, needleStyle]}
+        />
+      </View>
+    </GestureDetector>
+  );
+
+  if (compact) {
+    return (
+      <View style={styles.compactRow}>
+        {ruler}
+        <Text numberOfLines={1} style={[styles.compactValue, { color: colors.textPrimary }]}>
+          {format(value)}
+        </Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.root}>
       <View style={styles.head}>
@@ -227,82 +331,7 @@ export function ScrubRuler({
         </Text>
         {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
       </View>
-      <GestureDetector gesture={gesture}>
-        <View
-          onLayout={onLayout}
-          style={styles.ruler}
-          accessible
-          accessibilityRole="adjustable"
-          accessibilityLabel={accessibilityLabel}
-          accessibilityValue={{ text: format(value) }}
-          accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-          onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === 'increment' ? 1 : -1)}
-        >
-          {width > 0 ? (
-            <Animated.View pointerEvents="none" style={[styles.scale, { width: length }, scaleStyle]}>
-              {Array.from({ length: count + 1 }, (_, k) => {
-                const named = stopSet.has(k);
-                const big = named || k % BIG_EVERY === 0;
-                return (
-                  <View
-                    key={k}
-                    style={[
-                      styles.tick,
-                      {
-                        left: k * PITCH - TICK_WIDTH / 2,
-                        height: big ? TICK_BIG : TICK_SMALL,
-                        backgroundColor: big ? colors.textSecondary : colors.handle,
-                      },
-                    ]}
-                  />
-                );
-              })}
-              {stops.map((s) => {
-                const on = Math.abs(s.value - value) < 1e-6;
-                return (
-                  <Text
-                    key={s.value}
-                    numberOfLines={1}
-                    style={[
-                      styles.stop,
-                      {
-                        left: posFromValue(s.value, geometry) - LABEL_WIDTH / 2,
-                        color: on ? colors.accent : colors.textSecondary,
-                        fontFamily: on ? Fonts.semibold : Fonts.medium,
-                      },
-                    ]}
-                  >
-                    {s.label}
-                  </Text>
-                );
-              })}
-            </Animated.View>
-          ) : null}
-          {width > 0 ? (
-            <Svg pointerEvents="none" width={width} height={RULER_HEIGHT + LABEL_HEIGHT} style={StyleSheet.absoluteFill}>
-              <Defs>
-                <LinearGradient id={`${fadeId}-l`} x1="0" y1="0" x2="1" y2="0">
-                  <Stop offset="0" stopColor={colors.sheet} stopOpacity={1} />
-                  <Stop offset="1" stopColor={colors.sheet} stopOpacity={0} />
-                </LinearGradient>
-                <LinearGradient id={`${fadeId}-r`} x1="0" y1="0" x2="1" y2="0">
-                  <Stop offset="0" stopColor={colors.sheet} stopOpacity={0} />
-                  <Stop offset="1" stopColor={colors.sheet} stopOpacity={1} />
-                </LinearGradient>
-              </Defs>
-              <Rect x={0} y={0} width={width * FADE} height={RULER_HEIGHT + LABEL_HEIGHT} fill={`url(#${fadeId}-l)`} />
-              <Rect
-                x={width * (1 - FADE)}
-                y={0}
-                width={width * FADE}
-                height={RULER_HEIGHT + LABEL_HEIGHT}
-                fill={`url(#${fadeId}-r)`}
-              />
-            </Svg>
-          ) : null}
-          <Animated.View pointerEvents="none" style={[styles.needle, { backgroundColor: colors.accent }, needleStyle]} />
-        </View>
-      </GestureDetector>
+      {ruler}
     </View>
   );
 }
@@ -315,7 +344,12 @@ const styles = StyleSheet.create({
   accessory: { position: 'absolute', right: 0, top: 0, bottom: 0, justifyContent: 'center' },
   ruler: { height: RULER_HEIGHT + LABEL_HEIGHT, marginHorizontal: Space.sm, overflow: 'hidden' },
   scale: { position: 'absolute', left: 0, top: 0, bottom: 0 },
-  tick: { position: 'absolute', bottom: LABEL_HEIGHT, width: TICK_WIDTH, borderRadius: 1 },
+  tick: { position: 'absolute', width: TICK_WIDTH, borderRadius: 1 },
+  tickBottom: { bottom: LABEL_HEIGHT },
+  compactRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  track: { flex: 1, height: Control.height, borderRadius: Radii.control, overflow: 'hidden' },
+  needleCompact: { top: COMPACT_NEEDLE_INSET, height: Control.height - 2 * COMPACT_NEEDLE_INSET },
+  compactValue: { width: COMPACT_VALUE_WIDTH, textAlign: 'right', fontFamily: Fonts.bold, fontSize: FontSize.md },
   needle: {
     position: 'absolute',
     left: '50%',

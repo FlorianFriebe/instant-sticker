@@ -111,8 +111,6 @@ export const BORDER_RULER = {
   ],
 };
 
-/** "Text → Größe": one tap on − or + changes a side by this many px on the 512 px sticker. */
-export const TEXT_SIZE_STEP_PX = 8;
 
 /** Text "Kontur" ruler: visible outline in px on the 512 sticker (0 = none). */
 export const TEXT_OUTLINE_RULER = {
@@ -200,8 +198,6 @@ export const BACKGROUND_SWATCHES: SwatchColor[] = [
   { label: 'Gelb', hex: '#FFD21F' },
 ];
 
-/** Hues of the colour wheel on the "Eigene Farbe" dot, clockwise from the top. */
-export const OWN_COLOR_HUES = ['#FF3B3B', '#FFD21F', '#3DDC84', '#3DD8E0', '#3D7BFF', '#8B5CF6'];
 
 /** Name of a colour for the tool values ("Weiß"), or its hex. */
 export function colorName(hex: string): string {
@@ -249,26 +245,27 @@ export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [
 ];
 
 /** "Text → Effekt" choices. */
-export const TEXT_ANIMS: { value: TextAnim; label: string }[] = [
-  { value: 'none', label: 'Aus' },
-  { value: 'fade', label: 'Einblenden' },
-  { value: 'wiggle', label: 'Wackeln' },
-  { value: 'pulse', label: 'Pulsieren' },
-  { value: 'words', label: 'Wort für Wort' },
+export const TEXT_ANIMS: { value: TextAnim; label: string; short: string }[] = [
+  { value: 'none', label: 'Aus', short: 'Aus' },
+  { value: 'fade', label: 'Einblenden', short: 'Blende' },
+  { value: 'wiggle', label: 'Wackeln', short: 'Wackeln' },
+  { value: 'pulse', label: 'Pulsieren', short: 'Puls' },
+  { value: 'words', label: 'Wort für Wort', short: 'Wörter' },
 ];
 
 /**
  * "Text → Form": choosing a shape also sets a fitting text look (dark text on a white
  * bubble, white text on an orange banner); "Ohne" brings back the meme outline.
  */
-export const TEXT_SHAPES: { value: TextShape; label: string; look: Partial<MemeTextStyle> }[] = [
-  { value: 'none', label: 'Ohne', look: { color: '#FFFFFF', outlineColor: '#000000', outlinePx: 4 } },
+export const TEXT_SHAPES: { value: TextShape; label: string; short: string; look: Partial<MemeTextStyle> }[] = [
+  { value: 'none', label: 'Ohne', short: 'Ohne', look: { color: '#FFFFFF', outlineColor: '#000000', outlinePx: 4 } },
   {
     value: 'bubble',
     label: 'Sprechblase',
+    short: 'Blase',
     look: { shapeColor: '#FFFFFF', color: '#000000', outlineColor: '#000000', outlinePx: 0 },
   },
-  { value: 'banner', label: 'Banner', look: { shapeColor: '#FF6117', color: '#FFFFFF', outlinePx: 0 } },
+  { value: 'banner', label: 'Banner', short: 'Banner', look: { shapeColor: '#FF6117', color: '#FFFFFF', outlinePx: 0 } },
 ];
 
 /** True when a visible text moves; then even a photo is saved as an animated sticker. */
@@ -277,7 +274,7 @@ export function hasMovingText(texts: MemeTextItem[]): boolean {
 }
 
 /** Most texts one sticker can carry. */
-export const MAX_MEME_TEXTS = 5;
+export const MAX_MEME_TEXTS = 10;
 
 /** Frame style the native renderer expects, derived from thickness and colour. */
 export function borderStyleFor(widthPx: number, hex: string): BorderStyle {
