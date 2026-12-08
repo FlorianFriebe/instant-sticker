@@ -209,7 +209,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/wide/`
 
-- `ChatPreview.tsx` – Chat preview (tablet editor): the sticker as big as it shows in a phone chat, on a chat background, so small details can be checked at their real size.
+- `ChatPreview.tsx` – Chat preview (tablet editor): a small piece of a real chat (name on top, a message from the other person, your sticker as a sent message with time and ticks)…
 - `PreviewPopup.tsx` – Floating chat preview (tablet): opens from the "Vorschau" button or line and stays open while the settings change; only × or a swipe down closes it.
 - `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
 - `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
