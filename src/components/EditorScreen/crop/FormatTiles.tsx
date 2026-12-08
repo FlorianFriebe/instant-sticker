@@ -1,10 +1,6 @@
 import { useState } from 'react';
-import { StyleSheet } from 'react-native';
-import { Text } from '../../ui/Text';
 import { Check, Minus, Plus, Sparkle } from '../../../icons';
 import { haptic } from '../../../motion';
-import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize } from '../../../theme';
 import { EditorButton, ToolRow, ToolRows } from '../../ui';
 import type { AspectLock, NormalizedCrop } from '../../../types';
 import { CUSTOM_ASPECT_MAX, FORMAT_PRESETS } from '../editorOptions';
@@ -37,7 +33,6 @@ export function FormatTiles({
   onAutoCrop,
   onFull,
 }: FormatTilesProps) {
-  const { colors } = useTheme();
   const custom = isCustomAspect(aspectLock);
   const full = aspectLock === 'free' && isFullCrop(crop);
   const [editing, setEditing] = useState(false);
@@ -132,11 +127,6 @@ export function FormatTiles({
           </ToolRow>
         </>
       ) : null}
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>Im Bild die Ecken ziehen · zwei Finger zoomen</Text>
     </ToolRows>
   );
 }
-
-const styles = StyleSheet.create({
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
-});

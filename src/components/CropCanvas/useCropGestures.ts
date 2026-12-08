@@ -15,6 +15,7 @@ import {
   getTargetPixelRatio,
 } from './cropMath';
 import { useTapTracker } from './useTapTracker';
+import { Motion } from '../../theme';
 
 interface UseCropGesturesArgs {
   media: LoadedMedia;
@@ -104,27 +105,6 @@ export function useCropGestures({
     setViewTf(next);
   };
 
-  // Zoom directly onto the current crop box so small cutouts fill ~72% of the viewport!
-  const zoomToCrop = () => {
-    if (baseBox.width <= 0 || baseBox.height <= 0) return;
-    const c = draftRef.current ?? crop;
-    const cropBaseW = c.width * baseBox.width;
-    const cropBaseH = c.height * baseBox.height;
-    const targetZ = clamp(
-      Math.min(
-        (containerSize.width * 0.76) / Math.max(12, cropBaseW),
-        (containerSize.height * 0.72) / Math.max(12, cropBaseH)
-      ),
-      1.2,
-      MAX_VIEW_ZOOM
-    );
-    const cropCenterXNorm = c.x + c.width / 2 - 0.5;
-    const cropCenterYNorm = c.y + c.height / 2 - 0.5;
-    const panX = -cropCenterXNorm * baseBox.width * targetZ;
-    const panY = -cropCenterYNorm * baseBox.height * targetZ;
-    applyViewTf(clampPan(targetZ, panX, panY));
-  };
-
   // Leaving the crop tab: glide to a view where the crop fills the canvas
   // (jumps there when the phone's "Animationen entfernen" is on).
   const reduceMotion = useReducedMotion();
@@ -156,6 +136,7 @@ export function useCropGestures({
   };
 
   const tap = useTapTracker();
+  const lastTapAt = useRef(0);
 
   const insideImage = (x: number, y: number) =>
     x >= imgBox.left && x <= imgBox.left + imgBox.width && y >= imgBox.top && y <= imgBox.top + imgBox.height;
@@ -312,6 +293,16 @@ export function useCropGestures({
 
   const onResponderEnd = () => {
     const at = tap.end();
+    // Double tap: back to the whole picture (there is no zoom button any more).
+    if (at) {
+      const now = Date.now();
+      if (now - lastTapAt.current < Motion.doubleTapMs && viewTfRef.current.zoom > 1.01) {
+        lastTapAt.current = 0;
+        resetZoom();
+      } else {
+        lastTapAt.current = now;
+      }
+    }
     if (at && onTapPoint && !fitToCrop && imgBox.width > 0 && imgBox.height > 0) {
       onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
     }
@@ -333,9 +324,6 @@ export function useCropGestures({
     onLayout,
     imgBox,
     activeCrop,
-    viewZoom: viewTf.zoom,
-    zoomToCrop,
-    resetZoom,
     responderProps: {
       onStartShouldSetResponder,
       onMoveShouldSetResponder: () => true,
