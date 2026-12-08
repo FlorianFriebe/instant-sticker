@@ -9,7 +9,10 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 
 export interface SegmentOption<T extends string> {
   value: T;
+  /** Empty = icon only; then give `a11y`. */
   label: string;
+  /** Spoken name when the segment shows only its icon. */
+  a11y?: string;
   /** Icon before the label; a function gets whether the segment is selected. */
   icon?: React.ReactNode | ((selected: boolean) => React.ReactNode);
 }
@@ -73,22 +76,25 @@ export function SegmentedTabs<T extends string>({
                 onChange(opt.value);
               }}
               accessibilityRole="tab"
+              accessibilityLabel={opt.a11y}
               accessibilityState={{ selected: on }}
               style={styles.cell}
             >
               {typeof opt.icon === 'function' ? opt.icon(on) : opt.icon}
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.label,
-                  {
-                    color: on || inactiveTone === 'primary' ? colors.textPrimary : colors.textSecondary,
-                    fontFamily: on ? Fonts.semibold : Fonts.medium,
-                  },
-                ]}
-              >
-                {opt.label}
-              </Text>
+              {opt.label ? (
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    styles.label,
+                    {
+                      color: on || inactiveTone === 'primary' ? colors.textPrimary : colors.textSecondary,
+                      fontFamily: on ? Fonts.semibold : Fonts.medium,
+                    },
+                  ]}
+                >
+                  {opt.label}
+                </Text>
+              ) : null}
             </PressableScale>
           );
         })}

@@ -88,7 +88,7 @@ export const EditorLayout = {
    * content keep this height; a tab with more grows the sheet upward, it
    * never scrolls.
    */
-  toolsHeight: 224,
+  toolsHeight: 228,
 } as const;
 
 /**
@@ -112,6 +112,8 @@ export const Control = {
   chipHeight: 36,
   /** Stacked EditorButton: icon above a short word. */
   tallHeight: 48,
+  /** Text / Stift / Sticker as three icons, in one row with the element strip. */
+  layerSwitchWidth: 120,
 } as const;
 
 /** Font sizes in use across the app (dp). */

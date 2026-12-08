@@ -16,7 +16,7 @@ interface PictureGridProps {
 }
 
 /** Rows of the grid; with the gaps as tall as the emoji grid, so the sheet keeps its height. */
-const ROWS = 3;
+const ROWS = 2;
 const TILE = 54;
 
 function columns(list: PictureEntry[]): PictureEntry[][] {

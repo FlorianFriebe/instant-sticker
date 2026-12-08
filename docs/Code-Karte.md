@@ -175,7 +175,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
-- `LayerTools.tsx` – "Text" tab: Text / Stift / Sticker, the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three).
+- `LayerTools.tsx` – "Text" tab: one row with Text / Stift / Sticker as icons and the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three…
 - `PenTools.tsx` – Fewer squares than on a row of its own, so the last own colours still fit beside the label.
 - `PictureGrid.tsx` – Square tiles (picture shown whole), scrolling sideways; sheets never scroll up and down.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.

@@ -265,4 +265,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Unter „Meine“ eigene Sticker auf einen neuen Sticker setzen',
     ],
   },
+  {
+    id: 34,
+    date: '2026-12-08',
+    items: ['Text-Tab so hoch wie die anderen Tabs: Umschalter und Elemente in einer Zeile'],
+  },
 ];
