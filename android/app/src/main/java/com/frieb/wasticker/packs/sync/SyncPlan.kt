@@ -5,7 +5,7 @@ package com.frieb.wasticker.packs.sync
  * this device now ([local]), the Drive copy ([remote]) and the state after the last sync ([base]).
  * Pure function, so every case is unit tested. A pack deleted on one device becomes a
  * tombstone in Drive and is then deleted on the others; when both sides changed the same
- * pack, both versions are kept (the Drive version comes in as a copy).
+ * pack, the stickers of both versions are merged into one pack.
  */
 object SyncPlan {
   /** A pack in the Drive index; [fingerprint] is null for a deleted pack (tombstone). */
@@ -20,8 +20,8 @@ object SyncPlan {
     /** Replace or create the local pack with the Drive version. */
     data class Download(override val id: String) : Action()
 
-    /** Both changed: keep the local pack, add the Drive version as a copy, then upload the local one. */
-    data class KeepBoth(override val id: String) : Action()
+    /** Both changed: all stickers of both versions into one pack ([SyncMerge]), then upload it. */
+    data class Merge(override val id: String) : Action()
 
     /** Deleted on another device: delete it here too. */
     data class DeleteLocal(override val id: String) : Action()
@@ -48,7 +48,7 @@ object SyncPlan {
         l == rFp -> if (b == l) null else Action.Remember(id, l)
         rFp == b -> Action.Upload(id)
         l == b -> Action.Download(id)
-        else -> Action.KeepBoth(id)
+        else -> Action.Merge(id)
       }
       // Only here: new, or the Drive copy is gone. A tombstone wins unless the pack changed here since.
       l != null -> if (r != null && b != null && l == b) Action.DeleteLocal(id) else Action.Upload(id)

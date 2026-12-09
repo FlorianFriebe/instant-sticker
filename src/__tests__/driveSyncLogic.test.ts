@@ -14,9 +14,10 @@ describe('driveSyncLogic', () => {
 
   it('reloads only when packs changed here', () => {
     expect(changedHere(null)).toBe(false);
-    expect(changedHere({ uploaded: 3, downloaded: 0, deleted: 0, copies: 0 })).toBe(false);
-    expect(changedHere({ uploaded: 0, downloaded: 1, deleted: 0, copies: 0 })).toBe(true);
-    expect(changedHere({ uploaded: 0, downloaded: 0, deleted: 0, copies: 1 })).toBe(true);
+    expect(changedHere({ uploaded: 3, downloaded: 0, deleted: 0, copies: 0, merged: 0 })).toBe(false);
+    expect(changedHere({ uploaded: 0, downloaded: 1, deleted: 0, copies: 0, merged: 0 })).toBe(true);
+    expect(changedHere({ uploaded: 0, downloaded: 0, deleted: 0, copies: 1, merged: 0 })).toBe(true);
+    expect(changedHere({ uploaded: 1, downloaded: 0, deleted: 0, copies: 0, merged: 1 })).toBe(true);
   });
 
   it('labels the last sync', () => {

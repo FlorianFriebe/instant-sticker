@@ -40,8 +40,8 @@ class SyncPlanTest {
   }
 
   @Test
-  fun changedOnBothSidesKeepsBoth() {
-    assertEquals(listOf(Action.KeepBoth("a")), plan(mapOf("a" to "2"), mapOf("a" to Remote("3")), mapOf("a" to "1")))
+  fun changedOnBothSidesIsMerged() {
+    assertEquals(listOf(Action.Merge("a")), plan(mapOf("a" to "2"), mapOf("a" to Remote("3")), mapOf("a" to "1")))
   }
 
   @Test

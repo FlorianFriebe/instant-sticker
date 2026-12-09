@@ -15,8 +15,10 @@ export interface DriveSyncSummary {
   uploaded: number;
   downloaded: number;
   deleted: number;
-  /** Packs changed on two devices: the other version came in as a copy. */
+  /** Second packs for stickers that did not fit when merging. */
   copies: number;
+  /** Packs changed on two devices whose stickers were merged. */
+  merged: number;
 }
 
 interface NativeDriveSyncModuleType {

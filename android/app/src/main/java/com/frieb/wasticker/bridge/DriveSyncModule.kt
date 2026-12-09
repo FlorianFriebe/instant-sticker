@@ -114,7 +114,7 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
     promise.resolve(statusMap())
   }
 
-  /** One sync run; resolves {uploaded, downloaded, deleted, copies}, or null when the sync is off. */
+  /** One sync run; resolves {uploaded, downloaded, deleted, copies, merged}, or null when the sync is off. */
   @ReactMethod
   fun syncNow(promise: Promise) {
     if (!prefs().getBoolean("enabled", false)) return promise.resolve(null)
@@ -127,6 +127,7 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
             putInt("downloaded", summary.downloaded)
             putInt("deleted", summary.deleted)
             putInt("copies", summary.copies)
+            putInt("merged", summary.merged)
           },
         )
       } catch (e: NeedsConsent) {

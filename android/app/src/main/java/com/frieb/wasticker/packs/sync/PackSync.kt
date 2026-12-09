@@ -8,14 +8,14 @@ import java.io.File
 
 /**
  * Google-Drive-Sync: one sync run. Reads the Drive index and this device's last state, lets
- * [SyncPlan] decide per pack, then uploads, downloads and deletes, and writes both indexes.
+ * [SyncPlan] decide per pack, then uploads, downloads, merges ([SyncMerge]) and deletes, and writes both indexes.
  * Blocking; only one run at a time.
  */
 object PackSync {
   private const val INDEX = "index.json"
   private const val ZIP_MIME = "application/zip"
 
-  class Summary(val uploaded: Int, val downloaded: Int, val deleted: Int, val copies: Int)
+  class Summary(val uploaded: Int, val downloaded: Int, val deleted: Int, val copies: Int, val merged: Int)
 
   private fun baseFile(context: Context) = File(context.filesDir, "drive_sync.json")
 
@@ -53,9 +53,12 @@ object PackSync {
     var down = 0
     var del = 0
     var copies = 0
+    var merged = 0
 
     fun upload(id: String) {
-      val pack = packs.getValue(id)
+      // Read again: a merge may just have changed the pack.
+      val pack = StickerPackStore.getPackById(context, id) ?: return
+      val fp = SyncedPacks.fingerprint(context, pack)
       val bytes = SyncedPacks.packFile(context, pack)
       val existing = remote.packs[id]?.fileId ?: files[zipName(id)]
       val fileId = if (existing != null) {
@@ -64,8 +67,8 @@ object PackSync {
       } else {
         drive.create(zipName(id), bytes, ZIP_MIME)
       }
-      newRemote[id] = SyncIndex.Entry(local.getValue(id), fileId, pack.name)
-      newBase[id] = local.getValue(id)
+      newRemote[id] = SyncIndex.Entry(fp, fileId, pack.name)
+      newBase[id] = fp
       up++
     }
 
@@ -83,11 +86,21 @@ object PackSync {
           newBase[id] = remote.packs.getValue(id).fingerprint!!
           down++
         }
-        is SyncPlan.Action.KeepBoth -> {
-          fetch(id)?.let {
-            val name = "${it.manifest.name.take(17)} (anderes Gerät)"
-            SyncedPacks.put(context, SyncedPacks.copyId(context, it.manifest.animated), it, name)
-            copies++
+        is SyncPlan.Action.Merge -> {
+          fetch(id)?.let { theirs ->
+            val mine = PackArchive.read(ByteArrayInputStream(SyncedPacks.packFile(context, packs.getValue(id))))
+            val result = SyncMerge.merge(mine, theirs)
+            SyncedPacks.put(context, id, result.merged)
+            result.overflow?.let {
+              SyncedPacks.put(
+                context,
+                SyncedPacks.copyId(context, it.manifest.animated),
+                it,
+                "${it.manifest.name.take(29)} 2"
+              )
+              copies++
+            }
+            merged++
           }
           upload(id)
         }
@@ -118,6 +131,6 @@ object PackSync {
       }
     }
     baseFile(context).writeText(SyncIndex.serializeBase(SyncIndex.Base(account, newBase, System.currentTimeMillis())))
-    return Summary(up, down, del, copies)
+    return Summary(up, down, del, copies, merged)
   }
 }

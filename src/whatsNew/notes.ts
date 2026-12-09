@@ -356,4 +356,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Alle Geräte haben dieselben Packs, gespeichert in deinem eigenen Drive',
     ],
   },
+  {
+    id: 47,
+    date: '2026-12-09',
+    items: ['Sync: auf zwei Geräten geändertes Pack behält alle Sticker beider Seiten'],
+  },
 ];
