@@ -4,12 +4,10 @@ import { Text } from '../ui/Text';
 import { Images } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
-import { StickerFangIcon } from '../ui';
 import { SkeletonGrid } from '../ui/Skeleton';
 import { CELL_PAD, TILE_GAP } from './galleryLayout';
 import { EmptyState } from './EmptyState';
 
-const ICON_LG = 32;
 /** Rows of grey tiles while the gallery loads: enough to fill the first screen. */
 const SKELETON_ROWS = 5;
 
@@ -40,7 +38,6 @@ export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({
   if (nothingAtAll) {
     return (
       <EmptyState
-        icon={<StickerFangIcon size={ICON_LG} color={colors.accent} strokeWidth={1.6} />}
         title="Noch keine Aufnahmen"
         text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Fang legt sie hier ab."
         actionLabel="Aus Galerie wählen"

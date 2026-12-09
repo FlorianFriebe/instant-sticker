@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <filter id="mat-shadow-ambient-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="26"/>
+    </filter>
+    <filter id="mat-shadow-curl-soft-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <filter id="mat-shadow-contact-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <g id="mat-shadow">
+    <path id="mat-shadow-ambient" d="M 469.33 498.02 C 498.34 483.47, 525.66 483.47, 554.67 498.02 L 850.47 646.31 C 879.83 661.03, 894.68 676.55, 894.73 691.58 L 894.73 702.08 C 894.77 713.55, 886.18 724.74, 868.83 735.07 L 736.31 806.81 C 635.18 837.54, 457.95 857.40, 352.93 848.14 L 155.17 735.07 C 137.82 724.74, 129.23 713.55, 129.27 702.08 L 129.27 691.58 C 129.32 676.55, 144.17 661.03, 173.53 646.31 L 469.33 498.02 Z" fill="#161E29" fill-opacity="0.16" filter="url(#mat-shadow-ambient-blur)"/>
+    <path id="mat-shadow-curl-spread" d="M 313.25 822.50 C 379.69 867.49, 472.82 835.14, 550.50 832.25 C 629.83 819.30, 717.27 824.54, 782.75 779.00 C 715.30 836.28, 641.08 877.23, 555.50 890.75 C 463.85 902.00, 380.68 878.01, 313.25 822.50 Z" fill="#111822" fill-opacity="0.30" filter="url(#mat-shadow-curl-soft-blur)"/>
+    <path id="mat-shadow-curl-contact" d="M 313.25 806.50 C 379.69 851.49, 472.82 819.14, 550.50 816.25 C 629.83 803.30, 717.27 808.54, 782.75 763.00 C 715.30 820.28, 641.08 861.23, 555.50 874.75 C 463.85 886.00, 380.68 862.01, 313.25 806.50 Z" fill="#0E131B" fill-opacity="0.22" filter="url(#mat-shadow-contact-blur)"/>
+  </g>
+</svg>

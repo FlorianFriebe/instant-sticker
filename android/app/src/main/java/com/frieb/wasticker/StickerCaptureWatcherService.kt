@@ -157,7 +157,7 @@ class StickerCaptureWatcherService : Service() {
 
     val notif = builder
       .setContentTitle("Sticker-Fang an")
-      .setSmallIcon(R.drawable.ic_qs_sticker)
+      .setSmallIcon(R.drawable.ic_stat_magnet)
       .setContentIntent(openPending)
       .addAction(
         Notification.Action.Builder(null, "Beenden", stopPending).build()
@@ -356,7 +356,7 @@ class StickerCaptureWatcherService : Service() {
     val title = if (isVideo) "Aufnahme als Sticker?" else "Screenshot als Sticker?"
     builder
       .setContentTitle(title)
-      .setSmallIcon(R.drawable.ic_qs_sticker)
+      .setSmallIcon(R.drawable.ic_stat_magnet)
       .setColor(getColor(R.color.colorPrimary))
       .setContentIntent(pending)
       .setAutoCancel(true)

@@ -118,7 +118,7 @@ internal object ExpressCatch {
       builder
         .setContentTitle("Sticker gespeichert")
         .setContentText("In „${outcome.pack.name}“. Bearbeiten öffnet den Screenshot im Editor.")
-        .setSmallIcon(R.drawable.ic_qs_sticker)
+        .setSmallIcon(R.drawable.ic_stat_magnet)
         .setColor(context.getColor(R.color.colorPrimary))
         .setContentIntent(edit)
         .setAutoCancel(true)

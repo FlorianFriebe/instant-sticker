@@ -68,7 +68,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Sticker groß ansehen | `StickerViewer` | `src/components/PacksTab` |
 | Laden (Inhalt kommt gleich) | `SkeletonGrid`, `SkeletonPackCards` (graue, ruhig pulsierende Kacheln statt Ladekreis) | `src/components/ui/Skeleton.tsx` |
 | Fortschritt | `ProgressRing` | `src/components/PreviewExportModal` |
-| Sticker-Fang-Symbol | `StickerFangIcon` (Android: `ic_qs_sticker`) | `src/components/ui` |
+| Sticker-Fang-Symbol (Magnet, `filled`/`outline`) | `StickerFangIcon` (Android: `ic_magnet`, `ic_magnet_outline`, Benachrichtigung `ic_stat_magnet`; Quellen in `assets/brand`) | `src/components/ui` |
 | Knopf | `Button`, `GlassButton`, `PressableScale` | `ui`, `motion` |
 | Farbwirkung aufs Bild („Look“) | `lookOps` / `previewFilter` (Kotlin `LookColors`: gleiche Formeln wie CSS-Filter) | `src/look` |
 | Gemalte Linien | `PaintStrokesView`, `PenLayer` (Punkte normiert aufs Bild) | `src/components/CropCanvas` |

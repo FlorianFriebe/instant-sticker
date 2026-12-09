@@ -1,26 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sticker-Fang (S2): sticker with a peeled corner and a lightning bolt. Orange version for the 2×2 catch widget. -->
+<!-- Filled magnet in the accent colour for the 2x2 catch widget (tinted in StickerWidgets). Source: assets/brand/symbols/qs-tile-active.svg -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp"
     android:height="22dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
+    <!-- magnet-body-solid -->
     <path
-        android:strokeColor="@color/colorPrimary"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M6,3.5h12a2.5,2.5 0,0 1,2.5 2.5v8l-6.5,6.5H6a2.5,2.5 0,0 1,-2.5 -2.5V6A2.5,2.5 0,0 1,6 3.5z" />
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M 5.63 5.63 C 8.63 2.62, 13.51 2.62, 16.52 5.63 L 19.31 8.42 L 15.92 11.81 L 13.12 9.02 C 11.99 7.89, 10.15 7.89, 9.02 9.02 C 7.89 10.15, 7.89 11.99, 9.02 13.12 L 11.81 15.92 L 8.42 19.31 L 5.63 16.52 C 2.62 13.51, 2.62 8.63, 5.63 5.63 Z" />
+    <!-- magnet-tip-left -->
     <path
-        android:strokeColor="@color/colorPrimary"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M20.5,14h-4a2.5,2.5 0,0 0,-2.5 2.5v4" />
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M 9.41 20.30 L 12.80 16.91 L 14.96 19.06 C 15.31 19.41, 15.31 19.98, 14.96 20.34 L 13.16 22.14 C 12.63 22.67, 11.78 22.67, 11.25 22.14 L 9.41 20.30 Z" />
+    <!-- magnet-tip-right -->
     <path
-        android:strokeColor="@color/colorPrimary"
-        android:strokeWidth="2"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:pathData="M12.5,7l-3,4.5h3.5l-2,3.5" />
+        android:fillColor="@color/colorPrimary"
+        android:pathData="M 16.91 12.80 L 20.30 9.41 L 22.14 11.25 C 22.67 11.78, 22.67 12.63, 22.14 13.16 L 20.34 14.96 C 19.98 15.31, 19.41 15.31, 19.06 14.96 L 16.91 12.80 Z" />
 </vector>

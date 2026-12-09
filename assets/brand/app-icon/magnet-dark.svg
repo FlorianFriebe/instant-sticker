@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg-squircle-dark-grad" x1="110" y1="70" x2="930" y2="950" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#272C35"/>
+      <stop offset="46%" stop-color="#181B22"/>
+      <stop offset="100%" stop-color="#0E1015"/>
+    </linearGradient>
+    <linearGradient id="bg-squircle-rim-grad" x1="120" y1="80" x2="900" y2="940" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.14"/>
+      <stop offset="50%" stop-color="#FFFFFF" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.02"/>
+    </linearGradient>
+    <filter id="mat-shadow-ambient-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="mat-shadow-curl-soft-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+    <filter id="mat-shadow-contact-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <linearGradient id="mat-curl-underside-dark-grad" x1="541" y1="726" x2="541" y2="834" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6A7483"/>
+      <stop offset="32%" stop-color="#4B5361"/>
+      <stop offset="70%" stop-color="#1E232B"/>
+      <stop offset="100%" stop-color="#14171D"/>
+    </linearGradient>
+    <linearGradient id="mat-edge-wall-dark-grad" x1="128.75" y1="760" x2="895.25" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222730"/>
+      <stop offset="25%" stop-color="#282E38"/>
+      <stop offset="35%" stop-color="#3E4654"/>
+      <stop offset="45%" stop-color="#788394"/>
+      <stop offset="54%" stop-color="#9BA6B8"/>
+      <stop offset="64%" stop-color="#626C7C"/>
+      <stop offset="74%" stop-color="#2F3541"/>
+      <stop offset="84%" stop-color="#242933"/>
+      <stop offset="100%" stop-color="#1F242D"/>
+    </linearGradient>
+    <linearGradient id="mat-surface-dark-grad" x1="170" y1="510" x2="850" y2="755" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A5260"/>
+      <stop offset="46%" stop-color="#3A414D"/>
+      <stop offset="100%" stop-color="#2C313B"/>
+    </linearGradient>
+    <filter id="pole-shadow-blur" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="15"/>
+    </filter>
+    <clipPath id="clip-pole-left">
+      <path d="M 285.11 554.50 L 397.08 547.59 L 422.57 532.25 L 428.69 617.49 C 429.01 621.96, 427.10 627.79, 424.36 630.75 L 412.41 643.63 C 408.36 647.99, 399.69 651.75, 392.70 652.17 L 312.18 656.99 C 301.84 657.61, 293.04 649.99, 292.18 639.66 L 285.11 554.50 Z"/>
+    </clipPath>
+    <clipPath id="clip-pole-right">
+      <path d="M 738.89 554.50 L 731.82 639.66 C 730.96 649.99, 722.16 657.61, 711.82 656.99 L 631.30 652.17 C 624.31 651.75, 615.64 647.99, 611.59 643.63 L 599.64 630.75 C 596.90 627.79, 594.99 621.96, 595.31 617.49 L 601.43 532.25 L 626.92 547.59 L 738.89 554.50 Z"/>
+    </clipPath>
+    <filter id="pole-top-miter-blur" x="-25%" y="-40%" width="150%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.4"/>
+    </filter>
+    <filter id="pole-face-soft-blur" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.0"/>
+    </filter>
+    <filter id="pole-hi-soft-blur" x="-60%" y="-25%" width="220%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.3"/>
+    </filter>
+    <linearGradient id="silver-left-bevel-grad" x1="286" y1="595" x2="375" y2="654" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CDD2DA"/>
+      <stop offset="35%" stop-color="#BCC2CC"/>
+      <stop offset="72%" stop-color="#A3AAB5"/>
+      <stop offset="100%" stop-color="#8B929E"/>
+    </linearGradient>
+    <linearGradient id="silver-left-top-bevel-grad" x1="286" y1="556" x2="397" y2="549" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4D9E1" stop-opacity="0.78"/>
+      <stop offset="12%" stop-color="#F4F6FA" stop-opacity="0.96"/>
+      <stop offset="68%" stop-color="#E9ECF1" stop-opacity="0.90"/>
+      <stop offset="92%" stop-color="#CFD5DE" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#B0B7C2" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="silver-left-hi-soft-grad" x1="295" y1="555" x2="305" y2="646" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F9FC" stop-opacity="0.96"/>
+      <stop offset="78%" stop-color="#EEF1F6" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#D5DBE3" stop-opacity="0.40"/>
+    </linearGradient>
+    <linearGradient id="silver-left-front-grad" x1="305" y1="558" x2="388" y2="646" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6DAE1"/>
+      <stop offset="50%" stop-color="#C9CED6"/>
+      <stop offset="100%" stop-color="#BCC2CB"/>
+    </linearGradient>
+    <linearGradient id="silver-left-inner-grad" x1="398" y1="540" x2="428" y2="635" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#737985"/>
+      <stop offset="55%" stop-color="#858C99"/>
+      <stop offset="100%" stop-color="#969DA9"/>
+    </linearGradient>
+    <linearGradient id="silver-right-bevel-grad" x1="622" y1="590" x2="725" y2="645" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BFC5CE"/>
+      <stop offset="45%" stop-color="#A1A8B3"/>
+      <stop offset="100%" stop-color="#878E99"/>
+    </linearGradient>
+    <linearGradient id="silver-right-top-bevel-grad" x1="627" y1="549" x2="738" y2="556" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F7FA" stop-opacity="0.96"/>
+      <stop offset="16%" stop-color="#E9ECF1" stop-opacity="0.92"/>
+      <stop offset="78%" stop-color="#D3D8E0" stop-opacity="0.72"/>
+      <stop offset="93%" stop-color="#AEB5C0" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#969DA8" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="silver-right-hi-soft-grad" x1="626" y1="555" x2="622" y2="644" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F8FB" stop-opacity="0.96"/>
+      <stop offset="76%" stop-color="#ECEFF4" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#C3C9D3" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="silver-right-front-grad" x1="636" y1="558" x2="720" y2="646" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CACFD7"/>
+      <stop offset="50%" stop-color="#BDC3CC"/>
+      <stop offset="100%" stop-color="#B0B6C0"/>
+    </linearGradient>
+    <linearGradient id="silver-right-inner-grad" x1="626" y1="540" x2="596" y2="635" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B818E"/>
+      <stop offset="55%" stop-color="#8C93A0"/>
+      <stop offset="100%" stop-color="#9CA3AF"/>
+    </linearGradient>
+    <clipPath id="clip-magnet-body">
+      <path d="M 512.00 153.25 C 423.22 153.25, 363.98 198.33, 333.90 231.58 C 280.29 290.82, 269.16 362.58, 274.93 432.00 L 285.23 556.00 L 397.19 549.08 L 422.67 533.75 L 415.37 432.00 C 412.33 389.65, 415.78 370.20, 436.54 341.46 C 458.88 310.52, 495.59 304.25, 512.00 304.25 C 528.41 304.25, 565.12 310.52, 587.46 341.46 C 608.22 370.20, 611.67 389.65, 608.63 432.00 L 601.33 533.75 L 626.81 549.08 L 738.77 556.00 L 749.07 432.00 C 754.84 362.58, 743.71 290.82, 690.10 231.58 C 660.02 198.33, 600.78 153.25, 512.00 153.25 Z"/>
+    </clipPath>
+    <filter id="orange-bevel-soft-blur" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.3"/>
+    </filter>
+    <filter id="orange-face-soft-blur" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.5"/>
+    </filter>
+    <linearGradient id="orange-outer-rim-grad" x1="278" y1="154" x2="742" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8C42"/>
+      <stop offset="38%" stop-color="#FF7B2E"/>
+      <stop offset="68%" stop-color="#EF5415"/>
+      <stop offset="88%" stop-color="#D73B0B"/>
+      <stop offset="100%" stop-color="#BE2B06"/>
+    </linearGradient>
+    <linearGradient id="orange-bevel-hi-soft-grad" x1="310" y1="160" x2="660" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC792" stop-opacity="0.96"/>
+      <stop offset="36%" stop-color="#FFAC6A" stop-opacity="0.90"/>
+      <stop offset="72%" stop-color="#FF8E4C" stop-opacity="0.65"/>
+      <stop offset="100%" stop-color="#FF7C38" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="orange-inner-3d-grad" x1="512" y1="268" x2="512" y2="548" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A1E11"/>
+      <stop offset="14%" stop-color="#BF351C"/>
+      <stop offset="32%" stop-color="#B62D17"/>
+      <stop offset="72%" stop-color="#A92513"/>
+      <stop offset="100%" stop-color="#961D0F"/>
+    </linearGradient>
+    <linearGradient id="orange-inner-bevel-grad" x1="392" y1="420" x2="634" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EC5015"/>
+      <stop offset="56%" stop-color="#F2581A"/>
+      <stop offset="76%" stop-color="#FA702E"/>
+      <stop offset="90%" stop-color="#FF9052"/>
+      <stop offset="100%" stop-color="#FF9B5E"/>
+    </linearGradient>
+    <linearGradient id="orange-front-face-grad" x1="360" y1="175" x2="670" y2="550" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8536"/>
+      <stop offset="38%" stop-color="#FF6D22"/>
+      <stop offset="78%" stop-color="#FC5615"/>
+      <stop offset="100%" stop-color="#F2490D"/>
+    </linearGradient>
+  </defs>
+  <g id="background-squircle">
+    <path id="squircle-base" d="M 742.79 0.00 C 857.02 0.00, 906.91 17.46, 956.72 67.28 C 1006.54 117.09, 1024.00 166.98, 1024.00 281.21 L 1024.00 742.79 C 1024.00 857.02, 1006.54 906.91, 956.72 956.72 C 906.91 1006.54, 857.02 1024.00, 742.79 1024.00 L 281.21 1024.00 C 166.98 1024.00, 117.09 1006.54, 67.28 956.72 C 17.46 906.91, 0.00 857.02, 0.00 742.79 L 0.00 281.21 C 0.00 166.98, 17.46 117.09, 67.28 67.28 C 117.09 17.46, 166.98 0.00, 281.21 0.00 Z" fill="url(#bg-squircle-dark-grad)"/>
+    <path id="squircle-inner-rim" d="M 742.79 0.00 C 857.02 0.00, 906.91 17.46, 956.72 67.28 C 1006.54 117.09, 1024.00 166.98, 1024.00 281.21 L 1024.00 742.79 C 1024.00 857.02, 1006.54 906.91, 956.72 956.72 C 906.91 1006.54, 857.02 1024.00, 742.79 1024.00 L 281.21 1024.00 C 166.98 1024.00, 117.09 1006.54, 67.28 956.72 C 17.46 906.91, 0.00 857.02, 0.00 742.79 L 0.00 281.21 C 0.00 166.98, 17.46 117.09, 67.28 67.28 C 117.09 17.46, 166.98 0.00, 281.21 0.00 Z" stroke="url(#bg-squircle-rim-grad)" stroke-width="3" fill="none"/>
+  </g>
+  <g id="mat-shadow">
+    <path id="mat-shadow-ambient" d="M 469.33 498.02 C 498.34 483.47, 525.66 483.47, 554.67 498.02 L 850.47 646.31 C 879.83 661.03, 894.68 676.55, 894.73 691.58 L 894.73 702.08 C 894.77 713.55, 886.18 724.74, 868.83 735.07 L 736.31 806.81 C 635.18 837.54, 457.95 857.40, 352.93 848.14 L 155.17 735.07 C 137.82 724.74, 129.23 713.55, 129.27 702.08 L 129.27 691.58 C 129.32 676.55, 144.17 661.03, 173.53 646.31 L 469.33 498.02 Z" fill="#020306" fill-opacity="0.58" filter="url(#mat-shadow-ambient-blur)"/>
+    <path id="mat-shadow-curl-spread" d="M 313.25 822.50 C 379.69 867.49, 472.82 835.14, 550.50 832.25 C 629.83 819.30, 717.27 824.54, 782.75 779.00 C 715.30 836.28, 641.08 877.23, 555.50 890.75 C 463.85 902.00, 380.68 878.01, 313.25 822.50 Z" fill="#000103" fill-opacity="0.68" filter="url(#mat-shadow-curl-soft-blur)"/>
+    <path id="mat-shadow-curl-contact" d="M 313.25 806.50 C 379.69 851.49, 472.82 819.14, 550.50 816.25 C 629.83 803.30, 717.27 808.54, 782.75 763.00 C 715.30 820.28, 641.08 861.23, 555.50 874.75 C 463.85 886.00, 380.68 862.01, 313.25 806.50 Z" fill="#000000" fill-opacity="0.55" filter="url(#mat-shadow-contact-blur)"/>
+  </g>
+  <g id="mat-group">
+    <path id="mat-curl-underside" d="M 352.93 828.14 C 364.75 830.73, 378.57 830.35, 400.17 826.61 C 461.07 816.07, 497.90 726.75, 542.84 726.75 C 592.44 726.75, 647.99 790.48, 690.01 790.48 C 709.81 790.48, 723.72 789.67, 736.31 786.81 C 635.18 817.54, 457.95 837.40, 352.93 828.14 Z" fill="url(#mat-curl-underside-dark-grad)"/>
+    <path id="mat-edge-wall" d="M 129.27 671.58 C 129.23 683.05, 137.82 694.24, 155.17 704.57 L 308.00 795.55 C 342.59 816.14, 352.17 824.41, 400.17 816.11 C 461.07 805.57, 497.90 716.25, 542.84 716.25 C 592.44 716.25, 647.99 779.98, 690.01 779.98 C 734.01 779.98, 748.91 775.96, 785.00 754.47 L 868.83 704.57 C 886.18 694.24, 894.77 683.05, 894.73 671.58 L 894.73 682.08 C 894.77 693.55, 886.18 704.74, 868.83 715.07 L 785.00 764.97 C 748.91 786.46, 734.01 790.48, 690.01 790.48 C 647.99 790.48, 592.44 726.75, 542.84 726.75 C 497.90 726.75, 461.07 816.07, 400.17 826.61 C 352.17 834.91, 342.59 826.64, 308.00 806.05 L 155.17 715.07 C 137.82 704.74, 129.23 693.55, 129.27 682.08 L 129.27 671.58 Z" fill="url(#mat-edge-wall-dark-grad)"/>
+    <path id="mat-top-surface" d="M 469.33 478.02 C 498.34 463.47, 525.66 463.47, 554.67 478.02 L 850.47 626.31 C 902.24 652.26, 908.91 680.71, 868.83 704.57 L 785.00 754.47 C 748.91 775.96, 734.01 779.98, 690.01 779.98 C 647.99 779.98, 592.44 716.25, 542.84 716.25 C 497.90 716.25, 461.07 805.57, 400.17 816.11 C 352.17 824.41, 342.59 816.14, 308.00 795.55 L 155.17 704.57 C 115.09 680.71, 121.76 652.26, 173.53 626.31 L 469.33 478.02 Z" fill="url(#mat-surface-dark-grad)"/>
+  </g>
+  <g id="pole-shadows">
+    <ellipse id="pole-shadow-left" cx="366.11" cy="686.49" rx="60" ry="20" fill="#05070A" fill-opacity="0.68" filter="url(#pole-shadow-blur)"/>
+    <ellipse id="pole-shadow-right" cx="657.89" cy="686.49" rx="60" ry="20" fill="#05070A" fill-opacity="0.68" filter="url(#pole-shadow-blur)"/>
+  </g>
+  <g id="magnet-poles-group">
+    <g id="pole-left" clip-path="url(#clip-pole-left)">
+      <path id="pole-left-base-bevel" d="M 285.11 554.50 L 397.08 547.59 L 422.57 532.25 L 428.69 617.49 C 429.01 621.96, 427.10 627.79, 424.36 630.75 L 412.41 643.63 C 408.36 647.99, 399.69 651.75, 392.70 652.17 L 312.18 656.99 C 301.84 657.61, 293.04 649.99, 292.18 639.66 L 285.11 554.50 Z" fill="url(#silver-left-bevel-grad)"/>
+      <path id="pole-left-top-bevel" d="M 285.02 553.50 L 397.00 546.59 L 388.35 557.84 L 298.39 563.40 L 285.02 553.50 Z" fill="url(#silver-left-top-bevel-grad)" filter="url(#pole-top-miter-blur)"/>
+      <path id="pole-left-bevel-highlight" d="M 288.33 552.23 L 295.70 551.61 L 303.36 643.75 L 298.64 646.15 L 288.33 552.23 Z" fill="url(#silver-left-hi-soft-grad)" filter="url(#pole-hi-soft-blur)"/>
+      <path id="pole-left-front-face" d="M 298.22 561.41 L 388.19 555.85 L 394.57 637.53 C 394.78 640.32, 392.76 642.65, 389.96 642.81 L 312.90 647.43 C 308.70 647.68, 305.14 644.59, 304.79 640.41 L 298.22 561.41 Z" fill="url(#silver-left-front-grad)" filter="url(#pole-face-soft-blur)"/>
+      <path id="pole-left-inner-3d" d="M 397.08 547.59 L 422.57 532.25 L 428.69 617.49 C 429.01 621.96, 427.10 627.79, 424.36 630.75 L 412.41 643.63 C 410.64 645.54, 407.98 647.33, 404.97 648.78 L 397.08 547.59 Z" fill="url(#silver-left-inner-grad)"/>
+    </g>
+    <g id="pole-right" clip-path="url(#clip-pole-right)">
+      <path id="pole-right-base-bevel" d="M 738.89 554.50 L 731.82 639.66 C 730.96 649.99, 722.16 657.61, 711.82 656.99 L 631.30 652.17 C 624.31 651.75, 615.64 647.99, 611.59 643.63 L 599.64 630.75 C 596.90 627.79, 594.99 621.96, 595.31 617.49 L 601.43 532.25 L 626.92 547.59 L 738.89 554.50 Z" fill="url(#silver-right-bevel-grad)"/>
+      <path id="pole-right-top-bevel" d="M 738.98 553.50 L 725.61 563.40 L 635.65 557.84 L 627.00 546.59 L 738.98 553.50 Z" fill="url(#silver-right-top-bevel-grad)" filter="url(#pole-top-miter-blur)"/>
+      <path id="pole-right-bevel-highlight" d="M 628.58 545.71 L 635.65 546.26 L 628.33 640.12 L 621.25 639.57 L 628.58 545.71 Z" fill="url(#silver-right-hi-soft-grad)" filter="url(#pole-hi-soft-blur)"/>
+      <path id="pole-right-front-face" d="M 725.78 561.41 L 719.21 640.41 C 718.86 644.59, 715.30 647.68, 711.10 647.43 L 634.04 642.81 C 631.24 642.65, 629.22 640.32, 629.43 637.53 L 635.81 555.85 L 725.78 561.41 Z" fill="url(#silver-right-front-grad)" filter="url(#pole-face-soft-blur)"/>
+      <path id="pole-right-inner-3d" d="M 626.92 547.59 L 619.03 648.78 C 616.02 647.33, 613.36 645.54, 611.59 643.63 L 599.64 630.75 C 596.90 627.79, 594.99 621.96, 595.31 617.49 L 601.43 532.25 L 626.92 547.59 Z" fill="url(#silver-right-inner-grad)"/>
+    </g>
+  </g>
+  <g id="magnet-body-group" clip-path="url(#clip-magnet-body)">
+    <path id="magnet-body-base-rim" d="M 512.00 153.25 C 423.22 153.25, 363.98 198.33, 333.90 231.58 C 280.29 290.82, 269.16 362.58, 274.93 432.00 L 285.23 556.00 L 397.19 549.08 L 422.67 533.75 L 415.37 432.00 C 412.33 389.65, 415.78 370.20, 436.54 341.46 C 458.88 310.52, 495.59 304.25, 512.00 304.25 C 528.41 304.25, 565.12 310.52, 587.46 341.46 C 608.22 370.20, 611.67 389.65, 608.63 432.00 L 601.33 533.75 L 626.81 549.08 L 738.77 556.00 L 749.07 432.00 C 754.84 362.58, 743.71 290.82, 690.10 231.58 C 660.02 198.33, 600.78 153.25, 512.00 153.25 Z" fill="url(#orange-outer-rim-grad)"/>
+    <path id="magnet-body-bevel-highlight" d="M 289.09 560.19 L 278.41 431.71 C 272.72 363.21, 283.60 292.38, 336.49 233.93 C 366.14 201.17, 424.52 156.75, 512.00 156.75 C 599.48 156.75, 657.86 201.17, 687.51 233.93 C 658.32 201.67, 598.13 164.45, 512.00 164.45 C 427.41 164.45, 371.02 207.55, 342.35 239.23 C 291.03 295.94, 280.36 364.63, 285.89 431.09 L 296.17 559.60 L 289.09 560.19 Z" fill="url(#orange-bevel-hi-soft-grad)" filter="url(#orange-bevel-soft-blur)"/>
+    <path id="magnet-body-inner-bevel" d="M 512.00 259.00 C 473.51 259.00, 439.20 270.35, 408.27 307.40 C 378.97 342.48, 374.64 382.15, 378.04 425.74 L 388.14 555.15 L 397.62 554.57 L 387.51 425.00 C 384.31 383.97, 387.98 346.51, 415.56 313.48 C 444.32 279.04, 476.22 268.50, 512.00 268.50 C 547.78 268.50, 579.68 279.04, 608.44 313.48 C 636.02 346.51, 639.69 383.97, 636.49 425.00 L 626.38 554.57 L 635.86 555.15 L 645.96 425.74 C 649.36 382.15, 645.03 342.48, 615.73 307.40 C 584.80 270.35, 550.49 259.00, 512.00 259.00 Z" fill="url(#orange-inner-bevel-grad)" filter="url(#orange-bevel-soft-blur)"/>
+    <path id="magnet-body-front-face" d="M 512.00 165.75 C 427.85 165.75, 371.68 208.45, 343.16 239.97 C 292.11 296.39, 281.89 364.85, 287.38 430.96 L 298.17 560.71 L 388.14 555.15 L 378.04 425.74 C 374.64 382.15, 378.97 342.48, 408.27 307.40 C 439.20 270.35, 473.51 259.00, 512.00 259.00 C 550.49 259.00, 584.80 270.35, 615.73 307.40 C 645.03 342.48, 649.36 382.15, 645.96 425.74 L 635.86 555.15 L 725.83 560.71 L 736.62 430.96 C 742.11 364.85, 731.89 296.39, 680.84 239.97 C 652.32 208.45, 596.15 165.75, 512.00 165.75 Z" fill="url(#orange-front-face-grad)" filter="url(#orange-face-soft-blur)"/>
+    <path id="magnet-body-inner-3d" d="M 512.00 268.50 C 476.22 268.50, 444.32 279.04, 415.56 313.48 C 387.98 346.51, 384.31 383.97, 387.51 425.00 L 397.19 549.08 L 422.67 533.75 L 415.37 432.00 C 412.33 389.65, 415.78 370.20, 436.54 341.46 C 458.88 310.52, 495.59 304.25, 512.00 304.25 C 528.41 304.25, 565.12 310.52, 587.46 341.46 C 608.22 370.20, 611.67 389.65, 608.63 432.00 L 601.33 533.75 L 626.81 549.08 L 636.49 425.00 C 639.69 383.97, 636.02 346.51, 608.44 313.48 C 579.68 279.04, 547.78 268.50, 512.00 268.50 Z" fill="url(#orange-inner-3d-grad)"/>
+  </g>
+</svg>

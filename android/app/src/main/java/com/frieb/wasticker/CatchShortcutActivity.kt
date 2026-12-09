@@ -111,7 +111,7 @@ class CatchShortcutActivity : Activity() {
     val notif = builder
       .setContentTitle(CatchShortcuts.HINT_TITLE)
       .setContentText(CatchShortcuts.HINT_TEXT)
-      .setSmallIcon(R.drawable.ic_qs_sticker)
+      .setSmallIcon(R.drawable.ic_stat_magnet)
       .setColor(getColor(R.color.colorPrimary))
       .setContentIntent(pending)
       .setAutoCancel(true)

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <clipPath id="clip-button-circle">
+      <circle cx="256" cy="256" r="236"/>
+    </clipPath>
+    <linearGradient id="button-dark-rim-grad" x1="80" y1="60" x2="432" y2="452" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3E4554"/>
+      <stop offset="38%" stop-color="#272C36"/>
+      <stop offset="75%" stop-color="#171A21"/>
+      <stop offset="100%" stop-color="#0E1015"/>
+    </linearGradient>
+    <linearGradient id="button-dark-bevel-hi-grad" x1="90" y1="75" x2="365" y2="355" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#586174" stop-opacity="0.72"/>
+      <stop offset="36%" stop-color="#3A4150" stop-opacity="0.45"/>
+      <stop offset="75%" stop-color="#242933" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#1A1E26" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="button-dark-face-grad" x1="110" y1="90" x2="410" y2="435" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2A2F3A"/>
+      <stop offset="45%" stop-color="#1E222B"/>
+      <stop offset="100%" stop-color="#14171E"/>
+    </linearGradient>
+    <linearGradient id="magnet-dark-accent-grad" x1="150" y1="140" x2="360" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF893B"/>
+      <stop offset="45%" stop-color="#FF6D22"/>
+      <stop offset="100%" stop-color="#F64F12"/>
+    </linearGradient>
+    <filter id="button-face-soft-blur" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5.5"/>
+    </filter>
+    <filter id="button-bevel-soft-blur" x="-15%" y="-15%" width="130%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="4.0"/>
+    </filter>
+    <filter id="symbol-glow-blur" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <g id="round-button-background" clip-path="url(#clip-button-circle)">
+    <circle id="button-base-rim" cx="256" cy="256" r="236" fill="url(#button-dark-rim-grad)"/>
+    <circle id="button-bevel-highlight" cx="256" cy="256" r="228" fill="url(#button-dark-bevel-hi-grad)" filter="url(#button-bevel-soft-blur)"/>
+    <circle id="button-front-face" cx="256" cy="256" r="218" fill="url(#button-dark-face-grad)" filter="url(#button-face-soft-blur)"/>
+  </g>
+  <g id="magnet-symbol-group">
+    <path id="magnet-symbol-ambient-glow" d="M 162.58 169.58 C 207.10 125.06, 279.28 125.06, 323.80 169.58 L 408.65 254.43 C 415.68 261.46, 415.68 272.86, 408.65 279.88 L 381.78 306.75 C 377.09 311.44, 369.49 311.44, 364.81 306.75 L 275.71 217.66 C 257.75 199.70, 228.62 199.70, 210.66 217.66 C 192.70 235.62, 192.70 264.75, 210.66 282.71 L 299.75 371.81 C 304.44 376.49, 304.44 384.09, 299.75 388.78 L 272.88 415.65 C 265.86 422.68, 254.46 422.68, 247.43 415.65 L 162.58 330.80 C 118.06 286.28, 118.06 214.10, 162.58 169.58 Z" fill="#FF681F" fill-opacity="0.22" filter="url(#symbol-glow-blur)"/>
+    <g id="magnet-pole-tips">
+      <path id="magnet-tip-left" d="M 209.60 370.82 L 257.68 322.74 L 299.75 364.81 C 304.44 369.49, 304.44 377.09, 299.75 381.78 L 272.88 408.65 C 265.86 415.68, 254.46 415.68, 247.43 408.65 L 209.60 370.82 Z" fill="url(#magnet-dark-accent-grad)" fill-opacity="0.46"/>
+      <path id="magnet-tip-right" d="M 322.74 257.68 L 370.82 209.60 L 408.65 247.43 C 415.68 254.46, 415.68 265.86, 408.65 272.88 L 381.78 299.75 C 377.09 304.44, 369.49 304.44, 364.81 299.75 L 322.74 257.68 Z" fill="url(#magnet-dark-accent-grad)" fill-opacity="0.46"/>
+    </g>
+    <path id="magnet-body-orange" d="M 162.58 162.58 C 207.10 118.06, 279.28 118.06, 323.80 162.58 L 371.88 210.66 L 323.80 258.74 L 275.71 210.66 C 257.75 192.70, 228.62 192.70, 210.66 210.66 C 192.70 228.62, 192.70 257.75, 210.66 275.71 L 258.74 323.80 L 210.66 371.88 L 162.58 323.80 C 118.06 279.28, 118.06 207.10, 162.58 162.58 Z" fill="url(#magnet-dark-accent-grad)"/>
+  </g>
+</svg>

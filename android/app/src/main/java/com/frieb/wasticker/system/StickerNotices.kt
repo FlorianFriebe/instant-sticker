@@ -53,7 +53,7 @@ internal object StickerNotices {
       builder
         .setContentTitle("Sticker fertig")
         .setContentText(doneText(packName))
-        .setSmallIcon(R.drawable.ic_qs_sticker)
+        .setSmallIcon(R.drawable.ic_stat_magnet)
         .setColor(context.getColor(R.color.colorPrimary))
         .setContentIntent(pending)
         .setAutoCancel(true)

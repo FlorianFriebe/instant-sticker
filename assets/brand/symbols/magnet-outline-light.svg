@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <g id="magnet-symbol-45deg">
+    <g id="magnet-pole-tips-tint">
+      <path id="pole-tip-left-tint" d="M 212.90 368.47 L 255.33 326.04 L 292.45 363.16 C 296.94 367.65, 296.94 374.93, 292.45 379.43 L 269.47 402.41 C 263.22 408.66, 253.09 408.66, 246.84 402.41 L 212.90 368.47 Z" fill="#FFFFFF" fill-opacity="0.18"/>
+      <path id="pole-tip-right-tint" d="M 326.04 255.33 L 368.47 212.90 L 402.41 246.84 C 408.66 253.09, 408.66 263.22, 402.41 269.47 L 379.43 292.45 C 374.93 296.94, 367.65 296.94, 363.16 292.45 L 326.04 255.33 Z" fill="#FFFFFF" fill-opacity="0.18"/>
+    </g>
+    <g id="magnet-white-contour">
+      <path id="magnet-outline" d="M 163.40 163.40 C 206.36 120.45, 276.01 120.45, 318.97 163.40 L 402.41 246.84 C 408.66 253.09, 408.66 263.22, 402.41 269.47 L 379.43 292.45 C 374.93 296.94, 367.65 296.94, 363.16 292.45 L 276.54 205.83 C 257.02 186.30, 225.36 186.30, 205.83 205.83 C 186.30 225.36, 186.30 257.02, 205.83 276.54 L 292.45 363.16 C 296.94 367.65, 296.94 374.93, 292.45 379.43 L 269.47 402.41 C 263.22 408.66, 253.09 408.66, 246.84 402.41 L 163.40 318.97 C 120.45 276.01, 120.45 206.36, 163.40 163.40 Z" stroke="#FFFFFF" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/>
+      <path id="magnet-pole-divider-left" d="M 212.90 368.47 L 255.33 326.04" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+      <path id="magnet-pole-divider-right" d="M 326.04 255.33 L 368.47 212.90" stroke="#FFFFFF" stroke-width="17" stroke-linecap="round"/>
+    </g>
+  </g>
+</svg>

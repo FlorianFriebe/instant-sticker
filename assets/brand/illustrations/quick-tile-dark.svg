@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" fill="none">
+  <defs>
+    <linearGradient id="qs-hero-orange-grad" x1="68" y1="214" x2="308" y2="314" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8334"/>
+      <stop offset="48%" stop-color="#FF681F"/>
+      <stop offset="100%" stop-color="#EE440C"/>
+    </linearGradient>
+    <filter id="qs-panel-shadow" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+    <filter id="qs-hero-glow" x="-20%" y="-40%" width="140%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <g id="quick-settings-panel">
+    <rect id="panel-shadow" x="36" y="34" width="568" height="320" rx="44" fill="#000000" fill-opacity="0.45" filter="url(#qs-panel-shadow)"/>
+    <rect id="panel-container" x="36" y="24" width="568" height="320" rx="44" fill="#171A21" stroke="#282D38" stroke-width="2"/>
+    <g id="panel-status-header">
+      <rect id="status-time-pill" x="72" y="52" width="54" height="10" rx="5" fill="#3A4150"/>
+      <rect id="status-handle-pill" x="292" y="46" width="56" height="6" rx="3" fill="#3A4150" fill-opacity="0.7"/>
+      <circle id="status-dot-1" cx="526" cy="57" r="5" fill="#3A4150"/>
+      <circle id="status-dot-2" cx="544" cy="57" r="5" fill="#3A4150"/>
+      <rect id="status-battery" x="556" y="52" width="16" height="10" rx="3" fill="#3A4150"/>
+    </g>
+    <g id="tile-wifi">
+      <rect id="tile-wifi-bg" x="64" y="88" width="248" height="102" rx="51" fill="#232833"/>
+      <g id="icon-wifi">
+        <path d="M 96 134 C 104.5 126.5, 119.5 126.5, 128 134" stroke="#9AA3B2" stroke-width="3.6" stroke-linecap="round"/>
+        <path d="M 101.5 141 C 107.2 136.0, 116.8 136.0, 122.5 141" stroke="#9AA3B2" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="112" cy="148.5" r="3" fill="#9AA3B2"/>
+      </g>
+      <rect x="148" y="127" width="88" height="10" rx="5" fill="#565F70"/>
+      <rect x="148" y="145" width="56" height="8" rx="4" fill="#39404E"/>
+    </g>
+    <g id="tile-bluetooth">
+      <rect id="tile-bluetooth-bg" x="328" y="88" width="248" height="102" rx="51" fill="#232833"/>
+      <path id="icon-bluetooth" d="M 368 130 L 384 146 L 376 154 L 376 124 L 384 132 L 368 148" stroke="#9AA3B2" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="412" y="127" width="96" height="10" rx="5" fill="#565F70"/>
+      <rect x="412" y="145" width="64" height="8" rx="4" fill="#39404E"/>
+    </g>
+    <g id="tile-instant-sticker-hero">
+      <rect id="tile-hero-glow" x="68" y="220" width="240" height="96" rx="48" fill="#FF681F" fill-opacity="0.34" filter="url(#qs-hero-glow)"/>
+      <rect id="tile-hero-bg" x="64" y="212" width="248" height="102" rx="51" fill="url(#qs-hero-orange-grad)"/>
+      <g id="icon-instant-sticker">
+        <path id="hero-magnet-tip-l" d="M 105.73 277.53 L 111.67 271.59 L 117.19 277.11 C 117.77 277.69, 117.77 278.64, 117.19 279.23 L 113.86 282.55 C 113.00 283.41, 111.61 283.41, 110.75 282.55 L 105.73 277.53 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+        <path id="hero-magnet-tip-r" d="M 119.59 263.67 L 125.53 257.73 L 130.55 262.75 C 131.41 263.61, 131.41 265.00, 130.55 265.86 L 127.23 269.19 C 126.64 269.77, 125.69 269.77, 125.11 269.19 L 119.59 263.67 Z" fill="#FFFFFF" fill-opacity="0.52"/>
+        <path id="hero-magnet-body" d="M 100.29 252.29 C 105.75 246.82, 114.62 246.82, 120.09 252.29 L 126.02 258.23 L 120.09 264.17 L 114.15 258.23 C 111.96 256.04, 108.41 256.04, 106.23 258.23 C 104.04 260.41, 104.04 263.96, 106.23 266.15 L 112.17 272.09 L 106.23 278.02 L 100.29 272.09 C 94.82 266.62, 94.82 257.75, 100.29 252.29 Z" fill="#FFFFFF"/>
+      </g>
+      <rect id="hero-label-primary" x="148" y="250" width="112" height="11" rx="5.5" fill="#FFFFFF" fill-opacity="0.96"/>
+      <rect id="hero-label-secondary" x="148" y="269" width="72" height="8" rx="4" fill="#FFFFFF" fill-opacity="0.56"/>
+      <circle id="hero-active-ring" cx="284" cy="263" r="6" fill="#FFFFFF" fill-opacity="0.92"/>
+    </g>
+    <g id="tile-flashlight">
+      <rect id="tile-flashlight-bg" x="328" y="212" width="248" height="102" rx="51" fill="#232833"/>
+      <g id="icon-flashlight">
+        <path d="M 368 250 L 384 250 L 381 258 L 381 277 C 381 278.5, 379.5 280, 378 280 L 374 280 C 372.5 280, 371 278.5, 371 277 L 371 258 Z" stroke="#9AA3B2" stroke-width="3.2" stroke-linejoin="round"/>
+        <path d="M 376 263 L 376 268" stroke="#9AA3B2" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <rect x="412" y="251" width="90" height="10" rx="5" fill="#565F70"/>
+      <rect x="412" y="269" width="48" height="8" rx="4" fill="#39404E"/>
+    </g>
+  </g>
+</svg>

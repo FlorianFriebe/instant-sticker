@@ -91,7 +91,7 @@ internal object SystemCalls {
       return
     }
     val component = ComponentName(context, StickerQuickTileService::class.java)
-    val icon = Icon.createWithResource(context, R.drawable.ic_qs_sticker)
+    val icon = Icon.createWithResource(context, R.drawable.ic_magnet)
     sbm.requestAddTileService(
       component,
       "Sticker-Fang",

@@ -148,7 +148,7 @@ class StickerExportService : Service() {
       return builder
         .setContentTitle("Sticker wird erstellt")
         .setContentText(if (percent > 0) "$percent %" else "Einen Moment …")
-        .setSmallIcon(R.drawable.ic_qs_sticker)
+        .setSmallIcon(R.drawable.ic_stat_magnet)
         .setColor(context.getColor(R.color.colorPrimary))
         .setProgress(100, percent, percent <= 0)
         .setOngoing(true)
