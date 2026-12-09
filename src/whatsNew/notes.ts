@@ -361,4 +361,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-09',
     items: ['Sync: auf zwei Geräten geändertes Pack behält alle Sticker beider Seiten'],
   },
+  {
+    id: 48,
+    date: '2026-12-09',
+    items: [
+      'Neu: Mülleimer unter den Packs, Gelöschtes 30 Tage lang zurückholen',
+      'Gilt für ganze Packs und einzelne Sticker, auf allen Geräten',
+    ],
+  },
 ];

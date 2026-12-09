@@ -57,6 +57,8 @@ interface PackListViewProps {
   active: boolean;
   /** Header "+": ways to start a sticker; the sheet adds "Neues Pack" on top. */
   stickerSources: NewStickerSource[];
+  /** Below the packs (the "Mülleimer" row). */
+  footer?: React.ReactNode;
   /** Order of the packs (they come sorted) and changing it. */
   sort: PackSort;
   onSort: (sort: PackSort) => void;
@@ -94,6 +96,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   currentId = null,
   columns = 2,
   inCard,
+  footer,
 }) => {
   const { colors } = useTheme();
   const [sorting, setSorting] = useState(false);
@@ -207,7 +210,10 @@ export const PackListView: React.FC<PackListViewProps> = ({
           <SkeletonPackCards count={SKELETON_CARDS} />
         </View>
       ) : packs.length === 0 ? (
-        <EmptyPacks onCreate={state.openCreating} />
+        <View>
+          <EmptyPacks onCreate={state.openCreating} />
+          <View style={styles.list}>{footer}</View>
+        </View>
       ) : (
         <GestureDetector gesture={dragSelect.gesture}>
           <ScrollView
@@ -263,6 +269,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
                 </Animated.View>
               ))}
             </LayoutAnimationConfig>
+            {footer}
           </ScrollView>
         </GestureDetector>
       )}

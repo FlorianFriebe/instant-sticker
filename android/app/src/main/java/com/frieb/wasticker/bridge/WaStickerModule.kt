@@ -25,6 +25,7 @@ import com.frieb.wasticker.media.StillFrame
 import com.frieb.wasticker.media.SubjectCutout
 import com.frieb.wasticker.packs.IncomingPack
 import com.frieb.wasticker.packs.PackShare
+import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerShare
 import com.frieb.wasticker.packs.deleteSticker
@@ -330,6 +331,30 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun deleteSticker(packIdentifier: String, fileName: String, promise: Promise) = async(promise, "DEL_ERR") {
     PackCalls.serializePacks(reactContext, StickerPackStore.deleteSticker(reactContext, packIdentifier, fileName))
+  }
+
+  /** "Mülleimer": deleted packs and stickers of the last 30 days, newest first. */
+  @ReactMethod
+  fun getTrash(promise: Promise) = async(promise, "TRASH_ERR") { TrashCalls.list(reactContext) }
+
+  /** Puts a trash item back; resolves all packs. */
+  @ReactMethod
+  fun restoreFromTrash(id: String, promise: Promise) = async(promise, "TRASH_ERR") {
+    PackTrash.restore(reactContext, id)
+    PackCalls.allPacks(reactContext)
+  }
+
+  /** Deletes one trash item for good; resolves the new trash list. */
+  @ReactMethod
+  fun deleteFromTrash(id: String, promise: Promise) = async(promise, "TRASH_ERR") {
+    PackTrash.delete(reactContext, id)
+    TrashCalls.list(reactContext)
+  }
+
+  @ReactMethod
+  fun emptyTrash(promise: Promise) = async(promise, "TRASH_ERR") {
+    PackTrash.empty(reactContext)
+    TrashCalls.list(reactContext)
   }
 
   @ReactMethod

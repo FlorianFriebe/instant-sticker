@@ -300,6 +300,23 @@ export interface StickerPackInfo {
   stickers: StickerItemInfo[];
 }
 
+/** "Mülleimer": a deleted pack or sticker, kept 30 days. */
+export interface TrashItem {
+  id: string;
+  kind: 'pack' | 'sticker';
+  /** The pack it came from (for a pack: its own identifier). */
+  packId: string;
+  packName: string;
+  animated: boolean;
+  deletedAt: number;
+  /** Whole days until it is deleted for good. */
+  daysLeft: number;
+  /** Pack only: number of stickers. */
+  stickerCount: number;
+  /** Tray icon of a pack or the sticker picture; null when missing. */
+  previewUri: string | null;
+}
+
 /** "onExportProgress" event while an animated sticker is encoded. */
 export interface ExportProgressEvent {
   /** 0–1 over the whole export. */

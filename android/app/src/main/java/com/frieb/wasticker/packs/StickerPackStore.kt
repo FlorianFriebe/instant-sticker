@@ -243,13 +243,14 @@ object StickerPackStore {
     return id
   }
 
+  /** Deletes the pack; it waits 30 days in the "Mülleimer" ([PackTrash]). */
   @Synchronized
   fun deletePack(context: Context, packId: String): List<PackRecord> {
     val packs = loadPacks(context)
-    val removed = packs.removeAll { it.identifier == packId }
-    if (removed) {
-      val dir = packDir(context, packId)
-      dir.deleteRecursively()
+    val pack = packs.firstOrNull { it.identifier == packId }
+    if (pack != null) {
+      packs.remove(pack)
+      PackTrash.putPack(context, pack, packDir(context, packId))
       savePacks(context, packs)
       notifyProviderChanged(context, packId)
     }
