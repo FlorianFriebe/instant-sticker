@@ -3,6 +3,7 @@ package com.frieb.wasticker.packs.sync
 import android.content.Context
 import com.frieb.wasticker.packs.PackArchive
 import com.frieb.wasticker.packs.PackShare
+import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerPackStore.PackRecord
 import com.frieb.wasticker.packs.StickerPackStore.StickerEntry
@@ -49,7 +50,12 @@ internal object SyncedPacks {
         StickerEntry(s.fileName, s.emojis.ifEmpty { listOf("😂") }, false, f.length(), now + i)
       }
       val keep = entries.map { it.fileName }.toSet() + "tray.png"
+      // Stickers deleted on the other device go into this device's "Mülleimer" too.
+      old?.stickers?.filter {
+        it.fileName !in keep
+      }?.forEach { PackTrash.putSticker(context, old, it, File(dir, it.fileName)) }
       dir.listFiles()?.forEach { if (it.name !in keep) it.delete() }
+      PackTrash.dropReturned(context, id, entries.map { it.fileName }.toSet())
       val tray = contents.manifest.tray?.let { contents.files[it] }
       if (tray != null) File(dir, "tray.png").writeBytes(tray)
       val record = PackRecord(

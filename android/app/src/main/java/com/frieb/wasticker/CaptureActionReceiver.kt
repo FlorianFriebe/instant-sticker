@@ -37,7 +37,7 @@ class CaptureActionReceiver : BroadcastReceiver() {
         val pending = goAsync()
         Thread {
           try {
-            StickerPackStore.deleteSticker(context, packId, fileName)
+            StickerPackStore.deleteSticker(context, packId, fileName, toTrash = false)
           } catch (_: Exception) {
           } finally {
             pending.finish()

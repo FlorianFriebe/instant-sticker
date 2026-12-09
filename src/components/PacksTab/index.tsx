@@ -18,6 +18,9 @@ import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo 
 import { GrowFromCard } from './GrowFromCard';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
+import { TrashPage } from './TrashPage';
+import { TrashRow } from './TrashRow';
+import { useTrash } from './useTrash';
 import { sortPacks } from './packSort';
 import { usePackSort } from './usePackSort';
 import { usePacksTab } from './usePacksTab';
@@ -71,6 +74,8 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   const insets = useSafeAreaInsets();
   /** Tablet across: the "Alle Packs" card beside the open pack is folded away. */
   const [folded, setFolded] = useState(false);
+  const [trashOpen, setTrashOpen] = useState(false);
+  const trash = useTrash(storedPacks, active, () => void actions.onRefresh());
   const packs = sortPacks(storedPacks, sort);
   const { width, height } = useWindowDimensions();
   const wide = width >= WIDE_WINDOW;
@@ -101,6 +106,21 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       cardVariant={inCard ? 'side' : wide ? 'tall' : 'row'}
       currentId={inCard ? (state.activePack?.identifier ?? null) : null}
       inCard={inCard}
+      footer={
+        inCard ? null : (
+          <>
+            <TrashRow count={trash.items.length} onPress={() => setTrashOpen(true)} />
+            <TrashPage
+              visible={trashOpen}
+              items={trash.items}
+              onClose={() => setTrashOpen(false)}
+              onRestore={(id) => void trash.restore(id)}
+              onDelete={(id) => void trash.remove(id)}
+              onEmpty={() => void trash.empty()}
+            />
+          </>
+        )
+      }
     />
   );
 

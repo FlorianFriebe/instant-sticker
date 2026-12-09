@@ -5,6 +5,7 @@ import type {
   ShareFormat,
   ShareTarget,
   StickerPackInfo,
+  TrashItem,
 } from '../../types';
 import { NativeWaSticker, requireNative } from './nativeModule';
 
@@ -55,6 +56,25 @@ export const packsBridge = {
     fileName: string
   ): Promise<StickerPackInfo[]> {
     return requireNative().deleteSticker(packIdentifier, fileName);
+  },
+
+  /** "Mülleimer": deleted packs and stickers of the last 30 days, newest first. */
+  async getTrash(): Promise<TrashItem[]> {
+    return requireNative().getTrash();
+  },
+
+  /** Puts a trash item back (into its pack, or a new pack); returns all packs. */
+  async restoreFromTrash(id: string): Promise<StickerPackInfo[]> {
+    return requireNative().restoreFromTrash(id);
+  },
+
+  /** Deletes one trash item for good; returns the trash. */
+  async deleteFromTrash(id: string): Promise<TrashItem[]> {
+    return requireNative().deleteFromTrash(id);
+  },
+
+  async emptyTrash(): Promise<TrashItem[]> {
+    return requireNative().emptyTrash();
   },
 
   async openWhatsApp(): Promise<boolean> {

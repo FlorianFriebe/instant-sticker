@@ -177,16 +177,21 @@ fun StickerPackStore.reorderStickers(
   return@synchronized packs
 }
 
-fun StickerPackStore.deleteSticker(context: Context, packId: String, fileName: String): List<PackRecord> = synchronized(
-  this
-) {
+/** Deletes a sticker; it waits 30 days in the "Mülleimer" unless [toTrash] is false (Express-Fang "Rückgängig"). */
+fun StickerPackStore.deleteSticker(
+  context: Context,
+  packId: String,
+  fileName: String,
+  toTrash: Boolean = true
+): List<PackRecord> = synchronized(this) {
   val packs = loadPacks(context)
   val pack = packs.firstOrNull { it.identifier == packId } ?: return@synchronized packs
   val dir = packDir(context, pack.identifier)
   val idx = pack.stickers.indexOfFirst { it.fileName == fileName }
   if (idx >= 0) {
     val removed = pack.stickers.removeAt(idx)
-    File(dir, removed.fileName).delete()
+    val file = File(dir, removed.fileName)
+    if (toTrash) PackTrash.putSticker(context, pack, removed, file) else file.delete()
     ensurePackIntegrity(context, pack)
     pack.imageDataVersion += 1L
     savePacks(context, packs)

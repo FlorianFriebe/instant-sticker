@@ -281,6 +281,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones); tap opens the large view, in the action mode it selects.
 - `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
+- `TrashPage.tsx` – "Mülleimer": full page with every deleted pack and sticker of the last 30 days.
+- `TrashRow.tsx` – "Mülleimer (3)" under the pack overview; only there while something is in the trash.
 - `UndoBar.tsx` – Floating bar after a delete: countdown ring, message and "Rückgängig".
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.
@@ -291,6 +293,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `reorderMath.ts` – "Reihenfolge": moves `moving` (in their current order) in front of `target`, or to the end when `target` is null.
 - `sharedStyles.ts` – Layout shared by the pack list, pack detail and edit views.
 - `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
+- `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
 - `usePackGridFit.ts` – Tablets and wide windows: measures the free space below the pack header so all 30 places of a pack fit as large as possible without scrolling.
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
@@ -299,6 +302,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePendingDelete.ts` – Deletes stickers with a delay so the user can undo.
 - `useReorder.ts` – "Sortieren": after picking stickers in the action mode, the next tap on a sticker puts them in front of it ("Ans Ende" puts them last).
 - `useStickerActions.ts` – Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust.
+- `useTrash.ts` – [packs] changing (something was deleted, or the sync brought it back) reloads the trash.
 
 ### `src/components/PreviewExportModal/`
 
@@ -466,6 +470,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
 - `StickerJobKey.kt` – Tells whether two sticker requests make the same sticker: the options JS sends, without the parts that only say where it goes (pack, emojis, the sticker it r…
 - `SystemCalls.kt` – System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission.
+- `TrashCalls.kt` – "Mülleimer" for the bridge: the list with pictures and days left.
 - `WaStickerModule.kt` – The React Native module "WaStickerModule": every method JS can call (see src/native/bridge/).
 - `WaStickerShareHolder.kt` – Media shared to the app (and Sticker-Fang taps) waiting until JS is ready to open them.
 
@@ -509,10 +514,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackIndexJson.kt` – The JSON format of packs_index.json (all packs and their sticker entries).
 - `PackPublisher.kt` – "Dein Name" from the settings: the creator name WhatsApp shows under every pack.
 - `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
+- `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
+- `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).
 - `WhatsAppWhitelistCheck.kt` – Asks WhatsApp (and WhatsApp Business) whether a pack is already added.
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/sync/`
