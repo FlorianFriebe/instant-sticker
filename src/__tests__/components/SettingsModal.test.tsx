@@ -27,6 +27,16 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
         onShowWhatsNew={onShowWhatsNew}
         updateCheck={null}
         onCheckUpdate={onCheckUpdate}
+        driveSync={{
+          enabled: false,
+          account: null,
+          lastSync: 0,
+          busy: false,
+          error: null,
+          connect: async () => {},
+          disconnect: async () => {},
+          syncNow: async () => {},
+        }}
       />
     </ThemeProvider>
     </GestureHandlerRootView>

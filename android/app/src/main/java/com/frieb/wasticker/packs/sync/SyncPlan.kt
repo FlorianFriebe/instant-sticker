@@ -1,0 +1,65 @@
+package com.frieb.wasticker.packs.sync
+
+/**
+ * Google-Drive-Sync: decides per pack what to do by comparing three fingerprints:
+ * this device now ([local]), the Drive copy ([remote]) and the state after the last sync ([base]).
+ * Pure function, so every case is unit tested. A pack deleted on one device becomes a
+ * tombstone in Drive and is then deleted on the others; when both sides changed the same
+ * pack, both versions are kept (the Drive version comes in as a copy).
+ */
+object SyncPlan {
+  /** A pack in the Drive index; [fingerprint] is null for a deleted pack (tombstone). */
+  data class Remote(val fingerprint: String?)
+
+  sealed class Action {
+    abstract val id: String
+
+    /** Send the local pack to Drive. */
+    data class Upload(override val id: String) : Action()
+
+    /** Replace or create the local pack with the Drive version. */
+    data class Download(override val id: String) : Action()
+
+    /** Both changed: keep the local pack, add the Drive version as a copy, then upload the local one. */
+    data class KeepBoth(override val id: String) : Action()
+
+    /** Deleted on another device: delete it here too. */
+    data class DeleteLocal(override val id: String) : Action()
+
+    /** Deleted here: delete it in Drive and leave a tombstone for the other devices. */
+    data class DeleteRemote(override val id: String) : Action()
+
+    /** Same on both sides: only remember the fingerprint as synced. */
+    data class Remember(override val id: String, val fingerprint: String) : Action()
+
+    /** Gone everywhere: forget it. */
+    data class Forget(override val id: String) : Action()
+  }
+
+  fun plan(local: Map<String, String>, remote: Map<String, Remote>, base: Map<String, String>): List<Action> {
+    val ids = (local.keys + remote.keys + base.keys).toSortedSet()
+    return ids.mapNotNull { id -> decide(id, local[id], remote[id], base[id]) }
+  }
+
+  private fun decide(id: String, l: String?, r: Remote?, b: String?): Action? {
+    val rFp = r?.fingerprint
+    return when {
+      l != null && rFp != null -> when {
+        l == rFp -> if (b == l) null else Action.Remember(id, l)
+        rFp == b -> Action.Upload(id)
+        l == b -> Action.Download(id)
+        else -> Action.KeepBoth(id)
+      }
+      // Only here: new, or the Drive copy is gone. A tombstone wins unless the pack changed here since.
+      l != null -> if (r != null && b != null && l == b) Action.DeleteLocal(id) else Action.Upload(id)
+      // Only in Drive: new from another device, or deleted here.
+      rFp != null -> when {
+        b == null -> Action.Download(id)
+        rFp == b -> Action.DeleteRemote(id)
+        else -> Action.Download(id)
+      }
+      // Neither side has it (tombstone or nothing): drop the remembered state.
+      else -> if (b != null) Action.Forget(id) else null
+    }
+  }
+}

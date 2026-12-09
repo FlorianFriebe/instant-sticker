@@ -348,4 +348,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-08',
     items: ['Sticker-Fang: sechs App-Vorschläge mit Icon, jede andere App per Suche'],
   },
+  {
+    id: 46,
+    date: '2026-12-09',
+    items: [
+      'Neu: Packs mit Google Drive abgleichen (Einstellungen → Sync)',
+      'Alle Geräte haben dieselben Packs, gespeichert in deinem eigenen Drive',
+    ],
+  },
 ];

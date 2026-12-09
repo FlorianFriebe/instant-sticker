@@ -5,13 +5,19 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
 import com.frieb.wasticker.bridge.CrashLogModule
+import com.frieb.wasticker.bridge.DriveSyncModule
 import com.frieb.wasticker.bridge.PackBackupModule
 import com.frieb.wasticker.bridge.WaStickerModule
 
-/** Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule) with React Native. */
+/** Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native. */
 class WaStickerPackage : ReactPackage {
   override fun createNativeModules(reactContext: ReactApplicationContext): List<NativeModule> =
-    listOf(WaStickerModule(reactContext), CrashLogModule(reactContext), PackBackupModule(reactContext))
+    listOf(
+      WaStickerModule(reactContext),
+      CrashLogModule(reactContext),
+      PackBackupModule(reactContext),
+      DriveSyncModule(reactContext),
+    )
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
     emptyList()

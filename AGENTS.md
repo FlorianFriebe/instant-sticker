@@ -31,6 +31,7 @@ android/app/src/main/java/com/frieb/wasticker/
   render/                    Sticker bauen: WebpStickerEngine, StickerFrameRenderer, WebpAnimMuxer, Text, Look, Kontur
   media/                     Quellen lesen und erkennen: Frames, Galerie, Zuschnitt-/Schleifen-Erkennung, Freistellen
   packs/                     Pack-Speicher (StickerPackStore, Index-JSON), Sichern, Teilen, Empfangen, Telegram
+  packs/sync/                Google-Drive-Sync (versteckter App-Ordner im Drive des Nutzers): SyncPlan entscheidet je Pack
   capture/                   „Sticker-Fang“-Regeln, Express-Fang, gespeicherte Einstellungen
   system/                    Absturz- und Hänger-Protokoll, Cache-Aufräumen, Haptik, Hinweise
 android/app/src/test/…       JVM-Unit-Tests (JUnit, Robolectric), im Paket ihrer Klasse
