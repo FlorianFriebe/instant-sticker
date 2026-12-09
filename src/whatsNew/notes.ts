@@ -369,4 +369,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Gilt für ganze Packs und einzelne Sticker, auf allen Geräten',
     ],
   },
+  {
+    id: 49,
+    date: '2026-12-09',
+    items: [
+      'Neues App-Icon: der Magnet, passend in Hell und Dunkel',
+      'Sticker-Fang, Kachel und Benachrichtigungen zeigen jetzt den Magneten',
+    ],
+  },
 ];

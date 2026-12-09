@@ -50,7 +50,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/CreateTab/`
 
 - `CaptureInbox.tsx` – Card with the screenshots/recordings caught by "Sticker-Fang" (up to 2 rows).
-- `EmptyState.tsx` – Centered illustration (three tilted cards) with title, text and one button.
+- `EmptyState.tsx` – Centered illustration (sticker with the magnet) with title, text and one button.
 - `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
 - `GalleryFilterBar.tsx` – One row like a phone gallery: the kind of media as chips that scroll sideways, and (on the main page) a fixed filter button on the right for the time range a…
 - `GalleryFilterSheet.tsx` – Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order.
@@ -368,7 +368,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
 - `SideHandle.tsx` – Vertical handle on the inner edge of a tablet side panel (editor tools, pack list): a small white tab fixed to the panel, half over the image.
 - `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
-- `StickerFangIcon.tsx` – Sticker-Fang symbol (S2): a sticker with a peeled corner and a lightning bolt.
+- `StickerFangIcon.tsx` – Sticker-Fang symbol: the magnet tilted by 45°, filled or as an outline.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).

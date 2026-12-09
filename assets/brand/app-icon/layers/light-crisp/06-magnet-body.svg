@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="orange-outer-bevel-grad" x1="278" y1="154" x2="742" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FB8D45"/>
+      <stop offset="5%" stop-color="#FFB478"/>
+      <stop offset="35%" stop-color="#FF9751"/>
+      <stop offset="64%" stop-color="#F66723"/>
+      <stop offset="86%" stop-color="#DD3F0E"/>
+      <stop offset="100%" stop-color="#C63109"/>
+    </linearGradient>
+    <linearGradient id="orange-inner-3d-grad" x1="512" y1="268" x2="512" y2="548" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#AD2517"/>
+      <stop offset="14%" stop-color="#CE3F24"/>
+      <stop offset="32%" stop-color="#C4351F"/>
+      <stop offset="72%" stop-color="#BA2E19"/>
+      <stop offset="100%" stop-color="#AB2515"/>
+    </linearGradient>
+    <linearGradient id="orange-inner-bevel-grad" x1="392" y1="420" x2="634" y2="420" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E64912"/>
+      <stop offset="56%" stop-color="#EC5117"/>
+      <stop offset="76%" stop-color="#F66B2B"/>
+      <stop offset="90%" stop-color="#FF8E50"/>
+      <stop offset="100%" stop-color="#FF9A5E"/>
+    </linearGradient>
+    <linearGradient id="orange-front-face-grad" x1="360" y1="175" x2="670" y2="550" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7D2E"/>
+      <stop offset="38%" stop-color="#FF681F"/>
+      <stop offset="78%" stop-color="#FB5214"/>
+      <stop offset="100%" stop-color="#F2480E"/>
+    </linearGradient>
+  </defs>
+  <g id="magnet-body-group">
+    <path id="magnet-body-base-bevel" d="M 512.00 153.25 C 423.22 153.25, 363.98 198.33, 333.90 231.58 C 280.29 290.82, 269.16 362.58, 274.93 432.00 L 285.23 556.00 L 397.19 549.08 L 422.67 533.75 L 415.37 432.00 C 412.33 389.65, 415.78 370.20, 436.54 341.46 C 458.88 310.52, 495.59 304.25, 512.00 304.25 C 528.41 304.25, 565.12 310.52, 587.46 341.46 C 608.22 370.20, 611.67 389.65, 608.63 432.00 L 601.33 533.75 L 626.81 549.08 L 738.77 556.00 L 749.07 432.00 C 754.84 362.58, 743.71 290.82, 690.10 231.58 C 660.02 198.33, 600.78 153.25, 512.00 153.25 Z" fill="url(#orange-outer-bevel-grad)"/>
+    <path id="magnet-body-inner-3d" d="M 512.00 268.50 C 476.22 268.50, 444.32 279.04, 415.56 313.48 C 387.98 346.51, 384.31 383.97, 387.51 425.00 L 397.19 549.08 L 422.67 533.75 L 415.37 432.00 C 412.33 389.65, 415.78 370.20, 436.54 341.46 C 458.88 310.52, 495.59 304.25, 512.00 304.25 C 528.41 304.25, 565.12 310.52, 587.46 341.46 C 608.22 370.20, 611.67 389.65, 608.63 432.00 L 601.33 533.75 L 626.81 549.08 L 636.49 425.00 C 639.69 383.97, 636.02 346.51, 608.44 313.48 C 579.68 279.04, 547.78 268.50, 512.00 268.50 Z" fill="url(#orange-inner-3d-grad)"/>
+    <path id="magnet-body-inner-bevel" d="M 512.00 259.00 C 473.51 259.00, 439.20 270.35, 408.27 307.40 C 378.97 342.48, 374.64 382.15, 378.04 425.74 L 387.71 549.67 L 397.19 549.08 L 387.51 425.00 C 384.31 383.97, 387.98 346.51, 415.56 313.48 C 444.32 279.04, 476.22 268.50, 512.00 268.50 C 547.78 268.50, 579.68 279.04, 608.44 313.48 C 636.02 346.51, 639.69 383.97, 636.49 425.00 L 626.81 549.08 L 636.29 549.67 L 645.96 425.74 C 649.36 382.15, 645.03 342.48, 615.73 307.40 C 584.80 270.35, 550.49 259.00, 512.00 259.00 Z" fill="url(#orange-inner-bevel-grad)"/>
+    <path id="magnet-body-front-face" d="M 512.00 165.75 C 427.85 165.75, 371.68 208.45, 343.16 239.97 C 292.11 296.39, 281.89 364.85, 287.38 430.96 L 297.71 555.23 L 387.71 549.67 L 378.04 425.74 C 374.64 382.15, 378.97 342.48, 408.27 307.40 C 439.20 270.35, 473.51 259.00, 512.00 259.00 C 550.49 259.00, 584.80 270.35, 615.73 307.40 C 645.03 342.48, 649.36 382.15, 645.96 425.74 L 636.29 549.67 L 726.29 555.23 L 736.62 430.96 C 742.11 364.85, 731.89 296.39, 680.84 239.97 C 652.32 208.45, 596.15 165.75, 512.00 165.75 Z" fill="url(#orange-front-face-grad)"/>
+  </g>
+</svg>

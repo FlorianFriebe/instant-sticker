@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="108" height="108" viewBox="0 0 108 108" fill="none">
+  <defs>
+    <filter id="mat-shadow-ambient-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="2.016" />
+    </filter>
+    <filter id="mat-shadow-curl-soft-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.728" />
+    </filter>
+    <filter id="mat-shadow-contact-blur" x="-50%" y="-50%" width="200%" height="200%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.648" />
+    </filter>
+    <linearGradient id="mat-curl-underside-dark-grad" x1="56.09" y1="69.98" x2="56.09" y2="77.76" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6A7483" />
+      <stop offset="32%" stop-color="#4B5361" />
+      <stop offset="70%" stop-color="#1E232B" />
+      <stop offset="100%" stop-color="#14171D" />
+    </linearGradient>
+    <linearGradient id="mat-edge-wall-dark-grad" x1="26.41" y1="72.43" x2="81.59" y2="72.43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#222730" />
+      <stop offset="25%" stop-color="#282E38" />
+      <stop offset="35%" stop-color="#3E4654" />
+      <stop offset="45%" stop-color="#788394" />
+      <stop offset="54%" stop-color="#9BA6B8" />
+      <stop offset="64%" stop-color="#626C7C" />
+      <stop offset="74%" stop-color="#2F3541" />
+      <stop offset="84%" stop-color="#242933" />
+      <stop offset="100%" stop-color="#1F242D" />
+    </linearGradient>
+    <linearGradient id="mat-surface-dark-grad" x1="29.38" y1="54.43" x2="78.34" y2="72.07" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#4A5260" />
+      <stop offset="46%" stop-color="#3A414D" />
+      <stop offset="100%" stop-color="#2C313B" />
+    </linearGradient>
+    <filter id="pole-shadow-blur" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.080" />
+    </filter>
+    <clipPath id="clip-pole-left">
+      <path d="M 37.66 57.64 L 45.73 57.14 L 47.56 56.03 L 48.00 62.17 C 48.02 62.49, 47.89 62.91, 47.69 63.13 L 46.83 64.05 C 46.54 64.37, 45.91 64.64, 45.41 64.67 L 39.61 65.02 C 38.87 65.06, 38.23 64.51, 38.17 63.77 L 37.66 57.64 Z" />
+    </clipPath>
+    <clipPath id="clip-pole-right">
+      <path d="M 70.34 57.64 L 69.83 63.77 C 69.77 64.51, 69.13 65.06, 68.39 65.02 L 62.59 64.67 C 62.09 64.64, 61.46 64.37, 61.17 64.05 L 60.31 63.13 C 60.11 62.91, 59.98 62.49, 60.00 62.17 L 60.44 56.03 L 62.27 57.14 L 70.34 57.64 Z" />
+    </clipPath>
+    <filter id="pole-top-miter-blur" x="-25%" y="-40%" width="150%" height="180%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.101" />
+    </filter>
+    <filter id="pole-face-soft-blur" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.144" />
+    </filter>
+    <filter id="pole-hi-soft-blur" x="-60%" y="-25%" width="220%" height="150%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.166" />
+    </filter>
+    <linearGradient id="silver-left-bevel-grad" x1="37.73" y1="60.55" x2="44.14" y2="64.80" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CDD2DA" />
+      <stop offset="35%" stop-color="#BCC2CC" />
+      <stop offset="72%" stop-color="#A3AAB5" />
+      <stop offset="100%" stop-color="#8B929E" />
+    </linearGradient>
+    <linearGradient id="silver-left-top-bevel-grad" x1="37.73" y1="57.74" x2="45.72" y2="57.24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D4D9E1" stop-opacity="0.78" />
+      <stop offset="12%" stop-color="#F4F6FA" stop-opacity="0.96" />
+      <stop offset="68%" stop-color="#E9ECF1" stop-opacity="0.90" />
+      <stop offset="92%" stop-color="#CFD5DE" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#B0B7C2" stop-opacity="0.0" />
+    </linearGradient>
+    <linearGradient id="silver-left-hi-soft-grad" x1="38.38" y1="57.67" x2="39.10" y2="64.22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F7F9FC" stop-opacity="0.96" />
+      <stop offset="78%" stop-color="#EEF1F6" stop-opacity="0.90" />
+      <stop offset="100%" stop-color="#D5DBE3" stop-opacity="0.40" />
+    </linearGradient>
+    <linearGradient id="silver-left-front-grad" x1="39.10" y1="57.89" x2="45.07" y2="64.22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D6DAE1" />
+      <stop offset="50%" stop-color="#C9CED6" />
+      <stop offset="100%" stop-color="#BCC2CB" />
+    </linearGradient>
+    <linearGradient id="silver-left-inner-grad" x1="45.79" y1="56.59" x2="47.95" y2="63.43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#737985" />
+      <stop offset="55%" stop-color="#858C99" />
+      <stop offset="100%" stop-color="#969DA9" />
+    </linearGradient>
+    <linearGradient id="silver-right-bevel-grad" x1="61.92" y1="60.19" x2="69.34" y2="64.15" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BFC5CE" />
+      <stop offset="45%" stop-color="#A1A8B3" />
+      <stop offset="100%" stop-color="#878E99" />
+    </linearGradient>
+    <linearGradient id="silver-right-top-bevel-grad" x1="62.28" y1="57.24" x2="70.27" y2="57.74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5F7FA" stop-opacity="0.96" />
+      <stop offset="16%" stop-color="#E9ECF1" stop-opacity="0.92" />
+      <stop offset="78%" stop-color="#D3D8E0" stop-opacity="0.72" />
+      <stop offset="93%" stop-color="#AEB5C0" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#969DA8" stop-opacity="0.0" />
+    </linearGradient>
+    <linearGradient id="silver-right-hi-soft-grad" x1="62.21" y1="57.67" x2="61.92" y2="64.08" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F6F8FB" stop-opacity="0.96" />
+      <stop offset="76%" stop-color="#ECEFF4" stop-opacity="0.88" />
+      <stop offset="100%" stop-color="#C3C9D3" stop-opacity="0.22" />
+    </linearGradient>
+    <linearGradient id="silver-right-front-grad" x1="62.93" y1="57.89" x2="68.98" y2="64.22" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CACFD7" />
+      <stop offset="50%" stop-color="#BDC3CC" />
+      <stop offset="100%" stop-color="#B0B6C0" />
+    </linearGradient>
+    <linearGradient id="silver-right-inner-grad" x1="62.21" y1="56.59" x2="60.05" y2="63.43" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7B818E" />
+      <stop offset="55%" stop-color="#8C93A0" />
+      <stop offset="100%" stop-color="#9CA3AF" />
+    </linearGradient>
+    <clipPath id="clip-magnet-body">
+      <path d="M 54.00 28.75 C 47.61 28.75, 43.34 31.99, 41.18 34.39 C 37.32 38.65, 36.52 43.82, 36.93 48.82 L 37.67 57.74 L 45.73 57.25 L 47.57 56.14 L 47.04 48.82 C 46.82 45.77, 47.07 44.37, 48.57 42.30 C 50.18 40.07, 52.82 39.62, 54.00 39.62 C 55.18 39.62, 57.82 40.07, 59.43 42.30 C 60.93 44.37, 61.18 45.77, 60.96 48.82 L 60.43 56.14 L 62.27 57.25 L 70.33 57.74 L 71.07 48.82 C 71.48 43.82, 70.68 38.65, 66.82 34.39 C 64.66 31.99, 60.39 28.75, 54.00 28.75 Z" />
+    </clipPath>
+    <filter id="orange-bevel-soft-blur" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.166" />
+    </filter>
+    <filter id="orange-face-soft-blur" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="0.180" />
+    </filter>
+    <linearGradient id="orange-outer-rim-grad" x1="37.15" y1="28.80" x2="70.56" y2="53.14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8C42" />
+      <stop offset="38%" stop-color="#FF7B2E" />
+      <stop offset="68%" stop-color="#EF5415" />
+      <stop offset="88%" stop-color="#D73B0B" />
+      <stop offset="100%" stop-color="#BE2B06" />
+    </linearGradient>
+    <linearGradient id="orange-bevel-hi-soft-grad" x1="39.46" y1="29.23" x2="64.66" y2="52.27" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFC792" stop-opacity="0.96" />
+      <stop offset="36%" stop-color="#FFAC6A" stop-opacity="0.90" />
+      <stop offset="72%" stop-color="#FF8E4C" stop-opacity="0.65" />
+      <stop offset="100%" stop-color="#FF7C38" stop-opacity="0.0" />
+    </linearGradient>
+    <linearGradient id="orange-inner-3d-grad" x1="54.00" y1="37.01" x2="54.00" y2="57.17" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9A1E11" />
+      <stop offset="14%" stop-color="#BF351C" />
+      <stop offset="32%" stop-color="#B62D17" />
+      <stop offset="72%" stop-color="#A92513" />
+      <stop offset="100%" stop-color="#961D0F" />
+    </linearGradient>
+    <linearGradient id="orange-inner-bevel-grad" x1="45.36" y1="47.95" x2="62.78" y2="47.95" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EC5015" />
+      <stop offset="56%" stop-color="#F2581A" />
+      <stop offset="76%" stop-color="#FA702E" />
+      <stop offset="90%" stop-color="#FF9052" />
+      <stop offset="100%" stop-color="#FF9B5E" />
+    </linearGradient>
+    <linearGradient id="orange-front-face-grad" x1="43.06" y1="30.31" x2="65.38" y2="57.31" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF8536" />
+      <stop offset="38%" stop-color="#FF6D22" />
+      <stop offset="78%" stop-color="#FC5615" />
+      <stop offset="100%" stop-color="#F2490D" />
+    </linearGradient>
+  </defs>
+  <g id="mat-shadow">
+    <path id="mat-shadow-ambient" d="M 50.93 53.57 C 53.02 52.52, 54.98 52.52, 57.07 53.57 L 78.37 64.25 C 80.48 65.31, 81.55 66.42, 81.56 67.51 L 81.56 68.26 C 81.56 69.09, 80.94 69.89, 79.69 70.64 L 70.15 75.80 C 62.87 78.01, 50.11 79.44, 42.55 78.78 L 28.31 70.64 C 27.06 69.89, 26.44 69.09, 26.44 68.26 L 26.44 67.51 C 26.45 66.42, 27.52 65.31, 29.63 64.25 L 50.93 53.57 Z" fill="#020306" fill-opacity="0.58" filter="url(#mat-shadow-ambient-blur)" />
+    <path id="mat-shadow-curl-spread" d="M 39.69 76.93 C 44.47 80.17, 51.18 77.84, 56.77 77.63 C 62.48 76.70, 68.78 77.08, 73.49 73.80 C 68.64 77.92, 63.29 80.87, 57.13 81.85 C 50.53 82.66, 44.54 80.93, 39.69 76.93 Z" fill="#000103" fill-opacity="0.68" filter="url(#mat-shadow-curl-soft-blur)" />
+    <path id="mat-shadow-curl-contact" d="M 39.69 75.78 C 44.47 79.02, 51.18 76.69, 56.77 76.48 C 62.48 75.55, 68.78 75.93, 73.49 72.65 C 68.64 76.77, 63.29 79.72, 57.13 80.69 C 50.53 81.50, 44.54 79.78, 39.69 75.78 Z" fill="#000000" fill-opacity="0.55" filter="url(#mat-shadow-contact-blur)" />
+  </g>
+  <g id="mat-group">
+    <path id="mat-curl-underside" d="M 42.55 77.34 C 43.40 77.52, 44.39 77.50, 45.95 77.23 C 50.33 76.47, 52.98 70.04, 56.22 70.04 C 59.79 70.04, 63.79 74.63, 66.82 74.63 C 68.24 74.63, 69.24 74.57, 70.15 74.36 C 62.87 76.57, 50.11 78.00, 42.55 77.34 Z" fill="url(#mat-curl-underside-dark-grad)" />
+    <path id="mat-edge-wall" d="M 26.44 66.07 C 26.44 66.89, 27.06 67.70, 28.31 68.44 L 39.31 74.99 C 41.80 76.47, 42.49 77.07, 45.95 76.47 C 50.33 75.71, 52.98 69.28, 56.22 69.28 C 59.79 69.28, 63.79 73.87, 66.82 73.87 C 69.98 73.87, 71.06 73.58, 73.66 72.03 L 79.69 68.44 C 80.94 67.70, 81.56 66.89, 81.56 66.07 L 81.56 66.82 C 81.56 67.65, 80.94 68.45, 79.69 69.20 L 73.66 72.79 C 71.06 74.34, 69.98 74.63, 66.82 74.63 C 63.79 74.63, 59.79 70.04, 56.22 70.04 C 52.98 70.04, 50.33 76.47, 45.95 77.23 C 42.49 77.83, 41.80 77.23, 39.31 75.75 L 28.31 69.20 C 27.06 68.45, 26.44 67.65, 26.44 66.82 L 26.44 66.07 Z" fill="url(#mat-edge-wall-dark-grad)" />
+    <path id="mat-top-surface" d="M 50.93 52.13 C 53.02 51.08, 54.98 51.08, 57.07 52.13 L 78.37 62.81 C 82.10 64.67, 82.58 66.72, 79.69 68.44 L 73.66 72.03 C 71.06 73.58, 69.98 73.87, 66.82 73.87 C 63.79 73.87, 59.79 69.28, 56.22 69.28 C 52.98 69.28, 50.33 75.71, 45.95 76.47 C 42.49 77.07, 41.80 76.47, 39.31 74.99 L 28.31 68.44 C 25.42 66.72, 25.90 64.67, 29.63 62.81 L 50.93 52.13 Z" fill="url(#mat-surface-dark-grad)" />
+  </g>
+  <g id="pole-shadows">
+    <ellipse id="pole-shadow-left" cx="43.50" cy="67.14" rx="4.32" ry="1.44" fill="#05070A" fill-opacity="0.68" filter="url(#pole-shadow-blur)" />
+    <ellipse id="pole-shadow-right" cx="64.50" cy="67.14" rx="4.32" ry="1.44" fill="#05070A" fill-opacity="0.68" filter="url(#pole-shadow-blur)" />
+  </g>
+  <g id="magnet-poles-group">
+    <g id="pole-left" clip-path="url(#clip-pole-left)">
+      <path id="pole-left-base-bevel" d="M 37.66 57.64 L 45.73 57.14 L 47.56 56.03 L 48.00 62.17 C 48.02 62.49, 47.89 62.91, 47.69 63.13 L 46.83 64.05 C 46.54 64.37, 45.91 64.64, 45.41 64.67 L 39.61 65.02 C 38.87 65.06, 38.23 64.51, 38.17 63.77 L 37.66 57.64 Z" fill="url(#silver-left-bevel-grad)" />
+      <path id="pole-left-top-bevel" d="M 37.66 57.56 L 45.72 57.07 L 45.10 57.88 L 38.62 58.28 L 37.66 57.56 Z" fill="url(#silver-left-top-bevel-grad)" filter="url(#pole-top-miter-blur)" />
+      <path id="pole-left-bevel-highlight" d="M 37.90 57.47 L 38.43 57.43 L 38.98 64.06 L 38.64 64.23 L 37.90 57.47 Z" fill="url(#silver-left-hi-soft-grad)" filter="url(#pole-hi-soft-blur)" />
+      <path id="pole-left-front-face" d="M 38.61 58.13 L 45.09 57.73 L 45.55 63.61 C 45.56 63.82, 45.41 63.98, 45.21 63.99 L 39.66 64.33 C 39.36 64.34, 39.11 64.12, 39.08 63.82 L 38.61 58.13 Z" fill="url(#silver-left-front-grad)" filter="url(#pole-face-soft-blur)" />
+      <path id="pole-left-inner-3d" d="M 45.73 57.14 L 47.56 56.03 L 48.00 62.17 C 48.02 62.49, 47.89 62.91, 47.69 63.13 L 46.83 64.05 C 46.70 64.19, 46.51 64.32, 46.29 64.42 L 45.73 57.14 Z" fill="url(#silver-left-inner-grad)" />
+    </g>
+    <g id="pole-right" clip-path="url(#clip-pole-right)">
+      <path id="pole-right-base-bevel" d="M 70.34 57.64 L 69.83 63.77 C 69.77 64.51, 69.13 65.06, 68.39 65.02 L 62.59 64.67 C 62.09 64.64, 61.46 64.37, 61.17 64.05 L 60.31 63.13 C 60.11 62.91, 59.98 62.49, 60.00 62.17 L 60.44 56.03 L 62.27 57.14 L 70.34 57.64 Z" fill="url(#silver-right-bevel-grad)" />
+      <path id="pole-right-top-bevel" d="M 70.34 57.56 L 69.38 58.28 L 62.90 57.88 L 62.28 57.07 L 70.34 57.56 Z" fill="url(#silver-right-top-bevel-grad)" filter="url(#pole-top-miter-blur)" />
+      <path id="pole-right-bevel-highlight" d="M 62.39 57.00 L 62.90 57.04 L 62.38 63.80 L 61.87 63.76 L 62.39 57.00 Z" fill="url(#silver-right-hi-soft-grad)" filter="url(#pole-hi-soft-blur)" />
+      <path id="pole-right-front-face" d="M 69.39 58.13 L 68.92 63.82 C 68.89 64.12, 68.64 64.34, 68.34 64.33 L 62.79 63.99 C 62.59 63.98, 62.44 63.82, 62.45 63.61 L 62.91 57.73 L 69.39 58.13 Z" fill="url(#silver-right-front-grad)" filter="url(#pole-face-soft-blur)" />
+      <path id="pole-right-inner-3d" d="M 62.27 57.14 L 61.71 64.42 C 61.49 64.32, 61.30 64.19, 61.17 64.05 L 60.31 63.13 C 60.11 62.91, 59.98 62.49, 60.00 62.17 L 60.44 56.03 L 62.27 57.14 Z" fill="url(#silver-right-inner-grad)" />
+    </g>
+  </g>
+  <g id="magnet-body-group" clip-path="url(#clip-magnet-body)">
+    <path id="magnet-body-base-rim" d="M 54.00 28.75 C 47.61 28.75, 43.34 31.99, 41.18 34.39 C 37.32 38.65, 36.52 43.82, 36.93 48.82 L 37.67 57.74 L 45.73 57.25 L 47.57 56.14 L 47.04 48.82 C 46.82 45.77, 47.07 44.37, 48.57 42.30 C 50.18 40.07, 52.82 39.62, 54.00 39.62 C 55.18 39.62, 57.82 40.07, 59.43 42.30 C 60.93 44.37, 61.18 45.77, 60.96 48.82 L 60.43 56.14 L 62.27 57.25 L 70.33 57.74 L 71.07 48.82 C 71.48 43.82, 70.68 38.65, 66.82 34.39 C 64.66 31.99, 60.39 28.75, 54.00 28.75 Z" fill="url(#orange-outer-rim-grad)" />
+    <path id="magnet-body-bevel-highlight" d="M 37.95 58.05 L 37.18 48.80 C 36.77 43.86, 37.56 38.76, 41.36 34.55 C 43.50 32.20, 47.70 29.00, 54.00 29.00 C 60.30 29.00, 64.50 32.20, 66.64 34.55 C 64.54 32.23, 60.20 29.55, 54.00 29.55 C 47.91 29.55, 43.85 32.66, 41.79 34.94 C 38.09 39.02, 37.32 43.97, 37.72 48.75 L 38.46 58.00 L 37.95 58.05 Z" fill="url(#orange-bevel-hi-soft-grad)" filter="url(#orange-bevel-soft-blur)" />
+    <path id="magnet-body-inner-bevel" d="M 54.00 36.36 C 51.23 36.36, 48.76 37.18, 46.53 39.84 C 44.42 42.37, 44.11 45.23, 44.35 48.37 L 45.08 57.68 L 45.76 57.64 L 45.04 48.31 C 44.81 45.36, 45.07 42.66, 47.06 40.28 C 49.13 37.80, 51.42 37.04, 54.00 37.04 C 56.58 37.04, 58.87 37.80, 60.94 40.28 C 62.93 42.66, 63.19 45.36, 62.96 48.31 L 62.24 57.64 L 62.92 57.68 L 63.65 48.37 C 63.89 45.23, 63.58 42.37, 61.47 39.84 C 59.24 37.18, 56.77 36.36, 54.00 36.36 Z" fill="url(#orange-inner-bevel-grad)" filter="url(#orange-bevel-soft-blur)" />
+    <path id="magnet-body-front-face" d="M 54.00 29.65 C 47.94 29.65, 43.90 32.72, 41.84 34.99 C 38.17 39.05, 37.43 43.98, 37.83 48.74 L 38.60 58.08 L 45.08 57.68 L 44.35 48.37 C 44.11 45.23, 44.42 42.37, 46.53 39.84 C 48.76 37.18, 51.23 36.36, 54.00 36.36 C 56.77 36.36, 59.24 37.18, 61.47 39.84 C 63.58 42.37, 63.89 45.23, 63.65 48.37 L 62.92 57.68 L 69.40 58.08 L 70.17 48.74 C 70.57 43.98, 69.83 39.05, 66.16 34.99 C 64.10 32.72, 60.06 29.65, 54.00 29.65 Z" fill="url(#orange-front-face-grad)" filter="url(#orange-face-soft-blur)" />
+    <path id="magnet-body-inner-3d" d="M 54.00 37.04 C 51.42 37.04, 49.13 37.80, 47.06 40.28 C 45.07 42.66, 44.81 45.36, 45.04 48.31 L 45.73 57.25 L 47.57 56.14 L 47.04 48.82 C 46.82 45.77, 47.07 44.37, 48.57 42.30 C 50.18 40.07, 52.82 39.62, 54.00 39.62 C 55.18 39.62, 57.82 40.07, 59.43 42.30 C 60.93 44.37, 61.18 45.77, 60.96 48.82 L 60.43 56.14 L 62.27 57.25 L 62.96 48.31 C 63.19 45.36, 62.93 42.66, 60.94 40.28 C 58.87 37.80, 56.58 37.04, 54.00 37.04 Z" fill="url(#orange-inner-3d-grad)" />
+  </g>
+</svg>

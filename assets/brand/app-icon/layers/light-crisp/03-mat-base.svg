@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="mat-curl-underside-grad" x1="541" y1="726" x2="541" y2="834" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#58606B"/>
+      <stop offset="30%" stop-color="#3E4550"/>
+      <stop offset="68%" stop-color="#171B21"/>
+      <stop offset="100%" stop-color="#12151B"/>
+    </linearGradient>
+    <linearGradient id="mat-edge-wall-grad" x1="129.27" y1="760" x2="894.73" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#16191E"/>
+      <stop offset="25%" stop-color="#1A1E24"/>
+      <stop offset="35%" stop-color="#2D333B"/>
+      <stop offset="45%" stop-color="#616A75"/>
+      <stop offset="54%" stop-color="#7B8490"/>
+      <stop offset="64%" stop-color="#4D5560"/>
+      <stop offset="74%" stop-color="#23272E"/>
+      <stop offset="84%" stop-color="#181B21"/>
+      <stop offset="100%" stop-color="#15181D"/>
+    </linearGradient>
+    <linearGradient id="mat-surface-grad" x1="170" y1="510" x2="850" y2="755" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#40454C"/>
+      <stop offset="46%" stop-color="#32373D"/>
+      <stop offset="100%" stop-color="#25292F"/>
+    </linearGradient>
+  </defs>
+  <g id="mat-group">
+    <path id="mat-curl-underside" d="M 352.93 828.14 C 364.75 830.73, 378.57 830.35, 400.17 826.61 C 461.07 816.07, 497.90 726.75, 542.84 726.75 C 592.44 726.75, 647.99 790.48, 690.01 790.48 C 709.81 790.48, 723.72 789.67, 736.31 786.81 C 635.18 817.54, 457.95 837.40, 352.93 828.14 Z" fill="url(#mat-curl-underside-grad)"/>
+    <path id="mat-edge-wall" d="M 129.27 671.58 C 129.23 683.05, 137.82 694.24, 155.17 704.57 L 308.00 795.55 C 342.59 816.14, 352.17 824.41, 400.17 816.11 C 461.07 805.57, 497.90 716.25, 542.84 716.25 C 592.44 716.25, 647.99 779.98, 690.01 779.98 C 734.01 779.98, 748.91 775.96, 785.00 754.47 L 868.83 704.57 C 886.18 694.24, 894.77 683.05, 894.73 671.58 L 894.73 682.08 C 894.77 693.55, 886.18 704.74, 868.83 715.07 L 785.00 764.97 C 748.91 786.46, 734.01 790.48, 690.01 790.48 C 647.99 790.48, 592.44 726.75, 542.84 726.75 C 497.90 726.75, 461.07 816.07, 400.17 826.61 C 352.17 834.91, 342.59 826.64, 308.00 806.05 L 155.17 715.07 C 137.82 704.74, 129.23 693.55, 129.27 682.08 L 129.27 671.58 Z" fill="url(#mat-edge-wall-grad)"/>
+    <path id="mat-top-surface" d="M 469.33 478.02 C 498.34 463.47, 525.66 463.47, 554.67 478.02 L 850.47 626.31 C 902.24 652.26, 908.91 680.71, 868.83 704.57 L 785.00 754.47 C 748.91 775.96, 734.01 779.98, 690.01 779.98 C 647.99 779.98, 592.44 716.25, 542.84 716.25 C 497.90 716.25, 461.07 805.57, 400.17 816.11 C 352.17 824.41, 342.59 816.14, 308.00 795.55 L 155.17 704.57 C 115.09 680.71, 121.76 652.26, 173.53 626.31 L 469.33 478.02 Z" fill="url(#mat-surface-grad)"/>
+  </g>
+</svg>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
+  <g id="qs-tile-inactive">
+    <path id="magnet-outline" d="M 6.23 6.23 C 8.90 3.55, 13.24 3.55, 15.92 6.23 L 21.15 11.46 C 21.56 11.87, 21.56 12.54, 21.15 12.95 L 19.52 14.57 C 19.23 14.87, 18.75 14.87, 18.46 14.57 L 13.02 9.13 C 11.94 8.05, 10.20 8.05, 9.13 9.13 C 8.05 10.20, 8.05 11.94, 9.13 13.02 L 14.57 18.46 C 14.87 18.75, 14.87 19.23, 14.57 19.52 L 12.95 21.15 C 12.54 21.56, 11.87 21.56, 11.46 21.15 L 6.23 15.92 C 3.55 13.24, 3.55 8.90, 6.23 6.23 Z" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path id="magnet-divider-left" d="M 9.41 19.10 L 12.31 16.20" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+    <path id="magnet-divider-right" d="M 16.20 12.31 L 19.10 9.41" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App shortcut "Sticker-Fang on": Sticker-Fang icon on a round orange disc. -->
+<!-- App shortcut "Sticker-Fang on": magnet on a round orange disc. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item>
     <shape android:shape="oval">
@@ -7,5 +7,5 @@
       <size android:width="48dp" android:height="48dp"/>
     </shape>
   </item>
-  <item android:drawable="@drawable/ic_qs_sticker" android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp"/>
+  <item android:drawable="@drawable/ic_magnet" android:top="12dp" android:bottom="12dp" android:left="12dp" android:right="12dp"/>
 </layer-list>

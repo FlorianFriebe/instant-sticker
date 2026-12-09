@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="bg-squircle-grad" x1="110" y1="70" x2="930" y2="950" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#F7F9FB"/>
+      <stop offset="100%" stop-color="#E5EBEF"/>
+    </linearGradient>
+  </defs>
+  <g id="background-squircle">
+    <path id="squircle-base" d="M 742.79 0.00 C 857.02 0.00, 906.91 17.46, 956.72 67.28 C 1006.54 117.09, 1024.00 166.98, 1024.00 281.21 L 1024.00 742.79 C 1024.00 857.02, 1006.54 906.91, 956.72 956.72 C 906.91 1006.54, 857.02 1024.00, 742.79 1024.00 L 281.21 1024.00 C 166.98 1024.00, 117.09 1006.54, 67.28 956.72 C 17.46 906.91, 0.00 857.02, 0.00 742.79 L 0.00 281.21 C 0.00 166.98, 17.46 117.09, 67.28 67.28 C 117.09 17.46, 166.98 0.00, 281.21 0.00 Z" fill="url(#bg-squircle-grad)"/>
+  </g>
+</svg>

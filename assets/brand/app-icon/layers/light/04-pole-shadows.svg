@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <filter id="pole-shadow-blur" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+  <g id="pole-shadows">
+    <ellipse id="pole-shadow-left" cx="366.11" cy="686.49" rx="60" ry="20" fill="#0A0C0F" fill-opacity="0.54" filter="url(#pole-shadow-blur)"/>
+    <ellipse id="pole-shadow-right" cx="657.89" cy="686.49" rx="60" ry="20" fill="#0A0C0F" fill-opacity="0.54" filter="url(#pole-shadow-blur)"/>
+  </g>
+</svg>
