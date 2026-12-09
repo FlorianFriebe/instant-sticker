@@ -39,6 +39,7 @@ export { Camera } from 'phosphor-react-native/src/icons/Camera';
 export { Clipboard } from 'phosphor-react-native/src/icons/Clipboard';
 export { CloudArrowDown } from 'phosphor-react-native/src/icons/CloudArrowDown';
 export { CloudArrowUp } from 'phosphor-react-native/src/icons/CloudArrowUp';
+export { CloudCheck } from 'phosphor-react-native/src/icons/CloudCheck';
 export { Copy } from 'phosphor-react-native/src/icons/Copy';
 export { Crop } from 'phosphor-react-native/src/icons/Crop';
 export { DotsThree } from 'phosphor-react-native/src/icons/DotsThree';

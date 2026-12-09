@@ -1,5 +1,5 @@
 /**
- * "Einstellungen": Sticker-Fang first, then packs, editor, design, help and "Über die App".
+ * "Einstellungen": Sticker-Fang first, then packs, sync, editor, design, help and "Über die App".
  * Each section is its own component in this folder; this screen only puts them together.
  */
 import React, { useState } from 'react';
@@ -21,6 +21,8 @@ import { DesignSection } from './DesignSection';
 import { EditorSection } from './EditorSection';
 import { HelpSection } from './HelpSection';
 import { PacksSection } from './PacksSection';
+import { SyncSection } from './SyncSection';
+import type { DriveSync } from '../../app/useDriveSync';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
@@ -40,6 +42,8 @@ interface SettingsModalProps {
   /** Result of the last "Nach Update suchen"; null before. */
   updateCheck: ManualCheck | null;
   onCheckUpdate: () => void;
+  /** Google-Drive-Sync state and actions. */
+  driveSync: DriveSync;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -53,6 +57,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onShowWhatsNew,
   updateCheck,
   onCheckUpdate,
+  driveSync,
 }) => {
   const { colors } = useTheme();
   const myStyle = useSavedMyStyle(visible);
@@ -88,6 +93,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               onAddQuickTile={onAddQuickTile}
             />
             <PacksSection visible={visible} onPacksRestored={onPacksRestored} />
+            <SyncSection visible={visible} sync={driveSync} />
             <EditorSection hasStyle={myStyle.saved !== null} onOpenMyStyle={() => setStyleOpen(true)} />
             <DesignSection />
             <HelpSection visible={visible} onReplayOnboarding={onReplayOnboarding} />

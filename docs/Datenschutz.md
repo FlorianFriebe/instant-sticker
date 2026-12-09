@@ -46,6 +46,12 @@ dann selbst eine App und einen Empfänger auswählst.
   25 MB) und spielt sie bei einer Neuinstallation oder einem neuen Handy zurück. Einstellungen,
   Aufnahmen-Inbox und Fehlerbericht sind davon ausgenommen. Ausschalten kannst du das in den
   Android-Einstellungen unter Google → Sicherung.
+- **Google-Drive-Sync (nur wenn du ihn einschaltest):** Unter Einstellungen → Sync verbindest du dein
+  eigenes Google-Konto. Die App legt dann deine Packs (Sticker, Emojis, Namen) in einem versteckten
+  App-Ordner in deinem Google Drive ab und gleicht sie mit deinen anderen Geräten ab. Nur diese App sieht
+  den Ordner; deine übrigen Drive-Dateien kann sie nicht lesen. Die Daten gehen direkt von deinem Handy zu
+  Google, nicht an den Entwickler. Ausschalten geht jederzeit in den Einstellungen; den Zugriff entziehst du
+  in deinem Google-Konto unter „Drittanbieter-Apps und -Dienste“.
 - **Update-Hinweis (GitHub):** Wurde die App nicht über den Play Store installiert, fragt sie beim Start
   und höchstens alle sechs Stunden bei GitHub nach, ob es eine neuere Version gibt. Dabei sieht GitHub
   wie bei jedem Seitenaufruf deine IP-Adresse und die Uhrzeit; die App schickt keine weiteren Daten mit.
@@ -62,7 +68,7 @@ Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Dat
 | Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast; ein bewegter Sticker wird fertig gespeichert, auch wenn du die App verlässt |
 | Über anderen Apps einblenden (optional) | neue Aufnahme sofort im Editor öffnen, wenn du das in den Einstellungen einschaltest |
 | Vibration | dezentes Feedback (in den Einstellungen abschaltbar) |
-| Internet | Update-Hinweis von GitHub (nicht bei Play-Store-Installation), Links in den Play Store; die App sendet sonst keine Daten |
+| Internet | Update-Hinweis von GitHub (nicht bei Play-Store-Installation), Links in den Play Store, Google-Drive-Sync (nur wenn eingeschaltet); die App sendet sonst keine Daten |
 
 Du kannst jede Berechtigung jederzeit in den Android-Einstellungen entziehen.
 

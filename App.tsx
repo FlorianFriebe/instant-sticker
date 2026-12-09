@@ -25,6 +25,7 @@ import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { useAppBootstrap } from './src/app/useAppBootstrap';
 import { useEditorLauncher } from './src/app/useEditorLauncher';
 import { usePacks } from './src/app/usePacks';
+import { useDriveSync } from './src/app/useDriveSync';
 import { useStickerCatch } from './src/app/useStickerCatch';
 import { useUpdateCheck } from './src/app/useUpdateCheck';
 import { useWhatsNew } from './src/whatsNew/useWhatsNew';
@@ -48,6 +49,7 @@ function AppContent() {
 
   const packs = usePacks();
   const { refreshPacks } = packs;
+  const driveSync = useDriveSync(packs.packs, refreshPacks);
   const capture = useStickerCatch();
   const { refreshInboxAndSettings } = capture;
   const editor = useEditorLauncher(refreshInboxAndSettings);
@@ -240,6 +242,7 @@ function AppContent() {
         onChangeSettings={capture.changeSettings}
         onAddQuickTile={capture.addQuickTile}
         onPacksRestored={refreshPacks}
+        driveSync={driveSync}
         onReplayOnboarding={() => {
           setSettingsOpen(false);
           replayOnboarding();

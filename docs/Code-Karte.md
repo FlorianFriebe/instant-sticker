@@ -19,10 +19,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/app/`
 
 - `appChoice.ts` – Small shared choices kept as app values (e.g.
+- `driveSyncLogic.ts` – Google-Drive-Sync without React: when packs changed, and the texts under the switch.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Fang state and refreshes when the app comes …
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
+- `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…
 - `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
 - `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
 - `useStickerCatch.ts` – "Sticker-Fang": captured inbox, watcher on/off, its settings and the quick tile.
@@ -330,7 +332,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PacksSection.tsx` – Settings section "PACKS": creator name, backup and restore, storage used and emptying the cache.
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the orange switch.
-- `index.tsx` – "Einstellungen": Sticker-Fang first, then packs, editor, design, help and "Über die App".
+- `SyncSection.tsx` – Settings section "SYNC": Google-Drive-Sync on/off, account, last sync and "Jetzt abgleichen".
+- `index.tsx` – "Einstellungen": Sticker-Fang first, then packs, sync, editor, design, help and "Über die App".
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
 - `usePublisherName.ts` – Reloads when the settings open; [save] stores the cleaned-up name (empty = back to "Instant Sticker").
 - `useStorageUsage.ts` – "Speicherplatz": measures packs and cache when the settings open and empties the cache on request.
@@ -409,6 +412,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/native/`
 
 - `crashLog.ts` – Bridge to the local crash log (CrashLogModule.kt) and installJsErrorLogging().
+- `driveSync.ts` – Bridge to DriveSyncModule.kt: Google-Drive-Sync of all packs (connect, switch off, status, sync now).
 - `packBackup.ts` – Bridge to PackBackupModule.kt: back up, restore and share packs as a file.
 - `waSticker.ts` – Typed bridge to the Kotlin module `WaStickerModule`.
 
@@ -442,7 +446,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
 - `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Fang").
 - `StickerWidgets.kt` – Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one "Neuer Sticker" button) and "Sticker-Fang" (2×2: switch toggles directly, the rest o…
-- `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule) with React Native.
+- `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native.
 - `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
 
 ### `android/app/src/main/java/com/frieb/wasticker/bridge/`
@@ -451,6 +455,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BridgeArgs.kt` – Reading the option maps JS sends to WaStickerModule and converting plain maps back.
 - `CameraCapture.kt` – "Foto aufnehmen": opens the phone's camera app, which writes the photo into our cache (shared through the FileProvider), then resolves it inspected like any …
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
+- `DriveSyncModule.kt` – "Mit Google Drive abgleichen" in the settings: connect (Google's consent dialog), switch off, status and one sync run.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
 - `MediaDropTarget.kt` – Split screen and tablets: an image or video dragged from another app (gallery, browser, files) onto Instant-Sticker opens the editor with it, the same way as…
@@ -509,6 +514,15 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `WhatsAppWhitelistCheck.kt` – Asks WhatsApp (and WhatsApp Business) whether a pack is already added.
+
+### `android/app/src/main/java/com/frieb/wasticker/packs/sync/`
+
+- `DriveAuth.kt` – Google-Drive-Sync: the access token for the hidden app folder ("drive.appdata", nothing else of the person's Drive).
+- `DriveRest.kt` – Google-Drive-Sync: the few Drive REST calls the sync needs, all inside the hidden app folder ("appDataFolder": only this app sees it, the person's other Driv…
+- `PackSync.kt` – Google-Drive-Sync: one sync run.
+- `SyncIndex.kt` – Google-Drive-Sync: the small JSON files of the sync.
+- `SyncPlan.kt` – Google-Drive-Sync: decides per pack what to do by comparing three fingerprints: this device now ([local]), the Drive copy ([remote]) and the state after the …
+- `SyncedPacks.kt` – Google-Drive-Sync, the device side: fingerprints of the local packs, a pack as pack file for the upload, and writing a downloaded pack under the SAME identif…
 
 ### `android/app/src/main/java/com/frieb/wasticker/render/`
 
