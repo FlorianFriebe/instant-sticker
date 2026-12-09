@@ -11,19 +11,19 @@
       <feGaussianBlur stdDeviation="1.252" />
     </filter>
     <linearGradient id="mat-curl-underside-grad" x1="148.54" y1="178.76" x2="148.54" y2="195.66" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#58606B" />
-      <stop offset="30%" stop-color="#3E4550" />
-      <stop offset="68%" stop-color="#171B21" />
-      <stop offset="100%" stop-color="#12151B" />
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="28%" stop-color="#F3F6FA" />
+      <stop offset="64%" stop-color="#D8E0EB" />
+      <stop offset="100%" stop-color="#B6C0D0" />
     </linearGradient>
     <linearGradient id="mat-edge-wall-grad" x1="84.08" y1="184.08" x2="203.92" y2="184.08" gradientUnits="userSpaceOnUse">
       <stop offset="0%" stop-color="#16191E" />
-      <stop offset="25%" stop-color="#1A1E24" />
-      <stop offset="35%" stop-color="#2D333B" />
-      <stop offset="45%" stop-color="#616A75" />
-      <stop offset="54%" stop-color="#7B8490" />
-      <stop offset="64%" stop-color="#4D5560" />
-      <stop offset="74%" stop-color="#23272E" />
+      <stop offset="30%" stop-color="#1F242C" />
+      <stop offset="39%" stop-color="#9DA6B4" />
+      <stop offset="46%" stop-color="#EBF0F6" />
+      <stop offset="54%" stop-color="#FFFFFF" />
+      <stop offset="63%" stop-color="#DCE3ED" />
+      <stop offset="72%" stop-color="#2E343E" />
       <stop offset="84%" stop-color="#181B21" />
       <stop offset="100%" stop-color="#15181D" />
     </linearGradient>
