@@ -70,7 +70,7 @@ internal object SyncedPacks {
     }
   }
 
-  /** A fresh identifier for the "anderes Gerät" copy of a pack. */
+  /** A fresh identifier for a second pack (stickers that did not fit when merging). */
   fun copyId(context: Context, animated: Boolean): String {
     val ids = StickerPackStore.loadPacks(context).map { it.identifier }.toSet()
     val base = "pack_${if (animated) "gif" else "img"}_${System.currentTimeMillis()}"

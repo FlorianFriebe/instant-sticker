@@ -9,7 +9,7 @@ export function packsSignature(packs: Pick<StickerPackInfo, 'identifier' | 'name
 
 /** True when the sync changed packs on this device (the list has to be reloaded). */
 export function changedHere(s: DriveSyncSummary | null): boolean {
-  return !!s && s.downloaded + s.deleted + s.copies > 0;
+  return !!s && s.downloaded + s.deleted + s.copies + s.merged > 0;
 }
 
 /** "gerade eben", "vor 5 Min.", "vor 3 Std.", "am 8.12." */
