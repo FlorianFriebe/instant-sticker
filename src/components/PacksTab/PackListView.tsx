@@ -31,6 +31,7 @@ import type { PackSort } from './packSort';
 import { PackSelectionBar } from './PackSelectionBar';
 import { packsLabel } from './packSelection';
 import { usePackDragSelect } from './usePackDragSelect';
+import { PackDeleteDialog } from './PackDeleteDialog';
 import { usePackSelection } from './usePackSelection';
 import { StickerSearchSheet } from './StickerSearchSheet';
 import { STATUS_BAR_INSET, sharedStyles } from './sharedStyles';
@@ -328,6 +329,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
       </SheetModal>
 
       <ShareSheetModal pack={sharePack} state={packShare} />
+      <PackDeleteDialog packs={selection.deleteAsk} onConfirm={selection.confirmRemove} onCancel={selection.cancelRemove} />
 
       <PackSortSheet visible={sorting} sort={sort} onChange={onSort} onClose={() => setSorting(false)} />
 

@@ -14,3 +14,25 @@ export function trashItemLabel(item: TrashItem): { title: string; subtitle: stri
   }
   return { title: 'Sticker', subtitle: `aus „${item.packName}“ · ${daysLeftLabel(item.daysLeft)}` };
 }
+
+/** Title, text and button of the "delete packs" question: packs go to the trash, not away for good. */
+export function packDeleteText(packs: { name: string; realStickerCount: number }[]): {
+  title: string;
+  message: string;
+  confirm: string;
+} {
+  const stickers = packs.reduce((sum, p) => sum + p.realStickerCount, 0);
+  const back = `Im Mülleimer kannst du ${packs.length === 1 ? 'es' : 'sie'} 30 Tage lang zurückholen.`;
+  const p = packs[0];
+  if (packs.length === 1 && p) {
+    const what =
+      p.realStickerCount === 0
+        ? `„${p.name}“ kommt`
+        : p.realStickerCount === 1
+          ? `„${p.name}“ mit seinem Sticker kommt`
+          : `„${p.name}“ mit allen ${p.realStickerCount} Stickern kommt`;
+    return { title: 'Pack löschen?', message: `${what} in den Mülleimer. ${back}`, confirm: 'In den Mülleimer' };
+  }
+  const what = stickers > 0 ? `Die ${packs.length} Packs mit zusammen ${stickers} Stickern kommen` : `Die ${packs.length} Packs kommen`;
+  return { title: `${packs.length} Packs löschen?`, message: `${what} in den Mülleimer. ${back}`, confirm: 'In den Mülleimer' };
+}

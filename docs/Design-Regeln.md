@@ -193,6 +193,8 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   meldet sich mit `useBackLayer(offen, schließen)` an.
 - Zurück schließt immer nur die oberste Ebene. Auf der Startseite geht die App in den Hintergrund.
 - Der Editor hat oben links das Haus statt eines Pfeils; Haus und Zurück fragen immer „Bearbeitung verlassen?“.
+- Rückfragen („Pack löschen?“, „Bearbeitung verlassen?“) sind `ConfirmDialog` im App-Stil, kein `Alert.alert`:
+  ein Systemdialog direkt nach dem Schließen eines Sheets geht verloren. Gelöschtes kommt in den Mülleimer, nie „dauerhaft“.
 
 ## 6 · Texte
 
