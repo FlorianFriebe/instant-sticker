@@ -1,11 +1,15 @@
 /** Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state. */
+import { useState } from 'react';
 import type { EditorSettings } from '../useEditorSettings';
+import { PenMini, StickerMini, TextMini } from './LayerMinis';
 import { ElementStrip } from './ElementStrip';
 import { buildElements, tabOf, type CanvasElement } from './elementList';
 import { LayerTools } from './LayerTools';
 import { PenTools } from './PenTools';
-import { StickerSources } from './StickerSources';
+import { StickerSources, type Source } from './StickerSources';
+import { TextGrid } from './TextGrid';
 import { TextTools } from './TextTools';
+import { useRecentEmojis } from './useRecentEmojis';
 import { isRatioLocked } from '../../CropCanvas/memeTextMath';
 
 interface LayerPanelProps {
@@ -19,6 +23,16 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
   const art = s.art;
   const tab = art.layerTab;
   const selected = texts.selected;
+  const [source, setSource] = useState<Source>('emoji');
+  const emojis = useRecentEmojis(tab);
+  const addEmoji = (e: string) => {
+    texts.addEmoji(e);
+    emojis.remember(e);
+  };
+  const drawWith = (hex: string) => {
+    art.setPenColor(hex);
+    art.setEraser(null);
+  };
 
   const select = (el: CanvasElement) => {
     const target = tabOf(el);
@@ -88,7 +102,64 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
           onRememberColor={s.rememberColor}
         />
       }
-      sticker={<StickerSources canAdd={texts.canAdd} onAddEmoji={texts.addEmoji} onAddImage={texts.addImage} />}
+      sticker={
+        <StickerSources
+          canAdd={texts.canAdd}
+          onAddEmoji={texts.addEmoji}
+          onAddImage={texts.addImage}
+          source={source}
+          onSource={setSource}
+        />
+      }
+      cards={{
+        onGrow: art.setLayerTab,
+        text: (
+          <TextGrid
+            textStyle={texts.activeStyle}
+            onChangeTextStyle={texts.updateStyle}
+            target={s.textColorOpen}
+            onTarget={s.setTextColorOpen}
+            recentColors={s.recentColors}
+            onRememberColor={s.rememberColor}
+          />
+        ),
+        minis: {
+          text: (
+            <TextMini
+              canAdd={texts.canAdd}
+              onAdd={() => {
+                texts.add();
+                art.setLayerTab('text');
+              }}
+              color={texts.activeStyle.color}
+              onSelectColor={(hex) => texts.updateStyle({ color: hex })}
+              recentColors={s.recentColors}
+              onRememberColor={s.rememberColor}
+            />
+          ),
+          pen: (
+            <PenMini
+              size={art.penSize}
+              onChangeSize={art.setPenSize}
+              color={art.penColor}
+              onSelectColor={drawWith}
+              recentColors={s.recentColors}
+              onRememberColor={s.rememberColor}
+            />
+          ),
+          sticker: (
+            <StickerMini
+              onSource={(next) => {
+                setSource(next);
+                art.setLayerTab('sticker');
+              }}
+              recent={emojis.recent}
+              canAdd={texts.canAdd}
+              onAddEmoji={addEmoji}
+            />
+          ),
+        },
+      }}
     />
   );
 }

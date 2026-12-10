@@ -1,4 +1,5 @@
 /** "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil. */
+import type React from 'react';
 import { Fonts, MemeFonts } from '../../../theme';
 import type { MemeTextStyle } from '../../../types';
 import { EditorButton, ToolRow } from '../../ui';
@@ -25,9 +26,11 @@ const FONT_LOOK = Object.fromEntries(FONT_OPTIONS.map((f) => [f.value, { fontFam
 interface FontRowsProps {
   textStyle: MemeTextStyle;
   onChange: (patch: Partial<MemeTextStyle>) => void;
+  /** Tablet: control at the end of the "Stil" row (the Kontur ruler). */
+  trailing?: React.ReactNode;
 }
 
-export function FontRows({ textStyle, onChange }: FontRowsProps) {
+export function FontRows({ textStyle, onChange, trailing }: FontRowsProps) {
   return (
     <>
       <ToolRow label="Schrift">
@@ -54,6 +57,7 @@ export function FontRows({ textStyle, onChange }: FontRowsProps) {
             onPress={() => onChange({ [t.key]: !textStyle[t.key] })}
           />
         ))}
+        {trailing}
       </ToolRow>
     </>
   );

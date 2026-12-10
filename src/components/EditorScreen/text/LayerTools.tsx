@@ -6,6 +6,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Control } from '../../../theme';
+import { useToolCards } from '../../ui/controlSize';
+import { LayerCards } from './LayerCards';
 
 /** Sub-tabs of "Text": texts, drawing with the pen, emoji stickers. */
 export type LayerTab = 'text' | 'pen' | 'sticker';
@@ -17,9 +19,27 @@ interface LayerToolsProps {
   text: React.ReactNode;
   pen: React.ReactNode;
   sticker: React.ReactNode;
+  /** Tablet (W1): the big Text card (instead of `text`), the small cards and making one big. */
+  cards?: {
+    text: React.ReactNode;
+    minis: Record<LayerTab, React.ReactNode>;
+    onGrow: (tab: LayerTab) => void;
+  };
 }
 
-export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, text, pen, sticker }) => {
+export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, text, pen, sticker, cards }) => {
+  const asCards = useToolCards();
+  if (asCards && cards) {
+    return (
+      <LayerCards
+        tab={tab}
+        onGrow={cards.onGrow}
+        strip={strip}
+        bodies={{ text: cards.text, pen, sticker }}
+        minis={cards.minis}
+      />
+    );
+  }
   return (
     <View style={styles.stack}>
       {strip}
