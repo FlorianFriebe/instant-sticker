@@ -9,12 +9,15 @@ import { useTheme } from '../../ThemeContext';
 import { EditorLayout, Radii, SheetLayout, Space } from '../../theme';
 import type { EditorMode } from './editorOptions';
 import { ModeBar } from './ModeBar';
+import type { LayerTab } from './text/LayerTools';
 
 interface ToolSheetProps {
   mode: EditorMode;
   onSelectMode: (mode: EditorMode) => void;
   /** Tabs in order (see `editorModes`). */
   modes: EditorMode[];
+  /** Text / Stift / Sticker shown on the "Text" tab (see `ModeBar`). */
+  layerTab?: LayerTab;
   collapsed: boolean;
   onToggle: () => void;
   onExpand: () => void;
@@ -41,6 +44,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   mode,
   onSelectMode,
   modes,
+  layerTab,
   collapsed,
   onToggle,
   onExpand,
@@ -114,6 +118,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
               onExpand();
             }}
             modes={modes}
+            layerTab={layerTab}
           />
         </View>
       </GestureDetector>

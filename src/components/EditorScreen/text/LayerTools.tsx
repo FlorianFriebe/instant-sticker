@@ -1,20 +1,17 @@
 /**
- * "Text" tab: one row with Text / Stift / Sticker as icons and the strip of everything on the sticker,
- * then the sub-tab's tools (one fixed height for all three, as tall as the other editor tabs).
+ * "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or
+ * Sticker (one fixed height for all three). Which one shows is chosen on the editor tab itself:
+ * tapping the open tab again moves on (`layerCycle.ts`).
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { PencilSimple, Smiley, TextT } from '../../../icons';
-import { useTheme } from '../../../ThemeContext';
 import { Control } from '../../../theme';
-import { SegmentedTabs } from '../../ui';
 
 /** Sub-tabs of "Text": texts, drawing with the pen, emoji stickers. */
 export type LayerTab = 'text' | 'pen' | 'sticker';
 
 interface LayerToolsProps {
   tab: LayerTab;
-  onSelectTab: (tab: LayerTab) => void;
   /** `ElementStrip`: shown in all three sub-tabs. */
   strip: React.ReactNode;
   text: React.ReactNode;
@@ -22,43 +19,10 @@ interface LayerToolsProps {
   sticker: React.ReactNode;
 }
 
-const ICON = 18;
-
-export const LayerTools: React.FC<LayerToolsProps> = ({ tab, onSelectTab, strip, text, pen, sticker }) => {
-  const { colors } = useTheme();
-  const tone = (on: boolean) => (on ? colors.accent : colors.textSecondary);
+export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, text, pen, sticker }) => {
   return (
     <View style={styles.stack}>
-      <View style={styles.top}>
-        <View style={styles.switch}>
-          <SegmentedTabs<LayerTab>
-            height={36}
-            options={[
-              {
-                value: 'text',
-                label: '',
-                a11y: 'Text',
-                icon: (on) => <TextT size={ICON} color={tone(on)} weight="bold" />,
-              },
-              {
-                value: 'pen',
-                label: '',
-                a11y: 'Stift',
-                icon: (on) => <PencilSimple size={ICON} color={tone(on)} weight="bold" />,
-              },
-              {
-                value: 'sticker',
-                label: '',
-                a11y: 'Sticker',
-                icon: (on) => <Smiley size={ICON} color={tone(on)} weight="bold" />,
-              },
-            ]}
-            value={tab}
-            onChange={onSelectTab}
-          />
-        </View>
-        <View style={styles.strip}>{strip}</View>
-      </View>
+      {strip}
       {/* All three bodies lie on top of each other in the fixed tab height; the emoji and
           picture grids of "Sticker" fill the rest and scroll inside it. */}
       <View style={styles.bodies}>
@@ -83,9 +47,6 @@ export const LayerTools: React.FC<LayerToolsProps> = ({ tab, onSelectTab, strip,
 
 const styles = StyleSheet.create({
   stack: { flex: 1, gap: Control.rowGap },
-  top: { flexDirection: 'row', alignItems: 'center', gap: Control.gap },
-  switch: { width: Control.layerSwitchWidth },
-  strip: { flex: 1, minWidth: 0 },
   bodies: { flex: 1, flexDirection: 'row' },
   body: { width: '100%' },
   overlap: { marginLeft: '-100%' },

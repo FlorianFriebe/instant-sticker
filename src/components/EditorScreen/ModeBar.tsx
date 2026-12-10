@@ -3,17 +3,48 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { Crop, FilmStrip, MagicWand, TextT, UserFocus, type Icon } from '../../icons';
+import { Crop, FilmStrip, MagicWand, PencilSimple, Smiley, TextT, UserFocus, type Icon } from '../../icons';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { modeLabel, type EditorMode } from './editorOptions';
+import { LAYER_TABS, layerIndex, layerLabel, nextLayerTab } from './text/layerCycle';
+import type { LayerTab } from './text/LayerTools';
 
 interface ModeBarProps {
   mode: EditorMode;
   onSelectMode: (mode: EditorMode) => void;
   /** Tabs in order (see `editorModes`). */
   modes: EditorMode[];
+  /**
+   * Text / Stift / Sticker: the "Text" tab shows this one's icon and word with three dots,
+   * and a tap on it while open calls `onSelectMode('text')` again (the editor moves on).
+   */
+  layerTab?: LayerTab;
+}
+
+export const LAYER_ICONS: Record<LayerTab, Icon> = { text: TextT, pen: PencilSimple, sticker: Smiley };
+
+/** Icon and word of an editor tab; "Text" follows the chosen sub-tab. */
+export function modeFace(mode: EditorMode, layerTab?: LayerTab): { Glyph: Icon; label: string } {
+  if (mode === 'text' && layerTab) return { Glyph: LAYER_ICONS[layerTab], label: layerLabel(layerTab) };
+  return { Glyph: MODE_ICONS[mode], label: modeLabel(mode) };
+}
+
+/** Three small dots: which of Text / Stift / Sticker is showing. */
+export function LayerDots({ tab, active }: { tab: LayerTab; active: boolean }) {
+  const { colors } = useTheme();
+  const at = layerIndex(tab);
+  return (
+    <View style={styles.dots}>
+      {LAYER_TABS.map((t, i) => (
+        <View
+          key={t}
+          style={[styles.dot, { backgroundColor: i === at && active ? colors.accent : colors.handle }]}
+        />
+      ))}
+    </View>
+  );
 }
 
 export const MODE_ICONS: Record<EditorMode, Icon> = {
@@ -28,13 +59,15 @@ const ICON = 20;
 /** Tinted pill behind the active icon (like the Android navigation bar). */
 const PILL_WIDTH = 52;
 const PILL_HEIGHT = 30;
+/** Dots for Text / Stift / Sticker. */
+const DOT = 4;
 
 /**
  * Editor tabs at the top of the sheet: equal cells with an icon over a small name. One
  * orange-tinted pill glides behind the active icon; it can also be dragged across the
  * tabs with resistance at the ends.
  */
-export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes }) => {
+export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes, layerTab }) => {
   const { colors } = useTheme();
   const indicator = useSlidingIndicator(modes, mode);
   const drag = useDragToSelect({
@@ -53,17 +86,20 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes }) =
         </Animated.View>
         {modes.map((id) => {
           const active = mode === id;
-          const Glyph = MODE_ICONS[id];
+          const { Glyph, label } = modeFace(id, layerTab);
+          const cycles = id === 'text' && layerTab != null;
           return (
             <PressableScale
               key={id}
               onLayout={indicator.onItemLayout(id)}
               onPress={() => {
-                if (active) return;
+                if (active && !cycles) return;
                 onSelectMode(id);
               }}
               accessibilityRole="tab"
-              accessibilityLabel={modeLabel(id)}
+              accessibilityLabel={
+                id === 'text' && layerTab ? `${label}, nochmal tippen für ${layerLabel(nextLayerTab(layerTab))}` : label
+              }
               accessibilityState={{ selected: active }}
               style={styles.tab}
             >
@@ -80,8 +116,9 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes }) =
                   },
                 ]}
               >
-                {modeLabel(id)}
+                {label}
               </Text>
+              {id === 'text' && layerTab ? <LayerDots tab={layerTab} active={active} /> : null}
             </PressableScale>
           );
         })}
@@ -114,4 +151,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pill: { width: PILL_WIDTH, height: PILL_HEIGHT, borderRadius: Radii.pill },
+  // Sits over the right edge of the pill so the tab keeps the height of the others.
+  dots: {
+    position: 'absolute',
+    top: Space.xxs + (PILL_HEIGHT - DOT * 3 - 2) / 2,
+    right: Space.xs,
+    gap: 1,
+  },
+  dot: { width: DOT, height: DOT, borderRadius: DOT / 2 },
 });

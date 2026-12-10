@@ -41,10 +41,6 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
   return (
     <LayerTools
       tab={tab}
-      onSelectTab={(t) => {
-        if (t !== 'pen') art.setSelectedStroke(null);
-        art.setLayerTab(t);
-      }}
       strip={
         <ElementStrip
           elements={buildElements(texts.texts, art.strokes)}
