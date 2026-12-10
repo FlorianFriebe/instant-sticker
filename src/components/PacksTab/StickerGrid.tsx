@@ -18,7 +18,7 @@ import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { StickerTile } from '../ui';
 
-const COLUMNS = 4;
+import { PACK_COLUMNS } from './packGridMath';
 
 interface StickerGridProps {
   stickers: StickerItemInfo[];
@@ -31,9 +31,11 @@ interface StickerGridProps {
   onAddNew?: () => void;
   /** Tablets: columns and tile side so the whole pack fits (packGridMath.fitGrid); phones: 4 across. */
   fit?: { columns: number; tile: number } | null;
+  /** Phones: stickers across, chosen by pinching (usePackPinch). */
+  columns?: number;
 }
 
-/** Grid of the pack's stickers (4 across on phones); tap opens the large view, in the action mode it selects. */
+/** Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects. */
 export const StickerGrid: React.FC<StickerGridProps> = ({
   stickers,
   multiSelectMode,
@@ -42,12 +44,13 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   onLongPressSticker,
   onAddNew,
   fit = null,
+  columns: phoneColumns = PACK_COLUMNS.start,
 }) => {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
-  const columns = fit?.columns ?? COLUMNS;
+  const columns = fit?.columns ?? phoneColumns;
   // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
-  const tileSize = fit?.tile ?? Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
+  const tileSize = fit?.tile ?? Math.floor((width - Space.lg * 2 - Space.sm * (columns - 1)) / columns);
   // C3: the grid builds up diagonally when the pack opens; later stickers pop in (C6)
   // and removed ones shrink away while the rest move up (C4).
   const intro = useListIntro(true);

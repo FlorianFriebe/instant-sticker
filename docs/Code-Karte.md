@@ -283,7 +283,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PlaceBar.tsx` – "Sortieren": tells where to tap and offers "Ans Ende" and "Abbrechen".
 - `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
 - `StickerActionBar.tsx` – Dark bar with the sticker actions (action mode and full-screen view): Teilen, Kopieren, Bearbeiten (Editor), Löschen.
-- `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones); tap opens the large view, in the action mode it selects.
+- `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects.
 - `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
 - `TrashPage.tsx` – "Mülleimer": full page with every deleted pack and sticker of the last 30 days.
@@ -301,6 +301,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
 - `usePackGridFit.ts` – Tablets and wide windows: measures the free space below the pack header so all 30 places of a pack fit as large as possible without scrolling.
+- `usePackPinch.ts` – Phone pack grid: pinch to show fewer, bigger or more, smaller stickers (3 to 6 across).
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
 - `usePackSort.ts` – Chosen order of the pack list, kept in the app (default: last edited first).
 - `usePacksTab.ts` – All state and actions of the Packs tab (list view + pack detail view).

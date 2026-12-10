@@ -438,4 +438,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-10',
     items: ['Klappst du die Werkzeuge ein oder aus, gleitet das Bild mit statt zu springen'],
   },
+  {
+    id: 58,
+    date: '2026-12-10',
+    items: ['Im Pack mit zwei Fingern zoomen: größere oder mehr Sticker nebeneinander'],
+  },
 ];
