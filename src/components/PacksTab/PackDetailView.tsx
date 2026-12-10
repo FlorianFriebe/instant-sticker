@@ -84,7 +84,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const realStickers = pack.stickers.filter(
     (s) => !s.isPlaceholder && !pending?.fileNames.includes(s.fileName)
   );
-  const canAddSticker = !multiSelectMode && realStickers.length < MAX_STICKERS;
+  // "+ Neu" stays while stickers are picked, so the grid does not jump.
+  const canAddSticker = realStickers.length < MAX_STICKERS;
   const reorder = useReorder({
     packId: pack.identifier,
     stickers: realStickers,
@@ -106,7 +107,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     onLift: state.longPressSticker,
     onDone: state.exitSelection,
   });
-  const showTray = (multiSelectMode && !reorder.placing) || move.drag.drag != null;
+  // The pack tray only comes with "Sortieren" (or while a sticker is dragged), not with every selection.
+  const showTray = (multiSelectMode && reorder.placing) || move.drag.drag != null;
 
   if (state.renaming) {
     return (
