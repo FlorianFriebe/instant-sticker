@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
 import { haptic, type WindowRect } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
 import type { StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
@@ -135,26 +134,15 @@ export function usePacksTab({
     setCreating(false);
   };
 
-  const confirmDeletePack = (pack: StickerPackInfo) => {
-    Alert.alert(
-      'Pack löschen?',
-      pack.realStickerCount === 1
-        ? `„${pack.name}“ mit seinem Sticker dauerhaft entfernen?`
-        : pack.realStickerCount === 0
-          ? `„${pack.name}“ dauerhaft entfernen?`
-          : `„${pack.name}“ mit allen ${pack.realStickerCount} Stickern dauerhaft entfernen?`,
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        {
-          text: 'Löschen',
-          style: 'destructive',
-          onPress: () => {
-            setSelectedPackId(null);
-            onDeletePack(pack.identifier);
-          },
-        },
-      ]
-    );
+  // "Pack löschen?" is the app's own dialog (PackDeleteDialog): a system alert got lost after the menu sheet closed.
+  const [deleteAsk, setDeleteAsk] = useState<StickerPackInfo | null>(null);
+  const confirmDeletePack = (pack: StickerPackInfo) => setDeleteAsk(pack);
+  const cancelDeletePack = () => setDeleteAsk(null);
+  const deletePackNow = () => {
+    if (!deleteAsk) return;
+    setDeleteAsk(null);
+    setSelectedPackId(null);
+    onDeletePack(deleteAsk.identifier);
   };
 
   const closePack = () => {
@@ -243,6 +231,9 @@ export function usePacksTab({
     toggleRenaming,
     saveRename,
     confirmDeletePack,
+    deleteAsk,
+    cancelDeletePack,
+    deletePackNow,
     renamePack: onRenamePack,
     setTrayIcon: onSetPackTrayIcon,
     viewing,

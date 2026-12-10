@@ -16,6 +16,7 @@ import { SideHandle } from '../ui/SideHandle';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { GrowFromCard } from './GrowFromCard';
+import { PackDeleteDialog } from './PackDeleteDialog';
 import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
 import { TrashPage } from './TrashPage';
@@ -89,6 +90,20 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     ...actions,
   });
 
+  const deleteDialog = (
+    <PackDeleteDialog
+      packs={state.deleteAsk ? [state.deleteAsk] : []}
+      onConfirm={state.deletePackNow}
+      onCancel={state.cancelDeletePack}
+    />
+  );
+  const withDialog = (node: React.ReactNode) => (
+    <>
+      {node}
+      {deleteDialog}
+    </>
+  );
+
   const list = (inCard?: { onFold: () => void; side: HandSide }) => (
     <PackListView
       packs={packs}
@@ -143,7 +158,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       </View>
     );
     if (folded) {
-      return (
+      return withDialog(
         <View style={styles.row}>
           {detail}
           <View
@@ -169,7 +184,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
         {list({ onFold: () => setFolded(true), side })}
       </View>
     );
-    return (
+    return withDialog(
       <View style={styles.row}>
         {side === 'left' && card}
         {side === 'left' && handle}
@@ -181,7 +196,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   }
 
   if (state.activePack) {
-    return (
+    return withDialog(
       <GrowFromCard key={state.activePack.identifier} origin={state.packOrigin}>
         <PackDetailView
           pack={state.activePack}
@@ -197,7 +212,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     );
   }
 
-  return list();
+  return withDialog(list());
 };
 
 const styles = StyleSheet.create({

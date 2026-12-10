@@ -409,4 +409,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vor dem Verlassen fragt der Editor immer „Bearbeitung verlassen?“',
     ],
   },
+  {
+    id: 54,
+    date: '2026-12-10',
+    items: [
+      'Pack löschen fragt jetzt im App-Stil nach und klappt auch aus dem Menü',
+      'Gelöschte Packs liegen 30 Tage im Mülleimer, nichts ist sofort weg',
+    ],
+  },
 ];

@@ -147,31 +147,37 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     );
   };
 
-  const remove = () => {
-    const chosen = packs.filter((p) => selected.includes(p.identifier));
-    const stickers = chosen.reduce((sum, p) => sum + p.realStickerCount, 0);
-    Alert.alert(
-      `${packsLabel(chosen.length)} löschen?`,
-      stickers > 0
-        ? `Die Packs mit zusammen ${stickers} Stickern dauerhaft entfernen?`
-        : 'Die Packs dauerhaft entfernen?',
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        {
-          text: 'Löschen',
-          style: 'destructive',
-          onPress: () =>
-            void run(async () => {
-              for (const p of chosen) await onDeletePack(p.identifier);
-              clear();
-            }, 'Löschen fehlgeschlagen'),
-        },
-      ]
-    );
+  // Asked in the app's own PackDeleteDialog; the packs go to the trash.
+  const [deleteAsk, setDeleteAsk] = useState<StickerPackInfo[]>([]);
+  const remove = () => setDeleteAsk(packs.filter((p) => selected.includes(p.identifier)));
+  const cancelRemove = () => setDeleteAsk([]);
+  const confirmRemove = () => {
+    const chosen = deleteAsk;
+    setDeleteAsk([]);
+    void run(async () => {
+      for (const p of chosen) await onDeletePack(p.identifier);
+      clear();
+    }, 'Löschen fehlgeschlagen');
   };
 
   /** Replaces the whole selection (drag-select). */
   const set = (next: string[]) => setIds(next);
-  return { selected, selecting, busy, start, toggle, set, clear, share, backup, merge, split, remove };
+  return {
+    selected,
+    selecting,
+    busy,
+    start,
+    toggle,
+    set,
+    clear,
+    share,
+    backup,
+    merge,
+    split,
+    remove,
+    deleteAsk,
+    cancelRemove,
+    confirmRemove,
+  };
 }
 

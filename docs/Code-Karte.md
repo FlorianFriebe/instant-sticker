@@ -268,6 +268,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `PackCard.tsx` – One pack in the list: preview, name, type and count, refresh button, fill bar and WhatsApp status.
+- `PackDeleteDialog.tsx` – "Pack löschen?" in the app's own dialog style (system alerts got lost after the pack menu closed).
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
@@ -307,7 +308,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/PreviewExportModal/`
 
-- `DiscardDialog.tsx` – "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving the preview with the home button.
+- `DiscardDialog.tsx` – "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving with the home button.
 - `EmojiPicker.tsx` – Emoji tag that WhatsApp uses for sticker search; suggestions from the text come first.
 - `ExportProgressContent.tsx` – Step 1 of the save sheet: the sticker inside a ring that shows real progress.
 - `PackCard.tsx` – Selectable pack tile: 2×2 mosaic of its first stickers, name and count.
@@ -360,6 +361,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ChainButton.tsx` – Chain for the width/height ratio of a text or sticker layer: closed = orange with a white chain, open = white with a broken orange chain.
 - `Chip.tsx` – Filter or option chip; selected chips are anthracite (light) / white (dark).
 - `Confetti.tsx` – Small confetti burst from the centre of its parent (E5).
+- `ConfirmDialog.tsx` – App-style question dialog (centred card, round icon, title, text, orange and grey button); replaces system alerts.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
