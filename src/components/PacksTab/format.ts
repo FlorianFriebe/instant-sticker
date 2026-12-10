@@ -10,9 +10,9 @@ export const formatMb = (sizeBytes: number) =>
 export const PACK_MAX = 30;
 
 /** Fill bar of a pack card: share filled (0..1), "27/30", and whether the number fits inside the orange part. */
-export function packFill(count: number): { share: number; label: string; inside: boolean } {
+export function packFill(count: number): { share: number; label: string } {
   const share = Math.max(0, Math.min(1, count / PACK_MAX));
-  return { share, label: `${count}/${PACK_MAX}`, inside: share >= 0.25 };
+  return { share, label: `${count}/${PACK_MAX}` };
 }
 
 /** Second line of a pack card: "Animiert · In WhatsApp" or "Statisch · Noch nicht in WhatsApp". */

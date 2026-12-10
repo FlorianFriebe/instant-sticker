@@ -12,9 +12,10 @@ const REFRESH_SIZE = 40;
 const MORE_W = 28;
 /** Phone list: the 3 × 2 preview runs down to the card's bottom edge. */
 const ROW_PREVIEW_H = 76;
-/** "B2": a thick bar with the count in white inside the orange part. */
+/** "B2": a thick bar with the count in white inside the orange part (list, grid and info column alike). */
 const BAR_THICK = 16;
-const BAR_THIN = 6;
+/** The orange part is never narrower than its count ("1/30"). */
+const FILL_MIN_W = 36;
 
 interface PackCardProps {
   pack: StickerPackInfo;
@@ -27,7 +28,7 @@ interface PackCardProps {
   selecting?: boolean;
   selected?: boolean;
   /**
-   * "row": phone list, 3 × 2 preview, thick fill bar, refresh above ⋮ on the right.
+   * "row": phone list, 3 × 2 preview, fill bar, refresh above ⋮ on the right.
    * "side": tablet list beside the open pack, 3 × 3 preview. "tall": grid, a square 3 × 3 mosaic above the name.
    */
   variant?: 'row' | 'side' | 'tall';
@@ -58,20 +59,17 @@ function PreviewGrid({ stickers, cols, rows, style }: { stickers: StickerItemInf
   );
 }
 
-/** How full the pack is: thick with the count inside (list), or thin with the count beside it (grid). */
-export function FillBar({ count, thick }: { count: number; thick: boolean }) {
+/** How full the pack is: one thick bar with the count always inside the orange part. */
+export function FillBar({ count }: { count: number }) {
   const { colors } = useTheme();
   const f = packFill(count);
-  const height = thick ? BAR_THICK : BAR_THIN;
-  const inside = thick && f.inside;
   return (
-    <View style={styles.fillRow}>
-      <View style={[styles.track, { height, backgroundColor: colors.segment }]}>
-        <View style={[styles.trackFill, { width: `${f.share * 100}%`, height, backgroundColor: colors.accent }]}>
-          {inside ? <Text style={[styles.fillInside, { color: colors.accentOn }]}>{f.label}</Text> : null}
-        </View>
+    <View style={[styles.track, { backgroundColor: colors.segment }]}>
+      <View style={[styles.trackFill, { width: `${f.share * 100}%`, backgroundColor: colors.accent }]}>
+        <Text style={[styles.fillInside, { color: colors.accentOn }]} numberOfLines={1}>
+          {f.label}
+        </Text>
       </View>
-      {inside ? null : <Text style={[styles.fillBeside, { color: colors.textSecondary }]}>{f.label}</Text>}
     </View>
   );
 }
@@ -161,7 +159,7 @@ export const PackCard: React.FC<PackCardProps> = ({
             <View style={styles.titleCol}>{name}</View>
             {selecting ? check : more}
           </View>
-          <FillBar count={pack.realStickerCount} thick={false} />
+          <FillBar count={pack.realStickerCount} />
         </>
       ) : (
         <View style={styles.row}>
@@ -176,7 +174,7 @@ export const PackCard: React.FC<PackCardProps> = ({
             <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={2}>
               {packSubline(pack.animated, pack.addedToWhatsApp)}
             </Text>
-            <FillBar count={pack.realStickerCount} thick={variant === 'row'} />
+            <FillBar count={pack.realStickerCount} />
           </View>
           {/* Fixed places: refresh always on top, ⋮ always below it. */}
           <View style={styles.actions}>{selecting ? check : <>{refresh}{more}</>}</View>
@@ -222,9 +220,13 @@ const styles = StyleSheet.create({
   },
   check: { width: REFRESH_SIZE, height: REFRESH_SIZE, alignItems: 'center', justifyContent: 'center' },
   ring: { width: 24, height: 24, borderRadius: Radii.pill, borderWidth: 2 },
-  fillRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  track: { flex: 1, borderRadius: Radii.pill, overflow: 'hidden' },
-  trackFill: { borderRadius: Radii.pill, justifyContent: 'center', paddingHorizontal: Space.xs + 2 },
+  track: { height: BAR_THICK, borderRadius: Radii.pill, overflow: 'hidden' },
+  trackFill: {
+    height: BAR_THICK,
+    minWidth: FILL_MIN_W,
+    borderRadius: Radii.pill,
+    justifyContent: 'center',
+    paddingHorizontal: Space.xs + 2,
+  },
   fillInside: { fontFamily: Fonts.bold, fontSize: FontSize.xs },
-  fillBeside: { fontFamily: Fonts.medium, fontSize: FontSize.xs },
 });
