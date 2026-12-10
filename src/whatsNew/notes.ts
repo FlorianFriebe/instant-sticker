@@ -577,4 +577,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sticker-Magnet zeigt, wenn die Kachel schon in der Schnellstartleiste liegt',
     ],
   },
+  {
+    id: 76,
+    date: '2026-12-10',
+    items: [
+      'Pack: „+ Neu“ bleibt beim Auswählen stehen',
+      'Die Pack-Leiste kommt erst mit „Sortieren“ und ist jetzt dunkel',
+    ],
+  },
 ];

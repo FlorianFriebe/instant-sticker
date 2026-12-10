@@ -11,7 +11,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Plus } from '../../icons';
 import { haptic, measureRect, PressableScale, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { Text } from '../ui/Text';
 import { snapTrayRows, type MoveTarget, type TrayLayout, trayPages } from './packMoveMath';
 
@@ -115,10 +115,10 @@ export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutIn
               </View>
             ))
           ) : (
-            <Plus size={20} color={colors.inverseText} weight="bold" />
+            <Plus size={20} color={Brand.white} weight="bold" />
           )}
         </View>
-        <Text style={[styles.cellLabel, { color: colors.inverseText }]} numberOfLines={1}>
+        <Text style={[styles.cellLabel, { color: Brand.white }]} numberOfLines={1}>
           {target ? target.pack.name : 'Neu'}
         </Text>
       </PressableScale>
@@ -126,13 +126,13 @@ export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutIn
   };
 
   return (
-    <View style={[styles.tray, { backgroundColor: colors.inverse }]}>
+    <View style={[styles.tray, { backgroundColor: colors.nav }]}>
       <GestureDetector gesture={handle}>
         <View style={styles.handleArea} accessibilityLabel="Leiste größer oder kleiner ziehen">
           <View style={[styles.handle, { backgroundColor: handleOn ? colors.accent : colors.textSecondary }]} />
         </View>
       </GestureDetector>
-      <Text style={[styles.title, { color: colors.inverseText }]}>Auf ein Pack ziehen</Text>
+      <Text style={[styles.title, { color: Brand.white }]}>Auf ein Pack ziehen</Text>
       <View ref={pagesRef} onLayout={onLayout} collapsable={false}>
         <ScrollView
           ref={scrollRef}
@@ -165,7 +165,7 @@ export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutIn
       {pages > 1 ? (
         <View style={styles.dots}>
           {Array.from({ length: pages }, (_, p) => (
-            <View key={p} style={[styles.dot, { backgroundColor: p === page ? colors.inverseText : colors.textSecondary }]} />
+            <View key={p} style={[styles.dot, { backgroundColor: p === page ? Brand.white : colors.textSecondary }]} />
           ))}
         </View>
       ) : null}
