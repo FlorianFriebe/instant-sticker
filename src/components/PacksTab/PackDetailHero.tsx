@@ -24,9 +24,9 @@ interface PackDetailHeroProps {
 const COVER = 48;
 const WA_ICON = 22;
 
-export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate }) => {
+/** The one big WhatsApp button: what it does, and what is still missing. */
+export function WhatsAppButton({ pack, onActivate }: PackDetailHeroProps) {
   const { colors } = useTheme();
-  const cover = pack.stickers.find((s) => !s.isPlaceholder);
   const changes = usePackChanges(pack);
   const upToDate = pack.addedToWhatsApp && changes !== null && changes.added === 0 && changes.removed === 0;
   const title = !pack.addedToWhatsApp
@@ -36,7 +36,32 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
       : 'In WhatsApp aktualisieren';
   const sub = !pack.addedToWhatsApp ? 'Das Pack ist noch nicht in WhatsApp' : upToDate ? '' : changesLabel(changes);
   const fg = upToDate ? colors.textPrimary : colors.accentOn;
+  return (
+    <PressableScale
+      onPress={onActivate}
+      accessibilityRole="button"
+      accessibilityLabel={sub ? `${title}, ${sub}` : title}
+      style={[styles.wa, { backgroundColor: upToDate ? colors.segment : colors.accent }]}
+    >
+      <WhatsappLogo size={WA_ICON} color={fg} weight={upToDate ? 'regular' : 'fill'} />
+      <View style={styles.waText}>
+        <Text style={[styles.waTitle, { color: fg }]} numberOfLines={1}>
+          {title}
+        </Text>
+        {sub ? (
+          <Text style={[styles.waSub, { color: fg }]} numberOfLines={1}>
+            {sub}
+          </Text>
+        ) : null}
+      </View>
+      {upToDate ? <Check size={WA_ICON - 4} color={colors.success} weight="bold" /> : null}
+    </PressableScale>
+  );
+}
 
+export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate }) => {
+  const { colors } = useTheme();
+  const cover = pack.stickers.find((s) => !s.isPlaceholder);
   return (
     <Card style={styles.card}>
       <View style={styles.topRow}>
@@ -59,25 +84,7 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
         </View>
       </View>
 
-      <PressableScale
-        onPress={onActivate}
-        accessibilityRole="button"
-        accessibilityLabel={sub ? `${title}, ${sub}` : title}
-        style={[styles.wa, { backgroundColor: upToDate ? colors.segment : colors.accent }]}
-      >
-        <WhatsappLogo size={WA_ICON} color={fg} weight={upToDate ? 'regular' : 'fill'} />
-        <View style={styles.waText}>
-          <Text style={[styles.waTitle, { color: fg }]} numberOfLines={1}>
-            {title}
-          </Text>
-          {sub ? (
-            <Text style={[styles.waSub, { color: fg }]} numberOfLines={1}>
-              {sub}
-            </Text>
-          ) : null}
-        </View>
-        {upToDate ? <Check size={WA_ICON - 4} color={colors.success} weight="bold" /> : null}
-      </PressableScale>
+      <WhatsAppButton pack={pack} onActivate={onActivate} />
     </Card>
   );
 };

@@ -518,4 +518,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Das Bild zeigt Rundung, Kontur und Look gleich live',
     ],
   },
+  {
+    id: 68,
+    date: '2026-12-10',
+    items: [
+      'Tablet quer: ein offenes Pack zeigt links Symbol, Name und Knöpfe',
+      'Rechts alle Sticker groß, Zurück schrumpft das Pack in seine Karte',
+    ],
+  },
 ];

@@ -1,18 +1,11 @@
 /**
- * "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
- * Tablets start on the overview of big cards (3 per row across, 2 upright); across, an open
- * pack gets all packs beside it as a floating card on the control side (see handSide), which
- * folds away to a handle and moves to the other side with it.
+ * "Packs" tab: the pack list, and one pack on top of it (it grows out of its card and shrinks back),
+ * with the sticker viewer above. Tablets start on the overview of big cards (3 per row across,
+ * 2 upright); across, an open pack shows an info column on the left and the grid on the right (P2).
  */
 import React, { useCallback, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { type HandSide, useHandSide } from '../../app/handSide';
-import { useTheme } from '../../ThemeContext';
-import { Radii, SideLayout, Space } from '../../theme';
-import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
-import { SideHandle } from '../ui/SideHandle';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { GrowFromCard } from './GrowFromCard';
@@ -75,11 +68,6 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   ...actions
 }) => {
   const [sort, setSort] = usePackSort();
-  const [side, setSide] = useHandSide();
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  /** Tablet across: the "Alle Packs" card beside the open pack is folded away. */
-  const [folded, setFolded] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
   const trash = useTrash(storedPacks, active, () => void actions.onRefresh());
   const [kind, setKind] = useState<PackKind>('all');
@@ -120,16 +108,14 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     setShown(state.activePack);
     setLeaving(false);
   } else if (!state.activePack && shown && !leaving) {
-    // Across the pack sits beside the list and simply goes.
-    if (across) setShown(null);
-    else setLeaving(true);
+    setLeaving(true);
   }
   const gone = useCallback(() => {
     setShown(null);
     setLeaving(false);
   }, []);
 
-  const list = (inCard?: { onFold: () => void; side: HandSide }) => (
+  const list = () => (
     <PackListView
       packs={packs}
       loaded={packsLoaded}
@@ -137,97 +123,37 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       onActivatePack={onActivatePack}
       onDeletePack={actions.onDeletePack}
       onRefresh={actions.onRefresh}
-      // The list stays mounted under an open pack (its pictures stay loaded); only the card beside it listens.
-      active={active && (inCard != null || state.activePack == null)}
+      // The list stays mounted under an open pack (its pictures stay loaded) but does not listen.
+      active={active && state.activePack == null}
       stickerSources={stickerSources}
       sort={sort}
       onSort={setSort}
-      layout={inCard ? 'list' : packLayout}
+      layout={packLayout}
       columns={across ? 3 : 2}
-      cardVariant={inCard ? 'side' : packLayout === 'grid' ? 'tall' : 'row'}
+      cardVariant={packLayout === 'grid' ? 'tall' : 'row'}
       onOpenSettings={onOpenSettings}
       kind={kind}
       onKind={setKind}
       allPacks={sorted}
       onToggleLayout={() => setLayoutChoice(packLayout === 'grid' ? 'list' : 'grid')}
-      currentId={inCard ? (state.activePack?.identifier ?? null) : null}
-      inCard={inCard}
       footer={
-        inCard ? null : (
-          <>
-            <TrashRow count={trash.items.length} onPress={() => setTrashOpen(true)} />
-            <TrashPage
-              visible={trashOpen}
-              items={trash.items}
-              onClose={() => setTrashOpen(false)}
-              onRestore={(id) => void trash.restore(id)}
-              onDelete={(id) => void trash.remove(id)}
-              onEmpty={() => void trash.empty()}
-            />
-          </>
-        )
+        <>
+          <TrashRow count={trash.items.length} onPress={() => setTrashOpen(true)} />
+          <TrashPage
+            visible={trashOpen}
+            items={trash.items}
+            onClose={() => setTrashOpen(false)}
+            onRestore={(id) => void trash.restore(id)}
+            onDelete={(id) => void trash.remove(id)}
+            onEmpty={() => void trash.empty()}
+          />
+        </>
       }
     />
   );
 
-  // Tablet across with a pack open: the pack, and all packs as a floating card on the control side.
-  if (across && state.activePack) {
-    const switchSide = () => setSide(side === 'right' ? 'left' : 'right');
-    const handle = <SideHandle side={side} onSwitch={switchSide} onToggle={() => setFolded(!folded)} folded={folded} />;
-    const detail = (
-      <View style={styles.detail}>
-        <PackDetailView
-          pack={state.activePack}
-          packs={packs}
-          onRefresh={actions.onRefresh}
-          state={state}
-          onActivatePack={onActivatePack}
-          onNewSticker={onNewSticker}
-          onAdjustSticker={onAdjustSticker}
-          onStartSticker={onStartSticker}
-        />
-      </View>
-    );
-    if (folded) {
-      return withDialog(
-        <View style={styles.row}>
-          {detail}
-          <View
-            pointerEvents="box-none"
-            style={[styles.floating, side === 'right' ? styles.floatRight : styles.floatLeft]}
-          >
-            {handle}
-          </View>
-        </View>
-      );
-    }
-    const card = (
-      <View
-        style={[
-          styles.card,
-          {
-            backgroundColor: colors.segment,
-            marginTop: insets.top + Space.md,
-            marginBottom: BOTTOM_NAV_SPACE,
-          },
-        ]}
-      >
-        {list({ onFold: () => setFolded(true), side })}
-      </View>
-    );
-    return withDialog(
-      <View style={styles.row}>
-        {side === 'left' && card}
-        {side === 'left' && handle}
-        {detail}
-        {side === 'right' && handle}
-        {side === 'right' && card}
-      </View>
-    );
-  }
-
   // The list stays mounted under the open pack: going back shows it at once, nothing reloads.
-  const open = shown != null && !across;
+  const open = shown != null;
   return withDialog(
     <View style={styles.fill}>
       <View
@@ -249,6 +175,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
               onNewSticker={onNewSticker}
               onAdjustSticker={onAdjustSticker}
               onStartSticker={onStartSticker}
+              infoColumn={across}
             />
           </GrowFromCard>
         </View>
@@ -259,22 +186,4 @@ export const PacksTab: React.FC<PacksTabProps> = ({
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },
-  row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
-  detail: { flex: 1, alignSelf: 'stretch' },
-  card: {
-    width: SideLayout.packListWidth,
-    alignSelf: 'stretch',
-    marginHorizontal: Space.md,
-    borderRadius: Radii.xl,
-    overflow: 'hidden',
-  },
-  floating: {
-    position: 'absolute',
-    top: 0,
-    bottom: 0,
-    justifyContent: 'center',
-    zIndex: 2,
-  },
-  floatRight: { right: SideLayout.foldedInset },
-  floatLeft: { left: SideLayout.foldedInset },
 });

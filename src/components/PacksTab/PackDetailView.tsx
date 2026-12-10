@@ -2,6 +2,7 @@
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { CaretLeft, Check, CheckSquare, PencilSimple, ShareNetwork, Stack } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -12,6 +13,7 @@ import { GalleryPickerSheet } from '../CreateTab/GalleryPickerSheet';
 import { Card, GlassButton, Toast } from '../ui';
 import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
+import { PackInfoColumn } from './PackInfoColumn';
 import { PackEditView } from './PackEditView';
 import { PackDetailOverlays } from './PackDetailOverlays';
 import { PlaceBar } from './PlaceBar';
@@ -45,8 +47,8 @@ interface PackDetailViewProps {
   onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
   /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
-  /** Beside the pack list (tablet across): no back button, the list is right there. */
-  embedded?: boolean;
+  /** Tablet across (P2): info column on the left, the grid on the right. */
+  infoColumn?: boolean;
 }
 
 export const PackDetailView: React.FC<PackDetailViewProps> = ({
@@ -58,9 +60,10 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   onNewSticker,
   onAdjustSticker,
   onStartSticker,
-  embedded = false,
+  infoColumn = false,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const [picking, setPicking] = useState(false);
   const gridFit = usePackGridFit();
   // Phones: pinch the grid for bigger or smaller stickers (tablets fit the whole pack).
@@ -126,63 +129,67 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     : `${realStickers.length} Sticker`;
   const selectedNames = selected.map((s) => s.fileName);
 
-  return (
-    <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
-      <View style={sharedStyles.topBar}>
-        {!embedded && (
+  const headerButtons = (
+    <>
+      {realStickers.length > 0 && (
+        // "Auswählen" is an icon like the other header buttons; on = dark with a check ("Fertig").
+        <GlassButton
+          icon={
+            multiSelectMode ? (
+              <Check size={20} color={colors.inverseText} weight="bold" />
+            ) : (
+              <CheckSquare size={20} color={colors.textPrimary} weight="regular" />
+            )
+          }
+          onPress={state.toggleMultiSelectMode}
+          accessibilityLabel={multiSelectMode ? 'Auswahl fertig' : 'Sticker auswählen'}
+          size={44}
+          style={multiSelectMode ? { backgroundColor: colors.inverse } : undefined}
+        />
+      )}
+      {!multiSelectMode && realStickers.length > 0 && (
+        <GlassButton
+          icon={<ShareNetwork size={18} color={colors.textPrimary} weight="regular" />}
+          onPress={() => actions.share.open({ kind: 'pack' })}
+          accessibilityLabel="Pack teilen"
+          size={44}
+        />
+      )}
+      {!multiSelectMode && (
+        <GlassButton
+          icon={<PencilSimple size={18} color={colors.textPrimary} weight="regular" />}
+          onPress={() => state.toggleRenaming(pack.name)}
+          accessibilityLabel="Pack bearbeiten"
+          size={44}
+        />
+      )}
+    </>
+  );
+
+  const body = (
+    <>
+      {infoColumn ? null : (
+        <View style={sharedStyles.topBar}>
           <GlassButton
             icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
             onPress={state.closePack}
             accessibilityLabel="Zurück zu den Packs"
             size={44}
           />
-        )}
-        <View style={sharedStyles.spacer} />
-        {realStickers.length > 0 && (
-          // "Auswählen" is an icon like the other header buttons; on = dark with a check ("Fertig").
-          <GlassButton
-            icon={
-              multiSelectMode ? (
-                <Check size={20} color={colors.inverseText} weight="bold" />
-              ) : (
-                <CheckSquare size={20} color={colors.textPrimary} weight="regular" />
-              )
-            }
-            onPress={state.toggleMultiSelectMode}
-            accessibilityLabel={multiSelectMode ? 'Auswahl fertig' : 'Sticker auswählen'}
-            size={44}
-            style={multiSelectMode ? { backgroundColor: colors.inverse } : undefined}
-          />
-        )}
-        {!multiSelectMode && realStickers.length > 0 && (
-          <GlassButton
-            icon={<ShareNetwork size={18} color={colors.textPrimary} weight="regular" />}
-            onPress={() => actions.share.open({ kind: 'pack' })}
-            accessibilityLabel="Pack teilen"
-            size={44}
-          />
-        )}
-        {!multiSelectMode && (
-          <GlassButton
-            icon={<PencilSimple size={18} color={colors.textPrimary} weight="regular" />}
-            onPress={() => state.toggleRenaming(pack.name)}
-            accessibilityLabel="Pack bearbeiten"
-            size={44}
-          />
-        )}
-      </View>
+          <View style={sharedStyles.spacer} />
+          {headerButtons}
+        </View>
+      )}
 
       <ScrollView
         onLayout={gridFit.onViewportLayout}
         contentContainerStyle={[
           styles.content,
+          infoColumn && { paddingTop: insets.top + Space.lg },
           multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1 + move.rows : 1) },
         ]}
       >
-        <PackDetailHero
-          pack={pack}
-          onActivate={() => onActivatePack(pack.identifier)}
-        />
+        {infoColumn ? null : <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />}
 
         {realStickers.length === 0 ? (
           <>
@@ -298,11 +305,27 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         onClose={() => setPicking(false)}
       />
       <PackDetailOverlays pack={pack} packs={packs} stickers={realStickers} state={state} actions={actions} />
+    </>
+  );
+
+  return infoColumn ? (
+    <View style={[sharedStyles.root, styles.row, { backgroundColor: colors.bg }]}>
+      <PackInfoColumn
+        pack={pack}
+        onActivate={() => onActivatePack(pack.identifier)}
+        onBack={state.closePack}
+        buttons={headerButtons}
+      />
+      <View style={styles.flex}>{body}</View>
     </View>
+  ) : (
+    <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>{body}</View>
   );
 };
 
 const styles = StyleSheet.create({
+  row: { flexDirection: 'row' },
+  flex: { flex: 1 },
   actionBar: {
     position: 'absolute',
     left: Space.lg,

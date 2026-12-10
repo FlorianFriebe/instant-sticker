@@ -59,7 +59,7 @@ function PreviewGrid({ stickers, cols, rows, style }: { stickers: StickerItemInf
 }
 
 /** How full the pack is: thick with the count inside (list), or thin with the count beside it (grid). */
-function FillBar({ count, thick }: { count: number; thick: boolean }) {
+export function FillBar({ count, thick }: { count: number; thick: boolean }) {
   const { colors } = useTheme();
   const f = packFill(count);
   const height = thick ? BAR_THICK : BAR_THIN;

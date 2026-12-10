@@ -282,6 +282,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
 - `PackFilterBar.tsx` – Filter row of "Packs", like the one on the home tab: kind chips on the left, small round buttons on the right for searching stickers, the order and list or g…
+- `PackInfoColumn.tsx` – Tablet (P2): the open pack like an album.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
 - `PackMoveLayer.tsx` – The open pack's "Auf ein Pack ziehen" layer: the dark tray above the action bar and the lifted sticker.
@@ -298,7 +299,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `UndoBar.tsx` – Floating bar after a delete: countdown ring, message and "Rückgängig".
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.
-- `index.tsx` – "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
+- `index.tsx` – "Packs" tab: the pack list, and one pack on top of it (it grows out of its card and shrinks back), with the sticker viewer above.
 - `packFilter.ts` – "Packs" filter row: which packs show (all, animated, still) and list or grid (pure, tested).
 - `packGridMath.ts` – Size of the sticker tiles when a whole pack (30 places) should fit without scrolling.
 - `packMoveMath.ts` – "Auf ein Pack ziehen" (pure, tested): which packs can take the stickers, how many rows the dark tray shows, its pages, and which tile or tray target lies und…
