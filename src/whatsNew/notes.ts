@@ -433,4 +433,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       '„Fläche“ radiert nur dort, wo du wischst; die Dicke gilt auch fürs Radieren',
     ],
   },
+  {
+    id: 57,
+    date: '2026-12-10',
+    items: ['Klappst du die Werkzeuge ein oder aus, gleitet das Bild mit statt zu springen'],
+  },
 ];

@@ -1,6 +1,7 @@
 /** Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures. */
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Colors, Radii } from '../../theme';
 import type {
   BrushStroke,
@@ -16,6 +17,7 @@ import type {
 import type { LookFilterStyle } from '../../look/lookMath';
 import { PaintStrokesView, PenLayer } from './PaintLayer';
 import { BrushLayer } from './BrushLayer';
+import { useBoxGlide } from './useBoxGlide';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropMasks } from './CropMasks';
@@ -130,6 +132,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
 }) => {
   const {
     onLayout,
+    containerSize,
     imgBox,
     activeCrop,
     responderProps,
@@ -145,13 +148,15 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   // Screen size of one 512-sticker pixel, as used for the border preview.
   const stickerPx = Math.max(1, cropPx.width, cropPx.height) / 512;
 
+  const glideStyle = useBoxGlide(imgBox, containerSize);
+
   const pixelW = Math.round(activeCrop.width * media.width);
   const pixelH = Math.round(activeCrop.height * media.height);
 
   return (
     <View style={styles.root} onLayout={onLayout}>
       {imgBox.width > 0 && imgBox.height > 0 && (
-        <>
+        <Animated.View style={[StyleSheet.absoluteFill, glideStyle]} pointerEvents="box-none">
           <View style={[StyleSheet.absoluteFill, lookFilter && lookFilter.length > 0 ? { filter: lookFilter } : null]} pointerEvents="none">
           {media.kind === 'video' && videoRenderer ? (
             videoRenderer(imgBox)
@@ -267,7 +272,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             pixelW={pixelW}
             pixelH={pixelH}
           />
-        </>
+        </Animated.View>
       )}
     </View>
   );

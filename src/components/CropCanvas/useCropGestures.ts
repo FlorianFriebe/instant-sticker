@@ -322,6 +322,8 @@ export function useCropGestures({
 
   return {
     onLayout,
+    /** Size of the canvas (for the picture glide). */
+    containerSize,
     imgBox,
     activeCrop,
     responderProps: {
