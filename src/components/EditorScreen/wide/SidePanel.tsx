@@ -28,6 +28,8 @@ interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   onDone: () => void;
   /** The children fill the column (Mein Stil), instead of growing from the bottom. */
   fill?: boolean;
+  /** The tab lays out its own height in the column (Text / Stift / Sticker), nothing scrolls around it. */
+  own?: boolean;
   children: React.ReactNode;
 }
 
@@ -38,6 +40,7 @@ export function SidePanel({
   onSwitchSide,
   onDone,
   fill = false,
+  own = false,
   children,
   ...rail
 }: SidePanelProps) {
@@ -79,7 +82,7 @@ export function SidePanel({
   }
   const pad = { paddingTop: insets.top + Space.md, paddingBottom: insets.bottom + Space.md };
   const tools = (
-    <ControlSizeProvider wide stacked cards>
+    <ControlSizeProvider wide stacked cards across>
       <View style={styles.tools}>{children}</View>
     </ControlSizeProvider>
   );
@@ -87,6 +90,8 @@ export function SidePanel({
     <View style={[styles.column, pad, { backgroundColor: colors.sheet }]}>
       {fill ? (
         <View style={styles.fill}>{children}</View>
+      ) : own ? (
+        <View style={styles.fill}>{tools}</View>
       ) : (
         // Settings grow from the bottom. Only when a tab is taller than the column (low window,
         // e.g. split screen, or big system font) does it scroll instead of overlapping or cutting off.

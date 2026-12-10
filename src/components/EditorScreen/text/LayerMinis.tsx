@@ -30,13 +30,16 @@ export function TextMini({
 }: ColorProps & { canAdd: boolean; onAdd: () => void; color: string; onSelectColor: (hex: string) => void }) {
   return (
     <View style={styles.stack}>
-      <EditorButton
-        label="Text"
-        disabled={!canAdd}
-        icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
-        accessibilityLabel="Text hinzufügen"
-        onPress={onAdd}
-      />
+      {/* Grows sideways: in the column itself it would get no height and slide over the title. */}
+      <View style={styles.row}>
+        <EditorButton
+          label="Text"
+          disabled={!canAdd}
+          icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
+          accessibilityLabel="Text hinzufügen"
+          onPress={onAdd}
+        />
+      </View>
       <ColorPanel
         id="mini-text-color"
         value={color}
@@ -62,6 +65,7 @@ export function PenMini({
 }: ColorProps & { size: number; onChangeSize: (v: number) => void; color: string; onSelectColor: (hex: string) => void }) {
   return (
     <View style={styles.stack}>
+      <View style={styles.row}>
       <ScrubRuler
         compact
         value={size}
@@ -74,6 +78,7 @@ export function PenMini({
         format={(v) => `${v} px`}
         accessibilityLabel="Stiftdicke"
       />
+      </View>
       <ColorPanel
         id="mini-pen-color"
         value={color}

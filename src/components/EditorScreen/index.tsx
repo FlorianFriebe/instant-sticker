@@ -145,6 +145,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onToggle={wide.togglePanel}
             onSwitchSide={wide.switchSide}
             fill={styleInCard}
+            // Text / Stift / Sticker lay out their own height (the emoji list scrolls inside).
+            own={s.mode === 'text'}
             onDone={ex.openPreview}
             mode={s.mode}
             modes={modes}

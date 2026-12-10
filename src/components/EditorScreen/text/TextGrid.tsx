@@ -7,7 +7,8 @@
 import type { MemeTextStyle } from '../../../types';
 import { Control } from '../../../theme';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
-import { OneColumn, useControlColumns } from '../../ui/controlSize';
+import { OneColumn, useSidePanel } from '../../ui/controlSize';
+import { useTheme } from '../../../ThemeContext';
 import { ColorPanel } from '../color/ColorPanel';
 import { TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
@@ -37,8 +38,9 @@ export function TextGrid({
   recentColors,
   onRememberColor,
 }: TextGridProps) {
-  // Side panel (one column of cards) is narrower than the upright big card.
-  const narrow = useControlColumns() === 1;
+  // Side panel (across) is narrower than the upright big card.
+  const narrow = useSidePanel();
+  const { colors } = useTheme();
   const px = textStyle.outlinePx;
   const outline = target === 'outline';
   const pick = (hex: string) => {
@@ -56,7 +58,7 @@ export function TextGrid({
       stops={TEXT_OUTLINE_RULER.stops}
       resetValue={TEXT_OUTLINE_RULER.reset}
       onChange={(outlinePx) => onChangeTextStyle({ outlinePx })}
-      format={(v) => (v <= 0 ? 'Kontur aus' : `Kontur ${v} px`)}
+      format={(v) => (v <= 0 ? 'Aus' : `${v} px`)}
       accessibilityLabel="Dicke der Textkontur"
     />
   );
@@ -64,7 +66,17 @@ export function TextGrid({
   return (
     <OneColumn>
       <ToolRows>
-        <FontRows textStyle={textStyle} onChange={onChangeTextStyle} trailing={narrow ? undefined : outlineRuler} />
+        <FontRows textStyle={textStyle} onChange={onChangeTextStyle} trailing={
+            narrow ? undefined : (
+              // Upright: B I U S AA as squares, so the ring and the Kontur ruler fit beside them.
+              <>
+                <RingIcon size={ICON} color={colors.textSecondary} />
+                {outlineRuler}
+              </>
+            )
+          }
+          squareToggles={!narrow}
+        />
         {narrow ? <ToolRow label="Kontur">{outlineRuler}</ToolRow> : null}
         <ToolRow label="Farbe">
           <ColorPanel

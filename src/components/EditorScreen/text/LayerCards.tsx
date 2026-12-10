@@ -9,7 +9,7 @@ import { ArrowsOutSimple } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
-import { ControlSizeProvider, useControlColumns } from '../../ui/controlSize';
+import { ControlSizeProvider, OneColumn, useSidePanel } from '../../ui/controlSize';
 import { Text } from '../../ui/Text';
 import { LAYER_ICONS } from '../ModeBar';
 import { layerLabel } from './layerCycle';
@@ -33,8 +33,10 @@ interface LayerCardsProps {
 export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProps) {
   const { colors } = useTheme();
   const others = ORDER.filter((t) => t !== tab);
-  // Across (side panel, one column): the small cards as a row below the big one.
-  const across = useControlColumns() === 1;
+  // Across (side panel): the small cards as a row below the big one, everything at the bottom of
+  // the column; only the emoji list of "Sticker" takes the whole height.
+  const across = useSidePanel();
+  const bigFills = !across || tab === 'sticker';
   const head = (t: LayerTab, color: string) => {
     const Glyph = LAYER_ICONS[t];
     return (
@@ -47,12 +49,15 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
     );
   };
   return (
-    <View style={styles.stack}>
+    <View style={[styles.stack, across && !bigFills && styles.bottom]}>
       {strip}
-      <View style={across ? styles.column : styles.row}>
-        <View style={[styles.card, styles.big, { backgroundColor: colors.toolCard }]}>
+      <View style={across ? (bigFills ? styles.column : styles.columnOwn) : styles.row}>
+        <View style={[styles.card, bigFills ? styles.big : null, { backgroundColor: colors.toolCard }]}>
           <View style={styles.head}>{head(tab, colors.accent)}</View>
-          <View style={styles.body}>{bodies[tab]}</View>
+          {/* Rows below each other inside the card, also upright where the sheet has two columns. */}
+          <View style={bigFills ? styles.body : null}>
+            <OneColumn>{bodies[tab]}</OneColumn>
+          </View>
         </View>
         <View style={across ? styles.minisRow : styles.minis}>
           {others.map((t) => (
@@ -82,6 +87,8 @@ const styles = StyleSheet.create({
   big: { flex: 1, minWidth: 0 },
   body: { flex: 1 },
   column: { flex: 1, gap: Space.md },
+  columnOwn: { gap: Space.md },
+  bottom: { justifyContent: 'flex-end' },
   minis: { width: MINI_WIDTH, gap: Space.md },
   minisRow: { flexDirection: 'row', gap: Space.md },
   mini: { flex: 1, paddingHorizontal: Space.sm },
