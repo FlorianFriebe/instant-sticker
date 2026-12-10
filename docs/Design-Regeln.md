@@ -164,10 +164,11 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - **Editor** (`EditorScreen/wide/editorFrame.ts`): unter 600 dp das Sheet wie am Handy; ab 600 dp hochkant das
   breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2}`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`);
   ab 840 dp quer die **Seitenleiste** (`SidePanel`): Tab-Leiste am äußeren Rand, Einstellungen untereinander
-  (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten. Der Griff (`SideHandle`) ist ein weißer Reiter fest an
-  der Innenkante, halb über dem Bild: nach außen ziehen schiebt die Leiste sichtbar mit (ab einem Drittel klappt sie ein),
-  tippen klappt ein und aus, auf die andere Seite ziehen tauscht die Seite. Eingeklappt schwebt nur der Reiter
-  `SideLayout.foldedInset` vom Rand über dem Bild. Beim Tippen eines Textes klappt sie von selbst ein. In der Leiste über
+  (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
+  die Innenkante der Karte trägt den Griffstrich, der Greifstreifen reicht halb über das Bild. Nach außen ziehen schiebt
+  die Leiste sichtbar mit (ab einem Drittel klappt sie ein), tippen klappt ein und aus, auf die andere Seite ziehen tauscht
+  die Seite. Eingeklappt (H1) schaut nur eine weiße Lasche der Karte am Bildschirmrand heraus, mit orangem Strich; ziehen
+  oder tippen holt die Karte zurück. Beim Tippen eines Textes klappt sie von selbst ein. In der Leiste über
   „Mein Stil“ das Haus: fragt „Bearbeitung verlassen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.

@@ -502,4 +502,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neu: „Nur im WLAN“',
     ],
   },
+  {
+    id: 66,
+    date: '2026-12-10',
+    items: [
+      'Tablet: der Griff ist jetzt die Kante der Karte selbst',
+      'Eingeklappt schaut eine Lasche mit orangem Strich am Rand heraus',
+    ],
+  },
 ];

@@ -1,8 +1,9 @@
 /**
- * Vertical handle on the inner edge of a tablet side panel (editor tools, pack list): a small white
- * tab fixed to the panel, half over the image. Drag it toward the edge and the panel slides away under
- * the finger (let go past a third: it folds in); tap it to fold in and out. Drag it across to the other
- * side: the panel moves there (left-handed use). Folded, only the tab floats over the image.
+ * Handle of a tablet side panel (editor tools, pack list). Open (H2): no extra part, the card's inner
+ * edge itself carries the grip line. Drag it toward the edge and the panel slides away under the finger
+ * (let go past a third: it folds in); tap it to fold in and out. Drag it across to the other side: the
+ * panel moves there (left-handed use). Folded (H1): a white tab of the card peeks out at the screen edge
+ * with an orange line; pull or tap it to bring the card back.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -11,7 +12,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValu
 import { scheduleOnRN } from 'react-native-worklets';
 import type { HandSide } from '../../app/handSide';
 import { haptic } from '../../motion';
-import { Motion, Radii, SideLayout } from '../../theme';
+import { Motion, Radii, SideLayout, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
 import { foldDecision } from './sideHandleMath';
 
@@ -98,9 +99,23 @@ export const SideHandle: React.FC<SideHandleProps> = ({
         onAccessibilityAction={onSwitch}
         style={styles.grab}
       >
-        <Animated.View style={[styles.tab, { backgroundColor: colors.sheet }, tabStyle]}>
-          <View style={[styles.bar, { backgroundColor: colors.handle }]} />
-        </Animated.View>
+        {folded ? (
+          <Animated.View
+            style={[
+              styles.tab,
+              side === 'right' ? styles.tabAtRight : styles.tabAtLeft,
+              { backgroundColor: colors.sheet },
+              tabStyle,
+            ]}
+          >
+            <View style={[styles.bar, { backgroundColor: colors.accent }]} />
+          </Animated.View>
+        ) : (
+          // The line lies just inside the card's edge (the grab strip reaches half over the image).
+          <Animated.View style={[styles.edgeLine, side === 'right' ? styles.lineRight : styles.lineLeft, tabStyle]}>
+            <View style={[styles.bar, { backgroundColor: colors.handle }]} />
+          </Animated.View>
+        )}
       </View>
     </GestureDetector>
   );
@@ -108,10 +123,17 @@ export const SideHandle: React.FC<SideHandleProps> = ({
 
 const styles = StyleSheet.create({
   grab: { width: SideLayout.tabWidth, alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center' },
+  edgeLine: { width: SideLayout.tabWidth, height: SideLayout.tabHeight, alignItems: 'center', justifyContent: 'center' },
+  // Half the strip lies over the image: move the line onto the card.
+  lineRight: { transform: [{ translateX: SideLayout.tabWidth / 2 - Space.xs }] },
+  lineLeft: { transform: [{ translateX: Space.xs - SideLayout.tabWidth / 2 }] },
+  // Folded: square on the screen edge, round toward the image, like a tab of the card.
+  tabAtRight: { borderTopRightRadius: 0, borderBottomRightRadius: 0 },
+  tabAtLeft: { borderTopLeftRadius: 0, borderBottomLeftRadius: 0 },
   tab: {
     width: SideLayout.tabWidth,
     height: SideLayout.tabHeight,
-    borderRadius: Radii.pill,
+    borderRadius: Radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
     elevation: 4,

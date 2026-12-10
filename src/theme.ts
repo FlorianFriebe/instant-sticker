@@ -102,8 +102,8 @@ export const SideLayout = {
   tabHeight: 104,
   barWidth: 5,
   barHeight: 64,
-  /** Folded panel: gap between the floating tab and the screen edge. */
-  foldedInset: 16,
+  /** Folded panel (H1): the card's tab sits right on the screen edge. */
+  foldedInset: 0,
   /** Pack list beside the open pack (tablet across). */
   packListWidth: 380,
 } as const;

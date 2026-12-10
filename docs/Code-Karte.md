@@ -387,7 +387,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
-- `SideHandle.tsx` – Vertical handle on the inner edge of a tablet side panel (editor tools, pack list): a small white tab fixed to the panel, half over the image.
+- `SideHandle.tsx` – Handle of a tablet side panel (editor tools, pack list).
 - `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
 - `StickerFangIcon.tsx` – Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
