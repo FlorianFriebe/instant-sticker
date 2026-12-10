@@ -510,4 +510,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Eingeklappt schaut eine Lasche mit orangem Strich am Rand heraus',
     ],
   },
+  {
+    id: 67,
+    date: '2026-12-10',
+    items: [
+      'Tablet: Mein Stil öffnet in der Werkzeug-Karte statt mitten im Bild',
+      'Das Bild zeigt Rundung, Kontur und Look gleich live',
+    ],
+  },
 ];

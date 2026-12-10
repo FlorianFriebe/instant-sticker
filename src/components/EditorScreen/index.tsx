@@ -15,6 +15,7 @@ import { editorModes, hasMovingText, type EditorMode } from './editorOptions';
 import { EditorToolPanels } from './EditorToolPanels';
 import { EditorTopBar } from './EditorTopBar';
 import { MyStyleOverlays } from './myStyle/MyStyleOverlays';
+import { MyStylePanel } from './myStyle/MyStylePanel';
 import { TextEditBar } from './text/TextEditBar';
 import { nextLayerTab } from './text/layerCycle';
 import { ToolSheet } from './ToolSheet';
@@ -107,7 +108,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     if (next !== 'pen') art.setSelectedStroke(null);
     art.setLayerTab(next);
   };
-  const tools = <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />;
+  // Tablet (M1): "Mein Stil" opens in the settings card in place of the tools.
+  const styleInCard = wide.frame !== 'phone' && s.myStyle.panelOpen;
+  const openStyle = wide.frame === 'phone' ? s.myStyle.openMenu : s.myStyle.openPanel;
+  const tools = styleInCard ? (
+    <MyStylePanel state={s.myStyle} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
+  ) : (
+    <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />
+  );
   const popup = wide.popup ? (
     <PreviewPopup
       preview={wide.preview}
@@ -148,7 +156,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             canRedo={s.history.canRedo}
             onUndo={s.history.undo}
             onRedo={s.history.redo}
-            onStyle={s.myStyle.openMenu}
+            onStyle={openStyle}
             mirrored={wide.frame === 'tall' && wide.side === 'left'}
             slim={wide.frame === 'tall'}
           />
@@ -161,7 +169,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onToggle={wide.togglePanel}
             onSwitchSide={wide.switchSide}
             preview={wide.preview}
-            showPreview={s.mode !== 'text'}
+            showPreview={s.mode !== 'text' && !styleInCard}
+            fill={styleInCard}
             onDone={ex.openPreview}
             low={wide.low}
             mode={s.mode}
@@ -169,7 +178,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onSelectMode={selectMode}
             layerTab={art.layerTab}
             onHome={back.confirm}
-            onStyle={s.myStyle.openMenu}
+            onStyle={openStyle}
             canUndo={s.history.canUndo}
             canRedo={s.history.canRedo}
             onUndo={s.history.undo}

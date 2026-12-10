@@ -168,7 +168,9 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   die Innenkante der Karte trägt den Griffstrich, der Greifstreifen reicht halb über das Bild. Nach außen ziehen schiebt
   die Leiste sichtbar mit (ab einem Drittel klappt sie ein), tippen klappt ein und aus, auf die andere Seite ziehen tauscht
   die Seite. Eingeklappt (H1) schaut nur eine weiße Lasche der Karte am Bildschirmrand heraus, mit orangem Strich; ziehen
-  oder tippen holt die Karte zurück. Beim Tippen eines Textes klappt sie von selbst ein. In der Leiste über
+  oder tippen holt die Karte zurück. Beim Tippen eines Textes klappt sie von selbst ein. „Mein Stil“ (Stern) öffnet auf dem Tablet in der
+  Einstellungs-Karte statt der Werkzeuge (`MyStylePanel`, M1): Zurück-Pfeil, „Speichern“, unten „Auf diesen Sticker anwenden“;
+  das Bild zeigt Rundung, Kontur und Look gleich live (`livePreview.ts`), Zurück stellt es wieder her. In der Leiste über
   „Mein Stil“ das Haus: fragt „Bearbeitung verlassen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
