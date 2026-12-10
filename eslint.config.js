@@ -42,6 +42,11 @@ const designRules = {
           message: 'Text und TextInput aus src/components/ui/Text importieren (Schriftgröße mit Obergrenze MAX_FONT_SCALE).',
         },
         {
+          name: 'react-native',
+          importNames: ['Alert'],
+          message: "Keine grauen System-Fenster: showDialog / showInfo / showError aus src/components/ui/appDialog (Dialog im App-Design).",
+        },
+        {
           name: 'phosphor-react-native',
           allowTypeImports: true,
           message: 'Icons aus src/icons.ts importieren (einzeln geladen; der Sammelimport bringt alle 1.500 Icons ins Bundle).',

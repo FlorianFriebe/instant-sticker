@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Alert } from 'react-native';
 import { WaStickerBridge, waStickerEmitter } from '../../native/waSticker';
 import type { IncomingPackInfo } from '../../types';
+import { showError } from '../ui/appDialog';
 
 interface UseIncomingPackArgs {
   /** Called after import with the new pack id and whether to add it to WhatsApp right away. */
@@ -19,7 +19,7 @@ export function useIncomingPack({ onImported }: UseIncomingPackArgs) {
         .then((res) => {
           if (!res) return;
           if ('error' in res) {
-            Alert.alert('Pack empfangen', res.error);
+            showError('Pack empfangen', res.error);
             WaStickerBridge.discardIncomingPack().catch(() => {});
           } else {
             setIncoming(res);
@@ -41,7 +41,7 @@ export function useIncomingPack({ onImported }: UseIncomingPackArgs) {
       setIncoming(null);
       onImported(id, addToWhatsApp);
     } catch (e) {
-      Alert.alert('Pack empfangen', e instanceof Error ? e.message : 'Das Pack konnte nicht übernommen werden.');
+      showError('Pack empfangen', e instanceof Error && e.message ? e.message : 'Das Pack konnte nicht übernommen werden.');
     } finally {
       setBusy(false);
     }

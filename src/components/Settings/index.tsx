@@ -37,6 +37,8 @@ interface SettingsModalProps {
   onClose: () => void;
   onChangeSettings: (next: OverlaySettings) => void;
   onAddQuickTile: () => void;
+  /** The Sticker-Magnet tile already sits in the quick settings. */
+  quickTileAdded?: boolean;
   /** Packs were restored from a backup: reload the pack list. */
   onPacksRestored: () => void;
   /** "Einführung ansehen": close the settings and show the intro. */
@@ -59,6 +61,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onClose,
   onChangeSettings,
   onAddQuickTile,
+  quickTileAdded = false,
   onPacksRestored,
   onReplayOnboarding,
   onShowWhatsNew,
@@ -106,6 +109,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               settings={settings}
               onChangeSettings={onChangeSettings}
               onAddQuickTile={onAddQuickTile}
+              quickTileAdded={quickTileAdded}
             />
           </>
         );

@@ -15,5 +15,6 @@ export { Toast } from './Toast';
 export { ToolRow, ToolRows } from './ToolRow';
 export { ToolCard, ToolCardGrid } from './ToolCard';
 export { Confetti } from './Confetti';
+export { DialogHost } from './DialogHost';
 export { RollingNumber } from './RollingNumber';
 export { buttonsColumn, contentColumn } from './contentColumn';

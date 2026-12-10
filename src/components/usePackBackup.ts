@@ -1,8 +1,7 @@
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
 import { haptic } from '../motion';
 import { PackBackupBridge } from '../native/packBackup';
-import { errorMessage } from '../errorMessage';
+import { showError, showSuccess } from './ui/appDialog';
 
 /** German count: "1 Pack" / "3 Packs". */
 export function packCount(n: number): string {
@@ -19,10 +18,10 @@ export function usePackBackup(onRestored: () => void) {
       const saved = await PackBackupBridge.exportAll();
       if (saved > 0) {
         haptic('success');
-        Alert.alert('Gesichert', `${packCount(saved)} in einer Datei gespeichert. Mit „Packs wiederherstellen“ holst du sie auf jedes Handy zurück.`);
+        showSuccess('Gesichert', `${packCount(saved)} in einer Datei gespeichert. Mit „Packs wiederherstellen“ holst du sie auf jedes Handy zurück.`);
       }
     } catch (e) {
-      Alert.alert('Sichern fehlgeschlagen', errorMessage(e));
+      showError('Sichern fehlgeschlagen', e);
     } finally {
       setBusy(null);
     }
@@ -36,9 +35,9 @@ export function usePackBackup(onRestored: () => void) {
       onRestored();
       haptic('success');
       const skipped = result.skipped > 0 ? ` ${packCount(result.skipped)} konnte nicht gelesen werden.` : '';
-      Alert.alert('Wiederhergestellt', `${packCount(result.imported)} hinzugefügt.${skipped} Füge sie in den Packs wieder zu WhatsApp hinzu.`);
+      showSuccess('Wiederhergestellt', `${packCount(result.imported)} hinzugefügt.${skipped} Füge sie in den Packs wieder zu WhatsApp hinzu.`);
     } catch (e) {
-      Alert.alert('Wiederherstellen fehlgeschlagen', errorMessage(e));
+      showError('Wiederherstellen fehlgeschlagen', e);
     } finally {
       setBusy(null);
     }

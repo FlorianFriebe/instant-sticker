@@ -1,9 +1,8 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
-import { errorMessage } from '../errorMessage';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia, StickerItemInfo } from '../types';
 import { useClipboardSticker } from './useClipboardSticker';
+import { showError } from '../components/ui/appDialog';
 
 /** Which media the editor shows (null = closed) and the ways to open it. */
 export function useEditorLauncher(onClosed: () => void) {
@@ -22,7 +21,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const picked = await WaStickerBridge.pickMedia();
       if (picked) setEditorMedia(picked);
     } catch (err: unknown) {
-      Alert.alert('Auswahl fehlgeschlagen', errorMessage(err));
+      showError('Auswahl fehlgeschlagen', err);
     }
   };
 
@@ -32,7 +31,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const photo = await WaStickerBridge.takePhoto();
       if (photo) setEditorMedia(photo);
     } catch (err: unknown) {
-      Alert.alert('Kamera', errorMessage(err));
+      showError('Kamera', err);
     }
   };
 
@@ -41,7 +40,7 @@ export function useEditorLauncher(onClosed: () => void) {
     try {
       setEditorMedia(await WaStickerBridge.createTextCanvas());
     } catch (err: unknown) {
-      Alert.alert('Öffnen fehlgeschlagen', errorMessage(err));
+      showError('Öffnen fehlgeschlagen', err);
     }
   };
 
@@ -53,7 +52,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const picked = await WaStickerBridge.pickMedia();
       if (picked) openEditor(picked, packId);
     } catch (err: unknown) {
-      Alert.alert('Auswahl fehlgeschlagen', errorMessage(err));
+      showError('Auswahl fehlgeschlagen', err);
     }
   };
 
@@ -63,7 +62,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const media = await WaStickerBridge.inspectMedia(sticker.fileUri);
       openEditor(media, packId);
     } catch (err: unknown) {
-      Alert.alert('Öffnen fehlgeschlagen', errorMessage(err));
+      showError('Öffnen fehlgeschlagen', err);
     }
   };
 

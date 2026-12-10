@@ -125,6 +125,12 @@ export const settingsBridge = {
     return requireNative().requestAddQuickTile();
   },
 
+  /** Whether the Sticker-Magnet tile already sits in the quick settings; false outside Android. */
+  async isQuickTileAdded(): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.isQuickTileAdded();
+  },
+
   /** Tab a homescreen-widget tap asked for ("create" / "packs"); cleared on read. */
   async consumePendingTab(): Promise<string | null> {
     if (!NativeWaSticker) return null;

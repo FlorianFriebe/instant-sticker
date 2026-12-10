@@ -1,14 +1,15 @@
 import { useCallback, useState } from 'react';
-import { Alert } from 'react-native';
-import { errorMessage } from '../errorMessage';
 import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia, OverlaySettings } from '../types';
+import { showError, showInfo } from '../components/ui/appDialog';
 
 /** "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile. */
 export function useStickerCatch() {
   const [capturedInbox, setCapturedInbox] = useState<LoadedMedia[]>([]);
   const [watcherRunning, setWatcherRunning] = useState(false);
+  /** The Sticker-Magnet tile already sits in the quick settings: the settings row says so instead of offering it. */
+  const [quickTileAdded, setQuickTileAdded] = useState(false);
   const [overlaySettings, setOverlaySettings] = useState<OverlaySettings>({
     autoOpenEnabled: false,
   });
@@ -23,6 +24,7 @@ export function useStickerCatch() {
       setCapturedInbox(inbox);
       setOverlaySettings(settings);
       setWatcherRunning(running);
+      setQuickTileAdded(await WaStickerBridge.isQuickTileAdded());
     } catch (e) {
       // ignore outside Android runtime
       logHandledError('Inbox und Einstellungen laden', e);
@@ -35,26 +37,23 @@ export function useStickerCatch() {
       const actual = await WaStickerBridge.setWatcherRunning(next);
       setWatcherRunning(actual);
     } catch (err: unknown) {
-      Alert.alert('Sticker-Magnet', errorMessage(err));
+      showError('Sticker-Magnet', err);
     }
   };
 
   const addQuickTile = async () => {
     try {
       const status = await WaStickerBridge.requestAddQuickTile();
-      if (status === 'added') {
-        Alert.alert(
-          'Kachel hinzugefügt',
-          '„Sticker-Magnet“ ist jetzt in deiner Samsung-Schnellstartleiste.'
-        );
-      } else if (status === 'already_added') {
-        Alert.alert(
-          'Bereits vorhanden',
-          'Die Kachel „Sticker-Magnet“ ist schon in deiner Schnellstartleiste.'
+      // The row turns into "In der Schnellstartleiste ✓": no extra message needed.
+      if (status === 'added' || status === 'already_added') setQuickTileAdded(true);
+      else if (status === 'manual') {
+        showInfo(
+          'Kachel hinzufügen',
+          'Zieh die Schnellstartleiste herunter, tippe auf den Stift und zieh „Sticker-Magnet“ hinein.'
         );
       }
     } catch (err: unknown) {
-      Alert.alert('Kachel-Fehler', errorMessage(err));
+      showError('Kachel-Fehler', err);
     }
   };
 
@@ -77,6 +76,7 @@ export function useStickerCatch() {
     capturedInbox,
     watcherRunning,
     setWatcherRunning,
+    quickTileAdded,
     overlaySettings,
     refreshInboxAndSettings,
     toggleWatcher,

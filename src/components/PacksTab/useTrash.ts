@@ -1,9 +1,8 @@
 /** "Mülleimer": loads the deleted packs and stickers and puts them back or deletes them for good. */
 import { useCallback, useEffect, useState } from 'react';
-import { Alert } from 'react-native';
-import { errorMessage } from '../../errorMessage';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerPackInfo, TrashItem } from '../../types';
+import { showError } from '../ui/appDialog';
 
 export interface Trash {
   items: TrashItem[];
@@ -38,7 +37,7 @@ export function useTrash(packs: StickerPackInfo[], active: boolean, onRestored: 
       if (next) setItems(next);
       else reload();
     } catch (e) {
-      Alert.alert('Mülleimer', errorMessage(e));
+      showError('Mülleimer', e);
     }
   };
 

@@ -148,6 +148,7 @@ export interface NativeWaStickerModuleType {
   setWatcherRunning(enabled: boolean): Promise<boolean>;
   deleteGalleryMedia(uri: string): Promise<boolean>;
   requestAddQuickTile(): Promise<'added' | 'already_added' | 'dismissed' | 'manual'>;
+  isQuickTileAdded(): Promise<boolean>;
   openWhatsApp(): Promise<boolean>;
   isWhatsAppInstalled(): Promise<boolean>;
   shareStickers(

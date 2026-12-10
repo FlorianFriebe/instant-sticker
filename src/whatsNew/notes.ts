@@ -569,4 +569,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Galerie scrollt ruhiger, während die Vorschaubilder laden',
     ],
   },
+  {
+    id: 75,
+    date: '2026-12-10',
+    items: [
+      'Hinweise und Rückfragen erscheinen jetzt im Design der App',
+      'Sticker-Magnet zeigt, wenn die Kachel schon in der Schnellstartleiste liegt',
+    ],
+  },
 ];

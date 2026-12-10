@@ -96,6 +96,8 @@ export const Motion = {
   confettiMs: 900,
   /** U1: the save button turns into a ring this long before saving starts (ms). */
   saveMorphMs: 320,
+  /** A dialog grows from this scale to full size while it fades in (and back while it closes). */
+  dialogFromScale: 0.94,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */

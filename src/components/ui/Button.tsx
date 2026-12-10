@@ -5,7 +5,7 @@ import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'text';
+export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
 
 interface ButtonProps {
   label: string;
@@ -22,7 +22,7 @@ interface ButtonProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Pill button: orange primary, neutral secondary, or plain text. */
+/** Pill button: orange primary, neutral secondary, red danger, or plain text. */
 export function Button({
   label,
   onPress,
@@ -35,8 +35,15 @@ export function Button({
   style,
 }: ButtonProps) {
   const { colors } = useTheme();
-  const bg = variant === 'primary' ? colors.accent : variant === 'secondary' ? colors.segment : 'transparent';
-  const fg = variant === 'primary' ? colors.accentOn : colors.textPrimary;
+  const bg =
+    variant === 'primary'
+      ? colors.accent
+      : variant === 'danger'
+        ? colors.danger
+        : variant === 'secondary'
+          ? colors.segment
+          : 'transparent';
+  const fg = variant === 'primary' || variant === 'danger' ? colors.accentOn : colors.textPrimary;
   return (
     // The outer view carries the caller's layout and the disabled look; the
     // pressable inside gives way when pressed (large buttons deeply, D2).

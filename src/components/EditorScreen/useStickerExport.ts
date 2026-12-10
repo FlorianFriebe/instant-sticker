@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { Linking } from 'react-native';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -12,6 +12,7 @@ import type {
   StickerStyleConfig,
 } from '../../types';
 import { errorMessage } from '../../errorMessage';
+import { showDialog, showError } from '../ui/appDialog';
 
 /** True when the export stopped because of "Abbrechen". */
 function wasCancelled(err: unknown): boolean {
@@ -33,15 +34,20 @@ export function isStorageLow(err: unknown): boolean {
 
 /** "Speicher fast voll": what happened and a way to Android's storage page. */
 function alertStorageLow(err: unknown) {
-  Alert.alert('Speicher fast voll', errorMessage(err), [
-    { text: 'OK', style: 'cancel' },
-    {
-      text: 'Speicher öffnen',
-      onPress: () => {
-        Linking.sendIntent('android.settings.INTERNAL_STORAGE_SETTINGS').catch(() => {});
+  showDialog({
+    title: 'Speicher fast voll',
+    message: errorMessage(err),
+    tone: 'error',
+    buttons: [
+      {
+        label: 'Speicher öffnen',
+        onPress: () => {
+          Linking.sendIntent('android.settings.INTERNAL_STORAGE_SETTINGS').catch(() => {});
+        },
       },
-    },
-  ]);
+      { label: 'OK', kind: 'secondary' },
+    ],
+  });
 }
 
 const DEFAULT_EMOJI = '😂';
@@ -121,7 +127,7 @@ export function useStickerExport({
       // Make the real sticker while pack and emoji are chosen, so "Speichern" is quick.
       WaStickerBridge.prepareSticker({ uri: media.uri, kind: media.kind, ...styleConfig }).catch(() => {});
     } catch (err: unknown) {
-      Alert.alert('Vorschau-Fehler', errorMessage(err));
+      showError('Vorschau-Fehler', err);
       setPreviewOpen(false);
     } finally {
       setLoadingPreview(false);
@@ -162,9 +168,9 @@ export function useStickerExport({
       } else if (isStorageLow(err)) {
         alertStorageLow(err);
       } else {
-        Alert.alert(
+        showError(
           'Speichern fehlgeschlagen',
-          err instanceof Error ? err.message : 'Sticker konnte nicht erstellt werden.'
+          err instanceof Error && err.message ? err.message : 'Sticker konnte nicht erstellt werden.'
         );
       }
     } finally {
@@ -209,7 +215,7 @@ export function useStickerExport({
       if (created) setSelectedPackId(created.identifier);
       await save({ targetId: created?.identifier });
     } catch (err: unknown) {
-      Alert.alert('Pack anlegen fehlgeschlagen', errorMessage(err));
+      showError('Pack anlegen fehlgeschlagen', err);
     }
   };
 
@@ -220,7 +226,7 @@ export function useStickerExport({
         setOriginalDeleted(true);
       }
     } catch (err: unknown) {
-      Alert.alert(
+      showError(
         'Löschen fehlgeschlagen',
         err instanceof Error && err.message ? err.message : 'Original konnte nicht gelöscht werden.'
       );
