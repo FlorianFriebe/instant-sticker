@@ -270,7 +270,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
-- `PackCard.tsx` – One pack in the list: preview, name, type and count, refresh button, fill bar and WhatsApp status.
+- `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp.
 - `PackDeleteDialog.tsx` – "Pack löschen?" in the app's own dialog style (system alerts got lost after the pack menu closed).
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).

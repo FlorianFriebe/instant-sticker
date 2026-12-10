@@ -451,4 +451,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neue Filterleiste: Alle, Animiert, Statisch, dazu Suche, Sortieren, Liste/Raster',
     ],
   },
+  {
+    id: 60,
+    date: '2026-12-10',
+    items: [
+      'Neue Pack-Karten: größere Vorschau, dicker Füllbalken mit „27/30“',
+      'Gestrichelter Rand: das Pack ist noch nicht in WhatsApp',
+      'Rasteransicht mit 9 Stickern pro Pack',
+    ],
+  },
 ];
