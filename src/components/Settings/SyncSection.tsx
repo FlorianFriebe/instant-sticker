@@ -12,10 +12,8 @@ interface SyncSectionProps {
   sync: DriveSync;
 }
 
-export const SyncSection: React.FC<SyncSectionProps> = ({ visible, sync }) => {
-  const { colors } = useTheme();
-  const iconColor = colors.textPrimary;
-  // "zuletzt vor x Min." stays fresh while the settings are open.
+/** The time for "zuletzt vor x Min.", fresh every half minute while the settings are open. */
+export function useNow(visible: boolean, lastSync: number): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     if (!visible) return;
@@ -25,7 +23,14 @@ export const SyncSection: React.FC<SyncSectionProps> = ({ visible, sync }) => {
       clearTimeout(first);
       clearInterval(t);
     };
-  }, [visible, sync.lastSync]);
+  }, [visible, lastSync]);
+  return now;
+}
+
+export const SyncSection: React.FC<SyncSectionProps> = ({ visible, sync }) => {
+  const { colors } = useTheme();
+  const iconColor = colors.textPrimary;
+  const now = useNow(visible, sync.lastSync);
 
   return (
     <SettingsSection label="SYNC">

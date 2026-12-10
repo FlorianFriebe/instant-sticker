@@ -484,4 +484,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tablet drehen im Editor: Bild und Video laden nicht mehr neu',
     ],
   },
+  {
+    id: 64,
+    date: '2026-12-10',
+    items: [
+      'Einstellungen neu: vier Schnell-Kacheln oben, darunter drei Gruppen',
+      'Jede Zeile zeigt ihren Stand und öffnet eine eigene Seite',
+      'Statt kleiner Schalter: „An“ und „Aus“ zum Antippen',
+    ],
+  },
 ];

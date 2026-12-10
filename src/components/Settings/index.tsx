@@ -1,12 +1,14 @@
 /**
- * "Einstellungen": Sticker-Magnet first, then packs, sync, editor, design, help and "Über die App".
- * Each section is its own component in this folder; this screen only puts them together.
+ * "Einstellungen" (E1): a start page with quick tiles and three groups (`SettingsHome`); each row
+ * opens a short page of its own. The sections are components in this folder; this screen only
+ * switches between them.
  */
 import React, { useState } from 'react';
 import { Modal, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CaretLeft } from '../../icons';
+import { TabContent } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import type { ManualCheck } from '../../app/useUpdateCheck';
@@ -22,6 +24,8 @@ import { EditorSection } from './EditorSection';
 import { HelpSection } from './HelpSection';
 import { PacksSection } from './PacksSection';
 import { SyncSection } from './SyncSection';
+import { MagnetCard } from './MagnetCard';
+import { PAGE_TITLES, SettingsHome, type SettingsPage } from './SettingsHome';
 import type { DriveSync } from '../../app/useDriveSync';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
@@ -44,6 +48,9 @@ interface SettingsModalProps {
   onCheckUpdate: () => void;
   /** Google-Drive-Sync state and actions. */
   driveSync: DriveSync;
+  /** Sticker-Magnet is listening, and switching it. */
+  magnetOn: boolean;
+  onToggleMagnet: () => void;
 }
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({
@@ -58,44 +65,62 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   updateCheck,
   onCheckUpdate,
   driveSync,
+  magnetOn,
+  onToggleMagnet,
 }) => {
   const { colors } = useTheme();
   const myStyle = useSavedMyStyle(visible);
   const [styleOpen, setStyleOpen] = useState(false);
   /** Own colours picked in "Mein Stil" while the settings are open. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
+  const [page, setPage] = useState<SettingsPage | null>(null);
+  // Back: from a page to the start page, from there out of the settings.
+  const back = () => (page ? setPage(null) : onClose());
+  // Closed: next time the settings open on the start page.
+  const [shown, setShown] = useState(visible);
+  if (shown !== visible) {
+    setShown(visible);
+    if (!visible) setPage(null);
+  }
 
-  return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
-      <SafeAreaProvider>
-        <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
-          <View style={styles.header}>
-            <GlassButton
-              icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-              onPress={onClose}
-              accessibilityLabel="Zurück"
-              size={44}
-            />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Einstellungen</Text>
-          </View>
-
-          <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+  const body = (p: SettingsPage | null): React.ReactNode => {
+    switch (p) {
+      case null:
+        return (
+          <SettingsHome
+            visible={visible}
+            magnetOn={magnetOn}
+            onToggleMagnet={onToggleMagnet}
+            sync={driveSync}
+            hasStyle={myStyle.saved !== null}
+            onOpenMyStyle={() => setStyleOpen(true)}
+            onOpen={setPage}
+          />
+        );
+      case 'magnet':
+        return (
+          <>
+            <MagnetCard on={magnetOn} onToggle={onToggleMagnet} />
             <CatchSection
               visible={visible}
               settings={settings}
               onChangeSettings={onChangeSettings}
               onAddQuickTile={onAddQuickTile}
             />
-            <PacksSection visible={visible} onPacksRestored={onPacksRestored} />
-            <SyncSection visible={visible} sync={driveSync} />
-            <EditorSection hasStyle={myStyle.saved !== null} onOpenMyStyle={() => setStyleOpen(true)} />
-            <DesignSection />
+          </>
+        );
+      case 'editor':
+        return <EditorSection />;
+      case 'drive':
+        return <SyncSection visible={visible} sync={driveSync} />;
+      case 'backup':
+      case 'storage':
+        return <PacksSection visible={visible} onPacksRestored={onPacksRestored} part={p} />;
+      case 'look':
+        return <DesignSection />;
+      case 'help':
+        return (
+          <>
             <HelpSection visible={visible} onReplayOnboarding={onReplayOnboarding} />
             <AboutSection
               visible={visible}
@@ -103,7 +128,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               updateCheck={updateCheck}
               onCheckUpdate={onCheckUpdate}
             />
-          </ScrollView>
+          </>
+        );
+    }
+  };
+
+  return (
+    <Modal
+      visible={visible}
+      animationType="slide"
+      statusBarTranslucent
+      navigationBarTranslucent
+      onRequestClose={back}
+    >
+      <SafeAreaProvider>
+        <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
+          <View style={styles.header}>
+            <GlassButton
+              icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
+              onPress={back}
+              accessibilityLabel={page ? 'Zurück zu den Einstellungen' : 'Zurück'}
+              size={44}
+            />
+            <Text numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+              {page ? PAGE_TITLES[page] : 'Einstellungen'}
+            </Text>
+          </View>
+
+          <TabContent tabKey={page ?? 'home'} direction={page ? 1 : -1} style={styles.fill}>
+            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+              {body(page)}
+            </ScrollView>
+          </TabContent>
         </SafeAreaView>
       </SafeAreaProvider>
 
@@ -134,6 +190,7 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
   },
+  fill: { flex: 1 },
   header: {
     ...contentColumn,
     flexDirection: 'row',

@@ -1,10 +1,10 @@
-/** Building blocks of the settings screen: a labelled card section, the divider between rows and the orange switch. */
+/** Building blocks of the settings screen: a labelled card section, the divider between rows and the „An“/„Aus“ pill. */
 import React from 'react';
-import { StyleSheet, Switch, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { toggleHaptic } from '../../motion';
+import { PressableScale, toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import { Card } from '../ui';
 
 interface SettingsSectionProps {
@@ -36,21 +36,35 @@ interface SettingsSwitchProps {
   haptics?: boolean;
 }
 
-/** Switch with the toggle haptic, orange when on. */
+/**
+ * „An“ / „Aus“ instead of a small switch: one pill, orange with „An“ when on, white with „Aus“ when off
+ * (like the Sticker-Magnet pill on the start page). The whole pill is the target.
+ */
 export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({ value, onChange, haptics = true }) => {
   const { colors } = useTheme();
   return (
-    <Switch
-      value={value}
-      onValueChange={(v) => {
-        if (haptics) toggleHaptic(v);
-        onChange(v);
+    <PressableScale
+      onPress={() => {
+        if (haptics) toggleHaptic(!value);
+        onChange(!value);
       }}
-      trackColor={{ false: colors.segment, true: colors.accent }}
-      thumbColor={Brand.white}
-    />
+      accessibilityRole="switch"
+      accessibilityState={{ checked: value }}
+      hitSlop={Space.sm}
+      style={[
+        styles.pill,
+        value
+          ? { backgroundColor: colors.accent, borderColor: colors.accent }
+          : { backgroundColor: colors.card, borderColor: colors.line },
+      ]}
+    >
+      <Text style={[styles.pillText, { color: value ? Brand.white : colors.textSecondary }]}>{value ? 'An' : 'Aus'}</Text>
+    </PressableScale>
   );
 };
+
+/** Wide enough that „An“ and „Aus“ have the same size. */
+const PILL_WIDTH = 56;
 
 const styles = StyleSheet.create({
   section: {
@@ -68,4 +82,13 @@ const styles = StyleSheet.create({
   divider: {
     height: 1,
   },
+  pill: {
+    minWidth: PILL_WIDTH,
+    paddingVertical: Space.xs + 1,
+    paddingHorizontal: Space.md,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    alignItems: 'center',
+  },
+  pillText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });
