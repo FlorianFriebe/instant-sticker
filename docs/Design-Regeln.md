@@ -65,6 +65,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Sticker als Kachel | `StickerTile` | `src/components/ui` |
 | Teilen (Sticker, Auswahl, Pack) | `ShareSheetModal` + `useShareSheet` | `src/components/share` |
 | Aktionen auf Stickern | `StickerActionBar` | `src/components/PacksTab` |
+| Sticker in ein anderes Pack | `PackMoveLayer` (dunkle Leiste, 1–3 Reihen, Ziehen oder Tippen; `usePackMove`) | `src/components/PacksTab` |
 | Sticker groß ansehen | `StickerViewer` | `src/components/PacksTab` |
 | Laden (Inhalt kommt gleich) | `SkeletonGrid`, `SkeletonPackCards` (graue, ruhig pulsierende Kacheln statt Ladekreis) | `src/components/ui/Skeleton.tsx` |
 | Fortschritt | `ProgressRing` | `src/components/PreviewExportModal` |

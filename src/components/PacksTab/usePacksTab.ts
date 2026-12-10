@@ -200,6 +200,13 @@ export function usePacksTab({
       setPackOrigin(origin);
       setSelectedPackId(packId);
     },
+    /** "Aufteilen" in the pack menu: the pack opens with selection on, for "Auf ein Pack ziehen". */
+    openPackSelecting: (packId: string) => {
+      setPackOrigin(null);
+      setSelectedPackId(packId);
+      setSelectedFileNames([]);
+      setMultiSelectMode(true);
+    },
     /** Search hit: opens the pack with this sticker large. */
     openSticker: (packId: string, fileName: string) => {
       setPackOrigin(null);

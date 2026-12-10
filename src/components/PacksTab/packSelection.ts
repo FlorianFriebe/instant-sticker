@@ -1,6 +1,5 @@
 /** Pure helpers for selecting several packs and for the list's card positions. */
 import type { StickerPackInfo } from '../../types';
-import { nextPackName } from '../PreviewExportModal/packLimits';
 
 /** WhatsApp allows at most 30 stickers per pack. */
 export const MAX_PACK_STICKERS = 30;
@@ -87,20 +86,6 @@ export function mergePlan(packs: StickerPackInfo[], ids: string[]): MergePlan {
   const rest = all.slice(free);
   const emptied = sources.filter((p) => !rest.some((m) => m.packId === p.identifier));
   return { ok: true, target, sources, moves, emptied, left: rest.length };
-}
-
-export type SplitPlan = { ok: true; name: string; fileNames: string[] } | { ok: false; reason: string };
-
-/** "Aufteilen": the back half of a pack moves into a new pack "<Name> 2". */
-export function splitPlan(pack: StickerPackInfo, existingNames: string[]): SplitPlan {
-  const stickers = realStickers(pack);
-  if (stickers.length < 2) return { ok: false, reason: 'Zum Aufteilen braucht das Pack mindestens zwei Sticker.' };
-  const keep = Math.ceil(stickers.length / 2);
-  return {
-    ok: true,
-    name: nextPackName(pack.name, existingNames),
-    fileNames: stickers.slice(keep).map((s) => s.fileName),
-  };
 }
 
 /** The pack that `createPack` just added: new identifier, given name and kind. */

@@ -4,7 +4,6 @@ import {
   mergePlan,
   packsLabel,
   rowIndexAt,
-  splitPlan,
   togglePack,
 } from '../components/PacksTab/packSelection';
 import type { StickerPackInfo } from '../types';
@@ -72,12 +71,6 @@ describe('packSelection', () => {
     expect(mergePlan([pack('a', 30), pack('b', 1)], ['a', 'b']).ok).toBe(false);
     expect(mergePlan([pack('a', 2), pack('b', 2, true)], ['a', 'b']).ok).toBe(false);
     expect(mergePlan([pack('a', 2)], ['a']).ok).toBe(false);
-  });
-
-  it('splits off the back half into a new pack', () => {
-    const plan = splitPlan(pack('a', 5), ['Pack a', 'Pack a 2']);
-    expect(plan).toEqual({ ok: true, name: 'Pack a 3', fileNames: ['a-3.webp', 'a-4.webp'] });
-    expect(splitPlan(pack('a', 1), []).ok).toBe(false);
   });
 
   it('finds the pack that was just created', () => {

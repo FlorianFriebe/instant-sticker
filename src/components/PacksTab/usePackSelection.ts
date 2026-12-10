@@ -6,7 +6,7 @@ import { BackLevels, useBackLayer } from '../../navigation';
 import { PackBackupBridge } from '../../native/packBackup';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerPackInfo } from '../../types';
-import { findNewPack, MAX_PACK_STICKERS, mergePlan, packsLabel, splitPlan, togglePack } from './packSelection';
+import { MAX_PACK_STICKERS, mergePlan, packsLabel, togglePack } from './packSelection';
 
 interface UsePackSelectionArgs {
   packs: StickerPackInfo[];
@@ -111,42 +111,6 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     ]);
   };
 
-  /** "Aufteilen" in the pack menu: the back half moves into a new pack. */
-  const split = (pack: StickerPackInfo) => {
-    const plan = splitPlan(
-      pack,
-      packs.map((p) => p.name)
-    );
-    if (!plan.ok) {
-      Alert.alert('Aufteilen geht nicht', plan.reason);
-      return;
-    }
-    const kept = pack.realStickerCount - plan.fileNames.length;
-    Alert.alert(
-      'Pack aufteilen?',
-      `${kept} Sticker bleiben in „${pack.name}“, die hinteren ${plan.fileNames.length} kommen in das neue Pack „${plan.name}“.`,
-      [
-        { text: 'Abbrechen', style: 'cancel' },
-        {
-          text: 'Aufteilen',
-          onPress: () =>
-            void run(async () => {
-              const after = await WaStickerBridge.createPack(plan.name, pack.animated);
-              const created = findNewPack(packs, after, plan.name, pack.animated);
-              if (!created) throw new Error('Das neue Pack wurde nicht gefunden.');
-              for (const file of plan.fileNames) {
-                await WaStickerBridge.copyStickerToPack(pack.identifier, file, created.identifier);
-                await WaStickerBridge.deleteSticker(pack.identifier, file);
-              }
-              await onRefresh();
-              haptic('success');
-              showToast(`Aufgeteilt, neues Pack „${plan.name}“`);
-            }, 'Aufteilen fehlgeschlagen'),
-        },
-      ]
-    );
-  };
-
   // Asked in the app's own PackDeleteDialog; the packs go to the trash.
   const [deleteAsk, setDeleteAsk] = useState<StickerPackInfo[]>([]);
   const remove = () => setDeleteAsk(packs.filter((p) => selected.includes(p.identifier)));
@@ -173,7 +137,6 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     share,
     backup,
     merge,
-    split,
     remove,
     deleteAsk,
     cancelRemove,

@@ -364,6 +364,15 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       PackCalls.allPacks(reactContext)
     }
 
+  /** "Auf ein Pack ziehen": moves a sticker into another pack; it does not go to the "Mülleimer". */
+  @ReactMethod
+  fun moveStickerToPack(packIdentifier: String, fileName: String, targetPackIdentifier: String, promise: Promise) =
+    async(promise, "MOVE_ERR") {
+      StickerShare.copyToPack(reactContext, packIdentifier, fileName, targetPackIdentifier)
+      StickerPackStore.deleteSticker(reactContext, packIdentifier, fileName, toTrash = false)
+      PackCalls.allPacks(reactContext)
+    }
+
   /** "Reihenfolge": stickers of a pack in this order. */
   @ReactMethod
   fun reorderStickers(packIdentifier: String, fileNames: ReadableArray, promise: Promise) =

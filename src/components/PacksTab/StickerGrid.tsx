@@ -18,7 +18,7 @@ import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { StickerTile } from '../ui';
 
-import { PACK_COLUMNS } from './packGridMath';
+import { PACK_COLUMNS, phoneTile } from './packGridMath';
 
 interface StickerGridProps {
   stickers: StickerItemInfo[];
@@ -50,7 +50,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   const { width } = useWindowDimensions();
   const columns = fit?.columns ?? phoneColumns;
   // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
-  const tileSize = fit?.tile ?? Math.floor((width - Space.lg * 2 - Space.sm * (columns - 1)) / columns);
+  const tileSize = fit?.tile ?? phoneTile(width, columns, Space.lg, Space.sm);
   // C3: the grid builds up diagonally when the pack opens; later stickers pop in (C6)
   // and removed ones shrink away while the rest move up (C4).
   const intro = useListIntro(true);

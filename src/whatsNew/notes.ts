@@ -460,4 +460,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Rasteransicht mit 9 Stickern pro Pack',
     ],
   },
+  {
+    id: 61,
+    date: '2026-12-10',
+    items: [
+      'Sticker halten und auf ein Pack ziehen: so verschiebst du sie',
+      'Die dunkle Leiste zeigt 1 bis 3 Reihen Packs, wische für mehr',
+    ],
+  },
 ];

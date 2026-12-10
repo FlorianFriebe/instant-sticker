@@ -23,6 +23,8 @@ import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 import { usePackGridFit } from './usePackGridFit';
 import { usePackPinch } from './usePackPinch';
+import { PackMoveLayer } from './PackMoveLayer';
+import { usePackMove } from './usePackMove';
 import { useReorder } from './useReorder';
 import { useStickerActions } from './useStickerActions';
 
@@ -86,6 +88,22 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     onRefresh,
     onDone: state.exitSelection,
   });
+
+  const move = usePackMove({
+    pack,
+    packs,
+    stickers: realStickers,
+    selected: state.selectedFileNames,
+    fit: gridFit.fit,
+    columns: zoom.columns,
+    leading: canAddSticker ? 1 : 0,
+    enabled: !reorder.placing,
+    onRefresh,
+    toast: actions.share.toast,
+    onLift: state.longPressSticker,
+    onDone: state.exitSelection,
+  });
+  const showTray = (multiSelectMode && !reorder.placing) || move.drag.drag != null;
 
   if (state.renaming) {
     return (
@@ -158,7 +176,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         onLayout={gridFit.onViewportLayout}
         contentContainerStyle={[
           styles.content,
-          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE },
+          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1 + move.rows : 1) },
         ]}
       >
         <PackDetailHero
@@ -197,7 +215,13 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               )}
             </View>
             <GestureDetector gesture={zoom.pinch}>
-            <View onLayout={gridFit.onGridLayout}>
+            <GestureDetector gesture={move.drag.gesture}>
+            <View
+              onLayout={(e) => {
+                gridFit.onGridLayout(e);
+                move.drag.onGridWidth(e.nativeEvent.layout.width);
+              }}
+            >
               <StickerGrid
                 columns={zoom.columns}
                 stickers={realStickers}
@@ -209,6 +233,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 fit={gridFit.fit}
               />
             </View>
+            </GestureDetector>
             </GestureDetector>
           </>
         )}
@@ -233,6 +258,20 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           style={styles.actionBar}
         />
       )}
+      <PackMoveLayer
+        showTray={showTray}
+        trayStyle={styles.tray}
+        targets={move.targets}
+        rows={move.rows}
+        onRows={move.setRows}
+        hover={move.drag.hover}
+        onPressSlot={move.pressSlot}
+        onTrayLayout={move.drag.onTrayLayout}
+        page={move.drag.page}
+        onPage={move.drag.setPage}
+        ghostUri={move.drag.drag?.uri ?? null}
+        ghostStyle={move.drag.ghostStyle}
+      />
       {pending && (
         <UndoBar
           key={pending.startedAt}
@@ -269,6 +308,12 @@ const styles = StyleSheet.create({
     left: Space.lg,
     right: Space.lg,
     bottom: BOTTOM_NAV_SPACE + Space.sm,
+  },
+  tray: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    bottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE,
   },
   toast: {
     position: 'absolute',

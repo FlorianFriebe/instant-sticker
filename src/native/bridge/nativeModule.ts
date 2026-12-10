@@ -162,6 +162,11 @@ export interface NativeWaStickerModuleType {
     fileName: string,
     targetPackIdentifier: string
   ): Promise<StickerPackInfo[]>;
+  moveStickerToPack(
+    packIdentifier: string,
+    fileName: string,
+    targetPackIdentifier: string
+  ): Promise<StickerPackInfo[]>;
   getShareTargets(): Promise<ShareTarget[]>;
   consumePendingTab(): Promise<string | null>;
   getIncomingPack(): Promise<IncomingPackInfo | { error: string } | null>;

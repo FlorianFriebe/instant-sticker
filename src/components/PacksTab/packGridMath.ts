@@ -38,3 +38,8 @@ export function pinchColumns(columns: number, scale: number): number {
   if (scale <= 1 / PACK_PINCH_STEP) return Math.min(PACK_COLUMNS.max, columns + 1);
   return columns;
 }
+
+/** Phone pack grid: tile side for `columns` across a screen of `width` (Space.lg padding, `gap` between). */
+export function phoneTile(width: number, columns: number, pad: number, gap: number): number {
+  return Math.floor((width - pad * 2 - gap * (columns - 1)) / columns);
+}
