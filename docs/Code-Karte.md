@@ -177,6 +177,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `MyStyleMenu.tsx` – Star in the editor's top bar: apply, remember or adjust "Mein Stil".
 - `MyStyleOverlays.tsx` – The star's menu and the "Stil anpassen" page.
+- `MyStylePanel.tsx` – Tablet (M1): "Mein Stil" inside the settings card in place of the tools, with a back arrow and "Speichern".
+- `livePreview.ts` – What goes onto the sticker while the draft is open.
 - `myStyle.ts` – "Mein Stil": which settings a saved style carries, and applying it to a new sticker.
 - `useMyStyle.ts` – "Mein Stil" (star in the editor's top bar): saves the look on the phone, applies the switched-on parts to a sticker, and backs the overview where parts and v…
 

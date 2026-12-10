@@ -33,6 +33,8 @@ interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   onDone: () => void;
   /** Low window: the settings may scroll (the only exception to "never scroll"). */
   low: boolean;
+  /** The children fill the column (Mein Stil), instead of growing from the bottom. */
+  fill?: boolean;
   children: React.ReactNode;
 }
 
@@ -45,6 +47,7 @@ export function SidePanel({
   showPreview,
   onDone,
   low,
+  fill = false,
   children,
   ...rail
 }: SidePanelProps) {
@@ -93,7 +96,9 @@ export function SidePanel({
   const column = (
     <View style={[styles.column, pad, { backgroundColor: colors.sheet }]}>
       {showPreview ? <ChatPreview preview={preview} /> : null}
-      {low ? (
+      {fill ? (
+        <View style={styles.fill}>{children}</View>
+      ) : low ? (
         // Decided exception (2026-12-08): only in a low window (under 480 dp) may the tools scroll.
         // eslint-disable-next-line sheets/sheet-no-scroll
         <ScrollView style={styles.fill} contentContainerStyle={styles.scrollContent}>
