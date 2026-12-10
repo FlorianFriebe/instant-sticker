@@ -5,8 +5,8 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /**
- * Sticker-Fang rules set in the app (stored by JS as app value [RULES_KEY]):
- * catch only screenshots of chosen apps, and "Express-Fang" (save straight into a pack).
+ * Sticker-Magnet rules set in the app (stored by JS as app value [RULES_KEY]):
+ * catch only screenshots of chosen apps, and "Express-Magnet" (save straight into a pack).
  * The app is read from the file name, e.g. Samsung's `Screenshot_20251205-011234_Instagram.jpg`.
  */
 object CaptureRules {

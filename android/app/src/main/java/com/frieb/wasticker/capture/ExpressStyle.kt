@@ -5,9 +5,9 @@ import com.frieb.wasticker.render.StickerColors
 import org.json.JSONObject
 
 /**
- * The look of an "Express-Fang" sticker: "Mein Stil" (app value [KEY], saved by
+ * The look of an "Express-Magnet" sticker: "Mein Stil" (app value [KEY], saved by
  * src/components/EditorScreen/myStyle/myStyle.ts) with only its switched-on parts, else the
- * fixed rounding Express-Fang always had. Text parts do not apply (a screenshot has no text).
+ * fixed rounding Express-Magnet always had. Text parts do not apply (a screenshot has no text).
  */
 internal data class ExpressStyle(
   val cornerRadiusRatio: Float,
@@ -21,7 +21,7 @@ internal data class ExpressStyle(
   companion object {
     const val KEY = "myStyle"
 
-    /** Express-Fang's own look when there is no "Mein Stil". */
+    /** Express-Magnet's own look when there is no "Mein Stil". */
     val DEFAULT = ExpressStyle(0.105f, 0, 0xFFFFFFFF.toInt(), emptyList())
 
     /** Parts that are on when a saved style does not say (same as DEFAULT_STYLE_PARTS in myStyle.ts). */

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- App shortcut "Sticker-Fang off": magnet on a round anthracite disc. -->
+<!-- App shortcut "Sticker-Magnet off": magnet on a round anthracite disc. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
   <item>
     <shape android:shape="oval">

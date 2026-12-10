@@ -19,11 +19,14 @@ import com.frieb.wasticker.packs.addEncodedSticker
 import com.frieb.wasticker.render.WebpStickerEngine
 
 /**
- * "Express-Fang": a caught screenshot becomes a sticker right away, with the auto crop and the
- * look of "Mein Stil" (else rounded corners), in the pack "Sticker-Fang". A notice offers "Bearbeiten" and "Rückgängig".
+ * "Express-Magnet": a caught screenshot becomes a sticker right away, with the auto crop and the
+ * look of "Mein Stil" (else rounded corners), in the pack "Sticker-Magnet". A notice offers "Bearbeiten" and "Rückgängig".
  */
 internal object ExpressCatch {
-  const val PACK_NAME = "Sticker-Fang"
+  const val PACK_NAME = "Sticker-Magnet"
+
+  /** Name of the pack before the rename (until v2.1.15x); such packs keep being filled. */
+  private const val OLD_PACK_NAME = "Sticker-Fang"
   private const val CHANNEL = "express_catch"
   private const val NOTIF_ID = 49320
   private const val EMOJI = "😂"
@@ -64,10 +67,10 @@ internal object ExpressCatch {
     false
   }
 
-  /** The static "Sticker-Fang" pack with room, made when there is none. */
+  /** The static "Sticker-Magnet" pack with room, made when there is none. */
   private fun fangPackId(context: Context): String {
     val existing = StickerPackStore.loadPacks(context).lastOrNull { p ->
-      !p.animated && p.name == PACK_NAME && p.stickers.count { !it.isPlaceholder } < StickerPackStore.MAX_STICKERS
+      !p.animated && (p.name == PACK_NAME || p.name == OLD_PACK_NAME) && p.stickers.count { !it.isPlaceholder } < StickerPackStore.MAX_STICKERS
     }
     return existing?.identifier ?: StickerPackStore.createCustomPack(context, PACK_NAME, false).identifier
   }
@@ -77,8 +80,8 @@ internal object ExpressCatch {
       val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
         nm.createNotificationChannel(
-          NotificationChannel(CHANNEL, "Express-Fang", NotificationManager.IMPORTANCE_DEFAULT).apply {
-            description = "Meldet Sticker, die Express-Fang direkt gespeichert hat"
+          NotificationChannel(CHANNEL, "Express-Magnet", NotificationManager.IMPORTANCE_DEFAULT).apply {
+            description = "Meldet Sticker, die Express-Magnet direkt gespeichert hat"
           }
         )
       }

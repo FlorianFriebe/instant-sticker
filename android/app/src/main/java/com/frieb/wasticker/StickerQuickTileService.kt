@@ -8,7 +8,7 @@ import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 
 /**
- * Samsung / Android Quick Settings Toggle Tile ("Sticker-Fang").
+ * Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
  * Toggles StickerCaptureWatcherService ON/OFF so native Samsung screenshots
  * and native Samsung screen recordings are automatically caught with zero popups.
  */
@@ -70,7 +70,7 @@ class StickerQuickTileService : TileService() {
       // Filled magnet while catching, outline when off (assets/brand/symbols/qs-tile-*.svg).
       val icon = if (active) R.drawable.ic_magnet else R.drawable.ic_magnet_outline
       tile.icon = Icon.createWithResource(this, icon)
-      tile.label = "Sticker-Fang"
+      tile.label = "Sticker-Magnet"
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         tile.subtitle = if (active) "Aktiv" else "Aus"
       }

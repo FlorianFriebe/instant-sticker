@@ -377,4 +377,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sticker-Fang, Kachel und Benachrichtigungen zeigen jetzt den Magneten',
     ],
   },
+  {
+    id: 50,
+    date: '2026-12-10',
+    items: [
+      'Sticker-Fang heißt jetzt Sticker-Magnet, Express-Fang heißt Express-Magnet',
+      'Dein bisheriges Pack wird weiter gefüllt, neue heißen „Sticker-Magnet“',
+    ],
+  },
 ];

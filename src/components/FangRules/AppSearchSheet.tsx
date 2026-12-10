@@ -1,5 +1,5 @@
 /**
- * "Andere App suchen": search the installed apps by name and tick the ones Sticker-Fang should
+ * "Andere App suchen": search the installed apps by name and tick the ones Sticker-Magnet should
  * catch. Like every sheet it never scrolls: at most eight hits, typing narrows them down.
  */
 import React, { useEffect, useState } from 'react';

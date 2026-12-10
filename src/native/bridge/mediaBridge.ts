@@ -202,7 +202,7 @@ export const mediaBridge = {
     return { ...media, textOnly: true };
   },
 
-  /** Gallery multi-select: puts these media in the Sticker-Fang inbox (oldest last). */
+  /** Gallery multi-select: puts these media in the Sticker-Magnet inbox (oldest last). */
   async queueInInbox(uris: string[]): Promise<boolean> {
     return requireNative().queueInInbox(uris);
   },

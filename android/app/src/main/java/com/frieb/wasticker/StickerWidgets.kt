@@ -17,7 +17,7 @@ import java.util.concurrent.Executors
 
 /**
  * Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one
- * "Neuer Sticker" button) and "Sticker-Fang" (2×2: switch toggles directly,
+ * "Neuer Sticker" button) and "Sticker-Magnet" (2×2: switch toggles directly,
  * the rest opens the app).
  */
 object StickerWidgets {
@@ -45,10 +45,10 @@ object StickerWidgets {
   /** Open-request for one sticker's large view in the app ("sticker:<pack>:<file>"). Pure, for tests. */
   fun stickerRequest(packId: String, fileName: String): String = "sticker:$packId:$fileName"
 
-  /** Label of the Sticker-Fang widget's switch: what a tap will do. Pure, for tests. */
+  /** Label of the Sticker-Magnet widget's switch: what a tap will do. Pure, for tests. */
   fun catchSwitchLabel(running: Boolean): String = if (running) "Ausschalten" else "Einschalten"
 
-  /** Status line of the Sticker-Fang widget, e.g. "An · 3 neue". Pure, for tests. */
+  /** Status line of the Sticker-Magnet widget, e.g. "An · 3 neue". Pure, for tests. */
   fun catchStatus(running: Boolean, newCount: Int): String = when {
     !running -> "Aus"
     newCount > 0 -> "An · $newCount neue"
@@ -120,7 +120,7 @@ object StickerWidgets {
     views.setViewVisibility(R.id.widget_empty, if (recent.isEmpty()) View.VISIBLE else View.GONE)
     views.setTextViewText(
       R.id.widget_catch_pill,
-      if (StickerCaptureWatcherService.isRunning) "Fang an" else "Fang aus"
+      if (StickerCaptureWatcherService.isRunning) "Magnet an" else "Magnet aus"
     )
     views.setOnClickPendingIntent(R.id.widget_catch_pill, toggleCatch(context))
     // "Neuer Sticker" opens the app's own gallery (the "Erstellen" tab).
@@ -134,7 +134,7 @@ object StickerWidgets {
     val running = StickerCaptureWatcherService.isRunning
     views.setTextViewText(R.id.widget_catch_status, catchStatus(running, OverlayPrefs.getInbox(context).size))
     // The switch toggles without opening the app; the rest of the widget opens
-    // the "Erstellen" tab, where the Sticker-Fang pill and the inbox are.
+    // the "Erstellen" tab, where the Sticker-Magnet pill and the inbox are.
     views.setTextViewText(R.id.widget_catch_switch, catchSwitchLabel(running))
     views.setInt(
       R.id.widget_catch_switch,

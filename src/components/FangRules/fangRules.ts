@@ -1,14 +1,14 @@
-/** Sticker-Fang rules, read by CaptureRules.kt from app value `fangRules`. */
+/** Sticker-Magnet rules, read by CaptureRules.kt from app value `fangRules`. */
 export interface FangRules {
   /** Catch only screenshots of `apps` (app taken from the file name). */
   onlyApps: boolean;
   apps: string[];
-  /** "Express-Fang": save screenshots straight into the pack "Sticker-Fang". */
+  /** "Express-Magnet": save screenshots straight into the pack "Sticker-Magnet". */
   express: boolean;
 }
 
 export const FANG_RULES_KEY = 'fangRules';
-/** Apps seen in screenshot names, newest first; written by the Sticker-Fang service. */
+/** Apps seen in screenshot names, newest first; written by the Sticker-Magnet service. */
 export const FANG_SEEN_KEY = 'fangSeenApps';
 
 export const DEFAULT_FANG_RULES: FangRules = { onlyApps: false, apps: [], express: false };

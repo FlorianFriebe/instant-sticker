@@ -77,7 +77,7 @@ internal object SystemCalls {
   }
 
   /**
-   * Asks the system to add the "Sticker-Fang" quick tile. [onResult] gets "added", "already_added",
+   * Asks the system to add the "Sticker-Magnet" quick tile. [onResult] gets "added", "already_added",
    * "dismissed" or "manual" (Android < 13 or no StatusBarManager: the person adds it by hand).
    */
   fun requestAddQuickTile(context: Context, onResult: (String) -> Unit) {
@@ -94,7 +94,7 @@ internal object SystemCalls {
     val icon = Icon.createWithResource(context, R.drawable.ic_magnet)
     sbm.requestAddTileService(
       component,
-      "Sticker-Fang",
+      "Sticker-Magnet",
       icon,
       context.mainExecutor
     ) { resultCode ->

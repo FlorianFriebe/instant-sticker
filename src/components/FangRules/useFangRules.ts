@@ -10,7 +10,7 @@ import {
   type FangRules,
 } from './fangRules';
 
-/** Sticker-Fang rules and the apps seen in screenshots, reloaded whenever settings open. */
+/** Sticker-Magnet rules and the apps seen in screenshots, reloaded whenever settings open. */
 export function useFangRules(visible: boolean) {
   const [rules, setRules] = useState<FangRules>(DEFAULT_FANG_RULES);
   const [seen, setSeen] = useState<string[]>([]);

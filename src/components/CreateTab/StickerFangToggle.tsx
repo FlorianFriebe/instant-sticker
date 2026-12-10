@@ -27,7 +27,7 @@ const BADGE = 44;
 const BADGE_OFF_SCALE = 0.9;
 
 /**
- * Large pill in the header that switches "Sticker-Fang" on and off.
+ * Large pill in the header that switches "Sticker-Magnet" on and off.
  * The whole pill is the switch: glass while off, solid white with orange content while on.
  * The fill springs between both states, with a toggle haptic on tap.
  */
@@ -39,7 +39,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
     on.set(glide(running ? 1 : 0));
   }, [running, on]);
 
-  // L1: while Sticker-Fang listens, a calm radar wave leaves the icon every few seconds.
+  // L1: while Sticker-Magnet listens, a calm radar wave leaves the icon every few seconds.
   const wave = useSharedValue(0);
   useEffect(() => {
     if (!running) {
@@ -80,7 +80,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
       }}
       accessibilityRole="switch"
       accessibilityState={{ checked: running }}
-      accessibilityLabel="Sticker-Fang"
+      accessibilityLabel="Sticker-Magnet"
       style={[styles.pill, pillStyle]}
     >
       <View>
@@ -99,7 +99,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
 
       <View style={styles.texts}>
         <Text style={[styles.title, { color: fg }]} numberOfLines={1}>
-          Sticker-Fang
+          Sticker-Magnet
         </Text>
         <Text style={[styles.state, { color: fg }]} numberOfLines={1}>
           {running ? 'AN · tippen zum Stoppen' : 'AUS · tippen zum Starten'}

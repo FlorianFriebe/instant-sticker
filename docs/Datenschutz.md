@@ -19,7 +19,7 @@ E-Mail: [Kontakt-E-Mail eintragen]
 | Daten | Wofür | Wo |
 | :--- | :--- | :--- |
 | Bilder und Videos aus deiner Galerie | Anzeige in der App-Galerie und als Vorlage für Sticker | nur auf dem Handy |
-| Neue Screenshots und Bildschirmaufnahmen (nur bei eingeschaltetem „Sticker-Fang“) | in die Aufnahmen-Inbox legen und optional sofort im Editor öffnen | nur auf dem Handy |
+| Neue Screenshots und Bildschirmaufnahmen (nur bei eingeschaltetem „Sticker-Magnet“) | in die Aufnahmen-Inbox legen und optional sofort im Editor öffnen | nur auf dem Handy |
 | Deine Sticker und Packs | speichern, in WhatsApp anzeigen, teilen | im privaten Speicher der App |
 | Einstellungen (z. B. Erscheinungsbild, Vibration) | deine Auswahl merken | im privaten Speicher der App |
 | Fehlerbericht nach einem Absturz | Fehler finden und beheben | nur auf dem Handy, bis du ihn teilst |
@@ -63,9 +63,9 @@ Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Dat
 
 | Berechtigung | Wofür |
 | :--- | :--- |
-| Fotos und Videos | Galerie in der App, Vorlagen für Sticker, Sticker-Fang |
-| Mitteilungen | Hinweis „Sticker-Fang an“ und „Tippen zum Zuschneiden“ |
-| Vordergrund-Dienst | Sticker-Fang läuft im Hintergrund, solange du ihn eingeschaltet hast; ein bewegter Sticker wird fertig gespeichert, auch wenn du die App verlässt |
+| Fotos und Videos | Galerie in der App, Vorlagen für Sticker, Sticker-Magnet |
+| Mitteilungen | Hinweis „Sticker-Magnet an“ und „Tippen zum Zuschneiden“ |
+| Vordergrund-Dienst | Sticker-Magnet läuft im Hintergrund, solange du ihn eingeschaltet hast; ein bewegter Sticker wird fertig gespeichert, auch wenn du die App verlässt |
 | Über anderen Apps einblenden (optional) | neue Aufnahme sofort im Editor öffnen, wenn du das in den Einstellungen einschaltest |
 | Vibration | dezentes Feedback (in den Einstellungen abschaltbar) |
 | Internet | Update-Hinweis von GitHub (nicht bei Play-Store-Installation), Links in den Play Store, Google-Drive-Sync (nur wenn eingeschaltet); die App sendet sonst keine Daten |

@@ -37,7 +37,7 @@ als Beschreibung erlaubt.
 
 > Mach aus allem, was du auf dem Handy siehst, in Sekunden einen Sticker für WhatsApp.
 >
-> **Sticker-Fang:** Schalte ihn in der Schnellstartleiste ein und mach ganz normale Screenshots oder
+> **Sticker-Magnet:** Schalte ihn in der Schnellstartleiste ein und mach ganz normale Screenshots oder
 > Bildschirmaufnahmen. Jede neue Aufnahme landet sofort in deiner Inbox, mit einem Tipp bist du im Editor.
 >
 > **Statisch und animiert:** Bilder, GIFs, Videos und Bildschirmaufnahmen werden zu 512×512-Stickern,
@@ -67,7 +67,7 @@ als Beschreibung erlaubt.
 | Handy-Screenshots | 2–8 Stück, 9:16, mind. 1080 px breit | fehlen |
 
 Vorschlag für die Screenshots: Erstellen-Tab mit Inbox, Editor Zuschnitt, Editor Text, Pack-Detail,
-„Zu WhatsApp hinzufügen“, Sticker-Fang-Kachel in der Schnellstartleiste.
+„Zu WhatsApp hinzufügen“, Sticker-Magnet-Kachel in der Schnellstartleiste.
 
 ## 5. Formular „Datensicherheit“
 
@@ -88,9 +88,9 @@ Hinweis: Das ML-Kit-Modell zum Freistellen kommt über die Google-Play-Dienste; 
 
 ## 6. Berechtigungen begründen
 
-**Vordergrund-Dienst `specialUse` (Sticker-Fang)** – Play Console → App-Inhalte → Vordergrunddienste:
+**Vordergrund-Dienst `specialUse` (Sticker-Magnet)** – Play Console → App-Inhalte → Vordergrunddienste:
 
-> Der Dienst läuft nur, wenn der Nutzer „Sticker-Fang“ selbst einschaltet (Schnellstart-Kachel, Schalter
+> Der Dienst läuft nur, wenn der Nutzer „Sticker-Magnet“ selbst einschaltet (Schnellstart-Kachel, Schalter
 > in der App oder Widget) und zeigt dabei eine dauerhafte Mitteilung mit „Beenden“. Er beobachtet die
 > Mediathek auf neue Screenshots und Bildschirmaufnahmen des Nutzers, damit diese sofort als Sticker
 > bearbeitet werden können. Ohne laufenden Dienst würde Android die Beobachtung im Hintergrund beenden.
@@ -108,7 +108,7 @@ und Videos:
 
 > Kernfunktion der App ist es, Bilder, Screenshots und Videos des Nutzers zu Stickern zu machen. Die App
 > zeigt dafür eine eigene Galerie mit Filtern (Screenshots, Videos & GIFs, Favoriten) und erkennt bei
-> eingeschaltetem Sticker-Fang neue Screenshots automatisch. Der System-Fotoauswahldialog kann neue
+> eingeschaltetem Sticker-Magnet neue Screenshots automatisch. Der System-Fotoauswahldialog kann neue
 > Aufnahmen nicht im Hintergrund erkennen.
 
 **Über anderen Apps einblenden (`SYSTEM_ALERT_WINDOW`)**: optional, nur für „Sofort im Editor öffnen“.

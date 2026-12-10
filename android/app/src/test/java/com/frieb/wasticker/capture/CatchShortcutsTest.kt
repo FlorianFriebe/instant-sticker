@@ -40,10 +40,10 @@ class CatchShortcutsTest {
 
   @Test
   fun toastShowsTheResultingState() {
-    assertEquals("Sticker-Fang an", CatchShortcuts.toastFor(Outcome.START))
-    assertEquals("Sticker-Fang an", CatchShortcuts.toastFor(Outcome.ALREADY_ON))
-    assertEquals("Sticker-Fang aus", CatchShortcuts.toastFor(Outcome.STOP))
-    assertEquals("Sticker-Fang aus", CatchShortcuts.toastFor(Outcome.ALREADY_OFF))
+    assertEquals("Sticker-Magnet an", CatchShortcuts.toastFor(Outcome.START))
+    assertEquals("Sticker-Magnet an", CatchShortcuts.toastFor(Outcome.ALREADY_ON))
+    assertEquals("Sticker-Magnet aus", CatchShortcuts.toastFor(Outcome.STOP))
+    assertEquals("Sticker-Magnet aus", CatchShortcuts.toastFor(Outcome.ALREADY_OFF))
     assertNull(CatchShortcuts.toastFor(Outcome.NEEDS_PERMISSION))
     assertNull(CatchShortcuts.toastFor(Outcome.IGNORE))
   }

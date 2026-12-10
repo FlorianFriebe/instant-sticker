@@ -33,13 +33,13 @@ const PAGES: Page[] = [
   {
     art: <GalleryArt />,
     title: 'Zugriff auf deine Galerie',
-    text: 'Damit du Aufnahmen auswählen kannst und Sticker-Fang neue Screenshots findet. Nichts verlässt dein Handy.',
+    text: 'Damit du Aufnahmen auswählen kannst und Sticker-Magnet neue Screenshots findet. Nichts verlässt dein Handy.',
     primary: 'Zugriff erlauben',
     secondary: 'Später',
   },
   {
     art: <CatchArt />,
-    title: 'Sticker-Fang einschalten',
+    title: 'Sticker-Magnet einschalten',
     text: 'Neue Screenshots und Aufnahmen landen automatisch in der App. Über die Schnellstartleiste schaltest du ihn jederzeit ein und aus.',
     primary: 'Einschalten',
     secondary: 'Kachel hinzufügen',

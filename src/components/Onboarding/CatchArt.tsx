@@ -24,7 +24,7 @@ export function CatchArt() {
       <View style={styles.tiles}>
         <View style={[styles.tile, { backgroundColor: colors.accent }]}>
           <StickerFangIcon size={22} color={colors.accentOn} />
-          <Text style={[styles.tileTitle, { color: colors.accentOn }]}>Sticker-Fang</Text>
+          <Text style={[styles.tileTitle, { color: colors.accentOn }]}>Sticker-Magnet</Text>
           <Text style={[styles.tiny, { color: colors.accentOn }]}>An</Text>
         </View>
         <View style={[styles.tile, { backgroundColor: colors.card }]}>

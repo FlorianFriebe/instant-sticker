@@ -1,7 +1,7 @@
 package com.frieb.wasticker.capture
 
 /**
- * Pure decision logic for the "Sticker-Fang an/aus" app shortcuts. Samsung Modes & Routines,
+ * Pure decision logic for the "Sticker-Magnet an/aus" app shortcuts. Samsung Modes & Routines,
  * Tasker and the launcher's long-press menu all start these shortcuts, so they must set a fixed
  * state (never toggle) and stay invisible.
  */
@@ -9,10 +9,10 @@ object CatchShortcuts {
   const val ACTION_ON = "com.frieb.wasticker.action.CATCH_ON"
   const val ACTION_OFF = "com.frieb.wasticker.action.CATCH_OFF"
 
-  const val TOAST_ON = "Sticker-Fang an"
-  const val TOAST_OFF = "Sticker-Fang aus"
-  const val HINT_TITLE = "Sticker-Fang braucht Fotozugriff"
-  const val HINT_TEXT = "Tippen, App öffnen und Sticker-Fang einmal dort einschalten."
+  const val TOAST_ON = "Sticker-Magnet an"
+  const val TOAST_OFF = "Sticker-Magnet aus"
+  const val HINT_TITLE = "Sticker-Magnet braucht Fotozugriff"
+  const val HINT_TEXT = "Tippen, App öffnen und Sticker-Magnet einmal dort einschalten."
 
   enum class Outcome { START, STOP, ALREADY_ON, ALREADY_OFF, NEEDS_PERMISSION, IGNORE }
 

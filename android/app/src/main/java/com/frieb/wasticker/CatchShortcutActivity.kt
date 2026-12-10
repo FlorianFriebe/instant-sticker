@@ -17,7 +17,7 @@ import android.widget.Toast
 import com.frieb.wasticker.capture.CatchShortcuts
 
 /**
- * Invisible target of the static "Sticker-Fang an/aus" app shortcuts (res/xml/shortcuts.xml).
+ * Invisible target of the static "Sticker-Magnet an/aus" app shortcuts (res/xml/shortcuts.xml).
  * Samsung Modes & Routines ("App-Aktion"), Tasker and the launcher start it; it only switches
  * StickerCaptureWatcherService and never opens the app UI. Being a (translucent) activity makes
  * the foreground-service start allowed on Android 14+.
@@ -88,8 +88,8 @@ class CatchShortcutActivity : Activity() {
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       nm.createNotificationChannel(
-        NotificationChannel(CHANNEL_HINT, "Sticker-Fang-Hinweise", NotificationManager.IMPORTANCE_DEFAULT).apply {
-          description = "Wenn eine Routine den Sticker-Fang nicht starten kann"
+        NotificationChannel(CHANNEL_HINT, "Sticker-Magnet-Hinweise", NotificationManager.IMPORTANCE_DEFAULT).apply {
+          description = "Wenn eine Routine den Sticker-Magnet nicht starten kann"
         }
       )
     }

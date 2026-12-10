@@ -24,7 +24,7 @@ describe('myStyle', () => {
   it('round-trips', () => {
     expect(parseMyStyle(serializeMyStyle(style))).toEqual(style);
   });
-  it('saves the look as native steps for Express-Fang', () => {
+  it('saves the look as native steps for Express-Magnet', () => {
     const saved = JSON.parse(serializeMyStyle(style)) as { lookOps: unknown };
     expect(saved.lookOps).toEqual(lookOps(style.look));
   });
