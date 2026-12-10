@@ -70,7 +70,8 @@ internal object ExpressCatch {
   /** The static "Sticker-Magnet" pack with room, made when there is none. */
   private fun fangPackId(context: Context): String {
     val existing = StickerPackStore.loadPacks(context).lastOrNull { p ->
-      !p.animated && (p.name == PACK_NAME || p.name == OLD_PACK_NAME) && p.stickers.count { !it.isPlaceholder } < StickerPackStore.MAX_STICKERS
+      val ours = p.name == PACK_NAME || p.name == OLD_PACK_NAME
+      !p.animated && ours && p.stickers.count { !it.isPlaceholder } < StickerPackStore.MAX_STICKERS
     }
     return existing?.identifier ?: StickerPackStore.createCustomPack(context, PACK_NAME, false).identifier
   }
