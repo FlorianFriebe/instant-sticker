@@ -9,6 +9,7 @@ import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import { EditorButton } from '../../ui';
 import { MAX_MEME_TEXTS } from '../editorOptions';
+import { cellsPerRow, toRows } from './gridRows';
 import {
   ALL_EMOJIS,
   EMOJI_GROUPS,
@@ -16,7 +17,6 @@ import {
   RECENT_EMOJIS_KEY,
   rememberEmoji,
   searchEmojis,
-  type EmojiEntry,
 } from './emojiSearch';
 
 interface StickerSearchProps {
@@ -24,18 +24,10 @@ interface StickerSearchProps {
   onAdd: (emoji: string) => void;
 }
 
-/** Rows of the result grid; it scrolls sideways, never up and down (sheets grow, they don't scroll). */
-const ROWS = 2;
+/** Emoji cell; the grid fills the rest of the fixed tab height and scrolls up and down inside it. */
 const CELL = 44;
 const ICON = 16;
 type Category = 'recent' | number;
-
-/** Splits a list into columns of ROWS for the sideways grid. */
-function columns(list: EmojiEntry[]): EmojiEntry[][] {
-  const out: EmojiEntry[][] = [];
-  for (let i = 0; i < list.length; i += ROWS) out.push(list.slice(i, i + ROWS));
-  return out;
-}
 
 /**
  * "Text → Sticker": search every emoji by German words ("katze", "herz rot") or
@@ -46,6 +38,8 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
   const [category, setCategory] = useState<Category>(0);
+  const [width, setWidth] = useState(0);
+  const perRow = cellsPerRow(width, CELL);
   /** The lens turns the category row into the search field. */
   const [searchOpen, setSearchOpen] = useState(false);
 
@@ -136,16 +130,18 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
         </Text>
       ) : null}
 
+      {/* Decided exception (2026-12-09): the emoji list scrolls inside the fixed tab height. */}
+      {/* eslint-disable-next-line sheets/sheet-no-scroll */}
       <FlatList
-        horizontal
-        data={columns(results)}
-        keyExtractor={(col) => col[0]?.emoji ?? ''}
-        showsHorizontalScrollIndicator={false}
+        data={toRows(results, perRow)}
+        keyExtractor={(row) => row[0]?.emoji ?? ''}
+        showsVerticalScrollIndicator
         keyboardShouldPersistTaps="handled"
         style={styles.grid}
-        renderItem={({ item: col }) => (
-          <View>
-            {col.map((e) => (
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        renderItem={({ item: row }) => (
+          <View style={styles.row}>
+            {row.map((e) => (
               <PressableScale
                 key={e.emoji}
                 onPress={() => add(e.emoji)}
@@ -168,7 +164,7 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Control.rowGap },
+  stack: { flex: 1, gap: Control.rowGap },
   searchRow: { flexDirection: 'row', gap: Control.gap },
   search: {
     flex: 1,
@@ -183,7 +179,9 @@ const styles = StyleSheet.create({
   input: { flex: 1, padding: 0, fontFamily: Fonts.medium, fontSize: FontSize.md },
   chips: { gap: Control.gap },
   count: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
-  grid: { height: CELL * ROWS },
+  // At least the two rows it had before (tablet side panel has no fixed height).
+  grid: { flex: 1, minHeight: CELL * 2 },
+  row: { flexDirection: 'row', justifyContent: 'space-between' },
   cell: { width: CELL, height: CELL, alignItems: 'center', justifyContent: 'center' },
   emoji: { fontSize: FontSize.xl },
 });

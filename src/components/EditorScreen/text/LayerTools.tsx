@@ -59,8 +59,8 @@ export const LayerTools: React.FC<LayerToolsProps> = ({ tab, onSelectTab, strip,
         </View>
         <View style={styles.strip}>{strip}</View>
       </View>
-      {/* All three bodies stay laid out side by side on top of each other, so the
-          sheet is as tall as the tallest one and does not jump when switching. */}
+      {/* All three bodies lie on top of each other in the fixed tab height; the emoji and
+          picture grids of "Sticker" fill the rest and scroll inside it. */}
       <View style={styles.bodies}>
         {(['text', 'pen', 'sticker'] as const).map((key, i) => {
           const on = key === tab;
@@ -82,11 +82,11 @@ export const LayerTools: React.FC<LayerToolsProps> = ({ tab, onSelectTab, strip,
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Control.rowGap },
+  stack: { flex: 1, gap: Control.rowGap },
   top: { flexDirection: 'row', alignItems: 'center', gap: Control.gap },
   switch: { width: Control.layerSwitchWidth },
   strip: { flex: 1, minWidth: 0 },
-  bodies: { flexDirection: 'row', alignItems: 'flex-start' },
+  bodies: { flex: 1, flexDirection: 'row' },
   body: { width: '100%' },
   overlap: { marginLeft: '-100%' },
   hidden: { opacity: 0 },

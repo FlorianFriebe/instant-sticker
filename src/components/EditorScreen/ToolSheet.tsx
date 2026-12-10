@@ -26,7 +26,7 @@ interface ToolSheetProps {
   onToolsHeight: (height: number) => void;
   /** -1, 0 or 1: side the new tab's tools slide in from. */
   direction: number;
-  /** Tablet upright: every tab's tools get this height, so switching tabs never jumps. */
+  /** Height of every tab's tools (default `EditorLayout.toolsHeight`; tablet upright its own). */
   toolsHeight?: number;
   /** Shown at the right end of the handle strip (tablet: "Vorschau"). */
   accessory?: React.ReactNode;
@@ -122,10 +122,10 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
         style={[styles.toolsWrap, toolsStyle]}
         pointerEvents={collapsed ? 'none' : 'auto'}
       >
-        {/* Never scrolls: a tab with more tools makes the sheet taller, gliding to the new height. */}
+        {/* One fixed height for every tab (as tall as "Text"): switching tabs never changes the sheet. */}
         <Animated.View style={[styles.morph, morphStyle]}>
-          <View style={[styles.toolPanel, { minHeight: toolsHeight }]} onLayout={onPanelLayout}>
-            <TabContent tabKey={mode} direction={direction}>
+          <View testID="tool-panel" style={[styles.toolPanel, { height: toolsHeight }]} onLayout={onPanelLayout}>
+            <TabContent tabKey={mode} direction={direction} style={styles.fill}>
               {children}
             </TabContent>
           </View>
@@ -174,9 +174,10 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    minHeight: EditorLayout.toolsHeight,
+    height: EditorLayout.toolsHeight,
     paddingTop: Space.xs,
   },
+  fill: { flex: 1 },
   filler: {
     // Pulled up past "open", the sheet colour continues instead of showing the canvas.
     position: 'absolute',
