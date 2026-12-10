@@ -119,9 +119,9 @@ export const TileLayout = {
 /** Editor layout. */
 export const EditorLayout = {
   /**
-   * Minimum height of the tool area under the editor tabs. Tabs with less
-   * content keep this height; a tab with more grows the sheet upward, it
-   * never scrolls.
+   * Height of the tool area under the editor tabs: the same fixed height for
+   * every tab (as tall as "Text"), so switching tabs never moves the sheet.
+   * Everything must fit; only the emoji and picture lists scroll inside it.
    */
   toolsHeight: 228,
 } as const;

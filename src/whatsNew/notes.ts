@@ -393,4 +393,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Eigene Sticker heißen jetzt „Sticker“, der Hinweis beim Freistellen ist weg',
     ],
   },
+  {
+    id: 52,
+    date: '2026-12-10',
+    items: [
+      'Alle Editor-Tabs sind gleich hoch, beim Wechseln springt nichts mehr',
+      'Emojis und Bilder unter „Sticker“ scrollst du jetzt nach unten',
+    ],
+  },
 ];

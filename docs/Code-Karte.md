@@ -184,13 +184,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
 - `LayerTools.tsx` – "Text" tab: one row with Text / Stift / Sticker as icons and the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three…
 - `PenTools.tsx` – Fewer squares than on a row of its own, so the last own colours still fit beside the label.
-- `PictureGrid.tsx` – Square tiles (picture shown whole), scrolling sideways; sheets never scroll up and down.
+- `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
 - `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Effekt).
 - `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and pen lines are on the sticker, in the order they were added.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
+- `gridRows.ts` – Splits a list into rows for the emoji and picture grids, which scroll up and down inside the fixed tab height.
 - `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.

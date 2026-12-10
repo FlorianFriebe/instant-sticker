@@ -54,6 +54,6 @@ export function StickerSources({ canAdd, onAddEmoji, onAddImage }: StickerSource
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: Control.rowGap },
+  stack: { flex: 1, gap: Control.rowGap },
   row: { flexDirection: 'row', gap: Control.gap },
 });

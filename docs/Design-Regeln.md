@@ -105,7 +105,9 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 4. Unten bündig: Abstand = Navigationsleiste + `Space.xl`.
 5. **Sheets scrollen nie.** Sie sind so hoch wie ihr Inhalt und wachsen nach oben; keine `maxHeight`.
    Waagerecht scrollen (Pack-Karten, Chips) ist erlaubt. Einzige Ausnahme: das Fotoraster der Galerie.
-   Das gilt auch für die Werkzeug-Tabs im Editor: `EditorLayout.toolsHeight` ist nur die Mindesthöhe.
+   Werkzeug-Tabs im Editor (seit 10.12.): alle haben **eine feste Höhe** `EditorLayout.toolsHeight` (so hoch wie
+   „Text“), damit beim Tab-Wechsel nichts springt. Alles muss hineinpassen; nur die Emoji- und Bilderliste unter
+   „Sticker“ scrollt senkrecht in dieser Höhe.
 6. Einen Griff gibt es nur, wenn Ziehen das Sheet auch schließt (`onDismiss`).
 7. In einem Modal immer `SheetModal`: es zeichnet randlos unter Status- und Navigationsleiste und
    misst die Ränder im eigenen Fenster, sonst rutscht das Sheet unten unter die Navigationsleiste.

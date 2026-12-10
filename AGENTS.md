@@ -102,8 +102,9 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis) und die Schere
   (`MemeTextItem.clip`: an der Bildkante samt Rundung abschneiden; neu = ganz, darf in die freie Sticker-Fläche ragen).
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`), „Kontur“ (`RingIcon`) und „Schere“ (`ScissorIcon`) aus `ToolIcons.tsx`.
-- **Höhe:** der Werkzeugbereich ist mindestens `EditorLayout.toolsHeight` hoch; mehr Inhalt lässt das Sheet
-  nach oben wachsen, es scrollt nie (wie alle Sheets, siehe Design-Regeln, BottomSheet).
+- **Höhe:** der Werkzeugbereich ist bei jedem Tab **genau** `EditorLayout.toolsHeight` hoch (so hoch wie „Text“),
+  damit beim Tab-Wechsel nichts springt. Alles muss hineinpassen; nur die Emoji- und Bilderliste unter „Sticker“
+  scrollt darin. `ToolSheet` setzt `height`, nie `minHeight` (Test `ToolSheet.test.tsx`).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
   der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`). Alles, was nicht in den
   Sticker kommt (auch die abgerundeten Ecken), ist auf der Arbeitsfläche abgedunkelt (`CropMasks`); mit welcher Rundung
