@@ -1,10 +1,10 @@
 import { useCallback, useState } from 'react';
-import { Alert, Platform } from 'react-native';
-import { errorMessage } from '../errorMessage';
+import { Platform } from 'react-native';
 import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { StickerPackInfo } from '../types';
 import { markPackSynced } from './waSynced';
+import { showError } from '../components/ui/appDialog';
 
 /** True when two pack lists hold exactly the same data (a reload that found no change). */
 export function samePacks(a: readonly StickerPackInfo[], b: readonly StickerPackInfo[]): boolean {
@@ -29,7 +29,7 @@ export function usePacks() {
       // Outside Android the bridge throws on purpose; on a phone tell the person.
       if (Platform.OS !== 'android') return null;
       logHandledError('Packs laden', e);
-      Alert.alert('Packs konnten nicht geladen werden', 'Deine Sticker sind noch da. Zieh die Liste nach unten, um es nochmal zu versuchen.');
+      showError('Packs konnten nicht geladen werden', 'Deine Sticker sind noch da. Zieh die Liste nach unten, um es nochmal zu versuchen.');
     } finally {
       setLoaded(true);
     }
@@ -44,7 +44,7 @@ export function usePacks() {
     try {
       setPacks(await change());
     } catch (err: unknown) {
-      Alert.alert('Fehler', errorMessage(err));
+      showError('Fehler', err);
     }
   };
 
@@ -71,7 +71,7 @@ export function usePacks() {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {
         setWhatsAppMissing(true);
       } else {
-        Alert.alert('WhatsApp', err instanceof Error && err.message ? err.message : 'Das Pack konnte nicht hinzugefügt werden.');
+        showError('WhatsApp', err instanceof Error && err.message ? err.message : 'Das Pack konnte nicht hinzugefügt werden.');
       }
       return false;
     }

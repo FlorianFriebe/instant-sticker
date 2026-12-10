@@ -19,6 +19,7 @@ object OverlayPrefs {
   private const val KEY_APPEARANCE = "appearance_mode"
   private const val KEY_ONBOARDING_DONE = "onboarding_done"
   private const val KEY_HAPTICS = "haptics_enabled"
+  private const val KEY_QUICK_TILE = "quick_tile_added"
 
   /** Most items the inbox keeps; matches the gallery's multi-select (MAX_GALLERY_SELECTION in JS). */
   const val INBOX_MAX = 100
@@ -32,6 +33,13 @@ object OverlayPrefs {
 
   private fun prefs(context: Context) =
     context.applicationContext.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+
+  /** Whether the "Sticker-Magnet" tile is in the quick settings (kept by the tile service itself). */
+  fun isQuickTileAdded(context: Context): Boolean = prefs(context).getBoolean(KEY_QUICK_TILE, false)
+
+  fun setQuickTileAdded(context: Context, added: Boolean) {
+    prefs(context).edit().putBoolean(KEY_QUICK_TILE, added).apply()
+  }
 
   fun isAutoOpenEnabled(context: Context): Boolean =
     prefs(context).getBoolean(KEY_AUTO_OPEN, false)

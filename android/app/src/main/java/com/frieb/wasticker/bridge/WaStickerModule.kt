@@ -494,11 +494,18 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun requestAddQuickTile(promise: Promise) {
     try {
-      SystemCalls.requestAddQuickTile(reactContext) { promise.resolve(it) }
+      SystemCalls.requestAddQuickTile(reactContext) {
+        if (it == "added" || it == "already_added") OverlayPrefs.setQuickTileAdded(reactContext, true)
+        promise.resolve(it)
+      }
     } catch (e: Exception) {
       promise.reject("TILE_ERR", e.message, e)
     }
   }
+
+  /** Whether the "Sticker-Magnet" tile is already in the quick settings (as far as the app knows). */
+  @ReactMethod
+  fun isQuickTileAdded(promise: Promise) = promise.resolve(OverlayPrefs.isQuickTileAdded(reactContext))
 
   // ---- Saved settings ----
 

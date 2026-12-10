@@ -380,14 +380,17 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/ui/`
 
 - `BottomSheet.tsx` – Docked sheet at the bottom of a screen (share, pack menu, save flow …).
-- `Button.tsx` – Pill button: orange primary, neutral secondary, or plain text.
+- `Button.tsx` – Pill button: orange primary, neutral secondary, red danger, or plain text.
 - `Card.tsx` – Rounded surface for grouped content (packs, settings sections, captures).
 - `ChainButton.tsx` – Chain for the width/height ratio of a text or sticker layer: closed = orange with a white chain, open = white with a broken orange chain.
 - `Chip.tsx` – Filter or option chip; selected chips are anthracite (light) / white (dark).
 - `Confetti.tsx` – Small confetti burst from the centre of its parent (E5).
 - `ConfirmDialog.tsx` – App-style question dialog (centred card, round icon, title, text, orange and grey button); replaces system alerts.
+- `DialogCard.tsx` – The one frame of every dialog (ConfirmDialog, DialogHost): the backdrop fades in while the card grows from `Motion.dialogFromScale`; closing runs the same wa…
+- `DialogHost.tsx` – One host for every app dialog: the card with a round icon, title, text and the app's buttons.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
+- `PageModal.tsx` – The one way a full page opens over the app: it glides in from the right on the app's curve and leaves the same way, a little quicker (Android's own Modal sli…
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
 - `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).
@@ -401,6 +404,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
 - `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, its name and its value, all visible at…
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
+- `appDialog.ts` – App-wide dialogs in the app's own design, called like Alert.alert (shown by DialogHost).
 - `contentColumn.ts` – A page column (settings, success, onboarding): full width on phones, centred at most 640 dp on tablets.
 - `controlSize.tsx` – Size of the editor controls: `Control` on phones, the bigger `WideControl` on tablets.
 - `index.ts` – Shared building blocks of the redesign.

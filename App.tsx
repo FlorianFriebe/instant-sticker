@@ -18,7 +18,7 @@ import { newStickerSources } from './src/components/CreateTab/NewStickerSheet';
 import { SettingsModal } from './src/components/Settings';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
 import type { WidgetRequest } from './src/components/widgetRequest';
-import { Toast } from './src/components/ui';
+import { DialogHost, Toast } from './src/components/ui';
 import { UpdateDialog } from './src/components/UpdateDialog';
 import { WhatsNewDialog } from './src/components/WhatsNewDialog';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
@@ -278,6 +278,7 @@ function AppContent() {
         onClose={() => setSettingsOpen(false)}
         onChangeSettings={capture.changeSettings}
         onAddQuickTile={capture.addQuickTile}
+        quickTileAdded={capture.quickTileAdded}
         onPacksRestored={refreshPacks}
         driveSync={driveSync}
         magnetOn={capture.watcherRunning}
@@ -292,6 +293,9 @@ function AppContent() {
       />
 
       <CrashNoticeDialog />
+
+      {/* Every showDialog / showError of the app, in the app's own design. */}
+      <DialogHost />
 
       <WhatsNewDialog
         items={whatsNewOpen ? (whatsNew.note?.items ?? null) : null}

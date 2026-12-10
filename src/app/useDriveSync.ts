@@ -3,11 +3,11 @@
  * automatic sync (on start, when the app comes back, and a few seconds after packs changed).
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Platform } from 'react-native';
-import { errorMessage } from '../errorMessage';
+import { AppState, Platform } from 'react-native';
 import { DriveSyncBridge, type DriveSyncStatus } from '../native/driveSync';
 import type { StickerPackInfo } from '../types';
 import { changedHere, packsSignature, syncError } from './driveSyncLogic';
+import { showError } from '../components/ui/appDialog';
 
 /** Wait after the last pack change before syncing, so a burst of edits is one upload. */
 const CHANGE_DELAY_MS = 8_000;
@@ -98,7 +98,7 @@ export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => voi
     try {
       next = await DriveSyncBridge.connect();
     } catch (e) {
-      Alert.alert('Google Drive', errorMessage(e));
+      showError('Google Drive', e);
     } finally {
       setConnecting(false);
     }

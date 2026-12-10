@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Alert } from 'react-native';
-import { errorMessage } from '../../errorMessage';
 import { haptic } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
 import { PackBackupBridge } from '../../native/packBackup';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerPackInfo } from '../../types';
 import { MAX_PACK_STICKERS, mergePlan, packsLabel, togglePack } from './packSelection';
+import { showDialog, showError, showInfo } from '../ui/appDialog';
 
 interface UsePackSelectionArgs {
   packs: StickerPackInfo[];
@@ -44,7 +43,7 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     try {
       await work();
     } catch (e) {
-      Alert.alert(failTitle, errorMessage(e));
+      showError(failTitle, e);
     } finally {
       setBusy(false);
     }
@@ -76,7 +75,7 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
   const merge = () => {
     const plan = mergePlan(packs, selected);
     if (!plan.ok) {
-      Alert.alert('Zusammenführen geht nicht', plan.reason);
+      showInfo('Zusammenführen geht nicht', plan.reason);
       return;
     }
     const filling = plan.left > 0;
@@ -89,26 +88,30 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     ]
       .filter(Boolean)
       .join(' ');
-    Alert.alert(filling ? 'Pack auffüllen?' : 'Packs zusammenführen?', text, [
-      { text: 'Abbrechen', style: 'cancel' },
-      {
-        text: filling ? 'Auffüllen' : 'Zusammenführen',
-        onPress: () =>
-          void run(async () => {
-            const emptied = new Set(plan.emptied.map((p) => p.identifier));
-            for (const m of plan.moves) {
-              await WaStickerBridge.copyStickerToPack(m.packId, m.fileName, plan.target.identifier);
-              // Packs that stay give the sticker up; emptied packs are deleted as a whole below.
-              if (!emptied.has(m.packId)) await WaStickerBridge.deleteSticker(m.packId, m.fileName);
-            }
-            for (const p of plan.emptied) await onDeletePack(p.identifier);
-            await onRefresh();
-            haptic('success');
-            showToast(`Zusammengeführt in „${plan.target.name}“`);
-            clear();
-          }, 'Zusammenführen fehlgeschlagen'),
-      },
-    ]);
+    showDialog({
+      title: filling ? 'Pack auffüllen?' : 'Packs zusammenführen?',
+      message: text,
+      buttons: [
+        {
+          label: filling ? 'Auffüllen' : 'Zusammenführen',
+          onPress: () =>
+            void run(async () => {
+              const emptied = new Set(plan.emptied.map((p) => p.identifier));
+              for (const m of plan.moves) {
+                await WaStickerBridge.copyStickerToPack(m.packId, m.fileName, plan.target.identifier);
+                // Packs that stay give the sticker up; emptied packs are deleted as a whole below.
+                if (!emptied.has(m.packId)) await WaStickerBridge.deleteSticker(m.packId, m.fileName);
+              }
+              for (const p of plan.emptied) await onDeletePack(p.identifier);
+              await onRefresh();
+              haptic('success');
+              showToast(`Zusammengeführt in „${plan.target.name}“`);
+              clear();
+            }, 'Zusammenführen fehlgeschlagen'),
+        },
+        { label: 'Abbrechen', kind: 'secondary' },
+      ],
+    });
   };
 
   // Asked in the app's own PackDeleteDialog; the packs go to the trash.

@@ -6,6 +6,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import com.frieb.wasticker.capture.OverlayPrefs
 
 /**
  * Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
@@ -13,6 +14,16 @@ import android.service.quicksettings.TileService
  * and native Samsung screen recordings are automatically caught with zero popups.
  */
 class StickerQuickTileService : TileService() {
+
+  override fun onTileAdded() {
+    super.onTileAdded()
+    OverlayPrefs.setQuickTileAdded(this, true)
+  }
+
+  override fun onTileRemoved() {
+    super.onTileRemoved()
+    OverlayPrefs.setQuickTileAdded(this, false)
+  }
 
   override fun onStartListening() {
     super.onStartListening()

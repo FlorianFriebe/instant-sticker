@@ -1,10 +1,11 @@
 /** App-style question dialog (centred card, round icon, title, text, orange and grey button); replaces system alerts. */
 import React from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { Button } from './Button';
+import { DialogCard } from './DialogCard';
 import { useTheme } from '../../ThemeContext';
-import { Colors, ContentLayout, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -32,43 +33,19 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
 }) => {
   const { colors } = useTheme();
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onCancel}
-    >
-      <View style={[styles.backdrop, { backgroundColor: colors.backdrop }]}>
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <View style={styles.icon}>{icon}</View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
-          <Text style={[styles.text, { color: colors.textSecondary }]}>{message}</Text>
-          <View style={styles.actions}>
-            <Button label={confirmLabel} onPress={onConfirm} />
-            <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
-          </View>
-        </View>
+    <DialogCard visible={visible} onRequestClose={onCancel}>
+      <View style={styles.icon}>{icon}</View>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text style={[styles.text, { color: colors.textSecondary }]}>{message}</Text>
+      <View style={styles.actions}>
+        <Button label={confirmLabel} onPress={onConfirm} />
+        <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
       </View>
-    </Modal>
+    </DialogCard>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: Space.xl },
-  card: {
-    // Tablets: no wider than a sheet, centred.
-    width: '100%',
-    maxWidth: ContentLayout.dialogMaxWidth,
-    alignSelf: 'center',
-    paddingTop: Space.xl,
-    paddingHorizontal: Space.lg + Space.xs,
-    paddingBottom: Space.lg + Space.xs,
-    borderRadius: Radii.sheet + 2,
-    alignItems: 'center',
-    gap: Space.md,
-  },
   icon: {
     width: ICON,
     height: ICON,

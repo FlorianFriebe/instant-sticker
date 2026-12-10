@@ -207,6 +207,10 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - Der Editor hat oben links das Haus statt eines Pfeils; Haus und Zurück fragen immer „Bearbeitung verlassen?“.
 - Rückfragen („Pack löschen?“, „Bearbeitung verlassen?“) sind `ConfirmDialog` im App-Stil, kein `Alert.alert`:
   ein Systemdialog direkt nach dem Schließen eines Sheets geht verloren. Gelöschtes kommt in den Mülleimer, nie „dauerhaft“.
+- Alle anderen Hinweise, Fehler und Rückfragen laufen über `showInfo` / `showSuccess` / `showError` / `showDialog`
+  (`src/components/ui/appDialog.ts`, gezeichnet von `DialogHost`): dieselbe Karte mit rundem Icon und App-Knöpfen.
+  `Alert` aus `react-native` verbietet der Linter. Wo eine Zeile ihren Zustand selbst zeigen kann (Kachel schon in der
+  Schnellstartleiste), zeigt sie ihn dort, statt ein Fenster zu öffnen.
 
 ## 6 · Texte
 
