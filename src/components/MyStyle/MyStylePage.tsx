@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Modal, Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
@@ -7,9 +7,8 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { Button, buttonsColumn, contentColumn, GlassButton } from '../ui';
-import { describePart, STYLE_GROUPS, STYLE_PART_LABELS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
-import { MyStyleEditor } from './MyStyleEditor';
-import { MyStyleRow } from './MyStyleRow';
+import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
+import { MyStyleRows, useStyleDraft } from './MyStyleRows';
 import { StylePreview } from './StylePreview';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
@@ -43,14 +42,8 @@ function PageBody({
   onClose,
 }: Omit<MyStylePageProps, 'visible'>) {
   const { colors } = useTheme();
-  const [draft, setDraft] = useState<MyStyle>(initial);
-  const [open, setOpen] = useState<StylePart | null>(null);
-  const patch = (p: Partial<MyStyle>) => setDraft((d) => ({ ...d, ...p }));
-  // Changing a value means it should be part of the style: its switch turns on.
-  const turnOn = (d: MyStyle): MyStyle['parts'] => (open ? { ...d.parts, [open]: true } : d.parts);
-  const patchValue = (p: Partial<MyStyle>) => setDraft((d) => ({ ...d, ...p, parts: turnOn(d) }));
-  const patchText = (p: Partial<MyStyle['textStyle']>) =>
-    setDraft((d) => ({ ...d, textStyle: { ...d.textStyle, ...p }, parts: turnOn(d) }));
+  const style = useStyleDraft(initial);
+  const { draft, setDraft } = style;
 
   return (
     <Modal visible animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
@@ -74,31 +67,7 @@ function PageBody({
                 Eingeschaltetes legt „Anwenden“ auf den Sticker, Ausgeschaltetes bleibt, wie es ist. Zeile antippen
                 ändert den Wert, die Vorschau oben zeigt das Ergebnis.
               </Text>
-              {STYLE_GROUPS.map((g) => (
-                <View key={g.title}>
-                  <Text style={[styles.group, { color: colors.textSecondary }]}>{g.title}</Text>
-                  {g.parts.map((part) => (
-                    <MyStyleRow
-                      key={part}
-                      label={STYLE_PART_LABELS[part]}
-                      value={describePart(part, draft)}
-                      on={draft.parts[part]}
-                      onToggle={(on) => patch({ parts: { ...draft.parts, [part]: on } })}
-                      expanded={open === part}
-                      onPress={() => setOpen((cur) => (cur === part ? null : part))}
-                    >
-                      <MyStyleEditor
-                        part={part}
-                        draft={draft}
-                        onPatch={patchValue}
-                        onPatchText={patchText}
-                        recentColors={recentColors}
-                        onRememberColor={onRememberColor}
-                      />
-                    </MyStyleRow>
-                  ))}
-                </View>
-              ))}
+              <MyStyleRows style={style} recentColors={recentColors} onRememberColor={onRememberColor} />
             </ScrollView>
             <View style={styles.footer}>
               {fromSticker ? (
@@ -134,7 +103,6 @@ const styles = StyleSheet.create({
   title: { flex: 1, marginLeft: Space.xs, fontFamily: Fonts.bold, fontSize: FontSize.headline },
   content: { ...contentColumn, paddingHorizontal: Space.lg, paddingBottom: Space.xl, gap: Space.lg },
   intro: { fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.45 },
-  group: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
   footer: { ...buttonsColumn, flexDirection: 'row', gap: Space.sm, paddingHorizontal: Space.lg, paddingVertical: Space.md },
   flex: { flex: 1 },
 });

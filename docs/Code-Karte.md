@@ -246,6 +246,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MyStyleEditor.tsx` – The control under an opened "Mein Stil" row: one per style part, built from the editor's own pieces.
 - `MyStylePage.tsx` – "Stil anpassen": every setting a style can carry, with its value and a switch.
 - `MyStyleRow.tsx` – One setting in the "Mein Stil" overview: name, value, switch; tap opens its control.
+- `MyStyleRows.tsx` – The rows of "Mein Stil" (every part with its value, switch and editor) and the draft behind them; shared by the full page (phone, settings) and the panel in …
 - `StylePreview.tsx` – Sample sticker on top of "Mein Stil": format, corners, outline and text look as "Anwenden" would set them, with the look as a filter.
 - `stylePreviewMath.ts` – Sample sticker on the "Mein Stil" page: its size per format and which values it shows.
 - `useSavedMyStyle.ts` – Reloads whenever [visible] turns true (the settings open), so edits from the editor show up.
