@@ -1,11 +1,12 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowRight, FilmStrip, X } from '../../icons';
-import { PressableScale } from '../../motion';
+import { PressableScale, barIn, barOut } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { pickedLabel } from './gallerySelection';
+import Animated from 'react-native-reanimated';
 
 interface GallerySelectionBarProps {
   count: number;
@@ -24,7 +25,7 @@ const ICON = 18;
 export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ count, onCancel, onMake, onMakeAnimation }) => {
   const { colors } = useTheme();
   return (
-    <View style={[styles.bar, { backgroundColor: colors.card }]}>
+    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.card }]}>
       <PressableScale
         onPress={onCancel}
         accessibilityRole="button"
@@ -55,7 +56,7 @@ export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ count,
         <Text style={[styles.goText, { color: colors.accentOn }]}>Weiter</Text>
         <ArrowRight size={ICON - 2} color={colors.accentOn} weight="bold" />
       </PressableScale>
-    </View>
+    </Animated.View>
   );
 };
 

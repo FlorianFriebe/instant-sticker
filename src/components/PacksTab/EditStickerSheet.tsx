@@ -7,6 +7,7 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { BottomSheet, Button, SheetModal } from '../ui';
 import { EMOJI_CHOICES, MAX_EMOJI_TAGS, toggleEmoji } from './emojiTags';
+import { PressableScale } from '../../motion';
 
 const EMOJI_CELL = 40;
 const THUMB = 56;
@@ -68,15 +69,15 @@ function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditSticke
         })}
       </View>
 
-      <Pressable
+      <PressableScale
         onPress={onMakeTrayIcon}
         accessibilityRole="button"
-        style={({ pressed }) => [styles.row, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
+        style={[styles.row, { backgroundColor: colors.segment }]}
       >
         <Star size={20} color={colors.textPrimary} />
         <Text style={[styles.rowTitle, styles.grow, { color: colors.textPrimary }]}>Als Pack-Icon verwenden</Text>
         <CaretRight size={18} color={colors.textSecondary} />
-      </Pressable>
+      </PressableScale>
 
       <Button label="Speichern" onPress={() => onSave(tags)} loading={busy} disabled={busy || tags.length === 0} />
     </BottomSheet>

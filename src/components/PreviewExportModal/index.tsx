@@ -1,6 +1,6 @@
 /** "Weiter": preview of the finished sticker, choice of pack and saving with progress. */
 import React, { useState } from 'react';
-import { Modal, Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { CaretLeft, House } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -21,6 +21,7 @@ import { SaveButton } from './SaveButton';
 import { SaveSuccessContent } from './SaveSuccessContent';
 import { MAX_STICKERS_PER_PACK } from './packLimits';
 import { useFrameLoop } from './useFrameLoop';
+import { PageModal } from '../ui/PageModal';
 
 interface PreviewExportModalProps {
   visible: boolean;
@@ -147,18 +148,15 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   if (leaving) {
     // Same Modal element as below, so React keeps the window and only drops its content.
     return (
-      <Modal visible={visible} animationType="slide" statusBarTranslucent navigationBarTranslucent>
+      <PageModal visible={visible}>
         <View style={[styles.root, { backgroundColor: colors.bg }]} />
-      </Modal>
+      </PageModal>
     );
   }
 
   return (
-    <Modal
+    <PageModal
       visible={visible}
-      animationType="slide"
-      statusBarTranslucent
-      navigationBarTranslucent
       onRequestClose={
         fullPack ? onCloseFullPack : tooLargeKb !== null ? onCloseTooLarge : onBackToEdit
       }
@@ -276,7 +274,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
           )}
         </GestureHandlerRootView>
       </SafeAreaProvider>
-    </Modal>
+    </PageModal>
   );
 };
 

@@ -1,9 +1,10 @@
 import React from 'react';
-import { Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { CaretDown, CaretUp } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { SettingsSwitch } from '../Settings/SettingsSection';
 
 interface MyStyleRowProps {
   label: string;
@@ -50,13 +51,7 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
             <Caret size={CARET} color={colors.textSecondary} weight="bold" />
           </View>
         </Pressable>
-        <Switch
-          value={on}
-          onValueChange={onToggle}
-          accessibilityLabel={`${label} gehört zum Stil`}
-          trackColor={{ false: colors.segment, true: colors.accent }}
-          thumbColor={Brand.white}
-        />
+        <SettingsSwitch value={on} onChange={onToggle} accessibilityLabel={`${label} gehört zum Stil`} />
       </View>
       {expanded ? <View style={styles.editor}>{children}</View> : null}
     </View>

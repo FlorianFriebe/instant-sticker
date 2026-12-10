@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import Svg, { Circle, Text as SvgText } from 'react-native-svg';
 import { ArrowUUpLeft } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
+import { PressableScale, barIn, barOut } from '../../motion';
+import Animated from 'react-native-reanimated';
 
 interface UndoBarProps {
   message: string;
@@ -34,7 +36,7 @@ export function UndoBar({ message, startedAt, durationMs, onUndo }: UndoBarProps
   const seconds = Math.ceil(left / 1000);
 
   return (
-    <View
+    <Animated.View entering={barIn} exiting={barOut}
       style={[styles.bar, { backgroundColor: colors.inverse }]}
       accessibilityLiveRegion="polite"
     >
@@ -65,18 +67,18 @@ export function UndoBar({ message, startedAt, durationMs, onUndo }: UndoBarProps
       <Text style={[styles.message, { color: colors.inverseText }]} numberOfLines={1}>
         {message}
       </Text>
-      <Pressable
+      <PressableScale
         onPress={onUndo}
         accessibilityRole="button"
-        style={({ pressed }) => [
+        style={[
           styles.action,
-          { backgroundColor: pressed ? colors.accentPressed : colors.accent },
+          { backgroundColor: colors.accent },
         ]}
       >
         <ArrowUUpLeft size={16} color={colors.accentOn} weight="bold" />
         <Text style={[styles.actionText, { color: colors.accentOn }]}>Rückgängig</Text>
-      </Pressable>
-    </View>
+      </PressableScale>
+    </Animated.View>
   );
 }
 

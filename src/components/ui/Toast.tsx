@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { Text } from './Text';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { barIn, barOut } from '../../motion';
+import Animated from 'react-native-reanimated';
 
 interface ToastProps {
   message: string;
@@ -14,7 +16,7 @@ interface ToastProps {
 export function Toast({ message, actionLabel, onAction }: ToastProps) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.toast, { backgroundColor: colors.inverse }]} accessibilityLiveRegion="polite">
+    <Animated.View entering={barIn} exiting={barOut} style={[styles.toast, { backgroundColor: colors.inverse }]} accessibilityLiveRegion="polite">
       <Text numberOfLines={2} style={[styles.message, { color: colors.inverseText }]}>
         {message}
       </Text>
@@ -23,7 +25,7 @@ export function Toast({ message, actionLabel, onAction }: ToastProps) {
           <Text style={[styles.action, { color: colors.accent }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
-    </View>
+    </Animated.View>
   );
 }
 

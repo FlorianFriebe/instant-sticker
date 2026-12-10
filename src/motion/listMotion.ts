@@ -1,5 +1,5 @@
 /** List animations: items gliding to new places, popping in and shrinking out. */
-import { Easing, LinearTransition, ZoomIn, ZoomOut } from 'react-native-reanimated';
+import { Easing, FadeInDown, FadeOutDown, LinearTransition, ZoomIn, ZoomOut } from 'react-native-reanimated';
 import { Motion } from '../theme';
 
 const [X1, Y1, X2, Y2] = Motion.glide.bezier;
@@ -35,3 +35,9 @@ export function diagonalIn(index: number, columns: number) {
     .easing(EASE)
     .delay(diagonal * Motion.listStaggerMs);
 }
+
+/** A bar or toast at the bottom rises in from below while it fades in (selection, undo, pack tray). */
+export const barIn = FadeInDown.duration(Motion.listItemMs).easing(EASE);
+
+/** … and sinks away the same way, a little quicker. */
+export const barOut = FadeOutDown.duration(Motion.fadeMs).easing(EASE);

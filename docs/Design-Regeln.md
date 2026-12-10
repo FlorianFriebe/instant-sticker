@@ -27,6 +27,31 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 | `Motion.snap` | Einrasten: Slider auf Stufe, Sheet auf/zu, Griff an Abspielkopf | straff, ca. 120 ms, kein Nachwippen |
 | `Motion.press` | Drücken und Loslassen von Knöpfen | kaum kleiner (`pressScale`), etwas dunkler |
 
+### Moment → Bewegung → Haptik
+
+Diese Tabelle ist die **einzige** Stelle, die festlegt, wie sich etwas bewegt. Jeder Moment in der App ist hier
+einer Zeile zugeordnet; neue Stellen nehmen die passende Zeile, statt eine eigene Bewegung zu erfinden. Der Linter
+prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js`).
+
+| Moment | Bewegung | Baustein | Haptik |
+| --- | --- | --- | --- |
+| Tipp auf Knopf, Chip, Tab, Zeile, Menüpunkt ⚙ | gibt kaum nach (`pressScale`), etwas dunkler | `PressableScale` (in `Button`, `SettingsRow` …) | – |
+| Tipp auf Kachel, Karte, großen Knopf | tief eindrücken (`pressScaleDeep`) | `PressableScale pressedScale={Motion.pressScaleDeep}` | – |
+| Auswahl wechselt (Tab, Segment, untere Leiste) | Pille gleitet und streckt sich (`glide()`) | `useSlidingIndicator`, `SlidingPill` | – |
+| Wischen zwischen Erstellen und Packs | Seiten folgen dem Finger, Gummiband am Rand, `glide()` beim Loslassen | `TabPager` | `threshold` über der Schwelle |
+| An / Aus ⚙ | Pille wechselt Farbe und gibt nach | `SettingsSwitch` | `toggleOn` / `toggleOff` |
+| Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale` (`glide()`), zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
+| Ganze Seite öffnet / schließt (Einstellungen, Mein Stil, Mülleimer, Pack empfangen, Vorschau) ⚙ | gleitet von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `PageModal` | – |
+| Sheet öffnet / schließt | von unten (`glide()`), rastet auf/zu (`Motion.snap`) | `SheetModal` + `BottomSheet` | `snap` |
+| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Rückgängig, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`) | `barIn` / `barOut` aus `src/motion` | – |
+| Element kommt in eine Liste / geht | wächst an seinem Platz (`popIn`), schrumpft weg (`shrinkOut`), Nachbarn gleiten (`listLayout`) | `listMotion` | – |
+| Raster baut sich auf | diagonal von oben links (`diagonalIn`) | `listMotion` | – |
+| Liste oder Raster lädt | graue Platzhalter atmen (`Skeleton`); ein kleiner Kreisel nur in einem Knopf oder einer Zeile | `SkeletonGrid`, `Button loading` | – |
+| Lange drücken startet Auswahl / Ziehen | Element hebt sich an | `useDragToSelect`, `useStickerDrag` | `dragStart` |
+| Regler | Skala folgt, rastet auf Stufen ein (`Motion.snap`) | `ScrubRuler` | `tick` / `snap` |
+| Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
+| Sticker zum Pack hinzugefügt | – | – | `add` |
+
 - Nichts federt nach, nichts dauert länger als 300 ms.
 - Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).
 - „Animationen entfernen“ im System wird respektiert: Reanimated macht das automatisch, eigene Schleifen mit `requestAnimationFrame` fragen `useReducedMotion()` und springen dann ans Ziel. Kein eigener Schalter in der App.

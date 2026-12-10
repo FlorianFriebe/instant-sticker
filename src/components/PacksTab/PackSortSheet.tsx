@@ -1,12 +1,13 @@
 /** Sheet behind the sort button of the pack list: last edited first, as created, or by name. */
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Check } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, SheetModal } from '../ui';
 import { Text } from '../ui/Text';
 import { PACK_SORTS, type PackSort } from './packSort';
+import { PressableScale } from '../../motion';
 
 interface PackSortSheetProps {
   visible: boolean;
@@ -25,7 +26,7 @@ export const PackSortSheet: React.FC<PackSortSheetProps> = ({ visible, sort, onC
           {PACK_SORTS.map(({ id, label }) => {
             const on = id === sort;
             return (
-              <Pressable
+              <PressableScale
                 key={id}
                 onPress={() => {
                   onChange(id);
@@ -33,14 +34,14 @@ export const PackSortSheet: React.FC<PackSortSheetProps> = ({ visible, sort, onC
                 }}
                 accessibilityRole="radio"
                 accessibilityState={{ selected: on }}
-                style={({ pressed }) => [
+                style={[
                   styles.row,
-                  { backgroundColor: on ? colors.accentSurface : pressed ? colors.segment : 'transparent' },
+                  { backgroundColor: on ? colors.accentSurface : 'transparent' },
                 ]}
               >
                 <Text style={[styles.label, { color: on ? colors.accent : colors.textPrimary }]}>{label}</Text>
                 {on && <Check size={18} color={colors.accent} weight="bold" />}
-              </Pressable>
+              </PressableScale>
             );
           })}
         </View>

@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { BookmarkSimple, SlidersHorizontal, Star } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../../theme';
 import { BottomSheet, SheetModal } from '../../ui';
+import { PressableScale } from '../../../motion';
 
 interface MyStyleMenuProps {
   visible: boolean;
@@ -63,16 +64,16 @@ export const MyStyleMenu: React.FC<MyStyleMenuProps> = ({
         </Text>
         <View>
           {rows.map((r) => (
-            <Pressable
+            <PressableScale
               key={r.key}
               onPress={r.onPress}
               disabled={r.disabled}
               accessibilityRole="button"
               accessibilityLabel={r.label}
               accessibilityState={{ disabled: r.disabled }}
-              style={({ pressed }) => [
+              style={[
                 styles.row,
-                { backgroundColor: pressed ? colors.segment : 'transparent', opacity: r.disabled ? 0.4 : 1 },
+                { backgroundColor: 'transparent', opacity: r.disabled ? 0.4 : 1 },
               ]}
             >
               <View style={[styles.rowIcon, { backgroundColor: colors.segment }]}>{r.icon}</View>
@@ -80,7 +81,7 @@ export const MyStyleMenu: React.FC<MyStyleMenuProps> = ({
                 <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{r.label}</Text>
                 <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{r.sub}</Text>
               </View>
-            </Pressable>
+            </PressableScale>
           ))}
         </View>
       </BottomSheet>

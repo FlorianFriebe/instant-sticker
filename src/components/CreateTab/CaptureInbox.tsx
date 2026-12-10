@@ -43,17 +43,17 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({ items, onSelectMedia
         <Pressable onPress={onClear} hitSlop={8} accessibilityRole="button">
           <Text style={[styles.clear, { color: colors.textSecondary }]}>Leeren</Text>
         </Pressable>
-        <Pressable
+        <PressableScale
           onPress={() => {
             const newest = items[0];
             if (newest) onSelectMedia(newest);
           }}
           accessibilityRole="button"
           accessibilityLabel="Neueste Aufnahme öffnen"
-          style={({ pressed }) => [styles.go, { backgroundColor: colors.inverse, opacity: pressed ? 0.8 : 1 }]}
+          style={[styles.go, { backgroundColor: colors.inverse }]}
         >
           <Text style={[styles.goText, { color: colors.inverseText }]}>Los</Text>
-        </Pressable>
+        </PressableScale>
       </View>
 
       {/* C6: a new capture pops in, C4: a removed one shrinks away and the rest move up.

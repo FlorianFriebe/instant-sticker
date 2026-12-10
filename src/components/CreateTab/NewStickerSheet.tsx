@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { Camera, Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BottomSheet, SheetModal } from '../ui';
+import { PressableScale } from '../../motion';
 
 export interface NewStickerSource {
   key: string;
@@ -40,7 +41,7 @@ export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
 }) => {
   const { colors } = useTheme();
   const row = (s: NewStickerSource, marked: boolean) => (
-    <Pressable
+    <PressableScale
       key={s.key}
       onPress={() => {
         onClose();
@@ -48,10 +49,10 @@ export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
       }}
       accessibilityRole="button"
       accessibilityLabel={s.label}
-      style={({ pressed }) => [
+      style={[
         styles.row,
         {
-          backgroundColor: pressed ? colors.segment : marked ? colors.accentSurface : 'transparent',
+          backgroundColor: marked ? colors.accentSurface : 'transparent',
           borderColor: marked ? colors.accent : 'transparent',
         },
       ]}
@@ -63,7 +64,7 @@ export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
         <Text style={[styles.rowLabel, { color: colors.textPrimary }]}>{s.label}</Text>
         <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{s.sub}</Text>
       </View>
-    </Pressable>
+    </PressableScale>
   );
   const pack: NewStickerSource = {
     key: 'pack',

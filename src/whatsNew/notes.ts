@@ -585,4 +585,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Die Pack-Leiste kommt erst mit „Sortieren“ und ist jetzt dunkel',
     ],
   },
+  {
+    id: 77,
+    date: '2026-12-10',
+    items: [
+      'Knöpfe, Karten und Zeilen geben beim Tippen überall gleich nach',
+      'Seiten, Fenster und Leisten gleiten jetzt weich herein und hinaus',
+      'An/Aus beim Teilen, Pack empfangen und Mein Stil als App-Schalter',
+    ],
+  },
 ];

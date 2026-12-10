@@ -1,10 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowArcLeft, ArrowArcRight, House, Star } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';
+import { PressableScale } from '../../motion';
 
 interface EditorTopBarProps {
   /** Home: asks "Bearbeitung verlassen?" before the editor closes. */
@@ -69,13 +70,13 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
           style={{ backgroundColor: colors.card }}
         />
         {!slim && (
-          <Pressable
+          <PressableScale
             onPress={onDone}
             accessibilityRole="button"
-            style={({ pressed }) => [styles.done, { backgroundColor: pressed ? colors.accentPressed : colors.accent }]}
+            style={[styles.done, { backgroundColor: colors.accent }]}
           >
             <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
-          </Pressable>
+          </PressableScale>
         )}
       </View>
     </View>

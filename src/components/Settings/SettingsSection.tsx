@@ -34,13 +34,14 @@ interface SettingsSwitchProps {
   onChange: (value: boolean) => void;
   /** False for "Vibration" itself, which plays its own feedback. */
   haptics?: boolean;
+  accessibilityLabel?: string;
 }
 
 /**
  * „An“ / „Aus“ instead of a small switch: one pill, orange with „An“ when on, white with „Aus“ when off
  * (like the Sticker-Magnet pill on the start page). The whole pill is the target.
  */
-export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({ value, onChange, haptics = true }) => {
+export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({ value, onChange, haptics = true, accessibilityLabel }) => {
   const { colors } = useTheme();
   return (
     <PressableScale
@@ -49,6 +50,7 @@ export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({ value, onChange,
         onChange(!value);
       }}
       accessibilityRole="switch"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: value }}
       hitSlop={Space.sm}
       style={[

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../ui/Text';
 import { ArrowsClockwise, ArrowsSplit, CheckCircle, PencilSimple, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { BottomSheet, Button } from '../ui';
+import { PressableScale } from '../../motion';
 
 const NAME_MAX = 32;
 const THUMB = 44;
@@ -35,17 +36,17 @@ interface RowProps {
 function MenuRow({ icon, label, danger = false, onPress }: RowProps) {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.row, { backgroundColor: pressed ? colors.segment : 'transparent' }]}
+      style={[styles.row, { backgroundColor: 'transparent' }]}
     >
       <View style={[styles.rowIcon, { backgroundColor: danger ? colors.dangerSurface : colors.segment }]}>
         {icon}
       </View>
       <Text style={[styles.rowLabel, { color: danger ? colors.danger : colors.textPrimary }]}>{label}</Text>
-    </Pressable>
+    </PressableScale>
   );
 }
 

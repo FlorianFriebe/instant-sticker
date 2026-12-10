@@ -1,11 +1,12 @@
 import React from 'react';
-import { ActivityIndicator, FlatList, Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../ui/Text';
 import { FolderOpen } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, SheetLayout, Space } from '../../theme';
 import type { GalleryMediaItem, LoadedMedia } from '../../types';
 import { BottomSheet, SheetModal } from '../ui';
+import { SkeletonGrid } from '../ui/Skeleton';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { NoAccessCard } from './NoAccessCard';
@@ -13,6 +14,7 @@ import { GALLERY_COLUMNS, TILE_GAP, tileSizeFor } from './galleryLayout';
 import { tileSource, type ThumbStore } from './galleryThumbs';
 import { useGallery } from './useGallery';
 import { useGalleryThumbs, useThumb } from './useGalleryThumbs';
+import { PressableScale } from '../../motion';
 
 interface GalleryPickerSheetProps {
   visible: boolean;
@@ -59,14 +61,14 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
         <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
           {title}
         </Text>
-        <Pressable
+        <PressableScale
           onPress={files}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.files, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
+          style={[styles.files, { backgroundColor: colors.segment }]}
         >
           <FolderOpen size={18} color={colors.textPrimary} />
           <Text style={[styles.filesText, { color: colors.textPrimary }]}>Dateien</Text>
-        </Pressable>
+        </PressableScale>
       </View>
 
       {g.permissionDenied ? (
@@ -95,7 +97,7 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
             }}
             ListEmptyComponent={
               g.loading ? (
-                <ActivityIndicator color={colors.accent} style={styles.loader} />
+                <SkeletonGrid columns={GALLERY_COLUMNS} rows={SKELETON_ROWS} tileSize={tileSize} gap={TILE_GAP} />
               ) : (
                 <Text style={[styles.empty, { color: colors.textSecondary }]}>Nichts gefunden.</Text>
               )
@@ -127,6 +129,9 @@ function PickerTile({ item, thumbs, size, onPress }: PickerTileProps) {
     <GalleryTile item={item} source={tileSource(item, thumb)} size={size} columns={GALLERY_COLUMNS} onPress={onPress} />
   );
 }
+
+/** Grey tiles while the photos load: enough to fill the sheet. */
+const SKELETON_ROWS = 4;
 
 const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },

@@ -2,6 +2,7 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const sheetRules = require('./eslint/sheetRules');
+const motionRules = require('./eslint/motionRules');
 
 const noColorLiterals = {
   selector:
@@ -43,6 +44,11 @@ const designRules = {
         },
         {
           name: 'react-native',
+          importNames: ['Switch'],
+          message: 'An/Aus ist immer die Pille SettingsSwitch (src/components/Settings/SettingsSection), kein kleiner Android-Schalter.',
+        },
+        {
+          name: 'react-native',
           importNames: ['Alert'],
           message: "Keine grauen System-Fenster: showDialog / showInfo / showError aus src/components/ui/appDialog (Dialog im App-Design).",
         },
@@ -78,6 +84,16 @@ module.exports = defineConfig([
       'sheets/modal-edge-to-edge': 'error',
       'sheets/sheet-no-scroll': 'error',
       'sheets/sheet-no-percent-inset': 'error',
+    },
+  },
+  {
+    // Motion: one press, and modals only on the app curve (docs/Design-Regeln.md, "2 · Bewegung").
+    files: ['src/**/*.tsx', 'App.tsx'],
+    ignores: ['src/motion/**'],
+    plugins: { motion: motionRules },
+    rules: {
+      'motion/press-scale': 'error',
+      'motion/no-native-modal-animation': 'error',
     },
   },
 ]);
