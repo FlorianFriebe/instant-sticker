@@ -1,5 +1,5 @@
 /** "Erstellen" tab: header, Sticker-Magnet inbox and the gallery grid to pick a photo, video or GIF. */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
@@ -56,7 +56,8 @@ interface CreateTabProps {
   scrollTopRequest?: number | null;
 }
 
-export const CreateTab: React.FC<CreateTabProps> = ({
+/** Memoised: App passes stable callbacks, so the tab redraws only when its own data changes. */
+export const CreateTab = memo(function CreateTab({
   capturedInbox,
   watcherRunning,
   onSelectMedia,
@@ -71,7 +72,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
   onClearInbox,
   onNewPack,
   scrollTopRequest = null,
-}) => {
+}: CreateTabProps) {
   const { colors } = useTheme();
   const g = useGallery({ onSelectMedia, onRefreshInbox });
   const slideshow = useSlideshow(onSelectMedia);
@@ -244,8 +245,8 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   ref={listRef}
                   renderScrollComponent={GalleryScrollView}
                   data={g.items}
-                  // The tiles depend on the thumbnails and the selection, not only on the item.
-                  extraData={{ thumbs, picked, columns: grid.columns }}
+                  // The tiles depend on the selection, not only on the item (thumbnails come per tile).
+                  extraData={{ picked, columns: grid.columns }}
                   scrollEnabled={!drag.dragging && !grid.pinching}
                   onScroll={(e) => {
                     drag.onScroll(e);
@@ -286,7 +287,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
                   renderItem={({ item }) => (
                     <GalleryCell
                       item={item}
-                      thumb={thumbs[item.id]}
+                      thumbs={thumbs}
                       size={tileSize}
                       columns={grid.columns}
                       pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
@@ -336,7 +337,7 @@ export const CreateTab: React.FC<CreateTabProps> = ({
       ) : null}
     </View>
   );
-};
+});
 
 /** The next page loads while two screens of photos are still ahead, so a fast fling does not stop at the end. */
 const END_REACHED_SCREENS = 2;

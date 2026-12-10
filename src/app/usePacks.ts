@@ -6,6 +6,11 @@ import { WaStickerBridge } from '../native/waSticker';
 import type { StickerPackInfo } from '../types';
 import { markPackSynced } from './waSynced';
 
+/** True when two pack lists hold exactly the same data (a reload that found no change). */
+export function samePacks(a: readonly StickerPackInfo[], b: readonly StickerPackInfo[]): boolean {
+  return a.length === b.length && JSON.stringify(a) === JSON.stringify(b);
+}
+
 /** All sticker packs plus the pack actions shared by the editor and the Packs tab. */
 export function usePacks() {
   const [packs, setPacks] = useState<StickerPackInfo[]>([]);
@@ -17,7 +22,8 @@ export function usePacks() {
   const loadPacks = useCallback(async (): Promise<StickerPackInfo[] | null> => {
     try {
       const list = await WaStickerBridge.getPacks();
-      setPacks(list);
+      // Unchanged packs keep the old list, so the Packs tab does not redraw for nothing.
+      setPacks((prev) => (samePacks(prev, list) ? prev : list));
       return list;
     } catch (e) {
       // Outside Android the bridge throws on purpose; on a phone tell the person.

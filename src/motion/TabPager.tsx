@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -19,8 +19,14 @@ interface TabPagerProps<K extends string> {
   /** Left-to-right order of the pages. */
   keys: readonly K[];
   active: K;
-  /** A swipe settled on another page. */
+  /** A swipe was released towards another page (the slide still runs). */
   onSelect: (key: K) => void;
+  /**
+   * The slide to `key` has finished. Heavy work for a page change (reloading, redrawing)
+   * belongs here, so it never competes with the moving pages.
+   */
+  onSettled?: (key: K) => void;
+  /** `isActive` turns over only once the slide has finished (see `onSettled`). */
   renderPage: (key: K, isActive: boolean) => React.ReactNode;
   /**
    * Drawn behind all pages and fixed in place, e.g. one header surface that
@@ -37,22 +43,64 @@ interface TabPagerProps<K extends string> {
  * page; a tap on a tab and a released swipe both end on `glide()`.
  * All pages stay mounted, so each keeps its scroll position.
  */
-export function TabPager<K extends string>({ keys, active, onSelect, renderPage, renderBackdrop, style }: TabPagerProps<K>) {
+export function TabPager<K extends string>({
+  keys,
+  active,
+  onSelect,
+  onSettled,
+  renderPage,
+  renderBackdrop,
+  style,
+}: TabPagerProps<K>) {
   const activeIndex = Math.max(0, keys.indexOf(active));
+  /** The page the last slide ended on: pages hear about a change only after it. */
+  const [settled, setSettled] = useState(active);
+  const settledRef = useRef(active);
   const width = useSharedValue(0);
   /** Current position in pages (0 = first page fully visible). */
   const position = useSharedValue(activeIndex);
   const start = useSharedValue(activeIndex);
   const passed = useSharedValue(false);
 
-  const latest = useRef({ keys, active, onSelect });
+  /** Index the pages are gliding to (or rest at). */
+  const heading = useSharedValue(activeIndex);
+
+  const latest = useRef({ keys, active, onSelect, onSettled });
   useEffect(() => {
-    latest.current = { keys, active, onSelect };
+    latest.current = { keys, active, onSelect, onSettled };
   });
 
+  const finish = (index: number) => {
+    const { keys: k, active: current, onSettled: done } = latest.current;
+    const key = k[index];
+    // A newer slide already started: only its end counts.
+    if (key === undefined || key !== current || key === settledRef.current) return;
+    settledRef.current = key;
+    setSettled(key);
+    done?.(key);
+  };
+
+  /** Slides to `index` and reports the page once it rests there. */
+  const slideTo = (index: number) => {
+    'worklet';
+    heading.set(index);
+    position.set(
+      glide(index, (finished) => {
+        'worklet';
+        if (finished) scheduleOnRN(finish, index);
+      })
+    );
+  };
+
   useEffect(() => {
-    position.set(glide(activeIndex));
-  }, [activeIndex, position]);
+    // A released swipe already glides there: starting again would restart the curve.
+    if (heading.get() === activeIndex && position.get() === activeIndex) {
+      finish(activeIndex);
+      return;
+    }
+    if (heading.get() !== activeIndex) slideTo(activeIndex);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- slideTo/finish read refs and shared values only
+  }, [activeIndex]);
 
   const settleOn = (index: number) => {
     const { keys: k, active: current, onSelect: select } = latest.current;
@@ -88,7 +136,7 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
       'worklet';
       if (e.canceled) {
         // Cut short (second finger): back to where the swipe started.
-        position.set(glide(start.get()));
+        slideTo(start.get());
         return;
       }
       const w = width.get();
@@ -101,7 +149,7 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
         Motion.swipeCommitFraction,
         Motion.swipeCommitVelocity,
       );
-      position.set(glide(target));
+      slideTo(target);
       scheduleOnRN(settleOn, target);
     },
   });
@@ -117,7 +165,7 @@ export function TabPager<K extends string>({ keys, active, onSelect, renderPage,
           {renderBackdrop?.(position)}
           {keys.map((key, i) => (
             <PagerPage key={key} index={i} position={position} width={width} isActive={key === active}>
-              {renderPage(key, key === active)}
+              {renderPage(key, key === settled)}
             </PagerPage>
           ))}
         </View>

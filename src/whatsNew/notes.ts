@@ -561,4 +561,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-10',
     items: ['Tablet: untere Leiste Erstellen/Packs liegt nicht mehr unter der Taskleiste'],
   },
+  {
+    id: 74,
+    date: '2026-12-10',
+    items: [
+      'Wischen zwischen Erstellen und Packs läuft flüssiger',
+      'Galerie scrollt ruhiger, während die Vorschaubilder laden',
+    ],
+  },
 ];

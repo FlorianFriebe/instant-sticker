@@ -3,7 +3,7 @@
  * with the sticker viewer above. Tablets start on the overview of big cards (3 per row across,
  * 2 upright); across, an open pack shows an info column on the left and the grid on the right (P2).
  */
-import React, { useCallback, useState } from 'react';
+import React, { memo, useCallback, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
@@ -52,7 +52,8 @@ interface PacksTabProps {
   onOpenSettings: () => void;
 }
 
-export const PacksTab: React.FC<PacksTabProps> = ({
+/** Memoised: App passes stable callbacks, so the tab redraws only when its own data changes. */
+export const PacksTab = memo(function PacksTab({
   packs: storedPacks,
   packsLoaded = true,
   onActivatePack,
@@ -66,7 +67,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   onOpenSettings,
   active = true,
   ...actions
-}) => {
+}: PacksTabProps) {
   const [sort, setSort] = usePackSort();
   const [trashOpen, setTrashOpen] = useState(false);
   const trash = useTrash(storedPacks, active, () => void actions.onRefresh());
@@ -182,7 +183,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       ) : null}
     </View>
   );
-};
+});
 
 const styles = StyleSheet.create({
   fill: { flex: 1 },

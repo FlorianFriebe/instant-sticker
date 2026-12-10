@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { nextThumbBatch, tileSource, tileDecode } from '../components/CreateTab/galleryThumbs';
+import { createThumbStore, nextThumbBatch, tileSource, tileDecode } from '../components/CreateTab/galleryThumbs';
 import type { GalleryMediaItem } from '../types';
 
 const item = (id: string): GalleryMediaItem => ({
@@ -38,5 +38,23 @@ describe('gallery thumbnails', () => {
   it('decodes a thumbnail once for every size, a full photo only at tile size', () => {
     expect(tileDecode(item('a'), 'file:///t.jpg')).toBe('scale');
     expect(tileDecode(item('a'), 'content://media/a')).toBe('resize');
+  });
+});
+
+describe('createThumbStore', () => {
+  it('tells only the tiles whose thumbnail changed', () => {
+    const store = createThumbStore();
+    const heard: string[] = [];
+    const offA = store.subscribe('a', () => heard.push('a'));
+    store.subscribe('b', () => heard.push('b'));
+    store.set([['a', 'file://a']]);
+    store.set([['a', 'file://a']]);
+    expect(heard).toEqual(['a']);
+    expect(store.get('a')).toBe('file://a');
+    expect(store.get('b')).toBeUndefined();
+    offA();
+    store.set([['a', ''], ['b', 'file://b']]);
+    expect(heard).toEqual(['a', 'b']);
+    expect(store.get('a')).toBe('');
   });
 });

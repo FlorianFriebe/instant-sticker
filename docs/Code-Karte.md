@@ -27,6 +27,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…
 - `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
 - `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
+- `useStableHandlers.ts` – Returns an object with the same functions as `handlers`, but each one keeps its identity for the whole life of the component and always calls the latest vers…
 - `useStickerCatch.ts` – "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile.
 - `useUpdateCheck.ts` – Looks on GitHub for a newer release at start and when the app comes back after a few hours.
 - `waSynced.ts` – Remembers which stickers each pack had when it last went to WhatsApp (app value "waSynced"), so the pack view can say "3 neue Sticker noch nicht drin" or "In…
@@ -70,7 +71,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `galleryScrub.ts` – Math of the gallery's month bar: thumb position for a scroll offset and the other way round.
 - `gallerySelection.ts` – Gallery multi-select: tap order is kept, the first one opens in the editor.
 - `galleryThumbs.ts` – Which gallery thumbnails to load next for the visible part of the grid, and which source a tile shows.
-- `index.tsx` – "Erstellen" tab: header, Sticker-Magnet inbox and the gallery grid to pick a photo, video or GIF.
+- `index.tsx` – Memoised: App passes stable callbacks, so the tab redraws only when its own data changes.
 - `mediaLabel.ts` – What TalkBack reads for a gallery or inbox tile, e.g.
 - `useGallery.ts` – Paged device gallery with filter, sort, permission state and manual refresh.
 - `useGalleryDragSelect.ts` – Long press on a gallery tile, then drag over others without lifting the finger: every tile between the first and the current one is marked (or unmarked, when…
@@ -300,7 +301,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `UndoBar.tsx` – Floating bar after a delete: countdown ring, message and "Rückgängig".
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.
-- `index.tsx` – "Packs" tab: the pack list, and one pack on top of it (it grows out of its card and shrinks back), with the sticker viewer above.
+- `index.tsx` – Memoised: App passes stable callbacks, so the tab redraws only when its own data changes.
 - `packFilter.ts` – "Packs" filter row: which packs show (all, animated, still) and list or grid (pure, tested).
 - `packGridMath.ts` – Size of the sticker tiles when a whole pack (30 places) should fit without scrolling.
 - `packMoveMath.ts` – "Auf ein Pack ziehen" (pure, tested): which packs can take the stickers, how many rows the dark tray shows, its pages, and which tile or tray target lies und…
@@ -418,6 +419,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/motion/`
 
 - `PressableScale.tsx` – Pressable that sinks in slightly while held and glides back on release, without bouncing.
+- `SlidingPill.tsx` – Draws `useSlidingIndicator`'s pill as two half-circle ends and a stretched middle.
 - `TabContent.tsx` – Content of the active tab; slides in from the side the user moved towards.
 - `TabPager.tsx` – Main tabs side by side: switching slides the whole visible screen (header included) to the side and the next one follows right behind it.
 - `glide.ts` – Moves a shared value to `to` on the app's base curve (`Motion.glide`): quick start, smooth ease-out, no overshoot.

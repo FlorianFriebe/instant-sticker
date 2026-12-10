@@ -46,3 +46,43 @@ export function tileSource(item: GalleryMediaItem, thumb: string | undefined): s
 export function tileDecode(item: GalleryMediaItem, source: string): 'resize' | 'scale' {
   return source === item.uri ? 'resize' : 'scale';
 }
+
+/**
+ * Loaded thumbnails, outside React state: each tile listens to its own id only, so a new batch
+ * redraws just the tiles that got a thumbnail, never the whole list or the screen around it.
+ */
+export interface ThumbStore {
+  /** File uri, "" when Android had none, undefined while it is still loading. */
+  get: (id: string) => string | undefined;
+  set: (entries: readonly (readonly [string, string])[]) => void;
+  subscribe: (id: string, listener: () => void) => () => void;
+}
+
+export function createThumbStore(): ThumbStore {
+  const uris = new Map<string, string>();
+  const listeners = new Map<string, Set<() => void>>();
+  return {
+    get: (id) => uris.get(id),
+    set: (entries) => {
+      const changed: string[] = [];
+      for (const [id, uri] of entries) {
+        if (uris.get(id) === uri) continue;
+        uris.set(id, uri);
+        changed.push(id);
+      }
+      for (const id of changed) listeners.get(id)?.forEach((l) => l());
+    },
+    subscribe: (id, listener) => {
+      let set = listeners.get(id);
+      if (!set) {
+        set = new Set();
+        listeners.set(id, set);
+      }
+      set.add(listener);
+      return () => {
+        set.delete(listener);
+        if (set.size === 0) listeners.delete(id);
+      };
+    },
+  };
+}
