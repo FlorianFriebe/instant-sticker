@@ -71,7 +71,7 @@ export function FormatTiles({
 
   return (
     <ToolRows>
-      <ToolRow label="Format">
+      <ToolRow label="Zuschnitt">
         <EditorButton
           label="Auto"
           accessibilityLabel="Format Auto"
@@ -86,7 +86,7 @@ export function FormatTiles({
           onPress={choose(() => onSelectAspect('free'))}
         />
       </ToolRow>
-      <ToolRow label="Seiten">
+      <ToolRow label="Verhältnis">
         {FORMAT_PRESETS.filter((p) => p.value !== 'free').map((p) => (
           <EditorButton
             key={p.value}

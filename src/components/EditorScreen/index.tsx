@@ -135,7 +135,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onToggle={wide.togglePanel}
             onSwitchSide={wide.switchSide}
             preview={wide.preview}
-            previewCompact={s.mode === 'text'}
+            showPreview={s.mode !== 'text'}
             onDone={ex.openPreview}
             low={wide.low}
             mode={s.mode}

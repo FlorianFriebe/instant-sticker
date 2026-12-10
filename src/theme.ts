@@ -138,7 +138,7 @@ export const Control = {
   /** Between rows. */
   rowGap: 10,
   /** Grey word at the left of a `ToolRow`. */
-  labelWidth: 50,
+  labelWidth: 56,
   /** Colour square of `ColorPanel` inside a row. */
   swatch: 24,
   /** Colour square of `ColorPanel` on a row of its own. */

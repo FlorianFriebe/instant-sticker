@@ -54,7 +54,7 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
       return (
         <ToolRows>
           {[STYLE_FORMATS.slice(0, 4), STYLE_FORMATS.slice(4)].map((row, i) => (
-            <ToolRow key={i} label={i === 0 ? 'Format' : undefined}>
+            <ToolRow key={i} label={i === 0 ? 'Zuschnitt' : undefined}>
               {row.map((f) => (
                 <EditorButton
                   key={f.value}

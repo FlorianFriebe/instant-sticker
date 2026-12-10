@@ -141,10 +141,9 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
         </ToolRows>
       ) : null}
 
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>
-        {!on
-          ? 'Auf dem Handy, kostenlos, ohne Upload. Das Ergebnis siehst du gleich oben im Bild.'
-          : error
+      {on ? (
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>
+          {error
             ? error
             : working
               ? 'Wird gerade im Bild oben entfernt …'
@@ -153,7 +152,8 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
                   ? 'Diese Farbe füllt den Hintergrund im Sticker.'
                   : 'Ohne Farbe bleibt der Hintergrund durchsichtig.'
                 : 'Beim Speichern wird jedes Bild freigestellt.'}
-      </Text>
+        </Text>
+      ) : null}
     </View>
   );
 };

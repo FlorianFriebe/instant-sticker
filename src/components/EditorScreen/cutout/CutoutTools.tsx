@@ -71,12 +71,10 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
         {cutout.error}
       </Text>
     );
-  } else if (!cutout.active) {
+  } else if (!cutout.active && tab === "edge") {
     status = (
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
-        {tab === "edge"
-          ? "Erst unter „Auswahl“ das Motiv wählen."
-          : "Auf dem Handy, kostenlos, ohne Upload."}
+        Erst unter „Auswahl“ das Motiv wählen.
       </Text>
     );
   }
