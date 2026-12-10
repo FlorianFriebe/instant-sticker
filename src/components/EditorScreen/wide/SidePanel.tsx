@@ -1,7 +1,7 @@
 /**
  * Editor on a tablet across: one side panel with everything on the control side (right, or left
  * for left-handers): tab rail at the outer edge, settings column (chat preview on top, the tab's
- * settings below each other, "Weiter" at the bottom) and the handle fixed to its inner edge. Drag
+ * settings as cards below each other (`ToolCard`), "Weiter" at the bottom) and the handle fixed to its inner edge. Drag
  * the handle toward the edge and the panel slides away with the finger (let go past a third, or
  * tap: it folds in and only the image and the floating handle show); drag it across to move the
  * panel to the other side.
@@ -89,7 +89,7 @@ export function SidePanel({
   }
   const pad = { paddingTop: insets.top + Space.md, paddingBottom: insets.bottom + Space.md };
   const tools = (
-    <ControlSizeProvider wide stacked>
+    <ControlSizeProvider wide stacked cards>
       <View style={styles.tools}>{children}</View>
     </ControlSizeProvider>
   );
@@ -157,7 +157,8 @@ const styles = StyleSheet.create({
   // The column grows from the bottom up, where the thumb is.
   bottom: { justifyContent: 'flex-end' },
   scrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
-  tools: { gap: WideControl.rowGap },
+  // Fills the column: tabs of their own height sit at the bottom, Text / Stift / Sticker fills it all.
+  tools: { flexGrow: 1, justifyContent: 'flex-end', gap: WideControl.rowGap },
   done: { height: 52, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
 });

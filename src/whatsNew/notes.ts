@@ -542,4 +542,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tipp auf eine kleine Karte macht sie groß, Textfarben ohne Aufklappen',
     ],
   },
+  {
+    id: 71,
+    date: '2026-12-10',
+    items: ['Tablet quer: breitere Spalte rechts mit denselben Karten wie hochkant'],
+  },
 ];

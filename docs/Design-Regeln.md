@@ -170,8 +170,8 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   (`LayerCards`): oben die Leiste „Auf dem Sticker“, darunter der offene Teil als große Karte, die anderen zwei als kleine
   Karten in einer 152-dp-Spalte rechts mit ein paar Live-Einstellungen (`LayerMinis`); Tipp auf ihren Kopf macht sie groß.
   Text groß (`TextGrid`): Schrift, Stil mit Kontur-Regler, eine Farbreihe mit Ziel „Aa“ oder Kontur, Effekt, nichts klappt auf;
-  ab 840 dp quer die **Seitenleiste** (`SidePanel`): Tab-Leiste am äußeren Rand, Einstellungen untereinander
-  (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
+  ab 840 dp quer die **Seitenleiste** (`SidePanel`, mit Tab-Leiste 548 dp): Tab-Leiste am äußeren Rand, dieselben Karten
+  untereinander (`cards`, eine Spalte; Text / Stift / Sticker: kleine Karten als Reihe unter der großen, Trimmen: Zeitstreifen unten), „Weiter“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
   die Innenkante der Karte trägt den Griffstrich, der Greifstreifen reicht halb über das Bild. Nach außen ziehen schiebt
   die Leiste sichtbar mit (ab einem Drittel klappt sie ein), tippen klappt ein und aus, auf die andere Seite ziehen tauscht
   die Seite. Eingeklappt (H1) schaut nur eine weiße Lasche der Karte am Bildschirmrand heraus, mit orangem Strich; ziehen

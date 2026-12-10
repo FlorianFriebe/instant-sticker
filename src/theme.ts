@@ -170,8 +170,8 @@ export const WideControl = {
 export const WideEditor = {
   /** Tab rail at the outer edge of the side panel. */
   railWidth: 84,
-  /** Settings column of the side panel. */
-  columnWidth: 420,
+  /** Settings column of the side panel (with the rail 548 dp). */
+  columnWidth: 464,
   /** Upright: every tab's tool area is this tall (cards for every part), so switching tabs never jumps. */
   sheetToolsHeight: 344,
   /** Sticker in the chat preview: about its size in a phone chat. */

@@ -7,7 +7,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../theme';
-import { OneColumn, useToolCards } from './controlSize';
+import { OneColumn, useControlColumns, useToolCards } from './controlSize';
 import { Text } from './Text';
 
 interface ToolCardProps {
@@ -22,9 +22,11 @@ interface ToolCardProps {
 export function ToolCard({ title, icon, value, children }: ToolCardProps) {
   const { colors } = useTheme();
   const cards = useToolCards();
+  // Upright (two columns) the cards stretch to fill the fixed sheet; across they keep their height.
+  const grow = useControlColumns() === 2;
   if (!cards) return <>{children}</>;
   return (
-    <View style={[styles.card, { backgroundColor: colors.toolCard }]}>
+    <View style={[styles.card, grow && styles.grow, { backgroundColor: colors.toolCard }]}>
       <View style={styles.head}>
         {icon ? icon(colors.accent) : null}
         <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
@@ -42,11 +44,14 @@ export function ToolCard({ title, icon, value, children }: ToolCardProps) {
 }
 
 /**
- * Cards of one tab: two columns side by side (first, third … left), each card stretches so the
- * columns fill the fixed sheet. A single card fills the width.
+ * Cards of one tab. Upright: two columns side by side (first, third … left), each card stretches so
+ * the columns fill the fixed sheet; a single card fills the width. Across (side panel, one column):
+ * the cards below each other.
  */
 export function ToolCardGrid({ children }: { children: React.ReactNode }) {
   const items = React.Children.toArray(children).filter(Boolean);
+  const columns = useControlColumns();
+  if (columns === 1) return <View style={styles.list}>{items}</View>;
   if (items.length < 2) return <View style={styles.grid}>{items}</View>;
   const left = items.filter((_, i) => i % 2 === 0);
   const right = items.filter((_, i) => i % 2 === 1);
@@ -61,7 +66,9 @@ export function ToolCardGrid({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   grid: { flex: 1, flexDirection: 'row', gap: Space.md },
   col: { flex: 1, minWidth: 0, gap: Space.md },
-  card: { flexGrow: 1, borderRadius: Radii.lg, padding: Space.md, gap: Control.rowGap },
+  list: { gap: Space.md },
+  card: { borderRadius: Radii.lg, padding: Space.md, gap: Control.rowGap },
+  grow: { flexGrow: 1 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.md },
   value: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
