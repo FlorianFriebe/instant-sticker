@@ -115,6 +115,15 @@ export const packsBridge = {
     return requireNative().copyStickerToPack(packIdentifier, fileName, targetPackIdentifier);
   },
 
+  /** Moves a sticker into another pack (not into the trash). Returns all packs. */
+  async moveStickerToPack(
+    packIdentifier: string,
+    fileName: string,
+    targetPackIdentifier: string
+  ): Promise<StickerPackInfo[]> {
+    return requireNative().moveStickerToPack(packIdentifier, fileName, targetPackIdentifier);
+  },
+
   /** Exports the whole pack in [mode] and opens [target] (or the share sheet). */
   async sharePack(
     packIdentifier: string,

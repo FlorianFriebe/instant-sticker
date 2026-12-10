@@ -339,7 +339,8 @@ export const PackListView: React.FC<PackListViewProps> = ({
             }}
             onSplit={() => {
               closeMenu();
-              selection.split(menuPack);
+              // "Aufteilen": open the pack with selection on; the tray below moves stickers anywhere.
+              state.openPackSelecting(menuPack.identifier);
             }}
           />
         )}

@@ -46,8 +46,9 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     setBusy(true);
     try {
       for (const file of copying) {
-        await WaStickerBridge.copyStickerToPack(pack.identifier, file, target.identifier);
-        if (move) await WaStickerBridge.deleteSticker(pack.identifier, file);
+        // Moved stickers do not land in the "Mülleimer".
+        if (move) await WaStickerBridge.moveStickerToPack(pack.identifier, file, target.identifier);
+        else await WaStickerBridge.copyStickerToPack(pack.identifier, file, target.identifier);
       }
       haptic('add');
       await onRefresh();
