@@ -1,5 +1,6 @@
 import React from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './ui/Text';
 import { PlusSquare, Stack } from '../icons';
 import { GestureDetector } from 'react-native-gesture-handler';
@@ -29,6 +30,15 @@ const BAR_PADDING_BOTTOM = Platform.OS === 'android' ? Space.xl : Space.md;
  * Scroll content and bottom bars of those screens keep at least this much space.
  */
 export const BOTTOM_NAV_SPACE = BAR_PADDING_TOP + ITEM_HEIGHT + PILL_PADDING * 2 + BAR_PADDING_BOTTOM;
+
+/**
+ * How far the tab screens and the nav must stay above the bottom: 0 on phones (the nav's own
+ * padding covers the gesture bar), the rest of a taller system bar such as a tablet's taskbar.
+ */
+export function useBottomBarLift(): number {
+  const bottom = useSafeAreaInsets().bottom;
+  return bottom > BAR_PADDING_BOTTOM ? bottom - BAR_PADDING_BOTTOM + Space.sm : 0;
+}
 
 const TABS: { id: MainTab; label: string; Icon: typeof PlusSquare }[] = [
   { id: 'create', label: 'Erstellen', Icon: PlusSquare },
