@@ -476,4 +476,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Drei Punkte zeigen, wo du bist; so bleibt mehr Platz für die Werkzeuge',
     ],
   },
+  {
+    id: 63,
+    date: '2026-12-10',
+    items: [
+      'Zurück aus einem Pack: die Übersicht ist sofort da, ohne Nachladen',
+      'Tablet drehen im Editor: Bild und Video laden nicht mehr neu',
+    ],
+  },
 ];

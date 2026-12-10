@@ -4,7 +4,7 @@
  * pack gets all packs beside it as a floating card on the control side (see handSide), which
  * folds away to a handle and moves to the other side with it.
  */
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { type HandSide, useHandSide } from '../../app/handSide';
@@ -113,6 +113,22 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     </>
   );
 
+  // The pack on screen, also while it shrinks back into its card after "Zurück".
+  const [shown, setShown] = useState<StickerPackInfo | null>(state.activePack);
+  const [leaving, setLeaving] = useState(false);
+  if (state.activePack && state.activePack !== shown) {
+    setShown(state.activePack);
+    setLeaving(false);
+  } else if (!state.activePack && shown && !leaving) {
+    // Across the pack sits beside the list and simply goes.
+    if (across) setShown(null);
+    else setLeaving(true);
+  }
+  const gone = useCallback(() => {
+    setShown(null);
+    setLeaving(false);
+  }, []);
+
   const list = (inCard?: { onFold: () => void; side: HandSide }) => (
     <PackListView
       packs={packs}
@@ -121,7 +137,8 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       onActivatePack={onActivatePack}
       onDeletePack={actions.onDeletePack}
       onRefresh={actions.onRefresh}
-      active={active}
+      // The list stays mounted under an open pack (its pictures stay loaded); only the card beside it listens.
+      active={active && (inCard != null || state.activePack == null)}
       stickerSources={stickerSources}
       sort={sort}
       onSort={setSort}
@@ -209,27 +226,39 @@ export const PacksTab: React.FC<PacksTabProps> = ({
     );
   }
 
-  if (state.activePack) {
-    return withDialog(
-      <GrowFromCard key={state.activePack.identifier} origin={state.packOrigin}>
-        <PackDetailView
-          pack={state.activePack}
-          packs={packs}
-          onRefresh={actions.onRefresh}
-          state={state}
-          onActivatePack={onActivatePack}
-          onNewSticker={onNewSticker}
-          onAdjustSticker={onAdjustSticker}
-          onStartSticker={onStartSticker}
-        />
-      </GrowFromCard>
-    );
-  }
-
-  return withDialog(list());
+  // The list stays mounted under the open pack: going back shows it at once, nothing reloads.
+  const open = shown != null && !across;
+  return withDialog(
+    <View style={styles.fill}>
+      <View
+        style={styles.fill}
+        pointerEvents={state.activePack ? 'none' : 'auto'}
+        importantForAccessibility={state.activePack ? 'no-hide-descendants' : 'auto'}
+      >
+        {list()}
+      </View>
+      {open && shown ? (
+        <View style={StyleSheet.absoluteFill}>
+          <GrowFromCard key={shown.identifier} origin={state.packOrigin} leaving={leaving} onGone={gone}>
+            <PackDetailView
+              pack={state.activePack ?? shown}
+              packs={packs}
+              onRefresh={actions.onRefresh}
+              state={state}
+              onActivatePack={onActivatePack}
+              onNewSticker={onNewSticker}
+              onAdjustSticker={onAdjustSticker}
+              onStartSticker={onStartSticker}
+            />
+          </GrowFromCard>
+        </View>
+      ) : null}
+    </View>
+  );
 };
 
 const styles = StyleSheet.create({
+  fill: { flex: 1 },
   row: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   detail: { flex: 1, alignSelf: 'stretch' },
   card: {
