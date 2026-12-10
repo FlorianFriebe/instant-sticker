@@ -3,7 +3,7 @@
  * catch. Like every sheet it never scrolls: at most eight hits, typing narrows them down.
  */
 import React, { useEffect, useState } from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { Check } from '../../icons';
 import { WaStickerBridge } from '../../native/waSticker';
 import { useTheme } from '../../ThemeContext';
@@ -12,6 +12,7 @@ import type { InstalledApp } from '../../types';
 import { BottomSheet, SheetModal } from '../ui';
 import { Text, TextInput } from '../ui/Text';
 import { SEARCH_HITS, searchApps } from './appPickerMath';
+import { PressableScale } from '../../motion';
 
 interface AppSearchSheetProps {
   visible: boolean;
@@ -54,14 +55,14 @@ function SearchBody({ apps, isChosen, onToggle, onClose }: Omit<AppSearchSheetPr
         {hits.map((app) => {
           const on = isChosen(app.label);
           return (
-            <Pressable
+            <PressableScale
               key={app.packageName}
               onPress={() => onToggle(app.label)}
               accessibilityRole="checkbox"
               accessibilityState={{ checked: on }}
-              style={({ pressed }) => [
+              style={[
                 styles.row,
-                { backgroundColor: on ? colors.accentSurface : pressed ? colors.segment : 'transparent' },
+                { backgroundColor: on ? colors.accentSurface : 'transparent' },
               ]}
             >
               {app.iconUri ? (
@@ -73,7 +74,7 @@ function SearchBody({ apps, isChosen, onToggle, onClose }: Omit<AppSearchSheetPr
                 {app.label}
               </Text>
               {on ? <Check size={18} color={colors.accent} weight="bold" /> : null}
-            </Pressable>
+            </PressableScale>
           );
         })}
       </View>

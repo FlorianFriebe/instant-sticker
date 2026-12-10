@@ -1,9 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowsMerge, FloppyDisk, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { PressableScale, barIn, barOut } from '../../motion';
+import Animated from 'react-native-reanimated';
 
 interface PackSelectionBarProps {
   count: number;
@@ -40,35 +42,35 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
     });
   }
   return (
-    <View style={[styles.bar, { backgroundColor: colors.nav, opacity: busy ? 0.6 : 1 }]}>
+    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav, opacity: busy ? 0.6 : 1 }]}>
       {actions.map((a) => (
-        <Pressable
+        <PressableScale
           key={a.key}
           onPress={a.onPress}
           disabled={busy}
           accessibilityRole="button"
           accessibilityLabel={a.label}
-          style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
+          style={[styles.action]}
         >
           {a.icon}
           <Text style={[styles.label, { color: Brand.white }]} numberOfLines={1}>
             {a.label}
           </Text>
-        </Pressable>
+        </PressableScale>
       ))}
-      <Pressable
+      <PressableScale
         onPress={onDelete}
         disabled={busy}
         accessibilityRole="button"
         accessibilityLabel="Löschen"
-        style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
+        style={[styles.action]}
       >
         <Trash size={ICON} color={colors.danger} />
         <Text style={[styles.label, { color: colors.danger }]} numberOfLines={1}>
           Löschen
         </Text>
-      </Pressable>
-    </View>
+      </PressableScale>
+    </Animated.View>
   );
 };
 

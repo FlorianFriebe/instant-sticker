@@ -1,5 +1,5 @@
 import React from 'react';
-import { Modal, Platform, StatusBar, StyleSheet, View } from 'react-native';
+import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureHandlerRootView, ScrollView } from 'react-native-gesture-handler';
 import { CaretLeft } from '../../icons';
@@ -10,6 +10,7 @@ import { Button, buttonsColumn, contentColumn, GlassButton } from '../ui';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
 import { MyStyleRows, useStyleDraft } from './MyStyleRows';
 import { StylePreview } from './StylePreview';
+import { PageModal } from '../ui/PageModal';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? (StatusBar.currentHeight ?? 0) : 0;
@@ -46,7 +47,7 @@ function PageBody({
   const { draft, setDraft } = style;
 
   return (
-    <Modal visible animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <PageModal visible onRequestClose={onClose}>
       {/* Without this root the rulers (gesture handler) get no touches inside the modal. */}
       <GestureHandlerRootView style={styles.root}>
         <SafeAreaProvider>
@@ -85,7 +86,7 @@ function PageBody({
           </SafeAreaView>
         </SafeAreaProvider>
       </GestureHandlerRootView>
-    </Modal>
+    </PageModal>
   );
 }
 

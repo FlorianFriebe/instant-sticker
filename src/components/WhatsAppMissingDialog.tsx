@@ -1,11 +1,12 @@
 import React from 'react';
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from './ui/Text';
 import { ChatCircle, DownloadSimple } from '../icons';
 import { openWhatsAppStore } from '../openWhatsAppStore';
 import { useTheme } from '../ThemeContext';
-import { Colors, ContentLayout, Fonts, FontSize, Radii, Space } from '../theme';
+import { Colors, Fonts, FontSize, Radii, Space } from '../theme';
 import { Button } from './ui';
+import { DialogCard } from './ui/DialogCard';
 
 interface WhatsAppMissingDialogProps {
   visible: boolean;
@@ -19,55 +20,31 @@ export const WhatsAppMissingDialog: React.FC<WhatsAppMissingDialogProps> = ({
 }) => {
   const { colors } = useTheme();
   return (
-    <Modal
-      visible={visible}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onClose}
-    >
-      <View style={[styles.backdrop, { backgroundColor: colors.backdrop }]}>
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <View style={styles.icon}>
-            <ChatCircle size={30} color={colors.accent} />
-          </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>WhatsApp nicht gefunden</Text>
-          <Text style={[styles.text, { color: colors.textSecondary }]}>
-            Dein Sticker ist sicher in der App gespeichert. Sobald WhatsApp installiert ist,
-            fügst du das Pack mit einem Tipp hinzu.
-          </Text>
-          <View style={styles.actions}>
-            <Button
-              label="WhatsApp installieren"
-              icon={<DownloadSimple size={20} color={colors.accentOn} weight="bold" />}
-              onPress={() => {
-                onClose();
-                void openWhatsAppStore();
-              }}
-            />
-            <Button label="Nur in App speichern" variant="secondary" onPress={onClose} />
-          </View>
-        </View>
+    <DialogCard visible={visible} onRequestClose={onClose}>
+      <View style={styles.icon}>
+        <ChatCircle size={30} color={colors.accent} />
       </View>
-    </Modal>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>WhatsApp nicht gefunden</Text>
+      <Text style={[styles.text, { color: colors.textSecondary }]}>
+        Dein Sticker ist sicher in der App gespeichert. Sobald WhatsApp installiert ist,
+        fügst du das Pack mit einem Tipp hinzu.
+      </Text>
+      <View style={styles.actions}>
+        <Button
+          label="WhatsApp installieren"
+          icon={<DownloadSimple size={20} color={colors.accentOn} weight="bold" />}
+          onPress={() => {
+            onClose();
+            void openWhatsAppStore();
+          }}
+        />
+        <Button label="Nur in App speichern" variant="secondary" onPress={onClose} />
+      </View>
+    </DialogCard>
   );
 };
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: Space.xl },
-  card: {
-    // Tablets: no wider than a sheet, centred.
-    width: '100%',
-    maxWidth: ContentLayout.dialogMaxWidth,
-    alignSelf: 'center',
-    paddingTop: Space.xl,
-    paddingHorizontal: Space.lg + Space.xs,
-    paddingBottom: Space.lg + Space.xs,
-    borderRadius: Radii.sheet + 2,
-    alignItems: 'center',
-    gap: Space.md,
-  },
   icon: {
     width: 64,
     height: 64,

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { CaretRight, Plus } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -7,6 +7,7 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { MAX_STICKERS_PER_PACK, nextPackName } from '../PreviewExportModal/packLimits';
 import { BottomSheet, SegmentedTabs, SheetModal } from '../ui';
+import { PressableScale } from '../../motion';
 
 interface CopyToPackSheetProps {
   pack: StickerPackInfo;
@@ -63,30 +64,30 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
         <Text style={[styles.sub, { color: colors.textSecondary }]}>
           {move ? `In welches Pack? Wird aus „${pack.name}“ entfernt.` : `In welches Pack? Bleibt auch in „${pack.name}“.`}
         </Text>
-        <Pressable
+        <PressableScale
           onPress={() => onPickNew(newName, move)}
           disabled={busy}
           accessibilityRole="button"
-          style={({ pressed }) => [styles.row, { backgroundColor: colors.segment, opacity: pressed ? 0.7 : 1 }]}
+          style={[styles.row, { backgroundColor: colors.segment }]}
         >
           <View style={styles.grow}>
             <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>Neues Pack</Text>
             <Text style={[styles.small, { color: colors.textSecondary }]}>„{newName}“</Text>
           </View>
           <Plus size={18} color={colors.textSecondary} weight="bold" />
-        </Pressable>
+        </PressableScale>
         {targets.map((p) => {
           const free = MAX_STICKERS_PER_PACK - p.realStickerCount;
           const fits = free >= count;
           return (
-            <Pressable
+            <PressableScale
               key={p.identifier}
               onPress={() => onPick(p, move)}
               disabled={!fits || busy}
               accessibilityRole="button"
-              style={({ pressed }) => [
+              style={[
                 styles.row,
-                { backgroundColor: colors.segment, opacity: !fits ? 0.45 : pressed ? 0.7 : 1 },
+                { backgroundColor: colors.segment, opacity: !fits ? 0.45 : 1 },
               ]}
             >
               <View style={styles.grow}>
@@ -96,7 +97,7 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
                 </Text>
               </View>
               <CaretRight size={18} color={colors.textSecondary} />
-            </Pressable>
+            </PressableScale>
           );
         })}
       </BottomSheet>

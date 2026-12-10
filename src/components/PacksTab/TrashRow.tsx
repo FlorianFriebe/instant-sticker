@@ -1,10 +1,11 @@
 /** "Mülleimer (3)" under the pack overview; only there while something is in the trash. */
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { CaretRight, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { PressableScale } from '../../motion';
 
 interface TrashRowProps {
   count: number;
@@ -15,10 +16,10 @@ export const TrashRow: React.FC<TrashRowProps> = ({ count, onPress }) => {
   const { colors } = useTheme();
   if (count === 0) return null;
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       accessibilityRole="button"
-      style={({ pressed }) => [styles.row, { backgroundColor: colors.card, opacity: pressed ? 0.7 : 1 }]}
+      style={[styles.row, { backgroundColor: colors.card }]}
     >
       <View style={[styles.icon, { backgroundColor: colors.segment }]}>
         <Trash size={18} color={colors.textPrimary} weight="bold" />
@@ -28,7 +29,7 @@ export const TrashRow: React.FC<TrashRowProps> = ({ count, onPress }) => {
         <Text style={[styles.sub, { color: colors.textSecondary }]}>Gelöschtes 30 Tage lang zurückholen</Text>
       </View>
       <CaretRight size={16} color={colors.textSecondary} weight="bold" />
-    </Pressable>
+    </PressableScale>
   );
 };
 

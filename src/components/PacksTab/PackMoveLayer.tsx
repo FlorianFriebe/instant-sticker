@@ -1,7 +1,8 @@
 /** The open pack's "Auf ein Pack ziehen" layer: the dark tray above the action bar and the lifted sticker. */
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import type { ViewStyle } from 'react-native';
+import { barIn, barOut } from '../../motion';
 import { Radii } from '../../theme';
 import { MoveTray } from './MoveTray';
 import type { MoveTarget, TrayLayout } from './packMoveMath';
@@ -27,7 +28,7 @@ export function PackMoveLayer(p: PackMoveLayerProps) {
   return (
     <>
       {p.showTray ? (
-        <View style={p.trayStyle}>
+        <Animated.View entering={barIn} exiting={barOut} style={p.trayStyle}>
           <MoveTray
             targets={p.targets}
             rows={p.rows}
@@ -38,7 +39,7 @@ export function PackMoveLayer(p: PackMoveLayerProps) {
             page={p.page}
             onPage={p.onPage}
           />
-        </View>
+        </Animated.View>
       ) : null}
       {p.ghostUri ? (
         <Animated.View pointerEvents="none" style={[styles.ghost, p.ghostStyle]}>

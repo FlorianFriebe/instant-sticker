@@ -115,6 +115,10 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
 
 ### Bewegung und Haptik
+- Welche Bewegung ein Moment bekommt (Tippen, Dialog, Seite, Leiste, Laden …), steht **nur** in der Tabelle
+  „Moment → Bewegung → Haptik“ in `docs/Design-Regeln.md`. Bausteine: `PressableScale`, `DialogCard`/`showDialog`,
+  `PageModal`, `SheetModal`, `barIn`/`barOut`, `listMotion`, `SettingsSwitch`. Der Linter (`eslint/motionRules.js`)
+  verbietet eigene Druck-Styles mit `pressed`, Modals mit Android-Animation, `Alert` und `Switch`.
 - Animationen mit `react-native-reanimated`, Gesten mit `react-native-gesture-handler` (v3-Hooks wie `usePanGesture`).
 - Federwerte und Gesten-Schwellen nur aus `Motion` in `src/theme.ts`.
 - Haptik nur über `haptic('tick' | 'snap' | …)` aus `src/motion` (respektiert den Schalter „Vibration“),

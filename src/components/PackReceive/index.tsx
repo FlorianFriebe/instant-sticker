@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { Image, Modal, ScrollView, StyleSheet, Switch, View } from 'react-native';
+import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { DownloadSimple, X } from '../../icons';
-import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { IncomingPackInfo } from '../../types';
 import { formatMb } from '../PacksTab/format';
 import { Button, buttonsColumn, contentColumn, GlassButton, StickerTile } from '../ui';
 import { STATUS_BAR_INSET } from '../PacksTab/sharedStyles';
+import { PageModal } from '../ui/PageModal';
+import { SettingsSwitch } from '../Settings/SettingsSection';
 
 const PREVIEW_COUNT = 8;
 const COLS = 4;
@@ -32,7 +33,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
   const more = pack.previewUris.length - shown.length;
 
   return (
-    <Modal visible animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <PageModal visible onRequestClose={onClose}>
       <SafeAreaProvider>
         <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
           <View style={styles.header}>
@@ -73,15 +74,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
               <Text style={[styles.toggleText, { color: colors.textPrimary }]}>
                 Danach direkt zu WhatsApp hinzufügen
               </Text>
-              <Switch
-                value={addToWhatsApp}
-                onValueChange={(v) => {
-                  toggleHaptic(v);
-                  setAddToWhatsApp(v);
-                }}
-                trackColor={{ false: colors.segment, true: colors.accent }}
-                thumbColor={Brand.white}
-              />
+              <SettingsSwitch value={addToWhatsApp} onChange={setAddToWhatsApp} />
             </View>
             <Button
               label="Pack übernehmen"
@@ -96,7 +89,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
           </View>
         </SafeAreaView>
       </SafeAreaProvider>
-    </Modal>
+    </PageModal>
   );
 };
 

@@ -4,6 +4,8 @@ import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { Button } from '../ui';
+import { barIn, barOut } from '../../motion';
+import Animated from 'react-native-reanimated';
 
 interface PlaceBarProps {
   count: number;
@@ -16,7 +18,7 @@ interface PlaceBarProps {
 export const PlaceBar: React.FC<PlaceBarProps> = ({ count, onAtEnd, onCancel, style }) => {
   const { colors } = useTheme();
   return (
-    <View style={[styles.bar, { backgroundColor: colors.nav }, style]}>
+    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav }, style]}>
       <Text style={[styles.hint, { color: colors.navText }]}>
         {count === 1 ? 'Tippe den Sticker, vor den er soll' : `Tippe den Sticker, vor den die ${count} sollen`}
       </Text>
@@ -24,7 +26,7 @@ export const PlaceBar: React.FC<PlaceBarProps> = ({ count, onAtEnd, onCancel, st
         <Button label="Abbrechen" variant="secondary" height={40} onPress={onCancel} style={styles.flex} />
         <Button label="Ans Ende" height={40} onPress={onAtEnd} style={styles.flex} />
       </View>
-    </View>
+    </Animated.View>
   );
 };
 

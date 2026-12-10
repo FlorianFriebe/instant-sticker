@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowsClockwise, CheckCircle, DotsThreeVertical } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -102,28 +102,28 @@ export const PackCard: React.FC<PackCardProps> = ({
     </View>
   );
   const refresh = (
-    <Pressable
+    <PressableScale
       onPress={onUpdate}
       hitSlop={Space.xs}
       accessibilityRole="button"
       accessibilityLabel={
         pack.addedToWhatsApp ? `${pack.name} in WhatsApp aktualisieren` : `${pack.name} in WhatsApp aktivieren`
       }
-      style={({ pressed }) => [styles.refresh, { backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 }]}
+      style={[styles.refresh, { backgroundColor: colors.accentSurface }]}
     >
       <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
-    </Pressable>
+    </PressableScale>
   );
   const more = (
-    <Pressable
+    <PressableScale
       onPress={onMenu}
       hitSlop={Space.xs}
       accessibilityRole="button"
       accessibilityLabel={`Einstellungen für ${pack.name}`}
-      style={({ pressed }) => [styles.more, { backgroundColor: pressed ? colors.segment : 'transparent' }]}
+      style={[styles.more, { backgroundColor: 'transparent' }]}
     >
       <DotsThreeVertical size={22} color={colors.textSecondary} weight="bold" />
-    </Pressable>
+    </PressableScale>
   );
   const name = (
     <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>

@@ -1,15 +1,15 @@
 import React from 'react';
-import { Image, Pressable, StyleSheet, Switch, View } from 'react-native';
+import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { FileZip, Package, Stack, TelegramLogo } from '../../icons';
-import { toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { PackShareMode, ShareFormat, StickerPackInfo } from '../../types';
 import { BottomSheet, Button, SegmentedTabs } from '../ui';
 import { ShareDestinations } from './ShareDestinations';
 import { effectivePackMode, mainLabel, packModesFor, sendsSingleFiles, shareHint, sheetTitle } from './shareLogic';
 import type { ShareSheetState } from './useShareSheet';
+import { SettingsSwitch } from '../Settings/SettingsSection';
 
 const FORMATS: { value: ShareFormat; label: string }[] = [
   { value: 'sticker', label: 'Sticker' },
@@ -105,15 +105,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
       {isPack && mode === 'packFile' && (
         <View style={styles.toggleRow}>
           <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Tags und Icon mitgeben</Text>
-          <Switch
-            value={state.withExtras}
-            onValueChange={(v) => {
-              toggleHaptic(v);
-              state.setWithExtras(v);
-            }}
-            trackColor={{ false: colors.segment, true: colors.accent }}
-            thumbColor={Brand.white}
-          />
+          <SettingsSwitch value={state.withExtras} onChange={state.setWithExtras} />
         </View>
       )}
       <Text style={[styles.hint, { color: colors.textSecondary }]}>

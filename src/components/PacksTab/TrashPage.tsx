@@ -3,7 +3,7 @@
  * the item back ("Zurückholen") or deletes it for good; "Leeren" empties the whole trash.
  */
 import React from 'react';
-import { Image, Modal, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { Image, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { ArrowCounterClockwise, CaretLeft, Trash } from '../../icons';
@@ -12,6 +12,7 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { TrashItem } from '../../types';
 import { Button, contentColumn, GlassButton } from '../ui';
 import { trashItemLabel } from './trashLabels';
+import { PageModal } from '../ui/PageModal';
 
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 const PREVIEW = 56;
@@ -28,7 +29,7 @@ interface TrashPageProps {
 export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, onRestore, onDelete, onEmpty }) => {
   const { colors } = useTheme();
   return (
-    <Modal visible={visible} animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={onClose}>
+    <PageModal visible={visible} onRequestClose={onClose}>
       <SafeAreaProvider>
         <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
           <View style={styles.header}>
@@ -81,7 +82,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, o
           </ScrollView>
         </SafeAreaView>
       </SafeAreaProvider>
-    </Modal>
+    </PageModal>
   );
 };
 

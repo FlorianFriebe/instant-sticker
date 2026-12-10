@@ -1,20 +1,11 @@
 import React, { useRef } from 'react';
-import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../ui/Text';
 import { Check, Plus } from '../../icons';
 import Animated from 'react-native-reanimated';
-import {
-  diagonalIn,
-  listLayout,
-  measureRect,
-  popIn,
-  shrinkOut,
-  useListIntro,
-  type ViewHandle,
-  type WindowRect,
-} from '../../motion';
+import { PressableScale, diagonalIn, listLayout, measureRect, popIn, shrinkOut, type ViewHandle, type WindowRect, useListIntro } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { StickerTile } from '../ui';
 
@@ -63,20 +54,21 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   return (
     <View style={[styles.grid, fit && { width: columns * tileSize + (columns - 1) * Space.sm, alignSelf: 'center' }]}>
       {onAddNew && (
-        <Pressable
+        <PressableScale
           onPress={onAddNew}
+          pressedScale={Motion.pressScaleDeep}
           accessibilityRole="button"
           accessibilityLabel="Neuen Sticker für dieses Pack erstellen"
-          style={({ pressed }) => [
+          style={[
             styles.tile,
             styles.addTile,
             { width: tileSize, height: tileSize },
-            { borderColor: colors.accent, backgroundColor: colors.accentSurface, opacity: pressed ? 0.7 : 1 },
+            { borderColor: colors.accent, backgroundColor: colors.accentSurface },
           ]}
         >
           <Plus size={24} color={colors.accent} weight="bold" />
           <Text style={[styles.addLabel, { color: colors.accent }]}>Neu</Text>
-        </Pressable>
+        </PressableScale>
       )}
       {stickers.map((st, i) => {
         const isSel = multiSelectMode && selectedFileNames.includes(st.fileName);

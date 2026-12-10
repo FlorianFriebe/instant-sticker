@@ -1,8 +1,9 @@
 import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from './ui/Text';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../theme';
+import { PressableScale } from '../motion';
 
 export interface SettingsRowProps {
   icon: React.ReactNode;
@@ -16,11 +17,11 @@ export interface SettingsRowProps {
 export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle, right, onPress }) => {
   const { colors } = useTheme();
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={!onPress}
       accessibilityRole={onPress ? 'button' : undefined}
-      style={({ pressed }) => [styles.row, { opacity: pressed ? 0.7 : 1 }]}
+      style={[styles.row]}
     >
       <View style={[styles.rowIcon, { backgroundColor: colors.segment }]}>{icon}</View>
       <View style={styles.rowText}>
@@ -28,7 +29,7 @@ export const SettingsRow: React.FC<SettingsRowProps> = ({ icon, title, subtitle,
         <Text style={[styles.rowSub, { color: colors.textSecondary }]}>{subtitle}</Text>
       </View>
       {right}
-    </Pressable>
+    </PressableScale>
   );
 };
 

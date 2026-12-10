@@ -1,9 +1,11 @@
 import React from 'react';
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { PressableScale, barIn, barOut } from '../../motion';
+import Animated from 'react-native-reanimated';
 
 interface StickerActionBarProps {
   /** Number of stickers the actions apply to; 0 shows a hint instead. */
@@ -35,9 +37,9 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   const { colors } = useTheme();
   if (count === 0) {
     return (
-      <View style={[styles.bar, { backgroundColor: colors.nav }, style]}>
+      <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav }, style]}>
         <Text style={[styles.hint, { color: colors.navText }]}>Sticker antippen, um sie auszuwählen</Text>
-      </View>
+      </Animated.View>
     );
   }
   const single = count === 1;
@@ -65,22 +67,22 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   });
 
   return (
-    <View style={[styles.bar, { backgroundColor: colors.nav }, style]}>
+    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav }, style]}>
       {actions.map((a) => (
-        <Pressable
+        <PressableScale
           key={a.key}
           onPress={a.onPress}
           accessibilityRole="button"
           accessibilityLabel={a.label}
-          style={({ pressed }) => [styles.action, { opacity: pressed ? 0.6 : 1 }]}
+          style={[styles.action]}
         >
           {a.icon}
           <Text style={[styles.label, { color: a.danger ? colors.danger : Brand.white }]} numberOfLines={1}>
             {a.label}
           </Text>
-        </Pressable>
+        </PressableScale>
       ))}
-    </View>
+    </Animated.View>
   );
 };
 

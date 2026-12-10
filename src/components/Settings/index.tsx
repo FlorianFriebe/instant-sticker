@@ -4,7 +4,7 @@
  * switches between them.
  */
 import React, { useState } from 'react';
-import { Modal, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { CaretLeft } from '../../icons';
@@ -27,6 +27,7 @@ import { DrivePage } from './DrivePage';
 import { MagnetCard } from './MagnetCard';
 import { PAGE_TITLES, SettingsHome, type SettingsPage } from './SettingsHome';
 import type { DriveSync } from '../../app/useDriveSync';
+import { PageModal } from '../ui/PageModal';
 
 /** The modal draws edge-to-edge behind the Android status bar; keep the header below it. */
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
@@ -138,13 +139,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="slide"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={back}
-    >
+    <PageModal visible={visible} onRequestClose={back}>
       <SafeAreaProvider>
         <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
           <View style={styles.header}>
@@ -186,7 +181,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         }
         onClose={() => setStyleOpen(false)}
       />
-    </Modal>
+    </PageModal>
   );
 };
 

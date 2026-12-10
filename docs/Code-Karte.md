@@ -390,6 +390,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DialogHost.tsx` – One host for every app dialog: the card with a round icon, title, text and the app's buttons.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
+- `PageModal.tsx` – The one way a full page opens over the app: it glides in from the right on the app's curve and leaves the same way, a little quicker (Android's own Modal sli…
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
 - `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).

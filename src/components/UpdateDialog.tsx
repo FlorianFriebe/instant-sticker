@@ -1,10 +1,11 @@
-import { Modal, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from './ui/Text';
 import { ArrowCircleUp, DownloadSimple } from '../icons';
 import { useTheme } from '../ThemeContext';
-import { ContentLayout, Fonts, FontSize, Radii, Space } from '../theme';
+import { Fonts, FontSize, Radii, Space } from '../theme';
 import type { LatestRelease } from '../app/updateLogic';
 import { Button } from './ui';
+import { DialogCard } from './ui/DialogCard';
 
 interface UpdateDialogProps {
   offer: LatestRelease | null;
@@ -19,55 +20,31 @@ export function UpdateDialog({ offer, installedName, onDownload, onLater }: Upda
   const { colors } = useTheme();
 
   return (
-    <Modal
-      visible={offer !== null}
-      transparent
-      animationType="fade"
-      statusBarTranslucent
-      navigationBarTranslucent
-      onRequestClose={onLater}
-    >
-      <View style={[styles.backdrop, { backgroundColor: colors.backdrop }]}>
-        <View style={[styles.card, { backgroundColor: colors.card }]}>
-          <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-            <ArrowCircleUp size={30} color={colors.accent} />
-          </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
-            Neue Version da
-          </Text>
-          <Text style={[styles.text, { color: colors.textSecondary }]}>
-            Version {offer?.name} ist fertig
-            {installedName ? `, du hast ${installedName}` : ''}. Nach dem Laden die Datei öffnen
-            und installieren, deine Packs bleiben erhalten.
-          </Text>
-          <View style={styles.actions}>
-            <Button
-              label="Update laden"
-              icon={<DownloadSimple size={20} color={colors.accentOn} weight="bold" />}
-              onPress={onDownload}
-            />
-            <Button label="Später" variant="secondary" onPress={onLater} />
-          </View>
-        </View>
+    <DialogCard visible={offer !== null} onRequestClose={onLater}>
+      <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
+        <ArrowCircleUp size={30} color={colors.accent} />
       </View>
-    </Modal>
+      <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
+        Neue Version da
+      </Text>
+      <Text style={[styles.text, { color: colors.textSecondary }]}>
+        Version {offer?.name} ist fertig
+        {installedName ? `, du hast ${installedName}` : ''}. Nach dem Laden die Datei öffnen
+        und installieren, deine Packs bleiben erhalten.
+      </Text>
+      <View style={styles.actions}>
+        <Button
+          label="Update laden"
+          icon={<DownloadSimple size={20} color={colors.accentOn} weight="bold" />}
+          onPress={onDownload}
+        />
+        <Button label="Später" variant="secondary" onPress={onLater} />
+      </View>
+    </DialogCard>
   );
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: Space.xl },
-  card: {
-    // Tablets: no wider than a sheet, centred.
-    width: '100%',
-    maxWidth: ContentLayout.dialogMaxWidth,
-    alignSelf: 'center',
-    paddingTop: Space.xl,
-    paddingHorizontal: Space.lg + Space.xs,
-    paddingBottom: Space.lg + Space.xs,
-    borderRadius: Radii.sheet + 2,
-    alignItems: 'center',
-    gap: Space.md,
-  },
   icon: {
     width: 64,
     height: 64,

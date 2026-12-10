@@ -9,6 +9,7 @@ import type { StickerPackInfo } from '../../types';
 import { Card } from '../ui';
 import { StatusPill } from './StatusPill';
 import { sharedStyles } from './sharedStyles';
+import { PressableScale } from '../../motion';
 
 const NAME_MAX = 32;
 
@@ -95,17 +96,17 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
       </ScrollView>
 
       <View style={styles.footer}>
-        <Pressable
+        <PressableScale
           onPress={onDelete}
           accessibilityRole="button"
-          style={({ pressed }) => [
+          style={[
             styles.deleteBtn,
-            { backgroundColor: colors.dangerSurface, opacity: pressed ? 0.7 : 1 },
+            { backgroundColor: colors.dangerSurface },
           ]}
         >
           <Trash size={18} color={colors.danger} weight="bold" />
           <Text style={[styles.deleteText, { color: colors.danger }]}>Pack löschen</Text>
-        </Pressable>
+        </PressableScale>
       </View>
     </View>
   );
