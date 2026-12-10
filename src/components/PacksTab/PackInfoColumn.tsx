@@ -54,7 +54,7 @@ export function PackInfoColumn({ pack, onActivate, onBack, buttons }: PackInfoCo
           {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von 30
         </Text>
       </View>
-      <FillBar count={pack.realStickerCount} thick={false} />
+      <FillBar count={pack.realStickerCount} />
       <WhatsAppButton pack={pack} onActivate={onActivate} />
       <View style={styles.buttons}>{buttons}</View>
     </View>

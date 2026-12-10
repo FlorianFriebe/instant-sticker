@@ -594,4 +594,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'An/Aus beim Teilen, Pack empfangen und Mein Stil als App-Schalter',
     ],
   },
+  {
+    id: 78,
+    date: '2026-12-10',
+    items: ['Packs: Liste und Raster zeigen denselben dicken Füllbalken mit Zahl'],
+  },
 ];

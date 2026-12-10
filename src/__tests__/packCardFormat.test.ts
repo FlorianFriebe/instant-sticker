@@ -4,13 +4,12 @@ import { packFill, packSubline } from '../components/PacksTab/format';
 
 describe('packFill', () => {
   it('shares and labels the fill', () => {
-    expect(packFill(27)).toEqual({ share: 0.9, label: '27/30', inside: true });
+    expect(packFill(27)).toEqual({ share: 0.9, label: '27/30' });
     expect(packFill(30).share).toBe(1);
     expect(packFill(0).share).toBe(0);
   });
-  it('puts small numbers beside the orange part', () => {
-    expect(packFill(6).inside).toBe(false);
-    expect(packFill(9).inside).toBe(true);
+  it('labels small packs too', () => {
+    expect(packFill(1).label).toBe('1/30');
   });
 });
 
