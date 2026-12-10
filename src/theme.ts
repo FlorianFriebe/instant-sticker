@@ -59,7 +59,7 @@ export const Elevation = {
 /** Orange header of the main tabs (Erstellen, Packs). */
 export const HeaderLayout = {
   /**
-   * Height of the header's content row on every main tab (the Sticker-Fang pill
+   * Height of the header's content row on every main tab (the Sticker-Magnet pill
    * is this tall). Same height on both tabs, so the orange bar never changes
    * size when switching tabs; only its contents slide.
    */

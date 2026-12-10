@@ -3,7 +3,7 @@ import Svg, { Path } from 'react-native-svg';
 interface StickerFangIconProps {
   size?: number;
   color: string;
-  /** Filled magnet (Sticker-Fang on, buttons) or outline (off, quiet places). */
+  /** Filled magnet (Sticker-Magnet on, buttons) or outline (off, quiet places). */
   variant?: 'filled' | 'outline';
 }
 
@@ -11,7 +11,7 @@ interface StickerFangIconProps {
 const TIP_OPACITY = 0.55;
 
 /**
- * Sticker-Fang symbol: the magnet tilted by 45°, filled or as an outline.
+ * Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
  * Same paths as the Android drawables ic_magnet and ic_magnet_outline (source: assets/brand/symbols).
  */
 export function StickerFangIcon({ size = 24, color, variant = 'filled' }: StickerFangIconProps) {

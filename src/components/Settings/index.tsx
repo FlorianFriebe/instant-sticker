@@ -1,5 +1,5 @@
 /**
- * "Einstellungen": Sticker-Fang first, then packs, sync, editor, design, help and "Über die App".
+ * "Einstellungen": Sticker-Magnet first, then packs, sync, editor, design, help and "Über die App".
  * Each section is its own component in this folder; this screen only puts them together.
  */
 import React, { useState } from 'react';

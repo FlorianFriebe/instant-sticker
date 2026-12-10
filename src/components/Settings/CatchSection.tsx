@@ -35,7 +35,7 @@ export const CatchSection: React.FC<CatchSectionProps> = ({ visible, settings, o
       <SettingsRow
         icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
         title="In Schnellstartleiste legen"
-        subtitle="Sticker-Fang per Kachel ein- und ausschalten."
+        subtitle="Sticker-Magnet per Kachel ein- und ausschalten."
         right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
         onPress={onAddQuickTile}
       />

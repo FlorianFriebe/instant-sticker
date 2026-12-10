@@ -45,7 +45,7 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
 }
 
 describe('SettingsModal', () => {
-  it('shows all sections, Sticker-Fang first', async () => {
+  it('shows all sections, Sticker-Magnet first', async () => {
     await setup();
     const order = ['STICKER-FANG', 'PACKS', 'EDITOR', 'DESIGN', 'HILFE', 'ÜBER DIE APP'];
     const labels = screen.getAllByText(/^[A-ZÄÖÜ -]+$/).map((n) => n.props.children as string);
@@ -87,7 +87,7 @@ describe('SettingsModal', () => {
   it('turns "Sofort im Editor öffnen" on', async () => {
     const { onChangeSettings } = await setup({ autoOpenEnabled: false });
     const switches = screen.getAllByRole('switch');
-    // Sticker-Fang comes first: "Sofort im Editor öffnen" is the first switch.
+    // Sticker-Magnet comes first: "Sofort im Editor öffnen" is the first switch.
     await fireEvent(switches[0]!, 'valueChange', true);
     expect(onChangeSettings).toHaveBeenCalledWith({ autoOpenEnabled: true });
   });

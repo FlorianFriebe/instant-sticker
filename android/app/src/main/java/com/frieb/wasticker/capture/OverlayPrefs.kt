@@ -8,7 +8,7 @@ import org.json.JSONObject
 import java.io.File
 
 /**
- * Shared preferences for the native Sticker-Fang watcher mode and the
+ * Shared preferences for the native Sticker-Magnet watcher mode and the
  * captured screenshots/screen-recordings Inbox.
  */
 object OverlayPrefs {

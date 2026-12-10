@@ -5,7 +5,7 @@ import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia, OverlaySettings } from '../types';
 
-/** "Sticker-Fang": captured inbox, watcher on/off, its settings and the quick tile. */
+/** "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile. */
 export function useStickerCatch() {
   const [capturedInbox, setCapturedInbox] = useState<LoadedMedia[]>([]);
   const [watcherRunning, setWatcherRunning] = useState(false);
@@ -35,7 +35,7 @@ export function useStickerCatch() {
       const actual = await WaStickerBridge.setWatcherRunning(next);
       setWatcherRunning(actual);
     } catch (err: unknown) {
-      Alert.alert('Sticker-Fang', errorMessage(err));
+      Alert.alert('Sticker-Magnet', errorMessage(err));
     }
   };
 
@@ -45,12 +45,12 @@ export function useStickerCatch() {
       if (status === 'added') {
         Alert.alert(
           'Kachel hinzugefügt',
-          '„Sticker-Fang“ ist jetzt in deiner Samsung-Schnellstartleiste.'
+          '„Sticker-Magnet“ ist jetzt in deiner Samsung-Schnellstartleiste.'
         );
       } else if (status === 'already_added') {
         Alert.alert(
           'Bereits vorhanden',
-          'Die Kachel „Sticker-Fang“ ist schon in deiner Schnellstartleiste.'
+          'Die Kachel „Sticker-Magnet“ ist schon in deiner Schnellstartleiste.'
         );
       }
     } catch (err: unknown) {

@@ -177,7 +177,7 @@ fun StickerPackStore.reorderStickers(
   return@synchronized packs
 }
 
-/** Deletes a sticker; it waits 30 days in the "Mülleimer" unless [toTrash] is false (Express-Fang "Rückgängig"). */
+/** Deletes a sticker; it waits 30 days in the "Mülleimer" unless [toTrash] is false (Express-Magnet "Rückgängig"). */
 fun StickerPackStore.deleteSticker(
   context: Context,
   packId: String,

@@ -2,8 +2,8 @@
   <string name="app_name">Instant Sticker</string>
   <string name="widget_recent_label">Zuletzt gemacht</string>
   <string name="widget_recent_description">Deine neuesten Sticker und schnelle Wege in die App</string>
-  <string name="widget_catch_label">Sticker-Fang</string>
-  <string name="widget_catch_description">Sticker-Fang direkt an- und ausschalten, Antippen öffnet die App</string>
-  <string name="shortcut_catch_on">Sticker-Fang an</string>
-  <string name="shortcut_catch_off">Sticker-Fang aus</string>
+  <string name="widget_catch_label">Sticker-Magnet</string>
+  <string name="widget_catch_description">Sticker-Magnet direkt an- und ausschalten, Antippen öffnet die App</string>
+  <string name="shortcut_catch_on">Sticker-Magnet an</string>
+  <string name="shortcut_catch_off">Sticker-Magnet aus</string>
 </resources>

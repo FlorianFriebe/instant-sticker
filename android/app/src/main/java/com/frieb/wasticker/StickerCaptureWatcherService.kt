@@ -28,7 +28,7 @@ import java.util.Collections
 import java.util.concurrent.Executors
 
 /**
- * Lightweight background MediaStore observer ("Sticker-Fang-Modus").
+ * Lightweight background MediaStore observer ("Sticker-Magnet-Modus").
  * Zero MediaProjection popups! Watches for native Samsung screenshots and
  * native Samsung screen recordings (ignoring regular camera photos), adds them
  * to the App Inbox, and displays a subtle tap-to-crop heads-up notification
@@ -109,10 +109,10 @@ class StickerCaptureWatcherService : Service() {
 
     val statusCh = NotificationChannel(
       CHANNEL_STATUS,
-      "Sticker-Fang aktiv",
+      "Sticker-Magnet aktiv",
       NotificationManager.IMPORTANCE_LOW
     ).apply {
-      description = "Zeigt an, dass der Sticker-Fang-Modus im Hintergrund läuft"
+      description = "Zeigt an, dass der Sticker-Magnet-Modus im Hintergrund läuft"
       setShowBadge(false)
     }
     nm.createNotificationChannel(statusCh)
@@ -156,7 +156,7 @@ class StickerCaptureWatcherService : Service() {
     }
 
     val notif = builder
-      .setContentTitle("Sticker-Fang an")
+      .setContentTitle("Sticker-Magnet an")
       .setSmallIcon(R.drawable.ic_stat_magnet)
       .setContentIntent(openPending)
       .addAction(

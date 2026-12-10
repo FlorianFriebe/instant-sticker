@@ -76,7 +76,7 @@ export const Motion = {
   rulerDeceleration: 0.996,
   /** Ruler: the needle widens for this long when the value snaps onto a stop (ms). */
   snapPulseMs: 70,
-  /** Radar wave of the running Sticker-Fang pill (L1): one wave grows this long … */
+  /** Radar wave of the running Sticker-Magnet pill (L1): one wave grows this long … */
   radarWaveMs: 1400,
   /** … then the pill rests this long before the next one (about every 3 s). */
   radarPauseMs: 1600,

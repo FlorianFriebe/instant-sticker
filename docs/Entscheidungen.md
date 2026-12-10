@@ -5,7 +5,7 @@ Session neu vorgeschlagen werden. Wer eine davon ändern will, ergänzt den Eint
 
 ## `android/` ist handgepflegt, kein `expo prebuild`
 **Entscheidung:** Der Ordner `android/` ist eingecheckt und wird direkt bearbeitet.
-**Grund:** Der Kern der App (WebP-Renderer, Muxer, Sticker-Fang, ContentProvider für WhatsApp) ist eigener
+**Grund:** Der Kern der App (WebP-Renderer, Muxer, Sticker-Magnet, ContentProvider für WhatsApp) ist eigener
 Kotlin-Code. `npx expo prebuild` würde ihn überschreiben. Config-Plugins für all das wären mehr Aufwand als Nutzen.
 **Folge:** Manifest, Gradle und Kotlin direkt ändern. Expo-Pakete mit nativen Teilen trotzdem mit
 `npx expo install` hinzufügen und danach prüfen, ob Gradle sie findet.
@@ -21,9 +21,9 @@ reagiert 2 s oder länger nicht (höchstens 5 pro App-Start, ohne „abgestürzt
 „App reagiert nicht“ wird beim nächsten Start übernommen (Android 11+).
 **Grund:** Datenschutz ohne Einwilligungsdialog, keine Drittanbieter in der Datenschutzerklärung, kein Konto nötig.
 
-## Sticker-Fang als Foreground-Service vom Typ `specialUse`
+## Sticker-Magnet als Foreground-Service vom Typ `specialUse`
 **Entscheidung:** Der Hintergrund-Dienst nutzt `foregroundServiceType="specialUse"`, nicht `dataSync`.
-**Grund:** Seit Android 15 dürfen `dataSync`-Dienste nur 6 Stunden pro Tag laufen. Der Sticker-Fang soll den ganzen Tag aktiv bleiben.
+**Grund:** Seit Android 15 dürfen `dataSync`-Dienste nur 6 Stunden pro Tag laufen. Der Sticker-Magnet soll den ganzen Tag aktiv bleiben.
 
 ## Freistellen nur, wenn kostenlos
 **Entscheidung:** Hintergrund entfernen nutzt nur kostenlose, auf dem Gerät laufende Bibliotheken.

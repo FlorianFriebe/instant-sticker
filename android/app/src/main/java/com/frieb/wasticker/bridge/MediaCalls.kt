@@ -11,7 +11,7 @@ import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
 import java.io.File
 
-/** Reading media for JS: the newest gallery item and the Sticker-Fang inbox. */
+/** Reading media for JS: the newest gallery item and the Sticker-Magnet inbox. */
 internal object MediaCalls {
 
   /** Newest image or video in the gallery, or null (also on any error). */

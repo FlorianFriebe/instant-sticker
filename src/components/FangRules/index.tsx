@@ -1,4 +1,4 @@
-/** Sticker-Fang rules in the settings card: "Express-Fang" and "Nur bestimmte Apps". */
+/** Sticker-Magnet rules in the settings card: "Express-Magnet" and "Nur bestimmte Apps". */
 import React, { useState } from 'react';
 import { Image, StyleSheet, Switch, View } from 'react-native';
 import { Text } from '../ui/Text';
@@ -17,7 +17,7 @@ interface FangRulesRowsProps {
   visible: boolean;
 }
 
-/** Sticker-Fang: "Express-Fang" and "Nur bestimmte Apps" (with app chips), for the settings card. */
+/** Sticker-Magnet: "Express-Magnet" and "Nur bestimmte Apps" (with app chips), for the settings card. */
 export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
   const { colors } = useTheme();
   const { rules, seen, update } = useFangRules(visible);
@@ -46,8 +46,8 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
       {divider}
       <SettingsRow
         icon={<Lightning size={18} color={iconColor} weight="fill" />}
-        title="Express-Fang"
-        subtitle="Screenshots werden sofort Sticker im Pack „Sticker-Fang“. Mitteilung mit Bearbeiten und Rückgängig."
+        title="Express-Magnet"
+        subtitle="Screenshots werden sofort Sticker im Pack „Sticker-Magnet“. Mitteilung mit Bearbeiten und Rückgängig."
         right={toggle(rules.express, (express) => update({ express }))}
       />
       {divider}
@@ -62,7 +62,7 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
           {choices.length === 0 ? (
             <Text style={[styles.hint, { color: colors.textSecondary }]}>
               Keine App in deinen Screenshots erkannt (manche Handys, z. B. Pixel, schreiben den App-Namen nicht in den
-              Dateinamen). Dann fängt der Sticker-Fang alle Screenshots.
+              Dateinamen). Dann fängt der Sticker-Magnet alle Screenshots.
             </Text>
           ) : (
             <Text style={[styles.label, { color: colors.textSecondary }]}>Meiste Screenshots der letzten 30 Tage</Text>

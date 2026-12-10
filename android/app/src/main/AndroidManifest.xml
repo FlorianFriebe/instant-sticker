@@ -81,14 +81,14 @@
       <!-- Shown to Google Play review: why this foreground service runs. -->
       <property
         android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-        android:value="Sticker-Fang: watches for new screenshots and screen recordings the user takes, so they can be turned into stickers right away. Started and stopped only by the user (quick settings tile, app toggle or notification action)."/>
+        android:value="Sticker-Magnet: watches for new screenshots and screen recordings the user takes, so they can be turned into stickers right away. Started and stopped only by the user (quick settings tile, app toggle or notification action)."/>
     </service>
 
     <service
       android:name=".StickerQuickTileService"
       android:exported="true"
       android:icon="@drawable/ic_magnet"
-      android:label="Sticker-Fang"
+      android:label="Sticker-Magnet"
       android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
       <intent-filter>
         <action android:name="android.service.quicksettings.action.QS_TILE"/>
@@ -126,8 +126,8 @@
       android:noHistory="true"
       android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
 
-    <!-- Target of the "Sticker-Fang an/aus" app shortcuts (Samsung Routines, Tasker, launcher).
-         Exported so automation apps can start it; it only switches Sticker-Fang on or off. -->
+    <!-- Target of the "Sticker-Magnet an/aus" app shortcuts (Samsung Routines, Tasker, launcher).
+         Exported so automation apps can start it; it only switches Sticker-Magnet on or off. -->
     <activity
       android:name=".CatchShortcutActivity"
       android:exported="true"

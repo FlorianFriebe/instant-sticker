@@ -15,7 +15,7 @@ interface AppBootstrapArgs {
 
 /**
  * Start-up and app-wide native events: loads settings and data, opens media shared to the app,
- * follows the Sticker-Fang state and refreshes when the app comes back to the front.
+ * follows the Sticker-Magnet state and refreshes when the app comes back to the front.
  * Returns whether the intro should show (null until the saved flag is read).
  */
 export function useAppBootstrap({

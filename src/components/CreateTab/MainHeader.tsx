@@ -21,7 +21,7 @@ const STATUS_BAR = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + HeaderLayout.row;
 
 /**
- * Header of the main view: new sticker (+), the big Sticker-Fang toggle, settings. Its
+ * Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings. Its
  * orange surface is drawn once behind both tabs (HeaderMorph), so it stays in
  * place and changes height while only these buttons slide with the page.
  */

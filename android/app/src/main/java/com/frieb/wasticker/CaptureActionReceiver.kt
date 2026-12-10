@@ -10,7 +10,7 @@ import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.deleteSticker
 
 /**
- * "Später" / "Verwerfen" buttons of older Sticker-Fang notifications. The compact
+ * "Später" / "Verwerfen" buttons of older Sticker-Magnet notifications. The compact
  * notification has only "Sticker erstellen"; this stays for ones already posted.
  */
 class CaptureActionReceiver : BroadcastReceiver() {
@@ -21,7 +21,7 @@ class CaptureActionReceiver : BroadcastReceiver() {
     const val EXTRA_URI = "com.frieb.wasticker.CAPTURE_URI"
     const val EXTRA_NOTIFICATION_ID = "com.frieb.wasticker.NOTIFICATION_ID"
 
-    /** Express-Fang "Rückgängig": removes the sticker just saved. */
+    /** Express-Magnet "Rückgängig": removes the sticker just saved. */
     const val ACTION_UNDO_EXPRESS = "com.frieb.wasticker.EXPRESS_UNDO"
     const val EXTRA_PACK_ID = "com.frieb.wasticker.PACK_ID"
     const val EXTRA_FILE_NAME = "com.frieb.wasticker.FILE_NAME"

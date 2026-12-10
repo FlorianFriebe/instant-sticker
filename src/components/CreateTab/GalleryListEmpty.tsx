@@ -39,7 +39,7 @@ export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({
     return (
       <EmptyState
         title="Noch keine Aufnahmen"
-        text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Fang legt sie hier ab."
+        text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Magnet legt sie hier ab."
         actionLabel="Aus Galerie wählen"
         actionIcon={<Images size={18} color={colors.accentOn} weight="regular" />}
         onAction={onOpenSystemPicker}

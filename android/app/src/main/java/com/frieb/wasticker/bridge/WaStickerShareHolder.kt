@@ -14,7 +14,7 @@ import com.frieb.wasticker.packs.IncomingPack
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Media shared to the app (and Sticker-Fang taps) waiting until JS is ready to open them. */
+/** Media shared to the app (and Sticker-Magnet taps) waiting until JS is ready to open them. */
 object WaStickerShareHolder {
   @Volatile
   var pendingMedia: Map<String, Any>? = null
@@ -88,10 +88,10 @@ object WaStickerShareHolder {
 
   /**
    * Several images or videos shared at once: the first opens in the editor, the
-   * others wait in the Sticker-Fang inbox ("Aufnahmen").
+   * others wait in the Sticker-Magnet inbox ("Aufnahmen").
    */
   /**
-   * Copies [uris] into the app cache and puts them in the Sticker-Fang inbox, oldest first,
+   * Copies [uris] into the app cache and puts them in the Sticker-Magnet inbox, oldest first,
    * so the inbox (newest on top) keeps their order. Runs on the calling thread.
    */
   fun queueInInbox(context: Context, uris: List<Uri>, fallbackMime: String) {

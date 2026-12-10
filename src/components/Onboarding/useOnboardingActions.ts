@@ -15,7 +15,7 @@ export function useOnboardingActions(onWatcherChanged: (running: boolean) => voi
     try {
       onWatcherChanged(await WaStickerBridge.setWatcherRunning(true));
     } catch (err) {
-      Alert.alert('Sticker-Fang', err instanceof Error ? err.message : String(err));
+      Alert.alert('Sticker-Magnet', err instanceof Error ? err.message : String(err));
     }
   };
 
@@ -25,7 +25,7 @@ export function useOnboardingActions(onWatcherChanged: (running: boolean) => voi
       if (status === 'manual') {
         Alert.alert(
           'Kachel hinzufügen',
-          'Zieh die Schnellstartleiste herunter, tippe auf den Stift und zieh „Sticker-Fang“ hinein.'
+          'Zieh die Schnellstartleiste herunter, tippe auf den Stift und zieh „Sticker-Magnet“ hinein.'
         );
       }
     } catch (err) {

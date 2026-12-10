@@ -21,7 +21,7 @@ interface CaptureInboxProps {
 const REMOVE_SIZE = 20;
 const GO_HEIGHT = 36;
 
-/** Card with the screenshots/recordings caught by "Sticker-Fang" (up to 2 rows). */
+/** Card with the screenshots/recordings caught by "Sticker-Magnet" (up to 2 rows). */
 export const CaptureInbox: React.FC<CaptureInboxProps> = ({ items, onSelectMedia, onRemoveItem, onClear }) => {
   const { colors } = useTheme();
   const [expanded, setExpanded] = useState(false);

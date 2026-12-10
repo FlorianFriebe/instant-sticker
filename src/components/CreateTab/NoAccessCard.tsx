@@ -27,7 +27,7 @@ export const NoAccessCard: React.FC<NoAccessCardProps> = ({ onAllow, onPickSelec
           <View style={styles.grow}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>Kein Zugriff auf Fotos</Text>
             <Text style={[styles.text, { color: colors.textSecondary }]}>
-              Ohne Zugriff sieht Sticker-Fang keine neuen Screenshots.
+              Ohne Zugriff sieht Sticker-Magnet keine neuen Screenshots.
             </Text>
           </View>
         </View>

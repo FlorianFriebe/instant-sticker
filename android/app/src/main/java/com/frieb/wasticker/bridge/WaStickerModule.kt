@@ -171,7 +171,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     MediaInspector.inspect(reactContext, Uri.fromFile(NewStickerSources.textCanvas(reactContext))).toWritableMap()
   }
 
-  /** Gallery multi-select: these wait in the Sticker-Fang inbox (first one goes to the editor in JS). */
+  /** Gallery multi-select: these wait in the Sticker-Magnet inbox (first one goes to the editor in JS). */
   @ReactMethod
   fun queueInInbox(uris: ReadableArray, promise: Promise) = async(promise, "QUEUE_ERR") {
     WaStickerShareHolder.queueInInbox(reactContext, uris.toStringList().map { Uri.parse(it) }, "image/*")
@@ -440,7 +440,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun openWhatsApp(promise: Promise) = promise.resolve(SystemCalls.openWhatsApp(reactContext))
 
-  // ---- Sticker-Fang ----
+  // ---- Sticker-Magnet ----
 
   @ReactMethod
   fun getCapturedInbox(promise: Promise) = async(promise, "INBOX_ERR") { MediaCalls.capturedInbox(reactContext) }
@@ -478,7 +478,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun isWatcherRunning(promise: Promise) = promise.resolve(StickerCaptureWatcherService.isRunning)
 
-  /** Starts or stops Sticker-Fang; asks for the notification permission first on Android 13+. */
+  /** Starts or stops Sticker-Magnet; asks for the notification permission first on Android 13+. */
   @ReactMethod
   fun setWatcherRunning(enabled: Boolean, promise: Promise) = requests.setWatcherRunning(enabled, promise)
 

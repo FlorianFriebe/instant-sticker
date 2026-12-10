@@ -22,12 +22,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `driveSyncLogic.ts` – Google-Drive-Sync without React: when packs changed, and the texts under the switch.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
-- `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Fang state and refreshes when the app comes …
+- `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Magnet state and refreshes when the app come…
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
 - `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…
 - `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
 - `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
-- `useStickerCatch.ts` – "Sticker-Fang": captured inbox, watcher on/off, its settings and the quick tile.
+- `useStickerCatch.ts` – "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile.
 - `useUpdateCheck.ts` – Looks on GitHub for a newer release at start and when the app comes back after a few hours.
 - `waSynced.ts` – Remembers which stickers each pack had when it last went to WhatsApp (app value "waSynced"), so the pack view can say "3 neue Sticker noch nicht drin" or "In…
 - `waSyncedMath.ts` – Which stickers of a pack WhatsApp already has: the app remembers the sticker files of each pack when it was last sent to WhatsApp, and compares them with the…
@@ -49,7 +49,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/CreateTab/`
 
-- `CaptureInbox.tsx` – Card with the screenshots/recordings caught by "Sticker-Fang" (up to 2 rows).
+- `CaptureInbox.tsx` – Card with the screenshots/recordings caught by "Sticker-Magnet" (up to 2 rows).
 - `EmptyState.tsx` – Centered illustration (sticker with the magnet) with title, text and one button.
 - `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
 - `GalleryFilterBar.tsx` – One row like a phone gallery: the kind of media as chips that scroll sideways, and (on the main page) a fixed filter button on the right for the time range a…
@@ -61,16 +61,16 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos", "Animation" (2 to 10 photos) and "Weiter".
 - `GalleryTile.tsx` – One rounded square in the gallery grid.
 - `GalleryZoomLayer.tsx` – The photos while two fingers zoom: an opaque layer over the grid (below the header) in which every tile glides between its place in two grids.
-- `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Fang toggle, settings.
+- `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
-- `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Fang" on and off.
+- `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off.
 - `galleryDates.ts` – "Zeitraum" of the gallery: date chips, quick ranges and month choices with their date bounds.
 - `galleryLayout.ts` – Gallery grid constants: filters, page size, gaps, columns and tile size.
 - `galleryScrub.ts` – Math of the gallery's month bar: thumb position for a scroll offset and the other way round.
 - `gallerySelection.ts` – Gallery multi-select: tap order is kept, the first one opens in the editor.
 - `galleryThumbs.ts` – Which gallery thumbnails to load next for the visible part of the grid, and which source a tile shows.
-- `index.tsx` – "Erstellen" tab: header, Sticker-Fang inbox and the gallery grid to pick a photo, video or GIF.
+- `index.tsx` – "Erstellen" tab: header, Sticker-Magnet inbox and the gallery grid to pick a photo, video or GIF.
 - `mediaLabel.ts` – What TalkBack reads for a gallery or inbox tile, e.g.
 - `useGallery.ts` – Paged device gallery with filter, sort, permission state and manual refresh.
 - `useGalleryDragSelect.ts` – Long press on a gallery tile, then drag over others without lifting the finger: every tile between the first and the current one is marked (or unmarked, when…
@@ -230,11 +230,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/FangRules/`
 
-- `AppSearchSheet.tsx` – "Andere App suchen": search the installed apps by name and tick the ones Sticker-Fang should catch.
+- `AppSearchSheet.tsx` – "Andere App suchen": search the installed apps by name and tick the ones Sticker-Magnet should catch.
 - `appPickerMath.ts` – "Nur bestimmte Apps": suggestions and the search in installed apps.
-- `fangRules.ts` – Sticker-Fang rules, read by CaptureRules.kt from app value `fangRules`.
-- `index.tsx` – Sticker-Fang rules in the settings card: "Express-Fang" and "Nur bestimmte Apps".
-- `useFangRules.ts` – Sticker-Fang rules and the apps seen in screenshots, reloaded whenever settings open.
+- `fangRules.ts` – Sticker-Magnet rules, read by CaptureRules.kt from app value `fangRules`.
+- `index.tsx` – Sticker-Magnet rules in the settings card: "Express-Magnet" and "Nur bestimmte Apps".
+- `useFangRules.ts` – Sticker-Magnet rules and the apps seen in screenshots, reloaded whenever settings open.
 
 ### `src/components/MyStyle/`
 
@@ -337,7 +337,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the orange switch.
 - `SyncSection.tsx` – Settings section "SYNC": Google-Drive-Sync on/off, account, last sync and "Jetzt abgleichen".
-- `index.tsx` – "Einstellungen": Sticker-Fang first, then packs, sync, editor, design, help and "Über die App".
+- `index.tsx` – "Einstellungen": Sticker-Magnet first, then packs, sync, editor, design, help and "Über die App".
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
 - `usePublisherName.ts` – Reloads when the settings open; [save] stores the cleaned-up name (empty = back to "Instant Sticker").
 - `useStorageUsage.ts` – "Speicherplatz": measures packs and cache when the settings open and empties the cache on request.
@@ -368,7 +368,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
 - `SideHandle.tsx` – Vertical handle on the inner edge of a tablet side panel (editor tools, pack list): a small white tab fixed to the panel, half over the image.
 - `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
-- `StickerFangIcon.tsx` – Sticker-Fang symbol: the magnet tilted by 45°, filled or as an outline.
+- `StickerFangIcon.tsx` – Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
@@ -411,7 +411,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `nativeModule.ts` – The raw native module `WaStickerModule` and its method signatures (see WaStickerModule.kt).
 - `nativeStyle.ts` – Converts editor settings into the flat keys WaStickerModule.kt reads.
 - `packsBridge.ts` – Sticker packs: create/edit/delete, WhatsApp, sharing, received packs.
-- `settingsBridge.ts` – Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Fang, quick tile, widgets.
+- `settingsBridge.ts` – Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Magnet, quick tile, widgets.
 
 ### `src/native/`
 
@@ -441,15 +441,15 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/`
 
-- `CaptureActionReceiver.kt` – "Später" / "Verwerfen" buttons of older Sticker-Fang notifications.
-- `CatchShortcutActivity.kt` – Invisible target of the static "Sticker-Fang an/aus" app shortcuts (res/xml/shortcuts.xml).
+- `CaptureActionReceiver.kt` – "Später" / "Verwerfen" buttons of older Sticker-Magnet notifications.
+- `CatchShortcutActivity.kt` – Invisible target of the static "Sticker-Magnet an/aus" app shortcuts (res/xml/shortcuts.xml).
 - `MainActivity.kt` – The one React Native activity; receives shared media and widget taps and hands them to JS.
 - `MainApplication.kt` – App start: React Native host, the WaSticker packages, crash and hang logging, cache cleanup.
-- `StickerCaptureWatcherService.kt` – Lightweight background MediaStore observer ("Sticker-Fang-Modus").
+- `StickerCaptureWatcherService.kt` – Lightweight background MediaStore observer ("Sticker-Magnet-Modus").
 - `StickerContentProvider.kt` – Official WhatsApp Custom Sticker ContentProvider implementation.
 - `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
-- `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Fang").
-- `StickerWidgets.kt` – Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one "Neuer Sticker" button) and "Sticker-Fang" (2×2: switch toggles directly, the rest o…
+- `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
+- `StickerWidgets.kt` – Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one "Neuer Sticker" button) and "Sticker-Magnet" (2×2: switch toggles directly, the rest…
 - `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native.
 - `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
 
@@ -461,7 +461,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
 - `DriveSyncModule.kt` – "Mit Google Drive abgleichen" in the settings: connect (Google's consent dialog), switch off, status and one sync run.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
-- `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Fang inbox.
+- `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Magnet inbox.
 - `MediaDropTarget.kt` – Split screen and tablets: an image or video dragged from another app (gallery, browser, files) onto Instant-Sticker opens the editor with it, the same way as…
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
@@ -472,16 +472,16 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SystemCalls.kt` – System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission.
 - `TrashCalls.kt` – "Mülleimer" for the bridge: the list with pictures and days left.
 - `WaStickerModule.kt` – The React Native module "WaStickerModule": every method JS can call (see src/native/bridge/).
-- `WaStickerShareHolder.kt` – Media shared to the app (and Sticker-Fang taps) waiting until JS is ready to open them.
+- `WaStickerShareHolder.kt` – Media shared to the app (and Sticker-Magnet taps) waiting until JS is ready to open them.
 
 ### `android/app/src/main/java/com/frieb/wasticker/capture/`
 
-- `CaptureRules.kt` – Sticker-Fang rules set in the app (stored by JS as app value [RULES_KEY]): catch only screenshots of chosen apps, and "Express-Fang" (save straight into a pa…
-- `CatchShortcuts.kt` – Pure decision logic for the "Sticker-Fang an/aus" app shortcuts.
-- `ExpressCatch.kt` – "Express-Fang": a caught screenshot becomes a sticker right away, with the auto crop and the look of "Mein Stil" (else rounded corners), in the pack "Sticker…
-- `ExpressStyle.kt` – The look of an "Express-Fang" sticker: "Mein Stil" (app value [KEY], saved by src/components/EditorScreen/myStyle/myStyle.ts) with only its switched-on parts…
+- `CaptureRules.kt` – Sticker-Magnet rules set in the app (stored by JS as app value [RULES_KEY]): catch only screenshots of chosen apps, and "Express-Magnet" (save straight into …
+- `CatchShortcuts.kt` – Pure decision logic for the "Sticker-Magnet an/aus" app shortcuts.
+- `ExpressCatch.kt` – "Express-Magnet": a caught screenshot becomes a sticker right away, with the auto crop and the look of "Mein Stil" (else rounded corners), in the pack "Stick…
+- `ExpressStyle.kt` – The look of an "Express-Magnet" sticker: "Mein Stil" (app value [KEY], saved by src/components/EditorScreen/myStyle/myStyle.ts) with only its switched-on par…
 - `InstalledApps.kt` – Apps with a launcher icon, for "Nur bestimmte Apps → Andere App suchen": name, package and a small icon PNG in the cache (written once per app).
-- `OverlayPrefs.kt` – Shared preferences for the native Sticker-Fang watcher mode and the captured screenshots/screen-recordings Inbox.
+- `OverlayPrefs.kt` – Shared preferences for the native Sticker-Magnet watcher mode and the captured screenshots/screen-recordings Inbox.
 - `ScreenshotApps.kt` – Apps found in the names of screenshots and screen recordings already on the phone, for the "Nur bestimmte Apps" suggestions: most screenshots in the last 30 …
 
 ### `android/app/src/main/java/com/frieb/wasticker/media/`

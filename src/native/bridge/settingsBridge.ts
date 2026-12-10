@@ -1,4 +1,4 @@
-/** Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Fang, quick tile, widgets. */
+/** Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Magnet, quick tile, widgets. */
 import type {
   AppVersion,
   AppearanceMode,

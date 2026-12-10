@@ -43,7 +43,7 @@
       android:textColor="@color/widget_on_accent"
       android:textSize="12sp"/>
 
-  <!-- The only part that switches Sticker-Fang directly; the rest opens the app. -->
+  <!-- The only part that switches Sticker-Magnet directly; the rest opens the app. -->
   <TextView
       android:id="@+id/widget_catch_switch"
       android:layout_width="match_parent"

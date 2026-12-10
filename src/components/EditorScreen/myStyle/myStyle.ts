@@ -133,7 +133,7 @@ export function parseMyStyle(raw: string | null): MyStyle | null {
 }
 
 /**
- * Saved form of "Mein Stil". `lookOps` carries the look as native colour steps, so Express-Fang
+ * Saved form of "Mein Stil". `lookOps` carries the look as native colour steps, so Express-Magnet
  * (ExpressStyle.kt) can use it without the app open.
  */
 export const serializeMyStyle = (s: MyStyle): string => JSON.stringify({ ...s, lookOps: lookOps(s.look) });
