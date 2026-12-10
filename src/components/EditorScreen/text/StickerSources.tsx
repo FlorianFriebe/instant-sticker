@@ -13,15 +13,20 @@ interface StickerSourcesProps {
   onAddEmoji: (emoji: string) => void;
   /** Puts a photo or own sticker on the sticker as its own layer. */
   onAddImage: (uri: string) => void;
+  /** Tablet: the source is chosen from the small card too (then kept by the caller). */
+  source?: Source;
+  onSource?: (source: Source) => void;
 }
 
-type Source = 'emoji' | PictureSource;
+export type Source = 'emoji' | PictureSource;
 
 const ICON = 15;
 
 /** Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way. */
-export function StickerSources({ canAdd, onAddEmoji, onAddImage }: StickerSourcesProps) {
-  const [source, setSource] = useState<Source>('emoji');
+export function StickerSources({ canAdd, onAddEmoji, onAddImage, source: shown, onSource }: StickerSourcesProps) {
+  const [own, setOwn] = useState<Source>('emoji');
+  const source = shown ?? own;
+  const setSource = onSource ?? setOwn;
   const pictures = usePictureSources(source === 'emoji' ? null : source);
   const button = (value: Source, label: string, Glyph: typeof Smiley, a11y = label) => (
     <EditorButton

@@ -166,7 +166,10 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   = 344 dp). Dort steht jeder Teil eines Tabs in einer eigenen grauen **Karte** (`ToolCard` in `ToolCardGrid`: orangenes
   Icon, Name, Wert rechts), alle gleichzeitig statt Drehrad oder Unter-Tabs: Zuschnitt 4 Karten, Look Filter (3 × 2) und
   Licht (drei Regler + „Licht zurücksetzen“), Freistellen Auswahl und Rand, Trimmen Zeitstreifen oben, Tempo und
-  Abspielen nebeneinander, Standbild darunter. Am Handy zeigt `ToolCard` nur ihren Inhalt;
+  Abspielen nebeneinander, Standbild darunter. Am Handy zeigt `ToolCard` nur ihren Inhalt. Text / Stift / Sticker
+  (`LayerCards`): oben die Leiste „Auf dem Sticker“, darunter der offene Teil als große Karte, die anderen zwei als kleine
+  Karten in einer 152-dp-Spalte rechts mit ein paar Live-Einstellungen (`LayerMinis`); Tipp auf ihren Kopf macht sie groß.
+  Text groß (`TextGrid`): Schrift, Stil mit Kontur-Regler, eine Farbreihe mit Ziel „Aa“ oder Kontur, Effekt, nichts klappt auf;
   ab 840 dp quer die **Seitenleiste** (`SidePanel`): Tab-Leiste am äußeren Rand, Einstellungen untereinander
   (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
   die Innenkante der Karte trägt den Griffstrich, der Greifstreifen reicht halb über das Bild. Nach außen ziehen schiebt

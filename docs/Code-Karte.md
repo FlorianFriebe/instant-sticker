@@ -186,6 +186,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
+- `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
+- `LayerMinis.tsx` – Small cards of Text / Stift / Sticker on the tablet (W1): a few live settings each, so the part that is not open can still be used.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
 - `LayerTools.tsx` – "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or Sticker (one fixed height for all three).
 - `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
@@ -193,6 +195,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
+- `TextGrid.tsx` – "Text" in the big tablet card (R1/F2): four rows with nothing folded away.
 - `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Effekt).
 - `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and pen lines are on the sticker, in the order they were added.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
@@ -202,6 +205,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
 - `usePictureSources.ts` – Pictures of `source` (null = nothing to load yet).
+- `useRecentEmojis.ts` – Reads the list again whenever `refresh` changes (e.g.
 
 ### `src/components/EditorScreen/trim/`
 

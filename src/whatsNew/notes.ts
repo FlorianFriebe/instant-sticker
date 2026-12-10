@@ -534,4 +534,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Look zeigt Helligkeit, Kontrast und Sättigung auf einmal',
     ],
   },
+  {
+    id: 70,
+    date: '2026-12-10',
+    items: [
+      'Tablet hochkant: Text, Stift und Sticker als Karten nebeneinander',
+      'Tipp auf eine kleine Karte macht sie groß, Textfarben ohne Aufklappen',
+    ],
+  },
 ];
