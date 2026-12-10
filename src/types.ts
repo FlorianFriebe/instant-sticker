@@ -297,6 +297,8 @@ export interface StickerPackInfo {
   addedToWhatsApp: boolean;
   realStickerCount: number;
   totalStickerCount: number;
+  /** The pack's tray icon (its symbol in WhatsApp's sticker bar); missing when there is none yet. */
+  trayUri?: string;
   stickers: StickerItemInfo[];
 }
 

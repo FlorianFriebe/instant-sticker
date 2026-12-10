@@ -40,6 +40,8 @@ internal object PackCalls {
           putBoolean("addedToWhatsApp", liveWhitelisted)
           putInt("realStickerCount", p.stickers.count { !it.isPlaceholder })
           putInt("totalStickerCount", p.stickers.size)
+          val tray = File(dir, p.trayImageFile)
+          if (tray.exists()) putString("trayUri", Uri.fromFile(tray).toString())
           putArray("stickers", stArr)
         }
         pushMap(packMap)
