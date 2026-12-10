@@ -23,7 +23,7 @@ import { DesignSection } from './DesignSection';
 import { EditorSection } from './EditorSection';
 import { HelpSection } from './HelpSection';
 import { PacksSection } from './PacksSection';
-import { SyncSection } from './SyncSection';
+import { DrivePage } from './DrivePage';
 import { MagnetCard } from './MagnetCard';
 import { PAGE_TITLES, SettingsHome, type SettingsPage } from './SettingsHome';
 import type { DriveSync } from '../../app/useDriveSync';
@@ -112,7 +112,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       case 'editor':
         return <EditorSection />;
       case 'drive':
-        return <SyncSection visible={visible} sync={driveSync} />;
+        return <DrivePage visible={visible} sync={driveSync} />;
       case 'backup':
       case 'storage':
         return <PacksSection visible={visible} onPacksRestored={onPacksRestored} part={p} />;

@@ -7,7 +7,7 @@ import { Alert, AppState, Platform } from 'react-native';
 import { errorMessage } from '../errorMessage';
 import { DriveSyncBridge, type DriveSyncStatus } from '../native/driveSync';
 import type { StickerPackInfo } from '../types';
-import { changedHere, packsSignature } from './driveSyncLogic';
+import { changedHere, packsSignature, syncError } from './driveSyncLogic';
 
 /** Wait after the last pack change before syncing, so a burst of edits is one upload. */
 const CHANGE_DELAY_MS = 8_000;
@@ -16,15 +16,21 @@ const FOREGROUND_GAP_MS = 60_000;
 
 export interface DriveSync extends DriveSyncStatus {
   busy: boolean;
+  /** Google's sign-in is open or the account is being read ("Wird verbunden …"). */
+  connecting: boolean;
   error: string | null;
+  /** Packs on this device, for "14 Packs" on the status card. */
+  packCount: number;
+  setWifiOnly: (on: boolean) => Promise<void>;
   connect: () => Promise<void>;
   disconnect: () => Promise<void>;
   syncNow: () => Promise<void>;
 }
 
 export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => void): DriveSync {
-  const [status, setStatus] = useState<DriveSyncStatus>({ enabled: false, account: null, lastSync: 0 });
+  const [status, setStatus] = useState<DriveSyncStatus>({ enabled: false, account: null, lastSync: 0, wifiOnly: false });
   const [busy, setBusy] = useState(false);
+  const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const running = useRef(false);
   const lastRun = useRef(0);
@@ -51,8 +57,7 @@ export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => voi
       setError(null);
       if (changedHere(summary)) reload.current();
     } catch (e) {
-      const code = (e as { code?: string }).code;
-      setError(code === 'NEEDS_CONSENT' ? 'Bitte neu verbinden.' : 'Abgleich gerade nicht möglich.');
+      setError(syncError((e as { code?: string }).code));
     } finally {
       running.current = false;
       setBusy(false);
@@ -86,19 +91,29 @@ export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => voi
     return () => clearTimeout(t);
   }, [signature, status.enabled, run]);
 
+  // Only the sign-in waits here; the first sync then runs in the background like every other one.
   const connect = useCallback(async () => {
-    setBusy(true);
+    setConnecting(true);
+    let next: DriveSyncStatus | null = null;
     try {
-      const next = await DriveSyncBridge.connect();
-      if (next) {
-        setStatus(next);
-        setError(null);
-        reload.current();
-      }
+      next = await DriveSyncBridge.connect();
     } catch (e) {
       Alert.alert('Google Drive', errorMessage(e));
     } finally {
-      setBusy(false);
+      setConnecting(false);
+    }
+    if (next) {
+      setStatus(next);
+      setError(null);
+      void run();
+    }
+  }, [run]);
+
+  const setWifiOnly = useCallback(async (on: boolean) => {
+    try {
+      setStatus(await DriveSyncBridge.setWifiOnly(on));
+    } catch {
+      // Outside Android there is no sync.
     }
   }, []);
 
@@ -107,5 +122,5 @@ export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => voi
     setError(null);
   }, []);
 
-  return { ...status, busy, error, connect, disconnect, syncNow: run };
+  return { ...status, busy, connecting, error, packCount: packs.length, setWifiOnly, connect, disconnect, syncNow: run };
 }

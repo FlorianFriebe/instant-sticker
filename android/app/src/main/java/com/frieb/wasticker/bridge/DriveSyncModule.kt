@@ -3,6 +3,7 @@ package com.frieb.wasticker.bridge
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -44,7 +45,7 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
 
   private fun prefs() = reactContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-  /** {enabled, account, lastSync}. */
+  /** {enabled, account, lastSync, wifiOnly}. */
   @ReactMethod
   fun status(promise: Promise) {
     promise.resolve(statusMap())
@@ -54,9 +55,27 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
     putBoolean("enabled", prefs().getBoolean("enabled", false))
     putString("account", prefs().getString("account", null))
     putDouble("lastSync", PackSync.base(reactContext).lastSync.toDouble())
+    putBoolean("wifiOnly", prefs().getBoolean("wifiOnly", false))
   }
 
-  /** Asks Google for Drive access (dialog the first time) and runs the first sync; resolves the status, or null when cancelled. */
+  /** "Nur im WLAN": with mobile data (a metered network) the sync waits. */
+  @ReactMethod
+  fun setWifiOnly(on: Boolean, promise: Promise) {
+    prefs().edit().putBoolean("wifiOnly", on).apply()
+    promise.resolve(statusMap())
+  }
+
+  private fun waitsForWifi(): Boolean {
+    if (!prefs().getBoolean("wifiOnly", false)) return false
+    val cm = reactContext.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager ?: return false
+    return cm.isActiveNetworkMetered
+  }
+
+  /**
+   * Asks Google for Drive access (dialog the first time); resolves the status as soon as the account is
+   * known, or null when cancelled. The first sync then runs from JS like every other one, so the page
+   * never waits for it.
+   */
   @ReactMethod
   fun connect(promise: Promise) {
     val act = reactContext.currentActivity ?: return promise.reject("NO_ACTIVITY", "App ist nicht im Vordergrund.")
@@ -98,7 +117,6 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
         val drive = DriveRest(token)
         val account = drive.email()
         prefs().edit().putBoolean("enabled", true).putString("account", account).apply()
-        PackSync.run(reactContext, drive, account)
         promise.resolve(statusMap())
       } catch (e: Throwable) {
         promise.reject("SYNC_ERR", e.message ?: "Abgleich fehlgeschlagen.", e)
@@ -118,6 +136,7 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun syncNow(promise: Promise) {
     if (!prefs().getBoolean("enabled", false)) return promise.resolve(null)
+    if (waitsForWifi()) return promise.reject("WAIT_WIFI", "Wartet auf WLAN.")
     worker.execute {
       try {
         val summary = runWithToken()

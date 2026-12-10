@@ -1,6 +1,6 @@
 /** Google-Drive-Sync: pack signature, reload decision and the texts under the switch. */
 import { describe, expect, it } from '@jest/globals';
-import { changedHere, lastSyncLabel, packsSignature, syncSubtitle } from '../app/driveSyncLogic';
+import { changedHere, lastSyncLabel, packsSignature, syncError, syncSubtitle } from '../app/driveSyncLogic';
 
 describe('driveSyncLogic', () => {
   it('changes the signature when a pack changes', () => {
@@ -35,5 +35,10 @@ describe('driveSyncLogic', () => {
     expect(syncSubtitle({ ...base, busy: true }, 0)).toBe('Wird abgeglichen …');
     expect(syncSubtitle(base, 0)).toBe('a@b.de · zuletzt noch nie');
     expect(syncSubtitle({ ...base, account: null, error: 'Kein Netz' }, 0)).toBe('Kein Netz');
+  });
+  it('names why a sync failed', () => {
+    expect(syncError('NEEDS_CONSENT')).toBe('Bitte neu verbinden.');
+    expect(syncError('WAIT_WIFI')).toBe('Wartet auf WLAN.');
+    expect(syncError(undefined)).toBe('Abgleich gerade nicht möglich.');
   });
 });
