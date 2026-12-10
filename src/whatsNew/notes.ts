@@ -425,4 +425,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Farbe hinter dem Motiv: deine eigenen Farben, erstes Feld durchsichtig',
     ],
   },
+  {
+    id: 56,
+    date: '2026-12-10',
+    items: [
+      'Neu beim Stift: der Radierer. „Strich“ nimmt eine ganze Linie weg',
+      '„Fläche“ radiert nur dort, wo du wischst; die Dicke gilt auch fürs Radieren',
+    ],
+  },
 ];

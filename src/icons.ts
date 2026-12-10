@@ -46,6 +46,7 @@ export { DotsThree } from 'phosphor-react-native/src/icons/DotsThree';
 export { DotsThreeVertical } from 'phosphor-react-native/src/icons/DotsThreeVertical';
 export { DownloadSimple } from 'phosphor-react-native/src/icons/DownloadSimple';
 export { Drop } from 'phosphor-react-native/src/icons/Drop';
+export { Eraser } from 'phosphor-react-native/src/icons/Eraser';
 export { Eye } from 'phosphor-react-native/src/icons/Eye';
 export { Eyedropper } from 'phosphor-react-native/src/icons/Eyedropper';
 export { FileZip } from 'phosphor-react-native/src/icons/FileZip';

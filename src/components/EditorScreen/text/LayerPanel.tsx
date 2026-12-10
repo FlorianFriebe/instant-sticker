@@ -81,6 +81,10 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
           onSelectPenColor={art.setPenColor}
           penSize={art.penSize}
           onChangePenSize={art.setPenSize}
+          eraser={art.eraser}
+          onSelectEraser={art.setEraser}
+          eraserSize={art.eraserSize}
+          onChangeEraserSize={art.setEraserSize}
           strokeCount={art.strokes.length}
           onRemoveLast={art.removeLastStroke}
           onClear={art.clearStrokes}

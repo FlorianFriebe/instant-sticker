@@ -82,7 +82,13 @@ interface CropCanvasProps {
   /** Line picked in the element strip: drawn with an orange halo. */
   highlightStroke?: number | null;
   /** "Text → Stift": when set, touches draw instead of cropping. */
-  pen?: { color: string; size: number; onStroke: (stroke: PaintStroke) => void } | null;
+  pen?: {
+    color: string;
+    size: number;
+    onStroke: (stroke: PaintStroke) => void;
+    /** "Radierer" on: erase with the touch path instead of drawing. */
+    onErase?: ((path: PaintStroke, aspect: number) => void) | null;
+  } | null;
   videoRenderer?: (frameStyle: {
     width: number;
     height: number;
@@ -241,7 +247,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             onToggleLock={onToggleTextLock}
           />
 
-          {pen ? <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} onStroke={pen.onStroke} /> : null}
+          {pen ? <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} onStroke={pen.onStroke} onErase={pen.onErase} /> : null}
 
           {brush ? (
             <BrushLayer

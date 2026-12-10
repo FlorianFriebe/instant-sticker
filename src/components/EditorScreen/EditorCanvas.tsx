@@ -99,7 +99,14 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           strokes={art.strokes}
           highlightStroke={paintPen ? art.selectedStroke : null}
           pen={
-            paintPen ? { color: art.penColor, size: art.penSize, onStroke: art.addStroke } : null
+            paintPen
+              ? {
+                  color: art.penColor,
+                  size: art.eraser ? art.eraserSize : art.penSize,
+                  onStroke: art.addStroke,
+                  onErase: art.eraser ? art.eraseWith : null,
+                }
+              : null
           }
           fitToCrop={s.mode !== 'crop'}
           onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}

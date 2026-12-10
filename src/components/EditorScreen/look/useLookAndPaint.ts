@@ -5,6 +5,7 @@ import { PEN_RULER } from '../editorOptions';
 import type { LookTab } from './LookTools';
 import type { LayerTab } from '../text/LayerTools';
 import { strokeSelectionAfterRemove } from '../text/elementList';
+import { eraseArea, strokesHitBy, type EraserMode } from './eraseMath';
 
 /** State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out. */
 export function useLookAndPaint() {
@@ -18,6 +19,10 @@ export function useLookAndPaint() {
   const [penColor, setPenColor] = useState('#FF6117');
   /** Pen width in dp on screen. */
   const [penSize, setPenSize] = useState(PEN_RULER.reset);
+  /** "Radierer": null = the pen draws; 'stroke' takes whole lines, 'area' rubs out where it goes. */
+  const [eraser, setEraser] = useState<EraserMode | null>(null);
+  /** Eraser width in dp on screen (the same "Dicke" ruler sets it while erasing). */
+  const [eraserSize, setEraserSize] = useState(PEN_RULER.reset * 2);
   /** "Freistellen" on a video or GIF: every frame is cut out when saving. */
   const [frameCutout, setFrameCutout] = useState(false);
   const [frameOutlinePx, setFrameOutlinePx] = useState(0);
@@ -55,7 +60,24 @@ export function useLookAndPaint() {
     layerTab,
     setLayerTab,
     penColor,
-    setPenColor,
+    /** Picking a colour draws again. */
+    setPenColor: (hex: string) => {
+      setPenColor(hex);
+      setEraser(null);
+    },
+    eraser,
+    setEraser,
+    eraserSize,
+    setEraserSize,
+    /** One eraser stroke; `aspect` = width / height of the picture. */
+    eraseWith: (path: PaintStroke, aspect: number) => {
+      setSelectedStroke(null);
+      setStrokes((prev) => {
+        if (eraser === 'area') return eraseArea(prev, path, aspect);
+        const hit = new Set(strokesHitBy(prev, path, aspect));
+        return hit.size === 0 ? prev : prev.filter((_, i) => !hit.has(i));
+      });
+    },
     penSize,
     setPenSize,
     frameCutout,
