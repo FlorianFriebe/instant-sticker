@@ -48,3 +48,7 @@ reagiert 2 s oder länger nicht (höchstens 5 pro App-Start, ohne „abgestürzt
 ## Paket-Updates über Dependabot, gebündelt
 **Entscheidung:** Dependabot schlägt einmal im Monat gebündelte Updates vor. Expo-SDK-Pakete nur als Patch; Minor/Major nur mit einem SDK-Upgrade über `npx expo install`.
 **Grund:** Patches bringen Absturz-Fixes, ohne die SDK-Kompatibilität zu brechen.
+
+## Reanimated: Transform und Deckkraft ohne Layout-Durchlauf
+**Entscheidung:** In `package.json` ist der Reanimated-Schalter `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` an (`reanimated.staticFeatureFlags`, gilt beim nächsten Build). Bewegungen, die nur verschieben, strecken oder blenden, gehen damit direkt an die Ansicht, ohne jedes Bild den ganzen Baum neu zu berechnen.
+**Grund:** Beim Wischen zwischen den Tabs ruckelte es, wenn gleichzeitig React neu zeichnete (10.12.). Animationen sollen deshalb nur `transform` und `opacity` ändern (`SlidingPill`, `HeaderMorph`). Wenn nach einem Update etwas springt oder hängen bleibt, diesen Schalter als Erstes wieder ausschalten.
