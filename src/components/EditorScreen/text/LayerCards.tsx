@@ -1,7 +1,7 @@
 /**
  * Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open
  * part (Text, Stift or Sticker) as a big card and the other two as small cards in a slim column on
- * the right. The small cards show a few live settings; a tap on their head makes them the big card.
+ * the right (across: in a row below it). The small cards show a few live settings; a tap on their head makes them the big card.
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
@@ -9,7 +9,7 @@ import { ArrowsOutSimple } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
-import { ControlSizeProvider } from '../../ui/controlSize';
+import { ControlSizeProvider, useControlColumns } from '../../ui/controlSize';
 import { Text } from '../../ui/Text';
 import { LAYER_ICONS } from '../ModeBar';
 import { layerLabel } from './layerCycle';
@@ -33,6 +33,8 @@ interface LayerCardsProps {
 export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProps) {
   const { colors } = useTheme();
   const others = ORDER.filter((t) => t !== tab);
+  // Across (side panel, one column): the small cards as a row below the big one.
+  const across = useControlColumns() === 1;
   const head = (t: LayerTab, color: string) => {
     const Glyph = LAYER_ICONS[t];
     return (
@@ -47,12 +49,12 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
   return (
     <View style={styles.stack}>
       {strip}
-      <View style={styles.row}>
+      <View style={across ? styles.column : styles.row}>
         <View style={[styles.card, styles.big, { backgroundColor: colors.toolCard }]}>
           <View style={styles.head}>{head(tab, colors.accent)}</View>
           <View style={styles.body}>{bodies[tab]}</View>
         </View>
-        <View style={styles.minis}>
+        <View style={across ? styles.minisRow : styles.minis}>
           {others.map((t) => (
             <View key={t} style={[styles.card, styles.mini, { backgroundColor: colors.toolCard }]}>
               <PressableScale
@@ -79,7 +81,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radii.lg, padding: Space.md, gap: Space.sm },
   big: { flex: 1, minWidth: 0 },
   body: { flex: 1 },
+  column: { flex: 1, gap: Space.md },
   minis: { width: MINI_WIDTH, gap: Space.md },
+  minisRow: { flexDirection: 'row', gap: Space.md },
   mini: { flex: 1, paddingHorizontal: Space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.md },

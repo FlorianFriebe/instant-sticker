@@ -7,11 +7,11 @@ import { ToolCard, ToolCardGrid } from '../../components/ui/ToolCard';
 import { Text } from '../../components/ui/Text';
 import { ThemeProvider } from '../../ThemeContext';
 
-function show(cards: boolean) {
+function show(cards: boolean, columns: 1 | 2 = 2) {
   return render(
     <GestureHandlerRootView>
       <ThemeProvider>
-        <ControlSizeProvider wide={cards} columns={cards ? 2 : 1} cards={cards}>
+        <ControlSizeProvider wide={cards} columns={cards ? columns : 1} cards={cards}>
           <ToolCardGrid>
             <ToolCard title="Rundung" value="12 %">
               <Text>Regler A</Text>
@@ -33,6 +33,12 @@ describe('ToolCard', () => {
     expect(screen.getByText('12 %')).toBeTruthy();
     expect(screen.getByText('Kontur')).toBeTruthy();
     expect(screen.getByText('Regler B')).toBeTruthy();
+  });
+
+  it('across (one column) shows the cards below each other', async () => {
+    await show(true, 1);
+    expect(screen.getByText('Rundung')).toBeTruthy();
+    expect(screen.getByText('Kontur')).toBeTruthy();
   });
 
   it('shows only the content on phones', async () => {

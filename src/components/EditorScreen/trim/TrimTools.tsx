@@ -7,7 +7,7 @@ import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { Playback } from '../../../types';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
-import { useStackedTabs, useToolCards } from '../../ui/controlSize';
+import { useControlColumns, useStackedTabs, useToolCards } from '../../ui/controlSize';
 import { SectionTitle } from '../../ui/SectionTitle';
 import { formatSpeed, formatTime } from '../crop/editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
@@ -57,6 +57,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
   const stacked = useStackedTabs();
   const cards = useToolCards();
+  const across = useControlColumns() === 1;
   const showStrip = p.durationMs > 500;
   const cut = (edge: TrimEdge) => {
     const at = p.parkedMs;
@@ -193,10 +194,11 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   );
 
   // Tablet upright: timeline on top, Tempo and Abspielen as cards side by side, Standbild below.
+  // Across (side panel): the cards below each other, the timeline at the bottom of the column.
   if (cards) {
     return (
-      <View style={[styles.stack, styles.fill]}>
-        {timeline}
+      <View style={[styles.stack, !across && styles.fill]}>
+        {across ? null : timeline}
         {p.fine ? (
           settings
         ) : (
@@ -218,6 +220,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             </ToolCard>
           </>
         )}
+        {across ? timeline : null}
       </View>
     );
   }
