@@ -8,6 +8,8 @@ export interface DriveSyncStatus {
   account: string | null;
   /** Time of the last successful sync in ms, 0 = never. */
   lastSync: number;
+  /** "Nur im WLAN": with mobile data the sync waits (rejects with WAIT_WIFI). */
+  wifiOnly: boolean;
 }
 
 /** What one sync run changed. */
@@ -26,6 +28,7 @@ interface NativeDriveSyncModuleType {
   connect(): Promise<DriveSyncStatus | null>;
   disconnect(): Promise<DriveSyncStatus>;
   syncNow(): Promise<DriveSyncSummary | null>;
+  setWifiOnly(on: boolean): Promise<DriveSyncStatus>;
 }
 
 const NativeDriveSync: NativeDriveSyncModuleType | undefined = NativeModules.DriveSyncModule;
@@ -41,7 +44,7 @@ export const DriveSyncBridge = {
     return requireNative().status();
   },
 
-  /** Google's consent dialog (first time), then the first sync; null when the person cancelled. */
+  /** Google's consent dialog (first time); resolves once the account is known (the first sync runs after); null when cancelled. */
   connect(): Promise<DriveSyncStatus | null> {
     return requireNative().connect();
   },
@@ -51,7 +54,15 @@ export const DriveSyncBridge = {
     return requireNative().disconnect();
   },
 
-  /** One sync run; null when the sync is off. Rejects with code NEEDS_CONSENT when Google wants a new OK. */
+  /** "Nur im WLAN" on or off. */
+  setWifiOnly(on: boolean): Promise<DriveSyncStatus> {
+    return requireNative().setWifiOnly(on);
+  },
+
+  /**
+   * One sync run; null when the sync is off. Rejects with code NEEDS_CONSENT when Google wants a new OK,
+   * WAIT_WIFI when only WLAN is allowed and the phone is on mobile data.
+   */
   syncNow(): Promise<DriveSyncSummary | null> {
     return requireNative().syncNow();
   },

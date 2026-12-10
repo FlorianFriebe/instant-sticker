@@ -493,4 +493,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Statt kleiner Schalter: „An“ und „Aus“ zum Antippen',
     ],
   },
+  {
+    id: 65,
+    date: '2026-12-10',
+    items: [
+      'Google Drive hat eine eigene Seite mit Stand und „Jetzt abgleichen“',
+      'Einschalten hängt nicht mehr: der erste Abgleich läuft im Hintergrund',
+      'Neu: „Nur im WLAN“',
+    ],
+  },
 ];

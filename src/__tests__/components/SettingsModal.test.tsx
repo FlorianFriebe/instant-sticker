@@ -6,7 +6,7 @@ import { SettingsModal } from '../../components/Settings';
 import { ThemeProvider } from '../../ThemeContext';
 import type { OverlaySettings } from '../../types';
 
-async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
+async function setup(settings: OverlaySettings = { autoOpenEnabled: false }, connect = async () => {}) {
   const onClose = jest.fn();
   const onChangeSettings = jest.fn<(next: OverlaySettings) => void>();
   const onAddQuickTile = jest.fn();
@@ -34,9 +34,13 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
           enabled: false,
           account: null,
           lastSync: 0,
+          wifiOnly: false,
           busy: false,
+          connecting: false,
+          packCount: 0,
+          setWifiOnly: async () => {},
           error: null,
-          connect: async () => {},
+          connect,
           disconnect: async () => {},
           syncNow: async () => {},
         }}
@@ -112,5 +116,14 @@ describe('SettingsModal', () => {
     // The big Magnet card comes first, then "Sofort im Editor öffnen".
     await fireEvent.press(switches[1]!);
     expect(onChangeSettings).toHaveBeenCalledWith({ autoOpenEnabled: true });
+  });
+
+  it('the Drive page connects without waiting for the first sync', async () => {
+    const connect = jest.fn(async () => {});
+    await setup(undefined, connect);
+    await fireEvent.press(screen.getByText('Google Drive'));
+    await fireEvent.press(screen.getByText('Mit Google Drive verbinden'));
+    expect(connect).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Nur im WLAN')).toBeTruthy();
   });
 });

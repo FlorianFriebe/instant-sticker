@@ -15,7 +15,7 @@ import { useFangRules } from '../FangRules/useFangRules';
 import { SettingsRow } from '../SettingsRow';
 import { StickerFangIcon } from '../ui';
 import { QuickTiles } from './QuickTiles';
-import { useNow } from './SyncSection';
+import { useNow } from './DrivePage';
 import { SettingsDivider, SettingsSection } from './SettingsSection';
 import { editorSummary, magnetSummary } from './settingsSummary';
 
@@ -60,7 +60,15 @@ export function SettingsHome(p: SettingsHomeProps) {
         magnetOn={p.magnetOn}
         onToggleMagnet={p.onToggleMagnet}
         syncOn={p.sync.enabled}
-        onSync={() => (p.sync.enabled ? void p.sync.disconnect() : p.onOpen('drive'))}
+        onSync={() => {
+          if (p.sync.enabled) {
+            void p.sync.disconnect();
+            return;
+          }
+          // Switching on needs Google's sign-in: show it on the Drive page.
+          p.onOpen('drive');
+          void p.sync.connect();
+        }}
       />
       <SettingsSection label="STICKER ERSTELLEN">
         {row('magnet', <StickerFangIcon size={18} color={ic} variant="outline" />, magnetSummary(p.magnetOn, rules))}

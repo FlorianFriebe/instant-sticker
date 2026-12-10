@@ -24,6 +24,16 @@ export function lastSyncLabel(lastSync: number, now: number): string {
   return `am ${d.getDate()}.${d.getMonth() + 1}.`;
 }
 
+/** Text for a failed sync run, by the native error code. */
+export function syncError(code: string | undefined): string {
+  if (code === 'NEEDS_CONSENT') return NEEDS_CONSENT_TEXT;
+  if (code === 'WAIT_WIFI') return 'Wartet auf WLAN.';
+  return 'Abgleich gerade nicht möglich.';
+}
+
+/** Error text when Google wants a new OK ("Neu verbinden"). */
+export const NEEDS_CONSENT_TEXT = 'Bitte neu verbinden.';
+
 /** Subtitle of the sync row. */
 export function syncSubtitle(
   state: { enabled: boolean; account: string | null; lastSync: number; busy: boolean; error: string | null },

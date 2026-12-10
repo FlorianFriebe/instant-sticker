@@ -110,6 +110,7 @@ export { Trash } from 'phosphor-react-native/src/icons/Trash';
 export { UserCircle } from 'phosphor-react-native/src/icons/UserCircle';
 export { UserFocus } from 'phosphor-react-native/src/icons/UserFocus';
 export { Vibrate } from 'phosphor-react-native/src/icons/Vibrate';
+export { WifiHigh } from 'phosphor-react-native/src/icons/WifiHigh';
 export { Warning } from 'phosphor-react-native/src/icons/Warning';
 export { WaveSine } from 'phosphor-react-native/src/icons/WaveSine';
 export { WhatsappLogo } from 'phosphor-react-native/src/icons/WhatsappLogo';
