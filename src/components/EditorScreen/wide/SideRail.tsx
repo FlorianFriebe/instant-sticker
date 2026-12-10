@@ -9,8 +9,9 @@ import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
 import { Text } from '../../ui/Text';
-import { modeLabel, type EditorMode } from '../editorOptions';
-import { MODE_ICONS } from '../ModeBar';
+import type { EditorMode } from '../editorOptions';
+import { LayerDots, modeFace } from '../ModeBar';
+import type { LayerTab } from '../text/LayerTools';
 
 const ICON = 22;
 
@@ -18,6 +19,8 @@ interface SideRailProps {
   mode: EditorMode;
   modes: EditorMode[];
   onSelectMode: (mode: EditorMode) => void;
+  /** Text / Stift / Sticker on the "Text" tab; a tap on the open one moves on. */
+  layerTab?: LayerTab;
   /** Home: always asks "Bearbeitung verlassen?" before the editor closes. */
   onHome: () => void;
   onStyle: () => void;
@@ -34,6 +37,7 @@ function RailButton({
   active = false,
   disabled = false,
   showLabel = false,
+  badge,
 }: {
   label: string;
   icon: (color: string) => React.ReactNode;
@@ -41,6 +45,7 @@ function RailButton({
   active?: boolean;
   disabled?: boolean;
   showLabel?: boolean;
+  badge?: React.ReactNode;
 }) {
   const { colors } = useTheme();
   const fg = active ? colors.accent : colors.textPrimary;
@@ -53,7 +58,10 @@ function RailButton({
       accessibilityState={{ selected: active, disabled }}
       style={[styles.item, { opacity: disabled ? 0.35 : 1 }]}
     >
-      <View style={[styles.pill, { backgroundColor: active ? colors.accentSurface : 'transparent' }]}>{icon(fg)}</View>
+      <View style={[styles.pill, { backgroundColor: active ? colors.accentSurface : 'transparent' }]}>
+        {icon(fg)}
+        {badge}
+      </View>
       {showLabel ? (
         <Text
           numberOfLines={1}
@@ -78,11 +86,12 @@ export function SideRail(p: SideRailProps) {
       <View style={[styles.line, { backgroundColor: colors.line }]} />
       <View style={styles.modes} accessibilityRole="tablist">
         {p.modes.map((m) => {
-          const Glyph = MODE_ICONS[m];
+          const { Glyph, label } = modeFace(m, p.layerTab);
           return (
             <RailButton
               key={m}
-              label={modeLabel(m)}
+              label={label}
+              badge={m === 'text' && p.layerTab ? <LayerDots tab={p.layerTab} active={m === p.mode} /> : undefined}
               showLabel
               active={m === p.mode}
               icon={(c) => <Glyph size={ICON} color={m === p.mode ? colors.accent : c} weight="bold" />}

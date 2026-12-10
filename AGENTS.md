@@ -89,7 +89,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   zeigen ihr eigenes Aussehen im Knopf. Keine eigenen Kacheln, Pillen oder Kreise für Auswahlen.
 - **Reihen:** Einstellungen stehen als `ToolRow` (graues Wort links, `Control.labelWidth`) in `ToolRows`
   untereinander. Unter-Tabs nur, wo eine Seite sonst nicht passt (Freistellen, Trimmen, Look).
-- **Werkzeugwahl:** `ToolDial` (Zuschnitt) oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36).
+- **Werkzeugwahl:** `ToolDial` (Zuschnitt) oder `SegmentedTabs` mit Icon (Unter-Tabs, Höhe 36). Text / Stift / Sticker
+  wählt man am Editor-Tab selbst: Tipp auf den offenen Tab wechselt weiter (`layerCycle.ts`, drei Punkte im Tab).
 - **Zahlenwerte:** `ScrubRuler` mit `compact` in einer `ToolRow` (Skala im grauen Feld, Wert rechts, benannte
   Stufen rasten ein, Doppeltipp setzt zurück). Der große `ScrubRuler` nur noch, wo noch nicht umgestellt.
   Bereich, Schritt und Stufen stehen als `*_RULER` in `EditorScreen/editorOptions.ts`, nie in der Komponente.

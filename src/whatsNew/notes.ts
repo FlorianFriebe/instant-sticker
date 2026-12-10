@@ -468,4 +468,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Die dunkle Leiste zeigt 1 bis 3 Reihen Packs, wische für mehr',
     ],
   },
+  {
+    id: 62,
+    date: '2026-12-10',
+    items: [
+      'Text, Stift, Sticker: tippe nochmal auf den offenen Tab zum Wechseln',
+      'Drei Punkte zeigen, wo du bist; so bleibt mehr Platz für die Werkzeuge',
+    ],
+  },
 ];

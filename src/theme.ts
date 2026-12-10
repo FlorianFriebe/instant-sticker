@@ -148,7 +148,6 @@ export const Control = {
   /** Stacked EditorButton: icon above a short word. */
   tallHeight: 48,
   /** Text / Stift / Sticker as three icons, in one row with the element strip. */
-  layerSwitchWidth: 120,
 } as const;
 
 /**

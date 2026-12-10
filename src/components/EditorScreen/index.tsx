@@ -16,6 +16,7 @@ import { EditorToolPanels } from './EditorToolPanels';
 import { EditorTopBar } from './EditorTopBar';
 import { MyStyleOverlays } from './myStyle/MyStyleOverlays';
 import { TextEditBar } from './text/TextEditBar';
+import { nextLayerTab } from './text/layerCycle';
 import { ToolSheet } from './ToolSheet';
 import { useEditorBack } from './useEditorBack';
 import { useAutoLoop } from './trim/useAutoLoop';
@@ -96,6 +97,16 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     exporting: ex.previewOpen,
   });
   const modes = editorModes(isAnimated, original.textOnly === true);
+  // A tap on the open "Text" tab moves on: Text → Stift → Sticker.
+  const selectMode = (m: EditorMode) => {
+    if (m !== 'text' || s.mode !== 'text') {
+      s.setMode(m);
+      return;
+    }
+    const next = nextLayerTab(art.layerTab);
+    if (next !== 'pen') art.setSelectedStroke(null);
+    art.setLayerTab(next);
+  };
   const tools = <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />;
   const popup = wide.popup ? (
     <PreviewPopup
@@ -140,7 +151,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             low={wide.low}
             mode={s.mode}
             modes={modes}
-            onSelectMode={s.setMode}
+            onSelectMode={selectMode}
+            layerTab={art.layerTab}
             onHome={back.confirm}
             onStyle={s.myStyle.openMenu}
             canUndo={s.history.canUndo}
@@ -172,7 +184,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       {wide.frame !== 'side' && (
         <ToolSheet
           mode={s.mode}
-          onSelectMode={s.setMode}
+          onSelectMode={selectMode}
+          layerTab={art.layerTab}
           modes={modes}
           collapsed={sheet.collapsed}
           onToggle={sheet.toggle}
