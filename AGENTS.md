@@ -96,7 +96,7 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Farben:** immer `ColorPanel` mit `slots={n}`: die eigenen Farbfelder (`usePalette`, für alle Reihen gleich und
   in der App gespeichert; lange drücken öffnet das Farbrad für dieses Feld, „Standardfarben“ setzt zurück), nach einem
   Strich nur die Pipette (Farbe aus dem Bild, Lupe auf dem Canvas; die genommene Farbe zeigt sich im Pipetten-Feld). Feste Felder nur mit
-  `swatches` (z. B. Video-Hintergrund). Eckig (`Radii.swatch`), gewählt = Ring in `colors.selection`.
+  `swatches` (z. B. Mein Stil). Eckig (`Radii.swatch`), gewählt = Ring in `colors.selection`.
   Text- und Konturfarbe sind Aufklapp-Knöpfe nebeneinander; das Feld klappt darunter auf.
 - **Elemente auf dem Sticker:** `ElementStrip` (Texte, Emoji-Sticker, jede Linie) steht in Text, Stift und Sticker;
   das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis) und die Schere

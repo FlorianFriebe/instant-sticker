@@ -214,18 +214,6 @@ export const PALETTE: SwatchColor[] = [
   { label: 'Lila', hex: '#8B5CF6' },
 ];
 
-/** "Freistellen → Hintergrund" for videos: suggested colours behind the cut-out subject. */
-export const BACKGROUND_SWATCHES: SwatchColor[] = [
-  { label: 'Weiß', hex: '#FFFFFF' },
-  { label: 'Schwarz', hex: '#111111' },
-  { label: 'Orange', hex: '#FF6117' },
-  { label: 'Hellblau', hex: '#BFE3FF' },
-  { label: 'Rosa', hex: '#FFC8DD' },
-  { label: 'Mint', hex: '#B9F3D0' },
-  { label: 'Gelb', hex: '#FFD21F' },
-];
-
-
 /** Name of a colour for the tool values ("Weiß"), or its hex. */
 export function colorName(hex: string): string {
   return PALETTE.find((c) => c.hex === hex)?.label ?? hex;

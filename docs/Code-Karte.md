@@ -157,7 +157,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CutoutTools.tsx` – "Freistellen" for photos: two sub-tabs.
 - `EdgeTools.tsx` – "Freistellen → Rand": outline around the subject, how smooth the cut edge is, the colour behind the subject (first square = transparent) and the scissor: the…
-- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs: one switch, then "Hintergrund" (a colour of your own or a suggestion behind the subject, or none) and "Kontur".
+- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs, built like the photo tab: "Auswahl" switches automatic subject detection on (with "Vorher" to peek), "Rand" sets outline, …
 - `PeekButton.tsx` – Lies in the sheet, never on the picture.
 - `SelectionTools.tsx` – "Freistellen → Auswahl": find the subject automatically and/or pick it with the pen, both at any time.
 - `cutoutMath.ts` – Pure helpers for "Freistellen" (no React).

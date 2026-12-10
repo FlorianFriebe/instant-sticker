@@ -1,16 +1,22 @@
+/**
+ * "Freistellen" for videos and GIFs, built like the photo tab: "Auswahl" switches automatic
+ * subject detection on (with "Vorher" to peek), "Rand" sets outline, its colour and the colour
+ * behind the subject (first square = transparent). The canvas shows one cut-out frame right away;
+ * every frame is cut out on its own when the preview or the sticker is made. Pen tools stay photo-only.
+ */
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
-import { PaintBucket, Sparkle } from '../../../icons';
+import { Selection, Sparkle } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize } from '../../../theme';
+import { Control, Fonts, FontSize, Space } from '../../../theme';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
-import { BACKGROUND_SWATCHES, CUTOUT_OUTLINE_RULER } from '../editorOptions';
+import { CUTOUT_OUTLINE_RULER } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
 import { PeekButton } from './PeekButton';
 
-type FrameTab = 'background' | 'outline';
+type FrameTab = 'select' | 'edge';
 
 interface FrameCutoutToolsProps {
   on: boolean;
@@ -34,11 +40,6 @@ interface FrameCutoutToolsProps {
 
 const ICON = 15;
 
-/**
- * "Freistellen" for videos and GIFs: one switch, then "Hintergrund" (a colour of your own
- * or a suggestion behind the subject, or none) and "Kontur". The editor canvas shows one cut-out
- * frame right away; every frame is cut out on its own when the preview or the sticker is made.
- */
 export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   on,
   onToggle,
@@ -55,61 +56,59 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   onPeek,
 }) => {
   const { colors } = useTheme();
-  const [tab, setTab] = useState<FrameTab>('background');
-  const tabIcon = (sel: boolean) => <PaintBucket size={ICON} color={sel ? colors.accent : colors.textSecondary} weight="bold" />;
+  const [tab, setTab] = useState<FrameTab>('select');
   const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
+
+  let status: React.ReactNode = null;
+  if (error) {
+    status = <Text style={[styles.hint, { color: colors.danger }]}>{error}</Text>;
+  } else if (on && working) {
+    status = (
+      <View style={styles.statusRow}>
+        <ActivityIndicator size="small" color={colors.accent} />
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>Motiv wird erkannt …</Text>
+      </View>
+    );
+  } else if (!on && tab === 'edge') {
+    status = <Text style={[styles.hint, { color: colors.textSecondary }]}>Erst unter „Auswahl“ das Motiv wählen.</Text>;
+  }
 
   return (
     <View style={styles.stack}>
-      <ToolRows>
-        <ToolRow label="Motiv">
-          <EditorButton
-            role="switch"
-            selected={on}
-            label={on ? 'Hintergrund wird entfernt' : 'Hintergrund entfernen'}
-            icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
-            onPress={() => onToggle(!on)}
-          />
-          {on ? <PeekButton onPeek={onPeek} /> : null}
-        </ToolRow>
-      </ToolRows>
+      <SegmentedTabs<FrameTab>
+        height={36}
+        options={[
+          {
+            value: 'select',
+            label: 'Auswahl',
+            icon: (sel: boolean) => <Selection size={ICON} color={sel ? colors.accent : colors.textSecondary} weight="bold" />,
+          },
+          {
+            value: 'edge',
+            label: 'Rand',
+            icon: (sel: boolean) => <RingIcon size={ICON} color={sel ? colors.accent : colors.textSecondary} />,
+          },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
 
-      {on ? (
-        <SegmentedTabs<FrameTab>
-          height={36}
-          options={[
-            { value: 'background', label: 'Hintergrund', icon: tabIcon },
-            {
-              value: 'outline',
-              label: 'Kontur',
-              icon: (sel: boolean) => <RingIcon size={ICON} color={sel ? colors.accent : colors.textSecondary} />,
-            },
-          ]}
-          value={tab}
-          onChange={setTab}
-        />
-      ) : null}
-
-      {on && tab === 'background' ? (
+      {tab === 'select' ? (
         <ToolRows>
-          <ToolRow label="Farbe">
-            <ColorPanel
-              id="frame-cutout-background"
-              value={background}
-              onSelect={onSelectBackground}
-              allowNone
-              swatches={BACKGROUND_SWATCHES}
-              size={Control.swatch}
-              recent={recentColors}
-              onRemember={onRememberColor}
+          <ToolRow label="Auto">
+            <EditorButton
+              role="switch"
+              selected={on}
+              label="Motiv erkennen"
+              icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
+              onPress={() => onToggle(!on)}
             />
+            {on ? <PeekButton onPeek={onPeek} /> : null}
           </ToolRow>
         </ToolRows>
-      ) : null}
-
-      {on && tab === 'outline' ? (
+      ) : on ? (
         <ToolRows>
-          <ToolRow label="Dicke">
+          <ToolRow label="Kontur">
             <ScrubRuler
               compact
               value={outlinePx}
@@ -138,27 +137,28 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
               onRemember={onRememberColor}
             />
           </ToolRow>
+          <ToolRow label="Grund">
+            <ColorPanel
+              id="frame-cutout-background"
+              value={background}
+              onSelect={onSelectBackground}
+              allowNone
+              none="transparent"
+              slots={6}
+              size={Control.swatch}
+              recent={recentColors}
+              onRemember={onRememberColor}
+            />
+          </ToolRow>
         </ToolRows>
       ) : null}
-
-      {on ? (
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          {error
-            ? error
-            : working
-              ? 'Wird gerade im Bild oben entfernt …'
-              : tab === 'background'
-                ? background
-                  ? 'Diese Farbe füllt den Hintergrund im Sticker.'
-                  : 'Ohne Farbe bleibt der Hintergrund durchsichtig.'
-                : 'Beim Speichern wird jedes Bild freigestellt.'}
-        </Text>
-      ) : null}
+      {status}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap + Control.gap },
+  statusRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm },
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });

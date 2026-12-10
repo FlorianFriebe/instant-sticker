@@ -417,4 +417,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Gelöschte Packs liegen 30 Tage im Mülleimer, nichts ist sofort weg',
     ],
   },
+  {
+    id: 55,
+    date: '2026-12-10',
+    items: [
+      'Freistellen bei Videos sieht jetzt aus wie bei Fotos: „Auswahl“ und „Rand“',
+      'Farbe hinter dem Motiv: deine eigenen Farben, erstes Feld durchsichtig',
+    ],
+  },
 ];
