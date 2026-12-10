@@ -276,6 +276,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
+- `PackFilterBar.tsx` – Filter row of "Packs", like the one on the home tab: kind chips on the left, small round buttons on the right for searching stickers, the order and list or g…
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
 - `PackSelectionBar.tsx` – Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen.
@@ -292,6 +293,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.
 - `index.tsx` – "Packs" tab: switches between the pack list and one pack, with the sticker viewer on top.
+- `packFilter.ts` – "Packs" filter row: which packs show (all, animated, still) and list or grid (pure, tested).
 - `packGridMath.ts` – Size of the sticker tiles when a whole pack (30 places) should fit without scrolling.
 - `packSelection.ts` – Pure helpers for selecting several packs and for the list's card positions.
 - `packSort.ts` – Order of the pack list: last edited first (default), as created, or by name.
@@ -301,6 +303,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
 - `usePackGridFit.ts` – Tablets and wide windows: measures the free space below the pack header so all 30 places of a pack fit as large as possible without scrolling.
+- `usePackLayout.ts` – List or grid in "Packs", kept in the app (default: grid on tablets, list on phones).
 - `usePackPinch.ts` – Phone pack grid: pinch to show fewer, bigger or more, smaller stickers (3 to 6 across).
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
 - `usePackSort.ts` – Chosen order of the pack list, kept in the app (default: last edited first).

@@ -60,6 +60,11 @@ function AppContent() {
     onSharedMedia: editor.openEditor,
     onWatcherChanged: capture.setWatcherRunning,
   });
+  /** Gear on the home and the packs tab. */
+  const openSettings = () => {
+    refreshInboxAndSettings();
+    setSettingsOpen(true);
+  };
   const update = useUpdateCheck();
   const whatsNew = useWhatsNew(showOnboarding);
   const whatsNewOpen = whatsNew.note !== null && !editorMedia;
@@ -167,10 +172,7 @@ function AppContent() {
                   onTextSticker={editor.openTextSticker}
                   onClipboardSticker={editor.openClipboard}
                   onCameraSticker={editor.openCamera}
-                  onOpenSettings={() => {
-                    refreshInboxAndSettings();
-                    setSettingsOpen(true);
-                  }}
+                  onOpenSettings={openSettings}
                   onRefreshInbox={refreshInboxAndSettings}
                   onRemoveInboxItem={capture.removeInboxItem}
                   scrollTopRequest={reselectAt.create}
@@ -197,6 +199,7 @@ function AppContent() {
                   openRequest={widgetSticker}
                   createPackRequest={createPackAt}
                   overviewRequest={reselectAt.packs}
+                  onOpenSettings={openSettings}
                   stickerSources={newStickerSources({
                     onPickFiles: editor.openSystemPicker,
                     onCamera: editor.openCamera,

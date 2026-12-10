@@ -85,6 +85,7 @@ export { Play } from 'phosphor-react-native/src/icons/Play';
 export { Plus } from 'phosphor-react-native/src/icons/Plus';
 export { PlusSquare } from 'phosphor-react-native/src/icons/PlusSquare';
 export { Prohibit } from 'phosphor-react-native/src/icons/Prohibit';
+export { Rows } from 'phosphor-react-native/src/icons/Rows';
 export { Scissors } from 'phosphor-react-native/src/icons/Scissors';
 export { Selection } from 'phosphor-react-native/src/icons/Selection';
 export { ShareNetwork } from 'phosphor-react-native/src/icons/ShareNetwork';

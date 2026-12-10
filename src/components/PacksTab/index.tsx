@@ -24,6 +24,8 @@ import { TrashRow } from './TrashRow';
 import { useTrash } from './useTrash';
 import { sortPacks } from './packSort';
 import { usePackSort } from './usePackSort';
+import { filterPacks, packLayoutFor, type PackKind } from './packFilter';
+import { usePackLayout } from './usePackLayout';
 import { usePacksTab } from './usePacksTab';
 
 interface PacksTabProps {
@@ -53,6 +55,8 @@ interface PacksTabProps {
   overviewRequest?: number | null;
   /** Header "+": the ways to start a new sticker (same sheet as on the home tab). */
   stickerSources: NewStickerSource[];
+  /** Gear in the header: the settings, like on the home tab. */
+  onOpenSettings: () => void;
 }
 
 export const PacksTab: React.FC<PacksTabProps> = ({
@@ -66,6 +70,7 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   createPackRequest = null,
   overviewRequest = null,
   stickerSources,
+  onOpenSettings,
   active = true,
   ...actions
 }) => {
@@ -77,10 +82,14 @@ export const PacksTab: React.FC<PacksTabProps> = ({
   const [folded, setFolded] = useState(false);
   const [trashOpen, setTrashOpen] = useState(false);
   const trash = useTrash(storedPacks, active, () => void actions.onRefresh());
-  const packs = sortPacks(storedPacks, sort);
+  const [kind, setKind] = useState<PackKind>('all');
+  const [layoutChoice, setLayoutChoice] = usePackLayout();
+  const sorted = sortPacks(storedPacks, sort);
+  const packs = filterPacks(sorted, kind);
   const { width, height } = useWindowDimensions();
   const wide = width >= WIDE_WINDOW;
   const across = wide && width > height;
+  const packLayout = packLayoutFor(layoutChoice, wide);
   const state = usePacksTab({
     packs,
     openRequest,
@@ -116,9 +125,14 @@ export const PacksTab: React.FC<PacksTabProps> = ({
       stickerSources={stickerSources}
       sort={sort}
       onSort={setSort}
-      layout={wide && !inCard ? 'grid' : 'list'}
+      layout={inCard ? 'list' : packLayout}
       columns={across ? 3 : 2}
-      cardVariant={inCard ? 'side' : wide ? 'tall' : 'row'}
+      cardVariant={inCard ? 'side' : packLayout === 'grid' ? 'tall' : 'row'}
+      onOpenSettings={onOpenSettings}
+      kind={kind}
+      onKind={setKind}
+      allPacks={sorted}
+      onToggleLayout={() => setLayoutChoice(packLayout === 'grid' ? 'list' : 'grid')}
       currentId={inCard ? (state.activePack?.identifier ?? null) : null}
       inCard={inCard}
       footer={
