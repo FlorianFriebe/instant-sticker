@@ -5,14 +5,14 @@ import { useTheme } from '../../ThemeContext';
 import { Radii } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { TileImage } from './GalleryTile';
-import { tileSource } from './galleryThumbs';
+import { tileSource, type ThumbStore } from './galleryThumbs';
 import type { MorphStore, ZoomView } from './useGalleryZoom';
 import { cellRect, mixRect } from './zoomMorph';
 
 interface GalleryZoomLayerProps {
   store: MorphStore;
   items: readonly GalleryMediaItem[];
-  thumbs: Readonly<Record<string, string>>;
+  thumbs: ThumbStore;
   view: SharedValue<ZoomView>;
   progress: SharedValue<number>;
   active: SharedValue<boolean>;
@@ -60,7 +60,7 @@ export const GalleryZoomLayer: React.FC<GalleryZoomLayerProps> = ({ store, items
               key={item.id}
               index={morph.first + i}
               item={item}
-              source={tileSource(item, thumbs[item.id])}
+              source={tileSource(item, thumbs.get(item.id))}
               baseSize={morph.baseSize}
               view={view}
               progress={progress}

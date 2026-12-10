@@ -2,13 +2,14 @@ import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { GalleryMediaItem } from '../../types';
 import { CELL_PAD, TILE_GAP } from './galleryLayout';
-import { tileSource } from './galleryThumbs';
+import { tileSource, type ThumbStore } from './galleryThumbs';
+import { useThumb } from './useGalleryThumbs';
 import { GalleryTile } from './GalleryTile';
 
 interface GalleryCellProps {
   item: GalleryMediaItem;
-  /** Thumbnail uri from useGalleryThumbs (undefined while loading). */
-  thumb: string | undefined;
+  /** Thumbnails from useGalleryThumbs: the cell listens to its own one only. */
+  thumbs: ThumbStore;
   size: number;
   columns: number;
   pickedNumber: number | null;
@@ -22,12 +23,13 @@ interface GalleryCellProps {
  */
 export const GalleryCell = memo(function GalleryCell({
   item,
-  thumb,
+  thumbs,
   size,
   columns,
   pickedNumber,
   onTap,
 }: GalleryCellProps) {
+  const thumb = useThumb(thumbs, item.id);
   return (
     <View style={[styles.cell, { height: size + TILE_GAP }]}>
       <GalleryTile

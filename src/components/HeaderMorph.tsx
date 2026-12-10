@@ -13,15 +13,23 @@ interface HeaderMorphProps {
 /**
  * One orange header surface behind the main tabs. It stays in place while the
  * pages slide over it and only changes its height with the pager position, so
- * the two headers read as one bar that changes shape (also mid-swipe).
+ * the two headers read as one bar that changes shape (also mid-swipe). The surface keeps one
+ * fixed height and only moves up and down (a transform), so no frame of a swipe needs a new layout.
  */
 export function HeaderMorph({ position, heights }: HeaderMorphProps) {
   const { colors } = useTheme();
+  const tallest = Math.max(...heights);
   const animated = useAnimatedStyle(() => {
     const pages = heights.map((_, i) => i);
-    return { height: interpolate(position.get(), pages, heights as number[], 'clamp') };
+    const shifts = heights.map((h) => h - tallest);
+    return { transform: [{ translateY: interpolate(position.get(), pages, shifts, 'clamp') }] };
   });
-  return <Animated.View pointerEvents="none" style={[styles.surface, { backgroundColor: colors.header }, animated]} />;
+  return (
+    <Animated.View
+      pointerEvents="none"
+      style={[styles.surface, { height: tallest, backgroundColor: colors.header }, animated]}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

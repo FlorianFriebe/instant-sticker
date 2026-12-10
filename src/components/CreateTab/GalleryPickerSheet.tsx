@@ -4,15 +4,15 @@ import { Text } from '../ui/Text';
 import { FolderOpen } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, SheetLayout, Space } from '../../theme';
-import type { LoadedMedia } from '../../types';
+import type { GalleryMediaItem, LoadedMedia } from '../../types';
 import { BottomSheet, SheetModal } from '../ui';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { NoAccessCard } from './NoAccessCard';
 import { GALLERY_COLUMNS, TILE_GAP, tileSizeFor } from './galleryLayout';
-import { tileSource } from './galleryThumbs';
+import { tileSource, type ThumbStore } from './galleryThumbs';
 import { useGallery } from './useGallery';
-import { useGalleryThumbs } from './useGalleryThumbs';
+import { useGalleryThumbs, useThumb } from './useGalleryThumbs';
 
 interface GalleryPickerSheetProps {
   visible: boolean;
@@ -103,20 +103,28 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
             ListFooterComponent={
               g.loadingMore ? <ActivityIndicator color={colors.accent} style={styles.loader} /> : undefined
             }
-            extraData={thumbs}
             renderItem={({ item }) => (
-              <GalleryTile
-                item={item}
-                source={tileSource(item, thumbs[item.id])}
-                size={tileSize}
-                columns={GALLERY_COLUMNS}
-                onPress={() => g.handleTapGalleryItem(item)}
-              />
+              <PickerTile item={item} thumbs={thumbs} size={tileSize} onPress={() => g.handleTapGalleryItem(item)} />
             )}
           />
         </>
       )}
     </BottomSheet>
+  );
+}
+
+interface PickerTileProps {
+  item: GalleryMediaItem;
+  thumbs: ThumbStore;
+  size: number;
+  onPress: () => void;
+}
+
+/** One photo of the picker; redraws by itself when its thumbnail arrives. */
+function PickerTile({ item, thumbs, size, onPress }: PickerTileProps) {
+  const thumb = useThumb(thumbs, item.id);
+  return (
+    <GalleryTile item={item} source={tileSource(item, thumb)} size={size} columns={GALLERY_COLUMNS} onPress={onPress} />
   );
 }
 

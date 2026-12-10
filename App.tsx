@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -28,6 +28,7 @@ import { usePacks } from './src/app/usePacks';
 import { useDriveSync } from './src/app/useDriveSync';
 import { useStickerCatch } from './src/app/useStickerCatch';
 import { useUpdateCheck } from './src/app/useUpdateCheck';
+import { useStableHandlers } from './src/app/useStableHandlers';
 import { useWhatsNew } from './src/whatsNew/useWhatsNew';
 import { TabPager } from './src/motion';
 import { installJsErrorLogging } from './src/native/crashLog';
@@ -95,9 +96,10 @@ function AppContent() {
   );
   useWidgetTabRequests(openTabFromWidget);
 
-  const selectTab = useCallback(
+  // Reloading the packs waits until the pages have finished sliding (TabPager onSettled).
+  const selectTab = useCallback((tab: MainTab) => setActiveTab(tab), []);
+  const onTabSettled = useCallback(
     (tab: MainTab) => {
-      setActiveTab(tab);
       if (tab === 'packs') refreshPacks();
     },
     [refreshPacks]
@@ -113,6 +115,54 @@ function AppContent() {
       if (addToWhatsApp) packs.activatePack(packId);
     },
   });
+
+  // Both main tabs are memoised: with stable callbacks they only redraw when their own data
+  // changes, not on every tab switch or state change up here.
+  const createTabHandlers = useStableHandlers({
+    onSelectMedia: editor.openEditor,
+    onToggleWatcher: capture.toggleWatcher,
+    onOpenSystemPicker: editor.openSystemPicker,
+    onTextSticker: editor.openTextSticker,
+    onClipboardSticker: editor.openClipboard,
+    onCameraSticker: editor.openCamera,
+    onOpenSettings: openSettings,
+    onRefreshInbox: refreshInboxAndSettings,
+    onRemoveInboxItem: capture.removeInboxItem,
+    onClearInbox: capture.clearInbox,
+    onNewPack: () => {
+      setCreatePackAt(Date.now());
+      selectTab('packs');
+    },
+  });
+  const packsTabHandlers = useStableHandlers({
+    onRefresh: refreshPacks,
+    onCreatePack: packs.createPack,
+    onRenamePack: packs.renamePack,
+    onDeletePack: packs.deletePack,
+    onDeleteSticker: packs.deleteSticker,
+    onSetPackTrayIcon: packs.setPackTrayIcon,
+    onActivatePack: packs.activatePack,
+    onNewSticker: editor.newStickerForPack,
+    onAdjustSticker: editor.adjustSticker,
+    onOpenSettings: openSettings,
+    onStartSticker: (packId: string, media: Parameters<typeof editor.openEditor>[0]) => editor.openEditor(media, packId),
+    onPickFiles: editor.openSystemPicker,
+    onCamera: editor.openCamera,
+    onTextOnly: editor.openTextSticker,
+    onClipboard: editor.openClipboard,
+    onGallery: () => selectTab('create'),
+  });
+  const stickerSources = useMemo(
+    () =>
+      newStickerSources({
+        onPickFiles: packsTabHandlers.onPickFiles,
+        onCamera: packsTabHandlers.onCamera,
+        onTextOnly: packsTabHandlers.onTextOnly,
+        onClipboard: packsTabHandlers.onClipboard,
+        onGallery: packsTabHandlers.onGallery,
+      }),
+    [packsTabHandlers]
+  );
 
   // The main view and the Packs tab draw their headers behind the status bar
   // themselves; the editor still gets the top inset from here.
@@ -161,55 +211,37 @@ function AppContent() {
             keys={MAIN_TABS}
             active={activeTab}
             onSelect={selectTab}
+            onSettled={onTabSettled}
             style={styles.body}
             renderBackdrop={(position) => <HeaderMorph position={position} heights={HEADER_HEIGHTS} />}
             renderPage={(tab, isActive) =>
               tab === 'create' ? (
                 <CreateTab
+                  {...createTabHandlers}
                   capturedInbox={capture.capturedInbox}
                   watcherRunning={capture.watcherRunning}
-                  onSelectMedia={(m) => editor.openEditor(m)}
-                  onToggleWatcher={capture.toggleWatcher}
-                  onOpenSystemPicker={editor.openSystemPicker}
-                  onTextSticker={editor.openTextSticker}
-                  onClipboardSticker={editor.openClipboard}
-                  onCameraSticker={editor.openCamera}
-                  onOpenSettings={openSettings}
-                  onRefreshInbox={refreshInboxAndSettings}
-                  onRemoveInboxItem={capture.removeInboxItem}
                   scrollTopRequest={reselectAt.create}
-                  onClearInbox={capture.clearInbox}
-                  onNewPack={() => {
-                    setCreatePackAt(Date.now());
-                    selectTab('packs');
-                  }}
                 />
               ) : (
                 <PacksTab
+                  onRefresh={packsTabHandlers.onRefresh}
+                  onCreatePack={packsTabHandlers.onCreatePack}
+                  onRenamePack={packsTabHandlers.onRenamePack}
+                  onDeletePack={packsTabHandlers.onDeletePack}
+                  onDeleteSticker={packsTabHandlers.onDeleteSticker}
+                  onSetPackTrayIcon={packsTabHandlers.onSetPackTrayIcon}
+                  onActivatePack={packsTabHandlers.onActivatePack}
+                  onNewSticker={packsTabHandlers.onNewSticker}
+                  onAdjustSticker={packsTabHandlers.onAdjustSticker}
+                  onOpenSettings={packsTabHandlers.onOpenSettings}
+                  onStartSticker={packsTabHandlers.onStartSticker}
                   active={isActive}
                   packs={packs.packs}
                   packsLoaded={packs.loaded}
-                  onRefresh={refreshPacks}
-                  onCreatePack={packs.createPack}
-                  onRenamePack={packs.renamePack}
-                  onDeletePack={packs.deletePack}
-                  onDeleteSticker={packs.deleteSticker}
-                  onSetPackTrayIcon={packs.setPackTrayIcon}
-                  onActivatePack={packs.activatePack}
-                  onNewSticker={editor.newStickerForPack}
-                  onAdjustSticker={editor.adjustSticker}
                   openRequest={widgetSticker}
                   createPackRequest={createPackAt}
                   overviewRequest={reselectAt.packs}
-                  onOpenSettings={openSettings}
-                  stickerSources={newStickerSources({
-                    onPickFiles: editor.openSystemPicker,
-                    onCamera: editor.openCamera,
-                    onTextOnly: editor.openTextSticker,
-                    onClipboard: editor.openClipboard,
-                    onGallery: () => selectTab('create'),
-                  })}
-                  onStartSticker={(packId, media) => editor.openEditor(media, packId)}
+                  stickerSources={stickerSources}
                 />
               )
             }

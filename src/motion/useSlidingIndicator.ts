@@ -19,6 +19,8 @@ export interface SlidingIndicator {
   /** Left/right edge in the container, for gestures that drive the indicator. */
   left: SharedValue<number>;
   right: SharedValue<number>;
+  /** 0 until the first item was measured, then 1. */
+  visible: SharedValue<number>;
   /** Measured item layouts in `keys` order (UI-thread copy for gestures). */
   items: SharedValue<ItemLayout[]>;
   /** Spring the indicator to the item `key` (e.g. after a drag was released). */
@@ -92,5 +94,5 @@ export function useSlidingIndicator(keys: readonly string[], activeKey: string):
     transform: [{ translateX: left.get() }],
   }));
 
-  return { onItemLayout, style, left, right, items, settle };
+  return { onItemLayout, style, left, right, visible, items, settle };
 }

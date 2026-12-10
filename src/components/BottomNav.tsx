@@ -4,8 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './ui/Text';
 import { PlusSquare, Stack } from '../icons';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
-import { PressableScale, useDragToSelect, useSlidingIndicator } from '../motion';
+import { PressableScale, SlidingPill, useDragToSelect, useSlidingIndicator } from '../motion';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../theme';
 
@@ -65,10 +64,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onResele
     <View style={styles.bar} pointerEvents="box-none">
       <GestureDetector gesture={drag}>
         <View style={[styles.pill, { backgroundColor: colors.nav }]}>
-          <Animated.View
-            pointerEvents="none"
-            style={[styles.selection, { backgroundColor: colors.accent }, selection.style]}
-          />
+          <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
           {TABS.map(({ id, label, Icon }) => {
             const on = active === id;
             const fg = on ? colors.accentOn : colors.navText;
@@ -114,13 +110,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     elevation: 8,
   },
-  selection: {
-    position: 'absolute',
-    top: PILL_PADDING,
-    left: 0,
-    height: ITEM_HEIGHT,
-    borderRadius: Radii.pill,
-  },
+  selection: { top: PILL_PADDING },
   item: {
     height: ITEM_HEIGHT,
     paddingHorizontal: Space.lg + Space.xs,

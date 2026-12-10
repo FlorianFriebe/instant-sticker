@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { GalleryMediaItem } from '../../types';
-import { nextThumbBatch, type ThumbWindow } from './galleryThumbs';
+import { createThumbStore, nextThumbBatch, type ThumbStore, type ThumbWindow } from './galleryThumbs';
 
 /** Thumbnails asked for in one go: small enough that the screen fills quickly. */
 const BATCH = 24;
@@ -13,10 +13,11 @@ const BEHIND = 48;
  * Small tiles for the gallery grid: Android's own thumbnails, cached as files by the native side.
  * The photos on screen come first, then those just below and above; while the list flies past,
  * nothing is loaded for photos that are already gone. Returns id → file uri ("" = none, the tile
- * falls back to the photo); missing ids are still loading.
+ * falls back to the photo); missing ids are still loading. The uris live in a `ThumbStore`, not in
+ * state: a batch redraws only its own tiles (`useThumb`), never the list or the screen.
  */
 export function useGalleryThumbs(items: GalleryMediaItem[]) {
-  const [thumbs, setThumbs] = useState<Record<string, string>>({});
+  const [store] = useState(createThumbStore);
   const asked = useRef(new Set<string>());
   const alive = useRef(true);
   const running = useRef(false);
@@ -35,18 +36,12 @@ export function useGalleryThumbs(items: GalleryMediaItem[]) {
           batch.map(() => '')
         );
         if (!alive.current) return;
-        setThumbs((prev) => {
-          const next = { ...prev };
-          batch.forEach((it, k) => {
-            next[it.id] = uris[k] ?? '';
-          });
-          return next;
-        });
+        store.set(batch.map((it, k) => [it.id, uris[k] ?? ''] as const));
       }
     } finally {
       running.current = false;
     }
-  }, []);
+  }, [store]);
 
   useEffect(() => {
     alive.current = true;
@@ -70,5 +65,11 @@ export function useGalleryThumbs(items: GalleryMediaItem[]) {
     [pump]
   );
 
-  return { thumbs, onVisible };
+  return { thumbs: store, onVisible };
+}
+
+/** One tile's thumbnail from the store; redraws only that tile when it arrives. */
+export function useThumb(store: ThumbStore, id: string): string | undefined {
+  const subscribe = useCallback((listener: () => void) => store.subscribe(id, listener), [store, id]);
+  return useSyncExternalStore(subscribe, () => store.get(id));
 }

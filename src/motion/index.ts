@@ -9,6 +9,7 @@ export { rubberBand } from './rubberBand';
 export { TabContent } from './TabContent';
 export { TabPager, usePagerGesture } from './TabPager';
 export { useSlidingIndicator } from './useSlidingIndicator';
+export { SlidingPill } from './SlidingPill';
 export { useDragToSelect } from './useDragToSelect';
 export { loadHapticsSetting, useHapticsSetting } from './useHapticsSetting';
 export { useTabDirection } from './useTabDirection';
