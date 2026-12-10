@@ -1,4 +1,4 @@
-/** "Einstellungen": sections render, switches report the new settings, rows call their actions. */
+/** "Einstellungen" (E1): quick tiles and groups on the start page, each row opens its page; pills report the new settings. */
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -13,6 +13,7 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
   const onReplayOnboarding = jest.fn();
   const onShowWhatsNew = jest.fn();
   const onCheckUpdate = jest.fn();
+  const onToggleMagnet = jest.fn();
   await render(
     <GestureHandlerRootView>
     <ThemeProvider>
@@ -27,6 +28,8 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
         onShowWhatsNew={onShowWhatsNew}
         updateCheck={null}
         onCheckUpdate={onCheckUpdate}
+        magnetOn={false}
+        onToggleMagnet={onToggleMagnet}
         driveSync={{
           enabled: false,
           account: null,
@@ -41,22 +44,39 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }) {
     </ThemeProvider>
     </GestureHandlerRootView>
   );
-  return { onClose, onChangeSettings, onAddQuickTile, onReplayOnboarding, onShowWhatsNew, onCheckUpdate };
+  return { onClose, onChangeSettings, onAddQuickTile, onReplayOnboarding, onShowWhatsNew, onCheckUpdate, onToggleMagnet };
 }
 
 describe('SettingsModal', () => {
-  it('shows all sections, Sticker-Magnet first', async () => {
+  it('starts with quick tiles and three groups', async () => {
     await setup();
-    const order = ['STICKER-FANG', 'PACKS', 'EDITOR', 'DESIGN', 'HILFE', 'ÜBER DIE APP'];
+    const order = ['STICKER ERSTELLEN', 'PACKS UND SICHERUNG', 'APP'];
     const labels = screen.getAllByText(/^[A-ZÄÖÜ -]+$/).map((n) => n.props.children as string);
     expect(labels.filter((l) => order.includes(l))).toEqual(order);
-    for (const row of ['Dein Name', 'Alle Packs sichern', 'Speicherplatz', 'Mein Stil', 'Anleitung', 'Datenschutz', 'Version']) {
+    for (const row of ['Sticker-Magnet', 'Mein Stil', 'Editor', 'Google Drive', 'Speicherplatz', 'Hilfe und Info']) {
       expect(screen.getAllByText(row).length).toBeGreaterThan(0);
     }
+    expect(screen.getByLabelText('Magnet aus')).toBeTruthy();
+  });
+
+  it('the Magnet tile switches the Sticker-Magnet', async () => {
+    const { onToggleMagnet } = await setup();
+    await fireEvent.press(screen.getByLabelText('Magnet aus'));
+    expect(onToggleMagnet).toHaveBeenCalledTimes(1);
+  });
+
+  it('a row opens its page and "Zurück" comes back', async () => {
+    const { onClose } = await setup();
+    await fireEvent.press(screen.getByText('Sichern und Wiederherstellen'));
+    expect(screen.getByText('Alle Packs sichern')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Zurück zu den Einstellungen'));
+    expect(screen.getByText('STICKER ERSTELLEN')).toBeTruthy();
+    expect(onClose).not.toHaveBeenCalled();
   });
 
   it('replays the intro, shows the news and checks for updates', async () => {
     const { onReplayOnboarding, onShowWhatsNew, onCheckUpdate } = await setup();
+    await fireEvent.press(screen.getByText('Hilfe und Info'));
     await fireEvent.press(screen.getByText('Einführung ansehen'));
     await fireEvent.press(screen.getByText('Neuigkeiten'));
     await fireEvent.press(screen.getByText('Nach Update suchen'));
@@ -80,15 +100,17 @@ describe('SettingsModal', () => {
 
   it('adds the quick tile', async () => {
     const { onAddQuickTile } = await setup();
+    await fireEvent.press(screen.getByText('Sticker-Magnet'));
     await fireEvent.press(screen.getByText('In Schnellstartleiste legen'));
     expect(onAddQuickTile).toHaveBeenCalledTimes(1);
   });
 
   it('turns "Sofort im Editor öffnen" on', async () => {
     const { onChangeSettings } = await setup({ autoOpenEnabled: false });
+    await fireEvent.press(screen.getByText('Sticker-Magnet'));
     const switches = screen.getAllByRole('switch');
-    // Sticker-Magnet comes first: "Sofort im Editor öffnen" is the first switch.
-    await fireEvent(switches[0]!, 'valueChange', true);
+    // The big Magnet card comes first, then "Sofort im Editor öffnen".
+    await fireEvent.press(switches[1]!);
     expect(onChangeSettings).toHaveBeenCalledWith({ autoOpenEnabled: true });
   });
 });

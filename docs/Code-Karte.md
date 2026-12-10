@@ -344,17 +344,21 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/Settings/`
 
 - `AboutSection.tsx` – Settings section "ÜBER DIE APP": installed version, the news again and "Nach Update suchen".
-- `CatchSection.tsx` – Settings section "STICKER-FANG": open right away, the catch rules and the quick tile.
+- `CatchSection.tsx` – "Sticker-Magnet" page under the big on/off card: open right away, the catch rules and the quick tile.
 - `CornerStartRow.tsx` – Settings row "Neue Sticker starten mit": the rounding a new sticker opens with (Eckig, TikTok, Eigene).
 - `DesignSection.tsx` – Settings section "DESIGN": light/dark/system and the vibration switch.
-- `EditorSection.tsx` – Settings section "EDITOR": "Mein Stil", the rounding new stickers start with, start/end detection and the tablet control side.
+- `EditorSection.tsx` – Settings page "Editor": the rounding new stickers start with, start/end detection and the tablet control side.
 - `HelpSection.tsx` – Settings section "HILFE": replay the intro, the guide in the wiki, the crash report and privacy.
-- `PacksSection.tsx` – Settings section "PACKS": creator name, backup and restore, storage used and emptying the cache.
+- `MagnetCard.tsx` – Big card at the top of the "Sticker-Magnet" page: on/off with one tap, orange while it listens.
+- `PacksSection.tsx` – Settings pages "Sichern und Wiederherstellen" (creator name, backup, restore) and "Speicherplatz" (used, empty the cache).
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
-- `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the orange switch.
+- `QuickTiles.tsx` – Four big tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
+- `SettingsHome.tsx` – Start page of the settings (E1): four quick tiles, then three groups.
+- `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the „An“/„Aus“ pill.
 - `SyncSection.tsx` – Settings section "SYNC": Google-Drive-Sync on/off, account, last sync and "Jetzt abgleichen".
-- `index.tsx` – "Einstellungen": Sticker-Magnet first, then packs, sync, editor, design, help and "Über die App".
+- `index.tsx` – "Einstellungen" (E1): a start page with quick tiles and three groups (`SettingsHome`); each row opens a short page of its own.
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
+- `settingsSummary.ts` – Grey summaries on the settings start page ("An · Express aus · 3 Apps") and the order the "Aussehen" quick tile steps through.
 - `usePublisherName.ts` – Reloads when the settings open; [save] stores the cleaned-up name (empty = back to "Instant Sticker").
 - `useStorageUsage.ts` – "Speicherplatz": measures packs and cache when the settings open and empties the cache on request.
 

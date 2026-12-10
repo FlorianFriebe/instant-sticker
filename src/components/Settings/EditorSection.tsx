@@ -1,6 +1,6 @@
-/** Settings section "EDITOR": "Mein Stil", the rounding new stickers start with, start/end detection and the tablet control side. */
+/** Settings page "Editor": the rounding new stickers start with, start/end detection and the tablet control side. */
 import React from 'react';
-import { ArrowsClockwise, ArrowsLeftRight, CaretRight, Star } from '../../icons';
+import { ArrowsClockwise, ArrowsLeftRight } from '../../icons';
 import { CornerIcon } from '../EditorScreen/ToolIcons';
 import { useCornerStart } from '../EditorScreen/crop/cornerStart';
 import { CornerStartRow } from './CornerStartRow';
@@ -10,13 +10,7 @@ import { useAutoLoopSetting } from '../EditorScreen/trim/autoLoopSetting';
 import { SettingsRow } from '../SettingsRow';
 import { SettingsDivider, SettingsSection, SettingsSwitch } from './SettingsSection';
 
-interface EditorSectionProps {
-  /** A style is saved ("Mein Stil"). */
-  hasStyle: boolean;
-  onOpenMyStyle: () => void;
-}
-
-export const EditorSection: React.FC<EditorSectionProps> = ({ hasStyle, onOpenMyStyle }) => {
+export const EditorSection: React.FC = () => {
   const { colors } = useTheme();
   const iconColor = colors.textPrimary;
   const [autoLoopOn, setAutoLoopOn] = useAutoLoopSetting();
@@ -24,18 +18,6 @@ export const EditorSection: React.FC<EditorSectionProps> = ({ hasStyle, onOpenMy
   const [cornerStart, setCornerStart] = useCornerStart();
   return (
     <SettingsSection label="EDITOR">
-      <SettingsRow
-        icon={<Star size={18} color={iconColor} weight="bold" />}
-        title="Mein Stil"
-        subtitle={
-          hasStyle
-            ? 'Dein gespeicherter Look für neue Sticker. Im Editor über den Stern anwenden.'
-            : 'Noch kein Stil gespeichert. Hier festlegen, im Editor über den Stern anwenden.'
-        }
-        right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
-        onPress={onOpenMyStyle}
-      />
-      <SettingsDivider />
       <CornerStartRow
         icon={<CornerIcon size={18} color={iconColor} />}
         value={cornerStart}

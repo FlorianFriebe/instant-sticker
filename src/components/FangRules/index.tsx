@@ -1,12 +1,13 @@
 /** Sticker-Magnet rules in the settings card: "Express-Magnet" and "Nur bestimmte Apps". */
 import React, { useState } from 'react';
-import { Image, StyleSheet, Switch, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { AppWindow, Lightning, MagnifyingGlass } from '../../icons';
-import { PressableScale, toggleHaptic } from '../../motion';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { SettingsRow } from '../SettingsRow';
+import { SettingsSwitch } from '../Settings/SettingsSection';
 import { AppSearchSheet, useInstalledApps } from './AppSearchSheet';
 import { iconFor, suggestedApps } from './appPickerMath';
 import { toggleApp } from './fangRules';
@@ -29,17 +30,7 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
   const isChosen = (app: string) => rules.apps.some((a) => a.toLowerCase() === app.toLowerCase());
   const toggleOne = (app: string) => update({ apps: toggleApp(rules.apps, app) });
   const divider = <View style={[styles.divider, { backgroundColor: colors.line }]} />;
-  const toggle = (value: boolean, onChange: (v: boolean) => void) => (
-    <Switch
-      value={value}
-      onValueChange={(v) => {
-        toggleHaptic(v);
-        onChange(v);
-      }}
-      trackColor={{ false: colors.segment, true: colors.accent }}
-      thumbColor={Brand.white}
-    />
-  );
+  const toggle = (value: boolean, onChange: (v: boolean) => void) => <SettingsSwitch value={value} onChange={onChange} />;
 
   return (
     <>

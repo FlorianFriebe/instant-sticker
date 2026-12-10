@@ -1,4 +1,4 @@
-/** Settings section "PACKS": creator name, backup and restore, storage used and emptying the cache. */
+/** Settings pages "Sichern und Wiederherstellen" (creator name, backup, restore) and "Speicherplatz" (used, empty the cache). */
 import React from 'react';
 import { Broom, CaretRight, CloudArrowDown, CloudArrowUp, HardDrives } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -14,9 +14,11 @@ interface PacksSectionProps {
   visible: boolean;
   /** Packs were restored from a backup: reload the pack list. */
   onPacksRestored: () => void;
+  /** Which page: "Sichern und Wiederherstellen" or "Speicherplatz". */
+  part: 'backup' | 'storage';
 }
 
-export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRestored }) => {
+export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRestored, part }) => {
   const { colors } = useTheme();
   const iconColor = colors.textPrimary;
   const backup = usePackBackup(onPacksRestored);
@@ -30,6 +32,20 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
       ? `Packs ${formatBytes(storage.usage.packsBytes)} · Zwischenspeicher ${formatBytes(storage.usage.cacheBytes)}.` +
         (storage.freed !== null ? ` ${formatBytes(storage.freed)} frei gemacht.` : ' Tippen leert den Zwischenspeicher, deine Packs bleiben.')
       : 'Wird gemessen …';
+
+  if (part === 'storage') {
+    return (
+      <SettingsSection label="SPEICHER">
+        <SettingsRow
+          icon={<HardDrives size={18} color={iconColor} weight="bold" />}
+          title="Speicherplatz"
+          subtitle={storageSubtitle}
+          right={<Broom size={16} color={colors.textSecondary} weight="bold" />}
+          onPress={storage.clearing || !storage.usage ? undefined : () => void storage.clear()}
+        />
+      </SettingsSection>
+    );
+  }
 
   return (
     <SettingsSection label="PACKS">
@@ -49,14 +65,6 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
         subtitle={backup.busy === 'import' ? 'Wird wiederhergestellt …' : 'Sicherung oder Pack-Datei wählen. Kommt als neue Packs dazu.'}
         right={chevron}
         onPress={backup.busy ? undefined : () => void backup.restore()}
-      />
-      <SettingsDivider />
-      <SettingsRow
-        icon={<HardDrives size={18} color={iconColor} weight="bold" />}
-        title="Speicherplatz"
-        subtitle={storageSubtitle}
-        right={<Broom size={16} color={colors.textSecondary} weight="bold" />}
-        onPress={storage.clearing || !storage.usage ? undefined : () => void storage.clear()}
       />
     </SettingsSection>
   );

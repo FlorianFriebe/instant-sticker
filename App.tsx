@@ -246,6 +246,8 @@ function AppContent() {
         onAddQuickTile={capture.addQuickTile}
         onPacksRestored={refreshPacks}
         driveSync={driveSync}
+        magnetOn={capture.watcherRunning}
+        onToggleMagnet={() => void capture.toggleWatcher()}
         onReplayOnboarding={() => {
           setSettingsOpen(false);
           replayOnboarding();

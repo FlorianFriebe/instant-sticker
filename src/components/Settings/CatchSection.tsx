@@ -1,4 +1,4 @@
-/** Settings section "STICKER-FANG": open right away, the catch rules and the quick tile. */
+/** "Sticker-Magnet" page under the big on/off card: open right away, the catch rules and the quick tile. */
 import React from 'react';
 import { CaretRight, Lightning, SquaresFour } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -18,7 +18,7 @@ export const CatchSection: React.FC<CatchSectionProps> = ({ visible, settings, o
   const { colors } = useTheme();
   const iconColor = colors.textPrimary;
   return (
-    <SettingsSection label="STICKER-FANG">
+    <SettingsSection label="EINSTELLUNGEN">
       <SettingsRow
         icon={<Lightning size={18} color={iconColor} weight="bold" />}
         title="Sofort im Editor öffnen"

@@ -56,6 +56,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Aufgabe | Baustein | Wo |
 | --- | --- | --- |
 | Auswahl, Schalter, Aufklapp-Knopf im Editor | `EditorButton` (eine Knopfform) | `src/components/ui` |
+| An/Aus in den Einstellungen | `SettingsSwitch` (Pille „An“ orange / „Aus“ weiß, kein kleiner Schalter); Seiten der Einstellungen über `SettingsHome` | `src/components/Settings` |
 | Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
 | Elemente auf dem Sticker | `ElementStrip` (× löscht, Kette und Schere daneben) | `EditorScreen/text` |
 | Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
