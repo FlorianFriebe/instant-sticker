@@ -443,4 +443,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-10',
     items: ['Im Pack mit zwei Fingern zoomen: größere oder mehr Sticker nebeneinander'],
   },
+  {
+    id: 59,
+    date: '2026-12-10',
+    items: [
+      'Packs: Zahnrad oben wie auf der Startseite',
+      'Neue Filterleiste: Alle, Animiert, Statisch, dazu Suche, Sortieren, Liste/Raster',
+    ],
+  },
 ];

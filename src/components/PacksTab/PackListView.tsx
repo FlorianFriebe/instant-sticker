@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { ArrowsDownUp, CaretLeft, CaretRight, MagnifyingGlass, Plus, X } from '../../icons';
+import { CaretLeft, CaretRight, GearSix, Plus, X } from '../../icons';
 import type { HandSide } from '../../app/handSide';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
@@ -26,7 +26,9 @@ import { EmptyPacks } from './EmptyPacks';
 import { SkeletonPackCards } from '../ui/Skeleton';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
+import { PackFilterBar } from './PackFilterBar';
 import { PackSortSheet } from './PackSortSheet';
+import { emptyFilterText, type PackKind } from './packFilter';
 import type { PackSort } from './packSort';
 import { PackSelectionBar } from './PackSelectionBar';
 import { packsLabel } from './packSelection';
@@ -79,6 +81,14 @@ interface PackListViewProps {
    * with a button that folds it away (instead of the orange "Packs" header).
    */
   inCard?: { onFold: () => void; side: HandSide };
+  /** Gear in the header, like on the home tab. */
+  onOpenSettings: () => void;
+  /** Filter row: which kind of packs shows (the list comes filtered already). */
+  kind: PackKind;
+  onKind: (kind: PackKind) => void;
+  /** All packs before the kind filter (search and sort buttons depend on them). */
+  allPacks: StickerPackInfo[];
+  onToggleLayout: () => void;
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({
@@ -98,6 +108,11 @@ export const PackListView: React.FC<PackListViewProps> = ({
   columns = 2,
   inCard,
   footer,
+  onOpenSettings,
+  kind,
+  onKind,
+  allPacks,
+  onToggleLayout,
 }) => {
   const { colors } = useTheme();
   const [sorting, setSorting] = useState(false);
@@ -184,33 +199,22 @@ export const PackListView: React.FC<PackListViewProps> = ({
               icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
             />
             <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
-            {packs.length > 1 ? (
-              <GlassButton
-                onAccent
-                size={ICON_BTN}
-                accessibilityLabel="Packs sortieren"
-                onPress={() => setSorting(true)}
-                icon={<ArrowsDownUp size={ICON_SIZE} color={colors.headerText} weight="regular" />}
-              />
-            ) : null}
-            {packs.some((p) => p.realStickerCount > 0) ? (
-              <GlassButton
-                onAccent
-                size={ICON_BTN}
-                accessibilityLabel="Sticker suchen"
-                onPress={() => setSearching(true)}
-                icon={<MagnifyingGlass size={ICON_SIZE} color={colors.headerText} weight="regular" />}
-              />
-            ) : null}
+            <GlassButton
+              onAccent
+              size={ICON_BTN}
+              accessibilityLabel="Einstellungen"
+              onPress={onOpenSettings}
+              icon={<GearSix size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+            />
           </>
         )}
       </View>
 
-      {!loaded && packs.length === 0 ? (
+      {!loaded && allPacks.length === 0 ? (
         <View style={styles.list}>
           <SkeletonPackCards count={SKELETON_CARDS} />
         </View>
-      ) : packs.length === 0 ? (
+      ) : allPacks.length === 0 ? (
         <View>
           <EmptyPacks onCreate={state.openCreating} />
           <View style={styles.list}>{footer}</View>
@@ -236,6 +240,19 @@ export const PackListView: React.FC<PackListViewProps> = ({
               />
             }
           >
+            {inCard ? null : (
+              <PackFilterBar
+                kind={kind}
+                onKind={onKind}
+                onSearch={allPacks.some((p) => p.realStickerCount > 0) ? () => setSearching(true) : undefined}
+                onSort={allPacks.length > 1 ? () => setSorting(true) : undefined}
+                layout={layout}
+                onToggleLayout={onToggleLayout}
+              />
+            )}
+            {packs.length === 0 ? (
+              <Text style={[styles.emptyFilter, { color: colors.textSecondary }]}>{emptyFilterText(kind)}</Text>
+            ) : null}
             {/* A new pack pops in (C6); a deleted one shrinks away and the rest move up (C4). */}
             <LayoutAnimationConfig skipEntering>
               {packs.map((pack) => (
@@ -384,6 +401,7 @@ const styles = StyleSheet.create({
   },
   cardTitle: { flex: 1, fontFamily: Fonts.bold, fontSize: FontSize.lg },
   hidden: { display: 'none' },
+  emptyFilter: { width: '100%', textAlign: 'center', fontFamily: Fonts.medium, fontSize: FontSize.md, paddingVertical: Space.xl },
   title: {
     flex: 1,
     marginLeft: Space.xs,

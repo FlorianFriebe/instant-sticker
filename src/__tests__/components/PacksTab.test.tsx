@@ -49,6 +49,7 @@ async function renderTab(
           onStartSticker={noop}
           onAdjustSticker={noop}
           stickerSources={[]}
+          onOpenSettings={noop}
           createPackRequest={createPackRequest}
         />
       </ThemeProvider>
@@ -61,6 +62,25 @@ describe('Packs tab', () => {
     await renderTab([pack('a', 'Katzen', 5), pack('b', 'Memes', 12)]);
     expect(await screen.findByText('Katzen')).toBeTruthy();
     expect(screen.getByText('Memes')).toBeTruthy();
+  });
+
+  it('filters animated and still packs with the chips', async () => {
+    const moving = { ...pack('b', 'Memes', 2), animated: true };
+    await renderTab([pack('a', 'Katzen', 3), moving]);
+    await fireEvent.press(await screen.findByText('Animiert'));
+    expect(screen.queryByText('Katzen')).toBeNull();
+    expect(screen.getByText('Memes')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Statisch'));
+    expect(screen.getByText('Katzen')).toBeTruthy();
+    expect(screen.queryByText('Memes')).toBeNull();
+  });
+
+  it('has the gear and the filter buttons', async () => {
+    await renderTab([pack('a', 'Katzen', 3), pack('b', 'Memes', 2)]);
+    expect(await screen.findByLabelText('Einstellungen')).toBeTruthy();
+    expect(screen.getByLabelText('Sticker suchen')).toBeTruthy();
+    expect(screen.getByLabelText('Packs sortieren')).toBeTruthy();
+    expect(screen.getByLabelText(/^Als (Raster|Liste) zeigen$/)).toBeTruthy();
   });
 
   it('opens a pack and goes back to the list', async () => {
