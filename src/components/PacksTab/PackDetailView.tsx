@@ -1,6 +1,7 @@
 /** One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers. */
 import React, { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { Text } from '../ui/Text';
 import { CaretLeft, Check, CheckSquare, PencilSimple, ShareNetwork, Stack } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -21,6 +22,7 @@ import { UNDO_MS } from './usePendingDelete';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 import { usePackGridFit } from './usePackGridFit';
+import { usePackPinch } from './usePackPinch';
 import { useReorder } from './useReorder';
 import { useStickerActions } from './useStickerActions';
 
@@ -59,6 +61,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const { colors } = useTheme();
   const [picking, setPicking] = useState(false);
   const gridFit = usePackGridFit();
+  // Phones: pinch the grid for bigger or smaller stickers (tablets fit the whole pack).
+  const zoom = usePackPinch(gridFit.fit == null);
   const actions = useStickerActions({
     pack,
     onRefresh,
@@ -192,8 +196,10 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 </Text>
               )}
             </View>
+            <GestureDetector gesture={zoom.pinch}>
             <View onLayout={gridFit.onGridLayout}>
               <StickerGrid
+                columns={zoom.columns}
                 stickers={realStickers}
                 multiSelectMode={multiSelectMode}
                 selectedFileNames={selectedFileNames}
@@ -203,6 +209,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 fit={gridFit.fit}
               />
             </View>
+            </GestureDetector>
           </>
         )}
       </ScrollView>

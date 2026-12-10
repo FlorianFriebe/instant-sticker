@@ -23,3 +23,18 @@ export function fitGrid(width: number, height: number, gap: number, count = PACK
   }
   return best && best.tile >= MIN_FIT_TILE ? best : null;
 }
+
+/** Phone pack grid: columns a pinch can choose, and where it starts. */
+export const PACK_COLUMNS = { min: 3, max: 6, start: 4 } as const;
+/** Pinch scale (relative to the last step) that moves the grid one column. */
+export const PACK_PINCH_STEP = 1.25;
+
+/**
+ * Columns after a pinch that has grown to `scale` since the last step: spreading the fingers
+ * (bigger stickers) takes a column away, pinching adds one, within PACK_COLUMNS.
+ */
+export function pinchColumns(columns: number, scale: number): number {
+  if (scale >= PACK_PINCH_STEP) return Math.max(PACK_COLUMNS.min, columns - 1);
+  if (scale <= 1 / PACK_PINCH_STEP) return Math.min(PACK_COLUMNS.max, columns + 1);
+  return columns;
+}
