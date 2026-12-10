@@ -1,13 +1,14 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../icons';
+import { ArrowArcLeft, ArrowArcRight, House, Star } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';
 
 interface EditorTopBarProps {
-  onBack: () => void;
+  /** Home: asks "Bearbeitung verlassen?" before the editor closes. */
+  onHome: () => void;
   onDone: () => void;
   canUndo: boolean;
   canRedo: boolean;
@@ -15,15 +16,15 @@ interface EditorTopBarProps {
   onRedo: () => void;
   /** Star: "Mein Stil" menu. */
   onStyle: () => void;
-  /** Left-handed (tablet upright): back on the right, the star on the left. */
+  /** Left-handed (tablet upright): home on the right, the star on the left. */
   mirrored?: boolean;
-  /** Tablet upright: undo and "Weiter" sit at the bottom of the sheet; only back and the star stay here. */
+  /** Tablet upright: undo and "Weiter" sit at the bottom of the sheet; only home and the star stay here. */
   slim?: boolean;
 }
 
-/** Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below. */
+/** Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below. */
 export const EditorTopBar: React.FC<EditorTopBarProps> = ({
-  onBack,
+  onHome,
   onDone,
   canUndo,
   canRedo,
@@ -48,9 +49,9 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
     <View style={[styles.bar, mirrored && styles.mirrored]}>
       <View style={styles.left}>
         <GlassButton
-          icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-          onPress={onBack}
-          accessibilityLabel="Zurück"
+          icon={<House size={20} color={colors.textPrimary} weight="bold" />}
+          onPress={onHome}
+          accessibilityLabel="Bearbeitung verlassen"
           size={44}
           style={{ backgroundColor: colors.card }}
         />

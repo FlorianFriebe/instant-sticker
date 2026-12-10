@@ -401,4 +401,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Emojis und Bilder unter „Sticker“ scrollst du jetzt nach unten',
     ],
   },
+  {
+    id: 53,
+    date: '2026-12-10',
+    items: [
+      'Im Editor oben links jetzt ein Haus statt des Pfeils',
+      'Vor dem Verlassen fragt der Editor immer „Bearbeitung verlassen?“',
+    ],
+  },
 ];

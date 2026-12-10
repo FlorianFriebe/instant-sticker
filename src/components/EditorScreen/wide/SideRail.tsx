@@ -4,7 +4,7 @@
  */
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowArcLeft, ArrowArcRight, CaretLeft, House, Star } from '../../../icons';
+import { ArrowArcLeft, ArrowArcRight, House, Star } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
@@ -18,8 +18,7 @@ interface SideRailProps {
   mode: EditorMode;
   modes: EditorMode[];
   onSelectMode: (mode: EditorMode) => void;
-  onBack: () => void;
-  /** "Startseite": asks "Sticker verwerfen?" like pressing back again and again. */
+  /** Home: always asks "Bearbeitung verlassen?" before the editor closes. */
   onHome: () => void;
   onStyle: () => void;
   canUndo: boolean;
@@ -74,7 +73,6 @@ export function SideRail(p: SideRailProps) {
   const { colors } = useTheme();
   return (
     <View style={[styles.rail, { backgroundColor: colors.sheet }]}>
-      <RailButton label="Zurück" icon={(c) => <CaretLeft size={ICON} color={c} weight="bold" />} onPress={p.onBack} />
       <RailButton label="Startseite" icon={(c) => <House size={ICON} color={c} weight="bold" />} onPress={p.onHome} />
       <RailButton label="Mein Stil" icon={(c) => <Star size={ICON} color={c} weight="bold" />} onPress={p.onStyle} />
       <View style={[styles.line, { backgroundColor: colors.line }]} />

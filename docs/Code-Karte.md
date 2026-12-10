@@ -109,7 +109,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditorCanvas.tsx` – The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges.
 - `EditorExportModal.tsx` – The 512×512 preview and save sheet of the editor, wired to the export state.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
-- `EditorTopBar.tsx` – Back, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
+- `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
 - `ToolDial.tsx` – Row of round tool buttons, each with its name and current value.
 - `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon) and the "Schere" switch (ScissorIcon, plain or crossed out).
@@ -118,7 +118,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
 - `index.tsx` – Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow.
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
-- `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Sticker verwerfen?" before leaving (the preview is a Modal and handles back itself).
+- `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" before leaving (the preview is a Modal and handles back itself).
 - `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
 - `useEditorSource.ts` – The picture the editor works on.
 - `useStickerExport.ts` – State of the 512×512 preview sheet: rendering, target pack, emoji, saving.
@@ -307,7 +307,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/PreviewExportModal/`
 
-- `DiscardDialog.tsx` – "Sticker verwerfen?" before leaving the preview with the home button.
+- `DiscardDialog.tsx` – "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving the preview with the home button.
 - `EmojiPicker.tsx` – Emoji tag that WhatsApp uses for sticker search; suggestions from the text come first.
 - `ExportProgressContent.tsx` – Step 1 of the save sheet: the sticker inside a ring that shows real progress.
 - `PackCard.tsx` – Selectable pack tile: 2×2 mosaic of its first stickers, name and count.

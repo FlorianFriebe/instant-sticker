@@ -13,16 +13,22 @@ interface DiscardDialogProps {
   onCancel: () => void;
   /** Line under the title; defaults to the preview's "to the main screen" text. */
   message?: string;
+  /** Title; defaults to "Sticker verwerfen?". */
+  title?: string;
+  /** Label of the orange button; defaults to "Verwerfen". */
+  discardLabel?: string;
 }
 
 const ICON = 64;
 
-/** "Sticker verwerfen?" before leaving the preview with the home button. */
+/** "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving the preview with the home button. */
 export const DiscardDialog: React.FC<DiscardDialogProps> = ({
   visible,
   onDiscard,
   onCancel,
   message = 'Du gehst zur Startseite. Der Sticker wird nicht gespeichert.',
+  title = 'Sticker verwerfen?',
+  discardLabel = 'Verwerfen',
 }) => {
   const { colors } = useTheme();
   return (
@@ -39,12 +45,12 @@ export const DiscardDialog: React.FC<DiscardDialogProps> = ({
           <View style={styles.icon}>
             <House size={30} color={colors.accent} />
           </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker verwerfen?</Text>
+          <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
           <Text style={[styles.text, { color: colors.textSecondary }]}>
             {message}
           </Text>
           <View style={styles.actions}>
-            <Button label="Verwerfen" onPress={onDiscard} />
+            <Button label={discardLabel} onPress={onDiscard} />
             <Button label="Weiter bearbeiten" variant="secondary" onPress={onCancel} />
           </View>
         </View>
