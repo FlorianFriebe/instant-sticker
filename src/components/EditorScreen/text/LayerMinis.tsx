@@ -40,17 +40,19 @@ export function TextMini({
           onPress={onAdd}
         />
       </View>
-      <ColorPanel
-        id="mini-text-color"
-        value={color}
-        onSelect={(hex) => {
-          if (hex) onSelectColor(hex);
-        }}
-        slots={QUICK}
-        size={Control.swatch}
-        recent={recentColors}
-        onRemember={onRememberColor}
-      />
+      <View style={styles.row}>
+        <ColorPanel
+          id="mini-text-color"
+          value={color}
+          onSelect={(hex) => {
+            if (hex) onSelectColor(hex);
+          }}
+          slots={QUICK}
+          size={Control.swatch}
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+      </View>
     </View>
   );
 }
@@ -79,17 +81,19 @@ export function PenMini({
         accessibilityLabel="Stiftdicke"
       />
       </View>
-      <ColorPanel
-        id="mini-pen-color"
-        value={color}
-        onSelect={(hex) => {
-          if (hex) onSelectColor(hex);
-        }}
-        slots={QUICK}
-        size={Control.swatch}
-        recent={recentColors}
-        onRemember={onRememberColor}
-      />
+      <View style={styles.row}>
+        <ColorPanel
+          id="mini-pen-color"
+          value={color}
+          onSelect={(hex) => {
+            if (hex) onSelectColor(hex);
+          }}
+          slots={QUICK}
+          size={Control.swatch}
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+      </View>
     </View>
   );
 }

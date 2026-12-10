@@ -55,7 +55,7 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
         <View style={[styles.card, bigFills ? styles.big : null, { backgroundColor: colors.toolCard }]}>
           <View style={styles.head}>{head(tab, colors.accent)}</View>
           {/* Rows below each other inside the card, also upright where the sheet has two columns. */}
-          <View style={bigFills ? styles.body : null}>
+          <View style={bigFills ? [styles.body, tab !== 'sticker' && styles.middle] : null}>
             <OneColumn>{bodies[tab]}</OneColumn>
           </View>
         </View>
@@ -89,6 +89,8 @@ const styles = StyleSheet.create({
   column: { flex: 1, gap: Space.md },
   columnOwn: { gap: Space.md },
   bottom: { justifyContent: 'flex-end' },
+  // Upright the card is taller than Text or Stift need: their rows stand in its middle.
+  middle: { justifyContent: 'center' },
   minis: { width: MINI_WIDTH, gap: Space.md },
   minisRow: { flexDirection: 'row', gap: Space.md },
   mini: { flex: 1, paddingHorizontal: Space.sm },
