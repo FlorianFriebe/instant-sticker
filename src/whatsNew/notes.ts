@@ -556,4 +556,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Plus und Einstellungen sitzen auf dem Tablet ganz am Rand',
     ],
   },
+  {
+    id: 73,
+    date: '2026-12-10',
+    items: ['Tablet: untere Leiste Erstellen/Packs liegt nicht mehr unter der Taskleiste'],
+  },
 ];

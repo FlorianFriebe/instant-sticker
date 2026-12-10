@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BOTTOM_NAV_SPACE, BottomNav, MAIN_TABS, type MainTab } from './src/components/BottomNav';
+import { BOTTOM_NAV_SPACE, BottomNav, MAIN_TABS, type MainTab, useBottomBarLift } from './src/components/BottomNav';
 import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
@@ -45,6 +45,7 @@ const HEADER_HEIGHTS = MAIN_TABS.map((tab) => (tab === 'create' ? MAIN_HEADER_HE
 function AppContent() {
   const { colors, isDark } = useTheme();
   const [activeTab, setActiveTab] = useState<MainTab>('create');
+  const navLift = useBottomBarLift();
   const [settingsOpen, setSettingsOpen] = useState(false);
 
   const packs = usePacks();
@@ -154,7 +155,8 @@ function AppContent() {
           onActivatePack={packs.activatePack}
         />
       ) : (
-        <View style={styles.shell}>
+        // Above a tablet's taskbar the tabs and the nav end where the taskbar starts.
+        <View style={[styles.shell, { marginBottom: navLift }]}>
           <TabPager
             keys={MAIN_TABS}
             active={activeTab}
