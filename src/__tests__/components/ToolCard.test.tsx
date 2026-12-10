@@ -1,0 +1,43 @@
+/** 17a/b (10.12.): on the tablet every part of a tool tab stands in its own card; phones keep the dial. */
+import { describe, expect, it } from '@jest/globals';
+import { render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { ControlSizeProvider } from '../../components/ui/controlSize';
+import { ToolCard, ToolCardGrid } from '../../components/ui/ToolCard';
+import { Text } from '../../components/ui/Text';
+import { ThemeProvider } from '../../ThemeContext';
+
+function show(cards: boolean) {
+  return render(
+    <GestureHandlerRootView>
+      <ThemeProvider>
+        <ControlSizeProvider wide={cards} columns={cards ? 2 : 1} cards={cards}>
+          <ToolCardGrid>
+            <ToolCard title="Rundung" value="12 %">
+              <Text>Regler A</Text>
+            </ToolCard>
+            <ToolCard title="Kontur" value="Aus">
+              <Text>Regler B</Text>
+            </ToolCard>
+          </ToolCardGrid>
+        </ControlSizeProvider>
+      </ThemeProvider>
+    </GestureHandlerRootView>
+  );
+}
+
+describe('ToolCard', () => {
+  it('shows name and value of every card on the tablet', async () => {
+    await show(true);
+    expect(screen.getByText('Rundung')).toBeTruthy();
+    expect(screen.getByText('12 %')).toBeTruthy();
+    expect(screen.getByText('Kontur')).toBeTruthy();
+    expect(screen.getByText('Regler B')).toBeTruthy();
+  });
+
+  it('shows only the content on phones', async () => {
+    await show(false);
+    expect(screen.queryByText('Rundung')).toBeNull();
+    expect(screen.getByText('Regler A')).toBeTruthy();
+  });
+});

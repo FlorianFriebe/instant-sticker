@@ -526,4 +526,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Rechts alle Sticker groß, Zurück schrumpft das Pack in seine Karte',
     ],
   },
+  {
+    id: 69,
+    date: '2026-12-10',
+    items: [
+      'Tablet hochkant: jede Einstellung in einer eigenen Karte, alles offen',
+      'Look zeigt Helligkeit, Kontrast und Sättigung auf einmal',
+    ],
+  },
 ];

@@ -13,6 +13,7 @@ export { SheetModal } from './SheetModal';
 export { StickerTile } from './StickerTile';
 export { Toast } from './Toast';
 export { ToolRow, ToolRows } from './ToolRow';
+export { ToolCard, ToolCardGrid } from './ToolCard';
 export { Confetti } from './Confetti';
 export { RollingNumber } from './RollingNumber';
 export { buttonsColumn, contentColumn } from './contentColumn';

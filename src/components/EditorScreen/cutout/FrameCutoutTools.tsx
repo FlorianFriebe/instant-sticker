@@ -10,7 +10,8 @@ import { Text } from '../../ui/Text';
 import { Selection, Sparkle } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Space } from '../../../theme';
-import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
+import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
+import { useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { CUTOUT_OUTLINE_RULER } from '../editorOptions';
 import { RingIcon } from '../ToolIcons';
@@ -57,6 +58,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
 }) => {
   const { colors } = useTheme();
   const [tab, setTab] = useState<FrameTab>('select');
+  const cards = useToolCards();
   const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
 
   let status: React.ReactNode = null;
@@ -69,31 +71,11 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
         <Text style={[styles.hint, { color: colors.textSecondary }]}>Motiv wird erkannt …</Text>
       </View>
     );
-  } else if (!on && tab === 'edge') {
+  } else if (!on && (tab === 'edge' || cards)) {
     status = <Text style={[styles.hint, { color: colors.textSecondary }]}>Erst unter „Auswahl“ das Motiv wählen.</Text>;
   }
 
-  return (
-    <View style={styles.stack}>
-      <SegmentedTabs<FrameTab>
-        height={36}
-        options={[
-          {
-            value: 'select',
-            label: 'Auswahl',
-            icon: (sel: boolean) => <Selection size={ICON} color={sel ? colors.accent : colors.textSecondary} weight="bold" />,
-          },
-          {
-            value: 'edge',
-            label: 'Rand',
-            icon: (sel: boolean) => <RingIcon size={ICON} color={sel ? colors.accent : colors.textSecondary} />,
-          },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-
-      {tab === 'select' ? (
+  const selection = (
         <ToolRows>
           <ToolRow label="Auto">
             <EditorButton
@@ -106,7 +88,8 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
             {on ? <PeekButton onPeek={onPeek} /> : null}
           </ToolRow>
         </ToolRows>
-      ) : on ? (
+  );
+  const edge = on ? (
         <ToolRows>
           <ToolRow label="Kontur">
             <ScrubRuler
@@ -151,7 +134,44 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
             />
           </ToolRow>
         </ToolRows>
-      ) : null}
+  ) : null;
+
+  // Tablet: Auswahl and Rand as two cards side by side.
+  if (cards) {
+    return (
+      <ToolCardGrid>
+        <ToolCard title="Auswahl" icon={(c) => <Selection size={ICON} color={c} weight="bold" />}>
+          {selection}
+          {error || (on && working) ? status : null}
+        </ToolCard>
+        <ToolCard title="Rand" icon={(c) => <RingIcon size={ICON} color={c} />}>
+          {edge ?? (error ? null : status)}
+        </ToolCard>
+      </ToolCardGrid>
+    );
+  }
+
+  return (
+    <View style={styles.stack}>
+      <SegmentedTabs<FrameTab>
+        height={36}
+        options={[
+          {
+            value: 'select',
+            label: 'Auswahl',
+            icon: (sel: boolean) => <Selection size={ICON} color={sel ? colors.accent : colors.textSecondary} weight="bold" />,
+          },
+          {
+            value: 'edge',
+            label: 'Rand',
+            icon: (sel: boolean) => <RingIcon size={ICON} color={sel ? colors.accent : colors.textSecondary} />,
+          },
+        ]}
+        value={tab}
+        onChange={setTab}
+      />
+
+      {tab === 'select' ? selection : edge}
       {status}
     </View>
   );

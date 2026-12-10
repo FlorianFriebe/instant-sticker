@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
 import { Control, Space } from '../../../theme';
 import type { AspectLock, NormalizedCrop } from '../../../types';
-import { ScrubRuler, ToolRow, ToolRows } from '../../ui';
+import { ScrubRuler, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
+import { useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { BORDER_RULER } from '../editorOptions';
 import { CornerTools } from './CornerTools';
@@ -60,6 +61,7 @@ const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
  * thickness and the colour, like the outlines in Text and Freistellen.
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
+  const cards = useToolCards();
   const formatValue =
     p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
   const items: DialItem<CropTool>[] = [
@@ -78,65 +80,82 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={ICON} color={c} /> },
   ];
 
+  const parts: Record<CropTool, React.ReactNode> = {
+    format: (
+      <FormatTiles
+        aspectLock={p.aspectLock}
+        crop={p.crop}
+        customAspect={p.customAspect}
+        onChangeCustomAspect={p.onChangeCustomAspect}
+        onSelectAspect={p.onSelectAspect}
+        onAutoCrop={p.onAutoCrop}
+        onFull={() => p.onApplyPreset(FULL_PRESET)}
+      />
+    ),
+    turn: p.turn ? (
+      <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} tilt={p.turn.tilt} />
+    ) : null,
+    corner: (
+      <CornerTools
+        percent={Math.round(p.cornerRadiusRatio * 1000) / 10}
+        onChange={(v) => p.onChangeCorner(v / 100)}
+        own={p.cornerOwn}
+        onFollowOwn={p.onFollowCornerOwn}
+        onSaveOwn={p.onSaveCornerOwn}
+      />
+    ),
+    border: (
+      <ToolRows>
+        <ToolRow label="Dicke">
+          <ScrubRuler
+            compact
+            value={p.borderWidthPx}
+            min={BORDER_RULER.min}
+            max={BORDER_RULER.max}
+            step={BORDER_RULER.step}
+            stops={BORDER_RULER.stops}
+            resetValue={BORDER_RULER.onDefault}
+            onChange={p.onChangeBorderWidth}
+            format={(v) => `${v} px`}
+            accessibilityLabel="Dicke der Kontur"
+          />
+        </ToolRow>
+        <ToolRow label="Farbe">
+          <ColorPanel
+            id="border"
+            value={p.borderColor}
+            onSelect={(hex) => {
+              if (!hex) return;
+              p.onSelectBorderColor(hex);
+              if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
+            }}
+            slots={7}
+            size={Control.swatch}
+            recent={p.recentColors}
+            onRemember={p.onRememberColor}
+          />
+        </ToolRow>
+      </ToolRows>
+    ),
+  };
+
+  // Tablet: every tool in its own card, all at once.
+  if (cards) {
+    return (
+      <ToolCardGrid>
+        {items.map((it) => (
+          <ToolCard key={it.key} title={it.label} value={it.value} icon={it.icon}>
+            {parts[it.key]}
+          </ToolCard>
+        ))}
+      </ToolCardGrid>
+    );
+  }
+
   return (
     <View style={styles.stack}>
       <ToolDial items={items} active={p.tool} onSelect={p.onSelectTool} />
-      {p.tool === 'format' ? (
-        <FormatTiles
-          aspectLock={p.aspectLock}
-          crop={p.crop}
-          customAspect={p.customAspect}
-          onChangeCustomAspect={p.onChangeCustomAspect}
-          onSelectAspect={p.onSelectAspect}
-          onAutoCrop={p.onAutoCrop}
-          onFull={() => p.onApplyPreset(FULL_PRESET)}
-        />
-      ) : null}
-      {p.tool === 'turn' && p.turn ? (
-        <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} tilt={p.turn.tilt} />
-      ) : null}
-      {p.tool === 'corner' ? (
-        <CornerTools
-          percent={Math.round(p.cornerRadiusRatio * 1000) / 10}
-          onChange={(v) => p.onChangeCorner(v / 100)}
-          own={p.cornerOwn}
-          onFollowOwn={p.onFollowCornerOwn}
-          onSaveOwn={p.onSaveCornerOwn}
-        />
-      ) : null}
-      {p.tool === 'border' ? (
-        <ToolRows>
-          <ToolRow label="Dicke">
-            <ScrubRuler
-              compact
-              value={p.borderWidthPx}
-              min={BORDER_RULER.min}
-              max={BORDER_RULER.max}
-              step={BORDER_RULER.step}
-              stops={BORDER_RULER.stops}
-              resetValue={BORDER_RULER.onDefault}
-              onChange={p.onChangeBorderWidth}
-              format={(v) => `${v} px`}
-              accessibilityLabel="Dicke der Kontur"
-            />
-          </ToolRow>
-          <ToolRow label="Farbe">
-            <ColorPanel
-              id="border"
-              value={p.borderColor}
-              onSelect={(hex) => {
-                if (!hex) return;
-                p.onSelectBorderColor(hex);
-                if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
-              }}
-              slots={7}
-              size={Control.swatch}
-              recent={p.recentColors}
-              onRemember={p.onRememberColor}
-            />
-          </ToolRow>
-        </ToolRows>
-      ) : null}
+      {parts[p.tool]}
     </View>
   );
 };

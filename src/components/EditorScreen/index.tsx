@@ -230,7 +230,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           }
         >
           {wide.frame === 'tall' ? (
-            <ControlSizeProvider wide columns={2}>
+            <ControlSizeProvider wide columns={2} cards>
               {tools}
             </ControlSizeProvider>
           ) : (
