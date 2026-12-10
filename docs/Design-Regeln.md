@@ -166,7 +166,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   der Innenkante, halb über dem Bild: nach außen ziehen schiebt die Leiste sichtbar mit (ab einem Drittel klappt sie ein),
   tippen klappt ein und aus, auf die andere Seite ziehen tauscht die Seite. Eingeklappt schwebt nur der Reiter
   `SideLayout.foldedInset` vom Rand über dem Bild. Beim Tippen eines Textes klappt sie von selbst ein. In der Leiste über
-  „Mein Stil“ das Haus: fragt „Sticker verwerfen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
+  „Mein Stil“ das Haus: fragt „Bearbeitung verlassen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
 - **Chat-Vorschau** (nur Tablet): ein echter Chat-Ausschnitt (Kopf mit Name, Nachricht vom Gegenüber, dein Sticker
@@ -192,7 +192,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - Jede Ebene, die sich öffnet (Sheet, Menü, Auswahlmodus, Editor, Pack-Detail, Einstellungen),
   meldet sich mit `useBackLayer(offen, schließen)` an.
 - Zurück schließt immer nur die oberste Ebene. Auf der Startseite geht die App in den Hintergrund.
-- Editor mit Änderungen fragt vorher „Sticker verwerfen?“.
+- Der Editor hat oben links das Haus statt eines Pfeils; Haus und Zurück fragen immer „Bearbeitung verlassen?“.
 
 ## 6 · Texte
 

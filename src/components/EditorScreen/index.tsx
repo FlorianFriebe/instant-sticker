@@ -141,7 +141,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             mode={s.mode}
             modes={modes}
             onSelectMode={s.setMode}
-            onBack={onBack}
             onHome={back.confirm}
             onStyle={s.myStyle.openMenu}
             canUndo={s.history.canUndo}
@@ -156,7 +155,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       ) : (
         <>
           <EditorTopBar
-            onBack={onBack}
+            onHome={back.confirm}
             onDone={ex.openPreview}
             canUndo={s.history.canUndo}
             canRedo={s.history.canRedo}
@@ -249,7 +248,9 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         visible={back.confirmVisible}
         onCancel={back.cancel}
         onDiscard={back.discard}
-        message="Der Editor wird geschlossen. Der Sticker wird nicht gespeichert."
+        title="Bearbeitung verlassen?"
+        message="Deine Änderungen an diesem Sticker gehen verloren."
+        discardLabel="Verlassen"
       />
     </View>
   );
