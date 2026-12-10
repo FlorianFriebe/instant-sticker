@@ -123,6 +123,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     />
   ) : null;
 
+  const side = wide.frame === 'side';
   const canvas = (
     <EditorCanvas
       s={s}
@@ -136,10 +137,24 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
 
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
-      {wide.frame === 'side' ? (
-        // Tablet across: image and one side panel with everything on the control side.
-        <View style={styles.row}>
-          {wide.side === 'right' && <View style={[styles.canvasArea, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{canvas}</View>}
+      {/* One tree for every frame: rotating or moving the panel never remounts the picture
+          (a remount reloads the video and every layer). Across, the panel's side comes from the row direction. */}
+      <View style={side ? [styles.row, wide.side === 'left' && styles.rowLeft] : styles.column}>
+        {side ? null : (
+          <EditorTopBar
+            onHome={back.confirm}
+            onDone={ex.openPreview}
+            canUndo={s.history.canUndo}
+            canRedo={s.history.canRedo}
+            onUndo={s.history.undo}
+            onRedo={s.history.redo}
+            onStyle={s.myStyle.openMenu}
+            mirrored={wide.frame === 'tall' && wide.side === 'left'}
+            slim={wide.frame === 'tall'}
+          />
+        )}
+        <View style={[styles.canvasArea, side && { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{canvas}</View>
+        {side ? (
           <SidePanel
             side={wide.side}
             collapsed={!wide.panelOpen}
@@ -162,24 +177,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           >
             {tools}
           </SidePanel>
-          {wide.side === 'left' && <View style={[styles.canvasArea, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{canvas}</View>}
-        </View>
-      ) : (
-        <>
-          <EditorTopBar
-            onHome={back.confirm}
-            onDone={ex.openPreview}
-            canUndo={s.history.canUndo}
-            canRedo={s.history.canRedo}
-            onUndo={s.history.undo}
-            onRedo={s.history.redo}
-            onStyle={s.myStyle.openMenu}
-            mirrored={wide.frame === 'tall' && wide.side === 'left'}
-            slim={wide.frame === 'tall'}
-          />
-          {canvas}
-        </>
-      )}
+        ) : null}
+      </View>
 
       {wide.frame !== 'side' && (
         <ToolSheet
@@ -274,5 +273,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   row: { flex: 1, flexDirection: 'row' },
+  rowLeft: { flexDirection: 'row-reverse' },
+  column: { flex: 1 },
   canvasArea: { flex: 1 },
 });
