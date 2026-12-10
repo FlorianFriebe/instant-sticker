@@ -31,12 +31,15 @@ export function modeFace(mode: EditorMode, layerTab?: LayerTab): { Glyph: Icon; 
   return { Glyph: MODE_ICONS[mode], label: modeLabel(mode) };
 }
 
-/** Three small dots: which of Text / Stift / Sticker is showing. */
-export function LayerDots({ tab, active }: { tab: LayerTab; active: boolean }) {
+/**
+ * Three small dots: which of Text / Stift / Sticker is showing. In the tab bar a row under the
+ * icon; `side` (tablet tab rail) stacks them at the right edge of the icon's pill.
+ */
+export function LayerDots({ tab, active, side = false }: { tab: LayerTab; active: boolean; side?: boolean }) {
   const { colors } = useTheme();
   const at = layerIndex(tab);
   return (
-    <View style={styles.dots}>
+    <View style={side ? styles.dotsSide : styles.dots}>
       {LAYER_TABS.map((t, i) => (
         <View
           key={t}
@@ -61,6 +64,7 @@ const PILL_WIDTH = 52;
 const PILL_HEIGHT = 30;
 /** Dots for Text / Stift / Sticker. */
 const DOT = 4;
+const DOT_GAP = 2;
 
 /**
  * Editor tabs at the top of the sheet: equal cells with an icon over a small name. One
@@ -139,7 +143,8 @@ const styles = StyleSheet.create({
     flexBasis: 0,
     minWidth: 0,
     alignItems: 'center',
-    gap: Space.xxs,
+    // Room for the Text / Stift / Sticker dots between icon and word, the same in every tab.
+    gap: DOT + DOT_GAP * 2,
     paddingTop: Space.xxs,
   },
   iconBox: { width: PILL_WIDTH, height: PILL_HEIGHT, alignItems: 'center', justifyContent: 'center' },
@@ -151,8 +156,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   pill: { width: PILL_WIDTH, height: PILL_HEIGHT, borderRadius: Radii.pill },
-  // Sits over the right edge of the pill so the tab keeps the height of the others.
+  // A row right under the icon's pill, in the gap above the word (every tab has that gap).
   dots: {
+    position: 'absolute',
+    top: Space.xxs + PILL_HEIGHT + DOT_GAP,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    gap: DOT_GAP,
+  },
+  // Rail: over the right edge of the pill, so the tab keeps the height of the others.
+  dotsSide: {
     position: 'absolute',
     top: Space.xxs + (PILL_HEIGHT - DOT * 3 - 2) / 2,
     right: Space.xs,

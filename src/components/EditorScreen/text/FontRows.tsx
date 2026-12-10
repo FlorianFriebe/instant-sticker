@@ -28,9 +28,11 @@ interface FontRowsProps {
   onChange: (patch: Partial<MemeTextStyle>) => void;
   /** Tablet: control at the end of the "Stil" row (the Kontur ruler). */
   trailing?: React.ReactNode;
+  /** B I U S AA as squares (room for `trailing`). */
+  squareToggles?: boolean;
 }
 
-export function FontRows({ textStyle, onChange, trailing }: FontRowsProps) {
+export function FontRows({ textStyle, onChange, trailing, squareToggles = false }: FontRowsProps) {
   return (
     <>
       <ToolRow label="Schrift">
@@ -51,6 +53,7 @@ export function FontRows({ textStyle, onChange, trailing }: FontRowsProps) {
             key={t.key}
             label={t.label}
             role="switch"
+            square={squareToggles}
             selected={textStyle[t.key]}
             labelStyle={TOGGLE_LOOK[t.key]}
             accessibilityLabel={t.a11y}

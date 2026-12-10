@@ -106,7 +106,13 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
           />
         </View>
       ) : (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+        <ScrollView
+          horizontal
+          // Only as tall as the chips (a ScrollView grows by default and pushed the grid down).
+          style={styles.chipStrip}
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.chips}
+        >
           <EditorButton
             square
             accessibilityLabel="Sticker suchen"
@@ -177,6 +183,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.md,
   },
   input: { flex: 1, padding: 0, fontFamily: Fonts.medium, fontSize: FontSize.md },
+  chipStrip: { flexGrow: 0, flexShrink: 0 },
   chips: { gap: Control.gap },
   count: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
   // At least the two rows it had before (tablet side panel has no fixed height).

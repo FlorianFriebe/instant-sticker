@@ -91,7 +91,7 @@ export function SideRail(p: SideRailProps) {
             <RailButton
               key={m}
               label={label}
-              badge={m === 'text' && p.layerTab ? <LayerDots tab={p.layerTab} active={m === p.mode} /> : undefined}
+              badge={m === 'text' && p.layerTab ? <LayerDots side tab={p.layerTab} active={m === p.mode} /> : undefined}
               showLabel
               active={m === p.mode}
               icon={(c) => <Glyph size={ICON} color={m === p.mode ? colors.accent : c} weight="bold" />}

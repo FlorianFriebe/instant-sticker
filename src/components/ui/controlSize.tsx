@@ -17,25 +17,35 @@ interface ControlLayout {
   stacked: boolean;
   /** Tablet: settings grouped in cards (`ToolCard`), every sub-tab at once. */
   cards: boolean;
+  /** Tablet across: the narrower side panel (one column of cards). */
+  across: boolean;
 }
 
-const ControlContext = createContext<ControlLayout>({ size: Control, columns: 1, stacked: false, cards: false });
+const ControlContext = createContext<ControlLayout>({
+  size: Control,
+  columns: 1,
+  stacked: false,
+  cards: false,
+  across: false,
+});
 
 export function ControlSizeProvider({
   wide,
   columns = 1,
   stacked = false,
   cards = false,
+  across = false,
   children,
 }: {
   wide: boolean;
   columns?: 1 | 2;
   stacked?: boolean;
   cards?: boolean;
+  across?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <ControlContext.Provider value={{ size: wide ? WideControl : Control, columns, stacked: stacked || cards, cards }}>
+    <ControlContext.Provider value={{ size: wide ? WideControl : Control, columns, stacked: stacked || cards, cards, across }}>
       {children}
     </ControlContext.Provider>
   );
@@ -49,6 +59,11 @@ export function useStackedTabs(): boolean {
 /** True in the tablet editor: settings stand in cards (see ToolCard). */
 export function useToolCards(): boolean {
   return useContext(ControlContext).cards;
+}
+
+/** True in the side panel of the tablet editor (across): less width than upright. */
+export function useSidePanel(): boolean {
+  return useContext(ControlContext).across;
 }
 
 /** Current control sizes (`Control` or `WideControl`). */

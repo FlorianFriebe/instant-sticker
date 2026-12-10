@@ -30,24 +30,29 @@ export function TextMini({
 }: ColorProps & { canAdd: boolean; onAdd: () => void; color: string; onSelectColor: (hex: string) => void }) {
   return (
     <View style={styles.stack}>
-      <EditorButton
-        label="Text"
-        disabled={!canAdd}
-        icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
-        accessibilityLabel="Text hinzufügen"
-        onPress={onAdd}
-      />
-      <ColorPanel
-        id="mini-text-color"
-        value={color}
-        onSelect={(hex) => {
-          if (hex) onSelectColor(hex);
-        }}
-        slots={QUICK}
-        size={Control.swatch}
-        recent={recentColors}
-        onRemember={onRememberColor}
-      />
+      {/* Grows sideways: in the column itself it would get no height and slide over the title. */}
+      <View style={styles.row}>
+        <EditorButton
+          label="Text"
+          disabled={!canAdd}
+          icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
+          accessibilityLabel="Text hinzufügen"
+          onPress={onAdd}
+        />
+      </View>
+      <View style={styles.row}>
+        <ColorPanel
+          id="mini-text-color"
+          value={color}
+          onSelect={(hex) => {
+            if (hex) onSelectColor(hex);
+          }}
+          slots={QUICK}
+          size={Control.swatch}
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+      </View>
     </View>
   );
 }
@@ -62,6 +67,7 @@ export function PenMini({
 }: ColorProps & { size: number; onChangeSize: (v: number) => void; color: string; onSelectColor: (hex: string) => void }) {
   return (
     <View style={styles.stack}>
+      <View style={styles.row}>
       <ScrubRuler
         compact
         value={size}
@@ -74,17 +80,20 @@ export function PenMini({
         format={(v) => `${v} px`}
         accessibilityLabel="Stiftdicke"
       />
-      <ColorPanel
-        id="mini-pen-color"
-        value={color}
-        onSelect={(hex) => {
-          if (hex) onSelectColor(hex);
-        }}
-        slots={QUICK}
-        size={Control.swatch}
-        recent={recentColors}
-        onRemember={onRememberColor}
-      />
+      </View>
+      <View style={styles.row}>
+        <ColorPanel
+          id="mini-pen-color"
+          value={color}
+          onSelect={(hex) => {
+            if (hex) onSelectColor(hex);
+          }}
+          slots={QUICK}
+          size={Control.swatch}
+          recent={recentColors}
+          onRemember={onRememberColor}
+        />
+      </View>
     </View>
   );
 }

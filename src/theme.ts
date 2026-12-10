@@ -89,8 +89,6 @@ export const ContentLayout = {
   buttonsMaxWidth: 400,
   /** Widest a dialog card gets; centred. */
   dialogMaxWidth: 400,
-  /** Widest the row of header buttons gets on the main tabs; centred. */
-  headerMaxWidth: 480,
 } as const;
 
 /** Tablet side panel: the vertical handle on its inner edge (src/components/ui/SideHandle). */
@@ -174,8 +172,6 @@ export const WideEditor = {
   columnWidth: 464,
   /** Upright: every tab's tool area is this tall (cards for every part), so switching tabs never jumps. */
   sheetToolsHeight: 344,
-  /** Sticker in the chat preview: about its size in a phone chat. */
-  chatSticker: 150,
 } as const;
 
 /** Font sizes in use across the app (dp). */

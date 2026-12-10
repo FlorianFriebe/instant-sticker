@@ -4,7 +4,7 @@ import { ArrowClockwise, Crop } from '../../../icons';
 import { Control, Space } from '../../../theme';
 import type { AspectLock, NormalizedCrop } from '../../../types';
 import { ScrubRuler, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
-import { useToolCards } from '../../ui/controlSize';
+import { useSidePanel, useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { BORDER_RULER } from '../editorOptions';
 import { CornerTools } from './CornerTools';
@@ -62,6 +62,9 @@ const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
   const cards = useToolCards();
+  // Upright the cards stand in two columns: room for fewer colour fields beside the pipette.
+  const sidePanel = useSidePanel();
+  const narrowCard = cards && !sidePanel;
   const formatValue =
     p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
   const items: DialItem<CropTool>[] = [
@@ -129,7 +132,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
               p.onSelectBorderColor(hex);
               if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
             }}
-            slots={7}
+            slots={narrowCard ? 5 : 7}
             size={Control.swatch}
             recent={p.recentColors}
             onRemember={p.onRememberColor}

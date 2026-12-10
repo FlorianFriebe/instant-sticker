@@ -22,11 +22,12 @@ interface ToolCardProps {
 export function ToolCard({ title, icon, value, children }: ToolCardProps) {
   const { colors } = useTheme();
   const cards = useToolCards();
-  // Upright (two columns) the cards stretch to fill the fixed sheet; across they keep their height.
+  // Upright (two columns) the cards stretch to fill the fixed sheet; across they keep their height
+  // and sit a little tighter, so four cards fit below each other in the side panel.
   const grow = useControlColumns() === 2;
   if (!cards) return <>{children}</>;
   return (
-    <View style={[styles.card, grow && styles.grow, { backgroundColor: colors.toolCard }]}>
+    <View style={[styles.card, grow ? styles.grow : styles.dense, { backgroundColor: colors.toolCard }]}>
       <View style={styles.head}>
         {icon ? icon(colors.accent) : null}
         <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
@@ -66,9 +67,10 @@ export function ToolCardGrid({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   grid: { flex: 1, flexDirection: 'row', gap: Space.md },
   col: { flex: 1, minWidth: 0, gap: Space.md },
-  list: { gap: Space.md },
+  list: { gap: Space.sm },
   card: { borderRadius: Radii.lg, padding: Space.md, gap: Control.rowGap },
   grow: { flexGrow: 1 },
+  dense: { paddingVertical: Space.sm, gap: Space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.md },
   value: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },

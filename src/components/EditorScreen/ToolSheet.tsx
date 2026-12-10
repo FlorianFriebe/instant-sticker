@@ -31,8 +31,6 @@ interface ToolSheetProps {
   direction: number;
   /** Height of every tab's tools (default `EditorLayout.toolsHeight`; tablet upright its own). */
   toolsHeight?: number;
-  /** Shown at the right end of the handle strip (tablet: "Vorschau"). */
-  accessory?: React.ReactNode;
   /** Below the tools (tablet upright: undo and "Weiter"). */
   footer?: React.ReactNode;
   children: React.ReactNode;
@@ -55,7 +53,6 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   onToolsHeight,
   direction,
   toolsHeight = EditorLayout.toolsHeight,
-  accessory,
   footer,
   children,
 }) => {
@@ -110,7 +107,6 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
               <View style={[styles.handle, { backgroundColor: colors.handle }]} />
             </View>
           </GestureDetector>
-          {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
           <ModeBar
             mode={mode}
             onSelectMode={(m) => {
@@ -162,7 +158,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  accessory: { position: 'absolute', top: -Space.xs, right: 0 },
   handle: {
     width: SheetLayout.handleWidth,
     height: SheetLayout.handleHeight,

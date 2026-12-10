@@ -181,16 +181,15 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   „Mein Stil“ das Haus: fragt „Bearbeitung verlassen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
-- **Chat-Vorschau** (nur Tablet): ein echter Chat-Ausschnitt (Kopf mit Name, Nachricht vom Gegenüber, dein Sticker
-  als gesendete Nachricht mit Uhrzeit und Häkchen), Sticker in Handy-Chat-Größe; quer oben in der Leiste, beim Text-Tab
-  kompakt ohne Kopf und Nachricht, hochkant über den Knopf „Vorschau“ als schwebendes Fenster, das erst × oder Wischen
-  schließt. Animierte Sticker laufen erst, wenn alle Bilder geladen sind (alle gestapelt, nur das aktuelle sichtbar).
-- **Niedriges Fenster** (unter 480 dp): einzige Ausnahme, in der die Werkzeuge scrollen dürfen.
+- **Keine Chat-Vorschau** im Editor (Flori 10.12.: entfernt, auch der Knopf „Vorschau“). Wie der Sticker wirklich
+  aussieht, zeigt erst „Weiter“.
+- **Seitenleiste quer:** die Karten stehen unten und dürfen nur scrollen, wenn sie nicht hineinpassen (niedriges
+  Fenster, Splitscreen, große Systemschrift). Sie überlappen und schneiden nie ab.
 - **Sheets** sind höchstens `SheetLayout.maxWidth` (560 dp) breit und stehen unten mittig.
 - **Breite Seiten** ohne Raster (Einstellungen, Mein Stil, Onboarding, Pack empfangen) stehen in einer Spalte von
   höchstens 640 dp in der Mitte (`contentColumn`), große Knöpfe höchstens 400 dp (`buttonsColumn`), Dialog-Karten
-  höchstens 400 dp (`ContentLayout.dialogMaxWidth`). Die Knöpfe oben in Galerie und Packs bleiben als Gruppe in der
-  Mitte (`ContentLayout.headerMaxWidth`), statt sich über die Breite zu ziehen.
+  höchstens 400 dp (`ContentLayout.dialogMaxWidth`). Die runden Knöpfe oben in Galerie und Packs sitzen auch auf dem
+  Tablet ganz links und rechts am Rand; nur die Sticker-Magnet-Pille bleibt höchstens 400 dp breit in der Mitte.
 - **Galerie** quer 4–12 Spalten (Start 7), hochkant 3–8 (Start 4); beim Drehen bleibt die Kachelgröße.
 - **Packs** starten auf der Übersicht großer Karten mit 3×3-Vorschau (quer drei, hochkant zwei je Reihe). Ein Pack wächst
   aus seiner Karte und schrumpft beim Zurück wieder hinein; die Übersicht bleibt darunter geladen. Quer zeigt ein offenes

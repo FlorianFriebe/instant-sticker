@@ -547,4 +547,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-10',
     items: ['Tablet quer: breitere Spalte rechts mit denselben Karten wie hochkant'],
   },
+  {
+    id: 72,
+    date: '2026-12-10',
+    items: [
+      'Tablet: Karten überlappen nicht mehr und werden nicht mehr abgeschnitten',
+      'Chat-Vorschau im Editor entfernt, Punkte stehen jetzt unter dem Text-Icon',
+      'Plus und Einstellungen sitzen auf dem Tablet ganz am Rand',
+    ],
+  },
 ];

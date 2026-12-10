@@ -56,7 +56,14 @@ export function ElementStrip({
   const empty = elements.length === 0;
 
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      horizontal
+      // Only as tall as its chips: a ScrollView grows by default and took half the tab.
+      style={styles.strip}
+      showsHorizontalScrollIndicator={false}
+      contentContainerStyle={styles.row}
+      keyboardShouldPersistTaps="handled"
+    >
       {elements.map((el) => {
         const on = isSel(el);
         const key = el.kind === 'line' ? `line-${el.index}` : el.id;
@@ -147,6 +154,7 @@ export function ElementStrip({
 }
 
 const styles = StyleSheet.create({
+  strip: { flexGrow: 0, flexShrink: 0 },
   row: { gap: Control.gap, alignItems: 'center' },
   chip: {
     height: Control.chipHeight,

@@ -15,7 +15,7 @@ import type { HandSide } from '../../app/handSide';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { ContentLayout, Fonts, FontSize, HeaderLayout, Space } from '../../theme';
+import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
@@ -388,10 +388,7 @@ const styles = StyleSheet.create({
     paddingBottom: Space.lg,
     // As tall as the home header, so the orange bar keeps its size between tabs.
     minHeight: PACKS_HEADER_HEIGHT,
-    // Wide screens: the buttons stay together in the middle instead of stretching.
-    width: '100%',
-    maxWidth: ContentLayout.headerMaxWidth,
-    alignSelf: 'center',
+    // Wide screens too: the buttons sit at the left and right edge of the screen.
   },
   cardHeader: {
     flexDirection: 'row',
