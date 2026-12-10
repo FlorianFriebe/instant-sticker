@@ -276,7 +276,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
-- `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): dark tray at the bottom of an open pack while stickers are selected.
+- `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same width and shape); "Fertig" brings the action bar back.
 - `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp.
 - `PackDeleteDialog.tsx` – "Pack löschen?" in the app's own dialog style (system alerts got lost after the pack menu closed).
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
@@ -287,10 +287,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackInfoColumn.tsx` – Tablet (P2): the open pack like an album.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
-- `PackMoveLayer.tsx` – The open pack's "Auf ein Pack ziehen" layer: the dark tray above the action bar and the lifted sticker.
+- `PackMoveLayer.tsx` – The open pack's move layer: the dark "Auf ein Pack ziehen" tray (in the action bar's place) and the lifted sticker.
 - `PackSelectionBar.tsx` – Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen.
 - `PackSortSheet.tsx` – Sheet behind the sort button of the pack list: last edited first, as created, or by name.
-- `PlaceBar.tsx` – "Sortieren": tells where to tap and offers "Ans Ende" and "Abbrechen".
 - `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
 - `StickerActionBar.tsx` – Dark bar with the sticker actions (action mode and full-screen view): Teilen, Kopieren, Bearbeiten (Editor), Löschen.
 - `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects.
@@ -307,7 +306,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `packMoveMath.ts` – "Auf ein Pack ziehen" (pure, tested): which packs can take the stickers, how many rows the dark tray shows, its pages, and which tile or tray target lies und…
 - `packSelection.ts` – Pure helpers for selecting several packs and for the list's card positions.
 - `packSort.ts` – Order of the pack list: last edited first (default), as created, or by name.
-- `reorderMath.ts` – "Reihenfolge": moves `moving` (in their current order) in front of `target`, or to the end when `target` is null.
+- `reorderMath.ts` – Dragging stickers inside the open pack (pure, tested): the order while the finger moves, and which place in the grid lies under it.
 - `sharedStyles.ts` – Layout shared by the pack list, pack detail and edit views.
 - `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
 - `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
@@ -315,15 +314,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
 - `usePackGridFit.ts` – Tablets and wide windows: measures the free space below the pack header so all 30 places of a pack fit as large as possible without scrolling.
 - `usePackLayout.ts` – List or grid in "Packs", kept in the app (default: grid on tablets, list on phones).
-- `usePackMove.ts` – Everything "Auf ein Pack ziehen" needs in the open pack: targets, tray rows, moving and the drag.
+- `usePackMove.ts` – Moving stickers in the open pack: dragging to a new place, and "Auf ein Pack ziehen" (targets, tray rows, the drag).
 - `usePackPinch.ts` – Phone pack grid: pinch to show fewer, bigger or more, smaller stickers (3 to 6 across).
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
 - `usePackSort.ts` – Chosen order of the pack list, kept in the app (default: last edited first).
 - `usePacksTab.ts` – All state and actions of the Packs tab (list view + pack detail view).
 - `usePendingDelete.ts` – Deletes stickers with a delay so the user can undo.
-- `useReorder.ts` – "Sortieren": after picking stickers in the action mode, the next tap on a sticker puts them in front of it ("Ans Ende" puts them last).
 - `useStickerActions.ts` – Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust.
-- `useStickerDrag.ts` – Long press on a sticker of the open pack and drag it (with the other selected ones) onto the "Auf ein Pack ziehen" tray.
+- `useStickerDrag.ts` – Long press on a sticker of the open pack and drag it (with the other selected ones): over the grid the others glide aside and it lands where it is released (…
 - `useTrash.ts` – [packs] changing (something was deleted, or the sync brought it back) reloads the trash.
 
 ### `src/components/PreviewExportModal/`

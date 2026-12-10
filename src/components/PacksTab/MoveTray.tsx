@@ -1,5 +1,6 @@
 /**
- * "Auf ein Pack ziehen" (D2): dark tray at the bottom of an open pack while stickers are selected.
+ * "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same
+ * width and shape); "Fertig" brings the action bar back.
  * "+ Neu" and every other pack as small mosaics; drop stickers on one (or tap it) to move them.
  * The handle on its top edge sets 1, 2 or 3 rows (snaps past half a row, a flick = one step);
  * in every size the packs page sideways, dots show the page and the next page peeks in.
@@ -33,9 +34,11 @@ interface MoveTrayProps {
   /** Page to show (auto-paging while a sticker hovers at the edge). */
   page: number;
   onPage: (page: number) => void;
+  /** "Fertig": closes the tray, back to the action bar. */
+  onClose: () => void;
 }
 
-export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutInfo, page, onPage }: MoveTrayProps) {
+export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutInfo, page, onPage, onClose }: MoveTrayProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const [handleOn, setHandleOn] = useState(false);
@@ -132,7 +135,12 @@ export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutIn
           <View style={[styles.handle, { backgroundColor: handleOn ? colors.accent : colors.textSecondary }]} />
         </View>
       </GestureDetector>
-      <Text style={[styles.title, { color: Brand.white }]}>Auf ein Pack ziehen</Text>
+      <View style={styles.titleRow}>
+        <Text style={[styles.title, { color: Brand.white }]}>Auf ein Pack ziehen</Text>
+        <PressableScale onPress={onClose} hitSlop={Space.sm} accessibilityRole="button" accessibilityLabel="Fertig">
+          <Text style={[styles.done, { color: colors.accent }]}>Fertig</Text>
+        </PressableScale>
+      </View>
       <View ref={pagesRef} onLayout={onLayout} collapsable={false}>
         <ScrollView
           ref={scrollRef}
@@ -174,10 +182,12 @@ export function MoveTray({ targets, rows, onRows, hover, onPressSlot, onLayoutIn
 }
 
 const styles = StyleSheet.create({
-  tray: { borderRadius: Radii.card, paddingHorizontal: Space.md, paddingBottom: Space.sm, overflow: 'hidden' },
+  tray: { borderRadius: Radii.sheet, paddingHorizontal: Space.md, paddingBottom: Space.sm, overflow: 'hidden', elevation: 8 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Space.xs },
   handleArea: { alignItems: 'center', paddingVertical: Space.sm },
   handle: { width: 36, height: 4, borderRadius: Radii.pill },
-  title: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, marginBottom: Space.xs },
+  title: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  done: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   page: { flexDirection: 'column' },
   row: { flexDirection: 'row' },
   cell: { width: TRAY_CELL_W, height: TRAY_CELL_H, alignItems: 'center', gap: Space.xxs },

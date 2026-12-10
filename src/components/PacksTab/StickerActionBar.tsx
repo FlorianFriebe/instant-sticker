@@ -8,14 +8,14 @@ import { PressableScale, barIn, barOut } from '../../motion';
 import Animated from 'react-native-reanimated';
 
 interface StickerActionBarProps {
-  /** Number of stickers the actions apply to; 0 shows a hint instead. */
+  /** Number of stickers the actions apply to (at least 1; with none the bar is not shown). */
   count: number;
   onShare: () => void;
   onCopy: () => void;
   /** Only for one sticker: open it in the editor again. */
   onEdit?: () => void;
   onDelete: () => void;
-  /** "Sortieren": pick where the selected stickers go. */
+  /** "Sortieren": opens the "Auf ein Pack ziehen" tray in the bar's place. */
   onSort?: () => void;
   style?: StyleProp<ViewStyle>;
 }
@@ -35,13 +35,6 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   style,
 }) => {
   const { colors } = useTheme();
-  if (count === 0) {
-    return (
-      <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav }, style]}>
-        <Text style={[styles.hint, { color: colors.navText }]}>Sticker antippen, um sie auszuwählen</Text>
-      </Animated.View>
-    );
-  }
   const single = count === 1;
   const actions: { key: string; label: string; icon: React.ReactNode; onPress: () => void; danger?: boolean }[] = [
     { key: 'share', label: 'Teilen', icon: <ShareNetwork size={22} color={Brand.white} />, onPress: onShare },
@@ -102,5 +95,4 @@ const styles = StyleSheet.create({
     paddingVertical: Space.sm,
   },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
-  hint: { flex: 1, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: FontSize.md },
 });
