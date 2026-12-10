@@ -15,23 +15,27 @@ interface ControlLayout {
   columns: 1 | 2;
   /** Sub-tabs below each other instead of a tab switch. */
   stacked: boolean;
+  /** Tablet: settings grouped in cards (`ToolCard`), every sub-tab at once. */
+  cards: boolean;
 }
 
-const ControlContext = createContext<ControlLayout>({ size: Control, columns: 1, stacked: false });
+const ControlContext = createContext<ControlLayout>({ size: Control, columns: 1, stacked: false, cards: false });
 
 export function ControlSizeProvider({
   wide,
   columns = 1,
   stacked = false,
+  cards = false,
   children,
 }: {
   wide: boolean;
   columns?: 1 | 2;
   stacked?: boolean;
+  cards?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <ControlContext.Provider value={{ size: wide ? WideControl : Control, columns, stacked }}>
+    <ControlContext.Provider value={{ size: wide ? WideControl : Control, columns, stacked: stacked || cards, cards }}>
       {children}
     </ControlContext.Provider>
   );
@@ -42,6 +46,11 @@ export function useStackedTabs(): boolean {
   return useContext(ControlContext).stacked;
 }
 
+/** True in the tablet editor: settings stand in cards (see ToolCard). */
+export function useToolCards(): boolean {
+  return useContext(ControlContext).cards;
+}
+
 /** Current control sizes (`Control` or `WideControl`). */
 export function useControl(): ControlSize {
   return useContext(ControlContext).size;
@@ -50,4 +59,10 @@ export function useControl(): ControlSize {
 /** Columns for the rows of a tool tab. */
 export function useControlColumns(): 1 | 2 {
   return useContext(ControlContext).columns;
+}
+
+/** Inside a tool card: rows stand in one column even when the sheet has two. */
+export function OneColumn({ children }: { children: React.ReactNode }) {
+  const layout = useContext(ControlContext);
+  return <ControlContext.Provider value={{ ...layout, columns: 1 }}>{children}</ControlContext.Provider>;
 }

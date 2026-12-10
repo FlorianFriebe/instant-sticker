@@ -74,6 +74,8 @@ export interface ThemeColors {
   viewer: string;
   /** Editor buttons (`EditorButton`, compact ruler track, colour row). */
   control: string;
+  /** Tablet editor: the light card that groups one setting's rows (`ToolCard`). */
+  toolCard: string;
   /** Selected editor button and its text. */
   controlOn: string;
   controlOnText: string;
@@ -123,6 +125,7 @@ export const LightColors: ThemeColors = {
   accentSurface: 'rgba(255, 97, 23, 0.12)',
   viewer: 'rgba(12, 12, 12, 0.94)',
   control: Brand.grey,
+  toolCard: '#F6F6F6',
   controlOn: Brand.anthracite,
   controlOnText: Brand.white,
   selection: Brand.orange,
@@ -170,6 +173,7 @@ export const DarkColors: ThemeColors = {
   accentSurface: 'rgba(255, 97, 23, 0.16)',
   viewer: 'rgba(8, 8, 8, 0.96)',
   control: '#2E2E2E',
+  toolCard: '#282828',
   controlOn: '#F2F2F2',
   controlOnText: '#141414',
   selection: Brand.orange,

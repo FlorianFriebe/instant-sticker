@@ -6,8 +6,8 @@ import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { Playback } from '../../../types';
-import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow, ToolRows } from '../../ui';
-import { useStackedTabs } from '../../ui/controlSize';
+import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
+import { useStackedTabs, useToolCards } from '../../ui/controlSize';
 import { SectionTitle } from '../../ui/SectionTitle';
 import { formatSpeed, formatTime } from '../crop/editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
@@ -56,6 +56,7 @@ const FPS_LABEL = '30 fps';
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
   const stacked = useStackedTabs();
+  const cards = useToolCards();
   const showStrip = p.durationMs > 500;
   const cut = (edge: TrimEdge) => {
     const at = p.parkedMs;
@@ -191,6 +192,36 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
     </>
   );
 
+  // Tablet upright: timeline on top, Tempo and Abspielen as cards side by side, Standbild below.
+  if (cards) {
+    return (
+      <View style={[styles.stack, styles.fill]}>
+        {timeline}
+        {p.fine ? (
+          settings
+        ) : (
+          <>
+            <ToolCardGrid>
+              <ToolCard title="Tempo" value={formatSpeed(p.speedMultiplier)} icon={(c) => <Gauge size={ICON} color={c} weight="bold" />}>
+                {parts.speed}
+              </ToolCard>
+              <ToolCard
+                title="Abspielen"
+                value={PLAYBACK_OPTIONS.find((o) => o.value === p.playback)?.label}
+                icon={(c) => <ArrowsClockwise size={ICON} color={c} weight="bold" />}
+              >
+                {parts.playback}
+              </ToolCard>
+            </ToolCardGrid>
+            <ToolCard title="Standbild" icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}>
+              {parts.still}
+            </ToolCard>
+          </>
+        )}
+      </View>
+    );
+  }
+
   // Tablet side panel: settings first, the timeline at the bottom of the panel.
   return (
     <View style={styles.stack}>
@@ -233,6 +264,7 @@ const styles = StyleSheet.create({
   playRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: -Space.xs },
   range: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   stack: { gap: Control.rowGap + Control.gap },
+  fill: { flex: 1 },
   banner: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -162,7 +162,11 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 
 - **Drehen:** Handys bleiben hochkant, ab 600 dp kleinster Breite dreht die App frei (`OrientationPolicy`).
 - **Editor** (`EditorScreen/wide/editorFrame.ts`): unter 600 dp das Sheet wie am Handy; ab 600 dp hochkant das
-  breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2}`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`);
+  breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2} cards`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`
+  = 344 dp). Dort steht jeder Teil eines Tabs in einer eigenen grauen **Karte** (`ToolCard` in `ToolCardGrid`: orangenes
+  Icon, Name, Wert rechts), alle gleichzeitig statt Drehrad oder Unter-Tabs: Zuschnitt 4 Karten, Look Filter (3 × 2) und
+  Licht (drei Regler + „Licht zurücksetzen“), Freistellen Auswahl und Rand, Trimmen Zeitstreifen oben, Tempo und
+  Abspielen nebeneinander, Standbild darunter. Am Handy zeigt `ToolCard` nur ihren Inhalt;
   ab 840 dp quer die **Seitenleiste** (`SidePanel`): Tab-Leiste am äußeren Rand, Einstellungen untereinander
   (`stacked`, Unter-Tabs als `SectionTitle`), „Weiter“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
   die Innenkante der Karte trägt den Griffstrich, der Greifstreifen reicht halb über das Bild. Nach außen ziehen schiebt

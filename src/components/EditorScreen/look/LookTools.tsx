@@ -1,14 +1,14 @@
 import React, { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { Text } from "../../ui/Text";
-import { CircleHalf, Drop, Sliders, Sun, SunHorizon } from "../../../icons";
+import { ArrowCounterClockwise, CircleHalf, Drop, Sliders, Sun, SunHorizon } from "../../../icons";
 import { PressableScale } from "../../../motion";
 import { useTheme } from "../../../ThemeContext";
 import { Control, Fonts, FontSize, Radii, Space } from "../../../theme";
 import type { LookSettings } from "../../../types";
 import { previewFilter } from "../../../look/lookMath";
-import { ScrubRuler, SegmentedTabs, ToolRow } from "../../ui";
-import { useStackedTabs } from "../../ui/controlSize";
+import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow } from "../../ui";
+import { useStackedTabs, useToolCards } from "../../ui/controlSize";
 import { SectionTitle } from "../../ui/SectionTitle";
 import {
   LOOK_FILTERS,
@@ -52,6 +52,7 @@ export const LookTools: React.FC<LookToolsProps> = ({
   const { colors } = useTheme();
   const [light, setLight] = useState<LightKey>("brightness");
   const stacked = useStackedTabs();
+  const cards = useToolCards();
   const icon = (Glyph: typeof Sun) =>
     function TabIcon(on: boolean) {
       return (
@@ -65,7 +66,7 @@ export const LookTools: React.FC<LookToolsProps> = ({
 
   const filterPart = (
         <>
-          <View style={styles.tiles}>
+          <View style={[styles.tiles, cards && styles.tilesGrid]}>
             {LOOK_FILTERS.map((f) => {
               const on = look.filter === f.value;
               return (
@@ -77,6 +78,7 @@ export const LookTools: React.FC<LookToolsProps> = ({
                   accessibilityState={{ selected: on }}
                   style={[
                     styles.tile,
+                    cards && styles.tileGrid,
                     { backgroundColor: on ? colors.controlOn : colors.control },
                   ]}
                 >
@@ -168,6 +170,50 @@ export const LookTools: React.FC<LookToolsProps> = ({
         </>
   );
 
+  // Tablet: Filter and Licht as two cards; Licht shows all three rulers at once.
+  if (cards) {
+    const lightOn = LIGHT.some((l) => look[l.key] !== LOOK_RULER.reset);
+    return (
+      <ToolCardGrid>
+        <ToolCard
+          title="Filter"
+          value={LOOK_FILTERS.find((f) => f.value === look.filter)?.label}
+          icon={(c) => <Sliders size={ICON} color={c} weight="bold" />}
+        >
+          {filterPart}
+        </ToolCard>
+        <ToolCard title="Licht" icon={(c) => <Sun size={ICON} color={c} weight="bold" />}>
+          {LIGHT.map((l) => (
+            <ToolRow key={l.key} label={l.caption}>
+              <ScrubRuler
+                compact
+                value={look[l.key]}
+                min={LOOK_RULER.min}
+                max={LOOK_RULER.max}
+                step={LOOK_RULER.step}
+                stops={LOOK_RULER.stops}
+                resetValue={LOOK_RULER.reset}
+                onChange={(v) => onChange({ [l.key]: v })}
+                format={signed}
+                accessibilityLabel={l.label}
+              />
+            </ToolRow>
+          ))}
+          <ToolRow>
+            <EditorButton
+              label="Licht zurücksetzen"
+              disabled={!lightOn}
+              icon={(c) => <ArrowCounterClockwise size={ICON} color={c} weight="bold" />}
+              onPress={() =>
+                onChange({ brightness: LOOK_RULER.reset, contrast: LOOK_RULER.reset, saturation: LOOK_RULER.reset })
+              }
+            />
+          </ToolRow>
+        </ToolCard>
+      </ToolCardGrid>
+    );
+  }
+
   // Tablet side panel: Filter and Licht below each other, no switch.
   if (stacked) {
     return (
@@ -199,6 +245,7 @@ export const LookTools: React.FC<LookToolsProps> = ({
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap + Control.gap },
   tiles: { flexDirection: "row", gap: Control.gap },
+  tilesGrid: { flexWrap: "wrap" },
   tile: {
     flex: 1,
     alignItems: "center",
@@ -206,6 +253,8 @@ const styles = StyleSheet.create({
     paddingVertical: Space.sm,
     borderRadius: Radii.control,
   },
+  /** Three tiles a row (3 × 2) in the tablet card. */
+  tileGrid: { flex: 0, flexBasis: "30%", flexGrow: 1 },
   thumb: { width: THUMB, height: THUMB, borderRadius: Radii.swatch },
   off: { opacity: 0.4 },
   tileLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.tiny },

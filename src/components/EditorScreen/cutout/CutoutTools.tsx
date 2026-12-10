@@ -7,7 +7,8 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { Selection } from "../../../icons";
 import { useTheme } from "../../../ThemeContext";
 import { Control, Fonts, FontSize, Space } from "../../../theme";
-import { SegmentedTabs } from "../../ui";
+import { SegmentedTabs, ToolCard, ToolCardGrid } from "../../ui";
+import { useToolCards } from "../../ui/controlSize";
 import { Text } from "../../ui/Text";
 import { RingIcon } from "../ToolIcons";
 import { toggledMethod } from "./cutoutMath";
@@ -32,6 +33,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
 }) => {
   const { colors } = useTheme();
   const [tab, setTab] = useState<CutoutTab>("select");
+  const cards = useToolCards();
   const [pending, setPending] = useState<"auto" | "pen" | null>(null);
   const loading = cutout.status === "loading";
 
@@ -71,11 +73,39 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
         {cutout.error}
       </Text>
     );
-  } else if (!cutout.active && tab === "edge") {
+  } else if (!cutout.active && (tab === "edge" || cards)) {
     status = (
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
         Erst unter „Auswahl“ das Motiv wählen.
       </Text>
+    );
+  }
+
+  const selection = (
+    <SelectionTools
+      cutout={cutout}
+      pending={pending}
+      onToggleAuto={() => void toggleAuto()}
+      onPickPen={(k) => void pickPen(k)}
+    />
+  );
+  const edge = cutout.active ? (
+    <EdgeTools cutout={cutout} recentColors={recentColors} onRememberColor={onRememberColor} />
+  ) : null;
+
+  // Tablet: Auswahl and Rand as two cards side by side.
+  if (cards) {
+    const busyOrError = loading || cutout.status === "error";
+    return (
+      <ToolCardGrid>
+        <ToolCard title="Auswahl" icon={(c) => <Selection size={ICON} color={c} weight="bold" />}>
+          {selection}
+          {busyOrError ? status : null}
+        </ToolCard>
+        <ToolCard title="Rand" icon={(c) => <RingIcon size={ICON} color={c} />}>
+          {edge ?? (busyOrError ? null : status)}
+        </ToolCard>
+      </ToolCardGrid>
     );
   }
 
@@ -109,20 +139,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
         value={tab}
         onChange={setTab}
       />
-      {tab === "select" ? (
-        <SelectionTools
-          cutout={cutout}
-          pending={pending}
-          onToggleAuto={() => void toggleAuto()}
-          onPickPen={(k) => void pickPen(k)}
-        />
-      ) : cutout.active ? (
-        <EdgeTools
-          cutout={cutout}
-          recentColors={recentColors}
-          onRememberColor={onRememberColor}
-        />
-      ) : null}
+      {tab === "select" ? selection : edge}
       {status}
     </View>
   );
