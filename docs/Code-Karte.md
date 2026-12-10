@@ -167,6 +167,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/look/`
 
 - `LookTools.tsx` – "Look": filter tiles with their strength, or Helligkeit / Kontrast / Sättigung on a ruler.
+- `eraseMath.ts` – "Stift → Radierer" on the drawn lines (pure, tested).
 - `paintMath.ts` – Pen strokes follow the photo when it is turned or mirrored.
 - `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out.
 
@@ -183,7 +184,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
 - `LayerTools.tsx` – "Text" tab: one row with Text / Stift / Sticker as icons and the strip of everything on the sticker, then the sub-tab's tools (one fixed height for all three…
-- `PenTools.tsx` – Fewer squares than on a row of its own, so the last own colours still fit beside the label.
+- `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
 - `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.

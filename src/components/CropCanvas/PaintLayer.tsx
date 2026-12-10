@@ -59,10 +59,13 @@ interface PenLayerProps {
   /** Line width in dp on screen. */
   size: number;
   onStroke: (stroke: PaintStroke) => void;
+  /** "Radierer" on: the touch path is handed to `onErase` instead, drawn as a see-through grey trail. */
+  onErase?: ((path: PaintStroke, aspect: number) => void) | null;
 }
 
-/** "Text → Stift": touches draw a line; it is handed over normalized to the image. */
-export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke }) => {
+/** "Text → Stift": touches draw a line (or erase); it is handed over normalized to the image. */
+export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke, onErase = null }) => {
+  const { colors } = useTheme();
   const [live, setLive] = useState<number[]>([]);
   const points = useRef<number[]>([]);
   /** Page position of this layer's corner, taken at touch down (see BrushLayer). */
@@ -83,7 +86,9 @@ export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStrok
     points.current = [];
     setLive([]);
     if (p.length < 2) return;
-    onStroke(strokeFromScreen(p, imgBox, size, color));
+    const stroke = strokeFromScreen(p, imgBox, size, color);
+    if (onErase) onErase(stroke, Math.max(1, imgBox.width) / Math.max(1, imgBox.height));
+    else onStroke(stroke);
   };
 
   const livePts = live.length === 2 ? [...live, live[0]! + DOT, live[1]!] : live;
@@ -105,10 +110,10 @@ export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStrok
       onResponderMove={add}
       onResponderRelease={finish}
       onResponderTerminate={finish}
-      accessibilityLabel="Malfläche"
+      accessibilityLabel={onErase ? 'Radierfläche' : 'Malfläche'}
     >
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg style={StyleSheet.absoluteFill}>{livePts.length >= 2 ? line('live', livePts.join(','), size, color) : null}</Svg>
+        <Svg style={StyleSheet.absoluteFill}>{livePts.length >= 2 ? line('live', livePts.join(','), size, onErase ? colors.eraserTrail : color) : null}</Svg>
       </View>
     </View>
   );
