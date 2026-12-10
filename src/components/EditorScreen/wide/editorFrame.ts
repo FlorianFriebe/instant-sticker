@@ -6,8 +6,6 @@ export type EditorFrame = 'phone' | 'side' | 'tall';
 const WIDE = 600;
 /** From this width and across, image and side panel fit next to each other. */
 const SIDE = 840;
-/** Below this height the tools may scroll (e.g. split screen, app in the upper half). */
-export const LOW_WINDOW = 480;
 
 export function editorFrameFor(width: number, height: number): EditorFrame {
   if (width >= SIDE && width > height) return 'side';

@@ -2,10 +2,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Space, WideEditor } from '../../theme';
+import { WideEditor } from '../../theme';
 import { ControlSizeProvider } from '../ui/controlSize';
-import { EditorButton } from '../ui';
-import { Eye } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import type { LoadedMedia, StickerPackInfo } from '../../types';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
@@ -25,7 +23,6 @@ import { useEditorSettings } from './useEditorSettings';
 import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
-import { PreviewPopup } from './wide/PreviewPopup';
 import { SheetActions } from './wide/SheetActions';
 import { SidePanel } from './wide/SidePanel';
 import { useWideEditor } from './wide/useWideEditor';
@@ -90,13 +87,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const art = s.art;
   const back = useEditorBack(editingItem != null, texts.finishEditing, onBack);
   const insets = useSafeAreaInsets();
-  const wide = useWideEditor({
-    media,
-    config: s.styleConfig,
-    animated: exportAnimated,
-    typing: editingItem != null,
-    exporting: ex.previewOpen,
-  });
+  const wide = useWideEditor({ typing: editingItem != null });
   const modes = editorModes(isAnimated, original.textOnly === true);
   // A tap on the open "Text" tab moves on: Text → Stift → Sticker.
   const selectMode = (m: EditorMode) => {
@@ -116,21 +107,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   ) : (
     <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />
   );
-  const popup = wide.popup ? (
-    <PreviewPopup
-      preview={wide.preview}
-      onClose={wide.closePopup}
-      style={
-        wide.frame === 'side'
-          ? {
-              top: insets.top + Space.lg,
-              [wide.side]: WideEditor.columnWidth + WideEditor.railWidth + Space.xl,
-            }
-          : { bottom: sheet.reservedBottom + Space.md, [wide.side]: Space.lg }
-      }
-    />
-  ) : null;
-
   const side = wide.frame === 'side';
   const canvas = (
     <EditorCanvas
@@ -168,11 +144,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             collapsed={!wide.panelOpen}
             onToggle={wide.togglePanel}
             onSwitchSide={wide.switchSide}
-            preview={wide.preview}
-            showPreview={s.mode !== 'text' && !styleInCard}
             fill={styleInCard}
             onDone={ex.openPreview}
-            low={wide.low}
             mode={s.mode}
             modes={modes}
             onSelectMode={selectMode}
@@ -217,17 +190,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
               />
             ) : undefined
           }
-          accessory={
-            wide.frame === 'tall' ? (
-              <EditorButton
-                label="Vorschau"
-                grow={false}
-                selected={wide.popup}
-                icon={(c) => <Eye size={16} color={c} weight="bold" />}
-                onPress={wide.popup ? wide.closePopup : wide.openPopup}
-              />
-            ) : undefined
-          }
         >
           {wide.frame === 'tall' ? (
             <ControlSizeProvider wide columns={2} cards>
@@ -238,7 +200,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           )}
         </ToolSheet>
       )}
-      {popup}
 
       {s.mode === 'text' && art.layerTab === 'text' && editingItem ? (
         <TextEditBar

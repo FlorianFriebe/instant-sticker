@@ -1,7 +1,7 @@
 /**
  * Editor on a tablet across: one side panel with everything on the control side (right, or left
- * for left-handers): tab rail at the outer edge, settings column (chat preview on top, the tab's
- * settings as cards below each other (`ToolCard`), "Weiter" at the bottom) and the handle fixed to its inner edge. Drag
+ * for left-handers): tab rail at the outer edge, settings column (the tab's settings as cards
+ * below each other (`ToolCard`), "Weiter" at the bottom) and the handle fixed to its inner edge. Drag
  * the handle toward the edge and the panel slides away with the finger (let go past a third, or
  * tap: it folds in and only the image and the floating handle show); drag it across to move the
  * panel to the other side.
@@ -17,22 +17,15 @@ import { Fonts, FontSize, Motion, Radii, SideLayout, Space, WideControl, WideEdi
 import { ControlSizeProvider } from '../../ui/controlSize';
 import { SideHandle } from '../../ui/SideHandle';
 import { Text } from '../../ui/Text';
-import { ChatPreview } from './ChatPreview';
 import { SideRail } from './SideRail';
-import type { ChatPreviewState } from './useChatPreview';
 
 interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   side: HandSide;
   collapsed: boolean;
   onToggle: () => void;
   onSwitchSide: () => void;
-  preview: ChatPreviewState;
-  /** The Text tab shows no chat preview (it needs the room for its settings). */
-  showPreview: boolean;
   /** Orange "Weiter" at the bottom of the column. */
   onDone: () => void;
-  /** Low window: the settings may scroll (the only exception to "never scroll"). */
-  low: boolean;
   /** The children fill the column (Mein Stil), instead of growing from the bottom. */
   fill?: boolean;
   children: React.ReactNode;
@@ -43,10 +36,7 @@ export function SidePanel({
   collapsed,
   onToggle,
   onSwitchSide,
-  preview,
-  showPreview,
   onDone,
-  low,
   fill = false,
   children,
   ...rail
@@ -95,17 +85,15 @@ export function SidePanel({
   );
   const column = (
     <View style={[styles.column, pad, { backgroundColor: colors.sheet }]}>
-      {showPreview ? <ChatPreview preview={preview} /> : null}
       {fill ? (
         <View style={styles.fill}>{children}</View>
-      ) : low ? (
-        // Decided exception (2026-12-08): only in a low window (under 480 dp) may the tools scroll.
+      ) : (
+        // Settings grow from the bottom. Only when a tab is taller than the column (low window,
+        // e.g. split screen, or big system font) does it scroll instead of overlapping or cutting off.
         // eslint-disable-next-line sheets/sheet-no-scroll
-        <ScrollView style={styles.fill} contentContainerStyle={styles.scrollContent}>
+        <ScrollView style={styles.fill} contentContainerStyle={styles.scrollContent} bounces={false}>
           {tools}
         </ScrollView>
-      ) : (
-        <View style={[styles.fill, styles.bottom]}>{tools}</View>
       )}
       <PressableScale
         onPress={onDone}
@@ -154,8 +142,6 @@ const styles = StyleSheet.create({
   column: { width: WideEditor.columnWidth, paddingHorizontal: Space.lg, gap: Space.md },
   railWrap: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
   fill: { flex: 1 },
-  // The column grows from the bottom up, where the thumb is.
-  bottom: { justifyContent: 'flex-end' },
   scrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
   // Fills the column: tabs of their own height sit at the bottom, Text / Stift / Sticker fills it all.
   tools: { flexGrow: 1, justifyContent: 'flex-end', gap: WideControl.rowGap },

@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { haptic, PressableScale, glide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
+import { ContentLayout, Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 
 interface StickerFangToggleProps {
@@ -132,6 +132,7 @@ const styles = StyleSheet.create({
   pill: {
     overflow: 'hidden',
     flex: 1,
+    maxWidth: ContentLayout.buttonsMaxWidth,
     height: HEIGHT,
     borderRadius: Radii.pill,
     borderWidth: 1,

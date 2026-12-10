@@ -2,7 +2,7 @@ import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
 import { GearSix, Plus } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { ContentLayout, HeaderLayout, Space } from '../../theme';
+import { HeaderLayout, Space } from '../../theme';
 import { GlassButton } from '../ui';
 import { StickerFangToggle } from './StickerFangToggle';
 
@@ -41,7 +41,10 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
         onPress={onNewSticker}
         icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
       />
-      <StickerFangToggle running={watcherRunning} onToggle={onToggleWatcher} />
+      {/* Wide screens: the pill stays phone-sized in the middle, the buttons go to the edges. */}
+      <View style={styles.middle}>
+        <StickerFangToggle running={watcherRunning} onToggle={onToggleWatcher} />
+      </View>
       <GlassButton
         onAccent
         size={GLASS_SIZE}
@@ -63,9 +66,7 @@ const styles = StyleSheet.create({
     paddingTop: STATUS_BAR + Space.lg,
     paddingBottom: Space.lg,
     minHeight: MAIN_HEADER_HEIGHT,
-    // Wide screens: the buttons stay together in the middle instead of stretching.
-    width: '100%',
-    maxWidth: ContentLayout.headerMaxWidth,
-    alignSelf: 'center',
+    // Wide screens too: the buttons sit at the left and right edge of the screen.
   },
+  middle: { flex: 1, flexDirection: 'row', justifyContent: 'center' },
 });
