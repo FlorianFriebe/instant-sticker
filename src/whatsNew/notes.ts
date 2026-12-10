@@ -599,4 +599,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-10',
     items: ['Packs: Liste und Raster zeigen denselben dicken Füllbalken mit Zahl'],
   },
+  {
+    id: 79,
+    date: '2026-12-10',
+    items: [
+      'Sticker im Pack einfach halten und an eine neue Stelle ziehen',
+      'Sortieren zeigt die Pack-Leiste jetzt anstelle der Aktionsleiste',
+      'Beim Auswählen blitzt keine falsche Leiste mehr auf',
+    ],
+  },
 ];

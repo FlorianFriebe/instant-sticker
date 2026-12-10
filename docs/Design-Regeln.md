@@ -161,7 +161,9 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 ### Sticker im Pack
 
 - Kurz tippen = groß ansehen (seitlich wischen, nach unten ziehen oder Zurück schließt).
-- Lange halten = Aktionsmodus: Teilen, Kopieren (im Sheet auch Verschieben), Sortieren (danach den Sticker antippen, vor den sie sollen), Bearbeiten (öffnet den Editor), Löschen. Emojis und „Als Pack-Symbol“ stehen in der Großansicht (Sticker antippen) über der Leiste.
+- Lange halten = Aktionsmodus: Teilen, Kopieren (im Sheet auch Verschieben), Sortieren, Bearbeiten (öffnet den Editor), Löschen. Ohne gewählten Sticker zeigt sich keine Leiste.
+- Halten und ziehen verschiebt einen Sticker (mit den anderen gewählten) im Pack: die anderen gleiten zur Seite, losgelassen bleibt er dort. Kein Knopf, kein Hinweis.
+- „Sortieren“ ersetzt die Aktionsleiste durch die dunkle Leiste „Auf ein Pack ziehen“ (gleiche Breite und Form, „Fertig“ bringt die Aktionsleiste zurück): Sticker darauf ziehen oder ein Pack antippen verschiebt sie dorthin. Emojis und „Als Pack-Symbol“ stehen in der Großansicht (Sticker antippen) über der Leiste.
   Bei mehreren nur Teilen, Kopieren, Löschen.
 
 ### Nach dem Speichern

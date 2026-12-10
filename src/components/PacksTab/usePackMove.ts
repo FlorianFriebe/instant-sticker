@@ -1,6 +1,7 @@
-/** Everything "Auf ein Pack ziehen" needs in the open pack: targets, tray rows, moving and the drag. */
+/** Moving stickers in the open pack: dragging to a new place, and "Auf ein Pack ziehen" (targets, tray rows, the drag). */
 import { useWindowDimensions } from 'react-native';
 import { createAppChoice } from '../../app/appChoice';
+import { WaStickerBridge } from '../../native/waSticker';
 import { haptic } from '../../motion';
 import { Space } from '../../theme';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
@@ -23,6 +24,8 @@ interface UsePackMoveArgs {
   /** "+ Neu" is the first tile. */
   leading: number;
   enabled: boolean;
+  /** "Sortieren" is open: the tray shows and takes drops. */
+  trayOn: boolean;
   onRefresh: () => Promise<void> | void;
   toast: (message: string) => void;
   onLift: (sticker: StickerItemInfo) => void;
@@ -60,6 +63,16 @@ export function usePackMove(a: UsePackMoveArgs) {
     void mover.moveTo(files, t.pack);
   };
 
+  /** Saves the order the drag ended with; the grid keeps showing it until the reload. */
+  const reorder = async (order: string[]) => {
+    try {
+      await WaStickerBridge.reorderStickers(a.pack.identifier, order);
+      await a.onRefresh();
+    } catch {
+      // Outside Android: nothing to sort.
+    }
+  };
+
   const drag = useStickerDrag({
     enabled: a.enabled && !mover.busy,
     stickers: a.stickers,
@@ -70,6 +83,8 @@ export function usePackMove(a: UsePackMoveArgs) {
     selected: a.selected,
     onLift: a.onLift,
     onDrop: dropOn,
+    onReorder: reorder,
+    trayOn: a.trayOn,
     pages: trayPages(targets.length, cols, rows),
   });
 

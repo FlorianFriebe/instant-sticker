@@ -24,6 +24,8 @@ interface StickerGridProps {
   fit?: { columns: number; tile: number } | null;
   /** Phones: stickers across, chosen by pinching (usePackPinch). */
   columns?: number;
+  /** Stickers being dragged: their place stays as a faint tile while the others glide aside. */
+  lifted?: string[];
 }
 
 /** Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects. */
@@ -36,6 +38,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   onAddNew,
   fit = null,
   columns: phoneColumns = PACK_COLUMNS.start,
+  lifted,
 }) => {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -78,6 +81,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
             entering={intro ? diagonalIn(i + offset, columns) : popIn}
             exiting={shrinkOut}
             layout={listLayout}
+            style={lifted?.includes(st.fileName) ? styles.lifted : undefined}
           >
             <View
               collapsable={false}
@@ -116,6 +120,7 @@ const styles = StyleSheet.create({
   tile: {
     borderRadius: Radii.lg,
   },
+  lifted: { opacity: 0.3 },
   addTile: {
     borderStyle: 'dashed',
     borderWidth: 2,

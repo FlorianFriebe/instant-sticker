@@ -1,4 +1,4 @@
-/** The open pack's "Auf ein Pack ziehen" layer: the dark tray above the action bar and the lifted sticker. */
+/** The open pack's move layer: the dark "Auf ein Pack ziehen" tray (in the action bar's place) and the lifted sticker. */
 import { Image, StyleSheet } from 'react-native';
 import Animated, { type AnimatedStyle } from 'react-native-reanimated';
 import type { ViewStyle } from 'react-native';
@@ -19,6 +19,7 @@ interface PackMoveLayerProps {
   onTrayLayout: (layout: TrayLayout) => void;
   page: number;
   onPage: (page: number) => void;
+  onClose: () => void;
   /** The sticker under the finger, or null. */
   ghostUri: string | null;
   ghostStyle: AnimatedStyle<ViewStyle>;
@@ -38,6 +39,7 @@ export function PackMoveLayer(p: PackMoveLayerProps) {
             onLayoutInfo={p.onTrayLayout}
             page={p.page}
             onPage={p.onPage}
+            onClose={p.onClose}
           />
         </Animated.View>
       ) : null}

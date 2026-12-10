@@ -16,7 +16,6 @@ import { PackDetailHero } from './PackDetailHero';
 import { PackInfoColumn } from './PackInfoColumn';
 import { PackEditView } from './PackEditView';
 import { PackDetailOverlays } from './PackDetailOverlays';
-import { PlaceBar } from './PlaceBar';
 import { StickerActionBar } from './StickerActionBar';
 import { StickerGrid } from './StickerGrid';
 import { UndoBar } from './UndoBar';
@@ -27,7 +26,6 @@ import { usePackGridFit } from './usePackGridFit';
 import { usePackPinch } from './usePackPinch';
 import { PackMoveLayer } from './PackMoveLayer';
 import { usePackMove } from './usePackMove';
-import { useReorder } from './useReorder';
 import { useStickerActions } from './useStickerActions';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
@@ -65,6 +63,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const [picking, setPicking] = useState(false);
+  // "Sortieren": the pack tray takes the action bar's place until "Fertig" or the selection ends.
+  const [trayOpen, setTrayOpen] = useState(false);
   const gridFit = usePackGridFit();
   // Phones: pinch the grid for bigger or smaller stickers (tablets fit the whole pack).
   const zoom = usePackPinch(gridFit.fit == null);
@@ -86,12 +86,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   );
   // "+ Neu" stays while stickers are picked, so the grid does not jump.
   const canAddSticker = realStickers.length < MAX_STICKERS;
-  const reorder = useReorder({
-    packId: pack.identifier,
-    stickers: realStickers,
-    onRefresh,
-    onDone: state.exitSelection,
-  });
+  if (trayOpen && !multiSelectMode) setTrayOpen(false);
+  const showTray = multiSelectMode && trayOpen;
 
   const move = usePackMove({
     pack,
@@ -101,14 +97,18 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     fit: gridFit.fit,
     columns: zoom.columns,
     leading: canAddSticker ? 1 : 0,
-    enabled: !reorder.placing,
+    enabled: true,
+    trayOn: showTray,
     onRefresh,
     toast: actions.share.toast,
     onLift: state.longPressSticker,
     onDone: state.exitSelection,
   });
-  // The pack tray only comes with "Sortieren" (or while a sticker is dragged), not with every selection.
-  const showTray = (multiSelectMode && reorder.placing) || move.drag.drag != null;
+  // While dragging, the grid shows the order the sticker would land in.
+  const preview = move.drag.preview;
+  const shownStickers = preview
+    ? preview.map((f) => realStickers.find((s) => s.fileName === f)).filter((s): s is StickerItemInfo => s != null)
+    : realStickers;
 
   if (state.renaming) {
     return (
@@ -184,11 +184,12 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       )}
 
       <ScrollView
+        scrollEnabled={move.drag.drag == null}
         onLayout={gridFit.onViewportLayout}
         contentContainerStyle={[
           styles.content,
           infoColumn && { paddingTop: insets.top + Space.lg },
-          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1 + move.rows : 1) },
+          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1 + move.rows / 2 : 1) },
         ]}
       >
         {infoColumn ? null : <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />}
@@ -233,10 +234,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
             >
               <StickerGrid
                 columns={zoom.columns}
-                stickers={realStickers}
+                stickers={shownStickers}
+                lifted={move.drag.drag?.files}
                 multiSelectMode={multiSelectMode}
                 selectedFileNames={selectedFileNames}
-                onPressSticker={(st, origin) => (reorder.placing ? reorder.placeBefore(st) : state.pressSticker(st, origin))}
+                onPressSticker={state.pressSticker}
                 onLongPressSticker={state.longPressSticker}
                 onAddNew={canAddSticker ? () => setPicking(true) : undefined}
                 fit={gridFit.fit}
@@ -248,28 +250,22 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         )}
       </ScrollView>
 
-      {multiSelectMode && reorder.placing && (
-        <PlaceBar
-          count={selected.length}
-          onAtEnd={reorder.placeAtEnd}
-          onCancel={reorder.cancel}
-          style={styles.actionBar}
-        />
-      )}
-      {multiSelectMode && !reorder.placing && (
+      {/* Nothing picked: no bar at all (the header says "0 ausgewählt"). */}
+      {multiSelectMode && !showTray && selected.length > 0 && (
         <StickerActionBar
           count={selected.length}
           onShare={() => actions.shareStickers(selectedNames)}
           onCopy={() => actions.startCopy(selectedNames)}
           onEdit={() => selected[0] && actions.adjust(selected[0])}
           onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
-          onSort={realStickers.length > 1 ? () => reorder.start(selectedNames) : undefined}
+          onSort={() => setTrayOpen(true)}
           style={styles.actionBar}
         />
       )}
       <PackMoveLayer
         showTray={showTray}
-        trayStyle={styles.tray}
+        trayStyle={styles.actionBar}
+        onClose={() => setTrayOpen(false)}
         targets={move.targets}
         rows={move.rows}
         onRows={move.setRows}
@@ -333,12 +329,6 @@ const styles = StyleSheet.create({
     left: Space.lg,
     right: Space.lg,
     bottom: BOTTOM_NAV_SPACE + Space.sm,
-  },
-  tray: {
-    position: 'absolute',
-    left: Space.lg,
-    right: Space.lg,
-    bottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE,
   },
   toast: {
     position: 'absolute',
