@@ -37,7 +37,7 @@ export function StickerSources({ canAdd, onAddEmoji, onAddImage }: StickerSource
       <View style={styles.row}>
         {button('emoji', 'Emoji', Smiley)}
         {button('gallery', 'Galerie', Images)}
-        {button('own', 'Meine', Sticker, 'Meine Sticker')}
+        {button('own', 'Sticker', Sticker, 'Eigene Sticker')}
       </View>
       {source === 'emoji' ? (
         <StickerSearch canAdd={canAdd} onAdd={onAddEmoji} />

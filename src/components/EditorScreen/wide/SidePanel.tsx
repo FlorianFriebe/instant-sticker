@@ -27,8 +27,8 @@ interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   onToggle: () => void;
   onSwitchSide: () => void;
   preview: ChatPreviewState;
-  /** Tabs with many settings (Text) show the preview without the chat head and message. */
-  previewCompact: boolean;
+  /** The Text tab shows no chat preview (it needs the room for its settings). */
+  showPreview: boolean;
   /** Orange "Weiter" at the bottom of the column. */
   onDone: () => void;
   /** Low window: the settings may scroll (the only exception to "never scroll"). */
@@ -42,7 +42,7 @@ export function SidePanel({
   onToggle,
   onSwitchSide,
   preview,
-  previewCompact,
+  showPreview,
   onDone,
   low,
   children,
@@ -92,7 +92,7 @@ export function SidePanel({
   );
   const column = (
     <View style={[styles.column, pad, { backgroundColor: colors.sheet }]}>
-      <ChatPreview preview={preview} compact={previewCompact} />
+      {showPreview ? <ChatPreview preview={preview} /> : null}
       {low ? (
         // Decided exception (2026-12-08): only in a low window (under 480 dp) may the tools scroll.
         // eslint-disable-next-line sheets/sheet-no-scroll

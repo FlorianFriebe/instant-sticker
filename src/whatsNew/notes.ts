@@ -385,4 +385,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Dein bisheriges Pack wird weiter gefüllt, neue heißen „Sticker-Magnet“',
     ],
   },
+  {
+    id: 51,
+    date: '2026-12-10',
+    items: [
+      'Editor: „Format“ heißt jetzt „Zuschnitt“, „Seiten“ heißt „Verhältnis“',
+      'Eigene Sticker heißen jetzt „Sticker“, der Hinweis beim Freistellen ist weg',
+    ],
+  },
 ];

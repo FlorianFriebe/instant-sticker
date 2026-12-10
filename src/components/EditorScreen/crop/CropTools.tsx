@@ -63,7 +63,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
   const formatValue =
     p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
   const items: DialItem<CropTool>[] = [
-    { key: 'format', label: 'Format', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
+    { key: 'format', label: 'Zuschnitt', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
     ...(p.turn
       ? [
           {

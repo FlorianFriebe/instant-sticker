@@ -22,7 +22,7 @@ export const STYLE_GROUPS: { title: string; parts: StylePart[] }[] = [
 ];
 
 export const STYLE_PART_LABELS: Record<StylePart, string> = {
-  format: 'Format',
+  format: 'Zuschnitt',
   corner: 'Rundung',
   border: 'Kontur',
   borderColor: 'Konturfarbe',
