@@ -608,4 +608,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Beim Auswählen blitzt keine falsche Leiste mehr auf',
     ],
   },
+  {
+    id: 80,
+    date: '2026-12-11',
+    items: ['Tablet: beim Drehen im Pack bleiben alle Sticker sichtbar'],
+  },
 ];
