@@ -31,6 +31,8 @@ object CacheJanitor {
       "restore_pack",
     )
   const val THUMBS_DIR = "gallery-thumbs"
+  const val STILL_THUMBS_DIR = "sticker_stills"
+  const val STILLS_MAX_BYTES = 50L * 1024L * 1024L
 
   /** One file as the planner sees it. */
   data class Entry(
@@ -70,7 +72,7 @@ object CacheJanitor {
       .start()
   }
 
-  /** Deletes stale scratch files and trims the thumbnail folder. Returns the number of files removed. */
+  /** Deletes stale scratch files and trims the thumbnail folders. Returns the number of files removed. */
   fun sweep(
     cacheDir: File,
     now: Long,
@@ -82,6 +84,7 @@ object CacheJanitor {
       removeEmptyDirs(File(cacheDir, name))
     }
     removed += delete(thumbsOverBudget(entriesOf(File(cacheDir, THUMBS_DIR))))
+    removed += delete(thumbsOverBudget(entriesOf(File(cacheDir, STILL_THUMBS_DIR)), STILLS_MAX_BYTES))
     return removed
   }
 

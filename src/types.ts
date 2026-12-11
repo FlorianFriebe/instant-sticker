@@ -238,6 +238,8 @@ export interface CreateStickerInput extends StickerStyleConfig {
 export interface StickerItemInfo {
   fileName: string;
   fileUri: string;
+  /** Static first-frame WebP of an animated sticker (for calm overview previews and paused mode). */
+  stillUri?: string;
   emojis: string[];
   isPlaceholder: boolean;
   sizeBytes: number;

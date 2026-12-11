@@ -303,7 +303,83 @@ object WebpAnimMuxer {
     return decoded
   }
 
+  /**
+   * Returns a single-frame static WebP of frame 0 of an animated WebP, or null if not animated.
+   * For full-canvas first frames this slices the compressed payload without decoding pixels.
+   */
+  fun extractFirstFrameWebp(bytes: ByteArray): ByteArray? {
+    if (!isWebp(bytes)) return null
+    var canvasW = 512
+    var canvasH = 512
+    var firstAnmf: ByteArray? = null
+    var offset = 12
+    while (offset + 8 <= bytes.size) {
+      val fourCC = String(bytes, offset, 4, Charsets.US_ASCII)
+      val chunkSize = readLeInt(bytes, offset + 4)
+      if (chunkSize < 0 || offset + 8 + chunkSize > bytes.size) break
+      when (fourCC) {
+        "VP8X" -> {
+          if (chunkSize >= 10) {
+            canvasW = readLeInt24(bytes, offset + 12) + 1
+            canvasH = readLeInt24(bytes, offset + 15) + 1
+          }
+        }
+        "ANMF" -> {
+          if (chunkSize >= 16) {
+            firstAnmf = bytes.copyOfRange(offset + 8, offset + 8 + chunkSize)
+            break
+          }
+        }
+      }
+      offset += 8 + chunkSize + (chunkSize and 1)
+    }
+    val anmf = firstAnmf ?: return null
+    val frameX = readLeInt24(anmf, 0) * 2
+    val frameY = readLeInt24(anmf, 3) * 2
+    val frameW = readLeInt24(anmf, 6) + 1
+    val frameH = readLeInt24(anmf, 9) + 1
+    val subPayload = anmf.copyOfRange(16, anmf.size)
+    val singleWebp = wrapSubChunksAsSingleWebp(subPayload, frameW, frameH)
+    if (frameX == 0 && frameY == 0 && frameW == canvasW && frameH == canvasH) {
+      return singleWebp
+    }
+    val subBmp = BitmapFactory.decodeByteArray(singleWebp, 0, singleWebp.size) ?: return null
+    val full = Bitmap.createBitmap(canvasW, canvasH, Bitmap.Config.ARGB_8888)
+    return try {
+      val canvas = Canvas(full)
+      canvas.drawColor(Color.TRANSPARENT, PorterDuff.Mode.CLEAR)
+      canvas.drawBitmap(subBmp, frameX.toFloat(), frameY.toFloat(), Paint(Paint.FILTER_BITMAP_FLAG))
+      WebpStickerEngine.compressSingleWebp(full, 82)
+    } finally {
+      subBmp.recycle()
+      full.recycle()
+    }
+  }
+
+  private fun hasAlphaChunk(subPayload: ByteArray): Boolean {
+    var offset = 0
+    while (offset + 8 <= subPayload.size) {
+      val fourCC = String(subPayload, offset, 4, Charsets.US_ASCII)
+      val chunkSize = readLeInt(subPayload, offset + 4)
+      if (chunkSize < 0 || offset + 8 + chunkSize > subPayload.size) break
+      if (fourCC == "ALPH") return true
+      offset += 8 + chunkSize + (chunkSize and 1)
+    }
+    return false
+  }
+
   private fun wrapSubChunksAsSingleWebp(subPayload: ByteArray, w: Int, h: Int): ByteArray {
+    val paddedLen = subPayload.size + (subPayload.size and 1)
+    if (!hasAlphaChunk(subPayload)) {
+      val riffSize = 4 + paddedLen
+      return ByteArrayOutputStream(8 + riffSize).apply {
+        write(ascii4("RIFF"))
+        write(leInt32(riffSize))
+        write(ascii4("WEBP"))
+        write(subPayload)
+        if ((subPayload.size and 1) == 1) write(0)
+      }.toByteArray()
+    }
     val vp8x = ByteArrayOutputStream(18).apply {
       write(ascii4("VP8X"))
       write(leInt32(10))
@@ -311,7 +387,6 @@ object WebpAnimMuxer {
       write(leInt24(w - 1))
       write(leInt24(h - 1))
     }.toByteArray()
-    val paddedLen = subPayload.size + (subPayload.size and 1)
     val riffSize = 4 + vp8x.size + paddedLen
     return ByteArrayOutputStream(8 + riffSize).apply {
       write(ascii4("RIFF"))

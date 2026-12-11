@@ -1,10 +1,11 @@
 /** One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers. */
-import React, { useRef, useState } from 'react';
-import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
-import { CaretLeft, Check, CheckSquare, PencilSimple, ShareNetwork, Stack } from '../../icons';
+import { CaretLeft, Check, CheckSquare, Pause, PencilSimple, Play, ShareNetwork, Stack } from '../../icons';
+import { measureRect, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -24,6 +25,7 @@ import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 import { usePackGridFit } from './usePackGridFit';
 import { usePackPinch } from './usePackPinch';
+import { usePackPlayAnimated } from './usePackPlayAnimated';
 import { PackMoveLayer } from './PackMoveLayer';
 import { usePackMove } from './usePackMove';
 import { useStickerActions } from './useStickerActions';
@@ -63,10 +65,19 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 }) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { width: winW, height: winH } = useWindowDimensions();
   const [picking, setPicking] = useState(false);
   // "Sortieren": the pack tray takes the action bar's place until "Fertig" or the selection ends.
   const [trayOpen, setTrayOpen] = useState(false);
+  const [playChoice, setPlayChoice] = usePackPlayAnimated();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const paneRef = useRef<ViewHandle>(null);
+  const onOriginRef = useRef<(origin: { x: number; y: number }) => void>(() => {});
+  const measurePane = useCallback(() => {
+    measureRect(paneRef.current, (r) => {
+      if (r) onOriginRef.current({ x: r.x, y: r.y });
+    });
+  }, []);
   const gridFit = usePackGridFit();
   // Phones: pinch the grid for bigger or smaller stickers (tablets fit the whole pack).
   const zoom = usePackPinch(gridFit.fit == null);
@@ -105,7 +116,15 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     toast: actions.share.toast,
     onLift: state.longPressSticker,
     onDone: state.exitSelection,
+    onMeasureOrigin: measurePane,
   });
+  useEffect(() => {
+    onOriginRef.current = move.drag.onLayerOrigin;
+  }, [move.drag.onLayerOrigin]);
+  useEffect(() => {
+    measurePane();
+  }, [infoColumn, winW, winH, measurePane]);
+
   const dragSelect = useStickerDragSelect({
     enabled: !showTray,
     fileNames: realStickers.map((s) => s.fileName),
@@ -122,6 +141,14 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const shownStickers = preview
     ? preview.map((f) => realStickers.find((s) => s.fileName === f)).filter((s): s is StickerItemInfo => s != null)
     : realStickers;
+
+  // Pause GIF playback automatically while sorting/dragging so movement stays silky smooth.
+  const userPlays = playChoice === 'on';
+  const playAnimated = pack.animated && userPlays && !showTray && move.drag.drag == null;
+  const gridWidth = gridFit.fit
+    ? gridFit.fit.columns * gridFit.fit.tile + (gridFit.fit.columns - 1) * Space.sm
+    : null;
+  const barBoxStyle = gridWidth != null ? { width: gridWidth } : styles.barFull;
 
   if (state.renaming) {
     return (
@@ -146,6 +173,20 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 
   const headerButtons = (
     <>
+      {pack.animated && realStickers.length > 0 && !multiSelectMode && (
+        <GlassButton
+          icon={
+            userPlays ? (
+              <Pause size={18} color={colors.textPrimary} weight="fill" />
+            ) : (
+              <Play size={18} color={colors.textPrimary} weight="fill" />
+            )
+          }
+          onPress={() => setPlayChoice(userPlays ? 'off' : 'on')}
+          accessibilityLabel={userPlays ? 'Animationen anhalten' : 'Animationen abspielen'}
+          size={44}
+        />
+      )}
       {realStickers.length > 0 && (
         // "Auswählen" is an icon like the other header buttons; on = dark with a check ("Fertig").
         <GlassButton
@@ -235,7 +276,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           </>
         ) : (
           <>
-            <View style={styles.selectionRow}>
+            <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
               <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
               {!multiSelectMode && (
                 <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
@@ -257,6 +298,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 columns={zoom.columns}
                 stickers={shownStickers}
                 lifted={move.drag.drag?.files}
+                animateLayout={move.drag.drag != null || move.drag.preview != null}
+                playAnimated={playAnimated}
                 multiSelectMode={multiSelectMode}
                 selectedFileNames={selectedFileNames}
                 onPressSticker={state.pressSticker}
@@ -274,19 +317,22 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 
       {/* Nothing picked: no bar at all (the header says "0 ausgewählt"). */}
       {multiSelectMode && !showTray && selected.length > 0 && (
-        <StickerActionBar
-          count={selected.length}
-          onShare={() => actions.shareStickers(selectedNames)}
-          onCopy={() => actions.startCopy(selectedNames)}
-          onEdit={() => selected[0] && actions.adjust(selected[0])}
-          onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
-          onSort={() => setTrayOpen(true)}
-          style={styles.actionBar}
-        />
+        <View pointerEvents="box-none" style={styles.barAnchor}>
+          <StickerActionBar
+            count={selected.length}
+            onShare={() => actions.shareStickers(selectedNames)}
+            onCopy={() => actions.startCopy(selectedNames)}
+            onEdit={() => selected[0] && actions.adjust(selected[0])}
+            onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
+            onSort={() => setTrayOpen(true)}
+            style={barBoxStyle}
+          />
+        </View>
       )}
       <PackMoveLayer
         showTray={showTray}
-        trayStyle={styles.actionBar}
+        trayStyle={styles.barAnchor}
+        trayBoxStyle={barBoxStyle}
         onClose={() => {
           setTrayOpen(false);
           state.exitSelection();
@@ -303,7 +349,6 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         liftedCount={move.drag.drag?.files.length ?? 0}
         liftedSize={move.tile}
         liftedStyle={move.drag.liftedStyle}
-        onLayerOrigin={move.drag.onLayerOrigin}
       />
       {pending && (
         <UndoBar
@@ -334,8 +379,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     </>
   );
 
-  // One tree for upright and across: rotating never unmounts the grid (which would fire
-  // exiting + entering layout animations in the same commit and stall Reanimated on Android).
+  // One tree for upright and across: rotating never unmounts the grid.
   return (
     <View style={[sharedStyles.root, infoColumn && styles.row, { backgroundColor: colors.bg }]}>
       {infoColumn ? (
@@ -346,7 +390,9 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           buttons={headerButtons}
         />
       ) : null}
-      <View style={styles.flex}>{body}</View>
+      <View ref={paneRef} onLayout={measurePane} collapsable={false} style={styles.flex}>
+        {body}
+      </View>
     </View>
   );
 };
@@ -354,12 +400,14 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   flex: { flex: 1 },
-  actionBar: {
+  barAnchor: {
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
     bottom: BOTTOM_NAV_SPACE + Space.sm,
+    alignItems: 'center',
   },
+  barFull: { width: '100%' },
   toast: {
     position: 'absolute',
     left: Space.lg,

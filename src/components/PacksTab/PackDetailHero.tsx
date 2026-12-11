@@ -15,6 +15,7 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { Card } from '../ui';
 import { Text } from '../ui/Text';
+import { stickerStillUri } from './stickerUri';
 
 interface PackDetailHeroProps {
   pack: StickerPackInfo;
@@ -67,11 +68,7 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
       <View style={styles.topRow}>
         <View style={[styles.cover, { backgroundColor: colors.segment }]}>
           {cover && (
-            <Image
-              source={{ uri: `${cover.fileUri}?v=${cover.createdAt}` }}
-              style={styles.coverImg}
-              resizeMode="contain"
-            />
+            <Image source={{ uri: stickerStillUri(cover) }} style={styles.coverImg} resizeMode="contain" />
           )}
         </View>
         <View style={styles.titleCol}>

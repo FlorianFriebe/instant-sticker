@@ -70,10 +70,10 @@ export function liveTrayRows(height: number, rowHeight: number, maxRows: number)
 
 /**
  * Up to `max` sticker URIs for the dragged stack: the grabbed sticker first (on top), followed by
- * the other moving stickers in pack order.
+ * the other moving stickers in pack order. Uses still frames when available for 120fps dragging.
  */
 export function liftedStackUris(
-  stickers: readonly { fileName: string; fileUri: string; createdAt: number }[],
+  stickers: readonly { fileName: string; fileUri: string; stillUri?: string; createdAt: number }[],
   files: readonly string[],
   grabbed: string,
   max = 3
@@ -83,7 +83,7 @@ export function liftedStackUris(
   for (const name of ordered) {
     if (uris.length >= max) break;
     const st = stickers.find((s) => s.fileName === name);
-    if (st) uris.push(`${st.fileUri}?v=${st.createdAt}`);
+    if (st) uris.push(`${st.stillUri ?? st.fileUri}?v=${st.createdAt}`);
   }
   return uris;
 }
@@ -109,6 +109,7 @@ export interface TrayLayout {
 
 /** Slot under a window point: 0 = "+ Neu", n = target n − 1; null outside every slot. */
 export function traySlotAt(x: number, y: number, l: TrayLayout): number | null {
+  'worklet';
   const rx = x - l.left + l.scrollX;
   const ry = y - l.top;
   if (rx < 0 || ry < 0) return null;
