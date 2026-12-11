@@ -5,9 +5,9 @@ import { WaStickerBridge } from '../../native/waSticker';
 import { haptic } from '../../motion';
 import { Space } from '../../theme';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
-import { TRAY_CELL_W } from './MoveTray';
+import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { phoneTile } from './packGridMath';
-import { moveTargets, trayPages } from './packMoveMath';
+import { moveTargets, trayMetrics, trayPages } from './packMoveMath';
 import { useMoveStickers } from './useMoveStickers';
 import { useStickerDrag } from './useStickerDrag';
 
@@ -42,7 +42,8 @@ export function usePackMove(a: UsePackMoveArgs) {
   const lifted = a.selected.length || 1;
   const targets = moveTargets(a.packs, a.pack, lifted);
   // Rough page count for the edge paging; the tray computes the exact one from its width.
-  const cols = Math.max(1, Math.floor((width - Space.lg * 2 - Space.md * 2) / TRAY_CELL_W) - 1);
+  const cellW = trayMetrics(width >= WIDE_WINDOW).cellWidth;
+  const cols = Math.max(1, Math.floor((width - Space.lg * 2 - Space.md * 2) / cellW) - 1);
 
   const dropOn = (slot: number, files: string[]) => {
     if (slot === 0) {
@@ -90,6 +91,7 @@ export function usePackMove(a: UsePackMoveArgs) {
 
   return {
     drag,
+    tile,
     targets,
     rows,
     setRows: (n: number) => setRows(String(n) as '1' | '2' | '3'),

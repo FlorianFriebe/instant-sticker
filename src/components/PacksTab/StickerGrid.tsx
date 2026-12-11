@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   tile: {
     borderRadius: Radii.lg,
   },
-  lifted: { opacity: 0.3 },
+  lifted: { opacity: 0 },
   addTile: {
     borderStyle: 'dashed',
     borderWidth: 2,

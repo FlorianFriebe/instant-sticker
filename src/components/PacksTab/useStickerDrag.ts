@@ -10,7 +10,7 @@ import { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic } from '../../motion';
 import type { StickerItemInfo } from '../../types';
-import { gridIndexAt, type TrayLayout, traySlotAt } from './packMoveMath';
+import { gridIndexAt, liftedStackUris, type TrayLayout, traySlotAt } from './packMoveMath';
 import { gridPlaceAt, moveTo } from './reorderMath';
 
 /** Press this long before a sticker lifts. */
@@ -19,7 +19,11 @@ const LIFT_MS = 350;
 const PAGE_HOLD_MS = 500;
 /** Edge zone (dp) on the left of the tray that turns back a page. */
 const EDGE = 16;
-export const GHOST = 72;
+
+interface DragPayload {
+  files: string[];
+  uris: string[];
+}
 
 interface UseStickerDragArgs {
   enabled: boolean;
@@ -44,7 +48,14 @@ interface UseStickerDragArgs {
 export function useStickerDrag(a: UseStickerDragArgs) {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
-  const [drag, setDrag] = useState<{ files: string[]; uri: string } | null>(null);
+  const layerOriginX = useSharedValue(0);
+  const layerOriginY = useSharedValue(0);
+  const tileSize = useSharedValue(a.tile);
+  useEffect(() => {
+    tileSize.set(a.tile);
+  }, [a.tile, tileSize]);
+
+  const [drag, setDrag] = useState<DragPayload | null>(null);
   const [hover, setHover] = useState<number | null>(null);
   const [page, setPage] = useState(0);
   /** Order shown while dragging (and until the saved order arrives); null = the pack's own. */
@@ -58,7 +69,7 @@ export function useStickerDrag(a: UseStickerDragArgs) {
   useEffect(() => {
     live.current = a;
   });
-  const dragRef = useRef<{ files: string[]; uri: string } | null>(null);
+  const dragRef = useRef<DragPayload | null>(null);
   const hoverRef = useRef<number | null>(null);
   const pageRef = useRef(0);
   useEffect(() => {
@@ -88,9 +99,10 @@ export function useStickerDrag(a: UseStickerDragArgs) {
     const st = idx === null ? undefined : p.stickers[idx - p.leading];
     if (!st) return;
     const files = p.selected.includes(st.fileName) ? p.selected : [st.fileName];
+    const uris = liftedStackUris(p.stickers, files, st.fileName);
     haptic('dragStart');
     p.onLift(st);
-    dragRef.current = { files, uri: `${st.fileUri}?v=${st.createdAt}` };
+    dragRef.current = { files, uris };
     setDrag(dragRef.current);
   };
 
@@ -187,9 +199,15 @@ export function useStickerDrag(a: UseStickerDragArgs) {
     },
   });
 
-  const ghostStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: x.get() - GHOST / 2 }, { translateY: y.get() - GHOST / 2 }, { rotate: '-4deg' }],
-  }));
+  const liftedStyle = useAnimatedStyle(() => {
+    const half = tileSize.get() / 2;
+    return {
+      transform: [
+        { translateX: x.get() - layerOriginX.get() - half },
+        { translateY: y.get() - layerOriginY.get() - half },
+      ],
+    };
+  });
 
   return {
     gesture,
@@ -198,7 +216,11 @@ export function useStickerDrag(a: UseStickerDragArgs) {
     hover,
     page,
     setPage,
-    ghostStyle,
+    liftedStyle,
+    onLayerOrigin: (origin: { x: number; y: number }) => {
+      layerOriginX.set(origin.x);
+      layerOriginY.set(origin.y);
+    },
     onGridWidth: (w: number) => {
       gridWidth.current = w;
     },

@@ -613,4 +613,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-11',
     items: ['Tablet: beim Drehen im Pack bleiben alle Sticker sichtbar'],
   },
+  {
+    id: 81,
+    date: '2026-12-11',
+    items: [
+      'Beim Ziehen hängt der Sticker selbst am Finger – mehrere als Fächer mit Zahl',
+      'Sortieren-Leiste: am Tablet größer, weich ziehbar und passt sich den Packs an',
+    ],
+  },
 ];
