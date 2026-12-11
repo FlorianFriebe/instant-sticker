@@ -118,6 +118,11 @@ export function usePacksTab({
     setSelectedFileNames([]);
   };
 
+  const setSelection = (fileNames: string[]) => {
+    setMultiSelectMode(true);
+    setSelectedFileNames(fileNames);
+  };
+
   /** Deletes stickers; "Rückgängig" in the undo bar brings them back. */
   const deleteStickers = (packId: string, fileNames: string[]) => {
     if (fileNames.length === 0) return;
@@ -249,6 +254,7 @@ export function usePacksTab({
     multiSelectMode,
     toggleMultiSelectMode,
     exitSelection,
+    setSelection,
     selectedFileNames,
     pressSticker,
     longPressSticker,

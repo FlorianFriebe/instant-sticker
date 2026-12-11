@@ -23,6 +23,7 @@ import { haptic, listLayout, measureRect, PressableScale, rubberBand, type ViewH
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
+import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
 import {
   liveTrayRows,
@@ -46,7 +47,7 @@ interface MoveTrayProps {
   /** Page to show (auto-paging while a sticker hovers at the edge). */
   page: number;
   onPage: (page: number) => void;
-  /** "Fertig": closes the tray, back to the action bar. */
+  /** "Fertig": closes the tray and exits selection mode. */
   onClose: () => void;
 }
 
@@ -113,7 +114,6 @@ export function MoveTray({
     report();
   };
 
-  // Sync animated height when rows, maxRows, or metrics change outside an active drag.
   useEffect(() => {
     if (draggingRows !== null) return;
     liveHeight.set(withSpring(effectiveRows * metrics.cellHeight, Motion.snap));
@@ -121,7 +121,6 @@ export function MoveTray({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- report reads live refs and layout values
   }, [effectiveRows, metrics.cellHeight, draggingRows, width]);
 
-  // Auto-paging (or a new size) scrolls to the requested page.
   const shown = useRef(clampedPage);
   useEffect(() => {
     if (clampedPage !== page) onPage(clampedPage);
@@ -185,6 +184,7 @@ export function MoveTray({
     const ok = target ? target.ok : true;
     const stickers = target ? target.pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4) : [];
     const slotKey = target ? target.pack.identifier : 'new';
+    const boxSize = { width: metrics.mosaic, height: metrics.mosaic };
     return (
       <Animated.View key={slotKey} layout={listLayout}>
         <PressableScale
@@ -194,27 +194,36 @@ export function MoveTray({
           accessibilityLabel={target ? `In „${target.pack.name}“ verschieben` : 'In ein neues Pack verschieben'}
           style={[styles.cell, cellStyle, !ok && styles.off]}
         >
-          <View
-            style={[
-              styles.mosaic,
-              { width: metrics.mosaic, height: metrics.mosaic },
-              target ? { backgroundColor: colors.card } : [styles.newTile, { borderColor: colors.handle }],
-              on && { borderColor: colors.accent, borderWidth: 2, borderStyle: 'solid' },
-            ]}
-          >
-            {target ? (
-              [0, 1, 2, 3].map((k) => (
+          {target ? (
+            <View
+              style={[
+                styles.mosaic,
+                boxSize,
+                { backgroundColor: colors.card },
+                on && { borderColor: colors.accent },
+              ]}
+            >
+              {[0, 1, 2, 3].map((k) => (
                 <View
                   key={k}
                   style={[styles.mini, { width: miniSide, height: miniSide, backgroundColor: colors.segment }]}
                 >
                   {stickers[k] ? <Image source={{ uri: stickers[k]!.fileUri }} style={styles.miniImg} /> : null}
                 </View>
-              ))
-            ) : (
+              ))}
+            </View>
+          ) : (
+            <View
+              style={[
+                styles.newBox,
+                boxSize,
+                { borderColor: on ? colors.accent : colors.handle },
+                on && styles.newBoxActive,
+              ]}
+            >
               <Plus size={wide ? 24 : 20} color={Brand.white} weight="bold" />
-            )}
-          </View>
+            </View>
+          )}
           <Text
             style={[
               styles.cellLabel,
@@ -241,12 +250,9 @@ export function MoveTray({
       ) : (
         <View style={styles.topPad} />
       )}
-      <View style={styles.titleRow}>
-        <Text style={[styles.title, wide && styles.titleWide, { color: Brand.white }]}>Auf ein Pack ziehen</Text>
-        <PressableScale onPress={onClose} hitSlop={Space.sm} accessibilityRole="button" accessibilityLabel="Fertig">
-          <Text style={[styles.done, wide && styles.titleWide, { color: colors.accent }]}>Fertig</Text>
-        </PressableScale>
-      </View>
+      <Text style={[styles.hint, wide && styles.hintWide, { color: colors.navText }]}>
+        Sticker im Pack ziehen oder auf ein Ziel-Pack legen
+      </Text>
       <Animated.View ref={pagesRef} onLayout={onLayout} collapsable={false} style={[styles.pagesClip, pagesBoxStyle]}>
         {pages === 1 ? (
           <View style={styles.wrapGrid}>
@@ -292,6 +298,9 @@ export function MoveTray({
           ))}
         </View>
       ) : null}
+      <View style={styles.footer}>
+        <Button label="Fertig" onPress={onClose} height={40} variant="primary" />
+      </View>
     </View>
   );
 }
@@ -300,23 +309,21 @@ const styles = StyleSheet.create({
   tray: {
     borderRadius: Radii.sheet,
     paddingHorizontal: Space.md,
-    paddingBottom: Space.sm,
+    paddingBottom: Space.md,
     overflow: 'hidden',
     elevation: 8,
   },
-  trayWide: { paddingHorizontal: Space.lg, paddingBottom: Space.md },
+  trayWide: { paddingHorizontal: Space.lg, paddingBottom: Space.lg },
   topPad: { height: Space.md },
-  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: Space.xs },
   handleArea: { alignItems: 'center', paddingVertical: Space.sm },
   handle: { width: 40, height: 4, borderRadius: Radii.pill },
-  title: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  titleWide: { fontSize: FontSize.md },
-  done: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  hint: { fontFamily: Fonts.semibold, fontSize: FontSize.body, marginBottom: Space.sm },
+  hintWide: { fontSize: FontSize.md, marginBottom: Space.md },
   pagesClip: { overflow: 'hidden' },
   wrapGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   page: { flexDirection: 'column' },
   row: { flexDirection: 'row' },
-  cell: { alignItems: 'center', gap: Space.xxs },
+  cell: { alignItems: 'center', gap: Space.xs },
   off: { opacity: 0.35 },
   mosaic: {
     borderRadius: Radii.md,
@@ -324,16 +331,24 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: Space.xxs,
-    alignItems: 'center',
+    alignContent: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  newTile: { borderStyle: 'dashed' },
+  newBox: {
+    borderRadius: Radii.md,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  newBoxActive: { borderStyle: 'solid' },
   mini: { borderRadius: Radii.xs, overflow: 'hidden' },
   miniImg: { width: '100%', height: '100%' },
   cellLabel: { fontFamily: Fonts.medium, fontSize: FontSize.xs },
   cellLabelWide: { fontSize: FontSize.sm },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: Space.xs, paddingTop: Space.xs },
   dot: { width: 6, height: 6, borderRadius: Radii.pill },
+  footer: { paddingTop: Space.sm },
 });

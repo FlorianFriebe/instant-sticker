@@ -1,6 +1,6 @@
 /** One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers. */
-import React, { useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
@@ -27,6 +27,7 @@ import { usePackPinch } from './usePackPinch';
 import { PackMoveLayer } from './PackMoveLayer';
 import { usePackMove } from './usePackMove';
 import { useStickerActions } from './useStickerActions';
+import { useStickerDragSelect } from './useStickerDragSelect';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
 const ACTION_BAR_SPACE = 96;
@@ -65,6 +66,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const [picking, setPicking] = useState(false);
   // "Sortieren": the pack tray takes the action bar's place until "Fertig" or the selection ends.
   const [trayOpen, setTrayOpen] = useState(false);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const gridFit = usePackGridFit();
   // Phones: pinch the grid for bigger or smaller stickers (tablets fit the whole pack).
   const zoom = usePackPinch(gridFit.fit == null);
@@ -97,12 +99,23 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     fit: gridFit.fit,
     columns: zoom.columns,
     leading: canAddSticker ? 1 : 0,
-    enabled: true,
+    enabled: showTray,
     trayOn: showTray,
     onRefresh,
     toast: actions.share.toast,
     onLift: state.longPressSticker,
     onDone: state.exitSelection,
+  });
+  const dragSelect = useStickerDragSelect({
+    enabled: !showTray,
+    fileNames: realStickers.map((s) => s.fileName),
+    selected: selectedFileNames,
+    onChange: state.setSelection,
+    columns: gridFit.fit?.columns ?? zoom.columns,
+    tile: move.tile,
+    gap: Space.sm,
+    leading: canAddSticker ? 1 : 0,
+    listRef: scrollRef,
   });
   // While dragging, the grid shows the order the sticker would land in.
   const preview = move.drag.preview;
@@ -184,12 +197,18 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       )}
 
       <ScrollView
-        scrollEnabled={move.drag.drag == null}
-        onLayout={gridFit.onViewportLayout}
+        ref={scrollRef}
+        scrollEnabled={move.drag.drag == null && !dragSelect.dragging}
+        onScroll={dragSelect.onScroll}
+        scrollEventThrottle={16}
+        onLayout={(e) => {
+          gridFit.onViewportLayout(e);
+          dragSelect.onViewportLayout(e);
+        }}
         contentContainerStyle={[
           styles.content,
           infoColumn && { paddingTop: insets.top + Space.lg },
-          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1 + move.rows / 2 : 1) },
+          multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1.5 + move.rows / 2 : 1) },
         ]}
       >
         {infoColumn ? null : <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />}
@@ -225,10 +244,12 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               )}
             </View>
             <GestureDetector gesture={zoom.pinch}>
+            <GestureDetector gesture={dragSelect.gesture}>
             <GestureDetector gesture={move.drag.gesture}>
             <View
               onLayout={(e) => {
                 gridFit.onGridLayout(e);
+                dragSelect.onGridLayout(e);
                 move.drag.onGridWidth(e.nativeEvent.layout.width);
               }}
             >
@@ -244,6 +265,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 fit={gridFit.fit}
               />
             </View>
+            </GestureDetector>
             </GestureDetector>
             </GestureDetector>
           </>
@@ -265,7 +287,10 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       <PackMoveLayer
         showTray={showTray}
         trayStyle={styles.actionBar}
-        onClose={() => setTrayOpen(false)}
+        onClose={() => {
+          setTrayOpen(false);
+          state.exitSelection();
+        }}
         targets={move.targets}
         rows={move.rows}
         onRows={move.setRows}

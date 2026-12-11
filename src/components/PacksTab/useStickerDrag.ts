@@ -13,8 +13,8 @@ import type { StickerItemInfo } from '../../types';
 import { gridIndexAt, liftedStackUris, type TrayLayout, traySlotAt } from './packMoveMath';
 import { gridPlaceAt, moveTo } from './reorderMath';
 
-/** Press this long before a sticker lifts. */
-const LIFT_MS = 350;
+/** Short hold before a sticker lifts in "Sortieren" mode (fast feel, still allows scrolling). */
+const LIFT_MS = 150;
 /** Hold at the tray's edge this long to turn its page. */
 const PAGE_HOLD_MS = 500;
 /** Edge zone (dp) on the left of the tray that turns back a page. */
