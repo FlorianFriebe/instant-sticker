@@ -287,7 +287,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackInfoColumn.tsx` – Tablet (P2): the open pack like an album.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
-- `PackMoveLayer.tsx` – The open pack's move layer: the dark "Auf ein Pack ziehen" tray (in the action bar's place) and the lifted sticker.
+- `PackMoveLayer.tsx` – The open pack's move layer: the dark "Auf ein Pack ziehen" tray (in the action bar's place) and the lifted sticker(s).
 - `PackSelectionBar.tsx` – Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen.
 - `PackSortSheet.tsx` – Sheet behind the sort button of the pack list: last edited first, as created, or by name.
 - `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
