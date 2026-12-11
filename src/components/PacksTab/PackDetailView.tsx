@@ -306,18 +306,20 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     </>
   );
 
-  return infoColumn ? (
-    <View style={[sharedStyles.root, styles.row, { backgroundColor: colors.bg }]}>
-      <PackInfoColumn
-        pack={pack}
-        onActivate={() => onActivatePack(pack.identifier)}
-        onBack={state.closePack}
-        buttons={headerButtons}
-      />
+  // One tree for upright and across: rotating never unmounts the grid (which would fire
+  // exiting + entering layout animations in the same commit and stall Reanimated on Android).
+  return (
+    <View style={[sharedStyles.root, infoColumn && styles.row, { backgroundColor: colors.bg }]}>
+      {infoColumn ? (
+        <PackInfoColumn
+          pack={pack}
+          onActivate={() => onActivatePack(pack.identifier)}
+          onBack={state.closePack}
+          buttons={headerButtons}
+        />
+      ) : null}
       <View style={styles.flex}>{body}</View>
     </View>
-  ) : (
-    <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>{body}</View>
   );
 };
 

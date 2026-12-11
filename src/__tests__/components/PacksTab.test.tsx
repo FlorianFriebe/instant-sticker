@@ -1,5 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PacksTab } from '../../components/PacksTab';
 import { ThemeProvider } from '../../ThemeContext';
@@ -106,5 +107,43 @@ describe('Packs tab', () => {
   it('a request from the home tab opens the new-pack sheet', async () => {
     await renderTab([pack('a', 'Katzen', 4)], jest.fn<AnyFn>(), 123);
     expect(await screen.findByPlaceholderText('Pack-Name')).toBeTruthy();
+  });
+
+  it('keeps the sticker grid mounted when rotating a tablet in an open pack', async () => {
+    const initialWindow = Dimensions.get('window');
+    const initialScreen = Dimensions.get('screen');
+    const setSize = (width: number, height: number) =>
+      Dimensions.set({
+        window: { ...initialWindow, width, height },
+        screen: { ...initialScreen, width, height },
+      });
+    setSize(800, 1200);
+    try {
+      await renderTab([pack('a', 'Katzen', 4)]);
+      await fireEvent.press(await screen.findByLabelText('Pack Katzen öffnen'));
+      const tilesBefore = await screen.findAllByLabelText('Sticker');
+      expect(tilesBefore).toHaveLength(4);
+      const firstTile = tilesBefore[0];
+
+      // Rotate to landscape (infoColumn flips false -> true).
+      await act(() => {
+        setSize(1200, 800);
+      });
+      const tilesAcross = await screen.findAllByLabelText('Sticker');
+      expect(tilesAcross).toHaveLength(4);
+      expect(tilesAcross[0]).toBe(firstTile);
+
+      // Rotate back to portrait (infoColumn flips true -> false).
+      await act(() => {
+        setSize(800, 1200);
+      });
+      const tilesAfter = await screen.findAllByLabelText('Sticker');
+      expect(tilesAfter).toHaveLength(4);
+      expect(tilesAfter[0]).toBe(firstTile);
+    } finally {
+      await act(() => {
+        Dimensions.set({ window: initialWindow, screen: initialScreen });
+      });
+    }
   });
 });

@@ -5,6 +5,7 @@
  */
 import React, { memo, useCallback, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
@@ -167,17 +168,19 @@ export const PacksTab = memo(function PacksTab({
       {open && shown ? (
         <View style={StyleSheet.absoluteFill}>
           <GrowFromCard key={shown.identifier} origin={state.packOrigin} leaving={leaving} onGone={gone}>
-            <PackDetailView
-              pack={state.activePack ?? shown}
-              packs={packs}
-              onRefresh={actions.onRefresh}
-              state={state}
-              onActivatePack={onActivatePack}
-              onNewSticker={onNewSticker}
-              onAdjustSticker={onAdjustSticker}
-              onStartSticker={onStartSticker}
-              infoColumn={across}
-            />
+            <LayoutAnimationConfig skipExiting={leaving}>
+              <PackDetailView
+                pack={state.activePack ?? shown}
+                packs={packs}
+                onRefresh={actions.onRefresh}
+                state={state}
+                onActivatePack={onActivatePack}
+                onNewSticker={onNewSticker}
+                onAdjustSticker={onAdjustSticker}
+                onStartSticker={onStartSticker}
+                infoColumn={across}
+              />
+            </LayoutAnimationConfig>
           </GrowFromCard>
         </View>
       ) : null}
