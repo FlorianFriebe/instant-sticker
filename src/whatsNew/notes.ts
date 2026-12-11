@@ -621,4 +621,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sortieren-Leiste: am Tablet größer, weich ziehbar und passt sich den Packs an',
     ],
   },
+  {
+    id: 82,
+    date: '2026-12-11',
+    items: [
+      'Im Pack wieder per Halten und Wischen mehrere Sticker auswählen',
+      'Sortieren-Leiste überarbeitet mit klarem Hinweis und „Fertig“-Knopf unten',
+    ],
+  },
 ];

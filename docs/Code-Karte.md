@@ -322,6 +322,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePendingDelete.ts` – Deletes stickers with a delay so the user can undo.
 - `useStickerActions.ts` – Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust.
 - `useStickerDrag.ts` – Long press on a sticker of the open pack and drag it (with the other selected ones): over the grid the others glide aside and it lands where it is released (…
+- `useStickerDragSelect.ts` – Long press on a sticker tile, then swipe over other stickers without lifting the finger: every sticker between the first and the current one is selected (or …
 - `useTrash.ts` – [packs] changing (something was deleted, or the sync brought it back) reloads the trash.
 
 ### `src/components/PreviewExportModal/`
