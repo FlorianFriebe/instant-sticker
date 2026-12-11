@@ -274,8 +274,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         onTrayLayout={move.drag.onTrayLayout}
         page={move.drag.page}
         onPage={move.drag.setPage}
-        ghostUri={move.drag.drag?.uri ?? null}
-        ghostStyle={move.drag.ghostStyle}
+        liftedUris={move.drag.drag?.uris ?? []}
+        liftedCount={move.drag.drag?.files.length ?? 0}
+        liftedSize={move.tile}
+        liftedStyle={move.drag.liftedStyle}
+        onLayerOrigin={move.drag.onLayerOrigin}
       />
       {pending && (
         <UndoBar

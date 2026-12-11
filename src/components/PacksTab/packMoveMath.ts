@@ -20,14 +20,72 @@ export function moveTargets(packs: StickerPackInfo[], from: StickerPackInfo, mov
 
 export const TRAY_ROWS = { min: 1, max: 3 } as const;
 
+export interface TrayMetrics {
+  cellWidth: number;
+  cellHeight: number;
+  mosaic: number;
+  peek: number;
+}
+
+/** Cell and mosaic sizes for the dark "Auf ein Pack ziehen" tray (larger on tablets). */
+export function trayMetrics(wide: boolean): TrayMetrics {
+  return wide
+    ? { cellWidth: 84, cellHeight: 100, mosaic: 62, peek: 32 }
+    : { cellWidth: 60, cellHeight: 76, mosaic: 44, peek: 24 };
+}
+
+/**
+ * Maximum rows the tray can expand to: never more than needed to show "+ Neu" and all targets,
+ * and never more than TRAY_ROWS.max (1 means everything fits in one row, so no resize handle).
+ */
+export function maxTrayRows(targets: number, cols: number): number {
+  const needed = Math.ceil((targets + 1) / Math.max(1, cols));
+  return Math.max(TRAY_ROWS.min, Math.min(TRAY_ROWS.max, needed));
+}
+
 /**
  * Rows after dragging the tray's handle by `dy` (negative = up = more rows). It snaps to the
  * next row once the drag passes half a row; a fast flick moves exactly one step.
  */
-export function snapTrayRows(start: number, dy: number, rowHeight: number, velocityY: number, fastVelocity: number): number {
-  const clamp = (n: number) => Math.max(TRAY_ROWS.min, Math.min(TRAY_ROWS.max, n));
+export function snapTrayRows(
+  start: number,
+  dy: number,
+  rowHeight: number,
+  velocityY: number,
+  fastVelocity: number,
+  maxRows: number = TRAY_ROWS.max
+): number {
+  const top = Math.max(TRAY_ROWS.min, Math.min(TRAY_ROWS.max, maxRows));
+  const clamp = (n: number) => Math.max(TRAY_ROWS.min, Math.min(top, n));
   if (Math.abs(velocityY) > fastVelocity) return clamp(start + (velocityY < 0 ? 1 : -1));
   return clamp(Math.round(start - dy / Math.max(1, rowHeight)));
+}
+
+/** Row count to display live while the user drags the tray to `height`. */
+export function liveTrayRows(height: number, rowHeight: number, maxRows: number): number {
+  'worklet';
+  const top = Math.max(TRAY_ROWS.min, Math.min(TRAY_ROWS.max, maxRows));
+  return Math.max(TRAY_ROWS.min, Math.min(top, Math.round(height / Math.max(1, rowHeight))));
+}
+
+/**
+ * Up to `max` sticker URIs for the dragged stack: the grabbed sticker first (on top), followed by
+ * the other moving stickers in pack order.
+ */
+export function liftedStackUris(
+  stickers: readonly { fileName: string; fileUri: string; createdAt: number }[],
+  files: readonly string[],
+  grabbed: string,
+  max = 3
+): string[] {
+  const ordered = [grabbed, ...files.filter((f) => f !== grabbed)];
+  const uris: string[] = [];
+  for (const name of ordered) {
+    if (uris.length >= max) break;
+    const st = stickers.find((s) => s.fileName === name);
+    if (st) uris.push(`${st.fileUri}?v=${st.createdAt}`);
+  }
+  return uris;
 }
 
 /** Pages of the tray: "+ Neu" first, then the packs, `cols` × `rows` per page. */
