@@ -25,6 +25,7 @@ export function gridPlaceAt(
   y: number,
   g: { columns: number; tile: number; gap: number; leading: number; count: number }
 ): number | null {
+  'worklet';
   if (x < 0 || y < 0 || g.count === 0) return null;
   const step = g.tile + g.gap;
   const col = Math.min(g.columns - 1, Math.floor(x / step));

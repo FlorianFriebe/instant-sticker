@@ -30,6 +30,7 @@ interface UsePackMoveArgs {
   toast: (message: string) => void;
   onLift: (sticker: StickerItemInfo) => void;
   onDone: () => void;
+  onMeasureOrigin?: () => void;
 }
 
 export function usePackMove(a: UsePackMoveArgs) {
@@ -87,6 +88,7 @@ export function usePackMove(a: UsePackMoveArgs) {
     onReorder: reorder,
     trayOn: a.trayOn,
     pages: trayPages(targets.length, cols, rows),
+    onMeasureOrigin: a.onMeasureOrigin,
   });
 
   return {

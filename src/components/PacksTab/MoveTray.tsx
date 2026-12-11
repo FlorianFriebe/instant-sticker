@@ -34,6 +34,7 @@ import {
   type MoveTarget,
   type TrayLayout,
 } from './packMoveMath';
+import { stickerStillUri } from './stickerUri';
 
 interface MoveTrayProps {
   targets: MoveTarget[];
@@ -208,7 +209,7 @@ export function MoveTray({
                   key={k}
                   style={[styles.mini, { width: miniSide, height: miniSide, backgroundColor: colors.segment }]}
                 >
-                  {stickers[k] ? <Image source={{ uri: stickers[k]!.fileUri }} style={styles.miniImg} /> : null}
+                  {stickers[k] ? <Image source={{ uri: stickerStillUri(stickers[k]!) }} style={styles.miniImg} /> : null}
                 </View>
               ))}
             </View>

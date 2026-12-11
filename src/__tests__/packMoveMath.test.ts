@@ -71,15 +71,15 @@ describe('snapTrayRows & liveTrayRows', () => {
 
 describe('liftedStackUris', () => {
   const stickers = [
-    { fileName: 'a.webp', fileUri: 'file:///a.webp', createdAt: 1 },
+    { fileName: 'a.webp', fileUri: 'file:///a.webp', stillUri: 'file:///still/a.webp', createdAt: 1 },
     { fileName: 'b.webp', fileUri: 'file:///b.webp', createdAt: 2 },
-    { fileName: 'c.webp', fileUri: 'file:///c.webp', createdAt: 3 },
+    { fileName: 'c.webp', fileUri: 'file:///c.webp', stillUri: 'file:///still/c.webp', createdAt: 3 },
     { fileName: 'd.webp', fileUri: 'file:///d.webp', createdAt: 4 },
   ];
-  it('puts the grabbed sticker first and caps the fan at 3', () => {
+  it('puts the grabbed sticker first, prefers stillUri, and caps the fan at 3', () => {
     expect(liftedStackUris(stickers, ['a.webp', 'b.webp', 'c.webp', 'd.webp'], 'c.webp')).toEqual([
-      'file:///c.webp?v=3',
-      'file:///a.webp?v=1',
+      'file:///still/c.webp?v=3',
+      'file:///still/a.webp?v=1',
       'file:///b.webp?v=2',
     ]);
   });

@@ -25,6 +25,8 @@ export function GrowFromCard({ origin, leaving = false, onGone, children }: Grow
   const box = useRef<ViewHandle>(null);
   const started = useRef(false);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const boxW = useSharedValue(0);
+  const boxH = useSharedValue(0);
   const progress = useSharedValue(origin ? 0 : 1);
   // The card relative to this page (the page itself sits inside the tab pager).
   const from = useSharedValue<WindowRect | null>(null);
@@ -47,7 +49,9 @@ export function GrowFromCard({ origin, leaving = false, onGone, children }: Grow
 
   const onLayout = (e: LayoutChangeEvent) => {
     const { width: w, height: h } = e.nativeEvent.layout;
-    setSize({ w, h });
+    boxW.set(w);
+    boxH.set(h);
+    setSize((prev) => (prev && prev.w === w && prev.h === h ? prev : { w, h }));
     if (!origin || started.current) return;
     started.current = true;
     measureRect(box.current, (page) => {
@@ -63,17 +67,21 @@ export function GrowFromCard({ origin, leaving = false, onGone, children }: Grow
   const clipStyle = useAnimatedStyle(() => {
     const p = progress.get();
     const r = from.get();
-    if (!size || p >= 1 || !r) return { left: 0, top: 0, width: size?.w ?? 0, height: size?.h ?? 0, borderRadius: 0 };
+    const w = boxW.get();
+    const h = boxH.get();
+    if (w <= 0 || h <= 0 || p >= 1 || !r) return { left: 0, top: 0, width: w, height: h, borderRadius: 0 };
     return {
       left: r.x * (1 - p),
       top: r.y * (1 - p),
-      width: r.width + (size.w - r.width) * p,
-      height: r.height + (size.h - r.height) * p,
+      width: r.width + (w - r.width) * p,
+      height: r.height + (h - r.height) * p,
       borderRadius: Radii.card * (1 - p),
       backgroundColor: interpolateColor(p, [0, 0.5], [colors.card, colors.bg]),
     };
   });
   const contentStyle = useAnimatedStyle(() => ({
+    width: boxW.get(),
+    height: boxH.get(),
     opacity:
       progress.get() >= 1 ? 1 : from.get() == null ? 0 : interpolate(progress.get(), [0, 0.3], [0, 1], 'clamp'),
   }));
@@ -83,7 +91,7 @@ export function GrowFromCard({ origin, leaving = false, onGone, children }: Grow
     <View ref={box} style={styles.fill} onLayout={onLayout} collapsable={false}>
       {size && (
         <Animated.View style={[styles.clip, clipStyle]}>
-          <Animated.View style={[{ width: size.w, height: size.h }, contentStyle]}>{children}</Animated.View>
+          <Animated.View style={contentStyle}>{children}</Animated.View>
         </Animated.View>
       )}
     </View>

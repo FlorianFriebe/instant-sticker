@@ -7,6 +7,7 @@ import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.packs.IncomingPack
 import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.StickerStillCache
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
 import java.io.File
 
@@ -21,9 +22,16 @@ internal object PackCalls {
         for (s in p.stickers) {
           val emArr = Arguments.createArray()
           s.emojis.forEach { emArr.pushString(it) }
+          val file = File(dir, s.fileName)
+          val still = if (p.animated && !s.isPlaceholder) {
+            StickerStillCache.ensureStill(context, p.identifier, file)
+          } else {
+            null
+          }
           val stMap = Arguments.createMap().apply {
             putString("fileName", s.fileName)
-            putString("fileUri", Uri.fromFile(File(dir, s.fileName)).toString())
+            putString("fileUri", Uri.fromFile(file).toString())
+            if (still != null) putString("stillUri", Uri.fromFile(still).toString())
             putArray("emojis", emArr)
             putBoolean("isPlaceholder", s.isPlaceholder)
             putInt("sizeBytes", s.sizeBytes.toInt())

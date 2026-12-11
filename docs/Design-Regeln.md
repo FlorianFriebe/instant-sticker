@@ -162,7 +162,8 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 - Kurz tippen = groß ansehen (seitlich wischen, nach unten ziehen oder Zurück schließt).
 - Lange halten und über weitere Sticker wischen = Aktionsmodus mit Mehrfachauswahl (wie in der Galerie): Teilen, Kopieren (im Sheet auch Verschieben), Sortieren, Bearbeiten (öffnet den Editor), Löschen. Ohne gewählten Sticker zeigt sich keine Leiste.
-- „Sortieren“ öffnet die dunkle Sortieren-Leiste mit Hinweis oben, Ziel-Packs in der Mitte (Zieh-Griff nur bei mehr als einer Zeile) und orangem „Fertig“-Knopf unten: im Sortieren-Modus hebt kurzes Halten und Ziehen den Sticker (oder Stapel) an – zum Umsortieren im Pack oder Ablegen auf ein anderes Pack. „Fertig“ beendet Auswahl und Sortieren. Emojis und „Als Pack-Symbol“ stehen in der Großansicht (Sticker antippen) über der Leiste.
+- „Sortieren“ öffnet die dunkle Sortieren-Leiste mit Hinweis oben, Ziel-Packs in der Mitte (Zieh-Griff nur bei mehr als einer Zeile) und orangem „Fertig“-Knopf unten: im Sortieren-Modus hebt kurzes Halten und Ziehen den Sticker (oder Stapel) an – zum Umsortieren im Pack oder Ablegen auf ein anderes Pack. „Fertig“ beendet Auswahl und Sortieren. Aktions- und Sortieren-Leiste sind auf dem Tablet genauso breit wie das Sticker-Raster darüber und zentriert.
+- Animierte Packs zeigen in der Pack-Übersicht und in der Sortieren-Leiste ruhige Standbilder (erstes Bild, `StickerStillCache`). Im geöffneten GIF-Pack pausiert/startet ein runder Knopf in der Kopfzeile bzw. Infospalte alle Animationen (beim Sortieren/Ziehen automatisch pausiert). Emojis und „Als Pack-Symbol“ stehen in der Großansicht (Sticker antippen) über der Leiste.
   Bei mehreren nur Teilen, Kopieren, Sortieren, Löschen.
 
 ### Nach dem Speichern

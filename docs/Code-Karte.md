@@ -309,6 +309,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `reorderMath.ts` – Dragging stickers inside the open pack (pure, tested): the order while the finger moves, and which place in the grid lies under it.
 - `sharedStyles.ts` – Layout shared by the pack list, pack detail and edit views.
 - `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
+- `stickerUri.ts` – Sticker image URIs: still first frame (for calm lists/paused packs) vs live animated file.
 - `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
 - `useMoveStickers.ts` – Moves stickers of the open pack into another pack or a new one ("Auf ein Pack ziehen").
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
@@ -316,6 +317,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePackLayout.ts` – List or grid in "Packs", kept in the app (default: grid on tablets, list on phones).
 - `usePackMove.ts` – Moving stickers in the open pack: dragging to a new place, and "Auf ein Pack ziehen" (targets, tray rows, the drag).
 - `usePackPinch.ts` – Phone pack grid: pinch to show fewer, bigger or more, smaller stickers (3 to 6 across).
+- `usePackPlayAnimated.ts` – Play or pause animated stickers inside open packs, remembered in the app (starts playing).
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
 - `usePackSort.ts` – Chosen order of the pack list, kept in the app (default: last edited first).
 - `usePacksTab.ts` – All state and actions of the Packs tab (list view + pack detail view).
@@ -433,7 +435,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `rubberBand.ts` – Clamp `value` to [min, max] with resistance past the edges: the further the finger goes, the less the element follows (iOS-style rubber band).
 - `useDragToSelect.ts` – Horizontal drag across a tab row: the indicator follows the finger, is squeezed against the row edge (never leaves it) and resists past the first/last item (…
 - `useHapticsSetting.ts` – "Vibration" switch state for Einstellungen; persists natively.
-- `useListIntro.ts` – True while a list builds up for the first time (C3).
 - `useSlidingIndicator.ts` – One indicator (pill, thumb or underline) that glides between items instead of jumping.
 - `useTabDirection.ts` – Which way the user moved between tabs: 1 = to a tab further right, -1 = left, 0 = not moved yet.
 
@@ -550,6 +551,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
+- `StickerStillCache.kt` – Caches static first-frame WebP stills for animated stickers under the app cache directory so pack overview cards, the sort tray, and paused animated packs ne…
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).
 - `WhatsAppWhitelistCheck.kt` – Asks WhatsApp (and WhatsApp Business) whether a pack is already added.

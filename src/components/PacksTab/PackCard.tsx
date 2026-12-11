@@ -7,6 +7,7 @@ import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { PressableScale } from '../../motion';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { packFill, packSubline } from './format';
+import { stickerStillUri } from './stickerUri';
 
 const REFRESH_SIZE = 40;
 const MORE_W = 28;
@@ -36,7 +37,7 @@ interface PackCardProps {
   current?: boolean;
 }
 
-/** Preview of the first stickers: `cols` × `rows` squares filling the given box. */
+/** Preview of the first stickers as calm still frames: `cols` × `rows` squares filling the given box. */
 function PreviewGrid({ stickers, cols, rows, style }: { stickers: StickerItemInfo[]; cols: number; rows: number; style: object }) {
   const { colors } = useTheme();
   return (
@@ -47,9 +48,7 @@ function PreviewGrid({ stickers, cols, rows, style }: { stickers: StickerItemInf
             const st = stickers[r * cols + c];
             return (
               <View key={c} style={[styles.previewCell, { backgroundColor: colors.segment }]}>
-                {st && (
-                  <Image source={{ uri: `${st.fileUri}?v=${st.createdAt}` }} style={styles.previewImg} resizeMode="contain" />
-                )}
+                {st && <Image source={{ uri: stickerStillUri(st) }} style={styles.previewImg} resizeMode="contain" />}
               </View>
             );
           })}

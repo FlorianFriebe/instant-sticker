@@ -21,7 +21,7 @@ interface StickerTileProps {
  * selecting never changes the tile's size: thin in the tile colour, wider and
  * orange when selected. See docs/Design-Regeln.md.
  */
-export function StickerTile({
+export const StickerTile = React.memo(function StickerTile({
   uri,
   size,
   selected = false,
@@ -64,7 +64,7 @@ export function StickerTile({
       {body}
     </PressableScale>
   );
-}
+});
 
 const styles = StyleSheet.create({
   tile: { borderRadius: Radii.lg, overflow: 'hidden' },

@@ -14,6 +14,7 @@ import { GlassButton } from '../ui';
 import { Text } from '../ui/Text';
 import { FillBar } from './PackCard';
 import { WhatsAppButton } from './PackDetailHero';
+import { stickerStillUri } from './stickerUri';
 
 /** Width of the info column. */
 export const INFO_COLUMN = 280;
@@ -30,11 +31,7 @@ export function PackInfoColumn({ pack, onActivate, onBack, buttons }: PackInfoCo
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const first = pack.stickers.find((s) => !s.isPlaceholder);
-  const symbol = pack.trayUri
-    ? `${pack.trayUri}?v=${pack.imageDataVersion}`
-    : first
-      ? `${first.fileUri}?v=${first.createdAt}`
-      : null;
+  const symbol = pack.trayUri ? `${pack.trayUri}?v=${pack.imageDataVersion}` : first ? stickerStillUri(first) : null;
   return (
     <View style={[styles.column, { backgroundColor: colors.segment, paddingTop: insets.top + Space.md }]}>
       <GlassButton

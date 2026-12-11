@@ -3,13 +3,14 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text } from '../ui/Text';
 import { Check, Plus } from '../../icons';
 import Animated from 'react-native-reanimated';
-import { PressableScale, diagonalIn, listLayout, measureRect, popIn, shrinkOut, type ViewHandle, type WindowRect, useListIntro } from '../../motion';
+import { PressableScale, listLayout, measureRect, type ViewHandle, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { StickerTile } from '../ui';
 
 import { PACK_COLUMNS, phoneTile } from './packGridMath';
+import { stickerDisplayUri } from './stickerUri';
 
 interface StickerGridProps {
   stickers: StickerItemInfo[];
@@ -24,8 +25,12 @@ interface StickerGridProps {
   fit?: { columns: number; tile: number } | null;
   /** Phones: stickers across, chosen by pinching (usePackPinch). */
   columns?: number;
-  /** Stickers being dragged: their place stays as a faint tile while the others glide aside. */
+  /** Stickers being dragged: their place becomes an empty gap while the others glide aside. */
   lifted?: string[];
+  /** True while reordering in-pack so neighbours glide smoothly without colliding with mount/rotation layout. */
+  animateLayout?: boolean;
+  /** True to animate GIF stickers; false shows their cached static first frame. */
+  playAnimated?: boolean;
 }
 
 /** Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects. */
@@ -39,16 +44,14 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   fit = null,
   columns: phoneColumns = PACK_COLUMNS.start,
   lifted,
+  animateLayout = false,
+  playAnimated = true,
 }) => {
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const columns = fit?.columns ?? phoneColumns;
   // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
   const tileSize = fit?.tile ?? phoneTile(width, columns, Space.lg, Space.sm);
-  // C3: the grid builds up diagonally when the pack opens; later stickers pop in (C6)
-  // and removed ones shrink away while the rest move up (C4).
-  const intro = useListIntro(true);
-  const offset = onAddNew ? 1 : 0;
   const tiles = useRef(new Map<string, ViewHandle>());
   const press = (st: StickerItemInfo) => {
     if (multiSelectMode) onPressSticker(st, null);
@@ -73,15 +76,17 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
           <Text style={[styles.addLabel, { color: colors.accent }]}>Neu</Text>
         </PressableScale>
       )}
-      {stickers.map((st, i) => {
+      {stickers.map((st) => {
         const isSel = multiSelectMode && selectedFileNames.includes(st.fileName);
+        const isLifted = lifted?.includes(st.fileName) ?? false;
+        // No Reanimated entering/exiting here: on Android Fabric, entering starts every tile at
+        // opacity 0 (cloneViewWithoutOpacity) and collides with tablet fitGrid/rotation layout
+        // updates, leaving tiles permanently invisible. GrowFromCard handles the pack open motion.
         return (
           <Animated.View
             key={st.fileName}
-            entering={intro ? diagonalIn(i + offset, columns) : popIn}
-            exiting={shrinkOut}
-            layout={listLayout}
-            style={lifted?.includes(st.fileName) ? styles.lifted : undefined}
+            layout={animateLayout ? listLayout : undefined}
+            style={isLifted ? styles.lifted : styles.shown}
           >
             <View
               collapsable={false}
@@ -91,7 +96,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
               }}
             >
               <StickerTile
-                uri={`${st.fileUri}?v=${st.createdAt}`}
+                uri={stickerDisplayUri(st, playAnimated)}
                 size={tileSize}
                 selected={isSel}
                 onPress={() => press(st)}
@@ -120,6 +125,7 @@ const styles = StyleSheet.create({
   tile: {
     borderRadius: Radii.lg,
   },
+  shown: { opacity: 1 },
   lifted: { opacity: 0 },
   addTile: {
     borderStyle: 'dashed',

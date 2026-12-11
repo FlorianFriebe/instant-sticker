@@ -629,4 +629,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sortieren-Leiste überarbeitet mit klarem Hinweis und „Fertig“-Knopf unten',
     ],
   },
+  {
+    id: 83,
+    date: '2026-12-11',
+    items: [
+      'Sticker bleiben in Packs und beim Drehen auf dem Tablet immer sichtbar',
+      'Pack-Übersicht zeigt ruhige Standbilder; GIFs im Pack lassen sich pausieren',
+      'Sticker ziehen läuft flüssig, Aktions- und Sortieren-Leiste passen zum Raster',
+    ],
+  },
 ];
