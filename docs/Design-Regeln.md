@@ -158,6 +158,16 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - In der Pack-Ansicht steht unter „In WhatsApp aktualisieren“ keine eigene Teilen-Zeile: Teilen geht über
   den Knopf im Kopf.
 
+### Pack-Auswahl in der Übersicht
+
+- Tippen öffnet das Pack. Lange halten wählt die berührte Karte. Weiterziehen wählt den Bereich
+  bis zur nächsten berührten Karte in Leserichtung. Im Auswahlmodus ändert Tippen die Auswahl.
+- Liste, Raster und Seitenleiste nutzen dieselbe Auswahl. Gemessen werden die Kartenflächen in
+  beiden Achsen. Abstände und der Mülleimer lösen keine Auswahl aus. Der Mülleimer öffnet sich per Tipp.
+- Bei Änderungen an Pack-Gesten auf Android prüfen: schmales Fenster, breites Fenster hochkant und quer
+  mit Seitenleiste, nach dem Scrollen und nach einem Wechsel der Fenstergröße. Jeweils die zweite Karte
+  halten, auf eine weitere ziehen und bei sichtbarem Mülleimer auch diesen halten.
+
 ### Sticker im Pack
 
 - Kurz tippen = groß ansehen (seitlich wischen, nach unten ziehen oder Zurück schließt).

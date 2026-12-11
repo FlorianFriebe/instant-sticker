@@ -18,6 +18,7 @@ export const TrashRow: React.FC<TrashRowProps> = ({ count, onPress }) => {
   return (
     <PressableScale
       onPress={onPress}
+      onLongPress={() => undefined}
       accessibilityRole="button"
       style={[styles.row, { backgroundColor: colors.card }]}
     >

@@ -225,6 +225,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
             ref={listRef}
             scrollEnabled={!dragSelect.dragging}
             onScroll={dragSelect.onScroll}
+            onContentSizeChange={dragSelect.onContentSizeChange}
             scrollEventThrottle={16}
             onLayout={(e) => {
               dragSelect.onListLayout(e);
@@ -261,7 +262,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
                   entering={popIn}
                   exiting={shrinkOut}
                   layout={listLayout}
-                  onLayout={(e) => dragSelect.onRowLayout(pack.identifier, e)}
+                  onLayout={(e) => dragSelect.onCardLayout(pack.identifier, e)}
                   style={cardWidth ? { width: cardWidth } : undefined}
                 >
                   <View

@@ -9,27 +9,26 @@ export function togglePack(selected: string[], id: string): string[] {
   return selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id];
 }
 
-/** Top and height of one card in the list's content. */
-export interface RowLayout {
+/** Bounds of one card in the scroll view's content coordinates. */
+export interface PackCardBounds {
+  x: number;
   y: number;
+  width: number;
   height: number;
 }
 
-/**
- * Index of the card at content height `y`: the card under it, or the nearest one
- * when `y` is in a gap or past either end. null when there are no cards.
- */
-export function rowIndexAt(y: number, rows: readonly RowLayout[]): number | null {
-  let best: number | null = null;
-  let bestDist = Number.POSITIVE_INFINITY;
-  rows.forEach((r, i) => {
-    const dist = y < r.y ? r.y - y : y > r.y + r.height ? y - (r.y + r.height) : 0;
-    if (dist < bestDist) {
-      bestDist = dist;
-      best = i;
-    }
+/** Only measured cards can be hit. The padding, gaps and footer have no bounds here. */
+export function packIndexAt(
+  x: number,
+  y: number,
+  ids: readonly string[],
+  cards: ReadonlyMap<string, PackCardBounds>
+): number | null {
+  const index = ids.findIndex((id) => {
+    const card = cards.get(id);
+    return card !== undefined && x >= card.x && x < card.x + card.width && y >= card.y && y < card.y + card.height;
   });
-  return best;
+  return index < 0 ? null : index;
 }
 
 /** "1 Pack" / "3 Packs". */

@@ -4,7 +4,7 @@ import { usePanGesture } from 'react-native-gesture-handler';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { dragSelection, edgeStrength } from '../CreateTab/gallerySelection';
-import { type RowLayout, rowIndexAt } from './packSelection';
+import { type PackCardBounds, packIndexAt } from './packSelection';
 
 interface PackDragSelectOptions {
   /** Pack ids in list order. */
@@ -17,11 +17,12 @@ interface PackDragSelectOptions {
 }
 
 interface DragState {
-  anchor: number;
+  anchorId: string;
   base: string[];
   adding: boolean;
-  last: number;
-  /** Finger height inside the list view. */
+  lastId: string;
+  /** Finger position inside the list viewport. */
+  x: number;
   y: number;
 }
 
@@ -35,29 +36,35 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
   const [dragging, setDragging] = useState(false);
   const scrollY = useRef(0);
   const viewHeight = useRef(0);
-  const rows = useRef(new Map<string, RowLayout>());
+  const contentHeight = useRef(0);
+  const cards = useRef(new Map<string, PackCardBounds>());
   const drag = useRef<DragState | null>(null);
   const frame = useRef<number | null>(null);
 
   const latest = useRef({ ids, selected, onChange });
   useEffect(() => {
     latest.current = { ids, selected, onChange };
+    const present = new Set(ids);
+    for (const id of cards.current.keys()) {
+      if (!present.has(id)) cards.current.delete(id);
+    }
+    if (ids.length === 0) scrollY.current = 0;
   });
 
-  const indexAt = (y: number) => {
-    const list = latest.current.ids.map((id) => rows.current.get(id) ?? { y: -1e9, height: 0 });
-    return rowIndexAt(y + scrollY.current, list);
-  };
+  const indexAt = (x: number, y: number) => packIndexAt(x, y + scrollY.current, latest.current.ids, cards.current);
 
   const update = () => {
     const d = drag.current;
     if (!d) return;
-    const index = indexAt(d.y);
-    if (index === null || index === d.last) return;
-    d.last = index;
-    const next = dragSelection(d.base, latest.current.ids, d.anchor, index, d.adding, Infinity);
-    if (next.length !== latest.current.selected.length) haptic('tick');
-    latest.current.onChange(next);
+    const { ids: order, selected: current, onChange: change } = latest.current;
+    const index = indexAt(d.x, d.y);
+    const id = index === null ? undefined : order[index];
+    const anchor = order.indexOf(d.anchorId);
+    if (index === null || id === undefined || id === d.lastId || anchor < 0) return;
+    d.lastId = id;
+    const next = dragSelection(d.base, order, anchor, index, d.adding, Infinity);
+    if (next.length !== current.length) haptic('tick');
+    change(next);
   };
 
   const stopScroll = () => {
@@ -77,10 +84,13 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
     else if (edgeSince.current === null) edgeSince.current = now;
     if (strength !== 0 && edgeSince.current !== null && now - edgeSince.current >= Motion.dragSelectScrollDelayMs) {
       const step = Math.sign(strength) * strength * strength * Motion.dragSelectScrollMax * (dt / 1000);
-      const offset = Math.max(0, scrollY.current + step);
-      listRef.current?.scrollTo({ y: offset, animated: false });
-      scrollY.current = offset;
-      update();
+      const maxOffset = Math.max(0, contentHeight.current - viewHeight.current);
+      const offset = Math.min(maxOffset, Math.max(0, scrollY.current + step));
+      if (offset !== scrollY.current) {
+        listRef.current?.scrollTo({ y: offset, animated: false });
+        scrollY.current = offset;
+        update();
+      }
     }
     frame.current = requestAnimationFrame(autoScroll);
   };
@@ -98,13 +108,14 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
   const gesture = usePanGesture({
     runOnJS: true,
     activateAfterLongPress: Motion.dragSelectHoldMs,
+    maxPointers: 1,
     onActivate: (e) => {
-      const index = indexAt(e.y);
+      const index = indexAt(e.x, e.y);
       const { ids: list, selected: base } = latest.current;
       const id = index === null ? undefined : list[index];
       if (index === null || id === undefined) return;
       const adding = !base.includes(id);
-      drag.current = { anchor: index, base, adding, last: index, y: e.y };
+      drag.current = { anchorId: id, base, adding, lastId: id, x: e.x, y: e.y };
       setDragging(true);
       haptic('dragStart');
       latest.current.onChange(dragSelection(base, list, index, index, adding, Infinity));
@@ -113,6 +124,7 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
     onUpdate: (e) => {
       const d = drag.current;
       if (!d) return;
+      d.x = e.x;
       d.y = e.y;
       update();
     },
@@ -128,10 +140,12 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
     onListLayout: (e: LayoutChangeEvent) => {
       viewHeight.current = e.nativeEvent.layout.height;
     },
-    /** Layout of one card's wrapper inside the list content. */
-    onRowLayout: (id: string, e: LayoutChangeEvent) => {
-      const { y, height } = e.nativeEvent.layout;
-      rows.current.set(id, { y, height });
+    onContentSizeChange: (_width: number, height: number) => {
+      contentHeight.current = height;
+    },
+    /** Each card's wrapper is a direct child of the scroll content. */
+    onCardLayout: (id: string, e: LayoutChangeEvent) => {
+      cards.current.set(id, e.nativeEvent.layout);
     },
   };
 }

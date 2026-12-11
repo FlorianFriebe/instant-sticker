@@ -638,4 +638,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sticker ziehen läuft flüssig, Aktions- und Sortieren-Leiste passen zum Raster',
     ],
   },
+  {
+    id: 84,
+    date: '2026-12-11',
+    items: ['Langes Drücken trifft das richtige Pack. Der Mülleimer reagiert auf Tippen.'],
+  },
 ];

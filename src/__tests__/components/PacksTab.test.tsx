@@ -1,8 +1,9 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PacksTab } from '../../components/PacksTab';
+import { WaStickerBridge } from '../../native/waSticker';
 import { ThemeProvider } from '../../ThemeContext';
 import type { StickerPackInfo } from '../../types';
 
@@ -92,6 +93,34 @@ describe('Packs tab', () => {
 
     await fireEvent.press(screen.getByLabelText('Zurück zu den Packs'));
     expect(await screen.findByText('Packs')).toBeTruthy();
+  });
+
+  it('only opens the trash on a short tap', async () => {
+    const getTrash = jest.spyOn(WaStickerBridge, 'getTrash').mockResolvedValue([
+      {
+        id: 'deleted',
+        kind: 'pack',
+        packId: 'old',
+        packName: 'Altes Pack',
+        animated: false,
+        deletedAt: Date.now(),
+        daysLeft: 30,
+        stickerCount: 1,
+        previewUri: null,
+      },
+    ]);
+    try {
+      await renderTab([pack('a', 'Katzen', 4)]);
+      const trash = await screen.findByText('Mülleimer (1)');
+      await userEvent.setup().longPress(trash);
+      expect(screen.queryByText('Leeren')).toBeNull();
+      expect(screen.queryByLabelText('Auswahl beenden')).toBeNull();
+
+      await fireEvent.press(trash);
+      expect(await screen.findByText('Leeren')).toBeTruthy();
+    } finally {
+      getTrash.mockRestore();
+    }
   });
 
   it('creates a pack with the typed name', async () => {

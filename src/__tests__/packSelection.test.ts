@@ -2,8 +2,8 @@ import { describe, expect, it } from '@jest/globals';
 import {
   findNewPack,
   mergePlan,
+  packIndexAt,
   packsLabel,
-  rowIndexAt,
   togglePack,
 } from '../components/PacksTab/packSelection';
 import type { StickerPackInfo } from '../types';
@@ -81,24 +81,42 @@ describe('packSelection', () => {
   });
 });
 
-describe('rowIndexAt', () => {
-  const rows = [
-    { y: 0, height: 100 },
-    { y: 110, height: 100 },
-    { y: 220, height: 100 },
-  ];
-  it('finds the card under the finger', () => {
-    expect(rowIndexAt(50, rows)).toBe(0);
-    expect(rowIndexAt(150, rows)).toBe(1);
-    expect(rowIndexAt(319, rows)).toBe(2);
+describe('packIndexAt', () => {
+  const ids = ['a', 'b', 'c'];
+  const cardsIn = (columns: number) =>
+    new Map(
+      ids.map((id, i) => [
+        id,
+        { x: 16 + (i % columns) * 112, y: 12 + Math.floor(i / columns) * 112, width: 100, height: 100 },
+      ])
+    );
+
+  it.each([
+    ['phone list', 1, 50, 150],
+    ['portrait tablet grid', 2, 150, 50],
+    ['landscape tablet grid', 3, 150, 50],
+  ] as const)('hits the second card in the %s', (_layout, columns, x, y) => {
+    expect(packIndexAt(x, y, ids, cardsIn(columns))).toBe(1);
   });
-  it('takes the nearest card in a gap or past the ends', () => {
-    expect(rowIndexAt(104, rows)).toBe(0);
-    expect(rowIndexAt(107, rows)).toBe(1);
-    expect(rowIndexAt(-40, rows)).toBe(0);
-    expect(rowIndexAt(900, rows)).toBe(2);
+
+  it.each([
+    ['top padding', 50, 5],
+    ['space between columns', 120, 50],
+    ['space between rows', 50, 117],
+    ['empty grid cell', 150, 150],
+    ['trash below the grid', 50, 250],
+  ] as const)('ignores %s', (_target, x, y) => {
+    expect(packIndexAt(x, y, ids, cardsIn(2))).toBeNull();
   });
-  it('is null without cards', () => {
-    expect(rowIndexAt(10, [])).toBeNull();
+
+  it('ignores the trash below a scrolled phone list', () => {
+    expect(packIndexAt(50, 100 + 260, ids, cardsIn(1))).toBeNull();
+  });
+
+  it('ignores unmeasured and removed cards', () => {
+    const cards = cardsIn(2);
+    cards.delete('b');
+    expect(packIndexAt(150, 50, ids, cards)).toBeNull();
+    expect(packIndexAt(50, 150, ['a', 'b'], cards)).toBeNull();
   });
 });
