@@ -1,14 +1,28 @@
-# Cloud-Routines (einmalige Einrichtung durch Betreiber)
+# Agent-Sprint-Prompts (PC-Watcher & Cloud-Fallback)
 
-Repository FlorianFriebe/instant-sticker, Branch sprint/stability. Zeitzone Europe/Berlin. Codex täglich 08:00, Claude täglich 08:15; optional Codex Integration 18:00 nur bei ausreichend Budget, nicht parallel zur eigenen Session. Sieben Tage, Start/Ende in Routine festlegen. Falls Oberfläche keine Cloud-Zeitplanung bietet, manuell über mobilen Browser starten; keine kostenpflichtige API als Ersatz.
+Standardmäßig brauchst du diese Prompts **nicht** von Hand einzutippen:
+Auf dem PC übergibt [`scripts/sprint-watch.js`](../scripts/sprint-watch.js) den passenden, kompakten Prompt automatisch an Claude Code CLI und Codex CLI – und startet sie überhaupt nur, wenn `node scripts/sprint-next.js` echte Arbeit findet (0 Leerlauf-Tokens).
 
-## Codex
-Du bist Engineering Lead. Lies AGENTS.md und docs/SPRINT.md vom aktuellen sprint/stability-Branch; führe genau den Dispatch-Prozess als Codex aus. Wähle ausschließlich eigene freigegebene Issues; integriere geprüfte Sprint-PRs nach dokumentierten Regeln. Kein Main-Merge ohne Freigabe, keine Zusatzkosten, keine neue Aufgabe bei Budgetgrenze. Bei unbekanntem Budget nur Blocker melden. Maximal ein Paket pro Lauf. Abschlussbericht mit PR/CI-Links.
+Falls der PC einmal aus ist und du ausnahmsweise einen einzelnen Lauf manuell in der Claude- oder Codex-Web/App-Oberfläche anstoßen möchtest, nutze diese kurzen Fallback-Prompts auf Branch `sprint/stability`.
 
-## Claude
-Du bist Experience Lead. Lies CLAUDE.md (AGENTS.md), docs/SPRINT.md und relevante Design-/Architekturregeln vom aktuellen sprint/stability-Branch. Führe genau den Dispatch-Prozess als Claude aus. Wähle ausschließlich eigene freigegebene Issues; liefere isolierten PR gegen sprint/stability. Kein Main-Merge, keine neuen Abhängigkeiten, keine Zusatzkosten. Bei unbekanntem Budget nur Blocker melden. Maximal ein Paket pro Lauf. Abschlussbericht mit PR/CI-Links.
+> **Wichtig:** Alte feste Cloud-Zeitpläne bitte **pausieren oder löschen**, sobald der PC-Watcher läuft – sonst verbrauchen Cloud-Zeitpläne und PC parallel dein Abo-Kontingent.
 
-## Budgetfreigabe falls erforderlich
-Sprintstart: YYYY-MM-DD. Sprintende: YYYY-MM-DD. Heute ist Tag N. Anbieter-Restkontingent: X%; kurzes Fenster: Y% verbleibend, sofern angezeigt. Reset: Datum/Uhrzeit. Freigabe für genau einen Lauf innerhalb der Grenzen aus docs/SPRINT.md. Keine Zusatzkosten.
+## Codex (Cloud-Fallback)
 
-Diese Prompts starten keine Routines von selbst. Anbieter-Oberflächen und Rechte müssen durch Betreiber eingerichtet werden. Keine automatische Kontingentabfrage behaupten.
+```text
+Du bist Engineering Lead (Codex) auf Branch sprint/stability.
+1. Führe zuerst `node scripts/sprint-next.js codex` aus. Wenn `"action": "NO_WORK"`, melde kurz den Grund und beende dich sofort.
+2. Bei `FIX_PR`: Lies nur die fehlgeschlagenen CI-Logs (`gh pr checks <pr>` / `gh run view <id> --log-failed | tail -120`), behebe die Ursache, pushe auf den PR-Branch.
+3. Bei `WORK_ISSUE`: Lies nur AGENTS.md, docs/SPRINT.md und die in `focusFiles` genannten Dateien (NICHT docs/Code-Karte.md komplett). Erstelle Branch vom sprint/stability-HEAD, setze genau dieses eine Issue minimal sauber um, führe gezielte Checks/Tests aus und öffne einen PR gegen `sprint/stability` mit `Closes #<nr>`.
+4. Nicht selbst mergen (GitHub Auto-Merge übernimmt nach grüner CI). Kein Push auf `main`. Nach 2 gleichartigen Fehlern Blocker kommentieren, `sprint:blocked` setzen und stoppen.
+```
+
+## Claude (Cloud-Fallback)
+
+```text
+Du bist Experience Lead (Claude) auf Branch sprint/stability.
+1. Führe zuerst `node scripts/sprint-next.js claude` aus. Wenn `"action": "NO_WORK"`, melde kurz den Grund und beende dich sofort.
+2. Bei `FIX_PR`: Lies nur die fehlgeschlagenen CI-Logs (`gh pr checks <pr>` / `gh run view <id> --log-failed | tail -120`), behebe die Ursache, pushe auf den PR-Branch.
+3. Bei `WORK_ISSUE`: Lies nur AGENTS.md, docs/SPRINT.md, relevante Abschnitte aus docs/Design-Regeln.md und die in `focusFiles` genannten Dateien (NICHT docs/Code-Karte.md komplett). Erstelle Branch vom sprint/stability-HEAD, setze genau dieses eine Issue minimal sauber um, führe gezielte Checks/Tests aus und öffne einen PR gegen `sprint/stability` mit `Closes #<nr>`.
+4. Nicht selbst mergen (GitHub Auto-Merge übernimmt nach grüner CI). Kein Push auf `main`, keine neuen Abhängigkeiten. Nach 2 gleichartigen Fehlern Blocker kommentieren, `sprint:blocked` setzen und stoppen.
+```

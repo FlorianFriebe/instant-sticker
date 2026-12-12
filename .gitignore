@@ -40,3 +40,6 @@ yarn-error.*
 # typescript
 *.tsbuildinfo
 coverage/
+
+# local sprint watcher logs
+.sprint-logs/
