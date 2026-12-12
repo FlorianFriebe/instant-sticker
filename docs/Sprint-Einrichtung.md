@@ -85,7 +85,7 @@ node scripts/sprint-next.js --start
 ```
 
 Das setzt automatisch:
-- `sprint:ready-codex` auf `#191` (SP02 Emulator CI)
+- `sprint:ready-codex` auf `#191` (SP02 Emulator CI) und `#193` (SP04 Native – entkoppelt, damit Codex bei Emulator-Hängern weiterarbeiten kann)
 - `sprint:ready-claude` auf `#192` (SP03 Gesten)
 
 Danach noch einmal prüfen:
@@ -94,7 +94,7 @@ Danach noch einmal prüfen:
 node scripts/sprint-next.js --status
 ```
 
-Jetzt stehen `#191` und `#192` auf `BEREIT`. Alle späteren Issues (`#193`–`#199`) werden automatisch von GitHub Actions freigeschaltet, sobald ihre Vorgänger grün gemergt wurden.
+Jetzt stehen `#191`, `#192` und `#193` auf `BEREIT`. Alle späteren Issues (`#194`–`#199`) werden automatisch von GitHub Actions freigeschaltet, sobald ihre Vorgänger grün gemergt wurden.
 
 ---
 
@@ -125,8 +125,7 @@ Was der Watcher automatisch für dich erledigt:
 - Schreibt jedes Protokoll in `.sprint-logs/` (von Git ignoriert).
 - Beendet sich automatisch, sobald alle Issues `#191`–`#199` geschlossen sind.
 
-> **Wichtiger Hinweis zu GitHub Auto-Merge:**
-> Damit GitHub Actions auf abgeschlossene `PR Checks` reagieren kann (`workflow_run`), muss die Datei `.github/workflows/sprint-orchestrator.yml` auf dem Standard-Branch `main` liegen. (Nur diese eine Workflow-Datei auf `main` löst **kein** APK-Release aus.)
+> **Hinweis:** `.github/workflows/sprint-orchestrator.yml` ist bereits auf `main` registriert – Auto-Merge und automatische Nachfolge-Freischaltung sind also ab dem allerersten PR aktiv.
 
 ---
 

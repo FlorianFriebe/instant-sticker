@@ -37,7 +37,7 @@ const SPRINT_ISSUES = [
     number: 193,
     code: 'SP04',
     owner: 'codex',
-    deps: [191],
+    deps: [],
     focusFiles: [
       'android/app/src/main/java/com/frieb/wasticker/packs/',
       'android/app/src/main/java/com/frieb/wasticker/bridge/',
@@ -59,7 +59,7 @@ const SPRINT_ISSUES = [
     number: 195,
     code: 'SP06',
     owner: 'codex',
-    deps: [191, 193],
+    deps: [193],
     focusFiles: [
       'android/app/src/main/java/com/frieb/wasticker/render/',
       'android/app/src/main/java/com/frieb/wasticker/system/CacheJanitor.kt',

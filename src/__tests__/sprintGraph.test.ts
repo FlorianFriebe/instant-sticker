@@ -47,12 +47,13 @@ describe('sprint-graph', () => {
     for (const item of sprintGraph.SPRINT_ISSUES) {
       map.set(item.number, { state: 'OPEN', labels: [] });
     }
-    // #191 closed, #192 in progress -> #193 should unlock for codex, #194 stays locked.
-    map.set(191, { state: 'CLOSED', labels: [sprintGraph.LABELS.done] });
+    // #191 blocked, #193 closed, #192 in progress -> #195 should unlock for codex even while #191 is blocked.
+    map.set(191, { state: 'OPEN', labels: [sprintGraph.LABELS.blocked] });
     map.set(192, { state: 'OPEN', labels: [sprintGraph.LABELS.inProgress] });
+    map.set(193, { state: 'CLOSED', labels: [sprintGraph.LABELS.done] });
 
     expect(sprintGraph.issuesToUnlock(map)).toEqual([
-      { number: 193, owner: 'codex', label: sprintGraph.LABELS.readyCodex },
+      { number: 195, owner: 'codex', label: sprintGraph.LABELS.readyCodex },
     ]);
   });
 
@@ -60,6 +61,7 @@ describe('sprint-graph', () => {
     const map = new Map<number, { state: 'OPEN' | 'CLOSED'; labels: string[] }>([
       [191, { state: 'OPEN', labels: [sprintGraph.LABELS.readyCodex] }],
       [192, { state: 'OPEN', labels: [sprintGraph.LABELS.blocked] }],
+      [193, { state: 'OPEN', labels: [sprintGraph.LABELS.readyCodex] }],
     ]);
     expect(sprintGraph.issuesToUnlock(map)).toEqual([]);
   });

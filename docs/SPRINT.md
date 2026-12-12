@@ -8,13 +8,13 @@ Die Steuerung läuft **ereignisgesteuert über GitHub-Labels + GitHub Actions** 
 
 | Welle | Codex (Native / CI / Build) | Claude (UI / Gesten / Motion / State) |
 |---|---|---|
-| 1 | `#191` SP02 Emulator CI | `#192` SP03 Gesten |
-| 2 | `#193` SP04 Native (nach `#191`) | `#194` SP05 State (nach `#192`) |
-| 3 | `#195` SP06 Performance (nach `#191`, `#193`) | `#196` SP07 Motion (nach `#192`, `#194`) |
-| 4 | `#197` SP08 Editor (nach `#193`, `#195`) | `#198` SP09 UI (nach `#194`, `#196`) |
+| 1 | `#191` SP02 Emulator CI & `#193` SP04 Native (unabhängig) | `#192` SP03 Gesten |
+| 2 | `#195` SP06 Performance (nach `#193`) | `#194` SP05 State (nach `#192`) |
+| 3 | `#197` SP08 Editor (nach `#193`, `#195`) | `#196` SP07 Motion (nach `#192`, `#194`) |
+| 4 | — | `#198` SP09 UI (nach `#194`, `#196`) |
 | 5 | `#199` SP10 Integration (nach `#191`–`#198`) | Nur gezielte UI-Korrekturen zu `#199` falls nötig |
 
-`#52` und `#55` wiederverwenden, nicht duplizieren; `#53` TurboModule, neue Features, DeX und weitere Detectoren zurückstellen.
+TurboModule-Umbau, neue Features, DeX und weitere Detectoren bleiben außerhalb dieses Sprints. `#193 → #195 → #197` sind bewusst von `#191` (Emulator CI) entkoppelt, damit Codex bei Emulator-Problemen nicht blockiert wird.
 
 ## Label-Zustandsmaschine (0 KI-Tokens)
 
