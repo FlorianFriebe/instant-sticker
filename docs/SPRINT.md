@@ -38,7 +38,7 @@ TurboModule-Umbau, neue Features, DeX und weitere Detectoren bleiben außerhalb 
 - Keine kostenpflichtigen API-Keys, kein Extra-Guthaben, keine bezahlten GitHub-Runner (`instant-sticker` ist ein öffentliches Repo → kostenlose `ubuntu-latest`-Runner).
 - **Lokal über `scripts/sprint-watch.js`:**
   - Standardmäßig höchstens **2 abgeschlossene Läufe pro 24 Stunden** je Agent (`--max-per-day 2`), optional auf ein Nachtfenster begrenzt (`--night 23-08`).
-  - Claude läuft standardmäßig auf `sonnet` mit `--max-turns 45`; Codex auf dem Standardmodell (`--full-auto`).
+  - Claude läuft standardmäßig auf `sonnet` mit `--max-turns 45`; Codex auf dem Standardmodell (`codex exec -s danger-full-access --trust`).
   - Bei erkanntem 5h-/Nutzungslimit pausiert der Watcher den betroffenen Agenten automatisch **65 Minuten** und lässt das Issue auf `ready` stehen (ohne Tages-Slot zu verbrauchen).
 
 ## Release (`sprint/stability → main`)

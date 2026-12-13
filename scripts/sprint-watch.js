@@ -144,9 +144,17 @@ function runCli(agent, cwd, prompt, opts) {
             '--allowedTools',
             'Bash,Read,Edit,Write,Grep,Glob',
           ]
-        : ['exec', '--full-auto', ...(opts.codexModel ? ['-m', opts.codexModel] : []), '-'];
+        : [
+            'exec',
+            '-s',
+            'danger-full-access',
+            '--trust',
+            ...(opts.codexModel ? ['-m', opts.codexModel] : []),
+            '-',
+          ];
 
     log(`${agent}: starte CLI (Log: ${path.relative(REPO_ROOT, logFile)})`);
+    const startedAt = Date.now();
     const child = spawn(cmd, args, { cwd, shell: isWin, env: process.env, stdio: ['pipe', 'pipe', 'pipe'] });
     // Pass prompt via stdin so multi-line text never breaks Windows cmd.exe quoting or length limits.
     child.stdin.end(prompt);
@@ -169,13 +177,13 @@ function runCli(agent, cwd, prompt, opts) {
     child.on('close', (code) => {
       clearTimeout(timer);
       outStream.end();
-      resolve({ code: code ?? 1, output: combined, logFile });
+      resolve({ code: code ?? 1, output: combined, logFile, durationMs: Date.now() - startedAt });
     });
     child.on('error', (err) => {
       clearTimeout(timer);
       outStream.write(`\nSPAWN ERROR: ${err.message}\n`);
       outStream.end();
-      resolve({ code: 1, output: err.message, logFile });
+      resolve({ code: 1, output: err.message, logFile, durationMs: Date.now() - startedAt });
     });
   });
 }
@@ -240,7 +248,9 @@ async function runAgentTurn(agent, state, opts) {
       return;
     }
 
-    state.runs[agent].push(Date.now());
+    if (res.code === 0 || res.durationMs >= 5000) {
+      state.runs[agent].push(Date.now());
+    }
     if (res.code !== 0) {
       log(`${agent}: beendet mit Exit-Code ${res.code} (siehe ${res.logFile}).`);
       if (task.action === 'WORK_ISSUE') clearInProgress(task.number);
