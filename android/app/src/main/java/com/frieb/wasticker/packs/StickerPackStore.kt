@@ -2,12 +2,15 @@ package com.frieb.wasticker.packs
 
 import android.content.Context
 import android.net.Uri
+import android.os.Build
 import android.util.AtomicFile
 import com.frieb.wasticker.StickerContentProvider
 import com.frieb.wasticker.StickerWidgets
 import com.frieb.wasticker.render.TrayIcons
 import com.frieb.wasticker.system.CrashLog
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 
 /**
  * Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack,
@@ -111,12 +114,28 @@ object StickerPackStore {
   }
 
   private fun writeAtomically(file: File, bytes: ByteArray) {
+    // AtomicFile.finishWrite can silently leave the old index in place when rename fails.
+    // Use a checked atomic move where available, keeping AtomicFile's staging name for recovery.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      val staged = File(file.parentFile, "${file.name}.new")
+      try {
+        staged.outputStream().use { out ->
+          out.write(bytes)
+          out.fd.sync()
+        }
+        Files.move(staged.toPath(), file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+      } finally {
+        staged.delete()
+      }
+      return
+    }
+
     val atomic = AtomicFile(file)
     val out = atomic.startWrite()
     try {
       out.write(bytes)
       atomic.finishWrite(out)
-    } catch (e: Exception) {
+    } catch (e: Throwable) {
       atomic.failWrite(out)
       throw e
     }

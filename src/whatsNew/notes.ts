@@ -643,4 +643,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-11',
     items: ['Langes Drücken trifft das richtige Pack. Der Mülleimer reagiert auf Tippen.'],
   },
+  {
+    id: 85,
+    date: '2026-12-13',
+    items: ['Scheitert das Ersetzen eines Stickers, bleibt das Original im Pack.'],
+  },
 ];

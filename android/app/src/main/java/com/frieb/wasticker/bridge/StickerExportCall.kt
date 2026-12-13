@@ -23,14 +23,15 @@ internal object StickerExportCall {
     promise: Promise,
     cancel: ExportCancel = ExportCancel.current,
   ) {
-    if (!hasRoom(context)) {
-      promise.reject(
-        "STORAGE_LOW",
-        "Dein Handy ist fast voll. Lösch ein paar Fotos, Videos oder Apps und versuch es nochmal."
-      )
-      return
-    }
     try {
+      cancel.check()
+      if (!hasRoom(context)) {
+        promise.reject(
+          "STORAGE_LOW",
+          "Dein Handy ist fast voll. Lösch ein paar Fotos, Videos oder Apps und versuch es nochmal."
+        )
+        return
+      }
       val result = StickerCalls.createAndAddSticker(context, options, cancel.guard(progress), cancel)
       // "Sticker fertig": the user left the app while the sticker was being made.
       if (context.lifecycleState != LifecycleState.RESUMED) {
