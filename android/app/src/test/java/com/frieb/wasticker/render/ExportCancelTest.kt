@@ -2,6 +2,7 @@ package com.frieb.wasticker.render
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -22,6 +23,17 @@ class ExportCancelTest {
     }
     assertTrue(thrown)
     assertEquals(listOf(1, 2), seen)
+  }
+
+  @Test
+  fun cancellationBeforeFirstFrameDoesNotAffectIndependentExport() {
+    val cancelled = ExportCancel()
+    val other = ExportCancel()
+    cancelled.request()
+    val progress = cancelled.guard { _, _, _, _ -> error("Unexpected progress") }
+    assertThrows(ExportCancelledException::class.java) { progress.report(0f, "read", 0, 1) }
+    other.check()
+    assertThrows(ExportCancelledException::class.java) { cancelled.check() }
   }
 
   @Test

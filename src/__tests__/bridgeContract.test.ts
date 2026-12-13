@@ -94,6 +94,16 @@ describe('native bridge contract', () => {
     expect(bare).toEqual([]);
   });
 
+  it('protects export preflight and maps cancellation separately from failures', () => {
+    const call = readFileSync(
+      join(root, 'android/app/src/main/java/com/frieb/wasticker/bridge/StickerExportCall.kt'),
+      'utf8'
+    );
+    expect(call).toMatch(/try \{\s*cancel\.check\(\)\s*if \(!hasRoom\(context\)\)/);
+    expect(call).toMatch(/catch \(e: ExportCancelledException\) \{\s*promise\.reject\("EXPORT_CANCELLED"/);
+    expect(call).toMatch(/catch \(e: Throwable\) \{\s*promise\.reject\("CREATE_STICKER_ERR"/);
+  });
+
   it('catches Throwable in the shared async helper', () => {
     const args = readFileSync(
       join(root, 'android/app/src/main/java/com/frieb/wasticker/bridge/BridgeArgs.kt'),
