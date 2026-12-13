@@ -138,17 +138,26 @@ jobs:
             -Pandroid.enableShrinkResourcesInReleaseBuilds=false --max-workers=2
           ./gradlew --stop
 
+      - name: Locate Android tools and virtual devices
+        run: |
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/emulator" >> "$GITHUB_PATH"
+          echo "ANDROID_USER_HOME=$HOME/.android" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$HOME/.android/avd" >> "$GITHUB_ENV"
+
       - name: Boot clean Android 15 phone
         timeout-minutes: 8
         run: |
-          mkdir diagnostics
+          mkdir -p diagnostics "$ANDROID_AVD_HOME"
           sudo chmod 666 /dev/kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
           image="system-images;android-35;default;x86_64"
           "$sdk/sdkmanager" --install emulator "$image" >/dev/null
           echo no | "$sdk/avdmanager" create avd -n ci -k "$image" -d pixel_5
-          "$ANDROID_HOME/emulator/emulator" -avd ci -no-window -no-audio -no-snapshot \
-            -gpu swiftshader_indirect -no-boot-anim >diagnostics/emulator.log 2>&1 &
+          adb version
+          emulator -list-avds | grep -Fx ci
+          emulator -avd ci -no-window -no-audio -no-snapshot \
+            -gpu swiftshader -no-boot-anim >diagnostics/emulator.log 2>&1 &
           adb wait-for-device
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
           adb shell input keyevent KEYCODE_WAKEUP
