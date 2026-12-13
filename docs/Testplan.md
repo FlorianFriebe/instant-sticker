@@ -13,3 +13,8 @@ Ausgangscommit und Buildtyp, Gerät/Emulator/API, Fixture und Messmethode festha
 
 ## Abschluss
 #199 prüft alle erforderlichen Gates, kritische Fehler, dokumentierte Restrisiken und signierten Release-Pfad. Keine neuen Features während des Sprints. Main nur nach Freigabe und geprüfter Basis.
+
+### SP02 – automatisierter Nachweis
+Im [PR-Checks-Protokoll](https://github.com/FlorianFriebe/instant-sticker/actions/workflows/pr-checks.yml?query=branch%3Acodex%2Fsp02-191) zählt nur ein grüner Job „Android startup and pack gestures“ am geprüften Commit. Er installiert eine lokal mit dem Debug-Schlüssel signierte Release-APK ohne R8 auf einem frischen Pixel-5-Emulator (API 35, x86_64, Hochformat). Er prüft Prozess, aktive MainActivity, sichtbares Onboarding und Navigation. Danach legt er Alpha und Beta an, hält die zweite sichtbare Karte gedrückt, prüft beide Auswahlzustände und beendet die Auswahl. Fehlerartefakte bleiben sieben Tage verfügbar.
+
+Offen für weitere Gerätetests sind Querformat, Tablet, Resize, Rotation, reduzierte Animationen, Scrollen, Raster, Papierkorb und Leerfläche, konkurrierende Gesten, Editor und Zurück, Löschen/Undo, Backup-/Restore-Fehler, Export-Abbruch und Bildvergleich. Diese Fälle sind durch den Starttest nicht belegt. Hardware- und Dienstgrenzen stehen unter „Performance“.
