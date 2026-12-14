@@ -69,7 +69,7 @@ const SPRINT_ISSUES = [
   {
     number: 196,
     code: 'SP07',
-    owner: 'claude',
+    owner: 'codex',
     deps: [192, 194],
     focusFiles: ['src/motion/', 'src/tokens/motion.ts', 'docs/Design-Regeln.md'],
   },
@@ -86,7 +86,7 @@ const SPRINT_ISSUES = [
   {
     number: 198,
     code: 'SP09',
-    owner: 'claude',
+    owner: 'codex',
     deps: [194, 196],
     focusFiles: [
       'src/components/ui/BottomSheet.tsx',

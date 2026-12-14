@@ -10,9 +10,9 @@ Die Steuerung läuft **ereignisgesteuert über GitHub-Labels + GitHub Actions** 
 |---|---|---|
 | 1 | `#191` SP02, `#193` SP04, `#192` SP03 (unabhängig) | — |
 | 2 | `#195` SP06 (nach `#193`), `#194` SP05 (nach `#192`) | — |
-| 3 | `#197` SP08 (nach `#193`, `#195`) | `#196` SP07 Motion (nach `#192`, `#194`) |
-| 4 | — | `#198` SP09 UI (nach `#194`, `#196`) |
-| 5 | `#199` SP10 Integration (nach `#191`–`#198`) | Nur gezielte UI-Korrekturen zu `#199` falls nötig |
+| 3 | `#197` SP08 (nach `#193`, `#195`), `#196` SP07 (nach `#192`, `#194`) | — |
+| 4 | `#198` SP09 (nach `#194`, `#196`) | — |
+| 5 | `#199` SP10 Integration (nach `#191`–`#198`) | — |
 
 TurboModule-Umbau, neue Features, DeX und weitere Detectoren bleiben außerhalb dieses Sprints. `#193 → #195 → #197` sind bewusst von `#191` (Emulator CI) entkoppelt, damit Codex bei Emulator-Problemen nicht blockiert wird.
 
