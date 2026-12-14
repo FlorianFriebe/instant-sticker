@@ -1,5 +1,4 @@
 /** Verifies that emptying the trash is offered only when there are deleted items. */
-import React from 'react';
 import { expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { TrashPage } from '../../components/PacksTab/TrashPage';
