@@ -19,33 +19,47 @@ import java.util.zip.ZipOutputStream
  */
 object PackBackup {
   const val INDEX = "instant-sticker-backup.json"
-  const val FORMAT_VERSION = 1
+
+  /** Format 2 adds [SETTINGS]; format 1 files (packs only) are still read. */
+  const val FORMAT_VERSION = 2
+  const val SETTINGS = "settings.json"
   const val MAX_PACKS = 200
+
   /** One pack file: 30 stickers of up to 1 MB plus tray and manifest. */
   private const val MAX_PACK_BYTES = (PackArchive.MAX_STICKERS + 2) * PackArchive.MAX_FILE_BYTES
   private const val MAX_INDEX_BYTES = 64_000
 
   class InvalidBackupException(message: String) : IllegalArgumentException(message)
 
-  /** Writes the backup; [packs] are (name, pack file bytes) in display order. */
-  fun write(out: OutputStream, packs: List<Pair<String, ByteArray>>) {
+  /** Writes the backup; [packs] are (name, pack file bytes) in display order, [settings] from [BackupSettings]. */
+  fun write(out: OutputStream, packs: List<Pair<String, ByteArray>>, settings: String? = null) {
     require(packs.isNotEmpty()) { "Es gibt noch keine Packs mit Stickern." }
     val names = packs.indices.map { "pack_${(it + 1).toString().padStart(3, '0')}.stickerpack.zip" }
     ZipOutputStream(out).use { zip ->
       zip.putNextEntry(ZipEntry(INDEX))
       val index = JSONObject().apply {
         put("format", FORMAT_VERSION)
-        put("packs", JSONArray().apply {
-          packs.forEachIndexed { i, (name, _) ->
-            put(JSONObject().apply {
-              put("file", names[i])
-              put("name", name)
-            })
+        put(
+          "packs",
+          JSONArray().apply {
+            packs.forEachIndexed { i, (name, _) ->
+              put(
+                JSONObject().apply {
+                  put("file", names[i])
+                  put("name", name)
+                }
+              )
+            }
           }
-        })
+        )
       }
       zip.write(index.toString().toByteArray(Charsets.UTF_8))
       zip.closeEntry()
+      if (settings != null) {
+        zip.putNextEntry(ZipEntry(SETTINGS))
+        zip.write(settings.toByteArray(Charsets.UTF_8))
+        zip.closeEntry()
+      }
       packs.forEachIndexed { i, (_, bytes) ->
         zip.putNextEntry(ZipEntry(names[i]))
         zip.write(bytes)
@@ -62,15 +76,21 @@ object PackBackup {
     val raw = LinkedHashMap<String, ByteArray>()
     var indexText: String? = null
     var packManifest: ByteArray? = null
+    var settingsText: String? = null
     ZipInputStream(input).use { zip ->
       var entry = zip.nextEntry
       var count = 0
       while (entry != null) {
-        if (++count > MAX_PACKS + PackArchive.MAX_STICKERS + 10) throw InvalidBackupException("Sicherung enthält zu viele Dateien.")
+        if (++count >
+          MAX_PACKS + PackArchive.MAX_STICKERS + 10
+        ) {
+          throw InvalidBackupException("Sicherung enthält zu viele Dateien.")
+        }
         if (!entry.isDirectory) {
           when (entry.name) {
             INDEX -> indexText = String(readLimited(zip, MAX_INDEX_BYTES), Charsets.UTF_8)
             PackArchive.MANIFEST -> packManifest = readLimited(zip, MAX_INDEX_BYTES)
+            SETTINGS -> settingsText = String(readLimited(zip, MAX_INDEX_BYTES), Charsets.UTF_8)
             else -> raw[entry.name] = readLimited(zip, MAX_PACK_BYTES)
           }
         }
@@ -79,7 +99,7 @@ object PackBackup {
     }
     if (indexText == null && packManifest != null) {
       // A single pack file: rebuild it and read it with the normal pack rules.
-      return Result(listOf(PackArchive.read(ByteArrayInputStream(rezip(packManifest!!, raw)))), 0)
+      return Result(listOf(PackArchive.read(ByteArrayInputStream(rezip(packManifest!!, raw)))), 0, null)
     }
     val files = parseIndex(indexText ?: throw InvalidBackupException("Das ist keine Instant-Sticker-Sicherung."))
     val packs = ArrayList<PackArchive.Contents>()
@@ -97,15 +117,26 @@ object PackBackup {
       }
     }
     if (packs.isEmpty()) throw InvalidBackupException("In der Sicherung ist kein lesbares Pack.")
-    return Result(packs, skipped)
+    return Result(packs, skipped, settingsText)
   }
 
-  class Result(val packs: List<PackArchive.Contents>, val skipped: Int)
+  /** [settings] is the raw settings JSON of a format 2 backup (parse with [BackupSettings.parse]), else null. */
+  class Result(val packs: List<PackArchive.Contents>, val skipped: Int, val settings: String?)
 
   /** File names listed in the index, in order; only safe pack file names. */
   fun parseIndex(json: String): List<String> {
-    val root = try { JSONObject(json) } catch (_: Exception) { throw InvalidBackupException("Sicherung ist beschädigt.") }
-    if (root.optInt("format", 0) != FORMAT_VERSION) throw InvalidBackupException("Diese Sicherung ist zu neu für deine App-Version.")
+    val root = try {
+      JSONObject(json)
+    } catch (
+      _: Exception
+    ) {
+      throw InvalidBackupException("Sicherung ist beschädigt.")
+    }
+    if (root.optInt("format", 0) !in
+      1..FORMAT_VERSION
+    ) {
+      throw InvalidBackupException("Diese Sicherung ist zu neu für deine App-Version.")
+    }
     val arr = root.optJSONArray("packs") ?: throw InvalidBackupException("Sicherung enthält keine Packs.")
     return (0 until minOf(arr.length(), MAX_PACKS))
       .mapNotNull { arr.optJSONObject(it)?.optString("file", "") }

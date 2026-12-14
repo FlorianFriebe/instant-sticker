@@ -93,4 +93,29 @@ class PackBackupTest {
   fun emptyBackupIsRefused() {
     backup(emptyList())
   }
+
+  @Test
+  fun settingsTravelWithAFullBackup() {
+    val settings = BackupSettings.toJson(BackupSettings.Snapshot(mapOf("myStyle" to "{}"), "dark", false, true))
+    val bytes = ByteArrayOutputStream().also { PackBackup.write(it, listOf("Eins" to packFile("Eins", 1)), settings) }
+    val result = PackBackup.read(ByteArrayInputStream(bytes.toByteArray()))
+    assertEquals("Eins", result.packs.single().manifest.name)
+    assertEquals(settings, result.settings)
+  }
+
+  @Test
+  fun backupFromAnOlderAppStillReads() {
+    val zip = ByteArrayOutputStream()
+    ZipOutputStream(zip).use { z ->
+      z.putNextEntry(ZipEntry(PackBackup.INDEX))
+      z.write("""{"format": 1, "packs": [{"file": "pack_001.stickerpack.zip", "name": "Alt"}]}""".toByteArray())
+      z.closeEntry()
+      z.putNextEntry(ZipEntry("pack_001.stickerpack.zip"))
+      z.write(packFile("Alt", 4))
+      z.closeEntry()
+    }
+    val result = PackBackup.read(ByteArrayInputStream(zip.toByteArray()))
+    assertEquals("Alt", result.packs.single().manifest.name)
+    assertEquals(null, result.settings)
+  }
 }

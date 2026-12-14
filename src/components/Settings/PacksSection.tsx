@@ -2,6 +2,7 @@
 import React from 'react';
 import { Broom, CaretRight, CloudArrowDown, CloudArrowUp, HardDrives } from '../../icons';
 import { useTheme } from '../../ThemeContext';
+import { RestorePreview } from '../RestorePreview';
 import { SettingsRow } from '../SettingsRow';
 import { usePackBackup } from '../usePackBackup';
 import { PublisherNameRow } from './PublisherNameRow';
@@ -54,7 +55,11 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
       <SettingsRow
         icon={<CloudArrowUp size={18} color={iconColor} weight="bold" />}
         title="Alle Packs sichern"
-        subtitle={backup.busy === 'export' ? 'Wird gesichert …' : 'Läuft automatisch im Google-Backup des Handys. Hier zusätzlich als eine Datei.'}
+        subtitle={
+          backup.busy === 'export'
+            ? 'Wird gesichert …'
+            : 'Alle Packs und deine Einstellungen in einer Datei, zusätzlich zum Google-Backup des Handys.'
+        }
         right={chevron}
         onPress={backup.busy ? undefined : () => void backup.exportAll()}
       />
@@ -62,10 +67,22 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
       <SettingsRow
         icon={<CloudArrowDown size={18} color={iconColor} weight="bold" />}
         title="Packs wiederherstellen"
-        subtitle={backup.busy === 'import' ? 'Wird wiederhergestellt …' : 'Sicherung oder Pack-Datei wählen. Kommt als neue Packs dazu.'}
+        subtitle={
+          backup.busy === 'import' || backup.busy === 'apply'
+            ? 'Wird wiederhergestellt …'
+            : 'Sicherung oder Pack-Datei wählen. Vorher siehst du, was dazukommt.'
+        }
         right={chevron}
         onPress={backup.busy ? undefined : () => void backup.restore()}
       />
+      {backup.preview && (
+        <RestorePreview
+          preview={backup.preview}
+          busy={backup.busy === 'apply'}
+          onApply={(choices, withSettings) => void backup.apply(choices, withSettings)}
+          onClose={backup.closePreview}
+        />
+      )}
     </SettingsSection>
   );
 };
