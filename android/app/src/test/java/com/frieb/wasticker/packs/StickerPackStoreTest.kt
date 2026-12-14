@@ -2,6 +2,8 @@ package com.frieb.wasticker.packs
 
 import android.content.Context
 import android.graphics.Bitmap
+import com.frieb.wasticker.render.ExportCancel
+import com.frieb.wasticker.render.ExportCancelledException
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -16,6 +18,10 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.io.IOException
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /** The pack index must never be lost: atomic save, last good copy, damaged files kept aside. */
 @RunWith(RobolectricTestRunner::class)
@@ -67,6 +73,47 @@ class StickerPackStoreTest {
       assertEquals(files, dir.list()!!.toSet())
       assertEquals(first.entry.fileName, StickerPackStore.loadPacks(context).single().stickers.first().fileName)
     } finally {
+      preview.recycle()
+    }
+  }
+
+  @Test
+  fun cancellationWhileWaitingForPackLockLeavesStickerAndIndexUnchanged() {
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    val worker = Executors.newSingleThreadExecutor()
+    try {
+      val original = byteArrayOf(1, 2, 3)
+      val added = StickerPackStore.addEncodedSticker(context, original, preview, false, emptyList())
+      val before = index().readBytes()
+      val cancel = ExportCancel()
+      val exporting = CountDownLatch(1)
+      val result = synchronized(StickerPackStore) {
+        val pending = worker.submit {
+          exporting.countDown()
+          StickerPackStore.addEncodedSticker(
+            context,
+            byteArrayOf(4),
+            preview,
+            false,
+            emptyList(),
+            added.pack.identifier,
+            added.entry.fileName,
+            beforeWrite = cancel::check
+          )
+        }
+        assertTrue(exporting.await(5, TimeUnit.SECONDS))
+        cancel.request()
+        pending
+      }
+
+      val failure = assertThrows(ExecutionException::class.java) {
+        result.get(5, TimeUnit.SECONDS)
+      }
+      assertTrue(failure.cause is ExportCancelledException)
+      assertArrayEquals(original, added.stickerFile.readBytes())
+      assertArrayEquals(before, index().readBytes())
+    } finally {
+      worker.shutdownNow()
       preview.recycle()
     }
   }

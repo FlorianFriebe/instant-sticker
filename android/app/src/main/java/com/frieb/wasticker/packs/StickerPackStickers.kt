@@ -21,8 +21,11 @@ fun StickerPackStore.addEncodedSticker(
   emojis: List<String>,
   preferredPackId: String? = null,
   /** "Pack voll": put the new sticker in place of this one in [preferredPackId]. */
-  replaceFileName: String? = null
+  replaceFileName: String? = null,
+  /** Last cancellation check, after taking the index lock and before making changes. */
+  beforeWrite: () -> Unit = {}
 ): AddedStickerOutcome = synchronized(this) {
+  beforeWrite()
   val packs = loadPacks(context)
 
   val replacePack = if (!replaceFileName.isNullOrBlank() && !preferredPackId.isNullOrBlank()) {
