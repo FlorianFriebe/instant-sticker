@@ -45,9 +45,9 @@ def find(label, *, retry_skip=False, prefix=False):
     raise AssertionError(f"Missing app element: {label}")
 
 
-def center(node):
+def center(node, horizontal=0.5):
     left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
-    return (left + right) // 2, (top + bottom) // 2
+    return left + int((right - left) * horizontal), (top + bottom) // 2
 
 
 def tap(label):

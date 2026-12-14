@@ -107,7 +107,8 @@ Aufruf und den Wechsel in den Leerzustand ohne echte Dateien.
 
 Die Tests für Hit-Testing decken Scrolloffset, Ränder, Aktionsflächen
 und den Abbruch bei Größenänderung ab. Auf `Tablet_Test` mit API 34 und
-2560 × 1600 px bei 320 dpi bestand die Auswahl des zweiten Testpacks
-in beiden Orientierungen (Rotation 0 und 1). Den Papierkorb auf dem
-Tablet mit einem synthetischen Eintrag noch separat prüfen. Auf einem
-schmalen Handy bleibt Hochformat die festgelegte Ausrichtung.
+2560 × 1600 px bei 320 dpi bestanden die Auswahl des zweiten Testpacks
+und die Papierkorb-Prüfung in beiden Orientierungen (Rotation 0 und 1).
+Die schwebende Navigation kann die Mitte der Zeile überlagern. Im Test
+den sichtbaren linken Bereich antippen oder die Zeile hochscrollen.
+Auf einem schmalen Handy bleibt Hochformat die festgelegte Ausrichtung.

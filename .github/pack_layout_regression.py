@@ -24,7 +24,8 @@ def check(names, grid, trash, directory):
         screenshot(directory, "pack-grid")
         tap("Als Liste zeigen")
     if trash:
-        row = center(find("Mülleimer (", prefix=True))
+        # On wide layouts the floating tab bar may overlap the centre of the row.
+        row = center(find("Mülleimer (", prefix=True), horizontal=0.25)
         shell("input", "swipe", *row, *row, 900)
         for name in names:
             find(f"Pack {name} öffnen")
