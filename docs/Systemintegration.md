@@ -1,0 +1,23 @@
+<!-- Prüfstand der Android-Systemintegration (Teilen, Auswahl, Zwischenablage, Ziehen, Zurück, Edge-to-Edge) für #222. -->
+# Android-Systemintegration
+
+Stand 14.12.2026 (#222). Geprüft wurde der Code auf `main`; was nur ein echtes Gerät
+zeigen kann, steht unter „Offen“.
+
+| Weg | Stand | Ergebnis der Prüfung |
+| --- | --- | --- |
+| Teilen an die App | `SEND` (Bild, Video), `SEND_MULTIPLE`, Pack-Dateien per `VIEW`/`SEND` | Vorhanden. Bisher ging eine Datei, die sich nicht kopieren ließ (Speicher voll, Zugriff entzogen), ohne Rückmeldung verloren. Jetzt zeigt die App den Grund (`SharedMediaFailure`), und halb kopierte Dateien bleiben nicht im Cache liegen. |
+| Ziehen in die App (Tablet, geteilter Bildschirm) | `MediaDropTarget` am Fenster | Vorhanden, nahm aber nur das erste Element. Mehrere gezogene Bilder oder Videos laufen jetzt wie ein geteilter Stapel: das erste öffnet sich, der Rest wartet unter „Aufnahmen“. |
+| Auswahl aus Dateien | `ACTION_GET_CONTENT` mit Mehrfachauswahl | Vorhanden. Die eigene Galerie nutzt `READ_MEDIA_*` samt Teilzugriff (`READ_MEDIA_VISUAL_USER_SELECTED`), weil der Sticker-Magnet neue Bildschirmfotos sehen muss. Der System-Foto-Picker ersetzt das nicht und wird nicht zusätzlich eingebaut. |
+| Zwischenablage | „Aus Zwischenablage“ (`useClipboardSticker`) | Vorhanden: Bild, GIF und Video. |
+| Teilen aus der App | `StickerShare` über `FileProvider` mit `ClipData` und Leserecht | Vorhanden, Ziel zuerst (WhatsApp, Telegram, Galerie, Andere). |
+| Zurück-Geste | `enableOnBackInvokedCallback="false"` | Bewusst aus. React Native hält eine ständig aktive Zurück-Behandlung, die Vorschau-Animation des Systems würde ohnehin nicht erscheinen. Erst mit Gerätetest umstellen. |
+| Edge-to-Edge | Kopf, Leisten und Modals rechnen mit den Insets | Vorhanden; die Vorschau im geteilten Fenster wurde in Welle 02 nachgezogen (#224). |
+| Berechtigungen | Keine neuen | Speicherrechte nur bis API 32, Medienrechte ab API 33, Benachrichtigung, Überlagerung für den Magneten. |
+
+## Offen
+
+- Ziehen mehrerer Elemente aus Samsung-Galerie und Google Fotos auf einem echten Tablet.
+- Teilen bei wirklich vollem Speicher auf einem Gerät (der JVM-Test simuliert den Abbruch).
+- Ziehen von Stickern **aus** der App in einen Chat: würde mit dem langen Drücken für die Auswahl
+  kollidieren und braucht einen eigenen Entwurf.

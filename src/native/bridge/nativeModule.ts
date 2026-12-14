@@ -46,6 +46,7 @@ export type NativeStickerJob = {
 export interface NativeWaStickerModuleType {
   getInitialSharedMedia(): Promise<LoadedMedia | null>;
   clearSharedMedia(): Promise<boolean>;
+  takeSharedMediaError(): Promise<string | null>;
   getLatestGalleryMedia(): Promise<LoadedMedia | null>;
   getGalleryMediaPage(
     filter: string,

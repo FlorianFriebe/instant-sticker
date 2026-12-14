@@ -651,7 +651,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 86,
     date: '2026-12-14',
-    items: ['Beim Ziehen bleiben verdeckte Packs und die Kn�pfe auf den Karten au�en vor.'],
+    items: ['Beim Ziehen bleiben verdeckte Packs und die Knöpfe auf den Karten außen vor.'],
   },
   {
     id: 87,
@@ -696,6 +696,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     items: [
       'Die Statussymbole sind auch in der hellen Vorschau gut lesbar.',
       'Die Vorschau passt sich an kleine geteilte Fenster an.',
+    ],
+  },
+  {
+    id: 94,
+    date: '2026-12-14',
+    items: [
+      'Ziehst du mehrere Bilder in die App, öffnet sich das erste, der Rest wartet.',
+      'Lässt sich eine geteilte Datei nicht öffnen, sagt dir die App jetzt warum.',
     ],
   },
 ];

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 import { loadHapticsSetting } from '../motion';
+import { showDialog } from '../components/ui/appDialog';
 import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge, waStickerEmitter } from '../native/waSticker';
 import type { LoadedMedia } from '../types';
@@ -12,6 +13,14 @@ interface AppBootstrapArgs {
   onSharedMedia: (media: LoadedMedia) => void;
   restoreEditor: () => Promise<void>;
   onWatcherChanged: (running: boolean) => void;
+}
+
+/** Title of the dialog when a shared, dropped or caught file could not be opened. */
+export const SHARED_MEDIA_FAILED_TITLE = 'Datei nicht geöffnet';
+
+/** Shows why a file could not be opened; the native side keeps it until read once. */
+function showSharedMediaError(message: string): void {
+  showDialog({ title: SHARED_MEDIA_FAILED_TITLE, message, tone: 'error' });
 }
 
 /**
@@ -48,6 +57,8 @@ export function useAppBootstrap({
       } catch (e) {
         logHandledError('Geteiltes Bild öffnen', e);
       }
+      const failure = await WaStickerBridge.takeSharedMediaError().catch(() => null);
+      if (failure && mounted) showSharedMediaError(failure);
       if (mounted) await restoreEditor();
     };
 
@@ -63,6 +74,12 @@ export function useAppBootstrap({
         }
       }
     );
+
+    const failedSub = waStickerEmitter?.addListener('onSharedMediaFailed', (raw: unknown) => {
+      if (typeof raw !== 'string' || !raw) return;
+      showSharedMediaError(raw);
+      WaStickerBridge.takeSharedMediaError().catch(() => {});
+    });
 
     const watcherSub = waStickerEmitter?.addListener(
       'onWatcherStateChanged',
@@ -83,6 +100,7 @@ export function useAppBootstrap({
     return () => {
       mounted = false;
       shareSub?.remove();
+      failedSub?.remove();
       watcherSub?.remove();
       appStateSub.remove();
     };

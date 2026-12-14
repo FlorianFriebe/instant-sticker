@@ -53,6 +53,12 @@ export const mediaBridge = {
     await NativeWaSticker.clearSharedMedia();
   },
 
+  /** Why the last shared, dropped or caught file could not be opened; read once, then null. */
+  async takeSharedMediaError(): Promise<string | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.takeSharedMediaError();
+  },
+
   async requestMediaPermissions(): Promise<boolean> {
     if (!NativeWaSticker) return false;
     return NativeWaSticker.requestMediaPermissions();

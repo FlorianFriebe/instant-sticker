@@ -504,6 +504,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
 - `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
+- `SharedMediaFailure.kt` – Media shared, dragged or caught into the app: copies it without leaving half-written files and names, in words for the person, why it could not be opened (in…
 - `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
 - `StickerJobKey.kt` – Tells whether two sticker requests make the same sticker: the options JS sends, without the parts that only say where it goes (pack, emojis, the sticker it r…

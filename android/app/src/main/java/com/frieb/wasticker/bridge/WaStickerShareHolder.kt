@@ -26,6 +26,20 @@ object WaStickerShareHolder {
   @Volatile
   var pendingTab: String? = null
 
+  /** Why the last shared, dropped or caught file could not be opened, until JS shows it. */
+  @Volatile
+  var pendingError: String? = null
+
+  /** Keeps the reason for JS (cold start) and tells a running app right away. */
+  private fun reportFailure(
+    context: Context,
+    error: Throwable,
+  ) {
+    val message = SharedMediaFailure.message(error, context.filesDir.usableSpace)
+    pendingError = message
+    activeModule?.emitSharedMediaFailed(message)
+  }
+
   private val ioExecutor = Executors.newSingleThreadExecutor()
 
   fun deliverCapturedUri(context: Context, uri: Uri, mimeType: String) {
@@ -35,7 +49,9 @@ object WaStickerShareHolder {
         val info = MediaInspector.inspect(appCtx, uri, mimeOverride = mimeType, fromShare = true)
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
-      } catch (_: Exception) {}
+      } catch (e: Exception) {
+        reportFailure(appCtx, e)
+      }
     }
   }
 
@@ -82,30 +98,38 @@ object WaStickerShareHolder {
         val info = MediaInspector.inspect(appCtx, targetUri, mimeOverride = mime, fromShare = true)
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
-      } catch (_: Exception) {}
+      } catch (e: Exception) {
+        reportFailure(appCtx, e)
+      }
     }
   }
 
   /**
-   * Several images or videos shared at once: the first opens in the editor, the
-   * others wait in the Sticker-Magnet inbox ("Aufnahmen").
-   */
-  /**
    * Copies [uris] into the app cache and puts them in the Sticker-Magnet inbox, oldest first,
    * so the inbox (newest on top) keeps their order. Runs on the calling thread.
+   * Returns the first failure (the other files are still queued), or null.
    */
-  fun queueInInbox(context: Context, uris: List<Uri>, fallbackMime: String) {
+  fun queueInInbox(context: Context, uris: List<Uri>, fallbackMime: String): Throwable? {
     val appCtx = context.applicationContext
     val resolver = appCtx.contentResolver
+    var firstFailure: Throwable? = null
     for (uri in uris.asReversed()) {
       try {
         val itemMime = resolver.getType(uri) ?: fallbackMime
         if (!NewStickerSources.isEditableMime(itemMime)) continue
         val file = copyUriToSharedCache(appCtx, uri, itemMime)
         OverlayPrefs.addToInbox(appCtx, Uri.fromFile(file).toString(), itemMime)
-      } catch (_: Exception) {}
+      } catch (e: Exception) {
+        if (firstFailure == null) firstFailure = e
+      }
     }
+    return firstFailure
   }
+
+  /**
+   * Several images or videos shared at once: the first opens in the editor, the
+   * others wait in the Sticker-Magnet inbox ("Aufnahmen").
+   */
 
   private fun handleMultiple(context: Context, intent: Intent) {
     val mime = intent.type ?: ""
@@ -125,7 +149,7 @@ object WaStickerShareHolder {
     val appCtx = context.applicationContext
     val resolver = appCtx.contentResolver
     ioExecutor.execute {
-      queueInInbox(appCtx, shared.drop(1), mime)
+      val queueFailure = queueInInbox(appCtx, shared.drop(1), mime)
       try {
         val first = shared.first()
         val firstMime = resolver.getType(first) ?: mime
@@ -133,7 +157,10 @@ object WaStickerShareHolder {
         val info = MediaInspector.inspect(appCtx, Uri.fromFile(file), mimeOverride = firstMime, fromShare = true)
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
-      } catch (_: Exception) {}
+        if (queueFailure != null) reportFailure(appCtx, queueFailure)
+      } catch (e: Exception) {
+        reportFailure(appCtx, e)
+      }
     }
   }
 
@@ -177,11 +204,8 @@ object WaStickerShareHolder {
       else -> "jpg"
     }
     val outFile = File(shareDir, "in_${System.nanoTime()}.$ext")
-    context.contentResolver.openInputStream(uri)?.use { input ->
-      outFile.outputStream().use { output ->
-        input.copyTo(output)
-      }
+    return context.contentResolver.openInputStream(uri)?.use { input ->
+      SharedMediaFailure.copyAtomically(input, outFile)
     } ?: throw IllegalArgumentException("Geteilte Datei nicht lesbar.")
-    return outFile
   }
 }
