@@ -9,6 +9,15 @@ import type {
 import { NativeWaSticker, requireNative } from './nativeModule';
 
 export const settingsBridge = {
+  async saveEditorDraft(json: string): Promise<void> {
+    return requireNative().saveEditorDraft(json);
+  },
+  async loadEditorDraft(): Promise<string | null> {
+    return requireNative().loadEditorDraft();
+  },
+  async discardEditorDraft(id: string): Promise<void> {
+    return requireNative().discardEditorDraft(id);
+  },
   async getOverlaySettings(): Promise<OverlaySettings> {
     if (!NativeWaSticker) {
       return { autoOpenEnabled: false };

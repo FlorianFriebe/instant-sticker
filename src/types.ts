@@ -233,6 +233,50 @@ export interface CreateStickerInput extends StickerStyleConfig {
   targetPackIdentifier?: string;
   /** "Pack voll": replace this sticker of the target pack instead of adding. */
   replaceFileName?: string;
+  /** Editor session retired only after the pack commit succeeds. */
+  editorDraftId?: string;
+}
+
+/** Source geometry and editable settings preserved across process restarts. */
+export interface EditorDraftSettings {
+  mode: 'crop' | 'text' | 'look' | 'cutout' | 'trim';
+  picture: {
+    base: LoadedMedia;
+    source: LoadedMedia;
+    orientation: { turns: number; flipH: boolean; angle?: number };
+  };
+  aspectLock: AspectLock;
+  customAspect: { w: number; h: number };
+  style: StickerStyleConfig;
+  frameCutout: boolean;
+  frameBackground: string | null;
+  frameOutlinePx: number;
+  frameOutlineColor: string;
+  cutout: {
+    method: 'auto' | 'adjust' | 'manual' | null;
+    mlResult: SubjectCutoutResult | null;
+    blankResult: SubjectCutoutResult | null;
+    refinedUri: string | null;
+    strokes: BrushStroke[];
+    appliedCount: number;
+    smooth: number;
+    outlinePx: number;
+    outlineColor: string;
+    backdropOpacity: number;
+    backdropTint: string | null;
+    backdropInSticker: boolean;
+    clipAtEdge: boolean;
+  };
+}
+
+/** A single temporary session. Preview sheets and undo history are transient. */
+export interface EditorDraft {
+  version: 1;
+  id: string;
+  original: LoadedMedia;
+  galleryUri: string;
+  packId: string | null;
+  settings: EditorDraftSettings;
 }
 
 export interface StickerItemInfo {

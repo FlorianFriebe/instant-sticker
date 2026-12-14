@@ -16,17 +16,17 @@ const EMOJI_STYLE: MemeTextStyle = { ...DEFAULT_TEXT_STYLE, outlinePx: 0, bold: 
  * Style changes go to the selected text; with nothing selected they set the
  * look of the next new text. `editingId` is the text whose keyboard is open.
  */
-export function useMemeTexts(startWithText = false) {
+export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
   // "Nur Text": one large text in the middle, keyboard open.
   const [texts, setTexts] = useState<MemeTextItem[]>(() =>
-    startWithText
+    restored ?? (startWithText
       ? [{ id: 't0', text: '', style: DEFAULT_TEXT_STYLE, box: TEXT_ONLY_BOX, stretch: { w: TEXT_ONLY_BOX.w, h: TEXT_ONLY_BOX.h } }]
-      : []
+      : [])
   );
   const [selectedId, setSelectedId] = useState<string | null>(startWithText ? 't0' : null);
   const [editingId, setEditingId] = useState<string | null>(startWithText ? 't0' : null);
   const [nextStyle, setNextStyle] = useState<MemeTextStyle>(DEFAULT_TEXT_STYLE);
-  const counter = useRef(0);
+  const counter = useRef(Math.max(0, ...(restored ?? []).map(({ id }) => Number(id.slice(1)) || 0)));
 
   const selected = texts.find((t) => t.id === selectedId) ?? null;
 

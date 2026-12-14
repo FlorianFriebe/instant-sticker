@@ -513,6 +513,23 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getAppearanceMode(promise: Promise) = promise.resolve(OverlayPrefs.getAppearanceMode(reactContext))
 
   @ReactMethod
+  fun saveEditorDraft(json: String, promise: Promise) = async(promise, "EDITOR_DRAFT_WRITE") {
+    EditorDraftStore.save(reactContext, json)
+    null
+  }
+
+  @ReactMethod
+  fun loadEditorDraft(promise: Promise) = async(promise, "EDITOR_DRAFT_READ") {
+    EditorDraftStore.load(reactContext)
+  }
+
+  @ReactMethod
+  fun discardEditorDraft(id: String, promise: Promise) = async(promise, "EDITOR_DRAFT_REMOVE") {
+    EditorDraftStore.discard(reactContext, id)
+    null
+  }
+
+  @ReactMethod
   fun setAppearanceMode(
     mode: String,
     promise: Promise

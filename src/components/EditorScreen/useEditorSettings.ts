@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   AspectLock,
+  EditorDraftSettings,
   LoadedMedia,
   NormalizedCrop,
   PaintStroke,
@@ -35,46 +36,47 @@ const MAX_RECENT_COLORS = 3;
  * Everything the user edits on a sticker (crop, style, text, trim, speed),
  * plus smart auto-crop and timeline thumbnails loaded when the media opens.
  */
-export function useEditorSettings(media: LoadedMedia) {
+export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSettings) {
+  const restoredStyle = restored?.style;
   /** Picture being edited: turned copy, still frame, or `media` itself. */
-  const pic = useEditorSource(media);
+  const pic = useEditorSource(media, restored?.picture);
   const source = pic.source;
   const isAnimated = source.kind === 'gif' || source.kind === 'video';
   const openedAnimated = media.kind === 'gif' || media.kind === 'video';
 
   const textOnly = media.textOnly === true;
-  const [mode, setMode] = useState<EditorMode>(textOnly ? 'text' : 'crop');
+  const [mode, setMode] = useState<EditorMode>(restored?.mode ?? (textOnly ? 'text' : 'crop'));
   /** Open tool of "Zuschnitt" and sub-tab of "Text", kept when switching tabs. */
   const [cropTool, setCropTool] = useState<CropTool>('format');
   /** "Text": which colour drop button (Text / Kontur) is open. */
   const [textColorOpen, setTextColorOpen] = useState<TextColorOpen>(null);
-  const [aspectLock, setAspectLock] = useState<AspectLock>(textOnly ? '1:1' : 'free');
+  const [aspectLock, setAspectLock] = useState<AspectLock>(restored?.aspectLock ?? (textOnly ? '1:1' : 'free'));
   const [crop, setCrop] = useState<NormalizedCrop>(
-    textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }
+    restoredStyle?.crop ?? (textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 })
   );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
   /** Undo history starts once the first auto crop has landed. */
-  const [autoCropDone, setAutoCropDone] = useState(textOnly);
+  const [autoCropDone, setAutoCropDone] = useState(textOnly || Boolean(restored));
 
-  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(textOnly ? 0 : 0.105);
-  useStartCorner(textOnly, setCornerRadiusRatio);
+  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(restoredStyle?.cornerRadiusRatio ?? (textOnly ? 0 : 0.105));
+  useStartCorner(textOnly || Boolean(restored), setCornerRadiusRatio);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
-  const [borderWidthPx, setBorderWidthPx] = useState(0);
-  const [borderColor, setBorderColor] = useState('#FFFFFF');
+  const [borderWidthPx, setBorderWidthPx] = useState(restoredStyle?.borderWidthPx ?? 0);
+  const [borderColor, setBorderColor] = useState(restoredStyle?.borderColor ?? '#FFFFFF');
   /** Last own format ("Eigenes"), kept while the editor is open. */
-  const [customAspect, setCustomAspect] = useState(DEFAULT_CUSTOM_ASPECT);
+  const [customAspect, setCustomAspect] = useState(restored?.customAspect ?? DEFAULT_CUSTOM_ASPECT);
   /** Own colours (hex field or picker) in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
-  const memeTexts = useMemeTexts(textOnly);
-  const art = useLookAndPaint();
+  const memeTexts = useMemeTexts(textOnly && !restored, restoredStyle?.texts);
+  const art = useLookAndPaint(restored);
 
-  const [trimStartMs, setTrimStartMs] = useState(0);
+  const [trimStartMs, setTrimStartMs] = useState(restoredStyle?.trimStartMs ?? 0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
-    media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000
+    restoredStyle?.trimEndMs ?? (media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000)
   );
-  const [speedMultiplier, setSpeedMultiplier] = useState(1.0);
-  const [playback, setPlayback] = useState<Playback>('loop');
+  const [speedMultiplier, setSpeedMultiplier] = useState(restoredStyle?.speedMultiplier ?? 1);
+  const [playback, setPlayback] = useState<Playback>(restoredStyle?.playback ?? 'loop');
   /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
   const [trimTab, setTrimTab] = useState<TrimTab>('speed');
   const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
@@ -87,7 +89,7 @@ export function useEditorSettings(media: LoadedMedia) {
 
   // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
   useEffect(() => {
-    if (textOnly) return;
+    if (textOnly || restored) return;
     let active = true;
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
       .then((res) => {
@@ -102,7 +104,7 @@ export function useEditorSettings(media: LoadedMedia) {
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind, media.width, media.height, textOnly]);
+  }, [media.uri, media.kind, media.width, media.height, textOnly, restored]);
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {
@@ -148,7 +150,7 @@ export function useEditorSettings(media: LoadedMedia) {
     setCrop(preset);
   };
 
-  const cutout = useCutout(source, applyCropPreset);
+  const cutout = useCutout(source, applyCropPreset, restored?.cutout);
 
   /**
    * Turns or mirrors the photo. The copy is always made from the original; the
@@ -290,7 +292,21 @@ export function useEditorSettings(media: LoadedMedia) {
     playback,
   };
 
+  const draft: EditorDraftSettings = {
+    mode,
+    picture: { base: pic.base, source, orientation: pic.orientation },
+    aspectLock,
+    customAspect,
+    style: { ...styleConfig, borderWidthPx, borderColor },
+    frameCutout: art.frameCutout,
+    frameBackground: art.frameBackground,
+    frameOutlinePx: art.frameOutlinePx,
+    frameOutlineColor: art.frameOutlineColor,
+    cutout: cutout.draft,
+  };
+
   return {
+    draft,
     isAnimated,
     source,
     orientation: pic.orientation,

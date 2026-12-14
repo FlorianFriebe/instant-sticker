@@ -680,4 +680,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-14',
     items: ['Beim erneuten Ziehen folgt das Menü dem Finger ohne Positionssprung.'],
   },
+  {
+    id: 91,
+    date: '2026-12-14',
+    items: ['Nach einem App-Neustart kannst du deine Bearbeitung fortsetzen.'],
+  },
 ];

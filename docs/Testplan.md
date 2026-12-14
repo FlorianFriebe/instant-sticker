@@ -112,3 +112,28 @@ und die Papierkorb-Prüfung in beiden Orientierungen (Rotation 0 und 1).
 Die schwebende Navigation kann die Mitte der Zeile überlagern. Im Test
 den sichtbaren linken Bereich antippen oder die Zeile hochscrollen.
 Auf einem schmalen Handy bleibt Hochformat die festgelegte Ausrichtung.
+
+## Laufende Bearbeitung wiederherstellen (#219)
+
+Eine laufende Bearbeitung sichert die App in einem privaten Ordner ohne
+Android-Backup. Die App hält einen einzelnen temporären Stand und kopiert
+die dafür benötigten Medien. So kann sie auch eine Quelle mit vorübergehendem
+Zugriff nach dem Prozessende öffnen. Rückgängig-Verlauf, Tastatur und offene
+Vorschau beginnen beim Fortsetzen neu.
+
+1. Im Android-Testprofil ein synthetisches Bild öffnen, zuschneiden, Text
+   hinzufügen und im Vorschaufenster ein Ziel-Pack auswählen.
+2. Zum Launcher gehen, den Hintergrundprozess mit
+   `adb shell am kill com.frieb.wasticker` beenden und die App erneut öffnen.
+   Eine neue Prozess-ID prüfen. Zuschnitt, Text und Ziel-Pack müssen erhalten sein.
+3. Den Sticker speichern und die App neu starten. Die fertige Datei muss im
+   Pack liegen, die Bearbeitung soll abgeschlossen sein. Den Test mit
+   „Bearbeitung verlassen?“ und bewusstem Verwerfen wiederholen.
+4. Mit einer Quelle aus dem System-Picker wiederholen. Auf einem Testgerät
+   zusätzlich fehlende Kopien und zu wenig freien Speicher prüfen.
+
+Der Textablauf lässt sich auf einem dafür eingerichteten Handy-Emulator
+mit der Release-Test-APK über `python .github/editor_recovery.py` wiederholen.
+Das Skript legt ein eigenes Testpack an. Den Editorstand sichert die App
+in kurzen Abständen und beim Wechsel in den Hintergrund. Bei einem
+abrupten Ende ist der letzte vollständig geschriebene Stand verfügbar.

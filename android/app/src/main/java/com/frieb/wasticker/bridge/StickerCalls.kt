@@ -116,6 +116,13 @@ internal object StickerCalls {
       if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
     }
 
+    if (options.hasKey("editorDraftId") && !options.isNull("editorDraftId")) {
+      options.getString("editorDraftId")?.let { id ->
+        // A cleanup error must not report a successfully committed sticker as failed.
+        runCatching { EditorDraftStore.retire(context, id) }
+      }
+    }
+
     // WhatsApp is not asked here: the preview first shows the sticker,
     // then "In WhatsApp hinzufügen" calls activatePackInWhatsApp.
     val needsActivation = !WhatsAppWhitelistCheck.isWhitelisted(context, outcome.pack.identifier)

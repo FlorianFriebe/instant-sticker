@@ -1,25 +1,56 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { WaStickerBridge } from '../native/waSticker';
-import type { LoadedMedia, StickerItemInfo } from '../types';
+import type { EditorDraft, LoadedMedia, StickerItemInfo } from '../types';
 import { useClipboardSticker } from './useClipboardSticker';
-import { showError } from '../components/ui/appDialog';
+import { showError, showInfo } from '../components/ui/appDialog';
+import { discardEditorDraft, parseEditorDraft } from './editorDraft';
+import { logHandledError } from '../native/crashLog';
 
 /** Which media the editor shows (null = closed) and the ways to open it. */
 export function useEditorLauncher(onClosed: () => void) {
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
   /** Target pack when a sticker is started from a pack's "+ Neu" tile. */
   const [editorPackId, setEditorPackId] = useState<string | null>(null);
+  const [restoredDraft, setRestoredDraft] = useState<EditorDraft | null>(null);
+  const [editorId, setEditorId] = useState('');
+  const activeId = useRef('');
+  const opened = useRef(false);
 
   /** Opens [media] in the editor, saving into [packId] if given. */
   const openEditor = (media: LoadedMedia, packId: string | null = null) => {
-    if (packId !== null) setEditorPackId(packId);
+    opened.current = true;
+    if (activeId.current && WaStickerBridge.isAvailable) {
+      void discardEditorDraft(activeId.current).catch((e: unknown) => logHandledError('Bearbeitung entfernen', e));
+    }
+    const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    activeId.current = id;
+    setEditorId(id);
+    setRestoredDraft(null);
+    setEditorPackId(packId);
     setEditorMedia(media);
+  };
+
+  const restoreEditor = async () => {
+    if (opened.current || !WaStickerBridge.isAvailable) return;
+    try {
+      const raw = await WaStickerBridge.loadEditorDraft();
+      if (!raw || opened.current) return;
+      const draft = parseEditorDraft(raw);
+      opened.current = true;
+      activeId.current = draft.id;
+      setEditorId(draft.id);
+      setEditorPackId(draft.packId);
+      setRestoredDraft(draft);
+      setEditorMedia(draft.original);
+    } catch {
+      if (!opened.current) showInfo('Bearbeitung nicht verfügbar', 'Die letzte Bearbeitung konnte nicht geöffnet werden.');
+    }
   };
 
   const openSystemPicker = async () => {
     try {
       const picked = await WaStickerBridge.pickMedia();
-      if (picked) setEditorMedia(picked);
+      if (picked) openEditor(picked);
     } catch (err: unknown) {
       showError('Auswahl fehlgeschlagen', err);
     }
@@ -29,7 +60,7 @@ export function useEditorLauncher(onClosed: () => void) {
   const openCamera = async () => {
     try {
       const photo = await WaStickerBridge.takePhoto();
-      if (photo) setEditorMedia(photo);
+      if (photo) openEditor(photo);
     } catch (err: unknown) {
       showError('Kamera', err);
     }
@@ -38,14 +69,14 @@ export function useEditorLauncher(onClosed: () => void) {
   /** "Nur Text": editor on an empty, transparent canvas. */
   const openTextSticker = async () => {
     try {
-      setEditorMedia(await WaStickerBridge.createTextCanvas());
+      openEditor(await WaStickerBridge.createTextCanvas());
     } catch (err: unknown) {
       showError('Öffnen fehlgeschlagen', err);
     }
   };
 
   /** "Aus Zwischenablage": the copied image, GIF or video, with a notice while reading. */
-  const clipboard = useClipboardSticker(setEditorMedia);
+  const clipboard = useClipboardSticker(openEditor);
 
   const newStickerForPack = async (packId: string) => {
     try {
@@ -66,15 +97,28 @@ export function useEditorLauncher(onClosed: () => void) {
     }
   };
 
-  const closeEditor = () => {
+  const closeEditor = async () => {
+    const id = activeId.current;
+    try {
+      if (id && WaStickerBridge.isAvailable) await discardEditorDraft(id);
+    } catch (e: unknown) {
+      if (id === activeId.current) showError('Bearbeitung konnte nicht geschlossen werden', e);
+      return;
+    }
+    if (activeId.current !== id) return;
+    activeId.current = '';
     setEditorMedia(null);
     setEditorPackId(null);
+    setRestoredDraft(null);
     onClosed();
   };
 
   return {
     editorMedia,
     editorPackId,
+    editorId,
+    restoredDraft,
+    restoreEditor,
     openEditor,
     openSystemPicker,
     openCamera,

@@ -20,6 +20,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `appChoice.ts` – Small shared choices kept as app values (e.g.
 - `driveSyncLogic.ts` – Google-Drive-Sync without React: when packs changed, and the texts under the switch.
+- `editorDraft.ts` – Serializes native editor checkpoint operations and validates the stored envelope.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Magnet state and refreshes when the app come…
@@ -122,6 +123,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `index.tsx` – Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow.
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
 - `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" before leaving (the preview is a Modal and handles back itself).
+- `useEditorCheckpoint.ts` – Saves the latest editor state periodically and flushes it as the app goes to the background.
 - `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
 - `useEditorSource.ts` – The picture the editor works on.
 - `useStickerExport.ts` – State of the 512×512 preview sheet: rendering, target pack, emoji, saving.
@@ -493,6 +495,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CameraCapture.kt` – "Foto aufnehmen": opens the phone's camera app, which writes the photo into our cache (shared through the FileProvider), then resolves it inspected like any …
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
 - `DriveSyncModule.kt` – "Mit Google Drive abgleichen" in the settings: connect (Google's consent dialog), switch off, status and one sync run.
+- `EditorDraftStore.kt` – Stores one recoverable editor session and the media it needs in private app storage.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Magnet inbox.
 - `MediaDropTarget.kt` – Split screen and tablets: an image or video dragged from another app (gallery, browser, files) onto Instant-Sticker opens the editor with it, the same way as…
