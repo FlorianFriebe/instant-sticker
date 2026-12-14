@@ -235,20 +235,6 @@ export function snapAngle(deg: number): { angle: number; snapped: boolean } {
   return { angle: a, snapped: false };
 }
 
-/** Distance (dp) at which a moved text snaps to the middle of the sticker. */
-export const SNAP_CENTER_DP = 8;
-
-/** Snaps the box centre to the vertical / horizontal middle of the crop when close. */
-export function snapCenter(
-  box: MemeTextBox,
-  cropW: number,
-  cropH: number
-): { box: MemeTextBox; midX: boolean; midY: boolean } {
-  const midX = Math.abs(box.x - 0.5) * cropW <= SNAP_CENTER_DP;
-  const midY = Math.abs(box.y - 0.5) * cropH <= SNAP_CENTER_DP;
-  return { box: { ...box, x: midX ? 0.5 : box.x, y: midY ? 0.5 : box.y }, midX, midY };
-}
-
 /** Where the n-th new text appears: top, bottom, middle, then in between. */
 const NEW_TEXT_Y = [0.15, 0.85, 0.5, 0.32, 0.68];
 

@@ -14,9 +14,9 @@ import {
   resizeRotatedTextBox,
   scaleTextBoxByCorner,
   snapAngle,
-  snapCenter,
   type TextBoxHandle,
 } from './memeTextMath';
+import { snapMove, type SnapLines } from './snapMath';
 
 const DOUBLE_TAP_MS = 300;
 /** Movement (dp) below which a touch counts as a tap. */
@@ -26,11 +26,8 @@ const SIDE_LONG = 24;
 const SIDE_SHORT = 8;
 const CHAIN = 30;
 
-export /** Help lines while a text is moved or turned: middle of the sticker, snapped angle. */
-interface Guides {
-  midX: boolean;
-  midY: boolean;
-  /** Snapped angle of the text and its centre (fractions of the crop), or null. */
+export /** Help lines while a text is moved or turned: caught edges or middles, snapped angle (centre in crop fractions). */
+interface Guides extends SnapLines {
   angle: { deg: number; x: number; y: number } | null;
 }
 
@@ -38,6 +35,8 @@ interface DraggableTextProps {
   item: MemeTextItem;
   cropW: number;
   cropH: number;
+  /** Boxes of the other elements: a moved text catches on their edges and middles. */
+  others: MemeTextBox[];
   selected: boolean;
   onSelect: () => void;
   onEdit: () => void;
@@ -82,6 +81,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   item,
   cropW,
   cropH,
+  others,
   selected,
   onSelect,
   onEdit,
@@ -120,9 +120,9 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
     onGuides(null);
   };
 
-  /** Snaps to the middle (and, when turned, to 0°/45°/90°…), shows the help lines and ticks on a new snap. */
+  /** One finger catches on picture and other elements; two fingers only snap the angle. Lines + snap haptic. */
   const commit = (next: MemeTextBox, turning: boolean) => {
-    const c = snapCenter(next, cropW, cropH);
+    const c = turning ? { box: next, lines: { x: [], y: [] } } : snapMove(next, others, cropW, cropH);
     let out = c.box;
     let angle: Guides['angle'] = null;
     if (turning) {
@@ -130,12 +130,14 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
       out = { ...out, r: a.angle };
       if (a.snapped) angle = { deg: a.angle, x: out.x, y: out.y };
     }
-    const key = `${c.midX}|${c.midY}|${angle?.deg ?? ''}`;
+    const { x, y } = c.lines;
+    const any = x.length > 0 || y.length > 0 || angle !== null;
+    const key = `${x.join()}|${y.join()}|${angle?.deg ?? ''}`;
     if (key !== snapKey.current) {
-      if (c.midX || c.midY || angle) haptic('tick');
+      if (any) haptic('snap');
       snapKey.current = key;
     }
-    onGuides(c.midX || c.midY || angle ? { midX: c.midX, midY: c.midY, angle } : null);
+    onGuides(any ? { x, y, angle } : null);
     onChange(out);
   };
 

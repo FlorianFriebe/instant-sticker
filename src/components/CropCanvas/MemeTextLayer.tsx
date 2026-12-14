@@ -27,6 +27,9 @@ interface MemeTextLayerProps {
   onToggleLock: (id: string) => void;
 }
 
+/** Position (dp) of a 1-dp help line at `at` (fraction), kept inside the picture at its edges. */
+const guideAt = (at: number, size: number) => Math.min(size - 1, Math.max(0, at * size - 0.5));
+
 /** Text outside the sticker: shown faintly in text mode, cut off in the sticker. */
 const GHOST_OPACITY = 0.35;
 
@@ -108,6 +111,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
                 item={item}
                 cropW={cropPx.width}
                 cropH={cropPx.height}
+                others={texts.filter((t) => t.id !== item.id && hasContent(t)).map((t) => t.box)}
                 selected={selected}
                 onSelect={() => onSelect(item.id)}
                 onEdit={() => onEdit(item.id)}
@@ -122,8 +126,18 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
       ) : null}
       {editing && guides ? (
         <View pointerEvents="none" style={[styles.layer, styles.clip, frame]}>
-          {guides.midX ? <View style={[styles.guideV, { backgroundColor: colors.accent }]} /> : null}
-          {guides.midY ? <View style={[styles.guideH, { backgroundColor: colors.accent }]} /> : null}
+          {guides.x.map((x) => (
+            <View
+              key={`x${x}`}
+              style={[styles.guideV, { backgroundColor: colors.accent, left: guideAt(x, cropPx.width) }]}
+            />
+          ))}
+          {guides.y.map((y) => (
+            <View
+              key={`y${y}`}
+              style={[styles.guideH, { backgroundColor: colors.accent, top: guideAt(y, cropPx.height) }]}
+            />
+          ))}
           {guides.angle ? (
             <View
               style={[
@@ -148,7 +162,7 @@ const styles = StyleSheet.create({
   layer: { position: 'absolute' },
   clip: { overflow: 'hidden' },
   fill: { left: 0, top: 0, right: 0, bottom: 0 },
-  guideV: { position: 'absolute', left: '50%', top: 0, bottom: 0, width: 1, marginLeft: -0.5 },
-  guideH: { position: 'absolute', top: '50%', left: 0, right: 0, height: 1, marginTop: -0.5 },
+  guideV: { position: 'absolute', top: 0, bottom: 0, width: 1 },
+  guideH: { position: 'absolute', left: 0, right: 0, height: 1 },
   guideAngle: { position: 'absolute', height: 1, marginTop: -0.5 },
 });

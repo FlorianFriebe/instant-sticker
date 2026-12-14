@@ -728,4 +728,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Mehrere Sticker lange drücken und auf einmal in ein Pack kopieren.',
     ],
   },
+  {
+    id: 98,
+    date: '2026-12-14',
+    items: [
+      'Texte und Sticker rasten beim Ziehen an Rand, Mitte und anderen Elementen ein.',
+      'Eine orange Linie zeigt, woran es einrastet. Mit zwei Fingern rastet nichts.',
+    ],
+  },
 ];
