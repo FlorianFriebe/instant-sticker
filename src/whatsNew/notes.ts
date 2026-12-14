@@ -711,4 +711,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-14',
     items: ['Empfangene Packs, die WhatsApp ablehnen würde, erklärt die App vorher genau.'],
   },
+  {
+    id: 96,
+    date: '2026-12-14',
+    items: [
+      'Die Sicherung enthält jetzt auch Mein Stil, Farbfelder und deine Einstellungen.',
+      'Vor dem Wiederherstellen wählst du je Pack: behalten, ersetzen oder weglassen.',
+    ],
+  },
 ];

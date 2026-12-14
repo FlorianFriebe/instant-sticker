@@ -3,7 +3,6 @@ package com.frieb.wasticker.bridge
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -11,11 +10,15 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
+import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.packs.BackupSettings
 import com.frieb.wasticker.packs.IncomingPack
 import com.frieb.wasticker.packs.PackBackup
 import com.frieb.wasticker.packs.PackShare
+import com.frieb.wasticker.packs.RestorePlan
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerShare
+import com.frieb.wasticker.packs.sync.SyncedPacks
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.OutputStream
@@ -42,6 +45,10 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
   /** Packs the running "Speichern unter" saves; null = all packs. */
   private var exportIds: Set<String>? = null
   private var importPromise: Promise? = null
+
+  /** The backup read by [importBackup], waiting for the person's choices in the preview. */
+  @Volatile
+  private var staged: PackBackup.Result? = null
 
   init {
     reactContext.addActivityEventListener(this)
@@ -115,7 +122,10 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
-  /** Opens the file picker; resolves {imported, skipped}, or null when cancelled. */
+  /**
+   * Opens the file picker and reads the backup without changing anything; resolves the preview
+   * (see [preview]) or null when cancelled. [applyRestore] or [discardRestore] follows.
+   */
   @ReactMethod
   fun importBackup(promise: Promise) {
     val act = reactContext.currentActivity ?: return promise.reject("NO_ACTIVITY", "App ist nicht im Vordergrund.")
@@ -158,7 +168,10 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
         if (resultCode != Activity.RESULT_OK || uri == null) return prom.resolve(null)
         worker.execute {
           try {
-            prom.resolve(restore(reactContext, uri))
+            val result = reactContext.contentResolver.openInputStream(uri)?.use { PackBackup.read(it) }
+              ?: throw IllegalArgumentException("Datei nicht lesbar.")
+            staged = result
+            prom.resolve(preview(reactContext, result))
           } catch (e: IllegalArgumentException) {
             prom.reject("IMPORT_INVALID", e.message ?: "Das ist keine gültige Sicherung.", e)
           } catch (e: Throwable) {
@@ -182,24 +195,123 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       val bytes = ByteArrayOutputStream().also { PackShare.writePackFile(context, pack, true, it) }.toByteArray()
       pack.name to bytes
     }
-    PackBackup.write(out, packs)
+    // Only the full backup carries the settings; a few chosen packs stay packs only.
+    val settings = if (ids == null) BackupSettings.toJson(settingsSnapshot(context)) else null
+    PackBackup.write(out, packs, settings)
     return packs.size
   }
 
-  private fun restore(context: Context, uri: Uri): com.facebook.react.bridge.WritableMap {
-    val result = context.contentResolver.openInputStream(uri)?.use { PackBackup.read(it) }
-      ?: throw IllegalArgumentException("Datei nicht lesbar.")
+  private fun settingsSnapshot(context: Context) =
+    BackupSettings.Snapshot(
+      js = BackupSettings.JS_KEYS.mapNotNull { k -> OverlayPrefs.getAppValue(context, k)?.let { k to it } }.toMap(),
+      appearance = OverlayPrefs.getAppearanceMode(context),
+      haptics = OverlayPrefs.isHapticsEnabled(context),
+      autoOpen = OverlayPrefs.isAutoOpenEnabled(context),
+    )
+
+  private fun localPlanPacks(context: Context) =
+    packsWithStickers(context).map { RestorePlan.Pack(it.identifier, it.name, SyncedPacks.fingerprint(context, it)) }
+
+  private fun planPack(i: Int, contents: com.frieb.wasticker.packs.PackArchive.Contents) =
+    RestorePlan.Pack("backup_$i", contents.manifest.name, SyncedPacks.fingerprintOf(contents))
+
+  /** {packs: [{name, stickers, animated, match, choice}], skipped, hasSettings}. */
+  private fun preview(context: Context, result: PackBackup.Result): com.facebook.react.bridge.WritableMap {
+    val local = localPlanPacks(context)
+    val packs = Arguments.createArray()
+    result.packs.forEachIndexed { i, contents ->
+      val match = RestorePlan.match(planPack(i, contents), local)
+      packs.pushMap(
+        Arguments.createMap().apply {
+          putString("name", contents.manifest.name)
+          putInt("stickers", contents.manifest.stickers.size)
+          putBoolean("animated", contents.manifest.animated)
+          putString("match", match.code)
+          putString("choice", RestorePlan.defaultChoice(match).code)
+        },
+      )
+    }
+    val settings = result.settings?.let { BackupSettings.parse(it) }
+    return Arguments.createMap().apply {
+      putArray("packs", packs)
+      putInt("skipped", result.skipped)
+      putBoolean("hasSettings", settings != null && !settings.isEmpty)
+    }
+  }
+
+  /**
+   * Restores the staged backup: [choices] holds "keep", "replace" or "skip" for each pack of the
+   * preview, in order; [withSettings] also takes over the settings. Resolves {added, replaced, settings}.
+   */
+  @ReactMethod
+  fun applyRestore(choices: ReadableArray, withSettings: Boolean, promise: Promise) {
+    val result = staged ?: return promise.reject("NO_RESTORE", "Keine Sicherung geöffnet.")
+    worker.execute {
+      try {
+        promise.resolve(restore(reactContext, result, choices, withSettings))
+      } catch (e: Throwable) {
+        promise.reject("IMPORT_ERR", e.message ?: "Die Sicherung konnte nicht übernommen werden.", e)
+      } finally {
+        staged = null
+      }
+    }
+  }
+
+  /** The preview was closed without restoring. */
+  @ReactMethod
+  fun discardRestore(promise: Promise) {
+    staged = null
+    promise.resolve(true)
+  }
+
+  private fun restore(
+    context: Context,
+    result: PackBackup.Result,
+    choices: ReadableArray,
+    withSettings: Boolean,
+  ): com.facebook.react.bridge.WritableMap {
+    val local = localPlanPacks(context)
     val temp = File(context.cacheDir, "restore_pack")
-    result.packs.forEach { contents ->
-      temp.deleteRecursively()
-      temp.mkdirs()
-      contents.files.forEach { (name, bytes) -> File(temp, name).writeBytes(bytes) }
-      StickerPackStore.importPack(context, contents.manifest, temp)
+    var added = 0
+    var replaced = 0
+    result.packs.forEachIndexed { i, contents ->
+      val choice =
+        RestorePlan.Choice.of(if (i < choices.size()) choices.getString(i) else null) ?: RestorePlan.Choice.SKIP
+      val target = if (choice ==
+        RestorePlan.Choice.REPLACE
+      ) {
+        RestorePlan.replaceTarget(planPack(i, contents), local)
+      } else {
+        null
+      }
+      when {
+        choice == RestorePlan.Choice.SKIP -> Unit
+        target != null -> {
+          // Same identifier: WhatsApp keeps the pack, removed stickers go to the "Mülleimer".
+          SyncedPacks.put(context, target.id, contents, target.name)
+          replaced++
+        }
+        else -> {
+          temp.deleteRecursively()
+          temp.mkdirs()
+          contents.files.forEach { (name, bytes) -> File(temp, name).writeBytes(bytes) }
+          StickerPackStore.importPack(context, contents.manifest, temp)
+          added++
+        }
+      }
     }
     temp.deleteRecursively()
+    val settings = if (withSettings) result.settings?.let { BackupSettings.parse(it) } else null
+    if (settings != null) {
+      settings.js.forEach { (k, v) -> OverlayPrefs.setAppValue(context, k, v) }
+      settings.appearance?.let { OverlayPrefs.setAppearanceMode(context, it) }
+      settings.haptics?.let { OverlayPrefs.setHapticsEnabled(context, it) }
+      settings.autoOpen?.let { OverlayPrefs.setAutoOpenEnabled(context, it) }
+    }
     return Arguments.createMap().apply {
-      putInt("imported", result.packs.size)
-      putInt("skipped", result.skipped)
+      putInt("added", added)
+      putInt("replaced", replaced)
+      putBoolean("settings", settings != null)
     }
   }
 }

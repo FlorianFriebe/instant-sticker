@@ -45,7 +45,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
 - `WhatsNewDialog.tsx` – "Neu in Version …": a short bullet list, shown once after an update.
 - `useCrashLogStatus.ts` – Crash-log status, re-read whenever [active] turns true (e.g.
-- `usePackBackup.ts` – "Alle Packs sichern" and "Packs wiederherstellen" with their result messages.
+- `usePackBackup.ts` – "Alle Packs sichern" and "Packs wiederherstellen": restoring first reads the file into a preview (`preview`), and only `apply` changes packs and settings.
 - `useWidgetTabRequests.ts` – Opens a tab or a sticker when the app is opened from a homescreen widget.
 - `widgetRequest.ts` – What a home-screen widget tap asks the app to open (a tab or one sticker), parsed from the native extra.
 
@@ -352,6 +352,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms).
 
+### `src/components/RestorePreview/`
+
+- `index.tsx` – "Packs wiederherstellen" preview: what the backup holds and, per pack, add / replace / leave out before anything changes.
+- `restoreLogic.ts` – "Packs wiederherstellen" preview: choices per pack, the note under each pack and the result message.
+
 ### `src/components/Settings/`
 
 - `AboutSection.tsx` – Settings section "ÜBER DIE APP": installed version, the news again and "Nach Update suchen".
@@ -547,6 +552,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/`
 
+- `BackupSettings.kt` – The settings a backup carries next to the packs ("Mein Stil", colour slots, "Dein Name", Sticker-Magnet rules, appearance …).
 - `IncomingPack.kt` – "Pack empfangen": a received pack file, validated and unpacked into the cache until the user decides.
 - `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest plus the sticker WebPs (and optionally the tray icon).
 - `PackBackup.kt` – "Alle Packs sichern": one ZIP that holds every pack as its own pack file ([PackArchive]) plus a small index.
@@ -554,6 +560,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackPublisher.kt` – "Dein Name" from the settings: the creator name WhatsApp shows under every pack.
 - `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
 - `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
+- `RestorePlan.kt` – "Packs wiederherstellen" with a preview: how each pack in a backup relates to the packs on the phone, and what happens to it unless the person chooses otherw…
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
