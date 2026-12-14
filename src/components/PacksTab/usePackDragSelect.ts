@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import { haptic } from '../../motion';
@@ -7,6 +7,7 @@ import { dragSelection, edgeStrength } from '../CreateTab/gallerySelection';
 import { type PackCardBounds, packIndexAt } from './packSelection';
 
 interface PackDragSelectOptions {
+  active: boolean;
   /** Pack ids in list order. */
   ids: readonly string[];
   /** Current selection (empty = not selecting). */
@@ -32,9 +33,11 @@ interface DragState {
  * unselects them, when the drag started on a selected pack). Near the top or bottom
  * edge the list scrolls on by itself, like the gallery.
  */
-export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDragSelectOptions) {
+export function usePackDragSelect({ active, ids, selected, onChange, listRef }: PackDragSelectOptions) {
   const [dragging, setDragging] = useState(false);
   const scrollY = useRef(0);
+  const actionPressed = useRef(false);
+  const viewWidth = useRef(0);
   const viewHeight = useRef(0);
   const contentHeight = useRef(0);
   const cards = useRef(new Map<string, PackCardBounds>());
@@ -51,7 +54,11 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
     if (ids.length === 0) scrollY.current = 0;
   });
 
-  const indexAt = (x: number, y: number) => packIndexAt(x, y + scrollY.current, latest.current.ids, cards.current);
+  const indexAt = (x: number, y: number) => {
+    // Clip in viewport coordinates before converting to scroll content coordinates.
+    if (x < 0 || x >= viewWidth.current || y < 0 || y >= viewHeight.current) return null;
+    return packIndexAt(x, y + scrollY.current, latest.current.ids, cards.current);
+  };
 
   const update = () => {
     const d = drag.current;
@@ -97,19 +104,25 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
 
   useEffect(() => stopScroll, []);
 
-  const end = () => {
+  const end = useCallback(() => {
     drag.current = null;
     edgeSince.current = null;
     lastFrame.current = null;
     stopScroll();
     setDragging(false);
-  };
+  }, []);
+
+  useLayoutEffect(() => {
+    if (drag.current && (!active || !ids.includes(drag.current.anchorId))) end();
+  }, [active, ids, end]);
 
   const gesture = usePanGesture({
+    enabled: active,
     runOnJS: true,
     activateAfterLongPress: Motion.dragSelectHoldMs,
     maxPointers: 1,
     onActivate: (e) => {
+      if (actionPressed.current) return;
       const index = indexAt(e.x, e.y);
       const { ids: list, selected: base } = latest.current;
       const id = index === null ? undefined : list[index];
@@ -134,11 +147,21 @@ export function usePackDragSelect({ ids, selected, onChange, listRef }: PackDrag
   return {
     gesture,
     dragging,
+    onTouchCapture: () => {
+      actionPressed.current = false;
+      return false;
+    },
+    onActionPressIn: () => {
+      actionPressed.current = true;
+    },
     onScroll: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       scrollY.current = e.nativeEvent.contentOffset.y;
     },
     onListLayout: (e: LayoutChangeEvent) => {
-      viewHeight.current = e.nativeEvent.layout.height;
+      const { width, height } = e.nativeEvent.layout;
+      if (drag.current && (width !== viewWidth.current || height !== viewHeight.current)) end();
+      viewWidth.current = width;
+      viewHeight.current = height;
     },
     onContentSizeChange: (_width: number, height: number) => {
       contentHeight.current = height;

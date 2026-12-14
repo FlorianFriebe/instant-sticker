@@ -648,4 +648,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-13',
     items: ['Scheitert das Ersetzen eines Stickers, bleibt das Original im Pack.'],
   },
+  {
+    id: 86,
+    date: '2026-12-14',
+    items: ['Beim Ziehen bleiben verdeckte Packs und die Knöpfe auf den Karten außen vor.'],
+  },
 ];
