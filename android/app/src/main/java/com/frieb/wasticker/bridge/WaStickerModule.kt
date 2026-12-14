@@ -99,6 +99,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   fun emitSharedMedia(map: Map<String, Any>) = emit("onSharedMedia", map.toWritableMap())
 
+  fun emitSharedMediaFailed(message: String) = emit("onSharedMediaFailed", message)
+
   fun emitOpenTab(tab: String) = emit("onOpenTab", tab)
 
   fun emitIncomingPack() = emit("onIncomingPack", null)
@@ -122,6 +124,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun clearSharedMedia(promise: Promise) = resolveTrue(promise) { WaStickerShareHolder.pendingMedia = null }
+
+  /** Why the last shared, dropped or caught file could not be opened (once), or null. */
+  @ReactMethod
+  fun takeSharedMediaError(promise: Promise) {
+    val message = WaStickerShareHolder.pendingError
+    WaStickerShareHolder.pendingError = null
+    promise.resolve(message)
+  }
 
   @ReactMethod
   fun requestMediaPermissions(promise: Promise) = requests.requestMediaPermissions(promise)

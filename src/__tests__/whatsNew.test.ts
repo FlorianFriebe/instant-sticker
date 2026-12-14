@@ -55,4 +55,10 @@ describe('whatsNew notes', () => {
     const all = WHATS_NEW.flatMap((e) => e.items);
     expect(new Set(all).size).toBe(all.length);
   });
+
+  it('shows umlauts as written (no broken characters from a wrong file encoding)', () => {
+    for (const item of WHATS_NEW.flatMap((e) => e.items)) {
+      expect(item).not.toContain('\uFFFD');
+    }
+  });
 });
