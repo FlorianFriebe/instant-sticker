@@ -130,7 +130,15 @@ object PackSync {
         drive.create(INDEX, indexBytes, "application/json")
       }
     }
-    baseFile(context).writeText(SyncIndex.serializeBase(SyncIndex.Base(account, newBase, System.currentTimeMillis())))
+    // Written beside and renamed: a cut-off write must not leave a damaged state, which would
+    // compare every pack from scratch on the next run.
+    val target = baseFile(context)
+    val staged = File(target.parentFile, target.name + ".new")
+    staged.writeText(SyncIndex.serializeBase(SyncIndex.Base(account, newBase, System.currentTimeMillis())))
+    if (!staged.renameTo(target)) {
+      staged.delete()
+      throw java.io.IOException("Sync-Stand nicht gespeichert.")
+    }
     return Summary(up, down, del, copies, merged)
   }
 }
