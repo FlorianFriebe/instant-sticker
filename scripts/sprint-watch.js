@@ -29,7 +29,7 @@ const { nextForAgent } = require('./sprint-next');
 const REPO_ROOT = path.resolve(__dirname, '..');
 const LOG_DIR = path.join(REPO_ROOT, '.sprint-logs');
 const COOLDOWN_MS = 65 * 60 * 1000; // Wait 65 min after hitting a 5h/rate limit.
-const RUN_TIMEOUT_MS = 45 * 60 * 1000; // Hard safety cap per agent run (45 min).
+const RUN_TIMEOUT_MS = 90 * 60 * 1000; // Hard safety cap per agent run (90 min).
 
 function parseArgs(argv) {
   const opts = {
@@ -38,10 +38,10 @@ function parseArgs(argv) {
     once: false,
     dryRun: false,
     intervalSec: 300,
-    maxPerDay: 2,
+    maxPerDay: 10,
     claudeModel: process.env.CLAUDE_MODEL || 'sonnet',
     codexModel: process.env.CODEX_MODEL || '',
-    claudeMaxTurns: Number(process.env.CLAUDE_MAX_TURNS || 45),
+    claudeMaxTurns: Number(process.env.CLAUDE_MAX_TURNS || 80),
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
