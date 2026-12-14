@@ -11,6 +11,50 @@ Phone hoch/quer, Tablet hoch/quer, Resize/Rotation, reduzierte Animationen. Zwei
 ## Performance
 Ausgangscommit und Buildtyp, Gerät/Emulator/API, Fixture und Messmethode festhalten. Start/Export/Cache vergleichen; keine absolute 120-Hz-Garantie. Physische Tests für DeX, echte Haptik, Akku, 120 Hz und WhatsApp/Drive bleiben emulatorseitig offen und werden dokumentiert. Release-Kandidat kennzeichnen, keine unbelegten Aussagen.
 
+### SP06 – Ausgangswerte für #195
+
+Basis ist `15e2ca1`. Der Produktionscode blieb unverändert. Die beiden lokalen
+Messreihen zeigen die Streuung auf demselben Rechner. Daraus lässt sich weder
+ein Engpass noch eine Aussage über Bildraten auf Geräten ableiten.
+
+| Vorgang | Ausgangswert | Wiederholung | Ergebniskontrolle |
+|---|---:|---:|---|
+| Erster Kaltstart | 1.097 ms | offen | COLD, Status ok, Onboarding sichtbar |
+| Statischer Export | 13,70 ms | 18,01 ms | jeweils 16.174 Byte WebP |
+| Cache bereinigen | 41,49 ms | 34,98 ms | jeweils 50 von 100 Dateien entfernt |
+
+**Start.** Einzelwert aus dem [SP04-Lauf auf e18f3b7](https://github.com/FlorianFriebe/instant-sticker/actions/runs/49175870252/job/151277170267).
+Gegenüber der Basis weicht nur `scripts/sprint-watch.js` ab. Den SP02-Job
+auf einem frischen Pixel 5 (API 35, x86_64, SwiftShader, Flugmodus) mit
+Release-APK ohne R8 und Debug-Signatur wiederholen. Nach `adb install -g`
+misst `.github/emulator.py` mit
+`adb shell am start -W -S -n com.frieb.wasticker/.MainActivity`.
+Bei `LaunchState: COLD` den Wert `TotalTime` übernehmen. Die anschließende
+Prüfung des Onboardings zählt separat. Die Zeit bis zur Bedienbarkeit bleibt offen.
+
+**Export und Cache.** Windows x64, i7-11700K, JBR 21.0.10, Debug-JVM-Test
+mit Robolectric 4.16.1, API 35 und nativer Grafik. In `android/` ausführen
+(Windows mit `./gradlew.bat`).
+
+```sh
+./gradlew :app:testDebugUnitTest --rerun --tests '*PerformanceBaselineTest' --max-workers=3
+grep SP06 app/build/test-results/testDebugUnitTest/*PerformanceBaselineTest.xml
+```
+
+Je Vorgang Lauf 0 zum Aufwärmen verwerfen. Median der Läufe 1–5 aus
+`System.nanoTime()` durch 1.000.000 teilen. Die erste Reihe lief zusammen mit
+den Renderer- und Cache-Tests bei parallelem Jest-Lauf, die zweite separat.
+Für spätere Vergleiche beide Stände separat unter gleicher Last messen,
+Ausgaben prüfen und die Mediane gegenüberstellen. Keine Zeitgrenzen in der CI.
+
+- Export misst `createStaticSticker` vom Lesen des synthetischen 1024×768-PNG
+  mit Farbverlauf bis zum WebP im Speicher, ganzes Bild ohne Rundung oder Rand.
+  PNG-Erzeugung, Pack-Speicherung und animierter Export sind ausgeschlossen.
+- Cache misst den synchronen Aufruf `CacheJanitor.sweep` inklusive Dateizugriffen.
+  Vor jedem Lauf entstehen in einem neuen Ordner `stills` 100 Dateien à 1 KiB,
+  je zur Hälfte frisch und 48 Stunden alt. Die Vorbereitung liegt außerhalb
+  der Messung. Der Test umfasst keine gefüllten Vorschaubildordner.
+
 ## Abschluss
 #199 prüft alle erforderlichen Gates, kritische Fehler, dokumentierte Restrisiken und signierten Release-Pfad. Keine neuen Features während des Sprints. Main nur nach Freigabe und geprüfter Basis.
 
