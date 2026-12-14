@@ -37,27 +37,51 @@ internal object SyncedPacks {
   fun packFile(context: Context, pack: PackRecord): ByteArray =
     ByteArrayOutputStream().also { PackShare.writePackFile(context, pack, true, it) }.toByteArray()
 
-  /** Writes [contents] as pack [id] (replacing it when it exists); [name] overrides the pack name. */
+  /** Folder inside a pack where a downloaded version is written in full before it replaces the old one. */
+  const val STAGING = ".sync-staging"
+
+  /**
+   * Writes [contents] as pack [id] (replacing it when it exists); [name] overrides the pack name.
+   * Every new file is written to [STAGING] first: when that fails (full storage, a broken
+   * download) the pack keeps its old stickers untouched. Only then are the files moved into place.
+   */
   fun put(context: Context, id: String, contents: PackArchive.Contents, name: String = contents.manifest.name) {
     synchronized(StickerPackStore) {
       val packs = StickerPackStore.loadPacks(context)
       val old = packs.firstOrNull { it.identifier == id }
       val dir = StickerPackStore.packDir(context, id)
+      val staging = File(dir, STAGING)
+      staging.deleteRecursively()
+      val tray = contents.manifest.tray?.let { contents.files[it] }
+      try {
+        if (!staging.mkdirs()) throw java.io.IOException("Sync-Ordner nicht anlegbar.")
+        contents.manifest.stickers.forEach { s ->
+          File(staging, s.fileName).writeBytes(contents.files.getValue(s.fileName))
+        }
+        if (tray != null) File(staging, "tray.png").writeBytes(tray)
+      } catch (e: Throwable) {
+        staging.deleteRecursively()
+        throw e
+      }
+      // Stickers deleted on the other device go into this device's "Mülleimer" too, before
+      // a downloaded file with the same name could replace them.
       val now = System.currentTimeMillis()
+      val names = contents.manifest.stickers.map { it.fileName }.toSet()
+      old?.stickers?.filter {
+        it.fileName !in names
+      }?.forEach { PackTrash.putSticker(context, old, it, File(dir, it.fileName)) }
+      staging.listFiles()?.forEach { staged ->
+        val target = File(dir, staged.name)
+        if (!staged.renameTo(target)) throw java.io.IOException("Sticker nicht übernommen: ${staged.name}")
+      }
+      staging.deleteRecursively()
       val entries = contents.manifest.stickers.mapIndexed { i, s ->
         val f = File(dir, s.fileName)
-        f.writeBytes(contents.files.getValue(s.fileName))
         StickerEntry(s.fileName, s.emojis.ifEmpty { listOf("😂") }, false, f.length(), now + i)
       }
-      val keep = entries.map { it.fileName }.toSet() + "tray.png"
-      // Stickers deleted on the other device go into this device's "Mülleimer" too.
-      old?.stickers?.filter {
-        it.fileName !in keep
-      }?.forEach { PackTrash.putSticker(context, old, it, File(dir, it.fileName)) }
+      val keep = names + "tray.png"
       dir.listFiles()?.forEach { if (it.name !in keep) it.delete() }
-      PackTrash.dropReturned(context, id, entries.map { it.fileName }.toSet())
-      val tray = contents.manifest.tray?.let { contents.files[it] }
-      if (tray != null) File(dir, "tray.png").writeBytes(tray)
+      PackTrash.dropReturned(context, id, names)
       val record = PackRecord(
         identifier = id,
         name = name,
