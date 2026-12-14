@@ -1,14 +1,11 @@
 /** "Weiter": preview of the finished sticker, choice of pack and saving with progress. */
 import React, { useState } from 'react';
-import { Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
-import { CaretLeft, House } from '../../icons';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
-import { DarkColors, Fonts, FontSize, Space } from '../../theme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
-import { BottomSheet, GlassButton } from '../ui';
+import { BottomSheet } from '../ui';
 import { DiscardDialog } from './DiscardDialog';
 import { EmojiPicker } from './EmojiPicker';
 import { ExportProgressContent } from './ExportProgressContent';
@@ -16,6 +13,7 @@ import { WhatsAppMissingDialog } from '../WhatsAppMissingDialog';
 import { PackFullSheet } from './PackFullSheet';
 import { TooLargeSheet } from './TooLargeSheet';
 import { PackPicker } from './PackPicker';
+import { PreviewHeader, PreviewStatusBackdrop } from './PreviewHeader';
 import { PreviewStage } from './PreviewStage';
 import { SaveButton } from './SaveButton';
 import { SaveSuccessContent } from './SaveSuccessContent';
@@ -70,9 +68,7 @@ interface PreviewExportModalProps {
   onCloseWhatsAppMissing: () => void;
 }
 
-const HEADER_BTN = 44;
 /** The modal draws under the status bar (edge to edge). */
-const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
 
 export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   visible,
@@ -113,7 +109,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   whatsAppMissing,
   onCloseWhatsAppMissing,
 }) => {
-  const { colors, isDark } = useTheme();
+  const { colors } = useTheme();
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -136,10 +132,6 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     if (saving) setCountBefore(packs.find((p) => p.identifier === selectedPackId)?.realStickerCount ?? 0);
   }
   const countAfter = Math.min(MAX_STICKERS_PER_PACK, countBefore + 1);
-  // The Android preview window inherits the editor's light status bar icons.
-  const statusBarBackdrop = !isDark && STATUS_BAR_INSET > 0
-    ? <View pointerEvents="none" style={styles.statusBarBackdrop} />
-    : null;
 
   const handleCreate = () => {
     const clean = newPackName.trim();
@@ -153,7 +145,11 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     // Same Modal element as below, so React keeps the window and only drops its content.
     return (
       <PageModal visible={visible}>
-        <View style={[styles.root, { backgroundColor: colors.bg }]}>{statusBarBackdrop}</View>
+        <SafeAreaProvider>
+          <View style={[styles.root, { backgroundColor: colors.bg }]}>
+            <PreviewStatusBackdrop />
+          </View>
+        </SafeAreaProvider>
       </PageModal>
     );
   }
@@ -167,22 +163,8 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     >
       <SafeAreaProvider>
         <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.bg }]}>
-          {statusBarBackdrop}
-          <View style={styles.header}>
-            <GlassButton
-              icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
-              onPress={onBackToEdit}
-              accessibilityLabel="Zurück zum Bearbeiten"
-              size={HEADER_BTN}
-            />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Vorschau</Text>
-            <GlassButton
-              icon={<House size={20} color={colors.textPrimary} weight="bold" />}
-              onPress={() => setConfirmDiscard(true)}
-              accessibilityLabel="Zur Startseite"
-              size={HEADER_BTN}
-            />
-          </View>
+          <PreviewStatusBackdrop />
+          <PreviewHeader onBack={onBackToEdit} onHome={() => setConfirmDiscard(true)} />
 
           <PreviewStage
             frames={previewFrames}
@@ -286,28 +268,6 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-  },
-  statusBarBackdrop: {
-    position: 'absolute',
-    top: 0,
-    left: 0,
-    right: 0,
-    height: STATUS_BAR_INSET,
-    backgroundColor: DarkColors.bg,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-    paddingHorizontal: Space.lg,
-    paddingTop: STATUS_BAR_INSET + Space.md,
-    paddingBottom: Space.md,
-  },
-  title: {
-    flex: 1,
-    textAlign: 'center',
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.xl,
   },
   flex: {
     flex: 1,

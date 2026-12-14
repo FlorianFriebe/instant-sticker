@@ -337,6 +337,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackCard.tsx` – Selectable pack tile: 2×2 mosaic of its first stickers, name and count.
 - `PackFullSheet.tsx` – "Pack voll": replace one sticker, start a follow-up pack, or pick another pack.
 - `PackPicker.tsx` – "Ziel-Pack" cards with an inline "Neues Pack" form.
+- `PreviewHeader.tsx` – Preview navigation and contrast under Android's light status bar icons.
 - `PreviewStage.tsx` – Large 512×512 preview with two info pills underneath; grows into the free space.
 - `ProgressRing.tsx` – Orange ring that fills clockwise from the top, with content in the middle.
 - `SaveButton.tsx` – "Sticker speichern" (U1): on tap the pill narrows into a round progress ring and only then starts saving; when saving stops without a result (pack full, too …
@@ -344,8 +345,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SavedHero.tsx` – Top of the success sheet (E3): the sticker large, then a small copy of it flies into the pack chip below, whose counter rolls up by one.
 - `StickerFrames.tsx` – Sticker frames stacked on top of each other; only the active one is opaque.
 - `TooLargeSheet.tsx` – "Zu groß für WhatsApp": size bar against the 500 KB limit and a one-tap fix.
-- `index.tsx` – "Weiter": preview of the finished sticker, choice of pack and saving with progress.
+- `index.tsx` – The modal draws under the status bar (edge to edge).
 - `packLimits.ts` – Pack limits when saving: is a pack full, and the name for the next pack.
+- `previewStageMath.ts` – Fits the square preview into the measured area above the export controls.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms).

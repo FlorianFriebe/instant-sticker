@@ -5,6 +5,7 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { StickerFrames } from './StickerFrames';
 import { previewProgressText, useExportProgress } from './useExportProgress';
+import { previewStageLayout } from './previewStageMath';
 
 /** Line under the spinner; mounted only while the preview renders, so it starts empty each time. */
 function PreviewProgressText({ style }: { style: StyleProp<TextStyle> }) {
@@ -20,13 +21,8 @@ interface PreviewStageProps {
   isAnimated: boolean;
 }
 
-/** Stage size limits (dp); in between it fills the free space above the sheet. */
-const STAGE_MIN = 200;
-const STAGE_MAX = 420;
 /** Sticker inside the stage, as before (212 in 250). */
 const STICKER_RATIO = 0.85;
-/** Room kept for the info pills under the stage. */
-const PILLS_SPACE = 44;
 
 /** Large 512×512 preview with two info pills underneath; grows into the free space. */
 export const PreviewStage: React.FC<PreviewStageProps> = ({
@@ -39,12 +35,10 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
   const pill = [styles.pill, { backgroundColor: colors.card }];
   const pillText = [styles.pillText, { color: colors.textPrimary }];
   const [area, setArea] = useState({ width: 0, height: 0 });
-  const stage = Math.round(
-    Math.min(STAGE_MAX, Math.max(STAGE_MIN, Math.min(area.width - 2 * Space.lg, area.height - PILLS_SPACE - Space.lg)))
-  );
+  const { size: stage, showPills } = previewStageLayout(area.width, area.height);
   return (
     <View style={styles.wrap} onLayout={(e) => setArea(e.nativeEvent.layout)}>
-      <View style={[styles.stage, { width: stage, height: stage, backgroundColor: colors.segment }]}>
+      {stage > 0 && <View style={[styles.stage, { width: stage, height: stage, backgroundColor: colors.segment }]}>
         {loading || frames.length === 0 ? (
           <View style={styles.loadingWrap}>
             <ActivityIndicator color={colors.accent} size="large" />
@@ -53,8 +47,8 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
         ) : (
           <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={Math.round(stage * STICKER_RATIO)} />
         )}
-      </View>
-      <View style={styles.pills}>
+      </View>}
+      {showPills && <View style={styles.pills}>
         <View style={pill}>
           <Text style={pillText}>{isAnimated ? '▶ Animiert' : 'Statisch'}</Text>
         </View>
@@ -63,7 +57,7 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
             512×512 WebP · {isAnimated ? '≤500 KB' : '≤100 KB'}
           </Text>
         </View>
-      </View>
+      </View>}
     </View>
   );
 };
@@ -73,6 +67,7 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
     gap: Space.sm + 2,
   },
   stage: {

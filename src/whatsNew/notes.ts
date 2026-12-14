@@ -693,6 +693,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 93,
     date: '2026-12-14',
-    items: ['Die Statussymbole sind auch in der hellen Vorschau gut lesbar.'],
+    items: [
+      'Die Statussymbole sind auch in der hellen Vorschau gut lesbar.',
+      'Die Vorschau passt sich an kleine geteilte Fenster an.',
+    ],
   },
 ];
