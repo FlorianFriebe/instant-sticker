@@ -24,7 +24,7 @@ const SPRINT_ISSUES = [
   {
     number: 192,
     code: 'SP03',
-    owner: 'claude',
+    owner: 'codex',
     deps: [],
     focusFiles: [
       'src/components/PacksTab/PackListView.tsx',
@@ -47,7 +47,7 @@ const SPRINT_ISSUES = [
   {
     number: 194,
     code: 'SP05',
-    owner: 'claude',
+    owner: 'codex',
     deps: [192],
     focusFiles: [
       'src/components/PacksTab/',

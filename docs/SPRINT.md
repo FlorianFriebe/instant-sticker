@@ -6,11 +6,11 @@ Die Steuerung läuft **ereignisgesteuert über GitHub-Labels + GitHub Actions** 
 
 ## Queue (GitHub Issues sind einzige Statusquelle)
 
-| Welle | Codex (Native / CI / Build) | Claude (UI / Gesten / Motion / State) |
+| Welle | Codex | Claude |
 |---|---|---|
-| 1 | `#191` SP02 Emulator CI & `#193` SP04 Native (unabhängig) | `#192` SP03 Gesten |
-| 2 | `#195` SP06 Performance (nach `#193`) | `#194` SP05 State (nach `#192`) |
-| 3 | `#197` SP08 Editor (nach `#193`, `#195`) | `#196` SP07 Motion (nach `#192`, `#194`) |
+| 1 | `#191` SP02, `#193` SP04, `#192` SP03 (unabhängig) | — |
+| 2 | `#195` SP06 (nach `#193`), `#194` SP05 (nach `#192`) | — |
+| 3 | `#197` SP08 (nach `#193`, `#195`) | `#196` SP07 Motion (nach `#192`, `#194`) |
 | 4 | — | `#198` SP09 UI (nach `#194`, `#196`) |
 | 5 | `#199` SP10 Integration (nach `#191`–`#198`) | Nur gezielte UI-Korrekturen zu `#199` falls nötig |
 
