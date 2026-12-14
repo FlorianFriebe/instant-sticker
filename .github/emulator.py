@@ -9,21 +9,30 @@ PACKAGE = "com.frieb.wasticker"
 
 
 def shell(*args):
-    return subprocess.check_output(["adb", "shell", *map(str, args)], text=True, timeout=20)
+    return subprocess.check_output(["adb", "shell", *map(str, args)], encoding="utf-8", timeout=20)
 
 
-def find(label):
-    deadline = time.monotonic() + 45
+def find(label, *, retry_skip=False):
+    start = time.monotonic()
+    deadline = start + 45
     while time.monotonic() < deadline:
         if "dumped" not in shell("uiautomator", "dump", "/sdcard/window.xml"):
             time.sleep(1)
             continue
         root = ET.fromstring(shell("cat", "/sdcard/window.xml"))
+        skip = None
         for node in root.iter("node"):
             if node.get("package") != PACKAGE:
                 continue
             if label in (node.get("text"), node.get("content-desc"), node.get("class")):
                 return node
+            if node.get("content-desc") == "Überspringen" and node.get("clickable") == "true":
+                skip = node
+        # A cold emulator can miss the first tap. Only retry on the same screen.
+        if retry_skip and skip is not None and time.monotonic() - start >= 5:
+            retry_skip = False
+            print("Onboarding still visible, retrying skip once")
+            shell("input", "tap", *center(skip))
     raise AssertionError(f"Missing app element: {label}")
 
 
@@ -44,7 +53,7 @@ def smoke():
                    if "ResumedActivity" in line and PACKAGE + "/.MainActivity" in line)
     print("Onboarding visible:", resumed, "PID", shell("pidof", PACKAGE))
     tap("Überspringen")
-    tap("Packs")
+    shell("input", "tap", *center(find("Packs", retry_skip=True)))
     find("Neu erstellen")
     print("Smoke passed: pack navigation ready")
 
