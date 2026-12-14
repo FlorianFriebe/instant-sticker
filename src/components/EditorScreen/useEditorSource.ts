@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
-import type { LoadedMedia } from '../../types';
+import type { EditorDraftSettings, LoadedMedia } from '../../types';
 import { isOriented, NO_ORIENTATION, type Orientation } from './crop/orientMath';
 
 /**
@@ -8,10 +8,10 @@ import { isOriented, NO_ORIENTATION, type Orientation } from './crop/orientMath'
  * a turned copy of the photo, "Als Standbild" one frame of a video or GIF.
  * `base` is the unturned photo that turned copies are always made from.
  */
-export function useEditorSource(media: LoadedMedia) {
-  const [base, setBase] = useState<LoadedMedia>(media);
-  const [source, setSource] = useState<LoadedMedia>(media);
-  const [orientation, setOrientation] = useState<Orientation>(NO_ORIENTATION);
+export function useEditorSource(media: LoadedMedia, restored?: EditorDraftSettings['picture']) {
+  const [base, setBase] = useState<LoadedMedia>(restored?.base ?? media);
+  const [source, setSource] = useState<LoadedMedia>(restored?.source ?? media);
+  const [orientation, setOrientation] = useState<Orientation>(restored?.orientation ?? NO_ORIENTATION);
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   /** Newest swap asked for while one was running (e.g. the "Winkel" ruler); runs next. */
@@ -82,5 +82,5 @@ export function useEditorSource(media: LoadedMedia) {
     setSource(media);
   };
 
-  return { source, orientation, busy, orient, makeStill, restoreOriginal };
+  return { base, source, orientation, busy, orient, makeStill, restoreOriginal };
 }

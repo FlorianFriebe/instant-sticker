@@ -96,6 +96,9 @@ export interface NativeWaStickerModuleType {
   getOverlaySettings(): Promise<OverlaySettings>;
   updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;
   getAppearanceMode(): Promise<string>;
+  saveEditorDraft(json: string): Promise<void>;
+  loadEditorDraft(): Promise<string | null>;
+  discardEditorDraft(id: string): Promise<void>;
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   getAppVersion(): Promise<AppVersion>;
   getScreenshotApps(): Promise<string[]>;
@@ -127,6 +130,7 @@ export interface NativeWaStickerModuleType {
     emojis: string[];
     targetPackIdentifier?: string;
     replaceFileName?: string;
+    editorDraftId?: string;
   }): Promise<CreateStickerResult>;
   getPacks(): Promise<StickerPackInfo[]>;
   createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;

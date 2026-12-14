@@ -23,7 +23,8 @@ prüft zusätzlich den Wechsel zwischen Layouts in derselben Sitzung.
 
 | Priorität | Beobachtung und nächste Prüfung |
 | --- | --- |
-| Hoch | In der hellen Vorschau stehen weiße Statussymbole auf Hellgrau. `App.tsx` wählt bei geöffnetem Editor helle Symbole. `src/components/PreviewExportModal/index.tsx` verwendet im eigenen Fenster die Hintergrundfarbe des Themes. Statusleistenkontrast und Rückkehr in den Editor auf Android in beiden Themes prüfen. |
+| Hoch · in Welle 02 korrigiert | In der hellen Vorschau standen weiße Statussymbole auf Hellgrau. Die Vorschau verwendet jetzt unter den Symbolen denselben dunklen Hintergrund wie die Statusleiste des Editors. |
+| Hoch · in Welle 02 korrigiert | In einem kurzen geteilten Fenster überdeckte der Sticker die Vorschauüberschrift und reichte hinter die Exportleiste. Die Bildfläche passt sich jetzt der gemessenen Höhe an. |
 | Mittel | Der primäre Editor-Knopf heißt auf dem Handy „Fertig“ und auf dem Tablet „Weiter“. Beide öffnen die Vorschau. Die Doku spricht von „Weiter“. Beschriftung mit `EditorTopBar`, `SheetActions` und `SidePanel` abgleichen, bevor sich der Bedienablauf ändert. |
 | Mittel | Der Accessibility-Baum enthielt nach „Zum Pack“ zeitweise die Überschrift „Packs“ hinter der Detailansicht zusätzlich zum Tab. Mit TalkBack prüfen, ob der Fokus nach dem Übergang ausschließlich im sichtbaren Bereich und in der Navigation bleibt. |
 | Mittel | Auf dem Handy reicht die letzte Werkzeugreihe im Texteditor bis an die Unterkante. Die Wörter blieben lesbar. Die Unterkante der Knöpfe war im Screenshot abgeschnitten. Mit großer Schrift und schmalem geteiltem Fenster prüfen. Die feste Werkzeughöhe gehört zur Designvorgabe. |
@@ -37,7 +38,7 @@ Ein zusätzlicher Test mit dem Motion-Build aus #230 verwendet auf dem
 Tablet eine virtuelle Anzeige von 1000 × 1500 px. Der Editor nahm das
 schmale Layout an. Nach dem Zurücksetzen der Größe blieb der lange
 Testtext im Editor erhalten. Das prüft einen Größenwechsel während der
-Sitzung. Androids geteilter Bildschirm ist ein eigener Testfall.
+Sitzung.
 
 Die Screenshots der geprüften Ist-Zustände liegen lokal in den
 Verzeichnissen `instant-sticker-wave01-phone/screens` und
@@ -46,9 +47,25 @@ gelten die Freigaberegeln aus [Design-Regeln.md](Design-Regeln.md).
 Vorher/Nachher-Nachweise sind bei einem Umsetzungsvorschlag am gleichen
 Profil, Fenster, Inhalt und Theme aufzunehmen.
 
+Für den Statusleistenkontrast wurde dieselbe Textbearbeitung auf dem
+Handy-Emulator (Android 14, 1080 × 2400 px, helles Theme) vor und nach
+Installation der korrigierten Test-APK geöffnet. Der berechnete Kontrast
+für weiße Symbole stieg am gemessenen Hintergrund von rund 1,2:1 auf
+18,4:1. Die Bildpaare `preview-before.png` und `preview-after.png` liegen
+lokal unter `%TEMP%/wave02-visual`.
+
+Im geteilten Bildschirm unter Android 14 lief die Vorschau in der
+unteren Hälfte mit 411 × 428 dp. Nach der Korrektur waren im selben
+Fenster die Überschrift, der vollständige Teststicker und die
+Speicheraktion gleichzeitig sichtbar. Der obere Abstand folgt den
+Systemleisten des jeweiligen Fensters. Bei knapper Höhe entfallen die
+Angaben zu Format und Dateigröße unter dem Bild. Die Vergleichsbilder
+`preview-split.png` und `preview-split-after.png` liegen lokal unter
+`%TEMP%/wave02-visual`.
+
 ## Offene Prüfungen
 
-- Kleines geteiltes Fenster und Resize während einer aktiven Geste.
+- Weitere Fenstergrößen im geteilten Bildschirm und Resize während einer aktiven Geste.
 - Dunkelmodus und große Schrift im Editor und in der Vorschau auf allen Layouts.
 - Sehr große Pack-Listen, animierte Sticker und Text mit Emoji.
 - TalkBack, physische Haptik und reduzierte Bewegung auf einem echten Gerät.

@@ -10,6 +10,7 @@ interface AppBootstrapArgs {
   refreshInboxAndSettings: () => Promise<void>;
   /** Shared or captured media to open in the editor. */
   onSharedMedia: (media: LoadedMedia) => void;
+  restoreEditor: () => Promise<void>;
   onWatcherChanged: (running: boolean) => void;
 }
 
@@ -22,6 +23,7 @@ export function useAppBootstrap({
   refreshPacks,
   refreshInboxAndSettings,
   onSharedMedia,
+  restoreEditor,
   onWatcherChanged,
 }: AppBootstrapArgs) {
   /** Null until the saved flag is read, so the intro never flashes for returning users. */
@@ -41,10 +43,12 @@ export function useAppBootstrap({
         if (shared && mounted) {
           onSharedMedia(shared);
           await WaStickerBridge.clearSharedMedia();
+          return;
         }
       } catch (e) {
         logHandledError('Geteiltes Bild öffnen', e);
       }
+      if (mounted) await restoreEditor();
     };
 
     bootstrap();

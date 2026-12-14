@@ -1,7 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
-import { foldDecision } from '../components/ui/sideHandleMath';
+import { foldDecision, trackSideFold } from '../components/ui/sideHandleMath';
 
 describe('foldDecision', () => {
+  it('leaves either panel state unchanged on a canceled gesture', () => {
+    expect(foldDecision(240, false, true, 480, 140, 48, true)).toBe('none');
+    expect(foldDecision(-200, false, true, 480, 140, 48, true)).toBe('none');
+    expect(foldDecision(100, true, true, 480, 140, 48, true)).toBe('none');
+  });
+
+  it('continues from the visible offset and reopens before switching sides', () => {
+    expect(trackSideFold(180, 0, 480)).toEqual({ offset: 180, inward: 0 });
+    expect(trackSideFold(180, 130, 480)).toEqual({ offset: 50, inward: 0 });
+    expect(trackSideFold(180, 260, 480)).toEqual({ offset: 0, inward: 80 });
+  });
   const W = 464;
   it('moves the panel across when dragged far inward', () => {
     expect(foldDecision(200, false, true, W, 140, 48)).toBe('switch');

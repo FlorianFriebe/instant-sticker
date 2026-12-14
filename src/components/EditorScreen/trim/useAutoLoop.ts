@@ -10,7 +10,7 @@ import type { EditorSettings } from '../useEditorSettings';
  * Skipped when switched off in Einstellungen or when the trim was already changed.
  * Returns the range it set (for the "Auto" label) while the trim still matches it.
  */
-export function useAutoLoop(s: EditorSettings, media: LoadedMedia): LoopRange | null {
+export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = false): LoopRange | null {
   const [found, setFound] = useState<LoopRange | null>(null);
   const started = useRef(false);
   // The trim the editor opened with; a change before the result arrives wins.
@@ -25,7 +25,7 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia): LoopRange | 
   const { autoCropDone } = s;
 
   useEffect(() => {
-    if (media.kind !== 'video' || !autoCropDone || started.current) return;
+    if (restored || media.kind !== 'video' || !autoCropDone || started.current) return;
     started.current = true;
     let active = true;
     void (async () => {
@@ -40,7 +40,7 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia): LoopRange | 
     return () => {
       active = false;
     };
-  }, [media.kind, media.uri, autoCropDone]);
+  }, [media.kind, media.uri, autoCropDone, restored]);
 
   const matches = found && s.trimStartMs === found.startMs && s.trimEndMs === found.endMs;
   return matches ? found : null;

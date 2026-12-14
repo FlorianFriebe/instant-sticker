@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
-import type { BrushStroke, LoadedMedia, NormalizedCrop, SubjectCutoutResult } from '../../../types';
+import type { BrushStroke, EditorDraftSettings, LoadedMedia, NormalizedCrop, SubjectCutoutResult } from '../../../types';
 import { toggledMethod } from './cutoutMath';
 import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, CUTOUT_SMOOTH_RULER } from '../editorOptions';
 
@@ -20,41 +20,45 @@ export type LassoKind = 'subject' | 'area';
  * from an empty cut-out for "Selbst"), brush corrections, the outline around the
  * subject and how the removed background shows in the editor.
  */
-export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCrop) => void) {
-  const [mlResult, setMlResult] = useState<SubjectCutoutResult | null>(null);
-  const [blankResult, setBlankResult] = useState<SubjectCutoutResult | null>(null);
-  const [method, setMethodState] = useState<CutoutMethod | null>(null);
-  const [status, setStatus] = useState<CutoutStatus>('idle');
+export function useCutout(
+  media: LoadedMedia,
+  onSubjectCrop: (crop: NormalizedCrop) => void,
+  restored?: EditorDraftSettings['cutout']
+) {
+  const [mlResult, setMlResult] = useState<SubjectCutoutResult | null>(restored?.mlResult ?? null);
+  const [blankResult, setBlankResult] = useState<SubjectCutoutResult | null>(restored?.blankResult ?? null);
+  const [method, setMethodState] = useState<CutoutMethod | null>(restored?.method ?? null);
+  const [status, setStatus] = useState<CutoutStatus>(restored?.method ? 'ready' : 'idle');
   const [error, setError] = useState<string | null>(null);
   /** Outline around the subject in px on the 512 sticker; 0 = none. */
-  const [outlinePx, setOutlinePx] = useState(CUTOUT_OUTLINE_RULER.reset);
-  const [outlineColor, setOutlineColor] = useState('#FFFFFF');
+  const [outlinePx, setOutlinePx] = useState(restored?.outlinePx ?? CUTOUT_OUTLINE_RULER.reset);
+  const [outlineColor, setOutlineColor] = useState(restored?.outlineColor ?? '#FFFFFF');
   /** Editor only: how visible the removed background is (0..1) and its tint (null = none). */
-  const [backdropOpacity, setBackdropOpacity] = useState(CUTOUT_BACKDROP_RULER.reset / 100);
-  const [backdropTint, setBackdropTint] = useState<string | null>('#111111');
+  const [backdropOpacity, setBackdropOpacity] = useState(restored?.backdropOpacity ?? CUTOUT_BACKDROP_RULER.reset / 100);
+  const [backdropTint, setBackdropTint] = useState<string | null>(restored ? restored.backdropTint : '#111111');
   /** The background goes into the sticker too (a filled colour behind the subject). */
-  const [backdropInSticker, setBackdropInStickerState] = useState(false);
+  const [backdropInSticker, setBackdropInStickerState] = useState(restored?.backdropInSticker ?? false);
   const [showOriginal, setShowOriginal] = useState(false);
   const [penKind, setPenKind] = useState<PenKind>('brush');
   /** The small +/- switch: the pen adds to the selection, or takes away. */
   const [penAdd, setPenAdd] = useState(true);
   /** "Rand → Glätte" 0..100: smooths the edge, never stair-stepped. */
-  const [smooth, setSmoothState] = useState(CUTOUT_SMOOTH_RULER.reset);
+  const [smooth, setSmoothState] = useState(restored?.smooth ?? CUTOUT_SMOOTH_RULER.reset);
   /** "Rand → Schnitt": the outline stops at the picture's edge (default) or runs along it. */
-  const [clipAtEdge, setClipAtEdge] = useState(true);
+  const [clipAtEdge, setClipAtEdge] = useState(restored?.clipAtEdge ?? true);
   const smoothTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [lassoKind, setLassoKind] = useState<LassoKind>('subject');
   const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
-  const [strokes, setStrokes] = useState<BrushStroke[]>([]);
+  const [strokes, setStrokes] = useState<BrushStroke[]>(restored?.strokes ?? []);
   /** Strokes already baked into `refinedUri`. */
-  const [appliedCount, setAppliedCount] = useState(0);
-  const [refinedUri, setRefinedUri] = useState<string | null>(null);
+  const [appliedCount, setAppliedCount] = useState(restored?.appliedCount ?? 0);
+  const [refinedUri, setRefinedUri] = useState<string | null>(restored?.refinedUri ?? null);
   const refineRequest = useRef(0);
-  const strokesBase = useRef<'ml' | 'blank' | null>(null);
+  const strokesBase = useRef<'ml' | 'blank' | null>(restored?.method === 'manual' ? 'blank' : restored?.method ? 'ml' : null);
   /** Running or finished segmentation, shared by the silent preview and "Auto". */
   const mlRun = useRef<Promise<SubjectCutoutResult> | null>(null);
   /** The crop moves onto the subject once, when the cut-out is first used (not for the preview). */
-  const subjectCropped = useRef(false);
+  const subjectCropped = useRef(Boolean(restored?.method));
   /** The quiet preview failed once; "Auto" still tries again and shows the error. */
   const previewFailed = useRef(false);
 
@@ -216,6 +220,14 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
     []
   );
 
+  useEffect(() => {
+    if (restored && restored.strokes.length > restored.appliedCount) {
+      void refine(restored.strokes);
+    }
+    // The restored checkpoint is fixed for this editor session.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [restored]);
+
   /** "Glätte": the ruler moves at once, the picture follows when the finger rests. */
   const setSmooth = (v: number) => {
     setSmoothState(v);
@@ -259,6 +271,10 @@ export function useCutout(media: LoadedMedia, onSubjectCrop: (crop: NormalizedCr
   const activeUri = available && base ? refinedUri ?? base.cutoutUri : null;
 
   return {
+    draft: {
+      method, mlResult, blankResult, refinedUri, strokes, appliedCount, smooth,
+      outlinePx, outlineColor, backdropOpacity, backdropTint, backdropInSticker, clipAtEdge,
+    },
     available,
     method,
     selectMethod,

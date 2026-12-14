@@ -61,6 +61,7 @@ interface UseStickerExportArgs {
   media: LoadedMedia;
   /** Gallery item the editor was opened with ("Original löschen"); differs from `media` after "Drehen". */
   originalUri: string;
+  editorId: string;
   packs: StickerPackInfo[];
   isAnimated: boolean;
   styleConfig: StickerStyleConfig;
@@ -73,6 +74,7 @@ interface UseStickerExportArgs {
 export function useStickerExport({
   media,
   originalUri,
+  editorId,
   packs,
   isAnimated,
   styleConfig,
@@ -150,6 +152,7 @@ export function useStickerExport({
         emojis: stickerEmojis(selectedEmoji, suggestedEmojis),
         targetPackIdentifier: targetId,
         replaceFileName: opts.replaceFileName,
+        editorDraftId: editorId,
       });
       // Let the progress ring finish where people can see it.
       const left = Motion.minProgressMs - (Date.now() - startedAt);

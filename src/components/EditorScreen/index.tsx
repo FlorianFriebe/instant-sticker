@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WideEditor } from '../../theme';
 import { ControlSizeProvider } from '../ui/controlSize';
 import { useTheme } from '../../ThemeContext';
-import type { LoadedMedia, StickerPackInfo } from '../../types';
+import type { EditorDraft, LoadedMedia, StickerPackInfo } from '../../types';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { EditorCanvas } from './EditorCanvas';
 import { EditorExportModal } from './EditorExportModal';
@@ -20,6 +20,7 @@ import { ToolSheet } from './ToolSheet';
 import { useEditorBack } from './useEditorBack';
 import { useAutoLoop } from './trim/useAutoLoop';
 import { useEditorSettings } from './useEditorSettings';
+import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
@@ -32,6 +33,8 @@ const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'cutout', 'trim'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
+  editorId: string;
+  restoredDraft: EditorDraft | null;
   packs: StickerPackInfo[];
   onBack: () => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
@@ -50,6 +53,8 @@ interface EditorScreenProps {
 
 export const EditorScreen: React.FC<EditorScreenProps> = ({
   media: original,
+  editorId,
+  restoredDraft,
   packs,
   onBack,
   onHome,
@@ -61,22 +66,31 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onActivatePack,
 }) => {
   const { colors } = useTheme();
-  const s = useEditorSettings(original);
+  const s = useEditorSettings(original, restoredDraft?.settings);
   // The photo as edited: after "Drehen" a turned copy of the original.
   const media = s.source;
   // A moving text ("Text → Effekt") makes even a photo an animated sticker.
   const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
-  const autoLoop = useAutoLoop(s, original);
+  const autoLoop = useAutoLoop(s, original, restoredDraft !== null);
   const ex = useStickerExport({
     media,
-    originalUri: original.uri,
+    originalUri: restoredDraft?.galleryUri ?? original.uri,
+    editorId,
     packs,
     isAnimated: exportAnimated,
     styleConfig: s.styleConfig,
     onPacksUpdated,
     preferredPackId,
   });
+  useEditorCheckpoint({
+    version: 1,
+    id: editorId,
+    original,
+    galleryUri: restoredDraft?.galleryUri ?? original.uri,
+    packId: ex.selectedPackId,
+    settings: s.draft,
+  }, s.autoCropDone && !ex.saveResult);
 
   const sheet = useToolSheet();
   const toolDirection = useTabDirection(MODE_ORDER, s.mode);

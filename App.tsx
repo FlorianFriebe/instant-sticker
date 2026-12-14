@@ -60,6 +60,7 @@ function AppContent() {
     refreshPacks,
     refreshInboxAndSettings,
     onSharedMedia: editor.openEditor,
+    restoreEditor: editor.restoreEditor,
     onWatcherChanged: capture.setWatcherRunning,
   });
   /** Gear on the home and the packs tab. */
@@ -184,8 +185,10 @@ function AppContent() {
         <Onboarding onDone={finishOnboarding} onWatcherChanged={capture.setWatcherRunning} />
       ) : editorMedia ? (
         <EditorScreen
-          key={editorMedia.uri}
+          key={editor.editorId}
           media={editorMedia}
+          editorId={editor.editorId}
+          restoredDraft={editor.restoredDraft}
           packs={packs.packs}
           preferredPackId={editor.editorPackId}
           onBack={editor.closeEditor}
