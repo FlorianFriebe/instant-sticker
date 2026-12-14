@@ -55,3 +55,25 @@ Buildtyp, vergleichbare Last und einen frisch eingerichteten Emulator.
 Die höhere RenderThread-Zeit liefert eine Hypothese für #215 und eine
 Gerätemessung derselben Interaktion. Für Änderungen an Exportqualität,
 Cache-Regeln oder Layout fehlt aus dieser Messreihe ein isolierter Befund.
+
+## Cache-Bereinigung im direkten Vergleich
+
+Für alte Editor-Dateien durchläuft `CacheJanitor` nun die Verzeichnisse
+einmal vom Inhalt zum Elternordner. Die Dateigröße wird weiterhin für
+die Thumbnail-Budgets ermittelt. Bei Editor-Zwischendateien genügt das
+Änderungsdatum. Leere Unterordner werden im selben Durchlauf entfernt.
+
+Zwei getrennte lokale Gradle-Läufe mit
+`--rerun --tests '*PerformanceBaselineTest.cacheSweep' --max-workers=2`
+ergaben auf derselben Maschine die folgenden Zeiten in Millisekunden.
+Jeweils 50 von 100 Dateien wurden entfernt. Lauf 0 war das Aufwärmen.
+
+| Version | Läufe 1–5 | Median |
+| --- | --- | --- |
+| Basis | 33,79 · 35,88 · 35,99 · 34,41 · 32,78 | 34,41 ms |
+| Ein Durchlauf | 26,92 · 26,94 · 26,90 · 27,96 · 28,11 | 26,94 ms |
+
+Der Median lag in dieser JVM-Messung rund 22 % niedriger. Gemessen
+wurde die Cache-Bereinigung im Testordner. Die daraus ableitbare
+Ersparnis für den App-Kaltstart bleibt offen, da der Cache auf einem
+Hintergrundthread bereinigt wird.
