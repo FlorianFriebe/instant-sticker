@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { markStickerUsed } from '../AllStickers/stickerMarks';
 import { haptic, type WindowRect } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
 import type { StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
@@ -55,6 +56,11 @@ export function usePacksTab({
   const [toastMsg, setToastMsg] = useState<string | null>(null);
 
   const pendingDelete = usePendingDelete(onDeleteSticker);
+
+  // A sticker opened large counts as used ("Zuletzt" in "Alle Sticker").
+  useEffect(() => {
+    if (viewing && selectedPackId) markStickerUsed(selectedPackId, viewing);
+  }, [viewing, selectedPackId]);
 
   // A new widget request opens its pack and the sticker large (state from props, no effect).
   const [handledRequest, setHandledRequest] = useState<number | null>(null);
