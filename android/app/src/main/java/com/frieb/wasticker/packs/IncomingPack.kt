@@ -26,8 +26,9 @@ object IncomingPack {
   fun stage(context: Context, uri: Uri): Boolean {
     discard(context)
     return try {
-      val contents = context.contentResolver.openInputStream(uri)?.use { PackArchive.read(it) }
+      val read = context.contentResolver.openInputStream(uri)?.use { PackArchive.read(it) }
         ?: throw PackArchive.InvalidPackException("Datei nicht lesbar.")
+      val contents = forWhatsApp(read)
       val dir = stageDir(context).apply { mkdirs() }
       contents.files.forEach { (name, bytes) -> File(dir, name).writeBytes(bytes) }
       staged = Staged(contents.manifest, dir, contents.files.values.sumOf { it.size.toLong() })
@@ -37,6 +38,23 @@ object IncomingPack {
       lastError = (e as? PackArchive.InvalidPackException)?.message ?: "Das ist keine gültige Pack-Datei."
       false
     }
+  }
+
+  /**
+   * A received pack must work in WhatsApp as it is: every sticker within WhatsApp's limits
+   * (else [PackArchive.InvalidPackException] names the first one that is not), and a tray icon
+   * that does not fit is dropped so that import draws a new one.
+   */
+  fun forWhatsApp(contents: PackArchive.Contents): PackArchive.Contents {
+    contents.manifest.stickers.forEachIndexed { i, entry ->
+      val bytes = contents.files.getValue(entry.fileName)
+      WhatsAppStickerRules.stickerProblem(bytes, contents.manifest.animated, i + 1)?.let {
+        throw PackArchive.InvalidPackException(it)
+      }
+    }
+    val tray = contents.manifest.tray ?: return contents
+    if (WhatsAppStickerRules.trayFits(contents.files.getValue(tray))) return contents
+    return PackArchive.Contents(contents.manifest.copy(tray = null), contents.files - tray)
   }
 
   /** Imports the staged pack and returns the new pack id. */
