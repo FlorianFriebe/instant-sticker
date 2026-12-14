@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Motion } from '../theme';
 import { glide } from './glide';
 import { haptic } from './haptics';
-import { rubberBand, swipeTarget } from './rubberBand';
+import { nearestIndex, pagerDragPosition, swipeTarget } from './rubberBand';
 
 /**
  * The pager's swipe, for horizontal scroll rows inside a page: pass it as
@@ -60,6 +60,7 @@ export function TabPager<K extends string>({
   /** Current position in pages (0 = first page fully visible). */
   const position = useSharedValue(activeIndex);
   const start = useSharedValue(activeIndex);
+  const dragOrigin = useSharedValue(activeIndex);
   const passed = useSharedValue(false);
 
   /** Index the pages are gliding to (or rest at). */
@@ -116,15 +117,17 @@ export function TabPager<K extends string>({
     maxPointers: 1,
     onActivate: () => {
       'worklet';
-      start.set(Math.round(position.get()));
+      cancelAnimation(position);
+      dragOrigin.set(position.get());
+      start.set(nearestIndex(dragOrigin.get(), 1, count));
       passed.set(false);
     },
     onUpdate: (e) => {
       'worklet';
       const w = width.get();
       if (w <= 0) return;
-      const raw = start.get() - e.translationX / w;
-      position.set(rubberBand(raw, 0, count - 1, 1, Motion.rubberBand));
+      const delta = -e.translationX / w;
+      position.set(pagerDragPosition(dragOrigin.get(), delta, count, Motion.rubberBand));
       const target = swipeTarget(start.get(), count, -e.translationX, 0, w, Motion.swipeCommitFraction, Infinity);
       const past = target !== start.get();
       if (past !== passed.get()) {
@@ -135,8 +138,8 @@ export function TabPager<K extends string>({
     onDeactivate: (e) => {
       'worklet';
       if (e.canceled) {
-        // Cut short (second finger): back to where the swipe started.
-        slideTo(start.get());
+        // Resume the selected destination even when interrupted halfway.
+        slideTo(heading.get());
         return;
       }
       const w = width.get();

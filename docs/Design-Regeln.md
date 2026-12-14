@@ -52,7 +52,9 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 
-- Nichts federt nach, nichts dauert länger als 300 ms.
+- Übergänge schwingen nicht über. Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
+  Beim Wischen übernimmt der Finger die sichtbare Position. Bei Abbruch bleibt der gewählte Tab das Ziel.
+- Bei „Animationen entfernen“ dunkeln Knöpfe beim Drücken nur ab und behalten ihre Größe.
 - Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).
 - „Animationen entfernen“ im System wird respektiert: Reanimated macht das automatisch, eigene Schleifen mit `requestAnimationFrame` fragen `useReducedMotion()` und springen dann ans Ziel. Kein eigener Schalter in der App.
 - Shared Values nur mit `.get()` / `.set()`.
