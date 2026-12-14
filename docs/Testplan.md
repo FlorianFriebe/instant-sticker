@@ -87,3 +87,28 @@ Im Ordner `android` mit `./gradlew :app:testDebugUnitTest --tests 'com.frieb.was
 - Ein GIF mit zwei Bildern à 100 ms wird nach dem ersten Fortschrittsschritt beim Lesen, Zuschneiden und Kodieren jeweils abgebrochen. Dateinamen und Größen unter `filesDir` müssen unverändert bleiben. Danach muss sich das GIF erneut mit zwei Bildern kodieren lassen.
 
 Die Abbruchprüfung endet vor dem Schreiben ins Pack. Sie simuliert weder Prozessabbruch noch Speicherfehler beim Schreiben. Die animierte Vorschau nutzt höchstens 24 Bilder mit 280×280 Pixeln und vereinheitlicht die Bilddauer. Für Video-Decoder, zeitliche Übereinstimmung und Abbruch über die Benachrichtigung bleiben Gerätetests offen.
+
+## Pack-Gesten und Papierkorb (#213)
+
+Der lokale Test verwendet das Android-Testprofil `Sticker_Test` mit API 34
+und eine x86_64-Release-APK. In der Pack-Übersicht hat langes Halten im
+Listen- und Rastermodus jeweils nur das zweite Testpack ausgewählt.
+Nach dem Verschieben des synthetischen Testpacks Beta in den Papierkorb
+hat langes Halten auf dem Papierkorb keine Karte ausgewählt. Ein Tipp
+öffnete die Seite mit „Leeren“.
+
+Für eine Wiederholung zwei sichtbare Testpacks anlegen und die Übersicht
+öffnen. `ANDROID_SERIAL` auf das Testprofil setzen und mit ADB im Pfad
+`python .github/pack_layout_regression.py Alpha Beta --grid` ausführen.
+`--grid` setzt den Listenmodus beim Start voraus. Für `--trash` muss
+zusätzlich der Papierkorb mit mindestens einem Testeintrag sichtbar sein.
+Das Skript prüft, ob „Leeren“ bereitsteht. Die Jest-Prüfung testet den
+Aufruf und den Wechsel in den Leerzustand ohne echte Dateien.
+
+Die Tests für Hit-Testing decken Scrolloffset, Ränder, Aktionsflächen
+und den Abbruch bei Größenänderung ab. Auf `Tablet_Test` mit API 34 und
+2560 × 1600 px bei 320 dpi bestanden die Auswahl des zweiten Testpacks
+und die Papierkorb-Prüfung in beiden Orientierungen (Rotation 0 und 1).
+Die schwebende Navigation kann die Mitte der Zeile überlagern. Im Test
+den sichtbaren linken Bereich antippen oder die Zeile hochscrollen.
+Auf einem schmalen Handy bleibt Hochformat die festgelegte Ausrichtung.

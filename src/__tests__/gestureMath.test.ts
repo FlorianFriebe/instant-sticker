@@ -1,9 +1,19 @@
 import { describe, expect, it } from '@jest/globals';
 import { BackStack } from '../navigation/backStack';
-import { nearestIndex, pagerDragPosition, rubberBand, swipeTarget } from '../motion/rubberBand';
-import { sheetRelease } from '../components/ui/sheetMath';
+import { dragFromVisible, nearestIndex, pagerDragPosition, rubberBand, swipeTarget } from '../motion/rubberBand';
+import { sheetRelease, toolSheetTarget } from '../components/ui/sheetMath';
 
 describe('rubberBand', () => {
+  it('resumes a sheet spring at its visible position and reverses edge resistance', () => {
+    expect(dragFromVisible(65, 0, 0, 400, 400, 0.5)).toBe(65);
+    expect(dragFromVisible(65, -30, 0, 400, 400, 0.5)).toBe(35);
+    for (const raw of [-40, 440]) {
+      const visible = rubberBand(raw, 0, 400, 400, 0.5);
+      expect(dragFromVisible(visible, 0, 0, 400, 400, 0.5)).toBeCloseTo(visible);
+      expect(dragFromVisible(visible, 200 - raw, 0, 400, 400, 0.5)).toBeCloseTo(200);
+    }
+  });
+
   it('continues interrupted slides and edge rebounds without rounding or double resistance', () => {
     expect(pagerDragPosition(0.42, 0.1, 2, 0.5)).toBeCloseTo(0.52);
     for (const raw of [-0.4, 1.4]) {
@@ -50,6 +60,15 @@ describe('sheetRelease', () => {
     expect(sheetRelease(300, -2000, 400, 0.3, 800)).toBe(false);
     expect(sheetRelease(150, 0, 400, 0.3, 800)).toBe(true);
     expect(sheetRelease(50, 0, 400, 0.3, 800)).toBe(false);
+  });
+});
+
+describe('toolSheetTarget', () => {
+  it('keeps the previous target after interruption or cancellation', () => {
+    expect(toolSheetTarget(true, false, -20, 0, 300, 0.35, 500)).toBe(true);
+    expect(toolSheetTarget(false, true, 250, 1500, 300, 0.35, 500)).toBe(false);
+    expect(toolSheetTarget(true, false, -20, -900, 300, 0.35, 500)).toBe(false);
+    expect(toolSheetTarget(false, false, 120, 0, 300, 0.35, 500)).toBe(true);
   });
 });
 

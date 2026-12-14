@@ -17,3 +17,20 @@ export function sheetRelease(
   if (velocityY < -commitVelocity) return false;
   return offset > height * commitFraction;
 }
+
+/** Resolves a two-position tool sheet drag from its previous target, even mid-spring. */
+export function toolSheetTarget(
+  collapsed: boolean,
+  canceled: boolean,
+  delta: number,
+  velocity: number,
+  travel: number,
+  commitFraction: number,
+  commitVelocity: number
+): boolean {
+  'worklet';
+  if (canceled) return collapsed;
+  if (Math.abs(velocity) > commitVelocity) return velocity > 0;
+  if (Math.abs(delta) > travel * commitFraction) return delta > 0;
+  return collapsed;
+}

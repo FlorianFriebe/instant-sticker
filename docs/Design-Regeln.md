@@ -59,6 +59,19 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 - „Animationen entfernen“ im System wird respektiert: Reanimated macht das automatisch, eigene Schleifen mit `requestAnimationFrame` fragen `useReducedMotion()` und springen dann ans Ziel. Kein eigener Schalter in der App.
 - Shared Values nur mit `.get()` / `.set()`.
 
+### Anwendung der Design-Engineering-Skills
+
+- Die Position während einer aktiven Geste auf dem UI-Thread aus der Fingerbewegung ableiten.
+  Beim erneuten Greifen von der sichtbaren Position ausgehen. Nach dem Loslassen die vorhandene
+  Kurve und bei Bedarf die Loslassgeschwindigkeit verwenden. Bei Abbruch keine Fachaktion auslösen.
+- Für Bewegung zunächst Transform und Deckkraft prüfen. Framezeiten und Engpässe anhand desselben
+  Ablaufs und Buildtyps vor und nach einer Änderung vergleichen.
+- Für UI-Audits synthetische Grenzfälle verwenden. Schmale und breite Fenster, Drehung,
+  Systemschrift, Hell und Dunkel sowie reduzierte Animationen prüfen. Größere visuelle Änderungen
+  erst nach Freigabe umsetzen. Testdaten bleiben in Fixtures oder Emulatoren.
+- Upstream-Beispiele an Gesture Handler v3, Reanimated und die vorhandenen Projektbausteine
+  anpassen. Browser-APIs, Web-Abhängigkeiten, Expo Router und direkte Haptik-Aufrufe entfallen.
+
 ## 3 · Haptik
 
 Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Dezent: Es vibrieren nur

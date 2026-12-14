@@ -4,6 +4,7 @@ import android.content.Context
 import com.frieb.wasticker.packs.StickerPackStore.PackRecord
 import com.frieb.wasticker.packs.StickerPackStore.StickerEntry
 import java.io.File
+import java.io.IOException
 
 /**
  * "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they
@@ -15,6 +16,7 @@ object PackTrash {
   private const val DIR = "pack_trash"
   private const val META = "entry.json"
   private const val RECORD = "record.json"
+  private const val PENDING = ".pending-index"
 
   private fun root(context: Context) = File(context.filesDir, DIR).apply { mkdirs() }
 
@@ -25,20 +27,13 @@ object PackTrash {
     return f.apply { mkdirs() }
   }
 
-  /** Moves a whole pack (its folder) into the trash. Caller holds the store lock. */
-  internal fun putPack(context: Context, pack: PackRecord, packDir: File) {
+  /** Copies a pack before changing the index. Caller holds the store lock. */
+  internal fun stagePack(context: Context, pack: PackRecord, packDir: File): File? {
     val real = pack.stickers.count { !it.isPlaceholder }
-    if (real == 0) {
-      packDir.deleteRecursively()
-      return
-    }
-    val folder = newFolder(context, "pack")
-    packDir.listFiles()?.forEach { f ->
-      if (!f.renameTo(File(folder, f.name))) f.copyTo(File(folder, f.name), true)
-    }
-    packDir.deleteRecursively()
-    File(folder, RECORD).writeText(PackIndexJson.serialize(listOf(pack)))
-    val e =
+    if (real == 0) return null
+    return stage(context, "pack") { folder ->
+      packDir.copyRecursively(folder)
+      File(folder, RECORD).writeText(PackIndexJson.serialize(listOf(pack)))
       TrashEntry(
         folder.name,
         TrashEntry.Kind.PACK,
@@ -48,21 +43,14 @@ object PackTrash {
         System.currentTimeMillis(),
         stickerCount = real
       )
-    File(folder, META).writeText(e.toJson())
+    }
   }
 
-  /** Moves one sticker file into the trash. Caller holds the store lock. */
-  internal fun putSticker(context: Context, pack: PackRecord, entry: StickerEntry, file: File) {
-    if (entry.isPlaceholder || !file.exists()) {
-      file.delete()
-      return
-    }
-    val folder = newFolder(context, "sticker")
-    if (!file.renameTo(File(folder, entry.fileName))) {
-      file.copyTo(File(folder, entry.fileName), true)
-      file.delete()
-    }
-    val e =
+  /** Copies a sticker before changing the index. Caller holds the store lock. */
+  internal fun stageSticker(context: Context, pack: PackRecord, entry: StickerEntry, file: File): File? {
+    if (entry.isPlaceholder || !file.exists()) return null
+    return stage(context, "sticker") { folder ->
+      file.copyTo(File(folder, entry.fileName))
       TrashEntry(
         folder.name,
         TrashEntry.Kind.STICKER,
@@ -73,17 +61,62 @@ object PackTrash {
         entry.fileName,
         entry.emojis
       )
-    File(folder, META).writeText(e.toJson())
+    }
+  }
+
+  private fun stage(context: Context, kind: String, copy: (File) -> TrashEntry): File {
+    val folder = newFolder(context, kind)
+    try {
+      File(folder, PENDING).createNewFile()
+      val entry = copy(folder)
+      File(folder, META).writeText(entry.toJson())
+      return folder
+    } catch (error: Exception) {
+      folder.deleteRecursively()
+      throw error
+    }
+  }
+
+  /** Discards staged copies if the index still references the originals. */
+  internal fun commitDeletion(staged: File?, saveIndex: () -> Unit) {
+    try {
+      saveIndex()
+    } catch (error: Exception) {
+      staged?.deleteRecursively()
+      throw error
+    }
+    staged?.let { File(it, PENDING).delete() }
+  }
+
+  /** Drive sync uses the existing trash path while reconciling its own pack index. */
+  internal fun putSticker(context: Context, pack: PackRecord, entry: StickerEntry, file: File) {
+    commitDeletion(stageSticker(context, pack, entry, file)) {}
+    file.delete()
   }
 
   /** Everything in the trash, newest first; deletes what is older than 30 days. */
-  fun list(context: Context): List<TrashEntry> {
+  fun list(context: Context): List<TrashEntry> = synchronized(StickerPackStore) {
     val now = System.currentTimeMillis()
-    return root(context).listFiles().orEmpty().mapNotNull { folder ->
-      val e = File(folder, META).takeIf { it.exists() }?.let { TrashEntry.parse(it.readText()) }
-      if (e == null || e.expired(now)) {
+    val active by lazy { StickerPackStore.loadPacks(context).associateBy { it.identifier } }
+    root(context).listFiles().orEmpty().mapNotNull { folder ->
+      val pending = File(folder, PENDING).exists()
+      val e = try {
+        File(folder, META).takeIf { it.exists() }?.let { TrashEntry.parse(it.readText()) }
+      } catch (_: IOException) {
+        // Keep inaccessible entries for a later attempt.
+        return@mapNotNull null
+      }
+      if (e == null) {
+        // Keep the copied media if a trash record is missing or damaged.
+        null
+      } else if (e.expired(now)) {
         folder.deleteRecursively()
         null
+      } else if (pending) {
+        val pack = active[e.packId]
+        val originalIndexed = pack != null &&
+          (e.kind == TrashEntry.Kind.PACK || pack.stickers.any { it.fileName == e.fileName })
+        if (originalIndexed) null else e
       } else {
         e
       }
@@ -97,11 +130,12 @@ object PackTrash {
     return f.takeIf { it.exists() }
   }
 
-  fun delete(context: Context, id: String) {
+  fun delete(context: Context, id: String) = synchronized(StickerPackStore) {
     File(root(context), id).takeIf { it.parentFile == root(context) }?.deleteRecursively()
+    Unit
   }
 
-  fun empty(context: Context) {
+  fun empty(context: Context) = synchronized(StickerPackStore) {
     root(context).listFiles()?.forEach { it.deleteRecursively() }
   }
 

@@ -21,8 +21,11 @@ fun StickerPackStore.addEncodedSticker(
   emojis: List<String>,
   preferredPackId: String? = null,
   /** "Pack voll": put the new sticker in place of this one in [preferredPackId]. */
-  replaceFileName: String? = null
+  replaceFileName: String? = null,
+  /** Last cancellation check, after taking the index lock and before making changes. */
+  beforeWrite: () -> Unit = {}
 ): AddedStickerOutcome = synchronized(this) {
+  beforeWrite()
   val packs = loadPacks(context)
 
   val replacePack = if (!replaceFileName.isNullOrBlank() && !preferredPackId.isNullOrBlank()) {
@@ -199,10 +202,13 @@ fun StickerPackStore.deleteSticker(
   if (idx >= 0) {
     val removed = pack.stickers.removeAt(idx)
     val file = File(dir, removed.fileName)
-    if (toTrash) PackTrash.putSticker(context, pack, removed, file) else file.delete()
-    ensurePackIntegrity(context, pack)
-    pack.imageDataVersion += 1L
-    savePacks(context, packs)
+    val staged = if (toTrash) PackTrash.stageSticker(context, pack, removed, file) else null
+    PackTrash.commitDeletion(staged) {
+      ensurePackIntegrity(context, pack)
+      pack.imageDataVersion += 1L
+      savePacks(context, packs)
+    }
+    file.delete()
     notifyProviderChanged(context, pack.identifier)
   }
   return@synchronized packs
