@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -65,6 +66,73 @@ class StickerPackStoreTest {
       assertArrayEquals(original, first.stickerFile.readBytes())
       assertEquals(files, dir.list()!!.toSet())
       assertEquals(first.entry.fileName, StickerPackStore.loadPacks(context).single().stickers.first().fileName)
+    } finally {
+      preview.recycle()
+    }
+  }
+
+  @Test
+  fun failedDeletionsRetainIndexedMedia() {
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      val original = byteArrayOf(1, 2, 3)
+      val added = StickerPackStore.addEncodedSticker(context, original, preview, false, emptyList())
+      val id = added.pack.identifier
+      val before = index().readBytes()
+      val blocked = File(root, "packs_index.json.new")
+      assertTrue(blocked.mkdir())
+      File(blocked, "keep").writeText("busy")
+
+      assertThrows(IOException::class.java) {
+        StickerPackStore.deletePack(context, id)
+      }
+      assertThrows(IOException::class.java) {
+        StickerPackStore.deleteSticker(context, id, added.entry.fileName)
+      }
+      assertArrayEquals(original, added.stickerFile.readBytes())
+      assertArrayEquals(before, index().readBytes())
+      assertTrue(PackTrash.list(context).isEmpty())
+    } finally {
+      preview.recycle()
+    }
+  }
+
+  @Test
+  fun interruptedDeletionShowsTrashOnlyAfterIndexCommit() {
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      val original = byteArrayOf(1, 2, 3)
+      val added = StickerPackStore.addEncodedSticker(context, original, preview, false, emptyList())
+      val id = added.pack.identifier
+      val source = StickerPackStore.packDir(context, id)
+      val staged = checkNotNull(PackTrash.stagePack(context, added.pack, source))
+      assertTrue(PackTrash.list(context).isEmpty())
+      assertArrayEquals(original, added.stickerFile.readBytes())
+
+      // Simulate process death directly after writing the new index.
+      StickerPackStore.savePacks(context, emptyList())
+      assertEquals(staged.name, PackTrash.list(context).single().id)
+      source.deleteRecursively()
+      assertFalse(added.stickerFile.exists())
+      assertEquals(id, PackTrash.restore(context, staged.name))
+      assertArrayEquals(original, added.stickerFile.readBytes())
+    } finally {
+      preview.recycle()
+    }
+  }
+
+  @Test
+  fun corruptTrashMetadataDoesNotDeleteSavedMedia() {
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      val original = byteArrayOf(1, 2, 3)
+      val added = StickerPackStore.addEncodedSticker(context, original, preview, false, emptyList())
+      StickerPackStore.deletePack(context, added.pack.identifier)
+      val trash = File(context.filesDir, "pack_trash").listFiles()!!.single()
+      File(trash, "entry.json").writeText("{broken")
+
+      assertTrue(PackTrash.list(context).isEmpty())
+      assertArrayEquals(original, File(trash, added.entry.fileName).readBytes())
     } finally {
       preview.recycle()
     }

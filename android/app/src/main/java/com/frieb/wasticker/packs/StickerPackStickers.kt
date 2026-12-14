@@ -199,10 +199,13 @@ fun StickerPackStore.deleteSticker(
   if (idx >= 0) {
     val removed = pack.stickers.removeAt(idx)
     val file = File(dir, removed.fileName)
-    if (toTrash) PackTrash.putSticker(context, pack, removed, file) else file.delete()
-    ensurePackIntegrity(context, pack)
-    pack.imageDataVersion += 1L
-    savePacks(context, packs)
+    val staged = if (toTrash) PackTrash.stageSticker(context, pack, removed, file) else null
+    PackTrash.commitDeletion(staged) {
+      ensurePackIntegrity(context, pack)
+      pack.imageDataVersion += 1L
+      savePacks(context, packs)
+    }
+    file.delete()
     notifyProviderChanged(context, pack.identifier)
   }
   return@synchronized packs
