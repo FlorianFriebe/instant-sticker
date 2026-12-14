@@ -29,7 +29,7 @@ const { nextForAgent } = require('./sprint-next');
 const REPO_ROOT = path.resolve(__dirname, '..');
 const LOG_DIR = path.join(REPO_ROOT, '.sprint-logs');
 const COOLDOWN_MS = 65 * 60 * 1000; // Wait 65 min after hitting a 5h/rate limit.
-const RUN_TIMEOUT_MS = 90 * 60 * 1000; // Hard safety cap per agent run (90 min).
+const RUN_TIMEOUT_MS = 120 * 60 * 1000; // Hard safety cap per agent run (120 min).
 
 function parseArgs(argv) {
   const opts = {
@@ -171,6 +171,14 @@ function runCli(agent, cwd, prompt, opts) {
 
     const timer = setTimeout(() => {
       log(`${agent}: Zeitlimit (${RUN_TIMEOUT_MS / 60000} Min) erreicht – beende Prozess.`);
+      if (isWin && child.pid) {
+        try {
+          execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' });
+          return;
+        } catch {
+          // Fall through to child.kill.
+        }
+      }
       child.kill('SIGTERM');
     }, RUN_TIMEOUT_MS);
 
