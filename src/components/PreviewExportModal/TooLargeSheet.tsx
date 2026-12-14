@@ -31,7 +31,7 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
   const limitShare = Math.min(1, ANIMATED_LIMIT_KB / Math.max(sizeKb, ANIMATED_LIMIT_KB));
 
   return (
-    <BottomSheet style={styles.sheet} onDismiss={onClose}>
+    <BottomSheet onDismiss={onClose}>
       <View style={styles.head}>
         <View style={styles.headIcon}>
           <Warning size={24} color={colors.danger} />
@@ -88,7 +88,6 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
 };
 
 const styles = StyleSheet.create({
-  sheet: { gap: Space.md + 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   headIcon: {
     width: 48,

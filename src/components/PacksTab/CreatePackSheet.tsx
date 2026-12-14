@@ -37,7 +37,7 @@ export const CreatePackSheet: React.FC<CreatePackSheetProps> = ({
   const { colors } = useTheme();
   return (
     <SheetModal visible={visible} onClose={onClose} animationType="slide" avoidKeyboard>
-      <BottomSheet style={styles.sheet} onDismiss={onClose}>
+      <BottomSheet onDismiss={onClose}>
         <View style={styles.titleRow}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>Neues Pack</Text>
           <Pressable
@@ -83,9 +83,6 @@ export const CreatePackSheet: React.FC<CreatePackSheetProps> = ({
 };
 
 const styles = StyleSheet.create({
-  sheet: {
-    gap: Space.md + 2,
-  },
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',

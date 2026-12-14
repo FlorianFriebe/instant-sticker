@@ -43,7 +43,7 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
   ];
 
   return (
-    <BottomSheet style={styles.sheet} onDismiss={onOtherPack}>
+    <BottomSheet onDismiss={onOtherPack}>
       <View style={styles.head}>
         <View style={styles.headIcon}>
           <Stack size={24} color={colors.accent} />
@@ -146,7 +146,6 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
 };
 
 const styles = StyleSheet.create({
-  sheet: { gap: Space.md + 2 },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.md },
   headIcon: {
     width: 48,

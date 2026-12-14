@@ -666,4 +666,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Mit „Animationen entfernen“ behalten Knöpfe beim Drücken ihre Größe.',
     ],
   },
+  {
+    id: 89,
+    date: '2026-12-14',
+    items: [
+      'Beim Tippen sind die Farbfelder für Text leichter zu treffen.',
+      'Brichst du das Ziehen ab, bleibt der Sticker an seinem Platz.',
+      'Auf Tablets ist die Leiste zum Speichern jetzt mittig ausgerichtet.',
+    ],
+  },
 ];
