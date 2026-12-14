@@ -36,6 +36,8 @@ export interface NativeMemeText extends NativeTextStyleKeys {
   image?: string;
   /** Cut off at the picture's edge (`MemeTextItem.clip` in Kotlin). */
   clip?: boolean;
+  /** Below 1: the whole layer is see-through (`MemeTextItem.opacity` in Kotlin). */
+  opacity?: number;
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -75,13 +77,16 @@ export function nativeMemeText(item: MemeTextItem): NativeMemeText {
   const stretch = item.stretch ? { stretchW: item.stretch.w, stretchH: item.stretch.h } : {};
   const image = item.image ? { image: item.image } : {};
   const clip = item.clip ? { clip: true } : {};
-  return { text: item.text, ...item.box, ...stretch, ...image, ...clip, ...textStyleKeys(item.style) };
+  const opacity = item.opacity !== undefined && item.opacity < 1 ? { opacity: item.opacity } : {};
+  return { text: item.text, ...item.box, ...stretch, ...image, ...clip, ...opacity, ...textStyleKeys(item.style) };
 }
 
 export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
   return {
     borderColor: cfg.borderColor,
-    memeTexts: cfg.texts.filter((t) => t.image !== undefined || t.text.trim().length > 0).map(nativeMemeText),
+    memeTexts: cfg.texts
+      .filter((t) => !t.hidden && (t.image !== undefined || t.text.trim().length > 0))
+      .map(nativeMemeText),
     cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
     subjectOutline: cfg.subjectOutline,
     cutoutBackground: cfg.cutoutBackground,

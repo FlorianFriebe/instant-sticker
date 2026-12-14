@@ -197,6 +197,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/text/`
 
+- `ElementMenuSheet.tsx` – Element menu of a text or sticker on the canvas (⋯ next to the selected chip in the strip): one step to the front or back, a copy, hide, lock in place, and o…
 - `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
@@ -214,6 +215,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `gridRows.ts` – Splits a list into rows for the emoji and picture grids, which scroll up and down inside the fixed tab height.
 - `layerCycle.ts` – Order and names of Text / Stift / Sticker: tapping the open "Text" tab again moves on to the next one, and the tab shows the current one's icon and word with…
+- `layerOrder.ts` – Element menu: pure helpers to move a layer forward/back and to copy it.
 - `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.

@@ -1,11 +1,12 @@
 /**
  * Strip of everything on the sticker (texts, emoji stickers, every pen line), shown in
  * Text, Stift and Sticker. Tap selects (and switches to the element's sub-tab), × deletes;
- * next to a selected text or sticker sit the chain and the scissor (cut at the picture's edge).
+ * next to a selected text or sticker sit the chain, the scissor (cut at the picture's edge) and
+ * ⋯ for the element menu.
  */
 import React from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
-import { LinkSimple, LinkSimpleBreak, Plus, Scribble, X } from '../../../icons';
+import { DotsThree, LinkSimple, LinkSimpleBreak, Plus, Scribble, X } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, MemeFonts, Radii, Space } from '../../../theme';
@@ -28,6 +29,8 @@ interface ElementStripProps {
   /** Scissor of the selected text or emoji: on = cut off at the picture's edge. */
   clipped: boolean;
   onToggleClip: () => void;
+  /** ⋯ of the selected text or sticker: the element menu (front/back, copy, hide, lock, opacity). */
+  onMenu?: () => void;
   /** "+" at the end (Text: a new text); none = no button. */
   onAdd?: () => void;
   addLabel?: string;
@@ -48,8 +51,9 @@ export function ElementStrip({
   onToggleLock,
   clipped,
   onToggleClip,
-  onAdd,
+  onMenu,
   addLabel,
+  onAdd,
 }: ElementStripProps) {
   const { colors } = useTheme();
   const isSel = (el: CanvasElement) => (el.kind === 'line' ? el.index === selectedLine : el.id === selectedId);
@@ -132,6 +136,14 @@ export function ElementStrip({
                 accessibilityLabel={clipped ? 'Am Bildrand abgeschnitten' : 'Ganz zeigen, auch über den Bildrand'}
                 icon={(c) => <ScissorIcon size={16} color={c} crossed={!clipped} />}
                 onPress={onToggleClip}
+              />
+            ) : null}
+            {on && el.kind !== 'line' && onMenu ? (
+              <EditorButton
+                square
+                accessibilityLabel="Mehr zu diesem Element"
+                icon={(c) => <DotsThree size={18} color={c} weight="bold" />}
+                onPress={onMenu}
               />
             ) : null}
           </React.Fragment>

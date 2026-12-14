@@ -127,10 +127,16 @@ object StickerFrameRenderer {
   /**
    * Texts and picture layers over the sticker area [rect], at loop position [progress]. Layers
    * with `clip` are cut off at [rect] with its rounding [radius]; the others may reach past it.
+   * A layer with less than full opacity is drawn into its own see-through layer, so text,
+   * outline and shadow fade together.
    */
   internal fun drawLayers(canvas: Canvas, rect: RectF, texts: List<MemeTextItem>, progress: Float, radius: Float = 0f) {
     for (item in texts) {
-      val save = canvas.save()
+      val save = if (item.opacity < 1f) {
+        canvas.saveLayerAlpha(null, (item.opacity * 255f).roundToInt().coerceIn(0, 255))
+      } else {
+        canvas.save()
+      }
       if (item.clip) {
         if (radius > 0.5f) {
           canvas.clipPath(Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) })

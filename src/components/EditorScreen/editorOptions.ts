@@ -265,6 +265,19 @@ export const SPEED_RULER = {
   ],
 };
 
+/** Element menu "Deckkraft" in percent. */
+export const OPACITY_RULER = {
+  min: 10,
+  max: 100,
+  step: 5,
+  reset: 100,
+  stops: [
+    { value: 25, label: '25 %' },
+    { value: 50, label: '50 %' },
+    { value: 100, label: '100 %' },
+  ],
+};
+
 /** "Trimmen → Abspielen". */
 export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [
   { value: 'loop', label: 'Schleife' },

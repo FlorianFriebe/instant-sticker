@@ -45,4 +45,21 @@ class ImageLayersTest {
     assertEquals(Color.RED, out.getPixel(50, 50))
     assertEquals(0, Color.alpha(out.getPixel(5, 5)))
   }
+
+  @Test
+  fun halfOpacityLayerIsSeeThrough() {
+    val red = Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
+    val item = MemeTextItem(
+      "",
+      MemeTextStyle(),
+      MemeTextBox(0.5f, 0.5f, 0.5f, 0.5f),
+      imageUri = "x",
+      image = red,
+      opacity = 0.5f
+    )
+    val out = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888)
+    StickerFrameRenderer.drawLayers(Canvas(out), RectF(0f, 0f, 100f, 100f), listOf(item), 0f)
+    val alpha = Color.alpha(out.getPixel(50, 50))
+    assertEquals(128f, alpha.toFloat(), 2f)
+  }
 }

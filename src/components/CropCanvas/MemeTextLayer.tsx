@@ -104,7 +104,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
         <View pointerEvents="box-none" style={[styles.layer, frame]}>
           {texts.map((item) => {
             const selected = item.id === selectedId;
-            if (!hasContent(item) && !selected) return null;
+            if ((!hasContent(item) || item.hidden) && !selected) return null;
             return (
               <DraggableText
                 key={item.id}

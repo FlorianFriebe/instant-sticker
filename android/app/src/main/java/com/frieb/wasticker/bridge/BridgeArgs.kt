@@ -74,7 +74,8 @@ internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
   },
   rotation = optFloat("r", 0f),
   imageUri = optString("image")?.takeIf { it.isNotBlank() },
-  clip = optBool("clip", false)
+  clip = optBool("clip", false),
+  opacity = optFloat("opacity", 1f).coerceIn(0.1f, 1f)
 )
 
 /** The `memeTexts` array; texts without visible characters (and no picture) are left out. */

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../../types';
 import { hasContent, isRatioLocked, newTextBox, undistortBox } from '../../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from '../editorOptions';
+import { duplicateLayer, moveLayer } from './layerOrder';
 
 /** Box of the first text on an empty canvas: centred, nearly the whole sticker. */
 const TEXT_ONLY_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.9, h: 0.6 };
@@ -163,6 +164,18 @@ export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
           return isRatioLocked(t) ? { ...t, locked: false } : { ...t, locked: true, box: undistortBox(t) };
         })
       ),
+    /** Element menu: one step to the front (+1) or back (-1). */
+    moveLayer: (id: string, dir: -1 | 1) => setTexts((prev) => moveLayer(prev, id, dir)),
+    /** Element menu "Kopie": a copy just above, slightly moved, selected. */
+    duplicate: (id: string) => {
+      if (texts.length >= MAX_MEME_TEXTS) return;
+      counter.current += 1;
+      const copyId = `t${counter.current}`;
+      setTexts((prev) => duplicateLayer(prev, id, copyId));
+      setSelectedId(copyId);
+    },
+    /** Element menu: "Ausblenden", "Sperren", "Deckkraft". */
+    setLayerFlags: (id: string, change: Pick<MemeTextItem, 'hidden' | 'pinned' | 'opacity'>) => patch(id, change),
     /** "Schere": cut this layer off at the picture's edge, or let it reach past it. */
     toggleClip: (id: string) => setTexts((prev) => prev.map((t) => (t.id === id ? { ...t, clip: !t.clip } : t))),
     updateStyle,

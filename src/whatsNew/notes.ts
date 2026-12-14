@@ -757,4 +757,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Texte, Emoji und Linien bleiben einzeln änderbar, Speichern ersetzt den Sticker.',
     ],
   },
+  {
+    id: 102,
+    date: '2026-12-14',
+    items: [
+      'Neues Element-Menü (⋯): nach vorn oder hinten, Kopie, ausblenden, sperren.',
+      'Texte und Sticker lassen sich jetzt halb durchsichtig machen (Deckkraft).',
+    ],
+  },
 ];
