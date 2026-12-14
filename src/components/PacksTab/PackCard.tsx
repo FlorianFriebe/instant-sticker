@@ -25,6 +25,7 @@ interface PackCardProps {
   onMenu: () => void;
   /** Adds or refreshes the pack in WhatsApp without opening it. */
   onUpdate: () => void;
+  onActionPressIn?: () => void;
   /** Several packs are being selected: a tap selects, the card shows a check instead of its buttons. */
   selecting?: boolean;
   selected?: boolean;
@@ -79,6 +80,7 @@ export const PackCard: React.FC<PackCardProps> = ({
   onPress,
   onMenu,
   onUpdate,
+  onActionPressIn,
   selecting = false,
   selected = false,
   variant = 'row',
@@ -100,6 +102,7 @@ export const PackCard: React.FC<PackCardProps> = ({
   );
   const refresh = (
     <PressableScale
+      onPressIn={onActionPressIn}
       onPress={onUpdate}
       hitSlop={Space.xs}
       accessibilityRole="button"
@@ -113,6 +116,7 @@ export const PackCard: React.FC<PackCardProps> = ({
   );
   const more = (
     <PressableScale
+      onPressIn={onActionPressIn}
       onPress={onMenu}
       hitSlop={Space.xs}
       accessibilityRole="button"

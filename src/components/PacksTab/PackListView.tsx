@@ -148,6 +148,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   // Long press selects a pack; dragging on selects the packs the finger passes over.
   const listRef = useRef<ScrollViewInstance>(null);
   const dragSelect = usePackDragSelect({
+    active,
     ids: packs.map((p) => p.identifier),
     selected: selection.selected,
     onChange: selection.set,
@@ -156,7 +157,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
 
   return (
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
-    <View style={sharedStyles.root}>
+    <View style={sharedStyles.root} onStartShouldSetResponderCapture={dragSelect.onTouchCapture}>
       {/* Header colour runs behind the status bar, so its icons stay light. */}
       {inCard ? null : <StatusBar barStyle="light-content" />}
       {inCard ? (
@@ -274,6 +275,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
                   >
                     <PackCard
                       pack={pack}
+                      onActionPressIn={dragSelect.onActionPressIn}
                       selecting={selection.selecting}
                       selected={selection.selected.includes(pack.identifier)}
                       onPress={() =>
