@@ -658,4 +658,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-14',
     items: ['Beim Drehen und Ändern der Fenstergröße bleibt derselbe Sticker im Blick.'],
   },
+  {
+    id: 88,
+    date: '2026-12-14',
+    items: [
+      'Beim erneuten Wischen gleiten die Tabs ohne Sprung weiter.',
+      'Mit „Animationen entfernen“ behalten Knöpfe beim Drücken ihre Größe.',
+    ],
+  },
 ];

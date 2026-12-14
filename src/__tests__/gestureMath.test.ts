@@ -1,9 +1,18 @@
 import { describe, expect, it } from '@jest/globals';
 import { BackStack } from '../navigation/backStack';
-import { nearestIndex, rubberBand, swipeTarget } from '../motion/rubberBand';
+import { nearestIndex, pagerDragPosition, rubberBand, swipeTarget } from '../motion/rubberBand';
 import { sheetRelease } from '../components/ui/sheetMath';
 
 describe('rubberBand', () => {
+  it('continues interrupted slides and edge rebounds without rounding or double resistance', () => {
+    expect(pagerDragPosition(0.42, 0.1, 2, 0.5)).toBeCloseTo(0.52);
+    for (const raw of [-0.4, 1.4]) {
+      const visible = rubberBand(raw, 0, 1, 1, 0.5);
+      expect(pagerDragPosition(visible, 0, 2, 0.5)).toBeCloseTo(visible);
+      expect(pagerDragPosition(visible, 0.5 - raw, 2, 0.5)).toBeCloseTo(0.5);
+    }
+  });
+
   it('passes values inside the range through', () => {
     expect(rubberBand(50, 0, 100, 300, 0.55)).toBe(50);
   });

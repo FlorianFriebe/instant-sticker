@@ -17,6 +17,15 @@ export function rubberBand(value: number, min: number, max: number, dimension: n
   return value < min ? edge - eased : edge + eased;
 }
 
+/** Undo edge resistance before continuing a drag from the visible position. */
+export function pagerDragPosition(origin: number, delta: number, count: number, factor: number): number {
+  'worklet';
+  const edge = Math.max(0, Math.min(count - 1, origin));
+  const over = origin - edge;
+  const raw = over === 0 ? origin : edge + over / (factor * (1 - Math.abs(over)));
+  return rubberBand(raw + delta, 0, count - 1, 1, factor);
+}
+
 /**
  * Index a swipe should land on: one step in the swipe direction when it went
  * far enough or fast enough, otherwise back to `current`. Clamped to the range.
