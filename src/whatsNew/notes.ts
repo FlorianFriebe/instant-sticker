@@ -749,4 +749,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Einzelne Bilder rausnehmen („Weg“) oder doppelt so lang zeigen („Länger“).',
     ],
   },
+  {
+    id: 101,
+    date: '2026-12-14',
+    items: [
+      'Neue Sticker merken sich ihren Aufbau: „Bearbeiten“ im Pack öffnet alles wieder.',
+      'Texte, Emoji und Linien bleiben einzeln änderbar, Speichern ersetzt den Sticker.',
+    ],
+  },
 ];

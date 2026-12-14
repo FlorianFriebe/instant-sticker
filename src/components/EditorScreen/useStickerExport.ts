@@ -7,12 +7,14 @@ import { suggestEmojis } from '../../emoji/emojiKeywords';
 import { isPackFull, nextPackName } from '../PreviewExportModal/packLimits';
 import type {
   CreateStickerResult,
+  EditorDraft,
   LoadedMedia,
   StickerPackInfo,
   StickerStyleConfig,
 } from '../../types';
 import { errorMessage } from '../../errorMessage';
 import { showDialog, showError } from '../ui/appDialog';
+import { logHandledError } from '../../native/crashLog';
 
 /** True when the export stopped because of "Abbrechen". */
 function wasCancelled(err: unknown): boolean {
@@ -68,6 +70,10 @@ interface UseStickerExportArgs {
   onPacksUpdated: () => Promise<void>;
   /** Pack to save into first (sticker started from a pack's "+ Neu"), if its type fits. */
   preferredPackId?: string | null;
+  /** Editor state kept with the saved sticker, so it can be edited again later. */
+  project: EditorDraft;
+  /** "Bearbeiten" of a pack sticker: saving into `preferredPackId` replaces this sticker. */
+  replaceFileName?: string | null;
 }
 
 /** State of the 512×512 preview sheet: rendering, target pack, emoji, saving. */
@@ -80,6 +86,8 @@ export function useStickerExport({
   styleConfig,
   onPacksUpdated,
   preferredPackId,
+  project,
+  replaceFileName,
 }: UseStickerExportArgs) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
@@ -159,6 +167,10 @@ export function useStickerExport({
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       setSaveResult(res);
       haptic('success');
+      // Keep the editor state with the sticker ("Bearbeiten" later); a failure only loses that.
+      WaStickerBridge.saveStickerProject(res.packIdentifier, res.stickerFileName, JSON.stringify(project)).catch(
+        (e: unknown) => logHandledError('Projekt sichern', e)
+      );
       setSelectedPackId(res.packIdentifier);
       await onPacksUpdated();
       if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);
@@ -187,6 +199,11 @@ export function useStickerExport({
   };
 
   const saveSticker = async () => {
+    // A re-edited pack sticker takes its own place again (a full pack does not matter then).
+    if (replaceFileName && selectedPackId === preferredPackId) {
+      await save({ targetId: selectedPackId ?? undefined, replaceFileName });
+      return;
+    }
     const target = packs.find((p) => p.identifier === selectedPackId);
     if (target && target.animated === isAnimated && isPackFull(target)) {
       setFullPack(target);

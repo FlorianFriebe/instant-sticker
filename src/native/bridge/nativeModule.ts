@@ -107,6 +107,8 @@ export interface NativeWaStickerModuleType {
   getAppearanceMode(): Promise<string>;
   saveEditorDraft(json: string): Promise<void>;
   loadEditorDraft(): Promise<string | null>;
+  saveStickerProject(packId: string, fileName: string, json: string): Promise<boolean>;
+  loadStickerProject(packId: string, fileName: string): Promise<string | null>;
   discardEditorDraft(id: string): Promise<void>;
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
   getAppVersion(): Promise<AppVersion>;

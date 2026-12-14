@@ -189,6 +189,7 @@ function AppContent() {
           media={editorMedia}
           editorId={editor.editorId}
           restoredDraft={editor.restoredDraft}
+          replaceFileName={editor.replaceFileName}
           packs={packs.packs}
           preferredPackId={editor.editorPackId}
           onBack={editor.closeEditor}

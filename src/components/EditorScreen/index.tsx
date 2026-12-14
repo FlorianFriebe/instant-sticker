@@ -35,6 +35,8 @@ interface EditorScreenProps {
   media: LoadedMedia;
   editorId: string;
   restoredDraft: EditorDraft | null;
+  /** "Bearbeiten" of a pack sticker: saving into `preferredPackId` replaces this file. */
+  replaceFileName?: string | null;
   packs: StickerPackInfo[];
   onBack: () => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
@@ -55,6 +57,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   media: original,
   editorId,
   restoredDraft,
+  replaceFileName,
   packs,
   onBack,
   onHome,
@@ -73,24 +76,28 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
   const autoLoop = useAutoLoop(s, original, restoredDraft !== null);
+  // The whole editor state: checkpoint against crashes, and kept with the saved sticker ("Bearbeiten").
+  const project: EditorDraft = {
+    version: 1,
+    id: editorId,
+    original,
+    galleryUri: restoredDraft?.galleryUri ?? original.uri,
+    packId: null,
+    settings: s.draft,
+  };
   const ex = useStickerExport({
     media,
-    originalUri: restoredDraft?.galleryUri ?? original.uri,
+    originalUri: project.galleryUri,
     editorId,
     packs,
     isAnimated: exportAnimated,
     styleConfig: s.styleConfig,
     onPacksUpdated,
     preferredPackId,
+    project,
+    replaceFileName,
   });
-  useEditorCheckpoint({
-    version: 1,
-    id: editorId,
-    original,
-    galleryUri: restoredDraft?.galleryUri ?? original.uri,
-    packId: ex.selectedPackId,
-    settings: s.draft,
-  }, s.autoCropDone && !ex.saveResult);
+  useEditorCheckpoint({ ...project, packId: ex.selectedPackId }, s.autoCropDone && !ex.saveResult);
 
   const sheet = useToolSheet();
   const toolDirection = useTabDirection(MODE_ORDER, s.mode);

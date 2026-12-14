@@ -12,6 +12,8 @@ export function useEditorLauncher(onClosed: () => void) {
   /** Target pack when a sticker is started from a pack's "+ Neu" tile. */
   const [editorPackId, setEditorPackId] = useState<string | null>(null);
   const [restoredDraft, setRestoredDraft] = useState<EditorDraft | null>(null);
+  /** "Bearbeiten" of a pack sticker with a kept project: saving replaces this file. */
+  const [replaceFileName, setReplaceFileName] = useState<string | null>(null);
   const [editorId, setEditorId] = useState('');
   const activeId = useRef('');
   const opened = useRef(false);
@@ -26,8 +28,16 @@ export function useEditorLauncher(onClosed: () => void) {
     activeId.current = id;
     setEditorId(id);
     setRestoredDraft(null);
+    setReplaceFileName(null);
     setEditorPackId(packId);
     setEditorMedia(media);
+  };
+
+  /** Opens a kept sticker project: every text, emoji and line editable again; saving replaces the sticker. */
+  const openProject = (project: EditorDraft, packId: string, fileName: string) => {
+    openEditor(project.original, packId);
+    setRestoredDraft({ ...project, id: activeId.current, packId });
+    setReplaceFileName(fileName);
   };
 
   const restoreEditor = async () => {
@@ -87,9 +97,21 @@ export function useEditorLauncher(onClosed: () => void) {
     }
   };
 
-  /** "Bearbeiten": opens a pack sticker in the editor; saving adds the new version to the pack. */
+  /**
+   * "Bearbeiten": a sticker saved with its project opens as it was made (saving replaces it);
+   * older stickers open as a picture, and saving adds the new version to the pack.
+   */
   const adjustSticker = async (packId: string, sticker: StickerItemInfo) => {
     try {
+      const raw = await WaStickerBridge.loadStickerProject(packId, sticker.fileName).catch(() => null);
+      if (raw) {
+        try {
+          openProject(parseEditorDraft(raw), packId, sticker.fileName);
+          return;
+        } catch (e: unknown) {
+          logHandledError('Projekt öffnen', e);
+        }
+      }
       const media = await WaStickerBridge.inspectMedia(sticker.fileUri);
       openEditor(media, packId);
     } catch (err: unknown) {
@@ -110,6 +132,7 @@ export function useEditorLauncher(onClosed: () => void) {
     setEditorMedia(null);
     setEditorPackId(null);
     setRestoredDraft(null);
+    setReplaceFileName(null);
     onClosed();
   };
 
@@ -118,6 +141,7 @@ export function useEditorLauncher(onClosed: () => void) {
     editorPackId,
     editorId,
     restoredDraft,
+    replaceFileName,
     restoreEditor,
     openEditor,
     openSystemPicker,

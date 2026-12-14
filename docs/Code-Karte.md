@@ -527,6 +527,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
 - `StickerJobKey.kt` – Tells whether two sticker requests make the same sticker: the options JS sends, without the parts that only say where it goes (pack, emojis, the sticker it r…
+- `StickerProjectStore.kt` – "Wieder bearbeiten": keeps the editor state (an EditorDraft as JSON) of each saved sticker with private copies of the media it needs, so "Bearbeiten" in a pa…
 - `SystemCalls.kt` – System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission.
 - `TrashCalls.kt` – "Mülleimer" for the bridge: the list with pictures and days left.
 - `WaStickerModule.kt` – The React Native module "WaStickerModule": every method JS can call (see src/native/bridge/).
