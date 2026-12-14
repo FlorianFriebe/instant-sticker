@@ -62,3 +62,12 @@ Ausgaben prüfen und die Mediane gegenüberstellen. Keine Zeitgrenzen in der CI.
 Im [PR-Checks-Protokoll](https://github.com/FlorianFriebe/instant-sticker/actions/workflows/pr-checks.yml?query=branch%3Acodex%2Fsp02-191) zählt nur ein grüner Job „Android startup and pack gestures“ am geprüften Commit. Er installiert eine lokal mit dem Debug-Schlüssel signierte Release-APK ohne R8 auf einem frischen Pixel-5-Emulator (API 35, x86_64, Hochformat). Er prüft Prozess, aktive MainActivity, sichtbares Onboarding und Navigation. Danach legt er Alpha und Beta an, hält die zweite sichtbare Karte gedrückt, prüft beide Auswahlzustände und beendet die Auswahl. Fehlerartefakte bleiben sieben Tage verfügbar.
 
 Offen für weitere Gerätetests sind Querformat, Tablet, Resize, Rotation, reduzierte Animationen, Scrollen, Raster, Papierkorb und Leerfläche, konkurrierende Gesten, Editor und Zurück, Löschen/Undo, Backup-/Restore-Fehler, Export-Abbruch und Bildvergleich. Diese Fälle sind durch den Starttest nicht belegt. Hardware- und Dienstgrenzen stehen unter „Performance“.
+
+## SP08 – Vorschau und Export
+
+Im Ordner `android` mit `./gradlew :app:testDebugUnitTest --tests 'com.frieb.wasticker.render.WebpStickerEngineRenderTest'` wiederholen (Robolectric, API 35, native Grafik).
+
+- Ein zweifarbiges PNG wird versetzt zugeschnitten und abgerundet. Der Test vergleicht die PNG-Vorschau mit dem dekodierten 512×512-WebP auf einem 16-Pixel-Raster. Er toleriert 4 Alphastufen und auf deckenden Flächen 20 Stufen je Farbkanal. Am Farbübergang prüft er nur Alpha.
+- Ein GIF mit zwei Bildern à 100 ms wird nach dem ersten Fortschrittsschritt beim Lesen, Zuschneiden und Kodieren jeweils abgebrochen. Dateinamen und Größen unter `filesDir` müssen unverändert bleiben. Danach muss sich das GIF erneut mit zwei Bildern kodieren lassen.
+
+Die Abbruchprüfung endet vor dem Schreiben ins Pack. Sie simuliert weder Prozessabbruch noch Speicherfehler beim Schreiben. Die animierte Vorschau nutzt höchstens 24 Bilder mit 280×280 Pixeln und vereinheitlicht die Bilddauer. Für Video-Decoder, zeitliche Übereinstimmung und Abbruch über die Benachrichtigung bleiben Gerätetests offen.
