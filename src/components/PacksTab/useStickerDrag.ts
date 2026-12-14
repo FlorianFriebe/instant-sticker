@@ -183,7 +183,7 @@ export function useStickerDrag(a: UseStickerDragArgs) {
     }
   };
 
-  const end = () => {
+  const end = (canceled: boolean) => {
     clearTimer();
     activeSV.set(false);
     liftScale.set(1);
@@ -196,6 +196,10 @@ export function useStickerDrag(a: UseStickerDragArgs) {
     hoverRef.current = null;
     setDrag(null);
     setHover(null);
+    if (canceled) {
+      if (d) showOrder(null);
+      return;
+    }
     if (d && h !== null) {
       showOrder(null);
       live.current.onDrop(h, d.files);
@@ -266,9 +270,9 @@ export function useStickerDrag(a: UseStickerDragArgs) {
         scheduleOnRN(onEdgeDirChange, edgeDir);
       }
     },
-    onFinalize: () => {
+    onFinalize: (e) => {
       'worklet';
-      scheduleOnRN(end);
+      scheduleOnRN(end, e.canceled);
     },
   });
 

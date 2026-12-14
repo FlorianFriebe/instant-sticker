@@ -31,6 +31,7 @@ export function BottomSheet({ children, onDismiss, style }: BottomSheetProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const sheetStyle = [
+    styles.width,
     styles.sheet,
     { backgroundColor: colors.sheet, paddingBottom: insets.bottom + Space.xl },
     onDismiss ? null : styles.noHandle,
@@ -99,11 +100,11 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
     onDeactivate: (e) => {
       'worklet';
       const max = travel.get();
-      if (sheetRelease(offset.get(), e.velocityY, max, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
+      if (!e.canceled && sheetRelease(offset.get(), e.velocityY, max, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
         closeTo(max);
       } else {
         offset.set(withSpring(0, Motion.snap));
-        scheduleOnRN(haptic, 'snap');
+        if (!e.canceled) scheduleOnRN(haptic, 'snap');
       }
     },
   });
@@ -119,7 +120,7 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
   const animated = useAnimatedStyle(() => ({ transform: [{ translateY: offset.get() }] }));
 
   return (
-    <Animated.View onLayout={onLayout} style={[styles.width, style, animated]}>
+    <Animated.View onLayout={onLayout} style={[style, animated]}>
       <GestureDetector gesture={grab}>
         <View
           accessible

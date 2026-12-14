@@ -1,8 +1,9 @@
 import { useEffect } from 'react';
-import { Keyboard, KeyboardAvoidingView, Pressable, StyleSheet, View } from 'react-native';
+import { Keyboard, KeyboardAvoidingView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../ui/Text';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { PressableScale } from '../../../motion';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import type { MemeTextStyle } from '../../../types';
 import { SegmentedTabs } from '../../ui';
 import { FONT_OPTIONS, SWATCH_COLORS } from '../editorOptions';
@@ -19,7 +20,7 @@ interface TextEditBarProps {
 
 const MAX_LENGTH = 120;
 const SWATCH = 28;
-const INPUT_MIN = 48;
+const INPUT_MIN = Control.tallHeight;
 const INPUT_MAX = 120;
 
 /**
@@ -52,7 +53,7 @@ export function TextEditBar({ number, value, onChangeText, textStyle, onChangeTe
               { color: colors.textPrimary, backgroundColor: colors.segment, borderColor: colors.accent },
             ]}
           />
-          <Pressable
+          <PressableScale
             onPress={() => {
               Keyboard.dismiss();
               onDone();
@@ -61,7 +62,7 @@ export function TextEditBar({ number, value, onChangeText, textStyle, onChangeTe
             style={[styles.done, { backgroundColor: colors.inverse }]}
           >
             <Text style={[styles.doneText, { color: colors.inverseText }]}>Fertig</Text>
-          </Pressable>
+          </PressableScale>
         </View>
         <SegmentedTabs
           height={36}
@@ -74,16 +75,18 @@ export function TextEditBar({ number, value, onChangeText, textStyle, onChangeTe
           {SWATCH_COLORS.map((c) => {
             const active = textStyle.color === c.hex;
             return (
-              <Pressable
+              <PressableScale
                 key={c.hex}
                 onPress={() => onChangeTextStyle({ color: c.hex })}
                 accessibilityRole="button"
                 accessibilityLabel={`Textfarbe ${c.label}`}
                 accessibilityState={{ selected: active }}
-                style={[styles.ring, { borderColor: active ? colors.accent : 'transparent' }]}
+                style={styles.target}
               >
-                <View style={[styles.swatch, { backgroundColor: c.hex, borderColor: colors.line }]} />
-              </Pressable>
+                <View style={[styles.ring, { borderColor: active ? colors.selection : 'transparent' }]}>
+                  <View style={[styles.swatch, { backgroundColor: c.hex, borderColor: colors.line }]} />
+                </View>
+              </PressableScale>
             );
           })}
           <Text style={[styles.more, { color: colors.textSecondary }]}>Mehr Stil unter „Fertig“</Text>
@@ -126,8 +129,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   doneText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
-  swatches: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  ring: { borderWidth: 2, borderRadius: Radii.pill, padding: Space.xxs },
-  swatch: { width: SWATCH, height: SWATCH, borderRadius: SWATCH / 2, borderWidth: StyleSheet.hairlineWidth },
+  swatches: { flexDirection: 'row', alignItems: 'center' },
+  target: { width: Control.tallHeight, height: Control.tallHeight, alignItems: 'center', justifyContent: 'center' },
+  ring: { borderWidth: 2, borderRadius: Radii.swatch, padding: Space.xxs },
+  swatch: { width: SWATCH, height: SWATCH, borderRadius: Radii.swatch, borderWidth: StyleSheet.hairlineWidth },
   more: { flex: 1, textAlign: 'right', fontFamily: Fonts.regular, fontSize: FontSize.sm },
 });
