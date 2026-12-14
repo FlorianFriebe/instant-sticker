@@ -16,6 +16,9 @@ import java.io.File
 
 /** createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows. */
 internal object StickerExportCall {
+  private const val STORAGE_LOW_MESSAGE =
+    "Dein Handy ist fast voll. Lösch ein paar Fotos, Videos oder Apps und versuch es nochmal."
+
   fun run(
     context: ReactApplicationContext,
     options: ReadableMap,
@@ -28,7 +31,7 @@ internal object StickerExportCall {
       if (!hasRoom(context)) {
         promise.reject(
           "STORAGE_LOW",
-          "Dein Handy ist fast voll. Lösch ein paar Fotos, Videos oder Apps und versuch es nochmal."
+          STORAGE_LOW_MESSAGE
         )
         return
       }
@@ -56,7 +59,11 @@ internal object StickerExportCall {
         },
       )
     } catch (e: Throwable) {
-      promise.reject("CREATE_STICKER_ERR", e.message ?: "Konvertierungsfehler", e)
+      if (StorageUsage.isNoSpace(e, context.filesDir.usableSpace)) {
+        promise.reject("STORAGE_LOW", STORAGE_LOW_MESSAGE, e)
+      } else {
+        promise.reject("CREATE_STICKER_ERR", e.message ?: "Konvertierungsfehler", e)
+      }
     }
   }
 

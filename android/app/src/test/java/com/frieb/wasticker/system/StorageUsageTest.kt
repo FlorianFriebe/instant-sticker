@@ -5,6 +5,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 
 class StorageUsageTest {
@@ -38,6 +39,14 @@ class StorageUsageTest {
   fun lowBelowLimit() {
     assertTrue(StorageUsage.isLow(StorageUsage.LOW_SPACE_BYTES - 1))
     assertFalse(StorageUsage.isLow(StorageUsage.LOW_SPACE_BYTES))
+  }
+
+  @Test
+  fun failedWriteReportsLowSpaceWhenVolumeFilledDuringExport() {
+    val writeFailure = IOException("write failed")
+    assertTrue(StorageUsage.isNoSpace(writeFailure, 0))
+    assertFalse(StorageUsage.isNoSpace(writeFailure, StorageUsage.LOW_SPACE_BYTES))
+    assertFalse(StorageUsage.isNoSpace(IllegalArgumentException("invalid source"), 0))
   }
 
   @Test
