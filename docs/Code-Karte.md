@@ -110,6 +110,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `cropMath.ts` – Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits.
 - `index.tsx` – Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures.
 - `memeTextMath.ts` – Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt.
+- `snapMath.ts` – Snapping of a moved text or sticker: its edges or middle catch on the middle and the edges of the picture and on the other elements.
 - `textAnimMath.ts` – Moving text on the canvas: what a text looks like at each moment of its animation loop.
 - `useBoxGlide.ts` – Lets the picture glide from its old box to the new one (tool sheet folds or opens) instead of jumping.
 - `useCropGestures.ts` – Layout, viewport zoom/pan and touch handling of the crop canvas.
