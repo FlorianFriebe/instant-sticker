@@ -1,14 +1,22 @@
 package com.frieb.wasticker.render
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Color
+import android.net.Uri
+import com.facebook.react.bridge.JavaOnlyMap
+import com.frieb.wasticker.bridge.StickerCalls
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import kotlin.math.abs
 
 /**
  * Renders real 512×512 sticker frames (Robolectric native graphics) and checks pixels:
@@ -50,6 +58,78 @@ class WebpStickerEngineRenderTest {
 
   private fun isWhite(px: Int) =
     Color.alpha(px) > 200 && Color.red(px) > 230 && Color.green(px) > 230 && Color.blue(px) > 230
+
+  @Test
+  fun roundedCropMatchesDecodedWebpAndPreview() {
+    val context = RuntimeEnvironment.getApplication()
+    val file = File(context.cacheDir, "crop.png")
+    val bitmap = source(200, 100)
+    bitmap.setPixels(IntArray(10000) { Color.BLUE }, 0, 100, 0, 0, 100, 100)
+    file.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    bitmap.recycle()
+    val uri = Uri.fromFile(file)
+    val crop = spec(radius = 0.25f).copy(cropX = 0.25f, cropWidth = 0.75f)
+    val preview = WebpStickerEngine.renderPreviewResult(context, uri, "static", crop, 0, 0)
+    val png = BitmapFactory.decodeFile(preview.frameFiles.single().path)
+    val result = WebpStickerEngine.createStaticSticker(context, uri, crop)
+    val webp = BitmapFactory.decodeByteArray(result.bytes, 0, result.bytes.size)
+    assertEquals(512, webp.width)
+    assertEquals(512, webp.height)
+    assertTrue(isTransparent(png.getPixel(20, 90)))
+    assertEquals(Color.BLUE, png.getPixel(80, 256))
+    assertTrue(isRed(png.getPixel(300, 256)))
+    for (y in 8 until 512 step 16) {
+      for (x in 8 until 512 step 16) {
+        val expected = png.getPixel(x, y)
+        val actual = webp.getPixel(x, y)
+        assertTrue("alpha at $x,$y", abs(Color.alpha(expected) - Color.alpha(actual)) <= 4)
+        // Skip chroma bleed at the colour boundary and translucent edges.
+        if (Color.alpha(expected) == 255 && abs(x - 171) > 8) {
+          for (shift in listOf(0, 8, 16)) {
+            assertTrue("colour at $x,$y", abs((expected shr shift and 255) - (actual shr shift and 255)) <= 20)
+          }
+        }
+      }
+    }
+    listOf(png, webp, result.previewBitmap).forEach { it.recycle() }
+  }
+
+  @Test
+  fun cancelledGifLeavesNoPackFilesAndCanBeExportedAgain() {
+    val context = RuntimeEnvironment.getApplication()
+    val file = File(context.cacheDir, "two.gif")
+    val frames = listOf(red, Color.BLUE).map { color -> IntArray(1024) { color } }
+    file.writeBytes(GifEncoder.encode(32, 32, frames, listOf(100, 100)))
+    val options = JavaOnlyMap().apply {
+      putString("kind", "gif")
+      putString("uri", Uri.fromFile(file).toString())
+      putDouble("cropX", 0.0)
+      putDouble("cropY", 0.0)
+      putDouble("cropWidth", 1.0)
+      putDouble("cropHeight", 1.0)
+      putDouble("cornerRadiusRatio", 0.0)
+      putString("borderStyle", "none")
+      putInt("borderWidthPx", 0)
+      putNull("emojis")
+    }
+    fun files() = context.filesDir.walk().filter { it.isFile }.associate { it.path to it.length() }
+    val before = files()
+    for (stage in listOf("read", "crop", "encode")) {
+      val cancel = ExportCancel()
+      val progress = cancel.guard { _, phase, done, _ ->
+        if (phase == stage && done == 1) cancel.request()
+      }
+      assertThrows(ExportCancelledException::class.java) {
+        StickerCalls.createAndAddSticker(context, options, progress, cancel)
+      }
+      assertTrue(cancel.isRequested)
+      assertEquals(before, files())
+    }
+    val retry = StickerCalls.encodeSticker(context, options) { _, _, _, _ -> }
+    assertTrue(WebpAnimMuxer.isAnimatedWebp(retry.bytes))
+    assertEquals(2, retry.frameCount)
+    retry.previewBitmap.recycle()
+  }
 
   @Test
   fun outputIsAlways512Square() {

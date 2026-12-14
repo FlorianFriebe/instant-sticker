@@ -243,7 +243,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
           {(saving || saveResult) && (
             <View style={[styles.overlay, { backgroundColor: colors.backdrop }]}>
               {/* One sheet for all steps: progress, saved, in WhatsApp. */}
-              <BottomSheet style={styles.saveSheet}>
+              <BottomSheet>
                 {saveResult ? (
                   <SaveSuccessContent
                     result={saveResult}
@@ -298,9 +298,6 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
-  },
-  saveSheet: {
-    gap: Space.md + 2,
   },
   overlay: {
     ...StyleSheet.absoluteFill,

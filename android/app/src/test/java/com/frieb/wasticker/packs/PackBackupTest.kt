@@ -2,9 +2,12 @@ package com.frieb.wasticker.packs
 
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
@@ -22,6 +25,22 @@ class PackBackupTest {
 
   private fun backup(packs: List<Pair<String, ByteArray>>): ByteArray =
     ByteArrayOutputStream().also { PackBackup.write(it, packs) }.toByteArray()
+
+  @Test
+  fun readFailureClosesSourceAndPropagatesError() {
+    val failure = IOException("read failed")
+    val input = object : ByteArrayInputStream(byteArrayOf()) {
+      var closed = false
+
+      override fun read(buffer: ByteArray, off: Int, len: Int): Int = throw failure
+
+      override fun close() {
+        closed = true
+      }
+    }
+    assertEquals(failure, assertThrows(IOException::class.java) { PackBackup.read(input) })
+    assertTrue(input.closed)
+  }
 
   @Test
   fun roundTripKeepsOrderAndContent() {
@@ -49,7 +68,11 @@ class PackBackupTest {
   @Test(expected = PackBackup.InvalidBackupException::class)
   fun randomZipIsRejected() {
     val zip = ByteArrayOutputStream()
-    ZipOutputStream(zip).use { z -> z.putNextEntry(ZipEntry("foto.jpg")); z.write(byteArrayOf(1)); z.closeEntry() }
+    ZipOutputStream(zip).use { z ->
+      z.putNextEntry(ZipEntry("foto.jpg"))
+      z.write(byteArrayOf(1))
+      z.closeEntry()
+    }
     PackBackup.read(ByteArrayInputStream(zip.toByteArray()))
   }
 

@@ -643,4 +643,36 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-11',
     items: ['Langes Drücken trifft das richtige Pack. Der Mülleimer reagiert auf Tippen.'],
   },
+  {
+    id: 85,
+    date: '2026-12-13',
+    items: ['Scheitert das Ersetzen eines Stickers, bleibt das Original im Pack.'],
+  },
+  {
+    id: 86,
+    date: '2026-12-14',
+    items: ['Beim Ziehen bleiben verdeckte Packs und die Kn�pfe auf den Karten au�en vor.'],
+  },
+  {
+    id: 87,
+    date: '2026-12-14',
+    items: ['Beim Drehen und Ändern der Fenstergröße bleibt derselbe Sticker im Blick.'],
+  },
+  {
+    id: 88,
+    date: '2026-12-14',
+    items: [
+      'Beim erneuten Wischen gleiten die Tabs ohne Sprung weiter.',
+      'Mit „Animationen entfernen“ behalten Knöpfe beim Drücken ihre Größe.',
+    ],
+  },
+  {
+    id: 89,
+    date: '2026-12-14',
+    items: [
+      'Beim Tippen sind die Farbfelder für Text leichter zu treffen.',
+      'Brichst du das Ziehen ab, bleibt der Sticker an seinem Platz.',
+      'Auf Tablets ist die Leiste zum Speichern jetzt mittig ausgerichtet.',
+    ],
+  },
 ];

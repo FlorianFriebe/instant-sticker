@@ -66,49 +66,57 @@ fun StickerPackStore.addEncodedSticker(
 
   val dir = packDir(context, targetPack.identifier)
   val now = System.currentTimeMillis()
-  val fileName = "st_${now}_${(100..999).random()}.webp"
-  val stickerFile = File(dir, fileName)
-  stickerFile.writeBytes(stickerBytes)
+  val stickerFile = File.createTempFile("st_${now}_", ".webp", dir)
+  val fileName = stickerFile.name
+  var obsolete: File? = null
+  val newEntry: StickerEntry
+  try {
+    stickerFile.writeBytes(stickerBytes)
 
-  val cleanEmojis = emojis.filter { it.isNotBlank() }.take(3).ifEmpty { listOf("😂") }
-  val newEntry = StickerEntry(
-    fileName = fileName,
-    emojis = cleanEmojis,
-    isPlaceholder = false,
-    sizeBytes = stickerBytes.size.toLong(),
-    createdAt = now
-  )
+    val cleanEmojis = emojis.filter { it.isNotBlank() }.take(3).ifEmpty { listOf("😂") }
+    newEntry = StickerEntry(
+      fileName = fileName,
+      emojis = cleanEmojis,
+      isPlaceholder = false,
+      sizeBytes = stickerBytes.size.toLong(),
+      createdAt = now
+    )
 
-  val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }
-  val replaceIdx = if (replacePack != null) {
-    targetPack.stickers.indexOfFirst { it.fileName == replaceFileName }
-  } else {
-    -1
+    val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }
+    val replaceIdx = if (replacePack != null) {
+      targetPack.stickers.indexOfFirst { it.fileName == replaceFileName }
+    } else {
+      -1
+    }
+    val placeholderIdx = targetPack.stickers.indexOfFirst { it.isPlaceholder }
+    if (replaceIdx >= 0) {
+      val removed = targetPack.stickers.removeAt(replaceIdx)
+      obsolete = File(dir, removed.fileName)
+      targetPack.stickers.add(replaceIdx, newEntry)
+    } else if (placeholderIdx >= 0) {
+      val removed = targetPack.stickers.removeAt(placeholderIdx)
+      obsolete = File(dir, removed.fileName)
+      // Insert real sticker before remaining placeholders
+      val insertAt = targetPack.stickers.indexOfFirst { it.isPlaceholder }
+        .let { if (it < 0) targetPack.stickers.size else it }
+      targetPack.stickers.add(insertAt, newEntry)
+    } else if (targetPack.stickers.size < MAX_STICKERS) {
+      targetPack.stickers.add(newEntry)
+    }
+
+    if (hadNoRealBefore) {
+      val trayFile = File(dir, targetPack.trayImageFile)
+      TrayIcons.generateTrayIconPng(preview512, trayFile)
+    }
+
+    targetPack.imageDataVersion += 1L
+    ensurePackIntegrity(context, targetPack)
+    savePacks(context, packs)
+  } catch (e: Throwable) {
+    stickerFile.delete()
+    throw e
   }
-  val placeholderIdx = targetPack.stickers.indexOfFirst { it.isPlaceholder }
-  if (replaceIdx >= 0) {
-    val removed = targetPack.stickers.removeAt(replaceIdx)
-    File(dir, removed.fileName).delete()
-    targetPack.stickers.add(replaceIdx, newEntry)
-  } else if (placeholderIdx >= 0) {
-    val removed = targetPack.stickers.removeAt(placeholderIdx)
-    File(dir, removed.fileName).delete()
-    // Insert real sticker before remaining placeholders
-    val insertAt = targetPack.stickers.indexOfFirst { it.isPlaceholder }
-      .let { if (it < 0) targetPack.stickers.size else it }
-    targetPack.stickers.add(insertAt, newEntry)
-  } else if (targetPack.stickers.size < MAX_STICKERS) {
-    targetPack.stickers.add(newEntry)
-  }
-
-  if (hadNoRealBefore) {
-    val trayFile = File(dir, targetPack.trayImageFile)
-    TrayIcons.generateTrayIconPng(preview512, trayFile)
-  }
-
-  targetPack.imageDataVersion += 1L
-  ensurePackIntegrity(context, targetPack)
-  savePacks(context, packs)
+  obsolete?.delete()
   notifyProviderChanged(context, targetPack.identifier)
 
   return@synchronized AddedStickerOutcome(

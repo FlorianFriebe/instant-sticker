@@ -185,3 +185,7 @@ Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
 ## Expo-APIs
 Expo ändert APIs mit jeder SDK-Version. Vor Code, der Expo-/RN-APIs nutzt, die passende Doku lesen:
 `https://docs.expo.dev/versions/v58.0.0/` und `https://docs.expo.dev/llms.txt`. Nicht aus dem Gedächtnis antworten.
+
+## Aktiver Stability-Sprint
+
+Auf `sprint/stability` vor jeder Sprint-Aufgabe `docs/SPRINT.md` lesen und den dortigen Dispatch-, Budget-, Branch- und Übergabeprozess verbindlich anwenden. `docs/Architecture.md` und `docs/Testplan.md` ergänzen die bestehenden Regeln. Die Rolle (Codex/Claude) wird im Startauftrag gesetzt. Keine direkten main-Pushes während des Sprints. Ohne bestätigten Start-/Endtermin und verfügbares Budget keine autonome Implementierung.

@@ -1,7 +1,10 @@
 package com.frieb.wasticker.packs
 
 import android.content.Context
+import android.graphics.Bitmap
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -11,6 +14,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.io.IOException
 
 /** The pack index must never be lost: atomic save, last good copy, damaged files kept aside. */
 @RunWith(RobolectricTestRunner::class)
@@ -29,6 +33,41 @@ class StickerPackStoreTest {
     context = RuntimeEnvironment.getApplication()
     root = File(context.filesDir, "sticker_packs")
     root.deleteRecursively()
+  }
+
+  @Test
+  fun failedReplacementKeepsOriginalStickerAndIndex() {
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      val original = byteArrayOf(1, 2, 3)
+      val first = StickerPackStore.addEncodedSticker(context, original, preview, false, emptyList())
+      val before = index().readBytes()
+      val dir = first.stickerFile.parentFile!!
+      val files = dir.list()!!.toSet()
+      // Block index staging even if a read tries to remove a stale staging file.
+      val blocked = File(root, "packs_index.json.new")
+      assertTrue(blocked.mkdir())
+      File(blocked, "keep").writeText("busy")
+
+      assertThrows(IOException::class.java) {
+        StickerPackStore.addEncodedSticker(
+          context,
+          byteArrayOf(4),
+          preview,
+          false,
+          emptyList(),
+          first.pack.identifier,
+          first.entry.fileName
+        )
+      }
+      assertArrayEquals(before, index().readBytes())
+      assertArrayEquals(before, backup().readBytes())
+      assertArrayEquals(original, first.stickerFile.readBytes())
+      assertEquals(files, dir.list()!!.toSet())
+      assertEquals(first.entry.fileName, StickerPackStore.loadPacks(context).single().stickers.first().fileName)
+    } finally {
+      preview.recycle()
+    }
   }
 
   @Test

@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, type AnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type AnimatedStyle } from 'react-native-reanimated';
 import { Motion } from '../theme';
 import { haptic, type HapticKind } from './haptics';
 
@@ -25,6 +25,7 @@ export function PressableScale({
 }: PressableScaleProps) {
   // 0 = resting, 1 = pressed; drives both the scale and the slight darkening.
   const pressed = useSharedValue(0);
+  const reduceMotion = useReducedMotion();
   // A dimmed button (disabled, does not fit) keeps its own opacity and darkens from there.
   const flat = StyleSheet.flatten(style as StyleProp<ViewStyle>);
   const resting = typeof flat?.opacity === 'number' ? flat.opacity : 1;
@@ -32,7 +33,7 @@ export function PressableScale({
     const p = pressed.get();
     return {
       opacity: resting * (1 - (1 - Motion.pressOpacity) * p),
-      transform: [{ scale: 1 - (1 - pressedScale) * p }],
+      transform: [{ scale: reduceMotion ? 1 : 1 - (1 - pressedScale) * p }],
     };
   });
   return (

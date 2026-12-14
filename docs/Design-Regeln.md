@@ -52,7 +52,9 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 
-- Nichts federt nach, nichts dauert länger als 300 ms.
+- Übergänge schwingen nicht über. Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
+  Beim Wischen übernimmt der Finger die sichtbare Position. Bei Abbruch bleibt der gewählte Tab das Ziel.
+- Bei „Animationen entfernen“ dunkeln Knöpfe beim Drücken nur ab und behalten ihre Größe.
 - Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).
 - „Animationen entfernen“ im System wird respektiert: Reanimated macht das automatisch, eigene Schleifen mit `requestAnimationFrame` fragen `useReducedMotion()` und springen dann ans Ziel. Kein eigener Schalter in der App.
 - Shared Values nur mit `.get()` / `.set()`.
@@ -129,7 +131,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 1. Handle tippen = auf/zu (Griffbereich 48 dp über die ganze Breite, nichts liegt darüber).
 2. Herunterziehen nur am Kopf (Griffbereich), nie am Inhalt. Weit oder schnell genug losgelassen = zu.
 3. Nach oben ziehen: das Sheet gibt mit Widerstand nach, darunter bleibt alles in Sheet-Farbe gefüllt.
-4. Unten bündig: Abstand = Navigationsleiste + `Space.xl`.
+4. Zwischen den Inhalten gilt `Space.md`, seitlich `Space.lg`. Unten bündig: Abstand = Navigationsleiste + `Space.xl`.
 5. **Sheets scrollen nie.** Sie sind so hoch wie ihr Inhalt und wachsen nach oben; keine `maxHeight`.
    Waagerecht scrollen (Pack-Karten, Chips) ist erlaubt. Einzige Ausnahme: das Fotoraster der Galerie.
    Werkzeug-Tabs im Editor (seit 10.12.): alle haben **eine feste Höhe** `EditorLayout.toolsHeight` (so hoch wie
@@ -163,7 +165,8 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - Tippen öffnet das Pack. Lange halten wählt die berührte Karte. Weiterziehen wählt den Bereich
   bis zur nächsten berührten Karte in Leserichtung. Im Auswahlmodus ändert Tippen die Auswahl.
 - Liste, Raster und Seitenleiste nutzen dieselbe Auswahl. Gemessen werden die Kartenflächen in
-  beiden Achsen. Abstände und der Mülleimer lösen keine Auswahl aus. Der Mülleimer öffnet sich per Tipp.
+  beiden Achsen. Nur sichtbare Kartenflächen zählen. Abstände, Aktionsknöpfe und der Mülleimer starten keine Auswahl.
+  Der Mülleimer öffnet sich per Tipp. Ein Tabwechsel oder eine Größenänderung beendet das Ziehen.
 - Bei Änderungen an Pack-Gesten auf Android prüfen: schmales Fenster, breites Fenster hochkant und quer
   mit Seitenleiste, nach dem Scrollen und nach einem Wechsel der Fenstergröße. Jeweils die zweite Karte
   halten, auf eine weitere ziehen und bei sichtbarem Mülleimer auch diesen halten.
@@ -172,7 +175,7 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 - Kurz tippen = groß ansehen (seitlich wischen, nach unten ziehen oder Zurück schließt).
 - Lange halten und über weitere Sticker wischen = Aktionsmodus mit Mehrfachauswahl (wie in der Galerie): Teilen, Kopieren (im Sheet auch Verschieben), Sortieren, Bearbeiten (öffnet den Editor), Löschen. Ohne gewählten Sticker zeigt sich keine Leiste.
-- „Sortieren“ öffnet die dunkle Sortieren-Leiste mit Hinweis oben, Ziel-Packs in der Mitte (Zieh-Griff nur bei mehr als einer Zeile) und orangem „Fertig“-Knopf unten: im Sortieren-Modus hebt kurzes Halten und Ziehen den Sticker (oder Stapel) an – zum Umsortieren im Pack oder Ablegen auf ein anderes Pack. „Fertig“ beendet Auswahl und Sortieren. Aktions- und Sortieren-Leiste sind auf dem Tablet genauso breit wie das Sticker-Raster darüber und zentriert.
+- „Sortieren“ öffnet die dunkle Sortieren-Leiste mit Hinweis oben, Ziel-Packs in der Mitte (Zieh-Griff nur bei mehr als einer Zeile) und orangem „Fertig“-Knopf unten: im Sortieren-Modus hebt kurzes Halten und Ziehen den Sticker (oder Stapel) an – zum Umsortieren im Pack oder Ablegen auf ein anderes Pack. Wird die Ziehgeste abgebrochen, bleiben Reihenfolge und Pack unverändert. „Fertig“ beendet Auswahl und Sortieren. Aktions- und Sortieren-Leiste sind auf dem Tablet genauso breit wie das Sticker-Raster darüber und zentriert.
 - Animierte Packs zeigen in der Pack-Übersicht und in der Sortieren-Leiste ruhige Standbilder (erstes Bild, `StickerStillCache`). Im geöffneten GIF-Pack pausiert/startet ein runder Knopf in der Kopfzeile bzw. Infospalte alle Animationen (beim Sortieren/Ziehen automatisch pausiert). Emojis und „Als Pack-Symbol“ stehen in der Großansicht (Sticker antippen) über der Leiste.
   Bei mehreren nur Teilen, Kopieren, Sortieren, Löschen.
 

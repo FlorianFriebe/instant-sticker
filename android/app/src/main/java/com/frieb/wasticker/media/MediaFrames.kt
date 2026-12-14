@@ -149,38 +149,42 @@ object MediaFrames {
     onRead: (done: Int, total: Int) -> Unit = { _, _ -> }
   ): List<Pair<Bitmap, Int>> {
     val decoder = StandardGifDecoder(SimpleGifBitmapProvider())
-    decoder.read(gifBytes)
-    val totalCount = decoder.frameCount
-    if (totalCount <= 0) return emptyList()
-
-    val start = max(0L, trimStartMs)
-    val effectiveEnd = if (trimEndMs > start) {
-      min(trimEndMs, start + MAX_DURATION_MS)
-    } else {
-      start + MAX_DURATION_MS
-    }
-
     val collected = mutableListOf<Pair<Bitmap, Int>>()
-    var elapsedMs = 0L
+    try {
+      decoder.read(gifBytes)
+      val totalCount = decoder.frameCount
+      if (totalCount <= 0) return emptyList()
 
-    for (i in 0 until totalCount) {
-      onRead(i + 1, totalCount)
-      decoder.advance()
-      val rawDelay = decoder.nextDelay
-      val delay = if (rawDelay < 20) 80 else rawDelay
-      val frameEnd = elapsedMs + delay
-      if (frameEnd > start && elapsedMs < effectiveEnd) {
-        val frameBmp = decoder.nextFrame
-        if (frameBmp != null) {
-          val copy = frameBmp.copy(Bitmap.Config.ARGB_8888, false)
-          collected.add(copy to delay)
-        }
+      val start = max(0L, trimStartMs)
+      val effectiveEnd = if (trimEndMs > start) {
+        min(trimEndMs, start + MAX_DURATION_MS)
+      } else {
+        start + MAX_DURATION_MS
       }
-      elapsedMs = frameEnd
-      if (elapsedMs >= effectiveEnd && collected.size >= 2) break
-    }
 
-    decoder.clear()
+      var elapsedMs = 0L
+
+      for (i in 0 until totalCount) {
+        onRead(i + 1, totalCount)
+        decoder.advance()
+        val rawDelay = decoder.nextDelay
+        val delay = if (rawDelay < 20) 80 else rawDelay
+        val frameEnd = elapsedMs + delay
+        if (frameEnd > start && elapsedMs < effectiveEnd) {
+          val frameBmp = decoder.nextFrame
+          if (frameBmp != null) {
+            collected.add(frameBmp to delay)
+          }
+        }
+        elapsedMs = frameEnd
+        if (elapsedMs >= effectiveEnd && collected.size >= 2) break
+      }
+    } catch (failure: Throwable) {
+      collected.forEach { (frame, _) -> frame.recycle() }
+      throw failure
+    } finally {
+      decoder.clear()
+    }
     // Cap raw frame count in memory to 70 frames
     if (collected.size > 70) {
       val kept = StickerGeometry.subsampleFrames(collected, 65)
