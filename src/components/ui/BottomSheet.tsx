@@ -1,10 +1,11 @@
 import React from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
-import { haptic, rubberBand } from '../../motion';
+import { haptic } from '../../motion';
+import { dragFromVisible } from '../../motion/rubberBand';
 import { useTheme } from '../../ThemeContext';
 import { Motion, Radii, SheetLayout, Space } from '../../theme';
 import { sheetRelease } from './sheetMath';
@@ -66,15 +67,17 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
   const offset = useSharedValue(0);
   const travel = useSharedValue(0);
   const passed = useSharedValue(false);
+  const origin = useSharedValue(0);
+  const activationY = useSharedValue(0);
 
   const onLayout = (e: LayoutChangeEvent) => {
     travel.set(e.nativeEvent.layout.height);
   };
 
-  const closeTo = (max: number) => {
+  const closeTo = (max: number, velocity = 0) => {
     'worklet';
     offset.set(
-      withSpring(max, Motion.snap, (done) => {
+      withSpring(max, { ...Motion.snap, velocity }, (done) => {
         if (done) scheduleOnRN(onDismiss);
       })
     );
@@ -82,15 +85,19 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
 
   const pan = usePanGesture({
     activeOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
-    onActivate: () => {
+    onActivate: (e) => {
       'worklet';
-      passed.set(false);
+      cancelAnimation(offset);
+      origin.set(offset.get());
+      activationY.set(e.translationY);
+      passed.set(offset.get() > travel.get() * Motion.swipeCommitFraction);
     },
     onUpdate: (e) => {
       'worklet';
       const max = travel.get();
       // Down follows the finger; up resists (the filler keeps the bottom covered).
-      offset.set(rubberBand(e.translationY, 0, max, Math.max(1, max), Motion.rubberBand));
+      const delta = e.translationY - activationY.get();
+      offset.set(dragFromVisible(origin.get(), delta, 0, max, Math.max(1, max), Motion.rubberBand));
       const past = offset.get() > max * Motion.swipeCommitFraction;
       if (past !== passed.get()) {
         passed.set(past);
@@ -101,9 +108,10 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
       'worklet';
       const max = travel.get();
       if (!e.canceled && sheetRelease(offset.get(), e.velocityY, max, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
-        closeTo(max);
+        closeTo(max, Math.max(0, e.velocityY));
       } else {
-        offset.set(withSpring(0, Motion.snap));
+        const velocity = e.canceled ? 0 : Math.min(0, e.velocityY);
+        offset.set(withSpring(0, { ...Motion.snap, velocity }));
         if (!e.canceled) scheduleOnRN(haptic, 'snap');
       }
     },

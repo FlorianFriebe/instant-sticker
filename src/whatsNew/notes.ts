@@ -675,4 +675,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Auf Tablets ist die Leiste zum Speichern jetzt mittig ausgerichtet.',
     ],
   },
+  {
+    id: 90,
+    date: '2026-12-14',
+    items: ['Beim erneuten Ziehen folgt das Menü dem Finger ohne Positionssprung.'],
+  },
 ];
