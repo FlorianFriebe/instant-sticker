@@ -719,4 +719,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vor dem Wiederherstellen wählst du je Pack: behalten, ersetzen oder weglassen.',
     ],
   },
+  {
+    id: 97,
+    date: '2026-12-14',
+    items: [
+      'Unter Packs gibt es jetzt „Alle Sticker“: alle Sticker an einem Ort mit Suche.',
+      'Filter für Favoriten, zuletzt benutzt, GIFs und Bilder.',
+      'Mehrere Sticker lange drücken und auf einmal in ein Pack kopieren.',
+    ],
+  },
 ];

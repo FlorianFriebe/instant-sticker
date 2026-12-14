@@ -34,6 +34,15 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `waSynced.ts` – Remembers which stickers each pack had when it last went to WhatsApp (app value "waSynced"), so the pack view can say "3 neue Sticker noch nicht drin" or "In…
 - `waSyncedMath.ts` – Which stickers of a pack WhatsApp already has: the app remembers the sticker files of each pack when it was last sent to WhatsApp, and compares them with the…
 
+### `src/components/AllStickers/`
+
+- `AllStickersBar.tsx` – Dark bar while stickers are selected in "Alle Sticker": Favorit, In Pack kopieren, Fertig.
+- `CopyPickSheet.tsx` – "In Pack kopieren" from "Alle Sticker": pick the pack of the same kind that gets copies.
+- `allStickers.ts` – All real stickers (no placeholders), newest first.
+- `index.tsx` – "Alle Sticker" in the Packs tab: every sticker of every pack in one grid, with search, favourites, recently opened and GIF / picture filters; long press sele…
+- `stickerMarks.ts` – Favourite and recently used stickers, kept as app values and shared by every screen that shows them.
+- `useAllStickers.ts` – State of "Alle Sticker": search, filter, selection, favourites and copying into another pack.
+
 ### `src/components/`
 
 - `BottomNav.tsx` – Dark pill with the two main tabs, floating over the content (no background strip).

@@ -19,7 +19,8 @@ import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
-import { GlassButton, SheetModal, Toast } from '../ui';
+import { GlassButton, SegmentedTabs, SheetModal, Toast } from '../ui';
+import { AllStickersView } from '../AllStickers';
 import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
 import { CreatePackSheet } from './CreatePackSheet';
 import { EmptyPacks } from './EmptyPacks';
@@ -125,6 +126,22 @@ export const PackListView: React.FC<PackListViewProps> = ({
   const [sharePackId, setSharePackId] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
+  /** #218: the pack cards or every sticker of every pack in one grid. */
+  const [view, setView] = useState<'packs' | 'stickers'>('packs');
+  const hasStickers = allPacks.some((p) => p.realStickerCount > 0);
+  const viewSwitch =
+    inCard || !hasStickers ? null : (
+      <SegmentedTabs
+        options={[
+          { value: 'packs' as const, label: 'Pack-Liste' },
+          { value: 'stickers' as const, label: 'Alle Sticker' },
+        ]}
+        value={view}
+        onChange={setView}
+        height={36}
+      />
+    );
+  const showStickers = view === 'stickers' && viewSwitch !== null;
   const menuPack = packs.find((p) => p.identifier === menuPackId) ?? null;
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
   const packShare = useShareSheet(sharePack);
@@ -220,6 +237,14 @@ export const PackListView: React.FC<PackListViewProps> = ({
           <EmptyPacks onCreate={state.openCreating} />
           <View style={styles.list}>{footer}</View>
         </View>
+      ) : showStickers ? (
+        <AllStickersView
+          packs={allPacks}
+          viewSwitch={viewSwitch}
+          onOpenSticker={state.openSticker}
+          onRefresh={onRefresh}
+          showToast={state.showToast}
+        />
       ) : (
         <GestureDetector gesture={dragSelect.gesture}>
           <ScrollView
@@ -242,6 +267,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               />
             }
           >
+            {viewSwitch}
             {inCard ? null : (
               <PackFilterBar
                 kind={kind}
