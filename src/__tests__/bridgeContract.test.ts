@@ -94,14 +94,16 @@ describe('native bridge contract', () => {
     expect(bare).toEqual([]);
   });
 
-  it('protects export preflight and maps cancellation separately from failures', () => {
+  it('protects export preflight and handles cancellation and storage errors separately', () => {
     const call = readFileSync(
       join(root, 'android/app/src/main/java/com/frieb/wasticker/bridge/StickerExportCall.kt'),
       'utf8'
     );
     expect(call).toMatch(/try \{\s*cancel\.check\(\)\s*if \(!hasRoom\(context\)\)/);
     expect(call).toMatch(/catch \(e: ExportCancelledException\) \{\s*promise\.reject\("EXPORT_CANCELLED"/);
-    expect(call).toMatch(/catch \(e: Throwable\) \{\s*promise\.reject\("CREATE_STICKER_ERR"/);
+    expect(call).toMatch(
+      /catch \(e: Throwable\) \{\s*if \(StorageUsage\.isNoSpace\(e, context\.filesDir\.usableSpace\)\) \{\s*promise\.reject\("STORAGE_LOW", STORAGE_LOW_MESSAGE, e\)\s*\} else \{\s*promise\.reject\("CREATE_STICKER_ERR"/
+    );
   });
 
   it('catches Throwable in the shared async helper', () => {
