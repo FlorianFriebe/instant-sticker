@@ -14,6 +14,7 @@ import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * Converts cropped images, GIFs, Animated WebPs, and MP4/WebM screen-recordings
@@ -201,12 +202,16 @@ object WebpStickerEngine {
     val decoded = MediaFrames.decodeOrientedBitmap(context, uri)
       ?: throw IllegalArgumentException("Bild konnte nicht geladen werden.")
     val count = TextAnimation.STILL_FRAMES
-    val frames = try {
-      (0 until count).map { i ->
+    val frames = ArrayList<Pair<Bitmap, Int>>(count)
+    try {
+      repeat(count) { i ->
         val frame = StickerFrameRenderer.renderCroppedStickerFrame(decoded, spec, i.toFloat() / count)
+        frames.add(frame to TextAnimation.STILL_FRAME_MS)
         onProgress.report(ExportProgress.cropFraction(i + 1, count), "crop", i + 1, count)
-        frame to TextAnimation.STILL_FRAME_MS
       }
+    } catch (failure: Throwable) {
+      frames.forEach { (frame, _) -> frame.recycle() }
+      throw failure
     } finally {
       if (!decoded.isRecycled) decoded.recycle()
     }
@@ -295,18 +300,22 @@ object WebpStickerEngine {
     }
 
     // Render all extracted frames to 512x512 cropped sticker bitmaps
-    val stickerFrames: List<Pair<Bitmap, Int>> = try {
-      normalizedSource.mapIndexed { i, (bmp, dur) ->
+    val stickerFrames = ArrayList<Pair<Bitmap, Int>>(normalizedSource.size)
+    try {
+      normalizedSource.forEachIndexed { i, (bmp, dur) ->
         val progress = i.toFloat() / normalizedSource.size
         val frame = StickerFrameRenderer.renderCroppedStickerFrame(bmp, spec, progress) to dur
+        stickerFrames.add(frame)
         onProgress.report(
           ExportProgress.cropFraction(i + 1, normalizedSource.size),
           "crop",
           i + 1,
           normalizedSource.size
         )
-        frame
       }
+    } catch (failure: Throwable) {
+      stickerFrames.forEach { (frame, _) -> frame.recycle() }
+      throw failure
     } finally {
       normalizedSource.forEach { (bmp, _) ->
         if (!bmp.isRecycled) bmp.recycle()
@@ -322,8 +331,6 @@ object WebpStickerEngine {
     playback: String?,
     onProgress: ExportProgress
   ): EncodedStickerOutput {
-    val previewCopy = stickerFrames.first().first.copy(Bitmap.Config.ARGB_8888, false)
-
     // Frames that look the same (GIF pauses, a recording repeating GIF frames) become one longer
     // frame: same look, fewer bytes, so more real motion fits under the limit.
     val samples = HashMap<Bitmap, IntArray>()
@@ -388,25 +395,26 @@ object WebpStickerEngine {
           i++
         }
       }
+
+      val finalBytes = chosenBytes
+        ?: throw IllegalStateException("Animierter Sticker konnte nicht kodiert werden.")
+      if (finalBytes.size > 500 * 1024) {
+        throw StickerTooLargeException(finalBytes.size)
+      }
+
+      return EncodedStickerOutput(
+        bytes = finalBytes,
+        previewBitmap = stickerFrames.first().first.copy(Bitmap.Config.ARGB_8888, false),
+        animated = true,
+        frameCount = chosenCount
+      )
     } finally {
       pool.shutdownNow()
-      stickerFrames.forEach { (bmp, _) ->
-        if (!bmp.isRecycled) bmp.recycle()
+      // Native compression can outlive interruption. Leave live inputs to GC on timeout.
+      if (pool.awaitTermination(1, TimeUnit.SECONDS)) {
+        stickerFrames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
       }
     }
-
-    val finalBytes = chosenBytes
-      ?: throw IllegalStateException("Animierter Sticker konnte nicht kodiert werden.")
-    if (finalBytes.size > 500 * 1024) {
-      throw StickerTooLargeException(finalBytes.size)
-    }
-
-    return EncodedStickerOutput(
-      bytes = finalBytes,
-      previewBitmap = previewCopy,
-      animated = true,
-      frameCount = chosenCount
-    )
   }
 
   /** 48×48 pixels spread over [bitmap] (every ~10 px), to tell whether two frames look alike. */
