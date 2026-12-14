@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, userEvent } from '@testing-library/reac
 import { Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PacksTab } from '../../components/PacksTab';
+import { StickerViewer } from '../../components/PacksTab/StickerViewer';
 import { WaStickerBridge } from '../../native/waSticker';
 import { ThemeProvider } from '../../ThemeContext';
 import type { StickerPackInfo } from '../../types';
@@ -60,6 +61,44 @@ async function renderTab(
 }
 
 describe('Packs tab', () => {
+  it('rebuilds the pager at the swiped sticker when the window narrows', async () => {
+    const window = Dimensions.get('window');
+    const display = Dimensions.get('screen');
+    const { stickers } = pack('a', 'Katzen', 4);
+    const noop = jest.fn<AnyFn>();
+    await render(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <StickerViewer
+            stickers={stickers}
+            fileName="a_0.webp"
+            onClose={noop}
+            onShare={noop}
+            onCopy={noop}
+            onEdit={noop}
+            onEditTags={noop}
+            onMakeTrayIcon={noop}
+            onDelete={noop}
+          />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    );
+    const pager = screen.getByTestId('sticker-pager');
+    await fireEvent(pager, 'momentumScrollEnd', {
+      nativeEvent: { contentOffset: { x: 2 * window.width, y: 0 } },
+    });
+    expect(screen.getByText('3 / 4')).toBeTruthy();
+    try {
+      await act(() => {
+        Dimensions.set({ window: { ...window, width: window.width / 2 }, screen: display });
+      });
+      expect(screen.getByText('3 / 4')).toBeTruthy();
+      expect(screen.getByTestId('sticker-pager')).not.toBe(pager);
+    } finally {
+      await act(() => { Dimensions.set({ window, screen: display }); });
+    }
+  });
+
   it('lists every pack by name', async () => {
     await renderTab([pack('a', 'Katzen', 5), pack('b', 'Memes', 12)]);
     expect(await screen.findByText('Katzen')).toBeTruthy();
