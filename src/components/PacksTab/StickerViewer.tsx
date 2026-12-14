@@ -69,9 +69,11 @@ function ViewerBody({
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
-  const [index, setIndex] = useState(start);
+  const [selected, setSelected] = useState(stickers[start]?.fileName);
+  const position = stickers.findIndex((s) => s.fileName === selected);
+  const index = position < 0 ? start : position;
   const offset = useSharedValue(0);
-  const current = stickers[Math.min(index, stickers.length - 1)];
+  const current = stickers[index];
   const size = Math.min(width - Space.xl * 2, MAX_STICKER);
   // U2: 0 = still in the tile, 1 = open. Closing runs it back to 0.
   const intro = useSharedValue(0);
@@ -188,19 +190,22 @@ function ViewerBody({
 
           <GestureDetector gesture={pan}>
             <Animated.View style={[styles.pager, pageStyle]} onLayout={onPagerLayout}>
+              {/* Rebuild pixel offsets at the current page when the window changes width. */}
               <FlatList
+                key={width}
+                testID="sticker-pager"
                 data={stickers}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
-                initialScrollIndex={start}
+                initialScrollIndex={index}
                 getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
                 keyExtractor={(s) => s.fileName}
                 onMomentumScrollEnd={(e) => {
                   const next = Math.round(e.nativeEvent.contentOffset.x / width);
-                  if (next !== index) {
+                  if (next !== index && stickers[next]) {
                     haptic('tick');
-                    setIndex(next);
+                    setSelected(stickers[next].fileName);
                   }
                 }}
                 renderItem={({ item }) => (

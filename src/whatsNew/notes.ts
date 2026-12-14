@@ -653,4 +653,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-14',
     items: ['Beim Ziehen bleiben verdeckte Packs und die Knöpfe auf den Karten außen vor.'],
   },
+  {
+    id: 87,
+    date: '2026-12-14',
+    items: ['Beim Drehen und Ã„ndern der FenstergrÃ¶ÃŸe bleibt derselbe Sticker im Blick.'],
+  },
 ];
