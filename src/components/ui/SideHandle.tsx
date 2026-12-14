@@ -8,13 +8,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector, useExclusiveGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import type { HandSide } from '../../app/handSide';
 import { haptic } from '../../motion';
 import { Motion, Radii, SideLayout, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
-import { foldDecision } from './sideHandleMath';
+import { foldDecision, trackSideFold } from './sideHandleMath';
 
 interface SideHandleProps {
   /** Side of the screen the panel is on (the handle sits on its inner edge). */
@@ -41,39 +41,61 @@ export const SideHandle: React.FC<SideHandleProps> = ({
 }) => {
   const { colors } = useTheme();
   const dx = useSharedValue(0);
+  const grabX = useSharedValue(0);
+  const grabDx = useSharedValue(0);
+  const grabOffset = useSharedValue(0);
   // Toward the middle of the screen is negative for a panel on the right.
   const inward = side === 'right' ? -1 : 1;
   const canFold = onToggle != null && offset != null && panelWidth > 0;
   const pan = usePanGesture({
     activeOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
+    onActivate: (e) => {
+      'worklet';
+      cancelAnimation(dx);
+      grabX.set(e.translationX);
+      grabDx.set(dx.get());
+      if (canFold && !folded) {
+        cancelAnimation(offset);
+        grabOffset.set(offset.get());
+      }
+    },
     onUpdate: (e) => {
       'worklet';
-      const toward = e.translationX * inward;
-      if (canFold && !folded && toward < 0) {
-        // The panel follows the finger toward the edge.
-        offset.set(Math.min(panelWidth, -toward));
+      const delta = e.translationX - grabX.get();
+      if (canFold && !folded) {
+        offset.set(trackSideFold(grabOffset.get(), delta * inward, panelWidth).offset);
         dx.set(0);
       } else {
-        dx.set(e.translationX);
+        dx.set(grabDx.get() + delta);
       }
     },
     onDeactivate: (e) => {
       'worklet';
-      const toward = e.translationX * inward;
-      const decision = foldDecision(toward, folded, canFold || onToggle != null, panelWidth, Motion.sideSwitch, Motion.sideCollapse);
+      const delta = e.translationX - grabX.get();
+      let toward = delta * inward;
+      if (canFold && !folded) {
+        const tracked = trackSideFold(grabOffset.get(), toward, panelWidth);
+        toward = tracked.inward - tracked.offset;
+      }
+      const decision = foldDecision(toward, folded, canFold || onToggle != null, panelWidth, Motion.sideSwitch, Motion.sideCollapse, e.canceled);
       if (decision === 'switch') {
         scheduleOnRN(haptic, 'snap');
         scheduleOnRN(onSwitch);
       } else if (decision === 'toggle' && onToggle) {
-        scheduleOnRN(haptic, 'snap');
         if (canFold && !folded) {
           // Slide the rest of the way out, then fold.
-          offset.set(withSpring(panelWidth, Motion.snap, () => scheduleOnRN(onToggle)));
+          offset.set(withSpring(panelWidth, { ...Motion.snap, velocity: Math.max(0, -e.velocityX * inward) }, (finished) => {
+            if (finished) {
+              scheduleOnRN(haptic, 'snap');
+              scheduleOnRN(onToggle);
+            }
+          }));
         } else {
+          scheduleOnRN(haptic, 'snap');
           scheduleOnRN(onToggle);
         }
       } else if (canFold) {
-        offset.set(withSpring(0, Motion.snap));
+        offset.set(withSpring(0, { ...Motion.snap, velocity: e.canceled ? 0 : Math.min(0, -e.velocityX * inward) }));
       }
       dx.set(withSpring(0, Motion.snap));
     },
@@ -83,7 +105,9 @@ export const SideHandle: React.FC<SideHandleProps> = ({
     onActivate: () => {
       'worklet';
       if (!onToggle) return;
-      if (canFold && !folded) offset.set(withSpring(panelWidth, Motion.snap, () => scheduleOnRN(onToggle)));
+      if (canFold && !folded) offset.set(withSpring(panelWidth, Motion.snap, (finished) => {
+        if (finished) scheduleOnRN(onToggle);
+      }));
       else scheduleOnRN(onToggle);
     },
   });

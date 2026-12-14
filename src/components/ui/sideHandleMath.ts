@@ -14,11 +14,23 @@ export function foldDecision(
   panelWidth: number,
   switchAt: number,
   collapseAt: number,
+  canceled = false,
 ): FoldDecision {
   'worklet';
+  if (canceled) return 'none';
   if (folded) return canToggle && toward > collapseAt ? 'toggle' : 'none';
   if (toward > switchAt) return 'switch';
   const foldAt = panelWidth > 0 ? panelWidth / 3 : collapseAt;
   if (canToggle && -toward > foldAt) return 'toggle';
   return 'none';
+}
+
+/** Continues the fold from the visible offset. Remaining inward motion can switch sides. */
+export function trackSideFold(origin: number, toward: number, width: number) {
+  'worklet';
+  const remaining = origin - toward;
+  return {
+    offset: Math.min(width, Math.max(0, remaining)),
+    inward: Math.max(0, -remaining),
+  };
 }
