@@ -169,6 +169,11 @@ Komponenten-Tests nutzen `@testing-library/react-native` (v14: `render` und `fir
 Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
 
 ## Claude-Werkzeuge
+
+- **Design Engineering für Codex und Claude:** Die projektlokalen Skills liegen spiegelgleich in
+  `.agents/skills/` und `.claude/skills/`. Auswahl, Version und Lizenz stehen in
+  [Design-Engineering.md](docs/Design-Engineering.md). Für Android gelten die
+  [Design-Regeln](docs/Design-Regeln.md) vor den Upstream-Beispielen.
 - **Skills** (`.claude/skills/`, gespiegelt nach `.agents/skills/`): `neue-native-funktion`, `editor-werkzeug`,
   `pr-fertig-machen`. Bei passenden Aufgaben laden.
 - **Hooks** (`.claude/settings.json`, Skripte in `scripts/claude-hooks/`): ESLint nach jeder Datei-Änderung,

@@ -41,13 +41,6 @@ object CacheJanitor {
     val size: Long,
   )
 
-  /** Scratch files older than [maxAgeMs] at [now]. */
-  fun staleScratch(
-    entries: List<Entry>,
-    now: Long,
-    maxAgeMs: Long = SCRATCH_MAX_AGE_MS,
-  ): List<Entry> = entries.filter { now - it.lastModified > maxAgeMs }
-
   /** Oldest thumbnails to delete so the rest fits into [maxBytes]. */
   fun thumbsOverBudget(
     entries: List<Entry>,
@@ -79,9 +72,7 @@ object CacheJanitor {
   ): Int {
     var removed = 0
     for (name in SCRATCH_DIRS) {
-      val stale = staleScratch(entriesOf(File(cacheDir, name)), now)
-      removed += delete(stale)
-      removeEmptyDirs(File(cacheDir, name))
+      removed += sweepScratch(File(cacheDir, name), now)
     }
     removed += delete(thumbsOverBudget(entriesOf(File(cacheDir, THUMBS_DIR))))
     removed += delete(thumbsOverBudget(entriesOf(File(cacheDir, STILL_THUMBS_DIR)), STILLS_MAX_BYTES))
@@ -99,11 +90,18 @@ object CacheJanitor {
 
   private fun delete(entries: List<Entry>): Int = entries.count { File(it.path).delete() }
 
-  private fun removeEmptyDirs(root: File) {
-    if (!root.isDirectory) return
-    root
-      .walkBottomUp()
-      .filter { it != root && it.isDirectory && it.list().isNullOrEmpty() }
-      .forEach { it.delete() }
+  private fun sweepScratch(root: File, now: Long): Int {
+    if (!root.isDirectory) return 0
+    // Visit children before parents so empty folders can go during the same walk.
+    return root.walkBottomUp().count { entry ->
+      when {
+        entry.isFile -> now - entry.lastModified() > SCRATCH_MAX_AGE_MS && entry.delete()
+        entry != root && entry.isDirectory -> {
+          entry.delete()
+          false
+        }
+        else -> false
+      }
+    }
   }
 }

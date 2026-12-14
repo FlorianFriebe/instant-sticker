@@ -1,6 +1,9 @@
 package com.frieb.wasticker.system
 
+import android.system.ErrnoException
+import android.system.OsConstants
 import java.io.File
+import java.io.IOException
 
 /**
  * "Speicherplatz" in the settings: how much the packs and the cache take, and emptying the cache.
@@ -15,6 +18,13 @@ object StorageUsage {
 
   /** True when [freeBytes] is too little to save a sticker safely. */
   fun isLow(freeBytes: Long): Boolean = freeBytes < LOW_SPACE_BYTES
+
+  /** Detects an exhausted volume even when the export passed the initial free-space check. */
+  fun isNoSpace(error: Throwable, freeBytes: Long): Boolean {
+    val errno = if (error is IOException) error.cause else error
+    return (errno is ErrnoException && errno.errno == OsConstants.ENOSPC) ||
+      (error is IOException && isLow(freeBytes))
+  }
 
   /**
    * Space is low: frees what can be made again without touching the sticker in progress.

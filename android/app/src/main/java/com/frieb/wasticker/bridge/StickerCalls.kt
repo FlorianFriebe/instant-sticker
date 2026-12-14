@@ -19,7 +19,6 @@ import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
 import com.frieb.wasticker.packs.addEncodedSticker
 import com.frieb.wasticker.render.ExportCancel
-import com.frieb.wasticker.render.ExportCancelledException
 import com.frieb.wasticker.render.ExportProgress
 import com.frieb.wasticker.render.StickerFonts
 import com.frieb.wasticker.render.StickerFrameRenderer
@@ -98,12 +97,6 @@ internal object StickerCalls {
     } finally {
       if (slow) StickerExportService.stop(context)
     }
-    // "Abbrechen" during the last frame: drop the result instead of saving it.
-    if (cancel.isRequested) {
-      if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
-      throw ExportCancelledException()
-    }
-
     val outcome = try {
       StickerPackStore.addEncodedSticker(
         context = context,
@@ -116,7 +109,8 @@ internal object StickerCalls {
           options.getString("replaceFileName")
         } else {
           null
-        }
+        },
+        beforeWrite = cancel::check
       )
     } finally {
       if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()

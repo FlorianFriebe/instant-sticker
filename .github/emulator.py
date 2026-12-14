@@ -12,11 +12,18 @@ def shell(*args):
     return subprocess.check_output(["adb", "shell", *map(str, args)], encoding="utf-8", timeout=20)
 
 
-def find(label, *, retry_skip=False):
+def find(label, *, retry_skip=False, prefix=False):
     start = time.monotonic()
     deadline = start + 45
     while time.monotonic() < deadline:
-        if "dumped" not in shell("uiautomator", "dump", "/sdcard/window.xml"):
+        try:
+            dumped = shell("uiautomator", "dump", "/sdcard/window.xml")
+        except subprocess.CalledProcessError as error:
+            if error.returncode != 137:
+                raise
+            time.sleep(1)
+            continue
+        if "dumped" not in dumped:
             time.sleep(1)
             continue
         root = ET.fromstring(shell("cat", "/sdcard/window.xml"))
@@ -24,7 +31,9 @@ def find(label, *, retry_skip=False):
         for node in root.iter("node"):
             if node.get("package") != PACKAGE:
                 continue
-            if label in (node.get("text"), node.get("content-desc"), node.get("class")):
+            fields = (node.get("text", ""), node.get("content-desc", ""), node.get("class", ""))
+            matches = any(field.startswith(label) for field in fields) if prefix else label in fields
+            if matches:
                 return node
             if node.get("content-desc") == "Überspringen" and node.get("clickable") == "true":
                 skip = node
@@ -36,9 +45,9 @@ def find(label, *, retry_skip=False):
     raise AssertionError(f"Missing app element: {label}")
 
 
-def center(node):
+def center(node, horizontal=0.5):
     left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
-    return (left + right) // 2, (top + bottom) // 2
+    return left + int((right - left) * horizontal), (top + bottom) // 2
 
 
 def tap(label):
@@ -58,17 +67,18 @@ def smoke():
     print("Smoke passed: pack navigation ready")
 
 
-def pack_gestures():
-    for name in ("Alpha", "Beta"):
-        tap("Neu erstellen")
-        tap("Neues Pack")
-        tap("android.widget.EditText")
-        shell("input", "text", name)
-        shell("input", "keyevent", "KEYCODE_BACK")  # Hide the soft keyboard.
-        tap("Anlegen")
-        find(f"Pack {name} öffnen")
+def create_pack(name):
+    tap("Neu erstellen")
+    tap("Neues Pack")
+    tap("android.widget.EditText")
+    shell("input", "text", name)
+    shell("input", "keyevent", "KEYCODE_BACK")  # Hide the soft keyboard.
+    tap("Anlegen")
+    find(f"Pack {name} öffnen")
 
-    cards = {name: center(find(f"Pack {name} öffnen")) for name in ("Alpha", "Beta")}
+
+def select_second_pack(names):
+    cards = {name: center(find(f"Pack {name} öffnen")) for name in names}
     first, second = sorted(cards, key=lambda name: cards[name][::-1])
     point = cards[second]
     print("Long press", second, point)
@@ -80,6 +90,13 @@ def pack_gestures():
     tap("Auswahl beenden")
     find(f"Pack {second} öffnen")
     print("Long press and selection cancellation passed")
+
+
+def pack_gestures():
+    names = ("Alpha", "Beta")
+    for name in names:
+        create_pack(name)
+    select_second_pack(names)
 
 
 if __name__ == "__main__":

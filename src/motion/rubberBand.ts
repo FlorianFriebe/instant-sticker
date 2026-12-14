@@ -18,12 +18,25 @@ export function rubberBand(value: number, min: number, max: number, dimension: n
 }
 
 /** Undo edge resistance before continuing a drag from the visible position. */
+export function dragFromVisible(
+  origin: number,
+  delta: number,
+  min: number,
+  max: number,
+  dimension: number,
+  factor: number,
+): number {
+  'worklet';
+  const edge = Math.max(min, Math.min(max, origin));
+  const over = origin - edge;
+  const raw = over === 0 ? origin : edge + over / (factor * (1 - Math.abs(over) / dimension));
+  return rubberBand(raw + delta, min, max, dimension, factor);
+}
+
+/** Continues the pager's drag in page units. */
 export function pagerDragPosition(origin: number, delta: number, count: number, factor: number): number {
   'worklet';
-  const edge = Math.max(0, Math.min(count - 1, origin));
-  const over = origin - edge;
-  const raw = over === 0 ? origin : edge + over / (factor * (1 - Math.abs(over)));
-  return rubberBand(raw + delta, 0, count - 1, 1, factor);
+  return dragFromVisible(origin, delta, 0, count - 1, 1, factor);
 }
 
 /**
