@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
-import { ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
+import { ArrowsClockwise, FilmStrip, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
@@ -15,7 +15,7 @@ import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
 import { edgeAtPlayhead, rangeLabel } from './trimMath';
 
-export type TrimTab = 'speed' | 'playback' | 'still';
+export type TrimTab = 'speed' | 'frames' | 'playback' | 'still';
 
 interface TrimToolsProps {
   durationMs: number;
@@ -44,6 +44,8 @@ interface TrimToolsProps {
   /** "Als Standbild": continue with the frame at this time as a photo. */
   onMakeStill: (atMs: number) => void;
   stillBusy: boolean;
+  /** "Frames": the frame strip (FramesPanel), built by the caller. */
+  framesPanel: React.ReactNode;
 }
 
 const ICON = 15;
@@ -60,7 +62,7 @@ const FPS_LABEL = '30 fps';
  * "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame),
  * a white playhead (hold it for frame by frame, let go for "Anfang | Ende"), a thin
  * smoothness line, the row play/pause · range · smoothness, then sub-tabs Tempo
- * (compact ruler 0.5–2×), Abspielen (loop, bounce, once; forwards or backwards) and Standbild (one frame as a static sticker).
+ * (compact ruler 0.5–2×), Frames (take single frames out or show them longer), Abspielen (loop, bounce, once; forwards or backwards) and Standbild (one frame as a static sticker).
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
@@ -114,6 +116,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
     </>
   );
   const parts: Record<TrimTab, React.ReactNode> = {
+    frames: p.framesPanel,
     still: (
             <ToolRows>
               <ToolRow label="Bild">
@@ -185,6 +188,8 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
     <>
       <SectionTitle>Tempo</SectionTitle>
       {parts.speed}
+      <SectionTitle>Frames</SectionTitle>
+      {parts.frames}
       <SectionTitle>Abspielen</SectionTitle>
       {parts.playback}
       <SectionTitle>Standbild</SectionTitle>
@@ -196,6 +201,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             height={36}
             options={[
               { value: 'speed', label: 'Tempo', icon: icon(Gauge) },
+              { value: 'frames', label: 'Frames', icon: icon(FilmStrip) },
               { value: 'playback', label: 'Abspielen', icon: icon(ArrowsClockwise) },
               { value: 'still', label: 'Standbild', icon: icon(ImageIcon) },
             ]}
@@ -228,6 +234,9 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
                 {parts.playback}
               </ToolCard>
             </ToolCardGrid>
+            <ToolCard title="Frames" icon={(c) => <FilmStrip size={ICON} color={c} weight="bold" />}>
+              {parts.frames}
+            </ToolCard>
             <ToolCard title="Standbild" icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}>
               {parts.still}
             </ToolCard>

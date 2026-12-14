@@ -7,6 +7,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
+import com.frieb.wasticker.render.FrameEdits
 import com.frieb.wasticker.render.ImageLayers
 import com.frieb.wasticker.render.LookOp
 import com.frieb.wasticker.render.MemeTextBox
@@ -149,6 +150,7 @@ internal class TrimOptions(
   val speed: Float,
   val playback: String?,
   val reverse: Boolean,
+  val edits: FrameEdits,
 )
 
 internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
@@ -157,7 +159,15 @@ internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
   speed = if (hasKey("speedMultiplier")) getDouble("speedMultiplier").toFloat() else 1.0f,
   playback = optString("playback"),
   reverse = optBool("reverse", false),
+  edits = FrameEdits(drops = optTimes("frameDrops"), holds = optTimes("frameHolds")),
 )
+
+/** Frame start times (ms) of "Trimmen → Frames"; empty when missing. */
+private fun ReadableMap.optTimes(key: String): Set<Long> {
+  if (!hasKey(key) || isNull(key)) return emptySet()
+  val arr = getArray(key) ?: return emptySet()
+  return (0 until arr.size()).map { arr.getDouble(it).toLong() }.toSet()
+}
 
 internal fun ReadableArray.toStringList(): List<String> =
   (0 until size()).mapNotNull { getString(it) }

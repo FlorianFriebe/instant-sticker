@@ -280,6 +280,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** "Trimmen → Frames": every frame of the range with its start time and a small picture. */
+  @ReactMethod
+  fun getFrameStrip(uriString: String, kind: String, startMs: Double, endMs: Double, promise: Promise) {
+    analysis.runAsync(promise, "FRAMES_ERR") {
+      StickerCalls.getFrameStrip(reactContext, uriString, kind, startMs.toLong(), endMs.toLong())
+    }
+  }
+
   @ReactMethod
   fun createAndAddSticker(options: ReadableMap, promise: Promise) {
     ExportCancel.current.reset()

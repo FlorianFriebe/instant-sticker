@@ -223,6 +223,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/trim/`
 
 - `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
+- `FramesPanel.tsx` – "Trimmen → Frames": every frame of the range as a small picture.
 - `SmoothnessBar.tsx` – How smooth the trimmed clip will be saved: a thin colour line under the strip and a dot with one word.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
@@ -230,11 +231,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
 - `TrimTools.tsx` – "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame), a white playhead (hold it for frame by frame, let go for "Anfang | End…
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
+- `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
 - `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).
 - `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
 - `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim handles to…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
+- `useFrameEdits.ts` – State of "Trimmen → Frames": frames taken out and frames shown longer, by start time (ms).
+- `useFrameStrip.ts` – Frames of [startMs, endMs] (null while loading); empty when they cannot be read.
 
 ### `src/components/EditorScreen/wide/`
 
@@ -543,6 +547,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ColorSampler.kt` – Editor pipette: the colour of a photo at a point, averaged over a few pixels so a single noisy pixel does not decide.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
 - `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.
+- `FrameStrip.kt` – Frame strip of "Trimmen → Frames": every frame the sticker will be made from, read exactly as the export reads it, each as a small picture with its start tim…
 - `GalleryMediaQuery.kt` – Paged MediaStore query behind the in-app gallery (filters: all, screenshots, animated, favorites).
 - `GalleryThumbnails.kt` – Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once as JPEG in the cache, so the grid never decodes full camera photos.
 - `LoopDetector.kt` – "Start und Ende erkennen": reads a screen recording in the GIF's area and finds one clean run of the loop (see [LoopFinder] for the math).
@@ -596,6 +601,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ExportCancel.kt` – One cancel switch for the running sticker export ("Abbrechen" in the app or in the notification).
 - `ExportProgress.kt` – Progress of an animated export, for the ring in "Sticker wird erstellt".
 - `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
+- `FrameEdits.kt` – "Trimmen → Frames": single frames taken out or shown twice as long.
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
 - `GifPalette.kt` – The 256 colours of a shared GIF, chosen for that sticker (median cut over all its frames) instead of one fixed palette, plus how each pixel maps to them.
 - `ImageLayers.kt` – "Text → Sticker" with a picture: a photo from the gallery or one of the user's own stickers placed on the sticker like an emoji.

@@ -5,6 +5,9 @@ import { FrameCutoutTools } from './cutout/FrameCutoutTools';
 import { LayerPanel } from './text/LayerPanel';
 import { LookTools } from './look/LookTools';
 import { TrimTools } from './trim/TrimTools';
+import { FramesPanel } from './trim/FramesPanel';
+import { useFrameStrip } from './trim/useFrameStrip';
+import { useStackedTabs, useToolCards } from '../ui/controlSize';
 import { useCornerOwn } from './crop/useCornerOwn';
 import type { EditorSettings } from './useEditorSettings';
 
@@ -112,8 +115,30 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           canPlay={media.kind === 'video'}
           onMakeStill={s.makeStill}
           stillBusy={s.orienting}
+          framesPanel={<TrimFrames s={s} media={media} />}
         />
       )}
     </>
+  );
+}
+
+/** "Trimmen → Frames": reads the frames while that tab is open; a chosen frame parks the video there. */
+function TrimFrames({ s, media }: { s: EditorSettings; media: LoadedMedia }) {
+  // Without sub-tabs (tablet) the frames are always on screen.
+  const stacked = useStackedTabs();
+  const cards = useToolCards();
+  const shown = s.trimTab === 'frames' || stacked || cards;
+  const frames = useFrameStrip(media.uri, media.kind, s.trimStartMs, s.trimEndMs, shown);
+  return (
+    <FramesPanel
+      frames={frames}
+      drops={s.frameEdits.drops}
+      holds={s.frameEdits.holds}
+      onToggleDrop={s.frameEdits.toggleDrop}
+      onToggleHold={s.frameEdits.toggleHold}
+      onShow={(atMs) => {
+        if (media.kind === 'video') s.setParkedMs(atMs);
+      }}
+    />
   );
 }

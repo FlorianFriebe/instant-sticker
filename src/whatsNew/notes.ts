@@ -741,4 +741,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-14',
     items: ['GIFs und Videos laufen auf Wunsch rückwärts: Trimmen → Abspielen → Richtung.'],
   },
+  {
+    id: 100,
+    date: '2026-12-14',
+    items: [
+      'Neu unter Trimmen: „Frames“ zeigt jedes Bild einzeln.',
+      'Einzelne Bilder rausnehmen („Weg“) oder doppelt so lang zeigen („Länger“).',
+    ],
+  },
 ];

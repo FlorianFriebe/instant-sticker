@@ -14,6 +14,7 @@ import type {
   NormalizedCrop,
   SmartCropResult,
   StickerStyleConfig,
+  StripFrame,
   SubjectCutoutResult,
 } from '../../types';
 import { NativeWaSticker, requireNative, type NativeStickerJob } from './nativeModule';
@@ -40,6 +41,8 @@ function stickerJob(input: StickerJobInput): NativeStickerJob {
     speedMultiplier: input.speedMultiplier,
     playback: input.playback,
     reverse: input.reverse === true,
+    frameDrops: input.frameDrops ?? [],
+    frameHolds: input.frameHolds ?? [],
   };
 }
 
@@ -159,7 +162,15 @@ export const mediaBridge = {
       speedMultiplier: cfg.speedMultiplier,
       playback: cfg.playback,
       reverse: cfg.reverse === true,
+      frameDrops: cfg.frameDrops ?? [],
+      frameHolds: cfg.frameHolds ?? [],
     });
+  },
+
+  /** "Trimmen → Frames": every frame of the range; empty outside Android or when unreadable. */
+  async getFrameStrip(uri: string, kind: string, startMs: number, endMs: number): Promise<StripFrame[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getFrameStrip(uri, kind, Math.round(startMs), Math.round(endMs));
   },
 
   async getTimelineThumbnails(

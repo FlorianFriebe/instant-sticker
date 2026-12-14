@@ -21,6 +21,7 @@ import type {
   SmartCropResult,
   StickerPackInfo,
   TrashItem,
+  StripFrame,
   SubjectCutoutResult,
 } from '../../types';
 import type { NativeMemeText, NativeStyleOptions } from './nativeStyle';
@@ -42,6 +43,8 @@ export type NativeStickerJob = {
   speedMultiplier: number;
   playback: string;
   reverse: boolean;
+  frameDrops: number[];
+  frameHolds: number[];
 };
 
 export interface NativeWaStickerModuleType {
@@ -87,7 +90,10 @@ export interface NativeWaStickerModuleType {
     speedMultiplier: number;
     playback: string;
     reverse: boolean;
+    frameDrops: number[];
+    frameHolds: number[];
   }): Promise<PreviewRenderResult>;
+  getFrameStrip(uri: string, kind: string, startMs: number, endMs: number): Promise<StripFrame[]>;
   getTimelineThumbnails(
     uri: string,
     kind: string,
