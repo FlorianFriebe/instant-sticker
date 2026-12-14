@@ -706,4 +706,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Lässt sich eine geteilte Datei nicht öffnen, sagt dir die App jetzt warum.',
     ],
   },
+  {
+    id: 95,
+    date: '2026-12-14',
+    items: ['Empfangene Packs, die WhatsApp ablehnen würde, erklärt die App vorher genau.'],
+  },
 ];

@@ -560,6 +560,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerStillCache.kt` – Caches static first-frame WebP stills for animated stickers under the app cache directory so pack overview cards, the sort tray, and paused animated packs ne…
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).
+- `WhatsAppStickerRules.kt` – WhatsApp's limits for one sticker and a pack's tray icon, read from the file bytes alone.
 - `WhatsAppWhitelistCheck.kt` – Asks WhatsApp (and WhatsApp Business) whether a pack is already added.
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/sync/`
