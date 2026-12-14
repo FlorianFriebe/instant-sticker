@@ -690,4 +690,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-14',
     items: ['Der seitliche Werkzeuggriff folgt beim erneuten Ziehen dem Finger.'],
   },
+  {
+    id: 93,
+    date: '2026-12-14',
+    items: ['Die Statussymbole sind auch in der hellen Vorschau gut lesbar.'],
+  },
 ];

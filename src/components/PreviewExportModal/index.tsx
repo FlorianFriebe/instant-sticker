@@ -4,7 +4,7 @@ import { Platform, Pressable, StatusBar, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { CaretLeft, House } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { DarkColors, Fonts, FontSize, Space } from '../../theme';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
@@ -113,7 +113,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   whatsAppMissing,
   onCloseWhatsAppMissing,
 }) => {
-  const { colors } = useTheme();
+  const { colors, isDark } = useTheme();
   const [creatingPack, setCreatingPack] = useState(false);
   const [newPackName, setNewPackName] = useState('');
   const [confirmDiscard, setConfirmDiscard] = useState(false);
@@ -136,6 +136,10 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     if (saving) setCountBefore(packs.find((p) => p.identifier === selectedPackId)?.realStickerCount ?? 0);
   }
   const countAfter = Math.min(MAX_STICKERS_PER_PACK, countBefore + 1);
+  // The Android preview window inherits the editor's light status bar icons.
+  const statusBarBackdrop = !isDark && STATUS_BAR_INSET > 0
+    ? <View pointerEvents="none" style={styles.statusBarBackdrop} />
+    : null;
 
   const handleCreate = () => {
     const clean = newPackName.trim();
@@ -149,7 +153,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     // Same Modal element as below, so React keeps the window and only drops its content.
     return (
       <PageModal visible={visible}>
-        <View style={[styles.root, { backgroundColor: colors.bg }]} />
+        <View style={[styles.root, { backgroundColor: colors.bg }]}>{statusBarBackdrop}</View>
       </PageModal>
     );
   }
@@ -163,6 +167,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     >
       <SafeAreaProvider>
         <GestureHandlerRootView style={[styles.root, { backgroundColor: colors.bg }]}>
+          {statusBarBackdrop}
           <View style={styles.header}>
             <GlassButton
               icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
@@ -281,6 +286,14 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  statusBarBackdrop: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: STATUS_BAR_INSET,
+    backgroundColor: DarkColors.bg,
   },
   header: {
     flexDirection: 'row',

@@ -23,7 +23,7 @@ prüft zusätzlich den Wechsel zwischen Layouts in derselben Sitzung.
 
 | Priorität | Beobachtung und nächste Prüfung |
 | --- | --- |
-| Hoch | In der hellen Vorschau stehen weiße Statussymbole auf Hellgrau. `App.tsx` wählt bei geöffnetem Editor helle Symbole. `src/components/PreviewExportModal/index.tsx` verwendet im eigenen Fenster die Hintergrundfarbe des Themes. Statusleistenkontrast und Rückkehr in den Editor auf Android in beiden Themes prüfen. |
+| Hoch · in Welle 02 korrigiert | In der hellen Vorschau standen weiße Statussymbole auf Hellgrau. Die Vorschau verwendet jetzt unter den Symbolen denselben dunklen Hintergrund wie die Statusleiste des Editors. |
 | Mittel | Der primäre Editor-Knopf heißt auf dem Handy „Fertig“ und auf dem Tablet „Weiter“. Beide öffnen die Vorschau. Die Doku spricht von „Weiter“. Beschriftung mit `EditorTopBar`, `SheetActions` und `SidePanel` abgleichen, bevor sich der Bedienablauf ändert. |
 | Mittel | Der Accessibility-Baum enthielt nach „Zum Pack“ zeitweise die Überschrift „Packs“ hinter der Detailansicht zusätzlich zum Tab. Mit TalkBack prüfen, ob der Fokus nach dem Übergang ausschließlich im sichtbaren Bereich und in der Navigation bleibt. |
 | Mittel | Auf dem Handy reicht die letzte Werkzeugreihe im Texteditor bis an die Unterkante. Die Wörter blieben lesbar. Die Unterkante der Knöpfe war im Screenshot abgeschnitten. Mit großer Schrift und schmalem geteiltem Fenster prüfen. Die feste Werkzeughöhe gehört zur Designvorgabe. |
@@ -45,6 +45,13 @@ Verzeichnissen `instant-sticker-wave01-phone/screens` und
 gelten die Freigaberegeln aus [Design-Regeln.md](Design-Regeln.md).
 Vorher/Nachher-Nachweise sind bei einem Umsetzungsvorschlag am gleichen
 Profil, Fenster, Inhalt und Theme aufzunehmen.
+
+Für den Statusleistenkontrast wurde dieselbe Textbearbeitung auf dem
+Handy-Emulator (Android 14, 1080 × 2400 px, helles Theme) vor und nach
+Installation der korrigierten Test-APK geöffnet. Der berechnete Kontrast
+für weiße Symbole stieg am gemessenen Hintergrund von rund 1,2:1 auf
+18,4:1. Die Bildpaare `preview-before.png` und `preview-after.png` liegen
+lokal unter `%TEMP%/wave02-visual`.
 
 ## Offene Prüfungen
 
