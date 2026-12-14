@@ -305,15 +305,18 @@ object StickerGeometry {
   const val PLAYBACK_ONCE = "once"
 
   /**
-   * Frame order for [playback]: "bounce" plays forward and then backward (without repeating the
-   * first and last frame, so the loop has no stutter); everything else keeps [frames].
+   * Frame order for [playback]: [reverse] ("Rückwärts") turns [frames] round first; "bounce" then
+   * plays forward and backward (without repeating the first and last frame, so the loop has no
+   * stutter); everything else keeps the order.
    */
-  fun <T> playbackFrames(frames: List<T>, playback: String?): List<T> =
-    if (playback == PLAYBACK_BOUNCE && frames.size > 2) {
-      frames + frames.subList(1, frames.size - 1).asReversed()
+  fun <T> playbackFrames(frames: List<T>, playback: String?, reverse: Boolean = false): List<T> {
+    val ordered = if (reverse) frames.asReversed() else frames
+    return if (playback == PLAYBACK_BOUNCE && ordered.size > 2) {
+      ordered + ordered.subList(1, ordered.size - 1).asReversed()
     } else {
-      frames
+      ordered
     }
+  }
 
   /** Loop count of the animated WebP: 1 plays once, 0 repeats forever. */
   fun loopCountFor(playback: String?): Int = if (playback == PLAYBACK_ONCE) 1 else 0

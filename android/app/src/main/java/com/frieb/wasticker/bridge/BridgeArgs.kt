@@ -142,14 +142,21 @@ internal fun ReadableMap.paintStrokes(): List<PaintStroke> {
   }
 }
 
-/** Trim range, speed and playback mode of an animated sticker. */
-internal class TrimOptions(val startMs: Long, val endMs: Long, val speed: Float, val playback: String?)
+/** Trim range, speed, playback mode and direction ("Rückwärts") of an animated sticker. */
+internal class TrimOptions(
+  val startMs: Long,
+  val endMs: Long,
+  val speed: Float,
+  val playback: String?,
+  val reverse: Boolean,
+)
 
 internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
   startMs = if (hasKey("trimStartMs")) getDouble("trimStartMs").toLong() else 0L,
   endMs = if (hasKey("trimEndMs")) getDouble("trimEndMs").toLong() else 5000L,
   speed = if (hasKey("speedMultiplier")) getDouble("speedMultiplier").toFloat() else 1.0f,
-  playback = optString("playback")
+  playback = optString("playback"),
+  reverse = optBool("reverse", false),
 )
 
 internal fun ReadableArray.toStringList(): List<String> =

@@ -101,6 +101,8 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onSelectSpeed={s.setSpeedMultiplier}
           playback={s.playback}
           onSelectPlayback={s.setPlayback}
+          reverse={s.reverse}
+          onSelectReverse={s.setReverse}
           tab={s.trimTab}
           onSelectTab={s.setTrimTab}
           fine={s.trimFine}

@@ -29,6 +29,9 @@ interface TrimToolsProps {
   onSelectSpeed: (speed: number) => void;
   playback: Playback;
   onSelectPlayback: (playback: Playback) => void;
+  /** "Rückwärts": the frames run backwards. */
+  reverse: boolean;
+  onSelectReverse: (reverse: boolean) => void;
   tab: TrimTab;
   onSelectTab: (tab: TrimTab) => void;
   fine: TrimEdge | null;
@@ -44,6 +47,12 @@ interface TrimToolsProps {
 }
 
 const ICON = 15;
+
+/** Card value of "Abspielen", e.g. "Schleife · rückwärts". */
+const playbackLabel = (playback: Playback, reverse: boolean) => {
+  const label = PLAYBACK_OPTIONS.find((o) => o.value === playback)?.label ?? '';
+  return reverse ? `${label} · rückwärts` : label;
+};
 /** Frame rate of "Bild für Bild" (trimMath.FRAME_MS). */
 const FPS_LABEL = '30 fps';
 
@@ -51,7 +60,7 @@ const FPS_LABEL = '30 fps';
  * "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame),
  * a white playhead (hold it for frame by frame, let go for "Anfang | Ende"), a thin
  * smoothness line, the row play/pause · range · smoothness, then sub-tabs Tempo
- * (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (one frame as a static sticker).
+ * (compact ruler 0.5–2×), Abspielen (loop, bounce, once; forwards or backwards) and Standbild (one frame as a static sticker).
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
@@ -147,6 +156,10 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
                   />
                 ))}
               </ToolRow>
+              <ToolRow label="Richtung">
+                <EditorButton label="Vorwärts" selected={!p.reverse} onPress={() => p.onSelectReverse(false)} />
+                <EditorButton label="Rückwärts" selected={p.reverse} onPress={() => p.onSelectReverse(true)} />
+              </ToolRow>
             </ToolRows>
     ),
   };
@@ -209,7 +222,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
               </ToolCard>
               <ToolCard
                 title="Abspielen"
-                value={PLAYBACK_OPTIONS.find((o) => o.value === p.playback)?.label}
+                value={playbackLabel(p.playback, p.reverse)}
                 icon={(c) => <ArrowsClockwise size={ICON} color={c} weight="bold" />}
               >
                 {parts.playback}

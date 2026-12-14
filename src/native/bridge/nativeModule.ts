@@ -41,6 +41,7 @@ export type NativeStickerJob = {
   trimEndMs: number;
   speedMultiplier: number;
   playback: string;
+  reverse: boolean;
 };
 
 export interface NativeWaStickerModuleType {
@@ -85,6 +86,7 @@ export interface NativeWaStickerModuleType {
     trimEndMs: number;
     speedMultiplier: number;
     playback: string;
+    reverse: boolean;
   }): Promise<PreviewRenderResult>;
   getTimelineThumbnails(
     uri: string,

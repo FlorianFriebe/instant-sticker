@@ -736,4 +736,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Eine orange Linie zeigt, woran es einrastet. Mit zwei Fingern rastet nichts.',
     ],
   },
+  {
+    id: 99,
+    date: '2026-12-14',
+    items: ['GIFs und Videos laufen auf Wunsch rückwärts: Trimmen → Abspielen → Richtung.'],
+  },
 ];

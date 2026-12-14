@@ -224,6 +224,8 @@ export interface StickerStyleConfig {
   speedMultiplier: number;
   /** Animated stickers: repeat, forward-then-backward, or play once. */
   playback: Playback;
+  /** "Rückwärts": the frames run backwards (before `playback` is applied). Missing = forwards. */
+  reverse?: boolean;
 }
 
 export interface CreateStickerInput extends StickerStyleConfig {

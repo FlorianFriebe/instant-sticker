@@ -48,7 +48,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BottomNav.tsx` – Dark pill with the two main tabs, floating over the content (no background strip).
 - `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs.
-- `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce (backwards by seeking in the player's scrubbing mode along a clock of its own, …
+- `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce or once (holds the last frame, then starts again so it can be watched again), f…
 - `SettingsRow.tsx` – One row in a settings card: icon tile, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.

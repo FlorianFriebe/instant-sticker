@@ -178,6 +178,8 @@ class StickerGeometryTest {
     assertEquals(listOf(1, 2, 3), StickerGeometry.playbackFrames(listOf(1, 2, 3), "once"))
     assertEquals(listOf(1, 2, 3), StickerGeometry.playbackFrames(listOf(1, 2, 3), null))
     assertEquals(listOf(1, 2), StickerGeometry.playbackFrames(listOf(1, 2), "bounce"))
+    assertEquals(listOf(3, 2, 1), StickerGeometry.playbackFrames(listOf(1, 2, 3), "loop", reverse = true))
+    assertEquals(listOf(4, 3, 2, 1, 2, 3), StickerGeometry.playbackFrames(listOf(1, 2, 3, 4), "bounce", reverse = true))
   }
 
   @Test

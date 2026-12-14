@@ -11,6 +11,8 @@ interface LoopingVideoPreviewProps {
   speedMultiplier?: number;
   /** "Immer wieder", "Hin und her" or "Einmal", as the sticker will play. */
   playback?: Playback;
+  /** "Rückwärts": every run goes from the end to the start. */
+  reverse?: boolean;
   /** Pause while preview modal is open; auto-resumes when returning to editor */
   paused?: boolean;
   /** When non-null (handle held, playhead dragged or parked), pause and show this time. */
@@ -29,9 +31,9 @@ const TICK_MS = 33;
 
 /**
  * Video of the trimmed range, played the way the sticker will run: loop,
- * bounce (backwards by seeking in the player's scrubbing mode along a clock of its
- * own, because the player cannot play in reverse and reports seeks late) or once
- * (holds the last frame, then starts again so it can be watched again).
+ * bounce or once (holds the last frame, then starts again so it can be watched again),
+ * forwards or backwards. Backward runs seek in the player's scrubbing mode along a clock of
+ * its own, because the player cannot play in reverse and reports seeks late.
  */
 export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   uri,
@@ -39,6 +41,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   endMs,
   speedMultiplier = 1,
   playback = 'loop',
+  reverse = false,
   paused = false,
   scrubMs = null,
   onProgressMs,
@@ -103,27 +106,33 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       player.scrubbingModeOptions = { scrubbingModeEnabled: on };
     };
 
-    const restart = () => {
+    const forward = () => {
       if (phase === 'backward') scrubbing(false);
       phase = 'forward';
       player.currentTime = startSec;
       player.play();
     };
+    const backward = (from: number) => {
+      player.pause();
+      phase = 'backward';
+      backStartedAt = Date.now();
+      backFrom = from;
+      scrubbing(true);
+    };
+    const hold = () => {
+      player.pause();
+      phase = 'hold';
+      holdUntil = Date.now() + Motion.playbackHoldMs;
+    };
+    /** A new run: from the start, or from the end when it plays backwards. */
+    const restart = () => (reverse ? backward(endSec) : forward());
 
-    const atEnd = () => {
-      if (playback === 'loop') {
-        restart();
-      } else if (playback === 'once') {
-        player.pause();
-        phase = 'hold';
-        holdUntil = Date.now() + Motion.playbackHoldMs;
-      } else {
-        player.pause();
-        phase = 'backward';
-        backStartedAt = Date.now();
-        backFrom = Math.min(player.currentTime, endSec);
-        scrubbing(true);
-      }
+    // The run in the sticker's own direction ended: repeat, hold, or turn round.
+    const runEnded = (at: number) => {
+      if (playback === 'loop') restart();
+      else if (playback === 'once') hold();
+      else if (reverse) forward();
+      else backward(at);
     };
 
     const tick = () => {
@@ -132,7 +141,8 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
           // Own clock: the player's time trails the seeks, so stepping from it stutters.
           const next = backFrom - ((Date.now() - backStartedAt) / 1000) * speedMultiplier;
           if (next <= startSec) {
-            restart();
+            if (reverse) runEnded(startSec);
+            else restart();
           } else {
             onProgressMs?.(next * 1000);
             player.currentTime = next;
@@ -146,18 +156,22 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         } else if (t < startSec - 0.12) {
           restart();
         } else if (t >= endSec - 0.03) {
-          atEnd();
+          atForwardEnd();
         }
       } catch {
         // ignore transient seek before ready
       }
     };
+    // Forwards is the sticker's own run, or (backwards + bounce) the way back.
+    const atForwardEnd = () => (reverse ? restart() : runEnded(Math.min(player.currentTime, endSec)));
+
+    if (reverse) restart();
 
     const timeSub = player.addListener('timeUpdate', () => {
       if (phase === 'forward') tick();
     });
     const endSub = player.addListener('playToEnd', () => {
-      if (phase === 'forward') atEnd();
+      if (phase === 'forward') atForwardEnd();
     });
     const guard = setInterval(tick, TICK_MS);
 
@@ -173,7 +187,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         }
       }
     };
-  }, [player, startMs, endMs, paused, scrubMs, onProgressMs, playback, speedMultiplier]);
+  }, [player, startMs, endMs, paused, scrubMs, onProgressMs, playback, reverse, speedMultiplier]);
 
   return (
     <View

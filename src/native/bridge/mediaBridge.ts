@@ -39,6 +39,7 @@ function stickerJob(input: StickerJobInput): NativeStickerJob {
     trimEndMs: Math.round(input.trimEndMs),
     speedMultiplier: input.speedMultiplier,
     playback: input.playback,
+    reverse: input.reverse === true,
   };
 }
 
@@ -157,6 +158,7 @@ export const mediaBridge = {
       trimEndMs: Math.round(cfg.trimEndMs),
       speedMultiplier: cfg.speedMultiplier,
       playback: cfg.playback,
+      reverse: cfg.reverse === true,
     });
   },
 

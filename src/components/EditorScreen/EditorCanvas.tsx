@@ -128,6 +128,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                     endMs={s.trimEndMs}
                     speedMultiplier={s.speedMultiplier}
                     playback={s.playback}
+                    reverse={s.reverse}
                     paused={paused}
                     scrubMs={s.scrubMs ?? s.parkedMs}
                     onProgressMs={s.setPlayheadMs}

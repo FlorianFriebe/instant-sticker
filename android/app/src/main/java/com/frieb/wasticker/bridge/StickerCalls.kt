@@ -168,6 +168,7 @@ internal object StickerCalls {
         trimEndMs = trim.endMs,
         speedMultiplier = trim.speed,
         playback = trim.playback,
+        reverse = trim.reverse,
         onProgress = onProgress
       )
     } else if (spec.hasTextAnimation) {
@@ -176,6 +177,7 @@ internal object StickerCalls {
         uri = uri,
         spec = spec,
         playback = trim.playback,
+        reverse = trim.reverse,
         onProgress = onProgress
       )
     } else {
@@ -202,6 +204,7 @@ internal object StickerCalls {
       trimEndMs = trim.endMs,
       speedMultiplier = trim.speed,
       playback = trim.playback,
+      reverse = trim.reverse,
       onProgress = onProgress
     )
     val arr = Arguments.createArray()

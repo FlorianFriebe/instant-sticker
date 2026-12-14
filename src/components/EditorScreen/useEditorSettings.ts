@@ -77,6 +77,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   );
   const [speedMultiplier, setSpeedMultiplier] = useState(restoredStyle?.speedMultiplier ?? 1);
   const [playback, setPlayback] = useState<Playback>(restoredStyle?.playback ?? 'loop');
+  const [reverse, setReverse] = useState(restoredStyle?.reverse === true);
   /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
   const [trimTab, setTrimTab] = useState<TrimTab>('speed');
   const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
@@ -235,6 +236,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       trimEndMs,
       speedMultiplier,
       playback,
+      reverse,
     },
     (v) => {
       setCrop(v.crop);
@@ -249,6 +251,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setTrimEndMs(v.trimEndMs);
       setSpeedMultiplier(v.speedMultiplier);
       setPlayback(v.playback);
+      setReverse(v.reverse);
     },
     autoCropDone
   );
@@ -290,6 +293,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     trimEndMs,
     speedMultiplier,
     playback,
+    reverse,
   };
 
   const draft: EditorDraftSettings = {
@@ -360,6 +364,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setSpeedMultiplier,
     playback,
     setPlayback,
+    reverse,
+    setReverse,
     trimTab,
     setTrimTab,
     trimFine,
