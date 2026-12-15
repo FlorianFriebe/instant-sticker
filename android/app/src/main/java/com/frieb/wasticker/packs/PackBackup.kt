@@ -8,6 +8,8 @@ import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
+import java.security.DigestInputStream
+import java.security.MessageDigest
 import java.util.zip.ZipEntry
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
@@ -24,6 +26,12 @@ object PackBackup {
   /** Format 2 adds [SETTINGS]; format 1 files (packs only) are still read. */
   const val FORMAT_VERSION = 2
   const val SETTINGS = "settings.json"
+
+  /**
+   * Last entry: SHA-256 of every other entry. Its presence also proves the file was written to
+   * the end. Older backups have none and are read as before; older apps ignore it.
+   */
+  const val CHECKSUMS = "checksums.json"
   const val MAX_PACKS = 200
   private const val PROJECT_FORMAT = 3
   private const val PROJECTS = "projects/"
@@ -37,6 +45,7 @@ object PackBackup {
   /** One pack file: 30 stickers of up to 1 MB plus tray and manifest. */
   private const val MAX_PACK_BYTES = (PackArchive.MAX_STICKERS + 2) * PackArchive.MAX_FILE_BYTES
   private const val MAX_INDEX_BYTES = 64_000
+  private const val MAX_CHECKSUM_BYTES = 4_000_000
 
   class InvalidBackupException(message: String) : IllegalArgumentException(message)
 
@@ -53,8 +62,15 @@ object PackBackup {
     require(packs.isNotEmpty()) { "Es gibt noch keine Packs mit Stickern." }
     require(packs.size <= MAX_PACKS) { "Die Sicherung darf höchstens $MAX_PACKS Packs enthalten." }
     val names = packs.indices.map { "pack_${(it + 1).toString().padStart(3, '0')}.stickerpack.zip" }
+    val sums = JSONObject()
     ZipOutputStream(out).use { zip ->
-      zip.putNextEntry(ZipEntry(INDEX))
+      fun put(name: String, bytes: ByteArray) {
+        zip.putNextEntry(ZipEntry(name))
+        zip.write(bytes)
+        zip.closeEntry()
+        sums.put(name, sha256(bytes))
+      }
+
       val index = JSONObject().apply {
         put("format", if (writeProjects == null) FORMAT_VERSION else PROJECT_FORMAT)
         put(
@@ -71,25 +87,23 @@ object PackBackup {
           }
         )
       }
-      zip.write(index.toString().toByteArray(Charsets.UTF_8))
-      zip.closeEntry()
-      if (settings != null) {
-        zip.putNextEntry(ZipEntry(SETTINGS))
-        zip.write(settings.toByteArray(Charsets.UTF_8))
-        zip.closeEntry()
-      }
+      put(INDEX, index.toString().toByteArray(Charsets.UTF_8))
+      if (settings != null) put(SETTINGS, settings.toByteArray(Charsets.UTF_8))
       packs.forEachIndexed { i, (_, bytes) ->
-        zip.putNextEntry(ZipEntry(names[i]))
-        zip.write(bytes)
-        zip.closeEntry()
+        put(names[i], bytes)
         writeProjects?.invoke(i) { relativePath, source ->
           val path = "$PROJECTS${names[i]}/$relativePath"
           require(projectEntry.matches(path))
           zip.putNextEntry(ZipEntry(path))
-          source.inputStream().use { it.copyTo(zip) }
+          val digest = MessageDigest.getInstance("SHA-256")
+          DigestInputStream(source.inputStream(), digest).use { it.copyTo(zip) }
           zip.closeEntry()
+          sums.put(path, hex(digest.digest()))
         }
       }
+      zip.putNextEntry(ZipEntry(CHECKSUMS))
+      zip.write(JSONObject().put("sha256", sums).toString().toByteArray(Charsets.UTF_8))
+      zip.closeEntry()
     }
   }
 
@@ -105,6 +119,8 @@ object PackBackup {
     val projects = mutableMapOf<String, MutableMap<String, File>>()
     val projectSizes = mutableMapOf<File, Long>()
     val seen = HashSet<String>()
+    val sums = HashMap<String, String>()
+    var checksums: String? = null
     ZipInputStream(input).use { zip ->
       var entry = zip.nextEntry
       var count = 0
@@ -114,13 +130,16 @@ object PackBackup {
         }
         if (!entry.isDirectory) {
           if (!seen.add(entry.name)) throw InvalidBackupException("Die Sicherung enthält doppelte Dateien.")
+          val digest = MessageDigest.getInstance("SHA-256")
+          val data = DigestInputStream(zip, digest)
           when (entry.name) {
-            INDEX -> indexText = String(readLimited(zip, MAX_INDEX_BYTES), Charsets.UTF_8)
-            PackArchive.MANIFEST -> packManifest = readLimited(zip, MAX_INDEX_BYTES)
-            SETTINGS -> settingsText = String(readLimited(zip, MAX_INDEX_BYTES), Charsets.UTF_8)
+            INDEX -> indexText = String(readLimited(data, MAX_INDEX_BYTES), Charsets.UTF_8)
+            PackArchive.MANIFEST -> packManifest = readLimited(data, MAX_INDEX_BYTES)
+            SETTINGS -> settingsText = String(readLimited(data, MAX_INDEX_BYTES), Charsets.UTF_8)
+            CHECKSUMS -> checksums = String(readLimited(data, MAX_CHECKSUM_BYTES), Charsets.UTF_8)
             else -> {
               if (!entry.name.startsWith(PROJECTS)) {
-                raw[entry.name] = readLimited(zip, MAX_PACK_BYTES)
+                raw[entry.name] = readLimited(data, MAX_PACK_BYTES)
               } else {
                 val match = projectEntry.matchEntire(entry.name)
                   ?: throw InvalidBackupException("Ungültige Projektdatei in der Sicherung.")
@@ -134,11 +153,12 @@ object PackBackup {
                 }
                 projects.getOrPut(pack) { mutableMapOf() }[sticker] = folder
                 val fileLimit = if (name == PROJECT_JSON) minOf(limit, MAX_PROJECT_JSON_BYTES) else limit
-                val bytes = file.outputStream().use { copyLimited(zip, it, fileLimit) }
+                val bytes = file.outputStream().use { copyLimited(data, it, fileLimit) }
                 projectSizes[folder] = MAX_PROJECT_BYTES - limit + bytes
               }
             }
           }
+          sums[entry.name] = hex(digest.digest())
         }
         entry = zip.nextEntry
       }
@@ -149,6 +169,15 @@ object PackBackup {
       return Result(listOf(PackArchive.read(ByteArrayInputStream(rezip(packManifest!!, raw)))), 0, null)
     }
     val index = indexText ?: throw InvalidBackupException("Das ist keine Instant-Sticker-Sicherung.")
+    val damaged = checksums?.let { damagedEntries(it, sums) }.orEmpty()
+    if (INDEX in damaged || SETTINGS in damaged) throw InvalidBackupException("Sicherung ist beschädigt.")
+    // A damaged pack file is skipped below; a damaged project leaves its sticker without one.
+    damaged.filter { it.startsWith(PROJECTS) }.forEach { path ->
+      projectEntry.matchEntire(path)?.destructured?.let { (pack, sticker) ->
+        projects[pack]?.remove(sticker)?.deleteRecursively()
+      }
+    }
+    damaged.filter { !it.startsWith(PROJECTS) }.forEach { raw.remove(it) }
     val files = parseIndex(index).distinct()
     if (projects.keys.any {
         it !in files
@@ -182,6 +211,23 @@ object PackBackup {
     if (packs.isEmpty()) throw InvalidBackupException("In der Sicherung ist kein lesbares Pack.")
     return Result(packs, skipped, settingsText, includedProjects)
   }
+
+  /**
+   * Entries whose bytes differ from [CHECKSUMS], or are listed there but missing (cut-off file).
+   * A broken checksum list itself makes the whole backup suspect.
+   */
+  private fun damagedEntries(json: String, actual: Map<String, String>): Set<String> {
+    val expected = try {
+      JSONObject(json).getJSONObject("sha256")
+    } catch (_: Exception) {
+      throw InvalidBackupException("Sicherung ist beschädigt.")
+    }
+    return expected.keys().asSequence().filter { actual[it] != expected.optString(it) }.toSet()
+  }
+
+  private fun sha256(bytes: ByteArray) = hex(MessageDigest.getInstance("SHA-256").digest(bytes))
+
+  private fun hex(bytes: ByteArray) = bytes.joinToString("") { "%02x".format(it) }
 
   /** [settings] is the raw settings JSON of a format 2 backup (parse with [BackupSettings.parse]), else null. */
   class Result(

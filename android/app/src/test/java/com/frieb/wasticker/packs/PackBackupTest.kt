@@ -11,6 +11,7 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class PackBackupTest {
@@ -52,6 +53,64 @@ class PackBackupTest {
     assertEquals(listOf("Eins", "Zwei"), result.packs.map { it.manifest.name })
     assertArrayEquals(webp(2), result.packs[1].files["a.webp"])
     assertEquals(0, result.skipped)
+  }
+
+  /** Copies [bytes] entry by entry; [change] may swap an entry's content or drop it (null). */
+  private fun rewrite(bytes: ByteArray, change: (String, ByteArray) -> ByteArray?): ByteArray {
+    val out = ByteArrayOutputStream()
+    ZipInputStream(ByteArrayInputStream(bytes)).use { zin ->
+      ZipOutputStream(out).use { zout ->
+        while (true) {
+          val e = zin.nextEntry ?: break
+          val data = change(e.name, zin.readBytes()) ?: continue
+          zout.putNextEntry(ZipEntry(e.name))
+          zout.write(data)
+          zout.closeEntry()
+        }
+      }
+    }
+    return out.toByteArray()
+  }
+
+  @Test
+  fun backupEndsWithChecksums() {
+    val names = mutableListOf<String>()
+    rewrite(backup(listOf("Eins" to packFile("Eins", 1)))) { name, data -> data.also { names += name } }
+    assertEquals(PackBackup.CHECKSUMS, names.last())
+  }
+
+  @Test
+  fun changedPackIsSkippedByItsChecksum() {
+    val bytes = backup(listOf("Eins" to packFile("Eins", 1), "Zwei" to packFile("Zwei", 2)))
+    // Still a valid pack file, but not the one that was saved.
+    val swapped = rewrite(bytes) { name, data ->
+      if (name ==
+        "pack_002.stickerpack.zip"
+      ) {
+        packFile("Fremd", 9)
+      } else {
+        data
+      }
+    }
+    val result = PackBackup.read(ByteArrayInputStream(swapped))
+    assertEquals(listOf("Eins"), result.packs.map { it.manifest.name })
+    assertEquals(1, result.skipped)
+  }
+
+  @Test
+  fun changedIndexRejectsTheBackup() {
+    val bytes = backup(listOf("Eins" to packFile("Eins", 1)))
+    val changed = rewrite(bytes) { name, data ->
+      if (name == PackBackup.INDEX) String(data).replace("Eins", "Zwei").toByteArray() else data
+    }
+    assertThrows(PackBackup.InvalidBackupException::class.java) { PackBackup.read(ByteArrayInputStream(changed)) }
+  }
+
+  @Test
+  fun backupWithoutChecksumsStillReads() {
+    val bytes = backup(listOf("Eins" to packFile("Eins", 1)))
+    val old = rewrite(bytes) { name, data -> if (name == PackBackup.CHECKSUMS) null else data }
+    assertEquals(1, PackBackup.read(ByteArrayInputStream(old)).packs.size)
   }
 
   @Test

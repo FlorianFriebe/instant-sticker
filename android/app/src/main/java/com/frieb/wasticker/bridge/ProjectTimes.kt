@@ -1,0 +1,66 @@
+package com.frieb.wasticker.bridge
+
+import org.json.JSONArray
+import org.json.JSONObject
+
+/**
+ * "Wieder bearbeiten" of videos: a project keeps only the trimmed part of the video
+ * ([com.frieb.wasticker.media.VideoClip]). These helpers read the range a project needs and move
+ * every time in the project (trim, frame edits, media length) onto the shorter clip.
+ */
+internal object ProjectTimes {
+  /** Seconds kept before and after the trimmed range, so the trim can still be widened a bit. */
+  const val MARGIN_MS = 1_000L
+
+  /** Only worth it when the clip is clearly shorter than the video. */
+  private const val MIN_SAVING = 0.7
+
+  class Range(val uri: String, val fromMs: Long, val toMs: Long)
+
+  /** The range to keep of the project's video, or null (no video, nothing to gain, odd project). */
+  fun rangeOf(project: JSONObject): Range? {
+    val original = project.optJSONObject("original") ?: return null
+    if (original.optString("kind") != "video") return null
+    val uri = original.optString("uri").ifBlank { return null }
+    val duration = original.optLong("durationMs")
+    val style = project.optJSONObject("settings")?.optJSONObject("style") ?: return null
+    val start = style.optLong("trimStartMs", -1)
+    val end = style.optLong("trimEndMs", -1)
+    if (duration <= 0 || start < 0 || end <= start) return null
+    // Every media entry must be this video, or a shift would move a different file's times.
+    var other = false
+    visitMedia(project) { if (it.optString("uri") != uri) other = true }
+    if (other) return null
+    val from = (start - MARGIN_MS).coerceAtLeast(0)
+    val to = (end + MARGIN_MS).coerceAtMost(duration)
+    if (to - from > duration * MIN_SAVING) return null
+    return Range(uri, from, to)
+  }
+
+  /** Moves all times by [offsetMs] onto a clip of [durationMs]. */
+  fun shift(project: JSONObject, offsetMs: Long, durationMs: Long) {
+    visitMedia(project) { it.put("durationMs", durationMs) }
+    val style = project.optJSONObject("settings")?.optJSONObject("style") ?: return
+    val start = (style.optLong("trimStartMs") - offsetMs).coerceIn(0, durationMs)
+    val end = (style.optLong("trimEndMs") - offsetMs).coerceIn(start, durationMs)
+    style.put("trimStartMs", start)
+    style.put("trimEndMs", end)
+    for (key in listOf("frameDrops", "frameHolds")) {
+      val times = style.optJSONArray(key) ?: continue
+      val moved = JSONArray()
+      for (i in 0 until times.length()) moved.put((times.optLong(i) - offsetMs).coerceAtLeast(0))
+      style.put(key, moved)
+    }
+  }
+
+  /** Every LoadedMedia-like object (has "uri" and "durationMs"). */
+  private fun visitMedia(value: Any?, action: (JSONObject) -> Unit) {
+    when (value) {
+      is JSONObject -> {
+        if (value.has("uri") && value.has("durationMs")) action(value)
+        value.keys().asSequence().toList().forEach { visitMedia(value.opt(it), action) }
+      }
+      is JSONArray -> (0 until value.length()).forEach { visitMedia(value.opt(it), action) }
+    }
+  }
+}
