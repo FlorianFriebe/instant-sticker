@@ -541,6 +541,20 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     EditorDraftStore.load(reactContext)
   }
 
+  /** "Wieder bearbeiten": keeps the editor state of a saved sticker; false when not kept. */
+  @ReactMethod
+  fun saveStickerProject(packId: String, fileName: String, json: String, promise: Promise) =
+    async(promise, "STICKER_PROJECT_WRITE") {
+      StickerProjectStore.save(reactContext, packId, fileName, json)
+    }
+
+  /** The editor state of a pack sticker, or null for stickers saved before projects existed. */
+  @ReactMethod
+  fun loadStickerProject(packId: String, fileName: String, promise: Promise) =
+    async(promise, "STICKER_PROJECT_READ") {
+      StickerProjectStore.load(reactContext, packId, fileName)
+    }
+
   @ReactMethod
   fun discardEditorDraft(id: String, promise: Promise) = async(promise, "EDITOR_DRAFT_REMOVE") {
     EditorDraftStore.discard(reactContext, id)

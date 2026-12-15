@@ -142,6 +142,8 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   };
 
   const onBodyMove = (e: GestureResponderEvent) => {
+    // "Sperren": taps still select and open it, but it stays where it is.
+    if (item.pinned) return;
     const two = twoFingers(e);
     if (two) {
       if (!pinch.current) {
@@ -235,7 +237,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
           <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
         </View>
       ) : null}
-      {selected ? (
+      {selected && !item.pinned ? (
         <>
           {/* Chain closed: only the corner, which scales evenly. Open: the sides pull width or height. */}
           {locked ? null : (

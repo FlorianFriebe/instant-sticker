@@ -75,6 +75,12 @@ export interface MemeTextItem {
    * false = whole, it may reach past the picture into the free sticker area.
    */
   clip?: boolean;
+  /** Element menu "Ausblenden": kept in the list, but not drawn and not in the sticker. */
+  hidden?: boolean;
+  /** Element menu "Sperren": cannot be moved, turned or resized on the canvas. Editor only. */
+  pinned?: boolean;
+  /** Element menu "Deckkraft": 0.1 … 1; missing = 1. */
+  opacity?: number;
 }
 
 /**

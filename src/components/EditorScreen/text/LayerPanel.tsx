@@ -11,6 +11,7 @@ import { TextGrid } from './TextGrid';
 import { TextTools } from './TextTools';
 import { useRecentEmojis } from './useRecentEmojis';
 import { isRatioLocked } from '../../CropCanvas/memeTextMath';
+import { ElementMenuSheet } from './ElementMenuSheet';
 
 interface LayerPanelProps {
   s: EditorSettings;
@@ -24,6 +25,9 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
   const tab = art.layerTab;
   const selected = texts.selected;
   const [source, setSource] = useState<Source>('emoji');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuItem = menuOpen && tab !== 'pen' ? selected : null;
+  const order = menuItem ? texts.texts.findIndex((t) => t.id === menuItem.id) : -1;
   const emojis = useRecentEmojis(tab);
   const addEmoji = (e: string) => {
     texts.addEmoji(e);
@@ -56,23 +60,36 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
     <LayerTools
       tab={tab}
       strip={
-        <ElementStrip
-          elements={buildElements(texts.texts, art.strokes)}
-          selectedId={tab === 'pen' ? null : texts.selectedId}
-          selectedLine={art.selectedStroke}
-          onSelect={select}
-          onRemove={remove}
-          locked={selected ? isRatioLocked(selected) : true}
-          onToggleLock={() => {
-            if (selected) texts.toggleLock(selected.id);
-          }}
-          clipped={selected?.clip === true}
-          onToggleClip={() => {
-            if (selected) texts.toggleClip(selected.id);
-          }}
-          onAdd={tab === 'text' && texts.canAdd ? texts.add : undefined}
-          addLabel="Text hinzufügen"
-        />
+        <>
+          <ElementStrip
+            elements={buildElements(texts.texts, art.strokes)}
+            selectedId={tab === 'pen' ? null : texts.selectedId}
+            selectedLine={art.selectedStroke}
+            onSelect={select}
+            onRemove={remove}
+            locked={selected ? isRatioLocked(selected) : true}
+            onToggleLock={() => {
+              if (selected) texts.toggleLock(selected.id);
+            }}
+            clipped={selected?.clip === true}
+            onToggleClip={() => {
+              if (selected) texts.toggleClip(selected.id);
+            }}
+            onMenu={() => setMenuOpen(true)}
+            onAdd={tab === 'text' && texts.canAdd ? texts.add : undefined}
+            addLabel="Text hinzufügen"
+          />
+          <ElementMenuSheet
+            item={menuItem}
+            isBack={order <= 0}
+            isFront={order === texts.texts.length - 1}
+            canCopy={texts.canAdd}
+            onClose={() => setMenuOpen(false)}
+            onMove={(dir) => menuItem && texts.moveLayer(menuItem.id, dir)}
+            onCopy={() => menuItem && texts.duplicate(menuItem.id)}
+            onChange={(change) => menuItem && texts.setLayerFlags(menuItem.id, change)}
+          />
+        </>
       }
       text={
         <TextTools

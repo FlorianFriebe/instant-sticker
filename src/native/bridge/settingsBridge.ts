@@ -15,6 +15,16 @@ export const settingsBridge = {
   async loadEditorDraft(): Promise<string | null> {
     return requireNative().loadEditorDraft();
   },
+  /** "Wieder bearbeiten": keeps the editor state of a saved sticker (false = not kept, e.g. too big). */
+  async saveStickerProject(packId: string, fileName: string, json: string): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.saveStickerProject(packId, fileName, json);
+  },
+  /** Editor state of a pack sticker, or null (older sticker, or outside Android). */
+  async loadStickerProject(packId: string, fileName: string): Promise<string | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.loadStickerProject(packId, fileName);
+  },
   async discardEditorDraft(id: string): Promise<void> {
     return requireNative().discardEditorDraft(id);
   },

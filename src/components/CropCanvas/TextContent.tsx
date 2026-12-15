@@ -47,7 +47,7 @@ interface TextContentProps {
 /** The drawn text of one meme text at its box (no touch handling). */
 export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH, progress }) => {
   const { box } = item;
-  if (!hasContent(item)) return null;
+  if (!hasContent(item) || item.hidden) return null;
   const { sx, sy } = textStretchScale(item);
   const drawn = item.image ? (
     <Image source={{ uri: item.image }} fadeDuration={0} resizeMode="contain" style={StyleSheet.absoluteFill} />
@@ -77,6 +77,7 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
           width: box.w * cropW,
           height: box.h * cropH,
           transform: [{ rotate: `${box.r ?? 0}deg` }],
+          opacity: item.opacity ?? 1,
         },
       ]}
     >
