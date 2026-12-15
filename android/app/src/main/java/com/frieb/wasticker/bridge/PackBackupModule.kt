@@ -3,6 +3,7 @@ package com.frieb.wasticker.bridge
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.provider.DocumentsContract
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -156,10 +157,21 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
         if (resultCode != Activity.RESULT_OK || uri == null) return prom.resolve(0)
         worker.execute {
           try {
-            val out = reactContext.contentResolver.openOutputStream(uri, "wt")
-              ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
-            prom.resolve(out.use { writeBackup(reactContext, it, ids) })
+            val dir = File(reactContext.cacheDir, "backup_export").apply { mkdirs() }
+            val file = File.createTempFile("backup_", ".zip", dir)
+            try {
+              val count = file.outputStream().use { writeBackup(reactContext, it, ids) }
+              val out = reactContext.contentResolver.openOutputStream(uri, "wt")
+                ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
+              out.use { dest -> file.inputStream().use { it.copyTo(dest) } }
+              prom.resolve(count)
+            } finally {
+              file.delete()
+            }
           } catch (e: Throwable) {
+            // ACTION_CREATE_DOCUMENT creates a fresh destination. Remove a failed write where the provider allows it.
+            runCatching { DocumentsContract.deleteDocument(reactContext.contentResolver, uri) }
+              .onFailure(e::addSuppressed)
             prom.reject("EXPORT_ERR", e.message ?: "Sicherung konnte nicht gespeichert werden.", e)
           }
         }
@@ -201,7 +213,9 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       (ids == null || p.identifier in ids) && p.stickers.any { !it.isPlaceholder }
     }
 
-  private fun writeBackup(context: Context, out: OutputStream, ids: Set<String>?): Int {
+  private fun writeBackup(context: Context, out: OutputStream, ids: Set<String>?): Int = synchronized(
+    StickerPackStore
+  ) {
     val records = packsWithStickers(context, ids)
     val packs = records.map { pack ->
       val bytes = ByteArrayOutputStream().also { PackShare.writePackFile(context, pack, true, it) }.toByteArray()
@@ -220,7 +234,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       // Selected or shared packs keep the existing pack-only format.
       PackBackup.write(out, packs)
     }
-    return packs.size
+    packs.size
   }
 
   private fun settingsSnapshot(context: Context) =
