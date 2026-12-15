@@ -8,6 +8,7 @@ import com.frieb.wasticker.packs.addEncodedSticker
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
@@ -17,6 +18,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.io.IOException
 
 /** A download from Drive replaces a pack only once it is written in full (#219). */
 @RunWith(RobolectricTestRunner::class)
@@ -79,14 +81,39 @@ class SyncedPacksTest {
       )
     val fresh = PackArchive.Contents(manifest, mapOf(name to byteArrayOf(7, 7), "b.webp" to byteArrayOf(8)))
 
-    SyncedPacks.put(context, id, fresh)
+    val names = SyncedPacks.put(context, id, fresh)
 
     val dir = StickerPackStore.packDir(context, id)
-    assertArrayEquals(byteArrayOf(7, 7), File(dir, name).readBytes())
+    val replacement = names.getValue(name)
+    assertNotEquals(name, replacement)
+    assertFalse(File(dir, name).exists())
+    assertArrayEquals(byteArrayOf(7, 7), File(dir, replacement).readBytes())
     assertArrayEquals(byteArrayOf(8), File(dir, "b.webp").readBytes())
     assertFalse(File(dir, SyncedPacks.STAGING).exists())
     val pack = StickerPackStore.getPackById(context, id)!!
     assertEquals("Neu", pack.name)
-    assertEquals(listOf(name, "b.webp"), pack.stickers.filter { !it.isPlaceholder }.map { it.fileName })
+    assertEquals(listOf(replacement, "b.webp"), pack.stickers.filter { !it.isPlaceholder }.map { it.fileName })
+  }
+
+  @Test
+  fun indexWriteFailureKeepsTheOriginalPackFiles() {
+    val added = addSticker(byteArrayOf(1, 2, 3))
+    val id = added.pack.identifier
+    val name = added.entry.fileName
+    val dir = added.stickerFile.parentFile!!
+    val before = dir.list()!!.toSet()
+    val indexBefore = StickerPackStore.loadPacks(context)
+    File(StickerPackStore.rootDir(context), "packs_index.json.new").apply {
+      mkdir()
+      File(this, "block").writeText("busy")
+    }
+    val manifest = PackArchive.Manifest("Neu", false, listOf(PackArchive.Entry(name, emptyList())), "tray.png")
+    val files = mapOf(name to byteArrayOf(8), "tray.png" to byteArrayOf(9))
+
+    assertThrows(IOException::class.java) { SyncedPacks.put(context, id, PackArchive.Contents(manifest, files)) }
+
+    assertEquals(indexBefore, StickerPackStore.loadPacks(context))
+    assertEquals(before, dir.list()!!.toSet())
+    assertArrayEquals(byteArrayOf(1, 2, 3), added.stickerFile.readBytes())
   }
 }

@@ -22,8 +22,10 @@ fun StickerPackStore.addEncodedSticker(
   preferredPackId: String? = null,
   /** "Pack voll": put the new sticker in place of this one in [preferredPackId]. */
   replaceFileName: String? = null,
+  /** Stage optional companion data and return its cleanup if the index write fails. */
+  stageCompanion: (packId: String, fileName: String) -> (() -> Unit)? = { _, _ -> null },
   /** Last cancellation check, after taking the index lock and before making changes. */
-  beforeWrite: () -> Unit = {}
+  beforeWrite: () -> Unit = {},
 ): AddedStickerOutcome = synchronized(this) {
   beforeWrite()
   val packs = loadPacks(context)
@@ -72,9 +74,11 @@ fun StickerPackStore.addEncodedSticker(
   val stickerFile = File.createTempFile("st_${now}_", ".webp", dir)
   val fileName = stickerFile.name
   var obsolete: File? = null
+  var discardCompanion: (() -> Unit)? = null
   val newEntry: StickerEntry
   try {
     stickerFile.writeBytes(stickerBytes)
+    discardCompanion = stageCompanion(targetPack.identifier, fileName)
 
     val cleanEmojis = emojis.filter { it.isNotBlank() }.take(3).ifEmpty { listOf("😂") }
     newEntry = StickerEntry(
@@ -117,6 +121,7 @@ fun StickerPackStore.addEncodedSticker(
     savePacks(context, packs)
   } catch (e: Throwable) {
     stickerFile.delete()
+    discardCompanion?.invoke()
     throw e
   }
   obsolete?.delete()

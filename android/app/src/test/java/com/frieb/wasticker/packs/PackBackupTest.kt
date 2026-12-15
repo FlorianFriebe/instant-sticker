@@ -106,6 +106,34 @@ class PackBackupTest {
     assertTrue(staging.listFiles().orEmpty().isEmpty())
   }
 
+  @Test
+  fun rejectsProjectMediaWithoutProjectJson() {
+    val source = temp.newFile().apply { writeBytes(byteArrayOf(1)) }
+    val out = ByteArrayOutputStream().also {
+      PackBackup.write(it, listOf("Eins" to packFile("Eins", 1)), null) { _, write ->
+        write("a.webp/photo.jpg", source)
+      }
+    }
+
+    assertThrows(PackBackup.InvalidBackupException::class.java) {
+      PackBackup.read(ByteArrayInputStream(out.toByteArray()), temp.newFolder())
+    }
+  }
+
+  @Test
+  fun rejectsProjectThatDoesNotBelongToAStickerInThePack() {
+    val source = temp.newFile().apply { writeText("{}") }
+    val out = ByteArrayOutputStream().also {
+      PackBackup.write(it, listOf("Eins" to packFile("Eins", 1)), null) { _, write ->
+        write("b.webp/project.json", source)
+      }
+    }
+
+    assertThrows(PackBackup.InvalidBackupException::class.java) {
+      PackBackup.read(ByteArrayInputStream(out.toByteArray()), temp.newFolder())
+    }
+  }
+
   @Test(expected = IllegalArgumentException::class)
   fun emptyBackupIsRefused() {
     backup(emptyList())

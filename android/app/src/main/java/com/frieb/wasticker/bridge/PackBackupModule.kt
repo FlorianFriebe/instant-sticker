@@ -3,6 +3,7 @@ package com.frieb.wasticker.bridge
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.provider.DocumentsContract
 import com.facebook.react.bridge.ActivityEventListener
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.Promise
@@ -49,6 +50,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
 
   /** The backup read by [importBackup], waiting for the person's choices in the preview. */
   private var staged: PackBackup.Result? = null
+  private var stagedLocal = emptyList<RestorePlan.Pack>()
 
   init {
     reactContext.addActivityEventListener(this)
@@ -155,10 +157,21 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
         if (resultCode != Activity.RESULT_OK || uri == null) return prom.resolve(0)
         worker.execute {
           try {
-            val out = reactContext.contentResolver.openOutputStream(uri, "wt")
-              ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
-            prom.resolve(out.use { writeBackup(reactContext, it, ids) })
+            val dir = File(reactContext.cacheDir, "backup_export").apply { mkdirs() }
+            val file = File.createTempFile("backup_", ".zip", dir)
+            try {
+              val count = file.outputStream().use { writeBackup(reactContext, it, ids) }
+              val out = reactContext.contentResolver.openOutputStream(uri, "wt")
+                ?: throw IllegalStateException("Datei konnte nicht angelegt werden.")
+              out.use { dest -> file.inputStream().use { it.copyTo(dest) } }
+              prom.resolve(count)
+            } finally {
+              file.delete()
+            }
           } catch (e: Throwable) {
+            // ACTION_CREATE_DOCUMENT creates a fresh destination. Remove a failed write where the provider allows it.
+            runCatching { DocumentsContract.deleteDocument(reactContext.contentResolver, uri) }
+              .onFailure(e::addSuppressed)
             prom.reject("EXPORT_ERR", e.message ?: "Sicherung konnte nicht gespeichert werden.", e)
           }
         }
@@ -175,8 +188,10 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
             result.projects.values.forEach { projects ->
               projects.values.forEach(StickerProjectStore::prepareBackup)
             }
-            val preview = preview(reactContext, result)
+            val local = localPlanPacks(reactContext)
+            val preview = preview(result, local)
             staged = result
+            stagedLocal = local
             prom.resolve(preview)
           } catch (e: IllegalArgumentException) {
             clearRestore()
@@ -198,7 +213,9 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       (ids == null || p.identifier in ids) && p.stickers.any { !it.isPlaceholder }
     }
 
-  private fun writeBackup(context: Context, out: OutputStream, ids: Set<String>?): Int {
+  private fun writeBackup(context: Context, out: OutputStream, ids: Set<String>?): Int = synchronized(
+    StickerPackStore
+  ) {
     val records = packsWithStickers(context, ids)
     val packs = records.map { pack ->
       val bytes = ByteArrayOutputStream().also { PackShare.writePackFile(context, pack, true, it) }.toByteArray()
@@ -217,7 +234,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       // Selected or shared packs keep the existing pack-only format.
       PackBackup.write(out, packs)
     }
-    return packs.size
+    packs.size
   }
 
   private fun settingsSnapshot(context: Context) =
@@ -235,8 +252,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     RestorePlan.Pack("backup_$i", contents.manifest.name, SyncedPacks.fingerprintOf(contents))
 
   /** {packs: [{name, stickers, animated, match, choice}], skipped, hasSettings}. */
-  private fun preview(context: Context, result: PackBackup.Result): com.facebook.react.bridge.WritableMap {
-    val local = localPlanPacks(context)
+  private fun preview(result: PackBackup.Result, local: List<RestorePlan.Pack>): com.facebook.react.bridge.WritableMap {
     val packs = Arguments.createArray()
     result.packs.forEachIndexed { i, contents ->
       val match = RestorePlan.match(planPack(i, contents), local)
@@ -287,6 +303,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
 
   private fun clearRestore() {
     staged = null
+    stagedLocal = emptyList()
     stagedProjects.deleteRecursively()
     File(reactContext.cacheDir, "restore_pack").deleteRecursively()
   }
@@ -296,28 +313,37 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     result: PackBackup.Result,
     choices: ReadableArray,
     withSettings: Boolean,
-  ): com.facebook.react.bridge.WritableMap {
+  ): com.facebook.react.bridge.WritableMap = synchronized(StickerPackStore) {
     val local = localPlanPacks(context)
+    val selected = result.packs.mapIndexed { i, contents ->
+      val choice = RestorePlan.Choice.of(if (i < choices.size()) choices.getString(i) else null)
+        ?: RestorePlan.Choice.SKIP
+      val target = if (choice ==
+        RestorePlan.Choice.REPLACE
+      ) {
+        RestorePlan.replaceTarget(planPack(i, contents), stagedLocal)
+      } else {
+        null
+      }
+      if (choice == RestorePlan.Choice.REPLACE && (target == null || target !in local)) {
+        throw IllegalStateException("Das Ziel-Pack hat sich geändert. Öffne die Sicherung erneut.")
+      }
+      choice to target
+    }
+    val targets = selected.mapNotNull { it.second?.id }
+    check(targets.toSet().size == targets.size) { "Ein Pack kann nur einmal pro Wiederherstellung ersetzt werden." }
     val temp = File(context.cacheDir, "restore_pack")
     var added = 0
     var replaced = 0
     result.packs.forEachIndexed { i, contents ->
-      val choice =
-        RestorePlan.Choice.of(if (i < choices.size()) choices.getString(i) else null) ?: RestorePlan.Choice.SKIP
-      val target = if (choice ==
-        RestorePlan.Choice.REPLACE
-      ) {
-        RestorePlan.replaceTarget(planPack(i, contents), local)
-      } else {
-        null
-      }
+      val (choice, target) = selected[i]
       when {
         choice == RestorePlan.Choice.SKIP -> Unit
         target != null -> {
           // Same identifier: WhatsApp keeps the pack, removed stickers go to the "Mülleimer".
-          SyncedPacks.put(context, target.id, contents, target.name)
+          val files = SyncedPacks.put(context, target.id, contents, target.name)
           result.projects[contents]?.forEach { (sticker, dir) ->
-            StickerProjectStore.restoreBackup(context, target.id, sticker, dir)
+            StickerProjectStore.restoreBackup(context, target.id, files.getValue(sticker), dir)
           }
           replaced++
         }
@@ -346,7 +372,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       settings.haptics?.let { OverlayPrefs.setHapticsEnabled(context, it) }
       settings.autoOpen?.let { OverlayPrefs.setAutoOpenEnabled(context, it) }
     }
-    return Arguments.createMap().apply {
+    Arguments.createMap().apply {
       putInt("added", added)
       putInt("replaced", replaced)
       putBoolean("settings", settings != null)

@@ -86,10 +86,10 @@ export function shareHint(
   if (packMode === 'gifZip') return 'Alle Sticker als GIF in einer ZIP-Datei, für Telegram, Discord und andere Apps.';
   const name = FORMAT_NAME[format][count === 1 ? 0 : 1];
   if (dest === 'gallery') return `Als ${name} im Ordner „Instant-Sticker“ in deiner Galerie.`;
-  if (format === 'gif') return 'GIFs bleiben in jeder App animiert.';
+  if (format === 'gif') return 'Als GIF-Datei. Die Ziel-App entscheidet, ob sie animiert abspielt.';
   if (format === 'image') return count === 1 ? 'Das erste Bild als PNG.' : 'Jeweils das erste Bild als PNG.';
-  if (count === 1) return 'Kommt in WhatsApp als Sticker an.';
-  return 'Mehrere Sticker kommen als einzelne Bilder an. Als Sticker-Pack: das ganze Pack als Pack-Datei teilen.';
+  if (dest === 'whatsapp') return 'Als WebP-Datei. Für den Sticker-Import das Pack in WhatsApp hinzufügen.';
+  return count === 1 ? 'Als WebP-Datei.' : 'Als einzelne WebP-Dateien.';
 }
 
 /** Toast after saving to the gallery. */

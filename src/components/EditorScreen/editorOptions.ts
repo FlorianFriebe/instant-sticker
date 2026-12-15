@@ -1,6 +1,6 @@
 /** Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists. */
 import { Colors } from '../../theme';
-import { hasContent } from '../CropCanvas/memeTextMath';
+import { hasContent, TEXT_BOX_MIN, TEXT_BOX_MAX } from '../CropCanvas/memeTextMath';
 import type {
   AspectLock,
   BorderStyle,
@@ -277,6 +277,15 @@ export const OPACITY_RULER = {
     { value: 100, label: '100 %' },
   ],
 };
+
+/** Element centre in percent of the crop, with one percent per step. */
+export const ELEMENT_POSITION_RULER = { min: 0, max: 100, step: 1, resetValue: 50, stops: [] };
+
+/** Element rotation in degrees, without snapping to the drag angles. */
+export const ELEMENT_ANGLE_RULER = { min: -180, max: 180, step: 1, resetValue: 0, stops: [] };
+
+/** Element width or height as a percentage of the crop dimension. */
+export const ELEMENT_SIZE_RULER = { min: TEXT_BOX_MIN * 100, max: TEXT_BOX_MAX * 100, step: 1, stops: [] };
 
 /** "Trimmen → Abspielen". */
 export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [

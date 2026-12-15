@@ -182,6 +182,7 @@ export interface LoopRange {
 export interface PreviewRenderResult {
   frames: string[];
   frameDurationMs: number;
+  frameDurationsMs?: number[];
 }
 
 /** "Look → Filter" presets. */
@@ -253,6 +254,7 @@ export interface CreateStickerInput extends StickerStyleConfig {
   replaceFileName?: string;
   /** Editor session retired only after the pack commit succeeds. */
   editorDraftId?: string;
+  projectJson?: string;
 }
 
 /** Source geometry and editable settings preserved across process restarts. */

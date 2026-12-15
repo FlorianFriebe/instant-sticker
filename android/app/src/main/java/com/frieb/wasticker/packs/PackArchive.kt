@@ -63,7 +63,7 @@ object PackArchive {
     val name = root.optString("name", "").trim().take(MAX_NAME).ifBlank { "Geteiltes Pack" }
     val arr = root.optJSONArray("stickers") ?: throw InvalidPackException("Pack-Datei enthält keine Sticker.")
     val stickers = (0 until minOf(arr.length(), MAX_STICKERS)).map { i ->
-      val o = arr.getJSONObject(i)
+      val o = arr.optJSONObject(i) ?: throw InvalidPackException("Pack-Datei ist beschädigt.")
       val file = o.optString("file", "")
       if (!isSafeName(file, "webp")) throw InvalidPackException("Pack-Datei ist beschädigt.")
       val em = o.optJSONArray("emojis")
@@ -71,6 +71,9 @@ object PackArchive {
       Entry(file, emojis)
     }
     if (stickers.isEmpty()) throw InvalidPackException("Pack-Datei enthält keine Sticker.")
+    if (stickers.distinctBy { it.fileName }.size != stickers.size) {
+      throw InvalidPackException("Pack-Datei enthält doppelte Sticker-Dateien.")
+    }
     val tray = root.optString("tray", "").takeIf { isSafeName(it, "png") }
     return Manifest(name, root.optBoolean("animated", false), stickers, tray)
   }
@@ -93,6 +96,7 @@ object PackArchive {
   /** Reads and validates an archive; unknown entries are ignored. */
   fun read(input: InputStream): Contents {
     val raw = HashMap<String, ByteArray>()
+    val seen = HashSet<String>()
     var manifestText: String? = null
     ZipInputStream(input).use { zip ->
       var entry = zip.nextEntry
@@ -100,6 +104,7 @@ object PackArchive {
       while (entry != null) {
         if (++count > MAX_STICKERS + 10) throw InvalidPackException("Pack-Datei enthält zu viele Dateien.")
         if (!entry.isDirectory) {
+          if (!seen.add(entry.name)) throw InvalidPackException("Pack-Datei enthält doppelte Dateien.")
           val limit = if (entry.name == MANIFEST) MAX_MANIFEST_BYTES else MAX_FILE_BYTES
           val bytes = readLimited(zip, limit)
           if (entry.name == MANIFEST) manifestText = String(bytes, Charsets.UTF_8) else raw[entry.name] = bytes
@@ -107,7 +112,8 @@ object PackArchive {
         entry = zip.nextEntry
       }
     }
-    val manifest = parseManifest(manifestText ?: throw InvalidPackException("Das ist keine Instant-Sticker-Pack-Datei."))
+    val manifest =
+      parseManifest(manifestText ?: throw InvalidPackException("Das ist keine Instant-Sticker-Pack-Datei."))
     val files = HashMap<String, ByteArray>()
     manifest.stickers.forEach { s ->
       val bytes = raw[s.fileName] ?: throw InvalidPackException("Pack-Datei ist unvollständig.")
@@ -120,9 +126,15 @@ object PackArchive {
   }
 
   private fun isWebp(b: ByteArray): Boolean =
-    b.size > 12 && b[0] == 'R'.code.toByte() && b[1] == 'I'.code.toByte() && b[2] == 'F'.code.toByte() &&
-      b[3] == 'F'.code.toByte() && b[8] == 'W'.code.toByte() && b[9] == 'E'.code.toByte() &&
-      b[10] == 'B'.code.toByte() && b[11] == 'P'.code.toByte()
+    b.size > 12 &&
+      b[0] == 'R'.code.toByte() &&
+      b[1] == 'I'.code.toByte() &&
+      b[2] == 'F'.code.toByte() &&
+      b[3] == 'F'.code.toByte() &&
+      b[8] == 'W'.code.toByte() &&
+      b[9] == 'E'.code.toByte() &&
+      b[10] == 'B'.code.toByte() &&
+      b[11] == 'P'.code.toByte()
 
   private fun readLimited(input: InputStream, limit: Int): ByteArray {
     val out = ByteArrayOutputStream()

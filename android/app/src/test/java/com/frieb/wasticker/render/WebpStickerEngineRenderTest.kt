@@ -95,6 +95,28 @@ class WebpStickerEngineRenderTest {
   }
 
   @Test
+  fun gifPreviewKeepsIndividualDurationsAfterHoldingAndReversing() {
+    val context = RuntimeEnvironment.getApplication()
+    val file = File(context.cacheDir, "timed.gif")
+    val frames = listOf(red, Color.BLUE, Color.GREEN).map { color -> IntArray(1024) { color } }
+    file.writeBytes(GifEncoder.encode(32, 32, frames, listOf(100, 200, 300)))
+    val preview = WebpStickerEngine.renderPreviewResult(
+      context,
+      Uri.fromFile(file),
+      "gif",
+      spec(),
+      0,
+      600,
+      speedMultiplier = 2f,
+      playback = "bounce",
+      reverse = true,
+      edits = FrameEdits(holds = setOf(100)),
+    )
+    assertEquals(4, preview.frameFiles.size)
+    assertEquals(listOf(150, 200, 50, 200), preview.frameDurationsMs)
+  }
+
+  @Test
   fun cancelledGifLeavesNoPackFilesAndCanBeExportedAgain() {
     val context = RuntimeEnvironment.getApplication()
     val file = File(context.cacheDir, "two.gif")

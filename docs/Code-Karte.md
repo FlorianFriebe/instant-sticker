@@ -366,7 +366,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `previewStageMath.ts` – Fits the square preview into the measured area above the export controls.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
-- `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms).
+- `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms) or each GIF frame's own duration.
 
 ### `src/components/RestorePreview/`
 
@@ -596,7 +596,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SyncIndex.kt` – Google-Drive-Sync: the small JSON files of the sync.
 - `SyncMerge.kt` – Google-Drive-Sync: the same pack was changed on two devices.
 - `SyncPlan.kt` – Google-Drive-Sync: decides per pack what to do by comparing three fingerprints: this device now ([local]), the Drive copy ([remote]) and the state after the …
-- `SyncedPacks.kt` – Google-Drive-Sync, the device side: fingerprints of the local packs, a pack as pack file for the upload, and writing a downloaded pack under the SAME identif…
+- `SyncedPacks.kt` – Google-Drive-Sync, the device side: fingerprints of the local packs, a pack as pack file for the upload, and writing a downloaded pack under the same identif…
 
 ### `android/app/src/main/java/com/frieb/wasticker/render/`
 

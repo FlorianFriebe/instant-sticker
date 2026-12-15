@@ -25,6 +25,7 @@ interface PreviewExportModalProps {
   visible: boolean;
   previewFrames: string[];
   previewFrameDurationMs: number;
+  previewFrameDurationsMs?: number[];
   loadingPreview: boolean;
   isAnimated: boolean;
   /** "Einmal" holds the last frame in the preview loop. */
@@ -74,6 +75,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   visible,
   previewFrames,
   previewFrameDurationMs,
+  previewFrameDurationsMs,
   loadingPreview,
   isAnimated,
   playback,
@@ -120,7 +122,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     setLeaving(true);
     requestAnimationFrame(go);
   };
-  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playback === 'once');
+  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playback === 'once', previewFrameDurationsMs);
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
 

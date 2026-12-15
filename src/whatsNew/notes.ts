@@ -770,4 +770,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-15',
     items: ['Sicherst du alle Packs, kannst du deine Sticker auch danach weiterbearbeiten.'],
   },
+  {
+    id: 104,
+    date: '2026-12-15',
+    items: [
+      'Kopierte und verschobene Sticker bleiben in jedem Pack separat bearbeitbar.',
+      'Die GIF-Vorschau zeigt länger eingestellte Bilder entsprechend länger.',
+      'Position, Größe und Winkel lassen sich im Element-Menü genau einstellen.',
+    ],
+  },
 ];

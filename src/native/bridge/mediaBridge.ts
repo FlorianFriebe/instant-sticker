@@ -21,7 +21,10 @@ import { NativeWaSticker, requireNative, type NativeStickerJob } from './nativeM
 import { styleOptions, nativeMemeText } from './nativeStyle';
 
 /** What a sticker looks like and which media it comes from (no pack, no emojis). */
-export type StickerJobInput = Omit<CreateStickerInput, 'emojis' | 'targetPackIdentifier' | 'replaceFileName' | 'editorDraftId'>;
+export type StickerJobInput = Omit<
+  CreateStickerInput,
+  'emojis' | 'targetPackIdentifier' | 'replaceFileName' | 'editorDraftId' | 'projectJson'
+>;
 
 /** The flat options native code reads for one sticker; the same for preparing and saving. */
 function stickerJob(input: StickerJobInput): NativeStickerJob {
@@ -277,6 +280,7 @@ export const mediaBridge = {
       targetPackIdentifier: input.targetPackIdentifier,
       replaceFileName: input.replaceFileName,
       editorDraftId: input.editorDraftId,
+      projectJson: input.projectJson,
     });
   },
 
