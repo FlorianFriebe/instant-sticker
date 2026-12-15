@@ -88,6 +88,7 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
             onMove={(dir) => menuItem && texts.moveLayer(menuItem.id, dir)}
             onCopy={() => menuItem && texts.duplicate(menuItem.id)}
             onChange={(change) => menuItem && texts.setLayerFlags(menuItem.id, change)}
+            onChangeBox={(box) => menuItem && texts.setBox(menuItem.id, box)}
           />
         </>
       }

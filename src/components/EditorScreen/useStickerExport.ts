@@ -14,7 +14,6 @@ import type {
 } from '../../types';
 import { errorMessage } from '../../errorMessage';
 import { showDialog, showError } from '../ui/appDialog';
-import { logHandledError } from '../../native/crashLog';
 
 /** True when the export stopped because of "Abbrechen". */
 function wasCancelled(err: unknown): boolean {
@@ -92,6 +91,7 @@ export function useStickerExport({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
   const [previewFrameDurationMs, setPreviewFrameDurationMs] = useState(0);
+  const [previewFrameDurationsMs, setPreviewFrameDurationsMs] = useState<number[]>();
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveResult, setSaveResult] = useState<CreateStickerResult | null>(
@@ -124,6 +124,7 @@ export function useStickerExport({
     setOriginalDeleted(false);
     setPreviewFrames([]);
     setPreviewFrameDurationMs(0);
+    setPreviewFrameDurationsMs(undefined);
     setPreviewOpen(true);
     setLoadingPreview(true);
     try {
@@ -134,6 +135,7 @@ export function useStickerExport({
       );
       setPreviewFrames(result.frames);
       setPreviewFrameDurationMs(result.frameDurationMs);
+      setPreviewFrameDurationsMs(result.frameDurationsMs);
       // Make the real sticker while pack and emoji are chosen, so "Speichern" is quick.
       WaStickerBridge.prepareSticker({ uri: media.uri, kind: media.kind, ...styleConfig }).catch(() => {});
     } catch (err: unknown) {
@@ -161,16 +163,13 @@ export function useStickerExport({
         targetPackIdentifier: targetId,
         replaceFileName: opts.replaceFileName,
         editorDraftId: editorId,
+        projectJson: JSON.stringify(project),
       });
       // Let the progress ring finish where people can see it.
       const left = Motion.minProgressMs - (Date.now() - startedAt);
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       setSaveResult(res);
       haptic('success');
-      // Keep the editor state with the sticker ("Bearbeiten" later); a failure only loses that.
-      WaStickerBridge.saveStickerProject(res.packIdentifier, res.stickerFileName, JSON.stringify(project)).catch(
-        (e: unknown) => logHandledError('Projekt sichern', e)
-      );
       setSelectedPackId(res.packIdentifier);
       await onPacksUpdated();
       if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);
@@ -262,6 +261,7 @@ export function useStickerExport({
     openPreview,
     previewFrames,
     previewFrameDurationMs,
+    previewFrameDurationsMs,
     loadingPreview,
     saving,
     saveResult,

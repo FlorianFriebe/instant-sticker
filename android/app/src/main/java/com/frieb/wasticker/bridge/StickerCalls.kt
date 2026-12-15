@@ -111,6 +111,9 @@ internal object StickerCalls {
         } else {
           null
         },
+        stageCompanion = { packId, fileName ->
+          options.optString("projectJson")?.let { StickerProjectStore.stageForExport(context, packId, fileName, it) }
+        },
         beforeWrite = cancel::check
       )
     } finally {
@@ -215,6 +218,7 @@ internal object StickerCalls {
     return Arguments.createMap().apply {
       putArray("frames", arr)
       putInt("frameDurationMs", rendered.frameDurationMs)
+      putArray("frameDurationsMs", Arguments.createArray().apply { rendered.frameDurationsMs.forEach(::pushInt) })
     }
   }
 

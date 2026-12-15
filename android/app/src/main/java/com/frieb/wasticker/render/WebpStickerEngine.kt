@@ -74,7 +74,8 @@ object WebpStickerEngine {
 
   data class PreviewRenderResult(
     val frameFiles: List<File>,
-    val frameDurationMs: Int
+    val frameDurationMs: Int,
+    val frameDurationsMs: List<Int> = emptyList(),
   )
 
   fun renderPreviewResult(
@@ -170,7 +171,7 @@ object WebpStickerEngine {
       sourceFrames
     }
 
-    val perFrameMs = StickerGeometry.previewFrameDurationMs(frames.map { it.second }, safeSpeed)
+    val durations = frames.map { it.second }
 
     val outFiles = ArrayList<File>(frames.size)
     try {
@@ -183,7 +184,15 @@ object WebpStickerEngine {
       frames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
 
-    return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback, reverse), perFrameMs)
+    val playedFiles = StickerGeometry.playbackFrames(outFiles, playback, reverse)
+    val perFrameMs = StickerGeometry.previewFrameDurationMs(durations, safeSpeed)
+    val gifTimings = if (kind == "gif") {
+      val adjusted = durations.map { StickerGeometry.speedAdjustedDurationMs(it, safeSpeed) }
+      StickerGeometry.playbackFrames(adjusted, playback, reverse)
+    } else {
+      emptyList()
+    }
+    return PreviewRenderResult(playedFiles, perFrameMs, gifTimings)
   }
 
   /** [frames] with the frame edits applied; dropped bitmaps are recycled. */

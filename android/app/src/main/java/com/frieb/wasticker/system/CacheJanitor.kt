@@ -29,6 +29,7 @@ object CacheJanitor {
       "sticker_preview_frames",
       "incoming_pack",
       "restore_pack",
+      "restore_projects",
     )
   const val THUMBS_DIR = "gallery-thumbs"
   const val STILL_THUMBS_DIR = "sticker_stills"

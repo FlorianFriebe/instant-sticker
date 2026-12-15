@@ -4,6 +4,7 @@
  */
 import { useRef, useState } from 'react';
 import { Image, ScrollView, type ScrollViewInstance, StyleSheet, View } from 'react-native';
+import { useReducedMotion } from 'react-native-reanimated';
 import { Text } from '../../ui/Text';
 import { CaretLeft, CaretRight } from '../../../icons';
 import { PressableScale } from '../../../motion';
@@ -29,6 +30,7 @@ const ICON = 15;
 
 export function FramesPanel({ frames, drops, holds, onToggleDrop, onToggleHold, onShow }: FramesPanelProps) {
   const { colors } = useTheme();
+  const reducedMotion = useReducedMotion();
   const [chosen, setChosen] = useState(0);
   const scroll = useRef<ScrollViewInstance>(null);
   const list = frames ?? [];
@@ -42,7 +44,7 @@ export function FramesPanel({ frames, drops, holds, onToggleDrop, onToggleHold, 
     setChosen(i);
     const f = list[i];
     if (f) onShow(f.atMs);
-    scroll.current?.scrollTo({ x: Math.max(0, i * (THUMB + Space.xs) - THUMB * 2), animated: true });
+    scroll.current?.scrollTo({ x: Math.max(0, i * (THUMB + Space.xs) - THUMB * 2), animated: !reducedMotion });
   };
 
   if (frames === null || list.length === 0) {
@@ -68,6 +70,7 @@ export function FramesPanel({ frames, drops, holds, onToggleDrop, onToggleHold, 
                 key={f.atMs}
                 onPress={() => choose(i)}
                 accessibilityRole="button"
+                accessibilityState={{ selected: on }}
                 accessibilityLabel={`Frame ${i + 1}${m === 'drop' ? ', weg' : m === 'hold' ? ', länger' : ''}`}
                 style={[styles.thumbBox, { borderColor: on ? colors.selection : 'transparent' }]}
               >
@@ -84,7 +87,9 @@ export function FramesPanel({ frames, drops, holds, onToggleDrop, onToggleHold, 
           })}
         </ScrollView>
       </View>
-      <Text style={[styles.note, { color: colors.textSecondary }]}>{frameLabel(index, list.length, dropped)}</Text>
+      <Text accessibilityLiveRegion="polite" style={[styles.note, { color: colors.textSecondary }]}>
+        {frameLabel(index, list.length, dropped)}
+      </Text>
       <ToolRow label="Frame">
         <EditorButton
           square

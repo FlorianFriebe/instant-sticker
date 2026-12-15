@@ -11,9 +11,11 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import androidx.core.content.FileProvider
+import com.frieb.wasticker.bridge.StickerProjectStore
 import com.frieb.wasticker.render.GifEncoder
 import com.frieb.wasticker.render.WebpAnimMuxer
 import java.io.File
+import java.util.UUID
 
 /** "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG). */
 object StickerShare {
@@ -45,9 +47,18 @@ object StickerShare {
     require(fileNames.isNotEmpty()) { "Keine Sticker ausgewählt." }
     val dir = freshShareDir(context)
     val stamp = System.currentTimeMillis()
-    return fileNames.mapIndexed { i, name ->
-      val suffix = if (fileNames.size == 1) "" else "_${i + 1}"
-      exportTo(File(StickerPackStore.packDir(context, packId), name), File(dir, "sticker_$stamp$suffix.${format.ext}"), format)
+    try {
+      return fileNames.mapIndexed { i, name ->
+        val suffix = if (fileNames.size == 1) "" else "_${i + 1}"
+        exportTo(
+          File(StickerPackStore.packDir(context, packId), name),
+          File(dir, "sticker_$stamp$suffix.${format.ext}"),
+          format
+        )
+      }
+    } catch (e: Exception) {
+      dir.deleteRecursively()
+      throw e
     }
   }
 
@@ -58,8 +69,13 @@ object StickerShare {
       Format.IMAGE -> {
         val bmp = BitmapFactory.decodeFile(src.absolutePath)
           ?: throw IllegalStateException("Sticker konnte nicht gelesen werden.")
-        out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        bmp.recycle()
+        try {
+          check(out.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }) {
+            "PNG konnte nicht gespeichert werden."
+          }
+        } finally {
+          bmp.recycle()
+        }
       }
       Format.GIF -> out.writeBytes(toGif(src.readBytes()))
     }
@@ -126,10 +142,10 @@ object StickerShare {
     return clip
   }
 
-  /** Empty share cache folder for a new export. */
+  /** Private cache folder per export, so one share cannot invalidate another chooser's files. */
   fun freshShareDir(context: Context): File {
-    val dir = File(context.cacheDir, "share").apply { mkdirs() }
-    dir.listFiles()?.forEach { it.deleteRecursively() }
+    val dir = File(File(context.cacheDir, "share"), UUID.randomUUID().toString())
+    check(dir.mkdirs()) { "Ordner zum Teilen konnte nicht angelegt werden." }
     return dir
   }
 
@@ -146,10 +162,23 @@ object StickerShare {
     val resolver = context.contentResolver
     val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
       ?: throw IllegalStateException("Galerie nicht erreichbar.")
-    resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
-      ?: throw IllegalStateException("Galerie nicht erreichbar.")
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-      resolver.update(uri, ContentValues().apply { put(MediaStore.Images.Media.IS_PENDING, 0) }, null, null)
+    try {
+      resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+        ?: throw IllegalStateException("Galerie nicht erreichbar.")
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        val published = resolver.update(
+          uri,
+          ContentValues().apply {
+            put(MediaStore.Images.Media.IS_PENDING, 0)
+          },
+          null,
+          null
+        )
+        check(published == 1) { "Galerie-Datei konnte nicht veröffentlicht werden." }
+      }
+    } catch (e: Exception) {
+      runCatching { resolver.delete(uri, null, null) }.onFailure(e::addSuppressed)
+      throw e
     }
     return uri
   }
@@ -158,7 +187,12 @@ object StickerShare {
    * "In anderes Pack": copies a sticker into [toPackId]; the original stays where it is.
    * Returns the identifier of the pack that received the copy.
    */
-  fun copyToPack(context: Context, fromPackId: String, fileName: String, toPackId: String): String {
+  fun copyToPack(
+    context: Context,
+    fromPackId: String,
+    fileName: String,
+    toPackId: String
+  ): String = synchronized(StickerPackStore) {
     val packs = StickerPackStore.loadPacks(context)
     val from = packs.firstOrNull { it.identifier == fromPackId }
       ?: throw IllegalArgumentException("Pack nicht gefunden.")
@@ -177,9 +211,12 @@ object StickerShare {
         preview512 = preview,
         animated = from.animated,
         emojis = entry.emojis,
-        preferredPackId = toPackId
+        preferredPackId = toPackId,
+        stageCompanion = { packId, name ->
+          StickerProjectStore.copyForSticker(context, fromPackId, fileName, packId, name)
+        }
       )
-      return outcome.pack.identifier
+      outcome.pack.identifier
     } finally {
       if (!preview.isRecycled) preview.recycle()
     }

@@ -55,11 +55,12 @@ describe('shareLogic', () => {
     expect(shareHint(pack, 'gifZip', 'gif', 'more', 3)).toMatch(/ZIP/);
     expect(shareHint(one, 'stickers', 'sticker', 'gallery', 1)).toMatch(/Als Sticker im Ordner/);
     expect(shareHint(some, 'stickers', 'image', 'gallery', 2)).toMatch(/Als Bilder/);
-    expect(shareHint(one, 'stickers', 'gif', 'more', 1)).toMatch(/animiert/);
+    expect(shareHint(one, 'stickers', 'gif', 'more', 1)).toMatch(/Ziel-App/);
     expect(shareHint(one, 'stickers', 'image', 'more', 1)).toBe('Das erste Bild als PNG.');
     expect(shareHint(some, 'stickers', 'image', 'more', 2)).toMatch(/Jeweils/);
-    expect(shareHint(one, 'stickers', 'sticker', 'whatsapp', 1)).toMatch(/als Sticker an/);
-    expect(shareHint(some, 'stickers', 'sticker', 'whatsapp', 2)).toMatch(/einzelne Bilder/);
+    expect(shareHint(one, 'stickers', 'sticker', 'whatsapp', 1)).toMatch(/Pack in WhatsApp hinzufügen/);
+    expect(shareHint(some, 'stickers', 'sticker', 'whatsapp', 2)).toMatch(/WebP-Datei/);
+    expect(shareHint(one, 'stickers', 'sticker', 'telegram', 1)).toBe('Als WebP-Datei.');
   });
 
   it('counts saved stickers', () => {

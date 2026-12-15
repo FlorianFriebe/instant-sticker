@@ -34,6 +34,7 @@ export function EditorExportModal({
       previewFrames={ex.previewFrames}
       playback={s.playback}
       previewFrameDurationMs={ex.previewFrameDurationMs}
+      previewFrameDurationsMs={ex.previewFrameDurationsMs}
       loadingPreview={ex.loadingPreview}
       isAnimated={exportAnimated}
       packs={packs}

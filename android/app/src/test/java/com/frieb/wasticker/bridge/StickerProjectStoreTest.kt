@@ -1,10 +1,13 @@
 package com.frieb.wasticker.bridge
 
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import com.frieb.wasticker.packs.PackArchive
 import com.frieb.wasticker.packs.PackBackup
 import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.StickerShare
+import com.frieb.wasticker.packs.addEncodedSticker
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -17,6 +20,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.File
@@ -61,6 +65,29 @@ class StickerProjectStoreTest {
   @Test
   fun noProjectForOlderStickers() {
     assertNull(StickerProjectStore.load(context, "pack1", "s1.webp"))
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun copyingToAnotherPackKeepsAnIndependentEditableProject() {
+    val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+    val png = ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray()
+    val original = StickerPackStore.addEncodedSticker(context, png, bitmap, false, emptyList())
+    val target = StickerPackStore.createCustomPack(context, "Kopie", false).identifier
+    bitmap.recycle()
+    val packId = original.pack.identifier
+    val sticker = original.entry.fileName
+    assertTrue(StickerProjectStore.save(context, packId, sticker, draft(Uri.fromFile(source).toString())))
+
+    assertEquals(target, StickerShare.copyToPack(context, packId, sticker, target))
+    val copied = StickerPackStore.getPackById(context, target)!!.stickers.single { !it.isPlaceholder }
+    val project = JSONObject(StickerProjectStore.load(context, target, copied.fileName)!!)
+    val copiedMedia = File(Uri.parse(project.getJSONObject("original").getString("uri")).path!!)
+    assertTrue(copiedMedia.absolutePath.contains(target))
+
+    source.writeBytes(byteArrayOf(8))
+    assertTrue(StickerProjectStore.save(context, packId, sticker, draft(Uri.fromFile(source).toString())))
+    assertTrue(copiedMedia.readBytes().contentEquals(byteArrayOf(1, 2, 3)))
   }
 
   @Test

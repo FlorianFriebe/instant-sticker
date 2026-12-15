@@ -142,6 +142,7 @@ export interface NativeWaStickerModuleType {
     targetPackIdentifier?: string;
     replaceFileName?: string;
     editorDraftId?: string;
+    projectJson?: string;
   }): Promise<CreateStickerResult>;
   getPacks(): Promise<StickerPackInfo[]>;
   createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;

@@ -55,6 +55,7 @@ class StickerPackStoreTest {
       val blocked = File(root, "packs_index.json.new")
       assertTrue(blocked.mkdir())
       File(blocked, "keep").writeText("busy")
+      val companion = File(root, "pending-project.json")
 
       assertThrows(IOException::class.java) {
         StickerPackStore.addEncodedSticker(
@@ -64,13 +65,19 @@ class StickerPackStoreTest {
           false,
           emptyList(),
           first.pack.identifier,
-          first.entry.fileName
+          first.entry.fileName,
+          stageCompanion = { _, _ ->
+            companion.writeText("{}")
+            val discard: () -> Unit = { companion.delete() }
+            discard
+          },
         )
       }
       assertArrayEquals(before, index().readBytes())
       assertArrayEquals(before, backup().readBytes())
       assertArrayEquals(original, first.stickerFile.readBytes())
       assertEquals(files, dir.list()!!.toSet())
+      assertFalse(companion.exists())
       assertEquals(first.entry.fileName, StickerPackStore.loadPacks(context).single().stickers.first().fileName)
     } finally {
       preview.recycle()

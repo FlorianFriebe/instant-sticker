@@ -33,9 +33,11 @@ describe('FramesPanel', () => {
   it('steps to the next frame and takes it out', async () => {
     const { onToggleDrop, onShow } = await show();
     expect(screen.getByText('Frame 1 von 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Frame 1', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Ein Frame weiter'));
     expect(onShow).toHaveBeenCalledWith(80);
     expect(screen.getByText('Frame 2 von 3')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Frame 2', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByText('Weg'));
     expect(onToggleDrop).toHaveBeenCalledWith(80);
   });

@@ -22,6 +22,7 @@ internal object StickerProjectStore {
 
   /** A project whose media is bigger than this is not kept (long videos): the sticker stays as it is. */
   private const val MAX_BYTES = 80L * 1024L * 1024L
+  private class ProjectTooLarge : IOException()
 
   private fun root(context: Context) = File(context.filesDir, "sticker-projects")
 
@@ -38,8 +39,17 @@ internal object StickerProjectStore {
 
   /** Stores [json] for the sticker; false when it could not be kept (too big, media missing). */
   @Synchronized
-  fun save(context: Context, packId: String, fileName: String, json: String): Boolean {
-    val target = dirOf(context, packId, fileName) ?: return false
+  fun save(context: Context, packId: String, fileName: String, json: String): Boolean =
+    runCatching { writeProject(context, packId, fileName, json) }.getOrDefault(false)
+
+  /** Stickers exceeding the project budget can still be saved; I/O failures abort the pack commit. */
+  @Synchronized
+  fun stageForExport(context: Context, packId: String, fileName: String, json: String): (() -> Unit)? =
+    if (writeProject(context, packId, fileName, json)) cleanup(checkNotNull(dirOf(context, packId, fileName))) else null
+
+  private fun writeProject(context: Context, packId: String, fileName: String, json: String): Boolean {
+    val target =
+      dirOf(context, packId, fileName) ?: throw IOException("Ungültiger Speicherort für ein Sticker-Projekt.")
     val project = JSONObject(json)
     target.parentFile?.mkdirs()
     val staged = File(target.parentFile, ".$fileName.new")
@@ -52,16 +62,16 @@ internal object StickerProjectStore {
         val scheme = Uri.parse(raw).scheme
         if (scheme != "file" && scheme != "content") return@visitUris raw
         copies.getOrPut(raw) {
-          val file = copy(context, staged, raw)
+          val file = copy(context, staged, raw, MAX_BYTES - bytes)
           bytes += file.length()
-          if (bytes > MAX_BYTES) throw IOException("Projekt zu groß")
           // Stored relative: the folder is renamed into place below.
           "project:${file.name}"
         }
       }
       File(staged, FILE_NAME).writeText(project.toString(), Charsets.UTF_8)
-      replace(target, staged)
-    } catch (_: Exception) {
+      if (!replace(target, staged)) throw IOException("Sticker-Projekt konnte nicht gespeichert werden.")
+      true
+    } catch (_: ProjectTooLarge) {
       false
     } finally {
       staged.deleteRecursively()
@@ -101,6 +111,30 @@ internal object StickerProjectStore {
     }
     files.forEach { write(it.name, it) }
   }
+
+  /** Stage an independent project for a new sticker before its pack index is committed. */
+  @Synchronized
+  fun copyForSticker(
+    context: Context,
+    packId: String,
+    fileName: String,
+    targetPackId: String,
+    targetName: String,
+  ): (() -> Unit)? {
+    val target = checkNotNull(dirOf(context, targetPackId, targetName))
+    try {
+      backupFiles(context, packId, fileName) { name, source ->
+        if (!target.isDirectory && !target.mkdirs()) throw IOException("Projektordner konnte nicht angelegt werden.")
+        source.copyTo(File(target, name))
+      }
+    } catch (e: Exception) {
+      target.deleteRecursively()
+      throw e
+    }
+    return if (target.isDirectory) cleanup(target) else null
+  }
+
+  private fun cleanup(target: File): () -> Unit = { synchronized(this) { target.deleteRecursively() } }
 
   /** Validate all archived project references before the restore preview permits any pack changes. */
   fun prepareBackup(dir: File) {
@@ -179,7 +213,7 @@ internal object StickerProjectStore {
   private fun stickerExists(context: Context, packId: String, fileName: String): Boolean =
     File(File(StickerPackStore.rootDir(context), packId), fileName).isFile
 
-  private fun copy(context: Context, folder: File, raw: String): File {
+  private fun copy(context: Context, folder: File, raw: String, remaining: Long): File {
     val uri = Uri.parse(raw)
     val hash = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
     val suffix = uri.lastPathSegment?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[a-zA-Z0-9]{1,8}")) }
@@ -188,7 +222,16 @@ internal object StickerProjectStore {
     val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Bild oder Video fehlt.")
     input.use { inp ->
       target.outputStream().use { out ->
-        if (inp.copyTo(out) == 0L) throw IOException("Bild oder Video ist leer.")
+        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+        var total = 0L
+        while (true) {
+          val count = inp.read(buffer)
+          if (count < 0) break
+          total += count
+          if (total > remaining) throw ProjectTooLarge()
+          out.write(buffer, 0, count)
+        }
+        if (total == 0L) throw IOException("Bild oder Video ist leer.")
       }
     }
     return target

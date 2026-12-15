@@ -51,6 +51,7 @@ object PackBackup {
     writeProjects: ((Int, (String, File) -> Unit) -> Unit)?,
   ) {
     require(packs.isNotEmpty()) { "Es gibt noch keine Packs mit Stickern." }
+    require(packs.size <= MAX_PACKS) { "Die Sicherung darf höchstens $MAX_PACKS Packs enthalten." }
     val names = packs.indices.map { "pack_${(it + 1).toString().padStart(3, '0')}.stickerpack.zip" }
     ZipOutputStream(out).use { zip ->
       zip.putNextEntry(ZipEntry(INDEX))
@@ -103,6 +104,7 @@ object PackBackup {
     var settingsText: String? = null
     val projects = mutableMapOf<String, MutableMap<String, File>>()
     val projectSizes = mutableMapOf<File, Long>()
+    val seen = HashSet<String>()
     ZipInputStream(input).use { zip ->
       var entry = zip.nextEntry
       var count = 0
@@ -111,6 +113,7 @@ object PackBackup {
           throw InvalidBackupException("Sicherung enthält zu viele Dateien.")
         }
         if (!entry.isDirectory) {
+          if (!seen.add(entry.name)) throw InvalidBackupException("Die Sicherung enthält doppelte Dateien.")
           when (entry.name) {
             INDEX -> indexText = String(readLimited(zip, MAX_INDEX_BYTES), Charsets.UTF_8)
             PackArchive.MANIFEST -> packManifest = readLimited(zip, MAX_INDEX_BYTES)
@@ -141,11 +144,18 @@ object PackBackup {
       }
     }
     if (indexText == null && packManifest != null) {
+      if (projects.isNotEmpty()) throw InvalidBackupException("Projekte brauchen eine vollständige Sicherung.")
       // A single pack file: rebuild it and read it with the normal pack rules.
       return Result(listOf(PackArchive.read(ByteArrayInputStream(rezip(packManifest!!, raw)))), 0, null)
     }
     val index = indexText ?: throw InvalidBackupException("Das ist keine Instant-Sticker-Sicherung.")
     val files = parseIndex(index).distinct()
+    if (projects.keys.any {
+        it !in files
+      }
+    ) {
+      throw InvalidBackupException("Ein Projekt gehört zu keinem gesicherten Pack.")
+    }
     val packs = ArrayList<PackArchive.Contents>()
     val includedProjects = mutableMapOf<PackArchive.Contents, Map<String, File>>()
     var skipped = 0
@@ -160,10 +170,10 @@ object PackBackup {
         packs += pack
         val stickers = pack.manifest.stickers.map { it.fileName }.toSet()
         projects[file]?.let { staged ->
-          if (pack.manifest.stickers.size != stickers.size) {
-            throw InvalidBackupException("Die Sicherung enthält doppelte Sticker-Dateien.")
+          if (staged.any { (name, dir) -> name !in stickers || !File(dir, PROJECT_JSON).isFile }) {
+            throw InvalidBackupException("Ein Sticker-Projekt in der Sicherung ist unvollständig.")
           }
-          includedProjects[pack] = staged.filterKeys(stickers::contains)
+          includedProjects[pack] = staged
         }
       } catch (_: PackArchive.InvalidPackException) {
         skipped++

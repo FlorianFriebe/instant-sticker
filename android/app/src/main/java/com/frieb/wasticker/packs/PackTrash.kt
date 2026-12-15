@@ -88,12 +88,6 @@ object PackTrash {
     staged?.let { File(it, PENDING).delete() }
   }
 
-  /** Drive sync uses the existing trash path while reconciling its own pack index. */
-  internal fun putSticker(context: Context, pack: PackRecord, entry: StickerEntry, file: File) {
-    commitDeletion(stageSticker(context, pack, entry, file)) {}
-    file.delete()
-  }
-
   /** Everything in the trash, newest first; deletes what is older than 30 days. */
   fun list(context: Context): List<TrashEntry> = synchronized(StickerPackStore) {
     val now = System.currentTimeMillis()
