@@ -2,11 +2,14 @@ package com.frieb.wasticker.bridge
 
 import android.content.Context
 import android.net.Uri
+import com.frieb.wasticker.packs.PackArchive
+import com.frieb.wasticker.packs.PackBackup
 import com.frieb.wasticker.packs.StickerPackStore
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -14,7 +17,10 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 
 /** "Wieder bearbeiten" (#216): the project of a saved sticker keeps its own copies of the media. */
 @RunWith(RobolectricTestRunner::class)
@@ -74,5 +80,56 @@ class StickerProjectStoreTest {
   @Test
   fun rejectsUnsafeNames() {
     assertFalse(StickerProjectStore.save(context, "../x", "s1.webp", draft(Uri.fromFile(source).toString())))
+  }
+
+  @Test
+  fun backupRestoresEditableMediaToRenamedSticker() {
+    val archiveSticker = "s1.webp"
+    assertTrue(StickerProjectStore.save(context, "pack1", archiveSticker, draft(Uri.fromFile(source).toString())))
+    val manifest = PackArchive.Manifest("Eins", false, listOf(PackArchive.Entry(archiveSticker, emptyList())), null)
+    val pack = ByteArrayOutputStream().also {
+      PackArchive.write(it, manifest) { "RIFF0000WEBP0".toByteArray() }
+    }.toByteArray()
+    val backup = ByteArrayOutputStream().also { out ->
+      PackBackup.write(out, listOf("Eins" to pack), null) { _, write ->
+        StickerProjectStore.backupFiles(context, "pack1", archiveSticker) { name, file ->
+          write("$archiveSticker/$name", file)
+        }
+      }
+    }.toByteArray()
+    source.delete()
+    File(context.filesDir, "sticker-projects").deleteRecursively()
+    val restored = PackBackup.read(ByteArrayInputStream(backup), File(context.cacheDir, "backup-roundtrip"))
+    val folder = restored.projects.getValue(restored.packs.single()).getValue(archiveSticker)
+    StickerProjectStore.prepareBackup(folder)
+    val stickers = File(context.cacheDir, "pack-roundtrip").apply {
+      mkdirs()
+      File(this, archiveSticker).writeBytes(restored.packs.single().files.getValue(archiveSticker))
+    }
+    val packId = StickerPackStore.importPack(context, manifest, stickers)
+    val imported = checkNotNull(StickerPackStore.getPackById(context, packId))
+    val renamed = imported.stickers.single { !it.isPlaceholder }.fileName
+    StickerProjectStore.restoreBackup(context, packId, renamed, folder)
+    val loaded = JSONObject(StickerProjectStore.load(context, packId, renamed)!!)
+    val uri = loaded.getJSONObject("original").getString("uri")
+    assertEquals(uri, loaded.getString("galleryUri"))
+    assertTrue(File(Uri.parse(uri).path!!).readBytes().contentEquals(byteArrayOf(1, 2, 3)))
+    assertEquals("Montag", loaded.getJSONObject("settings").getJSONObject("style").getString("note"))
+    assertFalse(folder.exists())
+  }
+
+  @Test
+  fun rejectsBackupProjectReferencingExternalFile() {
+    val folder = File(context.cacheDir, "external-project").apply { mkdirs() }
+    File(folder, "project.json").writeText(draft(Uri.fromFile(source).toString()))
+    assertThrows(IOException::class.java) { StickerProjectStore.prepareBackup(folder) }
+  }
+
+  @Test
+  fun failedProjectUpdateKeepsPreviousProject() {
+    assertTrue(StickerProjectStore.save(context, "pack1", "s1.webp", draft(Uri.fromFile(source).toString())))
+    val saved = StickerProjectStore.load(context, "pack1", "s1.webp")
+    assertFalse(StickerProjectStore.save(context, "pack1", "s1.webp", draft("file:///nowhere/gone.jpg")))
+    assertEquals(saved, StickerProjectStore.load(context, "pack1", "s1.webp"))
   }
 }

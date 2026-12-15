@@ -4,7 +4,9 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -12,6 +14,7 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
 class PackBackupTest {
+  @get:Rule val temp = TemporaryFolder()
 
   private fun webp(seed: Int): ByteArray =
     "RIFF".toByteArray() + byteArrayOf(20, 0, 0, 0) + "WEBP".toByteArray() + ByteArray(12) { (it + seed).toByte() }
@@ -87,6 +90,20 @@ class PackBackupTest {
       """{"format": 1, "packs": [{"file": "../evil.zip"}, {"file": "pack_001.stickerpack.zip"}]}"""
     )
     assertEquals(listOf("pack_001.stickerpack.zip"), files)
+  }
+
+  @Test
+  fun rejectsTraversalInProjectEntries() {
+    val out = ByteArrayOutputStream()
+    ZipOutputStream(out).use { zip ->
+      zip.putNextEntry(ZipEntry("projects/pack_001.stickerpack.zip/a.webp/../../outside"))
+      zip.write(byteArrayOf(1))
+    }
+    val staging = temp.newFolder()
+    assertThrows(PackBackup.InvalidBackupException::class.java) {
+      PackBackup.read(ByteArrayInputStream(out.toByteArray()), staging)
+    }
+    assertTrue(staging.listFiles().orEmpty().isEmpty())
   }
 
   @Test(expected = IllegalArgumentException::class)
