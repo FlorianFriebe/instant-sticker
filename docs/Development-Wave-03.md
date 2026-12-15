@@ -22,6 +22,7 @@ Die zehn Issues decken unterschiedliche Restarbeiten ab. Überschneidungen bei S
 
 - Pack-Dateien bleiben bis zum Indexwechsel erhalten. Ein gleichnamiger Sticker mit anderen Bytes bekommt einen eigenen Dateinamen. Damit kann eine ältere Projektdatei keinem neuen Sticker mit gleichem Archivnamen zugeordnet werden. Die Drive-Fingerprints hängen von Inhalt und Reihenfolge ab.
 - Projektkopien werden vor der Veröffentlichung des zugehörigen Sticker-Eintrags angelegt. Schlägt die Veröffentlichung fehl, werden die neuen Dateien entfernt. Die bestehende Obergrenze von 80 MiB für Projektmedien gilt weiter.
+- Android kann bei Speichermangel die aktuelle Arbeitsdatei aus dem Cache entfernen. Beim erneuten Speichern können Renderer und Projektspeicher auf die private Wiederherstellungskopie derselben Sitzung zurückgreifen.
 - Die ZIP-Versionen 1 bis 3 bleiben lesbar. Ein bereits in der Vorschau gewähltes Ziel darf zwischen Vorschau und Wiederherstellung weder geändert noch durch ein anderes Pack ersetzt worden sein.
 - Erst die fertige ZIP wird an den Dokumentanbieter übertragen. Bei einem Schreibfehler wird der neu angelegte Export entfernt, sofern der Anbieter das Löschen zulässt. Während der Übertragung kann die App weitere Pack-Änderungen annehmen.
 - Position und Maße beziehen sich auf den Zuschnitt. Die Werkzeuge nutzen das vorhandene Element-Menü und die vorhandenen Regler mit Einzelschritten für Touch und Bedienungshilfen.

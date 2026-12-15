@@ -3,6 +3,7 @@ package com.frieb.wasticker.bridge
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import com.facebook.react.bridge.JavaOnlyMap
 import com.frieb.wasticker.packs.PackArchive
 import com.frieb.wasticker.packs.PackBackup
 import com.frieb.wasticker.packs.StickerPackStore
@@ -94,6 +95,41 @@ class StickerProjectStoreTest {
   fun missingMediaKeepsNoProject() {
     assertFalse(StickerProjectStore.save(context, "pack1", "s1.webp", draft("file:///nowhere/gone.jpg")))
     assertNull(StickerProjectStore.load(context, "pack1", "s1.webp"))
+  }
+
+  @Test
+  @GraphicsMode(GraphicsMode.Mode.NATIVE)
+  fun exportKeepsProjectAfterAndroidEvictsWorkingMedia() {
+    val bitmap = Bitmap.createBitmap(2, 2, Bitmap.Config.ARGB_8888)
+    source.outputStream().use { assertTrue(bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)) }
+    bitmap.recycle()
+    val original = source.readBytes()
+    val sourceUri = Uri.fromFile(source)
+    val session = "storage-retry"
+    val json = JSONObject(draft(sourceUri.toString())).put("id", session).toString()
+    EditorDraftStore.save(context, json)
+    assertTrue(source.delete())
+    val options = JavaOnlyMap().apply {
+      putString("kind", "static")
+      putString("uri", sourceUri.toString())
+      putString("editorDraftId", session)
+      putDouble("cropX", 0.0)
+      putDouble("cropY", 0.0)
+      putDouble("cropWidth", 1.0)
+      putDouble("cropHeight", 1.0)
+      putDouble("cornerRadiusRatio", 0.0)
+      putString("borderStyle", "none")
+      putInt("borderWidthPx", 0)
+    }
+    val sticker = StickerCalls.encodeSticker(context, options) { _, _, _, _ -> }
+    sticker.previewBitmap.recycle()
+    assertTrue(sticker.bytes.isNotEmpty())
+    checkNotNull(StickerProjectStore.stageForExport(context, "pack1", "s1.webp", json, session))
+    EditorDraftStore.discard(context, session)
+
+    val project = JSONObject(StickerProjectStore.load(context, "pack1", "s1.webp")!!)
+    val media = File(Uri.parse(project.getJSONObject("original").getString("uri")).path!!)
+    assertTrue(media.readBytes().contentEquals(original))
   }
 
   @Test

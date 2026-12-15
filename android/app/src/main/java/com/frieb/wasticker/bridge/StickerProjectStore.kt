@@ -12,6 +12,7 @@ import com.frieb.wasticker.packs.StickerPackStore
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
+import java.io.FileNotFoundException
 import java.io.IOException
 import java.security.MessageDigest
 
@@ -44,10 +45,33 @@ internal object StickerProjectStore {
 
   /** Stickers exceeding the project budget can still be saved; I/O failures abort the pack commit. */
   @Synchronized
-  fun stageForExport(context: Context, packId: String, fileName: String, json: String): (() -> Unit)? =
-    if (writeProject(context, packId, fileName, json)) cleanup(checkNotNull(dirOf(context, packId, fileName))) else null
+  fun stageForExport(
+    context: Context,
+    packId: String,
+    fileName: String,
+    json: String,
+    recoveryId: String?
+  ): (() -> Unit)? =
+    if (writeProject(
+        context,
+        packId,
+        fileName,
+        json,
+        recoveryId
+      )
+    ) {
+      cleanup(checkNotNull(dirOf(context, packId, fileName)))
+    } else {
+      null
+    }
 
-  private fun writeProject(context: Context, packId: String, fileName: String, json: String): Boolean {
+  private fun writeProject(
+    context: Context,
+    packId: String,
+    fileName: String,
+    json: String,
+    recoveryId: String? = null,
+  ): Boolean {
     val target =
       dirOf(context, packId, fileName) ?: throw IOException("Ungültiger Speicherort für ein Sticker-Projekt.")
     val project = JSONObject(json)
@@ -62,7 +86,7 @@ internal object StickerProjectStore {
         val scheme = Uri.parse(raw).scheme
         if (scheme != "file" && scheme != "content") return@visitUris raw
         copies.getOrPut(raw) {
-          val file = copy(context, staged, raw, MAX_BYTES - bytes)
+          val file = copy(context, staged, raw, MAX_BYTES - bytes, recoveryId)
           bytes += file.length()
           // Stored relative: the folder is renamed into place below.
           "project:${file.name}"
@@ -213,13 +237,17 @@ internal object StickerProjectStore {
   private fun stickerExists(context: Context, packId: String, fileName: String): Boolean =
     File(File(StickerPackStore.rootDir(context), packId), fileName).isFile
 
-  private fun copy(context: Context, folder: File, raw: String, remaining: Long): File {
+  private fun copy(context: Context, folder: File, raw: String, remaining: Long, recoveryId: String?): File {
     val uri = Uri.parse(raw)
     val hash = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
     val suffix = uri.lastPathSegment?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[a-zA-Z0-9]{1,8}")) }
     val target = File(folder, if (suffix == null) hash.take(40) else "${hash.take(40)}.$suffix")
     if (target.isFile) return target
-    val input = context.contentResolver.openInputStream(uri) ?: throw IOException("Bild oder Video fehlt.")
+    val input = try {
+      context.contentResolver.openInputStream(uri) ?: throw FileNotFoundException("Bild oder Video fehlt.")
+    } catch (e: FileNotFoundException) {
+      recoveryId?.let { EditorDraftStore.openPinnedAsset(context, it, uri) } ?: throw e
+    }
     input.use { inp ->
       target.outputStream().use { out ->
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)

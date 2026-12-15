@@ -98,6 +98,7 @@ internal object StickerCalls {
     } finally {
       if (slow) StickerExportService.stop(context)
     }
+    val editorDraftId = options.optString("editorDraftId")
     val outcome = try {
       StickerPackStore.addEncodedSticker(
         context = context,
@@ -112,7 +113,9 @@ internal object StickerCalls {
           null
         },
         stageCompanion = { packId, fileName ->
-          options.optString("projectJson")?.let { StickerProjectStore.stageForExport(context, packId, fileName, it) }
+          options.optString("projectJson")?.let {
+            StickerProjectStore.stageForExport(context, packId, fileName, it, editorDraftId)
+          }
         },
         beforeWrite = cancel::check
       )
@@ -120,11 +123,9 @@ internal object StickerCalls {
       if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
     }
 
-    if (options.hasKey("editorDraftId") && !options.isNull("editorDraftId")) {
-      options.getString("editorDraftId")?.let { id ->
-        // A cleanup error must not report a successfully committed sticker as failed.
-        runCatching { EditorDraftStore.retire(context, id) }
-      }
+    if (editorDraftId != null) {
+      // A cleanup error must not report a successfully committed sticker as failed.
+      runCatching { EditorDraftStore.retire(context, editorDraftId) }
     }
 
     // WhatsApp is not asked here: the preview first shows the sticker,
@@ -158,7 +159,12 @@ internal object StickerCalls {
     options: ReadableMap,
     onProgress: ExportProgress,
   ): WebpStickerEngine.EncodedStickerOutput {
-    val uri = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
+    val source = Uri.parse(options.getString("uri") ?: throw IllegalArgumentException("URI fehlt"))
+    val uri = if (source.scheme == "file" && source.path?.let { !File(it).isFile } == true) {
+      options.optString("editorDraftId")?.let { EditorDraftStore.pinnedAssetUri(context, it, source) } ?: source
+    } else {
+      source
+    }
     val kind = options.getString("kind") ?: "static"
     val spec = options.cropStyleSpec().withStyleOptions(context, options)
     val trim = options.trimOptions()

@@ -8,6 +8,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -89,6 +90,22 @@ internal object EditorDraftStore {
     if (idPattern.matches(id)) File(root(context), id).deleteRecursively()
   }
 
+  /** Opens this session's private copy when Android has evicted the working cache file. */
+  @Synchronized
+  fun openPinnedAsset(context: Context, id: String, uri: Uri): InputStream? =
+    existingPinnedAsset(context, id, uri)?.inputStream()
+
+  /** Gives the renderer a usable local path if the original working file is gone. */
+  @Synchronized
+  fun pinnedAssetUri(context: Context, id: String, uri: Uri): Uri? =
+    existingPinnedAsset(context, id, uri)?.let(Uri::fromFile)
+
+  private fun existingPinnedAsset(context: Context, id: String, uri: Uri): File? {
+    if (!idPattern.matches(id) || id in retired) return null
+    val file = pinnedFile(File(root(context), id), uri)
+    return file.takeIf { it.isFile && it.length() > 0L }
+  }
+
   private fun read(root: File): JSONObject? {
     val file = File(root, FILE_NAME)
     if (!file.exists()) return null
@@ -108,11 +125,9 @@ internal object EditorDraftStore {
     val local = uri.path?.let(::File)
     if (uri.scheme == "file" && local?.parentFile == assets && local.isFile && local.length() > 0) return raw
     require(uri.scheme == "file" || uri.scheme == "content")
-    val hash = MessageDigest.getInstance("SHA-256").digest(raw.toByteArray()).joinToString("") { "%02x".format(it) }
-    val suffix = uri.lastPathSegment?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[a-zA-Z0-9]{1,8}")) }
-    val target = File(assets, if (suffix == null) hash else "$hash.$suffix")
+    val target = pinnedFile(assets, uri)
     if (!target.exists()) {
-      val staged = File(assets, ".$hash.new")
+      val staged = File(assets, ".${target.name}.new")
       try {
         val source = context.contentResolver.openInputStream(uri) ?: throw IOException("Bild oder Video fehlt.")
         source.use { input ->
@@ -127,6 +142,14 @@ internal object EditorDraftStore {
       }
     }
     return Uri.fromFile(target).toString()
+  }
+
+  private fun pinnedFile(assets: File, uri: Uri): File {
+    val hash = MessageDigest.getInstance("SHA-256").digest(uri.toString().toByteArray()).joinToString("") {
+      "%02x".format(it)
+    }
+    val suffix = uri.lastPathSegment?.substringAfterLast('.', "")?.takeIf { it.matches(Regex("[a-zA-Z0-9]{1,8}")) }
+    return File(assets, if (suffix == null) hash else "$hash.$suffix")
   }
 
   private fun visitUris(value: Any?, transform: (String) -> String) {
