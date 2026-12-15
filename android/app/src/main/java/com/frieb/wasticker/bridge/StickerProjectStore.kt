@@ -7,6 +7,7 @@ package com.frieb.wasticker.bridge
 
 import android.content.Context
 import android.net.Uri
+import com.frieb.wasticker.packs.PackBackup
 import com.frieb.wasticker.packs.StickerPackStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -17,7 +18,7 @@ import java.security.MessageDigest
 internal object StickerProjectStore {
   private val uriKeys = setOf("uri", "image", "cutoutUri", "refinedUri")
   private val safeName = Regex("[A-Za-z0-9._-]{1,120}")
-  private const val FILE_NAME = "project.json"
+  private const val FILE_NAME = PackBackup.PROJECT_JSON
 
   /** A project whose media is bigger than this is not kept (long videos): the sticker stays as it is. */
   private const val MAX_BYTES = 80L * 1024L * 1024L
@@ -59,8 +60,7 @@ internal object StickerProjectStore {
         }
       }
       File(staged, FILE_NAME).writeText(project.toString(), Charsets.UTF_8)
-      target.deleteRecursively()
-      staged.renameTo(target)
+      replace(target, staged)
     } catch (_: Exception) {
       false
     } finally {
@@ -73,19 +73,12 @@ internal object StickerProjectStore {
   /** The project of the sticker with media URIs pointing at its copies, or null (older sticker). */
   @Synchronized
   fun load(context: Context, packId: String, fileName: String): String? {
-    val dir = dirOf(context, packId, fileName) ?: return null
-    val file = File(dir, FILE_NAME)
-    if (!file.isFile || !stickerExists(context, packId, fileName)) return null
+    val target = dirOf(context, packId, fileName) ?: return null
+    if (!stickerExists(context, packId, fileName)) return null
     return try {
-      val project = JSONObject(file.readText(Charsets.UTF_8))
-      visitUris(project) { raw ->
-        if (!raw.startsWith("project:")) return@visitUris raw
-        val name = raw.removePrefix("project:")
-        val media = File(dir, name)
-        if (!safeName.matches(name) || !media.isFile) {
-          throw IOException("Datei des Projekts fehlt")
-        }
-        Uri.fromFile(media).toString()
+      val project = readProject(target.takeIf(File::isDirectory) ?: previous(target))
+      if (project.optString("galleryUri").isBlank()) {
+        project.put("galleryUri", project.getJSONObject("original").getString("uri"))
       }
       project.toString()
     } catch (_: Exception) {
@@ -93,12 +86,89 @@ internal object StickerProjectStore {
     }
   }
 
+  /** Copies only app-private project files, while a concurrent editor save cannot replace them. */
+  @Synchronized
+  fun backupFiles(context: Context, packId: String, fileName: String, write: (String, File) -> Unit) {
+    val target = dirOf(context, packId, fileName) ?: return
+    val dir = target.takeIf(File::isDirectory) ?: previous(target)
+    if (!dir.isDirectory) return
+    val files = dir.listFiles()?.filter { it.isFile && safeName.matches(it.name) && !it.name.startsWith(".") }
+      ?: throw IOException("Projektdateien konnten nicht gelesen werden.")
+    if (files.sumOf(File::length) > PackBackup.MAX_PROJECT_BYTES ||
+      File(dir, FILE_NAME).length() > PackBackup.MAX_PROJECT_JSON_BYTES
+    ) {
+      throw IOException("Projekt zu groß.")
+    }
+    files.forEach { write(it.name, it) }
+  }
+
+  /** Validate all archived project references before the restore preview permits any pack changes. */
+  fun prepareBackup(dir: File) {
+    val file = File(dir, FILE_NAME)
+    val project = readProject(dir, fromBackup = true)
+    if (project.optInt("version") != 1 || project.optJSONObject("original") == null) {
+      throw IOException("Das gesicherte Sticker-Projekt ist ungültig.")
+    }
+    project.remove("galleryUri")
+    file.writeText(project.toString(), Charsets.UTF_8)
+  }
+
+  @Synchronized
+  fun restoreBackup(context: Context, packId: String, sticker: String, dir: File) {
+    val target = dirOf(context, packId, sticker)
+      ?: throw IOException("Ungültiger Speicherort für ein Sticker-Projekt.")
+    val parent = checkNotNull(target.parentFile)
+    if (!stickerExists(context, packId, sticker) || (!parent.isDirectory && !parent.mkdirs()) || !replace(target, dir)
+    ) {
+      throw IOException("Sticker-Projekt konnte nicht übernommen werden.")
+    }
+  }
+
+  private fun readProject(dir: File, fromBackup: Boolean = false): JSONObject {
+    val project = JSONObject(File(dir, FILE_NAME).readText(Charsets.UTF_8))
+    visitUris(project) { raw ->
+      if (!raw.startsWith("project:")) {
+        if (fromBackup && !raw.startsWith("data:")) {
+          throw IOException("Ein gesichertes Projekt verweist auf eine externe Datei.")
+        }
+        return@visitUris raw
+      }
+      val name = raw.removePrefix("project:")
+      val media = File(dir, name)
+      if (!safeName.matches(name) || name.startsWith(".") || name == FILE_NAME || !media.isFile) {
+        throw IOException("Datei des Projekts fehlt.")
+      }
+      if (fromBackup) raw else Uri.fromFile(media).toString()
+    }
+    return project
+  }
+
+  private fun previous(target: File) = File(target.parentFile, ".${target.name}.previous")
+
+  private fun replace(target: File, staged: File): Boolean {
+    val previous = previous(target)
+    if (target.exists()) {
+      if (!previous.deleteRecursively() || !target.renameTo(previous)) return false
+    }
+    if (!staged.renameTo(target)) {
+      if (previous.exists()) previous.renameTo(target)
+      return false
+    }
+    previous.deleteRecursively()
+    return true
+  }
+
   /** Removes the projects of deleted stickers and packs. */
   @Synchronized
   fun prune(context: Context) {
     root(context).listFiles()?.forEach { packFolder ->
       packFolder.listFiles()?.forEach { project ->
-        if (!project.name.startsWith(".") && !stickerExists(context, packFolder.name, project.name)) {
+        val sticker = if (project.name.startsWith(".") && project.name.endsWith(".previous")) {
+          project.name.removePrefix(".").removeSuffix(".previous")
+        } else {
+          project.name
+        }
+        if (!sticker.startsWith(".") && !stickerExists(context, packFolder.name, sticker)) {
           project.deleteRecursively()
         }
       }

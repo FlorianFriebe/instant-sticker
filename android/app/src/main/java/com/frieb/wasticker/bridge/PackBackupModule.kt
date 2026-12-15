@@ -40,6 +40,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
   }
 
   private val worker = Executors.newSingleThreadExecutor()
+  private val stagedProjects = File(reactContext.cacheDir, "restore_projects")
   private var exportPromise: Promise? = null
 
   /** Packs the running "Speichern unter" saves; null = all packs. */
@@ -47,7 +48,6 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
   private var importPromise: Promise? = null
 
   /** The backup read by [importBackup], waiting for the person's choices in the preview. */
-  @Volatile
   private var staged: PackBackup.Result? = null
 
   init {
@@ -58,6 +58,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
 
   override fun invalidate() {
     reactContext.removeActivityEventListener(this)
+    worker.execute { clearRestore() }
     super.invalidate()
   }
 
@@ -168,14 +169,21 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
         if (resultCode != Activity.RESULT_OK || uri == null) return prom.resolve(null)
         worker.execute {
           try {
-            val result = reactContext.contentResolver.openInputStream(uri)?.use { PackBackup.read(it) }
+            clearRestore()
+            val result = reactContext.contentResolver.openInputStream(uri)?.use { PackBackup.read(it, stagedProjects) }
               ?: throw IllegalArgumentException("Datei nicht lesbar.")
+            result.projects.values.forEach { projects ->
+              projects.values.forEach(StickerProjectStore::prepareBackup)
+            }
+            val preview = preview(reactContext, result)
             staged = result
-            prom.resolve(preview(reactContext, result))
+            prom.resolve(preview)
           } catch (e: IllegalArgumentException) {
+            clearRestore()
             prom.reject("IMPORT_INVALID", e.message ?: "Das ist keine gültige Sicherung.", e)
           } catch (e: Throwable) {
-            prom.reject("IMPORT_ERR", "Die Sicherung konnte nicht gelesen werden.", e)
+            clearRestore()
+            prom.reject("IMPORT_ERR", e.message ?: "Die Sicherung konnte nicht gelesen werden.", e)
           }
         }
       }
@@ -191,13 +199,24 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
     }
 
   private fun writeBackup(context: Context, out: OutputStream, ids: Set<String>?): Int {
-    val packs = packsWithStickers(context, ids).map { pack ->
+    val records = packsWithStickers(context, ids)
+    val packs = records.map { pack ->
       val bytes = ByteArrayOutputStream().also { PackShare.writePackFile(context, pack, true, it) }.toByteArray()
       pack.name to bytes
     }
-    // Only the full backup carries the settings; a few chosen packs stay packs only.
-    val settings = if (ids == null) BackupSettings.toJson(settingsSnapshot(context)) else null
-    PackBackup.write(out, packs, settings)
+    if (ids == null) {
+      PackBackup.write(out, packs, BackupSettings.toJson(settingsSnapshot(context))) { i, write ->
+        val pack = records[i]
+        pack.stickers.filterNot { it.isPlaceholder }.forEach { sticker ->
+          StickerProjectStore.backupFiles(context, pack.identifier, sticker.fileName) { name, source ->
+            write("${sticker.fileName}/$name", source)
+          }
+        }
+      }
+    } else {
+      // Selected or shared packs keep the existing pack-only format.
+      PackBackup.write(out, packs)
+    }
     return packs.size
   }
 
@@ -245,14 +264,14 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
    */
   @ReactMethod
   fun applyRestore(choices: ReadableArray, withSettings: Boolean, promise: Promise) {
-    val result = staged ?: return promise.reject("NO_RESTORE", "Keine Sicherung geöffnet.")
     worker.execute {
+      val result = staged ?: return@execute promise.reject("NO_RESTORE", "Keine Sicherung geöffnet.")
       try {
         promise.resolve(restore(reactContext, result, choices, withSettings))
       } catch (e: Throwable) {
         promise.reject("IMPORT_ERR", e.message ?: "Die Sicherung konnte nicht übernommen werden.", e)
       } finally {
-        staged = null
+        clearRestore()
       }
     }
   }
@@ -260,8 +279,16 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
   /** The preview was closed without restoring. */
   @ReactMethod
   fun discardRestore(promise: Promise) {
+    worker.execute {
+      clearRestore()
+      promise.resolve(true)
+    }
+  }
+
+  private fun clearRestore() {
     staged = null
-    promise.resolve(true)
+    stagedProjects.deleteRecursively()
+    File(reactContext.cacheDir, "restore_pack").deleteRecursively()
   }
 
   private fun restore(
@@ -289,13 +316,24 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
         target != null -> {
           // Same identifier: WhatsApp keeps the pack, removed stickers go to the "Mülleimer".
           SyncedPacks.put(context, target.id, contents, target.name)
+          result.projects[contents]?.forEach { (sticker, dir) ->
+            StickerProjectStore.restoreBackup(context, target.id, sticker, dir)
+          }
           replaced++
         }
         else -> {
           temp.deleteRecursively()
           temp.mkdirs()
           contents.files.forEach { (name, bytes) -> File(temp, name).writeBytes(bytes) }
-          StickerPackStore.importPack(context, contents.manifest, temp)
+          val id = StickerPackStore.importPack(context, contents.manifest, temp)
+          result.projects[contents]?.let { projects ->
+            val pack = checkNotNull(StickerPackStore.getPackById(context, id))
+            contents.manifest.stickers.forEachIndexed { index, sticker ->
+              projects[sticker.fileName]?.let { dir ->
+                StickerProjectStore.restoreBackup(context, id, pack.stickers[index].fileName, dir)
+              }
+            }
+          }
           added++
         }
       }

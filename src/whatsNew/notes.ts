@@ -765,4 +765,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Texte und Sticker lassen sich jetzt halb durchsichtig machen (Deckkraft).',
     ],
   },
+  {
+    id: 103,
+    date: '2026-12-15',
+    items: ['Sicherst du alle Packs, kannst du deine Sticker auch danach weiterbearbeiten.'],
+  },
 ];
