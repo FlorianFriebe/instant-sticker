@@ -28,6 +28,7 @@ import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
 import type { TrimTab } from './trim/TrimTools';
 import type { TrimEdge } from './trim/TrimStrip';
+import { useFrameEdits } from './trim/useFrameEdits';
 import { useStartCorner } from './crop/useStartCorner';
 
 const MAX_RECENT_COLORS = 3;
@@ -77,6 +78,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   );
   const [speedMultiplier, setSpeedMultiplier] = useState(restoredStyle?.speedMultiplier ?? 1);
   const [playback, setPlayback] = useState<Playback>(restoredStyle?.playback ?? 'loop');
+  const [reverse, setReverse] = useState(restoredStyle?.reverse === true);
+  const frameEdits = useFrameEdits(restoredStyle);
   /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
   const [trimTab, setTrimTab] = useState<TrimTab>('speed');
   const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
@@ -235,6 +238,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       trimEndMs,
       speedMultiplier,
       playback,
+      reverse,
+      frameDrops: frameEdits.drops,
+      frameHolds: frameEdits.holds,
     },
     (v) => {
       setCrop(v.crop);
@@ -249,6 +255,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setTrimEndMs(v.trimEndMs);
       setSpeedMultiplier(v.speedMultiplier);
       setPlayback(v.playback);
+      setReverse(v.reverse);
+      frameEdits.setDrops(v.frameDrops);
+      frameEdits.setHolds(v.frameHolds);
     },
     autoCropDone
   );
@@ -290,6 +299,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     trimEndMs,
     speedMultiplier,
     playback,
+    reverse,
+    frameDrops: frameEdits.drops,
+    frameHolds: frameEdits.holds,
   };
 
   const draft: EditorDraftSettings = {
@@ -360,6 +372,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setSpeedMultiplier,
     playback,
     setPlayback,
+    reverse,
+    setReverse,
+    frameEdits,
     trimTab,
     setTrimTab,
     trimFine,

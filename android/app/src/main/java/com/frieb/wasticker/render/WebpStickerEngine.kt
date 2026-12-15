@@ -86,6 +86,8 @@ object WebpStickerEngine {
     trimEndMs: Long,
     speedMultiplier: Float = 1.0f,
     playback: String? = null,
+    reverse: Boolean = false,
+    edits: FrameEdits = FrameEdits(),
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): PreviewRenderResult {
     val previewDir = File(context.cacheDir, "sticker_preview_frames").apply {
@@ -105,7 +107,7 @@ object WebpStickerEngine {
       } finally {
         if (!src.isRecycled) src.recycle()
       }
-      return PreviewRenderResult(StickerGeometry.playbackFrames(files, playback), TextAnimation.STILL_FRAME_MS)
+      return PreviewRenderResult(StickerGeometry.playbackFrames(files, playback, reverse), TextAnimation.STILL_FRAME_MS)
     }
 
     if (kind != "video" && kind != "gif") {
@@ -126,25 +128,33 @@ object WebpStickerEngine {
     val maxPreviewFrames = 24
     val sourceFrames: List<Pair<Bitmap, Int>> = if (kind == "gif") {
       val rawBytes = MediaFrames.openInputBytes(context, uri)
-      val decoded = when {
-        rawBytes != null && isGifHeader(rawBytes) ->
-          MediaFrames.extractGifFrames(rawBytes, trimStartMs, trimEndMs)
-        rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
-          MediaFrames.extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
-        else -> emptyList()
-      }
+      val decoded = withEdits(
+        when {
+          rawBytes != null && isGifHeader(rawBytes) ->
+            MediaFrames.extractGifFrames(rawBytes, trimStartMs, trimEndMs)
+          rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
+            MediaFrames.extractAnimatedWebpFrames(rawBytes, trimStartMs, trimEndMs)
+          else -> emptyList()
+        },
+        edits,
+        trimStartMs
+      )
       val kept = StickerGeometry.subsampleFrames(decoded, maxPreviewFrames)
       val keptSet = kept.map { it.first }.toSet()
       decoded.forEach { (b, _) -> if (b !in keptSet && !b.isRecycled) b.recycle() }
       kept
     } else {
-      MediaFrames.extractVideoFrames(
-        context,
-        uri,
-        trimStartMs,
-        trimEndMs,
-        maxFramesCap = maxPreviewFrames,
-        maxDecodeDim = 540
+      withEdits(
+        MediaFrames.extractVideoFrames(
+          context,
+          uri,
+          trimStartMs,
+          trimEndMs,
+          maxFramesCap = maxPreviewFrames,
+          maxDecodeDim = 540
+        ),
+        edits,
+        trimStartMs
       )
     }
 
@@ -173,7 +183,14 @@ object WebpStickerEngine {
       frames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
     }
 
-    return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback), perFrameMs)
+    return PreviewRenderResult(StickerGeometry.playbackFrames(outFiles, playback, reverse), perFrameMs)
+  }
+
+  /** [frames] with the frame edits applied; dropped bitmaps are recycled. */
+  private fun withEdits(frames: List<Pair<Bitmap, Int>>, edits: FrameEdits, startMs: Long): List<Pair<Bitmap, Int>> {
+    val applied = edits.apply(frames, startMs)
+    applied.dropped.forEach { if (!it.isRecycled) it.recycle() }
+    return applied.kept
   }
 
   /** Small WebP of a rendered frame for the preview sheet; recycles [full512]. */
@@ -197,6 +214,7 @@ object WebpStickerEngine {
     uri: Uri,
     spec: CropStyleSpec,
     playback: String? = null,
+    reverse: Boolean = false,
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): EncodedStickerOutput {
     val decoded = MediaFrames.decodeOrientedBitmap(context, uri)
@@ -215,7 +233,7 @@ object WebpStickerEngine {
     } finally {
       if (!decoded.isRecycled) decoded.recycle()
     }
-    return encodeAnimated(frames, playback, onProgress)
+    return encodeAnimated(frames, playback, reverse, onProgress)
   }
 
   fun createStaticSticker(
@@ -250,6 +268,8 @@ object WebpStickerEngine {
     trimEndMs: Long,
     speedMultiplier: Float = 1.0f,
     playback: String? = null,
+    reverse: Boolean = false,
+    edits: FrameEdits = FrameEdits(),
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
@@ -263,7 +283,7 @@ object WebpStickerEngine {
       null
     }
 
-    val sourceFrames: List<Pair<Bitmap, Int>> = when {
+    val read: List<Pair<Bitmap, Int>> = when {
       rawBytes != null && isGifHeader(rawBytes) ->
         MediaFrames.extractGifFrames(rawBytes, trimStartMs, trimEndMs, onRead)
       rawBytes != null && WebpAnimMuxer.isAnimatedWebp(rawBytes) ->
@@ -271,6 +291,8 @@ object WebpStickerEngine {
       else ->
         MediaFrames.extractVideoFrames(context, uri, trimStartMs, trimEndMs, onRead = onRead)
     }
+    // "Trimmen → Frames": take frames out or show them longer before anything else is done.
+    val sourceFrames = withEdits(read, edits, trimStartMs)
 
     if (sourceFrames.isEmpty()) {
       throw IllegalArgumentException("Keine animierten Frames im gewählten Zeitraum gefunden.")
@@ -322,13 +344,14 @@ object WebpStickerEngine {
       }
     }
 
-    return encodeAnimated(stickerFrames, playback, onProgress)
+    return encodeAnimated(stickerFrames, playback, reverse, onProgress)
   }
 
   /** Encodes rendered 512×512 frames as animated WebP under WhatsApp's limit; recycles them. */
   private fun encodeAnimated(
     stickerFrames: List<Pair<Bitmap, Int>>,
     playback: String?,
+    reverse: Boolean,
     onProgress: ExportProgress
   ): EncodedStickerOutput {
     // Frames that look the same (GIF pauses, a recording repeating GIF frames) become one longer
@@ -341,8 +364,8 @@ object WebpStickerEngine {
       )
     }
 
-    // "Hin und her" repeats the rendered bitmaps backwards; "Einmal" stops after one run.
-    val played = StickerGeometry.playbackFrames(merged, playback)
+    // "Rückwärts" turns the order round, "Hin und her" repeats it backwards; "Einmal" stops after one run.
+    val played = StickerGeometry.playbackFrames(merged, playback, reverse)
     val loopCount = StickerGeometry.loopCountFor(playback)
     // "Smooth before sharp": quality drops first, frames only as long as it stays fluid.
     val presets = StickerGeometry.animPresets(played.sumOf { it.second })

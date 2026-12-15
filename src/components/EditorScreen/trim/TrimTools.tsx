@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
-import { ArrowsClockwise, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
+import { ArrowsClockwise, FilmStrip, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
@@ -15,7 +15,7 @@ import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
 import { edgeAtPlayhead, rangeLabel } from './trimMath';
 
-export type TrimTab = 'speed' | 'playback' | 'still';
+export type TrimTab = 'speed' | 'frames' | 'playback' | 'still';
 
 interface TrimToolsProps {
   durationMs: number;
@@ -29,6 +29,9 @@ interface TrimToolsProps {
   onSelectSpeed: (speed: number) => void;
   playback: Playback;
   onSelectPlayback: (playback: Playback) => void;
+  /** "Rückwärts": the frames run backwards. */
+  reverse: boolean;
+  onSelectReverse: (reverse: boolean) => void;
   tab: TrimTab;
   onSelectTab: (tab: TrimTab) => void;
   fine: TrimEdge | null;
@@ -41,9 +44,17 @@ interface TrimToolsProps {
   /** "Als Standbild": continue with the frame at this time as a photo. */
   onMakeStill: (atMs: number) => void;
   stillBusy: boolean;
+  /** "Frames": the frame strip (FramesPanel), built by the caller. */
+  framesPanel: React.ReactNode;
 }
 
 const ICON = 15;
+
+/** Card value of "Abspielen", e.g. "Schleife · rückwärts". */
+const playbackLabel = (playback: Playback, reverse: boolean) => {
+  const label = PLAYBACK_OPTIONS.find((o) => o.value === playback)?.label ?? '';
+  return reverse ? `${label} · rückwärts` : label;
+};
 /** Frame rate of "Bild für Bild" (trimMath.FRAME_MS). */
 const FPS_LABEL = '30 fps';
 
@@ -51,7 +62,7 @@ const FPS_LABEL = '30 fps';
  * "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame),
  * a white playhead (hold it for frame by frame, let go for "Anfang | Ende"), a thin
  * smoothness line, the row play/pause · range · smoothness, then sub-tabs Tempo
- * (compact ruler 0.5–2×), Abspielen (loop, bounce, once) and Standbild (one frame as a static sticker).
+ * (compact ruler 0.5–2×), Frames (take single frames out or show them longer), Abspielen (loop, bounce, once; forwards or backwards) and Standbild (one frame as a static sticker).
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
@@ -105,6 +116,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
     </>
   );
   const parts: Record<TrimTab, React.ReactNode> = {
+    frames: p.framesPanel,
     still: (
             <ToolRows>
               <ToolRow label="Bild">
@@ -147,6 +159,10 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
                   />
                 ))}
               </ToolRow>
+              <ToolRow label="Richtung">
+                <EditorButton label="Vorwärts" selected={!p.reverse} onPress={() => p.onSelectReverse(false)} />
+                <EditorButton label="Rückwärts" selected={p.reverse} onPress={() => p.onSelectReverse(true)} />
+              </ToolRow>
             </ToolRows>
     ),
   };
@@ -172,6 +188,8 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
     <>
       <SectionTitle>Tempo</SectionTitle>
       {parts.speed}
+      <SectionTitle>Frames</SectionTitle>
+      {parts.frames}
       <SectionTitle>Abspielen</SectionTitle>
       {parts.playback}
       <SectionTitle>Standbild</SectionTitle>
@@ -183,6 +201,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             height={36}
             options={[
               { value: 'speed', label: 'Tempo', icon: icon(Gauge) },
+              { value: 'frames', label: 'Frames', icon: icon(FilmStrip) },
               { value: 'playback', label: 'Abspielen', icon: icon(ArrowsClockwise) },
               { value: 'still', label: 'Standbild', icon: icon(ImageIcon) },
             ]}
@@ -209,12 +228,15 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
               </ToolCard>
               <ToolCard
                 title="Abspielen"
-                value={PLAYBACK_OPTIONS.find((o) => o.value === p.playback)?.label}
+                value={playbackLabel(p.playback, p.reverse)}
                 icon={(c) => <ArrowsClockwise size={ICON} color={c} weight="bold" />}
               >
                 {parts.playback}
               </ToolCard>
             </ToolCardGrid>
+            <ToolCard title="Frames" icon={(c) => <FilmStrip size={ICON} color={c} weight="bold" />}>
+              {parts.frames}
+            </ToolCard>
             <ToolCard title="Standbild" icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}>
               {parts.still}
             </ToolCard>

@@ -11,6 +11,7 @@ import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.StickerExportService
 import com.frieb.wasticker.media.CutoutGeometry
+import com.frieb.wasticker.media.FrameStrip
 import com.frieb.wasticker.media.LoopDetector
 import com.frieb.wasticker.media.MediaFrames
 import com.frieb.wasticker.media.SmartCropDetector
@@ -168,6 +169,8 @@ internal object StickerCalls {
         trimEndMs = trim.endMs,
         speedMultiplier = trim.speed,
         playback = trim.playback,
+        reverse = trim.reverse,
+        edits = trim.edits,
         onProgress = onProgress
       )
     } else if (spec.hasTextAnimation) {
@@ -176,6 +179,7 @@ internal object StickerCalls {
         uri = uri,
         spec = spec,
         playback = trim.playback,
+        reverse = trim.reverse,
         onProgress = onProgress
       )
     } else {
@@ -202,6 +206,8 @@ internal object StickerCalls {
       trimEndMs = trim.endMs,
       speedMultiplier = trim.speed,
       playback = trim.playback,
+      reverse = trim.reverse,
+      edits = trim.edits,
       onProgress = onProgress
     )
     val arr = Arguments.createArray()
@@ -329,6 +335,24 @@ internal object StickerCalls {
     val smooth = if (options.hasKey("smooth") && !options.isNull("smooth")) options.getInt("smooth") else 0
     val file = SubjectCutout.refine(context, sourceUri, File(basePath), strokes, smooth)
     return Arguments.createMap().apply { putString("cutoutUri", Uri.fromFile(file).toString()) }
+  }
+
+  /** Every frame of the trimmed range for "Trimmen → Frames": [{atMs, uri}]; empty when unreadable. */
+  fun getFrameStrip(context: Context, uriString: String, kind: String, startMs: Long, endMs: Long): WritableArray {
+    val arr = Arguments.createArray()
+    try {
+      FrameStrip.read(context, Uri.parse(uriString), kind, startMs, endMs).forEach { f ->
+        arr.pushMap(
+          Arguments.createMap().apply {
+            putDouble("atMs", f.atMs.toDouble())
+            putString("uri", Uri.fromFile(f.file).toString())
+          }
+        )
+      }
+    } catch (_: Exception) {
+      return Arguments.createArray()
+    }
+    return arr
   }
 
   /** Filmstrip frames for "Trimmen"; empty when the media cannot be read. */

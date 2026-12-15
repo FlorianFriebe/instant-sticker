@@ -224,6 +224,18 @@ export interface StickerStyleConfig {
   speedMultiplier: number;
   /** Animated stickers: repeat, forward-then-backward, or play once. */
   playback: Playback;
+  /** "Rückwärts": the frames run backwards (before `playback` is applied). Missing = forwards. */
+  reverse?: boolean;
+  /** "Trimmen → Frames": start times (ms) of frames taken out. Missing = none. */
+  frameDrops?: number[];
+  /** "Trimmen → Frames": start times (ms) of frames shown twice as long. Missing = none. */
+  frameHolds?: number[];
+}
+
+/** One frame of "Trimmen → Frames": start time in the source and a small picture. */
+export interface StripFrame {
+  atMs: number;
+  uri: string;
 }
 
 export interface CreateStickerInput extends StickerStyleConfig {
