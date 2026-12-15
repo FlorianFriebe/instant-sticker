@@ -107,7 +107,8 @@ class StickerProjectStoreTest {
       File(this, archiveSticker).writeBytes(restored.packs.single().files.getValue(archiveSticker))
     }
     val packId = StickerPackStore.importPack(context, manifest, stickers)
-    val renamed = checkNotNull(StickerPackStore.getPackById(context, packId)).stickers.single().fileName
+    val imported = checkNotNull(StickerPackStore.getPackById(context, packId))
+    val renamed = imported.stickers.single { !it.isPlaceholder }.fileName
     StickerProjectStore.restoreBackup(context, packId, renamed, folder)
     val loaded = JSONObject(StickerProjectStore.load(context, packId, renamed)!!)
     val uri = loaded.getJSONObject("original").getString("uri")
