@@ -30,6 +30,7 @@ import { PackMoveLayer } from './PackMoveLayer';
 import { usePackMove } from './usePackMove';
 import { useStickerActions } from './useStickerActions';
 import { useStickerDragSelect } from './useStickerDragSelect';
+import { useStickerDragWindow } from './useStickerDragOut';
 
 /** Space kept free below the grid so the floating action bar does not cover stickers. */
 const ACTION_BAR_SPACE = 96;
@@ -101,6 +102,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const canAddSticker = realStickers.length < MAX_STICKERS;
   if (trayOpen && !multiSelectMode) setTrayOpen(false);
   const showTray = multiSelectMode && trayOpen;
+  const multiWindow = useStickerDragWindow();
+  const dragOutside = multiWindow && !multiSelectMode;
 
   const move = usePackMove({
     pack,
@@ -126,7 +129,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   }, [infoColumn, winW, winH, measurePane]);
 
   const dragSelect = useStickerDragSelect({
-    enabled: !showTray,
+    enabled: !showTray && !dragOutside,
     fileNames: realStickers.map((s) => s.fileName),
     selected: selectedFileNames,
     onChange: state.setSelection,
@@ -280,7 +283,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
               {!multiSelectMode && (
                 <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
-                  Halten zum Auswählen
+                  {dragOutside ? 'Halten und in eine App ziehen' : 'Halten zum Auswählen'}
                 </Text>
               )}
             </View>
@@ -295,6 +298,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               }}
             >
               <StickerGrid
+                dragPackId={dragOutside ? pack.identifier : undefined}
                 columns={zoom.columns}
                 stickers={shownStickers}
                 lifted={move.drag.drag?.files}

@@ -314,6 +314,25 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getPacks(promise: Promise) = async(promise, "GET_PACKS_ERR") { PackCalls.allPacks(reactContext) }
 
   @ReactMethod
+  fun isStickerDragMultiWindow(promise: Promise) = promise.resolve(
+    reactContext.currentActivity?.isInMultiWindowMode == true
+  )
+
+  @ReactMethod
+  fun startStickerDrag(viewTag: Int, packId: String, fileName: String, multiWindowOnly: Boolean, promise: Promise) {
+    StickerDragOut.start(
+      reactContext,
+      reactContext.currentActivity,
+      worker,
+      viewTag,
+      packId,
+      fileName,
+      multiWindowOnly,
+      promise
+    )
+  }
+
+  @ReactMethod
   fun findDuplicateStickers(promise: Promise) = async(promise, "FIND_DUPLICATES_ERR") {
     PackCalls.findDuplicateStickers(reactContext)
   }

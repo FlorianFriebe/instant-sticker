@@ -296,6 +296,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CopyToPackSheet.tsx` – "Kopieren": pick the pack that gets the stickers, or a new one; "Verschieben" takes them out of this pack (into a new pack that splits it).
 - `CreatePackSheet.tsx` – Bottom sheet for a new pack: name + static/animated type.
+- `DraggableSticker.tsx` – Starts a global drag from a held sticker in the full-screen viewer.
 - `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
@@ -315,6 +316,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackSortSheet.tsx` – Sheet behind the sort button of the pack list: last edited first, as created, or by name.
 - `StatusPill.tsx` – Small WhatsApp status pill: green when the pack is in WhatsApp, neutral otherwise.
 - `StickerActionBar.tsx` – Dark bar with the sticker actions (action mode and full-screen view): Teilen, Kopieren, Bearbeiten (Editor), Löschen.
+- `StickerDragGap.tsx` – Leaves a dashed placeholder in the grid and glides the sticker back when a drag ends.
 - `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects.
 - `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
@@ -347,6 +349,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePendingDelete.ts` – Deletes stickers with a delay so the user can undo.
 - `useStickerActions.ts` – Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust.
 - `useStickerDrag.ts` – Long press on a sticker of the open pack and drag it (with the other selected ones): over the grid the others glide aside and it lands where it is released (…
+- `useStickerDragOut.ts` – Connects a held sticker's native view to the Android drag session.
 - `useStickerDragSelect.ts` – Long press on a sticker tile, then swipe over other stickers without lifting the finger: every sticker between the first and the current one is selected (or …
 - `useTrash.ts` – [packs] changing (something was deleted, or the sync brought it back) reloads the trash.
 
@@ -534,6 +537,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ProjectTimes.kt` – "Wieder bearbeiten" of videos: a project keeps only the trimmed part of the video ([com.frieb.wasticker.media.VideoClip]).
 - `SharedMediaFailure.kt` – Media shared, dragged or caught into the app: copies it without leaving half-written files and names, in words for the person, why it could not be opened (in…
 - `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
+- `StickerDragOut.kt` – Starts an Android global drag with a read-only copy of the exact sticker WebP.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
 - `StickerJobKey.kt` – Tells whether two sticker requests make the same sticker: the options JS sends, without the parts that only say where it goes (pack, emojis, the sticker it r…
 - `StickerProjectStore.kt` – "Wieder bearbeiten": keeps the editor state (an EditorDraft as JSON) of each saved sticker with private copies of the media it needs, so "Bearbeiten" in a pa…

@@ -11,8 +11,12 @@ import { StickerTile } from '../ui';
 
 import { PACK_COLUMNS, phoneTile } from './packGridMath';
 import { stickerDisplayUri } from './stickerUri';
+import { StickerDragGap } from './StickerDragGap';
+import { useStickerDragOut } from './useStickerDragOut';
 
 interface StickerGridProps {
+  /** Enables native drag on hold while the app shares the screen. */
+  dragPackId?: string;
   stickers: StickerItemInfo[];
   multiSelectMode: boolean;
   selectedFileNames: string[];
@@ -35,6 +39,7 @@ interface StickerGridProps {
 
 /** Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects. */
 export const StickerGrid: React.FC<StickerGridProps> = ({
+  dragPackId,
   stickers,
   multiSelectMode,
   selectedFileNames,
@@ -53,6 +58,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
   const tileSize = fit?.tile ?? phoneTile(width, columns, Space.lg, Space.sm);
   const tiles = useRef(new Map<string, ViewHandle>());
+  const external = useStickerDragOut(dragPackId);
   const press = (st: StickerItemInfo) => {
     if (multiSelectMode) onPressSticker(st, null);
     else measureRect(tiles.current.get(st.fileName) ?? null, (rect) => onPressSticker(st, rect));
@@ -100,7 +106,10 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
                 size={tileSize}
                 selected={isSel}
                 onPress={() => press(st)}
-                onLongPress={() => onLongPressSticker(st)}
+                onLongPress={() => {
+                  if (dragPackId) void external.start(st.fileName, tiles.current.get(st.fileName) ?? null, true);
+                  else onLongPressSticker(st);
+                }}
               >
                 {multiSelectMode && (
                   <View style={[styles.check, { backgroundColor: isSel ? colors.accent : colors.scrimSoft }]}>
@@ -108,6 +117,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
                   </View>
                 )}
               </StickerTile>
+              {dragPackId ? <StickerDragGap visible={external.dragging === st.fileName} /> : null}
             </View>
           </Animated.View>
         );
