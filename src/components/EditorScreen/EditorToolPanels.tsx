@@ -56,7 +56,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
         />
       )}
 
-      {s.mode === 'text' && <LayerPanel s={s} stillSource={!isAnimated} />}
+      {s.mode === 'text' && <LayerPanel s={s} />}
 
       {s.mode === 'look' && (
         <LookTools

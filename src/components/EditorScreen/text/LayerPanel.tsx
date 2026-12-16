@@ -16,11 +16,9 @@ import type { WindowRect } from '../../../motion';
 
 interface LayerPanelProps {
   s: EditorSettings;
-  /** Photo: a moving text makes the sticker animated (hint under "Effekt"). */
-  stillSource: boolean;
 }
 
-export function LayerPanel({ s, stillSource }: LayerPanelProps) {
+export function LayerPanel({ s }: LayerPanelProps) {
   const texts = s.memeTexts;
   const art = s.art;
   const tab = art.layerTab;
@@ -131,7 +129,6 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
           onToggleOpen={s.setTextColorOpen}
           recentColors={s.recentColors}
           onRememberColor={s.rememberColor}
-          stillSource={stillSource}
         />
       }
       pen={

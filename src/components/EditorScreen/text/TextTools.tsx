@@ -5,12 +5,10 @@
  */
 import React from 'react';
 import { StyleSheet } from 'react-native';
-import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize } from '../../../theme';
+import { Control } from '../../../theme';
 import type { MemeTextStyle, TextAnim } from '../../../types';
 import { CircleDashed, Heartbeat, Prohibit, TextAlignLeft, WaveSine } from '../../../icons';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
-import { Text } from '../../ui/Text';
 import { ColorPanel } from '../color/ColorPanel';
 import { FontRows } from './FontRows';
 import { TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
@@ -26,8 +24,6 @@ interface TextToolsProps {
   onToggleOpen: (open: TextColorOpen) => void;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
-  /** Photo: a moving text turns the sticker into an animated one (hint under "Effekt"). */
-  stillSource: boolean;
 }
 
 const EFFECT_ICON = 17;
@@ -39,9 +35,7 @@ export const TextTools: React.FC<TextToolsProps> = ({
   onToggleOpen,
   recentColors,
   onRememberColor,
-  stillSource,
 }) => {
-  const { colors } = useTheme();
   const px = textStyle.outlinePx;
   const toggle = (which: Exclude<TextColorOpen, null>) => onToggleOpen(open === which ? null : which);
 
@@ -116,32 +110,32 @@ export const TextTools: React.FC<TextToolsProps> = ({
       ) : null}
 
       <ToolRow label="Effekt">
-        {TEXT_ANIMS.map((a) => (
-          <EditorButton
-            key={a.value}
-            stacked
-            label={a.short}
-            icon={(c) => <EffectIcon anim={a.value} color={c} />}
-            selected={(textStyle.anim ?? 'none') === a.value}
-            accessibilityLabel={`Effekt ${a.label}`}
-            onPress={() => onChangeTextStyle({ anim: a.value })}
-          />
-        ))}
+        {TEXT_ANIMS.map((a) => {
+          const chosen = (textStyle.anim ?? 'none') === a.value;
+          return (
+            <EditorButton
+              key={a.value}
+              // Only the chosen effect shows its word, so the row keeps the normal button height.
+              label={chosen ? a.short : undefined}
+              icon={(c) => <EffectIcon anim={a.value} color={c} />}
+              selected={chosen}
+              style={chosen ? styles.chosen : null}
+              accessibilityLabel={`Effekt ${a.label}`}
+              onPress={() => onChangeTextStyle({ anim: a.value })}
+            />
+          );
+        })}
       </ToolRow>
-      {stillSource && (textStyle.anim ?? 'none') !== 'none' ? (
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          Mit Effekt wird der Sticker animiert und kommt in ein Pack für animierte Sticker.
-        </Text>
-      ) : null}
     </ToolRows>
   );
 };
 
 const styles = StyleSheet.create({
-  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
+  /** The chosen effect gets room for its word next to the icon. */
+  chosen: { flexGrow: 2.4 },
 });
 
-/** Symbol of a text effect, shown above its short name. */
+/** Symbol of a text effect; the chosen one shows its short name beside it. */
 function EffectIcon({ anim, color }: { anim: TextAnim; color: string }) {
   const Glyph =
     anim === 'fade'
