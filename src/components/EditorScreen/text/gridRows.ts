@@ -22,18 +22,21 @@ export interface SectionRow<K, T> {
 
 /**
  * Sections (e.g. emoji categories) one after another as rows of `perRow`, like a phone keyboard:
- * every section starts on a new row. `firstRow` says where each section starts.
+ * every section starts on a new row. `firstRow` says where each section starts. A section with
+ * `maxRows` keeps only that many full rows (#280: "Zuletzt" is always exactly one row, never wraps).
  */
 export function sectionRows<K, T>(
-  sections: readonly { key: K; items: readonly T[] }[],
+  sections: readonly { key: K; items: readonly T[]; maxRows?: number }[],
   perRow: number
 ): { rows: SectionRow<K, T>[]; firstRow: Map<K, number> } {
   const rows: SectionRow<K, T>[] = [];
   const firstRow = new Map<K, number>();
-  for (const { key, items } of sections) {
+  for (const { key, items, maxRows } of sections) {
     if (items.length === 0) continue;
     firstRow.set(key, rows.length);
-    for (const row of toRows(items, perRow)) rows.push({ section: key, items: row });
+    const sectionRowsList = toRows(items, perRow);
+    const kept = maxRows === undefined ? sectionRowsList : sectionRowsList.slice(0, Math.max(1, maxRows));
+    for (const row of kept) rows.push({ section: key, items: row });
   }
   return { rows, firstRow };
 }

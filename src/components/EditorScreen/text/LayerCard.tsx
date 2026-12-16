@@ -115,7 +115,7 @@ export function LayerCard(props: LayerCardProps) {
       <View style={styles.row}>
         <EditorButton square accessibilityLabel="Vorige Ebene" disabled={index <= 0} onPress={props.onPrev}
           style={[styles.head, cell(1)]} icon={(c) => <CaretLeft size={ICON} color={c} weight="bold" />} />
-        <View style={[styles.current, cell(3), { borderColor: colors.selection, backgroundColor: colors.control }]}
+        <View style={[styles.current, cell(3), { borderColor: colors.selection, backgroundColor: colors.card }]}
           accessible accessibilityLabel={`Ebene ${index + 1} von ${count}`}>
           {item.image ? (
             <Image source={{ uri: item.image }} resizeMode="contain" style={styles.thumb} />

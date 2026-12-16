@@ -24,6 +24,8 @@ interface ElementStripProps {
   onReorder: (id: string, index: number) => void;
   onAdd?: () => void;
   addLabel?: string;
+  /** Grey hint beside the + while nothing is on the sticker yet (#272). */
+  emptyHint?: string;
 }
 
 interface Drag {
@@ -36,7 +38,7 @@ const idle: Drag = { from: -1, to: -1, dx: 0 };
 const chipWidth = (layer: Layer) => layer.kind === 'text' ? LayerLayout.textChipWidth : Control.chipHeight;
 
 export function ElementStrip({
-  elements, selectedId, selectedLine, onSelect, onRemove, onMenu, onReorder, onAdd, addLabel,
+  elements, selectedId, selectedLine, onSelect, onRemove, onMenu, onReorder, onAdd, addLabel, emptyHint,
 }: ElementStripProps) {
   const { colors } = useTheme();
   const drag = useSharedValue<Drag>(idle);
@@ -102,6 +104,9 @@ export function ElementStrip({
           >
             <Plus size={16} color={colors.accent} weight="bold" />
           </PressableScale>
+        ) : null}
+        {emptyHint && elements.length === 0 ? (
+          <Text numberOfLines={1} style={[styles.hint, { color: colors.textSecondary }]}>{emptyHint}</Text>
         ) : null}
       </ScrollView>
     </GestureDetector>
@@ -258,4 +263,5 @@ const styles = StyleSheet.create({
   line: { paddingHorizontal: Space.sm, gap: Space.xs },
   deleteLine: { width: 20, height: 20, borderRadius: Radii.xs, alignItems: 'center', justifyContent: 'center' },
   add: { borderStyle: 'dashed', borderWidth: 1.5 },
+  hint: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
 });

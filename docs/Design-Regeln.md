@@ -150,6 +150,12 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
    Werkzeug-Tabs im Editor (seit 10.12.): alle haben **eine feste Höhe** `EditorLayout.toolsHeight` (so hoch wie
    „Text“), damit beim Tab-Wechsel nichts springt. Alles muss hineinpassen; nur die Emoji- und Bilderliste unter
    „Sticker“ scrollt senkrecht in dieser Höhe.
+   **Raster (seit 16.12., `ToolGrid` in `src/theme.ts`):** 12 unter der Tab-Trennlinie beginnt die Kopfreihe (40 hoch:
+   Elemente-Leiste, Unter-Tabs oder Kopf der Ebenen-Karte), dann 4 Reihen à 34 mit 10 Abstand, unter der letzten
+   Reihe 12 frei: 40 + 10 + 4 × 34 + 3 × 10 + 12 = 228. Bedienelemente stehen nach dem grauen Wort (56, nur wo es
+   etwas erklärt) auf 12 Spalten mit 4 Abstand; große Elemente (Kreise, Kacheln, Zeitleiste, Karten) belegen genau
+   2 oder 3 Reihen. `toolBudget.ts` führt jeden Tab mit seinem Issue; ein Tab auf dem Raster muss die Höhe genau füllen
+   (Test `toolBudget.test.ts`). Leere Elemente-Leiste: neben dem + ein kurzer grauer Hinweis.
 6. Einen Griff gibt es nur, wenn Ziehen das Sheet auch schließt (`onDismiss`).
 7. In einem Modal immer `SheetModal`: es zeichnet randlos unter Status- und Navigationsleiste und
    misst die Ränder im eigenen Fenster, sonst rutscht das Sheet unten unter die Navigationsleiste.

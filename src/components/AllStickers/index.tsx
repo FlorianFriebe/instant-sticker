@@ -80,8 +80,8 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
           </View>
         }
         ListEmptyComponent={<Text style={[styles.empty, { color: colors.textSecondary }]}>{empty}</Text>}
-        renderItem={({ item }) => 'members' in item ? (
-          <DuplicateGroupCard group={item} busy={s.busy} onDelete={(group, keep) => void s.removeCopies(group, keep)} />
+        renderItem={({ item, index }) => 'members' in item ? (
+          <DuplicateGroupCard group={item} busy={s.busy} hint={index === 0} onDelete={(group, keep) => void s.removeCopies(group, keep)} />
         ) : (
           <StickerTile
             uri={stickerStillUri(item.sticker)}

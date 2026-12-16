@@ -52,6 +52,12 @@ export const settingsBridge = {
     await NativeWaSticker.setAppearanceMode(mode);
   },
 
+  /** The emojis the phone's font cannot draw (they would show as a box); empty outside Android. */
+  async missingEmojis(emojis: string[]): Promise<string[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.missingEmojis(emojis);
+  },
+
   /** A small saved value (text, e.g. JSON); null outside Android or when nothing is saved. */
   async getAppValue(key: string): Promise<string | null> {
     if (!NativeWaSticker) return null;

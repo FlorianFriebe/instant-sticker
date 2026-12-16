@@ -1,8 +1,8 @@
 /**
  * Height budget of the editor tool tabs: which rows each tab stacks, so a test can check
- * that every tab fits into the fixed `EditorLayout.toolsHeight` (nothing is cut off at the bottom).
+ * that every tab fills the fixed `EditorLayout.toolsHeight` exactly on the `ToolGrid` (#272).
  */
-import { Control, LayerLayout, StickerGridLayout } from '../../theme';
+import { Control, LayerLayout, StickerGridLayout, ToolGrid } from '../../theme';
 
 /** One tab as it shows when opened: the heights of its rows from top to bottom. */
 export interface ToolStack {
@@ -17,6 +17,17 @@ export function stackHeight({ rows, gap }: ToolStack): number {
 }
 
 const row = Control.height;
+
+/** The full grid: head row, then `ToolGrid.rows` rows, all `Control.rowGap` apart. */
+export const GRID_STACK: ToolStack = {
+  rows: [ToolGrid.headHeight, ...Array.from({ length: ToolGrid.rows }, () => row)],
+  gap: Control.rowGap,
+};
+
+/** Height a stack takes in the panel: its rows plus the free space under the last row. */
+export function panelHeight(stack: ToolStack): number {
+  return stackHeight(stack) + ToolGrid.bottom;
+}
 
 /** "Text" tab: the layer strip, then the rows of Text, Stift and Sticker (closed colour fields). */
 export const LAYER_STACKS: Record<'text' | 'pen' | 'sticker', ToolStack> = {
@@ -36,3 +47,19 @@ export const LAYER_CARD_STACK: ToolStack = {
   rows: [LayerLayout.cardTop + Control.chipHeight, row, row, row, row],
   gap: Control.rowGap,
 };
+
+/**
+ * Every tool tab and sub-tab with the issue that puts it on the grid. `null` = already on the
+ * grid: its stack must fill the panel exactly. A tab with an open issue may still end higher,
+ * but never below the panel. When a tab issue is built, its entry gets `null` and a stack.
+ */
+export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | null }[] = [
+  { tab: 'Text', stack: LAYER_STACKS.text, issue: null },
+  { tab: 'Stift', stack: LAYER_STACKS.pen, issue: 278 },
+  { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: 279 },
+  { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: null, issue: 273 },
+  { tab: 'Look (Filter, Licht)', stack: null, issue: 281 },
+  { tab: 'Freistellen (Auswahl, Rand)', stack: null, issue: 282 },
+  { tab: 'Video-Freistellen', stack: null, issue: 283 },
+  { tab: 'Trimmen (Tempo, Frames, Abspielen)', stack: null, issue: 284 },
+];

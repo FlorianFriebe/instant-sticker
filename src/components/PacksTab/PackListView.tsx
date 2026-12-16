@@ -267,7 +267,12 @@ export const PackListView: React.FC<PackListViewProps> = ({
               />
             }
           >
-            {viewSwitch}
+            {/* #285: own full-width row, the grid's row wrap would shrink it to a sliver. */}
+            {viewSwitch ? (
+              <View testID="pack-view-switch" style={styles.fullRow}>
+                {viewSwitch}
+              </View>
+            ) : null}
             {inCard ? null : (
               <PackFilterBar
                 kind={kind}
@@ -443,6 +448,7 @@ const styles = StyleSheet.create({
     gap: Space.sm + 2,
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.md, rowGap: Space.md },
+  fullRow: { width: '100%' },
   toast: {
     position: 'absolute',
     left: Space.lg,

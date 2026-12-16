@@ -1,6 +1,13 @@
 import { describe, expect, it } from '@jest/globals';
 import { EditorLayout } from '../theme';
-import { LAYER_CARD_STACK, LAYER_STACKS, stackHeight } from '../components/EditorScreen/toolBudget';
+import {
+  GRID_STACK,
+  GRID_TABS,
+  LAYER_CARD_STACK,
+  LAYER_STACKS,
+  panelHeight,
+  stackHeight,
+} from '../components/EditorScreen/toolBudget';
 
 describe('toolBudget', () => {
   it('adds rows and gaps', () => {
@@ -8,11 +15,28 @@ describe('toolBudget', () => {
     expect(stackHeight({ rows: [34, 34], gap: 10 })).toBe(78);
   });
 
-  it.each(Object.entries(LAYER_STACKS))('%s fits into the fixed tool height', (_, stack) => {
+  it('builds the grid so it fills the fixed tool height exactly (#272)', () => {
+    expect(panelHeight(GRID_STACK)).toBe(EditorLayout.toolsHeight);
+  });
+
+  it.each(Object.entries(LAYER_STACKS))('%s never runs below the fixed tool height', (_, stack) => {
     expect(stackHeight(stack)).toBeLessThanOrEqual(EditorLayout.toolsHeight);
   });
 
-  it('fits the layer card into the fixed tool height', () => {
-    expect(stackHeight(LAYER_CARD_STACK)).toBeLessThanOrEqual(EditorLayout.toolsHeight);
+  it.each(GRID_TABS.filter((t) => t.issue === null))('$tab sits on the grid and ends exactly at the bottom', ({ stack }) => {
+    expect(stack).not.toBeNull();
+    expect(panelHeight(stack!)).toBe(EditorLayout.toolsHeight);
+  });
+
+  it('names an issue for every tab that is not on the grid yet', () => {
+    for (const t of GRID_TABS) {
+      if (t.issue !== null) expect(t.issue).toBeGreaterThanOrEqual(273);
+      else expect(t.stack).not.toBeNull();
+    }
+    expect(GRID_TABS.map((t) => t.tab)).toContain('Text');
+  });
+
+  it('puts the layer card on the grid too', () => {
+    expect(panelHeight(LAYER_CARD_STACK)).toBe(EditorLayout.toolsHeight);
   });
 });

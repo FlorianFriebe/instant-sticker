@@ -106,6 +106,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Höhe:** der Werkzeugbereich ist bei jedem Tab **genau** `EditorLayout.toolsHeight` hoch (so hoch wie „Text“),
   damit beim Tab-Wechsel nichts springt. Alles muss hineinpassen; nur die Emoji- und Bilderliste unter „Sticker“
   scrollt darin. `ToolSheet` setzt `height`, nie `minHeight` (Test `ToolSheet.test.tsx`).
+  Darin gilt das Raster `ToolGrid` (Kopfreihe 40, 4 Reihen à 34, 10 Abstand, unten 12, 12 Spalten); `toolBudget.ts`
+  führt jeden Tab, und wer auf dem Raster steht, füllt die Höhe genau (Regeln in `docs/Design-Regeln.md` Punkt 5).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
   der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`). Alles, was nicht in den
   Sticker kommt (auch die abgerundeten Ecken), ist auf der Arbeitsfläche abgedunkelt (`CropMasks`); mit welcher Rundung
@@ -115,6 +117,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Vorlage:** jede Design-Runde beginnt mit dem echten Stand: `tools/design-ref/` rendert die App aus dem Code
   (Ist, und Variante A von einem schon gebauten Branch); neue Varianten werden auf diesen Screenshots gezeichnet,
   nie auf alten Entwürfen. Ablauf in [`tools/design-ref/README.md`](tools/design-ref/README.md).
+  Wie jeder Screen am Ende aussehen soll (neueste Entscheidung, bei Widerspruch gültig), steht in
+  [`docs/design/soll/`](docs/design/soll/README.md).
 
 ### Bewegung und Haptik
 - Welche Bewegung ein Moment bekommt (Tippen, Dialog, Seite, Leiste, Laden …), steht **nur** in der Tabelle
