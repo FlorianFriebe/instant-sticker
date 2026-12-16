@@ -818,4 +818,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Wähle die Export-Qualität: Flüssig, Normal, Scharf oder Klein.'],
   },
+  {
+    id: 112,
+    date: '2026-12-16',
+    items: ['Der Text-Tab passt wieder ganz hinein.', 'Das Schloss vorn in der Ebenenleiste ist weg.'],
+  },
 ];

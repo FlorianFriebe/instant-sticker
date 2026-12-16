@@ -59,7 +59,8 @@ export const Elevation = {
 
 /** Dimensions of the editor's layer strip and anchored layer menu. */
 export const LayerLayout = {
-  stripHeight: 52,
+  /** Chip height plus a little room for the lifted chip while dragging. */
+  stripHeight: 40,
   gap: 6,
   textChipWidth: 92,
   chipContentGap: 3,

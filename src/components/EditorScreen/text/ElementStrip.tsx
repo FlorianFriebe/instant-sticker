@@ -5,7 +5,7 @@ import { GestureDetector, useNativeGesture, usePanGesture } from 'react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { DotsSixVertical, Lock, Plus, Scribble, X } from '../../../icons';
+import { DotsSixVertical, Plus, Scribble, X } from '../../../icons';
 import { glide, haptic, measureRect, PressableScale, type ViewHandle, type WindowRect } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Elevation, Fonts, FontSize, LayerLayout, MemeFonts, Motion, Radii, Space } from '../../../theme';
@@ -52,9 +52,6 @@ export function ElementStrip({
         contentContainerStyle={styles.row}
         keyboardShouldPersistTaps="handled"
       >
-        <View accessible accessibilityLabel="Bild, unten fest" style={[styles.chip, { backgroundColor: colors.control }]}>
-          <Lock size={14} color={colors.textSecondary} />
-        </View>
         {layers.map((layer, index) => (
           <LayerChip
             key={layer.id}

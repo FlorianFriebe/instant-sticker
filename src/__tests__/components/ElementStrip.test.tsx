@@ -34,7 +34,7 @@ describe('ElementStrip', () => {
     );
     await fireEvent.press(screen.getByLabelText('Linie 1'));
     expect(onSelect).toHaveBeenCalledWith(elements[2]);
-    expect(screen.getByLabelText('Bild, unten fest')).toBeTruthy();
+    expect(screen.queryByLabelText('Bild, unten fest')).toBeNull();
     expect(screen.queryByLabelText('Text 1: HALLO löschen')).toBeNull();
     expect(screen.queryByLabelText('Sticker 😺 löschen')).toBeNull();
     expect(screen.queryByLabelText('Seitenverhältnis halten')).toBeNull();
@@ -88,7 +88,6 @@ describe('TextTools', () => {
           onToggleOpen={onToggleOpen}
           recentColors={[]}
           onRememberColor={() => {}}
-          stillSource
         />
       </ThemeProvider>
     );
