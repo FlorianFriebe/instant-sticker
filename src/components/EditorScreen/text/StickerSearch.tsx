@@ -16,6 +16,7 @@ import { Control, Fonts, FontSize, Radii, Space, StickerGridLayout } from '../..
 import { EditorButton } from '../../ui';
 import { MAX_MEME_TEXTS } from '../editorOptions';
 import { cellsPerRow, sectionRows, type SectionRow } from './gridRows';
+import { useMissingEmojis } from './useMissingEmojis';
 import { StickerBar, StickerBarLine } from './StickerBar';
 import {
   ALL_EMOJIS, EMOJI_GROUPS, emojisInGroup, RECENT_EMOJIS_KEY, rememberEmoji, searchEmojis, type EmojiEntry,
@@ -52,6 +53,7 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd, sou
   const [width, setWidth] = useState(0);
   const list = useRef<FlatList<Row>>(null);
   const perRow = cellsPerRow(width, StickerGridLayout.minCell);
+  const missing = useMissingEmojis();
 
   useEffect(() => {
     WaStickerBridge.getAppValue(RECENT_EMOJIS_KEY)
@@ -64,15 +66,20 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd, sou
 
   const searching = query.trim().length > 0;
   const { rows, firstRow } = useMemo(() => {
-    if (searching) return sectionRows<Category, EmojiEntry>([{ key: 0, items: searchEmojis(query) }], perRow);
-    const recentEntries = ALL_EMOJIS.filter((e) => recent.includes(e.emoji)).sort(
+    // #280: emojis the phone's font cannot draw (a box) never show up.
+    const shown = (l: EmojiEntry[]) => (missing.size === 0 ? l : l.filter((e) => !missing.has(e.emoji)));
+    if (searching) return sectionRows<Category, EmojiEntry>([{ key: 0, items: shown(searchEmojis(query)) }], perRow);
+    const recentEntries = shown(ALL_EMOJIS.filter((e) => recent.includes(e.emoji))).sort(
       (a, b) => recent.indexOf(a.emoji) - recent.indexOf(b.emoji)
     );
     return sectionRows<Category, EmojiEntry>(
-      [{ key: 'recent', items: recentEntries }, ...EMOJI_GROUPS.map((g) => ({ key: g.group, items: emojisInGroup(g.group) }))],
+      [
+        { key: 'recent', items: recentEntries, maxRows: 1 },
+        ...EMOJI_GROUPS.map((g) => ({ key: g.group, items: shown(emojisInGroup(g.group)) })),
+      ],
       perRow
     );
-  }, [searching, query, recent, perRow]);
+  }, [searching, query, recent, perRow, missing]);
 
   const add = (emoji: string) => {
     if (!canAdd) return;

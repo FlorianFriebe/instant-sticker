@@ -122,6 +122,7 @@ export interface NativeWaStickerModuleType {
   clearCache(): Promise<number>;
   isOnboardingDone(): Promise<boolean>;
   setOnboardingDone(done: boolean): Promise<boolean>;
+  missingEmojis(emojis: string[]): Promise<string[]>;
   getAppValue(key: string): Promise<string | null>;
   setAppValue(key: string, value: string | null): Promise<boolean>;
   isHapticsEnabled(): Promise<boolean>;

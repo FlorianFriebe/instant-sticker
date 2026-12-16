@@ -34,6 +34,7 @@ import com.frieb.wasticker.packs.setStickerEmojis
 import com.frieb.wasticker.render.ExportCancel
 import com.frieb.wasticker.render.ImageOrientation
 import com.frieb.wasticker.system.BackGestureGuard
+import com.frieb.wasticker.system.EmojiGlyphs
 import com.frieb.wasticker.system.StickerHaptics
 import com.frieb.wasticker.system.StorageUsage
 import java.util.concurrent.Executors
@@ -602,6 +603,19 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun isHapticsEnabled(promise: Promise) = promise.resolve(OverlayPrefs.isHapticsEnabled(reactContext))
+
+  /** The emojis of [emojis] the phone's font cannot draw (shown as a box), so the Sticker tab hides them. */
+  @ReactMethod
+  fun missingEmojis(emojis: ReadableArray, promise: Promise) {
+    val list = emojis.toStringList()
+    worker.execute {
+      try {
+        promise.resolve(Arguments.fromList(EmojiGlyphs.missingOnDevice(list)))
+      } catch (e: Exception) {
+        promise.reject("EMOJI_CHECK_FAILED", e.message, e)
+      }
+    }
+  }
 
   /** Small saved values for JS ("Mein Stil" …); null when nothing is saved. */
   @ReactMethod

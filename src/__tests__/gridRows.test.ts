@@ -34,4 +34,16 @@ describe('gridRows', () => {
     expect(firstRow.get('b')).toBe(2);
     expect(firstRow.has('empty')).toBe(false);
   });
+
+  it('keeps a section with maxRows to that many rows, so "Zuletzt" never wraps (#280)', () => {
+    const { rows, firstRow } = sectionRows([
+      { key: 'recent', items: [1, 2, 3, 4, 5], maxRows: 1 },
+      { key: 'b', items: [6] },
+    ], 4);
+    expect(rows).toEqual([
+      { section: 'recent', items: [1, 2, 3, 4] },
+      { section: 'b', items: [6] },
+    ]);
+    expect(firstRow.get('b')).toBe(1);
+  });
 });
