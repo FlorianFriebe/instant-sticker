@@ -46,8 +46,8 @@ export function panelHeight(stack: ToolStack): number {
 export const LAYER_STACKS: Record<'text' | 'pen' | 'sticker', ToolStack> = {
   // Strip, Schrift, Stil, Farbe, Effekt.
   text: { rows: [LayerLayout.stripHeight, row, row, row, row], gap: Control.rowGap },
-  // Strip, Dicke, Farbe, Radierer.
-  pen: { rows: [LayerLayout.stripHeight, row, row, row], gap: Control.rowGap },
+  // Strip, Dicke, Farbe, Pinsel (S6, #278), Radierer.
+  pen: { rows: [LayerLayout.stripHeight, row, row, row, row], gap: Control.rowGap },
   // Strip, then (gap Control.gap inside) three full emoji rows, the hairline and the bar.
   sticker: {
     rows: [LayerLayout.stripHeight + Control.rowGap - Control.gap, StickerGridLayout.rowHeight * 3, 1, row],
@@ -74,7 +74,7 @@ export const LAYER_CARD_STACK: ToolStack = {
  */
 export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | null }[] = [
   { tab: 'Text', stack: LAYER_STACKS.text, issue: null },
-  { tab: 'Stift', stack: LAYER_STACKS.pen, issue: 278 },
+  { tab: 'Stift', stack: LAYER_STACKS.pen, issue: null },
   { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: null },
   { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: null, issue: 273 },
   { tab: 'Look → Filter', stack: LOOK_FILTER_STACK, issue: null },

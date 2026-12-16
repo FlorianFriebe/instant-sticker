@@ -15,7 +15,7 @@ import { LayerCard } from './LayerCard';
 /** Grey hint in the empty element strip, per tab (#272 T2). */
 const EMPTY_HINT: Record<LayerTab, string> = {
   text: 'Tippe +, um Text hinzuzufügen',
-  pen: 'Zeichne mit dem Finger aufs Bild',
+  pen: 'Noch keine Linie, einfach aufs Bild malen',
   // K1: the strip is hidden in Sticker while nothing is on the sticker.
   sticker: '',
 };
@@ -145,6 +145,10 @@ export function LayerPanel({ s }: LayerPanelProps) {
           onSelectEraser={art.setEraser}
           eraserSize={art.eraserSize}
           onChangeEraserSize={art.setEraserSize}
+          brush={art.penBrush}
+          onSelectBrush={art.setPenBrush}
+          shape={art.penShape}
+          onToggleShape={art.togglePenShape}
           strokeCount={art.strokes.length}
           onRemoveLast={art.removeLastStroke}
           onClear={art.clearStrokes}

@@ -884,4 +884,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Im freien Zuschnitt rasten die Griffe an starken Bildkanten ein.'],
   },
+  {
+    id: 123,
+    date: '2026-12-17',
+    items: [
+      'Stift: Neu ist der Marker, breiter und halb durchsichtig.',
+      'Kreis und Rechteck: antippen, dann auf dem Bild aufziehen.',
+    ],
+  },
 ];

@@ -137,3 +137,6 @@ export { Angle } from 'phosphor-react-native/src/icons/Angle';
 export { FlipVertical } from 'phosphor-react-native/src/icons/FlipVertical';
 export { StackMinus } from 'phosphor-react-native/src/icons/StackMinus';
 export { StackPlus } from 'phosphor-react-native/src/icons/StackPlus';
+export { CircleIcon as Circle } from 'phosphor-react-native/src/icons/Circle';
+export { Highlighter } from 'phosphor-react-native/src/icons/Highlighter';
+export { Square } from 'phosphor-react-native/src/icons/Square';

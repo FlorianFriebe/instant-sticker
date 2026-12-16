@@ -143,7 +143,8 @@ internal fun ReadableMap.paintStrokes(): List<PaintStroke> {
     PaintStroke(
       color = StickerColors.parseHex(m.optString("color"), Color.WHITE),
       width = m.getDouble("width").toFloat(),
-      points = FloatArray(pts.size()) { pts.getDouble(it).toFloat() }
+      points = FloatArray(pts.size()) { pts.getDouble(it).toFloat() },
+      opacity = m.optFloat("opacity", 1f)
     )
   }
 }
