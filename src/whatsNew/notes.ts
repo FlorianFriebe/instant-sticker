@@ -803,4 +803,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Finde gleiche Sticker unter „Doppelte“ und wähle, welche Kopie bleibt.'],
   },
+  {
+    id: 109,
+    date: '2026-12-16',
+    items: ['Wähle mehrere Frames und ändere ihre Dauer. Standbilder tragen einen Stern.'],
+  },
 ];

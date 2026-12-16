@@ -46,6 +46,7 @@ function stickerJob(input: StickerJobInput): NativeStickerJob {
     reverse: input.reverse === true,
     frameDrops: input.frameDrops ?? [],
     frameHolds: input.frameHolds ?? [],
+    frameFactors: input.frameFactors ?? [],
   };
 }
 
@@ -167,6 +168,7 @@ export const mediaBridge = {
       reverse: cfg.reverse === true,
       frameDrops: cfg.frameDrops ?? [],
       frameHolds: cfg.frameHolds ?? [],
+      frameFactors: cfg.frameFactors ?? [],
     });
   },
 

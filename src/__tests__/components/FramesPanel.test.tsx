@@ -3,30 +3,34 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { FramesPanel } from '../../components/EditorScreen/trim/FramesPanel';
 import { ThemeProvider } from '../../ThemeContext';
-import type { StripFrame } from '../../types';
+import type { FrameDurationFactor, StripFrame } from '../../types';
 
 const frames: StripFrame[] = [0, 80, 160].map((atMs) => ({ atMs, uri: `file:///f${atMs}.jpg` }));
 type Toggle = (atMs: number) => void;
 
 async function show(drops: number[] = []) {
-  const onToggleDrop = jest.fn<Toggle>();
-  const onToggleHold = jest.fn<Toggle>();
+  const onToggleDrop = jest.fn<(selection: number[], available: number[]) => void>();
+  const onSetFactor = jest.fn<(selection: number[], factor: FrameDurationFactor) => void>();
   const onShow = jest.fn<Toggle>();
+  const onMakeStill = jest.fn<Toggle>();
   await render(
     <GestureHandlerRootView>
       <ThemeProvider>
         <FramesPanel
           frames={frames}
           drops={drops}
-          holds={[]}
+          factors={[]}
           onToggleDrop={onToggleDrop}
-          onToggleHold={onToggleHold}
+          onSetFactor={onSetFactor}
           onShow={onShow}
+          onMakeStill={onMakeStill}
+          stillFrameMs={160}
+          stillBusy={false}
         />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
-  return { onToggleDrop, onToggleHold, onShow };
+  return { onToggleDrop, onSetFactor, onShow, onMakeStill };
 }
 
 describe('FramesPanel', () => {
@@ -34,25 +38,30 @@ describe('FramesPanel', () => {
     const { onToggleDrop, onShow } = await show();
     expect(screen.getByText('Frame 1 von 3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Frame 1', selected: true })).toBeTruthy();
-    await fireEvent.press(screen.getByLabelText('Ein Frame weiter'));
+    await fireEvent.press(screen.getByRole('button', { name: 'Frame 2' }));
     expect(onShow).toHaveBeenCalledWith(80);
     expect(screen.getByText('Frame 2 von 3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Frame 2', selected: true })).toBeTruthy();
-    await fireEvent.press(screen.getByText('Weg'));
-    expect(onToggleDrop).toHaveBeenCalledWith(80);
+    await fireEvent.press(screen.getByLabelText('Frames weg'));
+    expect(onToggleDrop).toHaveBeenCalledWith([80], [0, 80, 160]);
   });
 
-  it('shows how many frames are out and makes a frame longer', async () => {
-    const { onToggleHold } = await show([160]);
+  it('retimes selected frames and captures the most recently selected one', async () => {
+    const { onSetFactor, onMakeStill } = await show([160]);
     expect(screen.getByText('Frame 1 von 3 · 1 weg')).toBeTruthy();
-    await fireEvent.press(screen.getByText('Länger'));
-    expect(onToggleHold).toHaveBeenCalledWith(0);
+    await fireEvent(screen.getByRole('button', { name: 'Frame 1' }), 'longPress');
+    await fireEvent.press(screen.getByRole('button', { name: 'Frame 2' }));
+    await fireEvent.press(screen.getByText('½×'));
+    expect(onSetFactor).toHaveBeenCalledWith([0, 80], 0.5);
+    await fireEvent.press(screen.getByLabelText('Als Standbild'));
+    expect(onMakeStill).toHaveBeenCalledWith(80);
+    expect(screen.getByRole('button', { name: 'Frame 3, weg, Standbild' })).toBeTruthy();
   });
 
   it('says when frames are loading', async () => {
     await render(
       <ThemeProvider>
-        <FramesPanel frames={null} drops={[]} holds={[]} onToggleDrop={() => {}} onToggleHold={() => {}} onShow={() => {}} />
+        <FramesPanel frames={null} drops={[]} factors={[]} onToggleDrop={() => {}} onSetFactor={() => {}} onShow={() => {}} onMakeStill={() => {}} stillBusy={false} />
       </ThemeProvider>
     );
     expect(screen.getByText('Frames werden geladen …')).toBeTruthy();

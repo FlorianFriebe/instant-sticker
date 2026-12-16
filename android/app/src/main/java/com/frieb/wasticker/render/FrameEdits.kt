@@ -1,5 +1,7 @@
 package com.frieb.wasticker.render
 
+import kotlin.math.roundToInt
+
 /**
  * "Trimmen → Frames": single frames taken out or shown twice as long. Edits name a frame by
  * its start time (ms in the source, as the frame strip lists it); a frame matches every edit
@@ -8,8 +10,9 @@ package com.frieb.wasticker.render
 class FrameEdits(
   val drops: Set<Long> = emptySet(),
   val holds: Set<Long> = emptySet(),
+  val factors: Map<Long, Double> = emptyMap(),
 ) {
-  val isEmpty: Boolean get() = drops.isEmpty() && holds.isEmpty()
+  val isEmpty: Boolean get() = drops.isEmpty() && holds.isEmpty() && factors.isEmpty()
 
   /** Result of [apply]: the frames to keep (holds doubled) and the dropped ones, to recycle. */
   class Applied<T>(val kept: List<Pair<T, Int>>, val dropped: List<T>)
@@ -26,10 +29,11 @@ class FrameEdits(
     for ((frame, duration) in frames) {
       val end = at + duration.coerceAtLeast(1)
       val inside = { t: Long -> t in at until end }
-      when {
-        drops.any(inside) -> dropped.add(frame)
-        holds.any(inside) -> kept.add(frame to duration * 2)
-        else -> kept.add(frame to duration)
+      if (drops.any(inside)) {
+        dropped.add(frame)
+      } else {
+        val factor = factors.entries.firstOrNull { inside(it.key) }?.value ?: if (holds.any(inside)) 2.0 else 1.0
+        kept.add(frame to (duration * factor).roundToInt().coerceAtLeast(1))
       }
       at = end
     }

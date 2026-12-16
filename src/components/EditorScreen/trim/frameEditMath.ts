@@ -1,4 +1,22 @@
 /** "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time). */
+import type { FrameDurationEdit, FrameDurationFactor } from '../../../types';
+
+/** Restores an all-dropped selection, or drops it if at least two available frames stay. */
+export function changeFrameDrops(drops: number[], selection: number[], available: number[]): number[] {
+  if (!selection.length) return drops;
+  const selected = new Set(selection);
+  if (selection.every((atMs) => drops.includes(atMs))) return drops.filter((atMs) => !selected.has(atMs));
+  const removed = new Set([...drops, ...selection]);
+  return available.filter((atMs) => !removed.has(atMs)).length >= 2 ? [...removed].sort((a, b) => a - b) : drops;
+}
+
+/** Stores only overrides; 1× restores the unmodified duration. */
+export function changeFrameFactors(factors: FrameDurationEdit[], selection: number[], factor: FrameDurationFactor): FrameDurationEdit[] {
+  const selected = new Set(selection);
+  const next = factors.filter(({ atMs }) => !selected.has(atMs));
+  if (factor !== 1) next.push(...selection.map((atMs) => ({ atMs, factor })));
+  return next.sort((a, b) => a.atMs - b.atMs);
+}
 
 export type FrameMark = 'normal' | 'drop' | 'hold';
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   canDrop,
+  changeFrameDrops,
+  changeFrameFactors,
   frameLabel,
   keepKnown,
   markOf,
@@ -40,5 +42,17 @@ describe('frameEditMath', () => {
   it('labels the position and the dropped count', () => {
     expect(frameLabel(2, 24, 0)).toBe('Frame 3 von 24');
     expect(frameLabel(2, 24, 2)).toBe('Frame 3 von 24 · 2 weg');
+  });
+
+  it('only removes a selection when two frames remain, and restores a removed selection', () => {
+    expect(changeFrameDrops([], [0, 40], [0, 40, 80])).toEqual([]);
+    expect(changeFrameDrops([], [0, 40], [0, 40, 80, 120])).toEqual([0, 40]);
+    expect(changeFrameDrops([0, 40], [0, 40], [0, 40, 80, 120])).toEqual([]);
+  });
+
+  it('replaces duration multipliers for the whole selection and resets 1×', () => {
+    expect(changeFrameFactors([{ atMs: 40, factor: 2 }], [0, 40], 0.5))
+      .toEqual([{ atMs: 0, factor: 0.5 }, { atMs: 40, factor: 0.5 }]);
+    expect(changeFrameFactors([{ atMs: 40, factor: 4 }], [40], 1)).toEqual([]);
   });
 });

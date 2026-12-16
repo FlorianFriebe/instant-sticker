@@ -40,7 +40,8 @@ internal object ProjectTimes {
   /** Moves all times by [offsetMs] onto a clip of [durationMs]. */
   fun shift(project: JSONObject, offsetMs: Long, durationMs: Long) {
     visitMedia(project) { it.put("durationMs", durationMs) }
-    val style = project.optJSONObject("settings")?.optJSONObject("style") ?: return
+    val settings = project.optJSONObject("settings") ?: return
+    val style = settings.optJSONObject("style") ?: return
     val start = (style.optLong("trimStartMs") - offsetMs).coerceIn(0, durationMs)
     val end = (style.optLong("trimEndMs") - offsetMs).coerceIn(start, durationMs)
     style.put("trimStartMs", start)
@@ -50,6 +51,14 @@ internal object ProjectTimes {
       val moved = JSONArray()
       for (i in 0 until times.length()) moved.put((times.optLong(i) - offsetMs).coerceAtLeast(0))
       style.put(key, moved)
+    }
+    if (settings.has("stillFrameMs") && !settings.isNull("stillFrameMs")) {
+      settings.put("stillFrameMs", (settings.optLong("stillFrameMs") - offsetMs).coerceIn(0, durationMs))
+    }
+    val factors = style.optJSONArray("frameFactors") ?: return
+    for (i in 0 until factors.length()) {
+      val entry = factors.optJSONObject(i) ?: continue
+      entry.put("atMs", (entry.optLong("atMs") - offsetMs).coerceAtLeast(0))
     }
   }
 

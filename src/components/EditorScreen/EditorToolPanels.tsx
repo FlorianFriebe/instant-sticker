@@ -112,9 +112,6 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onFineChange={s.setTrimFine}
           parkedMs={s.parkedMs}
           onPark={s.setParkedMs}
-          canPlay={media.kind === 'video'}
-          onMakeStill={s.makeStill}
-          stillBusy={s.orienting}
           framesPanel={<TrimFrames s={s} media={media} />}
         />
       )}
@@ -133,12 +130,13 @@ function TrimFrames({ s, media }: { s: EditorSettings; media: LoadedMedia }) {
     <FramesPanel
       frames={frames}
       drops={s.frameEdits.drops}
-      holds={s.frameEdits.holds}
+      factors={s.frameEdits.factors}
       onToggleDrop={s.frameEdits.toggleDrop}
-      onToggleHold={s.frameEdits.toggleHold}
-      onShow={(atMs) => {
-        if (media.kind === 'video') s.setParkedMs(atMs);
-      }}
+      onSetFactor={s.frameEdits.setFactor}
+      onShow={s.setParkedMs}
+      onMakeStill={s.makeStill}
+      stillBusy={s.orienting}
+      stillFrameMs={s.stillFrameMs}
     />
   );
 }

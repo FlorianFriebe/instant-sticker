@@ -5,6 +5,7 @@ import type {
   AppearanceMode,
   BrushStroke,
   CreateStickerResult,
+  FrameDurationEdit,
   GalleryPageResult,
   IncomingPackInfo,
   LoadedMedia,
@@ -46,6 +47,7 @@ export type NativeStickerJob = {
   reverse: boolean;
   frameDrops: number[];
   frameHolds: number[];
+  frameFactors: FrameDurationEdit[];
 };
 
 export interface NativeWaStickerModuleType {
@@ -93,6 +95,7 @@ export interface NativeWaStickerModuleType {
     reverse: boolean;
     frameDrops: number[];
     frameHolds: number[];
+    frameFactors: FrameDurationEdit[];
   }): Promise<PreviewRenderResult>;
   getFrameStrip(uri: string, kind: string, startMs: number, endMs: number): Promise<StripFrame[]>;
   getTimelineThumbnails(

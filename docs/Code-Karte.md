@@ -229,13 +229,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/trim/`
 
 - `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
-- `FramesPanel.tsx` – "Trimmen → Frames": every frame of the range as a small picture.
-- `SmoothnessBar.tsx` – How smooth the trimmed clip will be saved: a thin colour line under the strip and a dot with one word.
+- `FramesPanel.tsx` – Selects, trims, and retimes individual animation frames within the editor's fixed tools area.
+- `SmoothnessBar.tsx` – Shows the compact trim warning when the selected range is likely to stutter.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame), a white playhead (hold it for frame by frame, let go for "Anfang | End…
+- `TrimTools.tsx` – "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame), a white playhead (hold it for frame by frame), and tabs for speed, fra…
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
@@ -243,8 +243,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
 - `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim handles to…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
-- `useFrameEdits.ts` – State of "Trimmen → Frames": frames taken out and frames shown longer, by start time (ms).
+- `useFrameEdits.ts` – State of removed frames, per-frame duration, and compatibility with older projects.
 - `useFrameStrip.ts` – Frames of [startMs, endMs] (null while loading); empty when they cannot be read.
+- `useGifTrimFrame.ts` – Tracks a looping GIF's source time and decodes the still chosen in the trim strip.
 
 ### `src/components/EditorScreen/wide/`
 

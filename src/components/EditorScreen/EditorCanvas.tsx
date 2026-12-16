@@ -9,6 +9,7 @@ import { CanvasWorking } from './CanvasWorking';
 import { formatSeconds, formatTime, playbackLengthMs } from './crop/editorFormat';
 import { TrimBadge } from './trim/TrimBadge';
 import { frameNumber } from './trim/trimMath';
+import { useGifTrimFrame } from './trim/useGifTrimFrame';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
 import { useTapToFrame } from './crop/useTapToFrame';
@@ -40,7 +41,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const outline = stillCut
     ? { px: s.cutout.outlinePx, color: s.cutout.outlineColor }
     : { px: s.art.frameOutlinePx, color: s.art.frameOutlineColor };
-  const shownMedia: LoadedMedia = frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : media;
+  const parkedGif = useGifTrimFrame(media, s.mode === 'trim', s.parkedMs, s.setPlayheadMs);
+  const shownMedia: LoadedMedia = frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
   const working = s.cutout.status === 'loading' || s.frameCutout.working;
   const texts = s.memeTexts;
   // Width/height of the cropped image, for the native text layout.

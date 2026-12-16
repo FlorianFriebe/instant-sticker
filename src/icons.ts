@@ -62,7 +62,6 @@ export { HardDrives } from 'phosphor-react-native/src/icons/HardDrives';
 export { Heart } from 'phosphor-react-native/src/icons/Heart';
 export { Heartbeat } from 'phosphor-react-native/src/icons/Heartbeat';
 export { House } from 'phosphor-react-native/src/icons/House';
-export { Image } from 'phosphor-react-native/src/icons/Image';
 export { ImageSquare } from 'phosphor-react-native/src/icons/ImageSquare';
 export { Images } from 'phosphor-react-native/src/icons/Images';
 export { Info } from 'phosphor-react-native/src/icons/Info';
