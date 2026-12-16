@@ -30,8 +30,6 @@ class StickerTooLargeException(val sizeBytes: Int) : IllegalStateException(
 object WebpStickerEngine {
 
   private const val STICKER_SIZE = StickerGeometry.STICKER_SIZE
-  private const val MAX_STATIC_BYTES = 98 * 1024
-  private const val MAX_ANIMATED_BYTES = 490 * 1024
 
   data class CropStyleSpec(
     val cropX: Float,
@@ -224,6 +222,7 @@ object WebpStickerEngine {
     spec: CropStyleSpec,
     playback: String? = null,
     reverse: Boolean = false,
+    quality: ExportQuality = ExportQuality.BALANCED,
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): EncodedStickerOutput {
     val decoded = MediaFrames.decodeOrientedBitmap(context, uri)
@@ -242,13 +241,14 @@ object WebpStickerEngine {
     } finally {
       if (!decoded.isRecycled) decoded.recycle()
     }
-    return encodeAnimated(frames, playback, reverse, onProgress)
+    return encodeAnimated(frames, playback, reverse, quality, onProgress)
   }
 
   fun createStaticSticker(
     context: Context,
     uri: Uri,
-    spec: CropStyleSpec
+    spec: CropStyleSpec,
+    quality: ExportQuality = ExportQuality.BALANCED,
   ): EncodedStickerOutput {
     val decoded = MediaFrames.decodeOrientedBitmap(context, uri)
       ?: throw IllegalArgumentException("Bild konnte nicht geladen werden.")
@@ -259,7 +259,7 @@ object WebpStickerEngine {
       if (!decoded.isRecycled) decoded.recycle()
     }
 
-    val finalBytes = encodeStatic(rendered)
+    val finalBytes = encodeStatic(rendered, quality)
     return EncodedStickerOutput(
       bytes = finalBytes,
       previewBitmap = rendered,
@@ -279,6 +279,7 @@ object WebpStickerEngine {
     playback: String? = null,
     reverse: Boolean = false,
     edits: FrameEdits = FrameEdits(),
+    quality: ExportQuality = ExportQuality.BALANCED,
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
@@ -353,7 +354,7 @@ object WebpStickerEngine {
       }
     }
 
-    return encodeAnimated(stickerFrames, playback, reverse, onProgress)
+    return encodeAnimated(stickerFrames, playback, reverse, quality, onProgress)
   }
 
   /** Encodes rendered 512×512 frames as animated WebP under WhatsApp's limit; recycles them. */
@@ -361,6 +362,7 @@ object WebpStickerEngine {
     stickerFrames: List<Pair<Bitmap, Int>>,
     playback: String?,
     reverse: Boolean,
+    quality: ExportQuality,
     onProgress: ExportProgress
   ): EncodedStickerOutput {
     // Frames that look the same (GIF pauses, a recording repeating GIF frames) become one longer
@@ -376,8 +378,8 @@ object WebpStickerEngine {
     // "Rückwärts" turns the order round, "Hin und her" repeats it backwards; "Einmal" stops after one run.
     val played = StickerGeometry.playbackFrames(merged, playback, reverse)
     val loopCount = StickerGeometry.loopCountFor(playback)
-    // "Smooth before sharp": quality drops first, frames only as long as it stays fluid.
-    val presets = StickerGeometry.animPresets(played.sumOf { it.second })
+    val presets = quality.animatedPresets(played.sumOf { it.second })
+    val target = quality.animatedTargetBytes
     val pool = Executors.newFixedThreadPool(encodeThreads())
     var attempt = 0
     var chosenBytes: ByteArray? = null
@@ -399,28 +401,32 @@ object WebpStickerEngine {
       val probeBytes = encode(probe.maxFrames, probe.quality)
       val probeCount = chosenCount
       chosenBytes = probeBytes
-      if (probeBytes.size <= MAX_ANIMATED_BYTES) {
+      if (probeBytes.size <= target) {
         // Room left under the limit goes into a sharper picture (one more encode at most).
-        val sharper = EncodeBudget.sharperQuality(probeBytes.size, probe.quality, MAX_ANIMATED_BYTES)
+        val sharper = EncodeBudget.sharperQuality(probeBytes.size, probe.quality, target)
         if (sharper != null) {
           val sharp = encode(probe.maxFrames, sharper, "encode")
-          if (sharp.size <= MAX_ANIMATED_BYTES) chosenBytes = sharp else chosenCount = probeCount
+          if (sharp.size <= target) chosenBytes = sharp else chosenCount = probeCount
         }
       } else if (presets.size > 1) {
         // Jump straight to the preset that should fit instead of trying every step on the way.
-        val jump = EncodeBudget.firstLikelyFit(presets, probeBytes.size, probeCount, MAX_ANIMATED_BYTES) {
-          StickerGeometry.subsampleFrames(played, it.maxFrames).size
+        val jump = if (quality == ExportQuality.BALANCED || quality == ExportQuality.SMALL) {
+          EncodeBudget.firstLikelyFit(presets, probeBytes.size, probeCount, target) {
+            StickerGeometry.subsampleFrames(played, it.maxFrames).size
+          }
+        } else {
+          1
         }
         var i = jump
         while (i < presets.size) {
           val bytes = encode(presets[i].maxFrames, presets[i].quality)
           chosenBytes = bytes
-          if (bytes.size <= MAX_ANIMATED_BYTES) {
+          if (bytes.size <= target) {
             // Jumped too far (lots of room left): the step before may fit too and is sharper.
-            if (i == jump && i > 1 && bytes.size < MAX_ANIMATED_BYTES * 0.7) {
+            if (i == jump && i > 1 && bytes.size < target * 0.7) {
               val count = chosenCount
               val back = encode(presets[i - 1].maxFrames, presets[i - 1].quality)
-              if (back.size <= MAX_ANIMATED_BYTES) chosenBytes = back else chosenCount = count
+              if (back.size <= target) chosenBytes = back else chosenCount = count
             }
             break
           }
@@ -526,13 +532,15 @@ object WebpStickerEngine {
    * Static sticker bytes: lossless when that fits WhatsApp's 100 KB (text stays crisp), else the
    * highest lossy quality that fits, else the smallest.
    */
-  private fun encodeStatic(rendered: Bitmap): ByteArray {
+  private fun encodeStatic(rendered: Bitmap, quality: ExportQuality): ByteArray {
+    val target = quality.staticTargetBytes
     val lossless = compressLosslessWebp(rendered)
-    if (lossless.size <= MAX_STATIC_BYTES) return lossless
+    if (lossless.size <= target) return lossless
     val cache = HashMap<Int, ByteArray>()
     fun at(q: Int) = cache.getOrPut(q) { compressSingleWebp(rendered, q) }
-    val best = EncodeBudget.highestFitting(20, 95) { at(it).size <= MAX_STATIC_BYTES }
-    return at(best ?: 20)
+    val low = if (quality == ExportQuality.SMALL) 1 else 20
+    val best = EncodeBudget.highestFitting(low, 95) { at(it).size <= target }
+    return at(best ?: low)
   }
 
   /** Lossless WebP of [bitmap] (quality 100 means lossless before Android 11). */

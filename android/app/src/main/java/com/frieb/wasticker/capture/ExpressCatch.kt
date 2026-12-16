@@ -16,6 +16,7 @@ import com.frieb.wasticker.bridge.WaStickerShareHolder
 import com.frieb.wasticker.media.SmartCropDetector
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.addEncodedSticker
+import com.frieb.wasticker.render.ExportQuality
 import com.frieb.wasticker.render.WebpStickerEngine
 
 /**
@@ -47,7 +48,8 @@ internal object ExpressCatch {
       borderColor = style.borderColor,
       look = style.look
     )
-    val encoded = WebpStickerEngine.createStaticSticker(context, uri, spec)
+    val quality = ExportQuality.fromSetting(OverlayPrefs.getAppValue(context, ExportQuality.KEY))
+    val encoded = WebpStickerEngine.createStaticSticker(context, uri, spec, quality)
     val outcome = try {
       StickerPackStore.addEncodedSticker(
         context = context,

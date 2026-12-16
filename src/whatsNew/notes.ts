@@ -813,4 +813,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Zieh Sticker aus der Großansicht oder im geteilten Fenster in andere Apps.'],
   },
+  {
+    id: 111,
+    date: '2026-12-16',
+    items: ['Wähle die Export-Qualität: Flüssig, Normal, Scharf oder Klein.'],
+  },
 ];
