@@ -33,6 +33,28 @@ internal object StillFrame {
     }
   }
 
+  /** Short-lived loupe images have their own cache so editor stills stay available. */
+  fun writeLoupeFrame(context: Context, uri: Uri, kind: String, atMs: Long): Uri? {
+    val bitmap = read(context, uri, kind, atMs) ?: return null
+    try {
+      val dir = File(context.cacheDir, "crop_loupe_frames").apply { mkdirs() }
+      val file = File.createTempFile("frame_", ".png", dir)
+      try {
+        file.outputStream().use { out ->
+          check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, out))
+        }
+      } catch (e: Exception) {
+        file.delete()
+        throw e
+      }
+      dir.listFiles()?.filter { it != file }?.sortedByDescending { it.lastModified() }
+        ?.drop(5)?.forEach { it.delete() }
+      return Uri.fromFile(file)
+    } finally {
+      bitmap.recycle()
+    }
+  }
+
   private fun videoFrame(context: Context, uri: Uri, atMs: Long): Bitmap? {
     val retriever = MediaMetadataRetriever()
     return try {

@@ -50,6 +50,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Lange drücken startet Auswahl / Ziehen | Element hebt sich an | `useDragToSelect`, `useStickerDrag` | `dragStart` |
 | Regler | Skala folgt, rastet auf Stufen ein (`Motion.snap`) | `ScrubRuler` | `tick` / `snap` |
 | Kante im freien Zuschnitt | Griff folgt dem Finger, Bildkante zeigt sich gestrichelt und leuchtet beim Einrasten orange | `CropEdgeGuides` | `snap` beim Einrasten |
+| Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | – |
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 

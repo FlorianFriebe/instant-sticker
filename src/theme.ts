@@ -97,6 +97,14 @@ export const StickerLibraryLayout = {
   keeperBorder: 3,
 } as const;
 
+/** Frame and geometry of the loupe shown over the editor canvas. */
+export const LoupeLayout = {
+  cropSize: 100,
+  cropScale: 3,
+  cropGap: Space.md,
+  rim: 3,
+} as const;
+
 /** Compact trim tools, shared by the timeline and frame controls. */
 export const TrimLayout = {
   frameWidth: 48,

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
@@ -32,6 +33,7 @@ interface EditorCanvasProps {
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
 export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false }: EditorCanvasProps) {
+  const [loupeActive, setLoupeActive] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const stillCut = s.cutout.active && !s.cutout.showOriginal;
   // Videos and GIFs: one cut-out frame stands in for the clip (not while trimming).
@@ -117,6 +119,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           fitToCrop={s.mode !== 'crop'}
           onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}
           cropEdges={cropEdges}
+          loupeFrameMs={s.parkedMs ?? s.playheadMs}
+          onLoupeActivity={setLoupeActive}
           texts={texts.texts}
           textLayouts={textLayouts}
           selectedTextId={texts.selectedId}
@@ -136,7 +140,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                     speedMultiplier={s.speedMultiplier}
                     playback={s.playback}
                     reverse={s.reverse}
-                    paused={paused}
+                    paused={paused || loupeActive}
                     scrubMs={s.scrubMs ?? s.parkedMs}
                     onProgressMs={s.setPlayheadMs}
                     box={box}

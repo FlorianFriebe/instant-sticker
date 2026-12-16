@@ -68,6 +68,7 @@ export interface NativeWaStickerModuleType {
   getGalleryThumbnails(uris: string[]): Promise<string[]>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
   findCropEdges(uri: string, kind: string, atMs: number): Promise<CropEdgeLines>;
+  getCropLoupeFrame(uri: string, kind: string, atMs: number): Promise<string | null>;
   detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null>;
   detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null>;
   segmentSubject(uri: string, options: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null } | null): Promise<SubjectCutoutResult>;

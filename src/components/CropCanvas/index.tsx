@@ -1,5 +1,5 @@
 /** Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures. */
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Colors, Radii } from '../../theme';
@@ -23,6 +23,7 @@ import { useBoxGlide } from './useBoxGlide';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropEdgeGuides } from './CropEdgeGuides';
+import { CropLoupe } from './CropLoupe';
 import { CropMasks } from './CropMasks';
 import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
@@ -30,6 +31,7 @@ import { ZoomHud } from './ZoomHud';
 import { PipetteLayer } from './PipetteLayer';
 import { fillScale } from '../EditorScreen/crop/orientMath';
 import { useCropGestures } from './useCropGestures';
+import { useLoupeFrame } from './useLoupeFrame';
 
 export { fitCropToAspectLock } from './cropMath';
 
@@ -46,6 +48,8 @@ interface CropCanvasProps {
   /** Crop tab: a short tap on the picture ("Tippe aufs GIF"), x/y from 0 to 1. */
   onTapPoint?: (x: number, y: number) => void;
   cropEdges?: CropEdgeLines | null;
+  loupeFrameMs?: number;
+  onLoupeActivity?: (active: boolean) => void;
   texts: MemeTextItem[];
   textLayouts: Record<string, MemeTextLayout>;
   selectedTextId: string | null;
@@ -114,6 +118,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   fitToCrop = false,
   onTapPoint,
   cropEdges,
+  loupeFrameMs = 0,
+  onLoupeActivity,
   texts,
   textLayouts,
   selectedTextId,
@@ -141,8 +147,14 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     imgBox,
     activeCrop,
     cropGuides,
+    loupe,
     responderProps,
   } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges });
+  const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
+  const loupeUri = cutoutUri ?? (media.kind === 'static' ? media.uri : frameUri);
+  const loupeVisible = loupe.visible;
+  useEffect(() => { onLoupeActivity?.(loupeVisible); }, [onLoupeActivity, loupeVisible]);
+  useEffect(() => () => { onLoupeActivity?.(false); }, [onLoupeActivity]);
 
   const cropPx = {
     left: imgBox.left + activeCrop.x * imgBox.width,
@@ -233,6 +245,11 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             </>
           )}
           </View>
+          {loupeVisible && frameUri ? (
+            <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds} pointerEvents="none">
+              <Image source={{ uri: frameUri }} style={[styles.media, imgBox]} resizeMode="stretch" />
+            </LookLayer>
+          ) : null}
 
           <PaintStrokesView imgBox={imgBox} strokes={strokes} highlight={highlightStroke} />
 
@@ -281,6 +298,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           ) : null}
 
           {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
+          {!pipette && !fitToCrop && loupe.session > 0 ? (
+            <CropLoupe uri={loupeUri} visible={loupeVisible} viewport={containerSize} point={loupe.point}
+              imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} look={look} />
+          ) : null}
 
           <ZoomHud
             aspectLock={aspectLock}

@@ -107,6 +107,10 @@ export const mediaBridge = {
     return NativeWaSticker?.findCropEdges(uri, kind, atMs) ?? { x: [], y: [] };
   },
 
+  async getCropLoupeFrame(uri: string, kind: string, atMs: number): Promise<string | null> {
+    return NativeWaSticker?.getCropLoupeFrame(uri, kind, atMs) ?? null;
+  },
+
   /** "Start und Ende erkennen": one loop of the GIF inside `crop` of a screen recording, or null. */
   async detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null> {
     if (!NativeWaSticker) return null;
