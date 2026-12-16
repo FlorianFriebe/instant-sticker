@@ -225,6 +225,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
+- `useMissingEmojis.ts` – Empty until the answer is there (usually a few milliseconds), then the emojis to hide.
 - `usePictureSources.ts` – Pictures of `source` (null = nothing to load yet).
 - `useRecentEmojis.ts` – Reads the list again whenever `refresh` changes (e.g.
 
@@ -647,6 +648,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CacheJanitor.kt` – Clears old temporary files from the app cache once per app start, on a background thread.
 - `CrashLog.kt` – Local crash log.
 - `CrashReport.kt` – Pure formatting for the local crash log ("Fehlerbericht senden").
+- `EmojiGlyphs.kt` – Which emojis this phone cannot draw (its emoji font is older than the emoji list), so the Sticker tab can hide them instead of showing an empty box.
 - `HangReports.kt` – Pure logic for logging hangs into the local crash log: when a stall of the main thread counts, and which part of an Android ANR trace to keep.
 - `HangWatchdog.kt` – Notes hangs in the local crash log (nothing leaves the phone): - a watchdog thread sees when the main thread stops answering for 2 s or more and keeps its st…
 - `HapticSpecs.kt` – What each semantic haptic feels like (see src/motion/haptics.ts).

@@ -15,12 +15,14 @@ interface DuplicateGroupCardProps {
   group: DuplicateStickerGroup;
   busy: boolean;
   onDelete: (group: DuplicateStickerGroup, keep: string) => void;
+  /** Only the first group explains the orange frame ("· orange bleibt", #286). */
+  hint?: boolean;
 }
 
 const tile = StickerLibraryLayout.groupTile;
 const stride = tile + Space.md;
 
-export function DuplicateGroupCard({ group, busy, onDelete }: DuplicateGroupCardProps) {
+export function DuplicateGroupCard({ group, busy, onDelete, hint = false }: DuplicateGroupCardProps) {
   const { colors } = useTheme();
   const pager = usePagerGesture();
   const [selected, setSelected] = useState(group.key);
@@ -33,7 +35,10 @@ export function DuplicateGroupCard({ group, busy, onDelete }: DuplicateGroupCard
     <Animated.View layout={listLayout} exiting={shrinkOut}>
       <View style={[styles.card, { backgroundColor: colors.card }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{group.members.length}× gleich</Text>
+        <Text numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+          {group.members.length}× gleich
+          {hint ? <Text style={[styles.hint, { color: colors.textSecondary }]}> · orange bleibt</Text> : null}
+        </Text>
         <PressableScale disabled={busy} onPress={() => onDelete(group, group.members[keeper]!.key)}
           accessibilityRole="button" style={[styles.delete, { backgroundColor: colors.control, opacity: busy ? 0.55 : 1 }]}>
           <Text style={[styles.deleteLabel, { color: colors.textPrimary }]}>Kopien löschen</Text>
@@ -64,6 +69,7 @@ const styles = StyleSheet.create({
   card: { borderRadius: Radii.lg, padding: Space.md, gap: Space.sm + Space.xxs },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: Space.sm },
   title: { fontFamily: Fonts.semibold, fontSize: FontSize.md, flexShrink: 1 },
+  hint: { fontFamily: Fonts.regular },
   delete: { height: StickerLibraryLayout.copyButtonHeight, borderRadius: Radii.control, paddingHorizontal: Space.sm, justifyContent: 'center' },
   deleteLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   copies: { flexDirection: 'row', gap: Space.md },

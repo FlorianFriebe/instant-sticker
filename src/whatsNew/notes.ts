@@ -838,4 +838,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Halte eine Ebene gedrückt: Alle Einstellungen stehen jetzt auf einer Karte.', 'Wechsle dort mit ‹ › die Ebene. Das Bild bleibt hell.'],
   },
+  {
+    id: 116,
+    date: '2026-12-16',
+    items: [
+      'Packs als Raster: Der Umschalter zu „Alle Sticker“ ist wieder ganz zu sehen.',
+      'Sticker: „Zuletzt“ bleibt eine Reihe, Emojis ohne Bild auf dem Handy sind weg.',
+      'Doppelte zeigen „orange bleibt“, die Ebenen-Karte hebt den Namen weiß hervor.',
+    ],
+  },
 ];
