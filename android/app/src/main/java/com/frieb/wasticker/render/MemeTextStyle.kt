@@ -43,8 +43,8 @@ data class MemeTextStyle(
     const val FONT_CLEAN = "klar"
     const val FONT_SERIF = "serif"
     const val FONT_HAND = "hand"
-  const val FONT_ROUND = "rund"
-  val FONTS = setOf(FONT_MEME, FONT_CLEAN, FONT_SERIF, FONT_HAND, FONT_ROUND)
+    const val FONT_ROUND = "rund"
+    val FONTS = setOf(FONT_MEME, FONT_CLEAN, FONT_SERIF, FONT_HAND, FONT_ROUND)
 
     const val WHITE = 0xFFFFFFFF.toInt()
     const val BLACK = 0xFF000000.toInt()

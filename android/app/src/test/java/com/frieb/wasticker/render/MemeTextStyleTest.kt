@@ -81,7 +81,11 @@ class MemeTextBoxTest {
   @Test
   fun singleLineIsCentredOnCentre() {
     // One line of size 50: block height 50, baseline sits 0.8 × 50 below the block top.
-    assertEquals(115f, MemeTextBox.firstBaseline(centerY = 100f, lineCount = 1, textSize = 50f, lineHeight = 56f), 0.001f)
+    assertEquals(
+      115f,
+      MemeTextBox.firstBaseline(centerY = 100f, lineCount = 1, textSize = 50f, lineHeight = 56f),
+      0.001f
+    )
   }
 
   @Test
