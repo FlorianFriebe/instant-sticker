@@ -128,7 +128,6 @@ export type { Icon } from 'phosphor-react-native';
 export { DotsSixVertical } from 'phosphor-react-native/src/icons/DotsSixVertical';
 export { EyeSlash } from 'phosphor-react-native/src/icons/EyeSlash';
 export { LockOpen } from 'phosphor-react-native/src/icons/LockOpen';
-export { FrameCorners } from 'phosphor-react-native/src/icons/FrameCorners';
 export { AlignBottomSimple } from 'phosphor-react-native/src/icons/AlignBottomSimple';
 export { AlignCenterHorizontalSimple } from 'phosphor-react-native/src/icons/AlignCenterHorizontalSimple';
 export { AlignCenterVerticalSimple } from 'phosphor-react-native/src/icons/AlignCenterVerticalSimple';
@@ -137,6 +136,5 @@ export { AlignRightSimple } from 'phosphor-react-native/src/icons/AlignRightSimp
 export { AlignTopSimple } from 'phosphor-react-native/src/icons/AlignTopSimple';
 export { Angle } from 'phosphor-react-native/src/icons/Angle';
 export { FlipVertical } from 'phosphor-react-native/src/icons/FlipVertical';
-export { SquareHalf } from 'phosphor-react-native/src/icons/SquareHalf';
 export { StackMinus } from 'phosphor-react-native/src/icons/StackMinus';
 export { StackPlus } from 'phosphor-react-native/src/icons/StackPlus';
