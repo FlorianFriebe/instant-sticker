@@ -4,6 +4,9 @@ export type MediaKind = 'static' | 'gif' | 'video';
 /** How an animated sticker plays: forever, forward then backward, or once. */
 export type Playback = 'loop' | 'bounce' | 'once';
 
+/** Stable packId/fileName keys for stickers with the same WebP bytes. */
+export type StickerDuplicateGroup = string[];
+
 /** 'custom' uses `StickerStyleConfig.borderColor`. */
 export type BorderStyle = 'none' | 'white' | 'black' | 'custom';
 

@@ -5,6 +5,7 @@ import {
   parseKeys,
   pushRecent,
   RECENT_MAX,
+  resolveDuplicateGroups,
   toggleFavorites,
   visibleStickers,
 } from '../components/AllStickers/allStickers';
@@ -54,6 +55,13 @@ describe('all stickers', () => {
 
   it('searches by emoji', () => {
     expect(visibleStickers(packs, '🔥', 'all', [], []).map((e) => e.key)).toEqual(['gifs/b.webp']);
+  });
+
+  it('orders duplicates by group size and the earliest copy within each group', () => {
+    const entries = allStickers(packs);
+    expect(resolveDuplicateGroups([['gifs/b.webp', 'bilder/a.webp', 'gifs/c.webp'], ['gone', 'gifs/b.webp']], entries)
+      .map((group) => group.members.map((entry) => entry.key)))
+      .toEqual([['bilder/a.webp', 'gifs/c.webp', 'gifs/b.webp']]);
   });
 
   it('toggles favourites as a group', () => {

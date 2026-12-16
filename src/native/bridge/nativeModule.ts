@@ -19,6 +19,7 @@ import type {
   LoopRange,
   NormalizedCrop,
   SmartCropResult,
+  StickerDuplicateGroup,
   StickerPackInfo,
   TrashItem,
   StripFrame,
@@ -145,6 +146,7 @@ export interface NativeWaStickerModuleType {
     projectJson?: string;
   }): Promise<CreateStickerResult>;
   getPacks(): Promise<StickerPackInfo[]>;
+  findDuplicateStickers(): Promise<StickerDuplicateGroup[]>;
   createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;
   renamePack(packIdentifier: string, newName: string): Promise<StickerPackInfo[]>;
   setPackTrayIcon(

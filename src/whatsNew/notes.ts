@@ -798,4 +798,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Wische über genaue Werte oder tippe sie ein. Richte Ebenen aus und spiegle sie.'],
   },
+  {
+    id: 108,
+    date: '2026-12-16',
+    items: ['Finde gleiche Sticker unter „Doppelte“ und wähle, welche Kopie bleibt.'],
+  },
 ];

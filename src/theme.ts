@@ -86,6 +86,15 @@ export const ScrubFieldLayout = {
   needleHeight: 14,
 } as const;
 
+/** Filter and group sizes in the sticker library. */
+export const StickerLibraryLayout = {
+  filterHeight: 28,
+  copyButtonHeight: 30,
+  groupTile: 56,
+  inactiveCopyOpacity: 0.55,
+  keeperBorder: 3,
+} as const;
+
 /** Bottom sheets (src/components/ui/BottomSheet). */
 /** Orange header of the main tabs (Erstellen, Packs). */
 export const HeaderLayout = {
