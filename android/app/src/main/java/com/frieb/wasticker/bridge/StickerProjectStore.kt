@@ -7,6 +7,7 @@ package com.frieb.wasticker.bridge
 
 import android.content.Context
 import android.net.Uri
+import com.frieb.wasticker.media.VideoClip
 import com.frieb.wasticker.packs.PackBackup
 import com.frieb.wasticker.packs.StickerPackStore
 import org.json.JSONArray
@@ -82,6 +83,10 @@ internal object StickerProjectStore {
     var bytes = 0L
     val ok = try {
       val copies = HashMap<String, String>()
+      clipVideo(context, project, staged)?.let { (uri, clip) ->
+        copies[uri] = "project:${clip.name}"
+        bytes += clip.length()
+      }
       visitUris(project) { raw ->
         val scheme = Uri.parse(raw).scheme
         if (scheme != "file" && scheme != "content") return@visitUris raw
@@ -104,6 +109,29 @@ internal object StickerProjectStore {
     return ok
   }
 
+  /**
+   * Videos: keeps only the trimmed part (plus [ProjectTimes.MARGIN_MS]) and moves the project's
+   * times onto it. Null when there is nothing to gain or the video cannot be cut: then the whole
+   * video is copied as before.
+   */
+  private fun clipVideo(context: Context, project: JSONObject, folder: File): Pair<String, File>? {
+    val range = ProjectTimes.rangeOf(project) ?: return null
+    val hash = MessageDigest.getInstance("SHA-256").digest(range.uri.toByteArray())
+      .joinToString("") { "%02x".format(it) }
+    val out = File(folder, "clip-${hash.take(40)}.mp4")
+    return try {
+      val clip = VideoClip.cut(context, Uri.parse(range.uri), range.fromMs, range.toMs, out)
+      if (out.length() > MAX_BYTES) throw ProjectTooLarge()
+      ProjectTimes.shift(project, clip.offsetMs, clip.durationMs)
+      range.uri to out
+    } catch (e: ProjectTooLarge) {
+      throw e
+    } catch (_: Exception) {
+      out.delete()
+      null
+    }
+  }
+
   /** The project of the sticker with media URIs pointing at its copies, or null (older sticker). */
   @Synchronized
   fun load(context: Context, packId: String, fileName: String): String? {
@@ -118,6 +146,13 @@ internal object StickerProjectStore {
     } catch (_: Exception) {
       null
     }
+  }
+
+  /** Whether the sticker has a kept project (Drive sync uploads only those). */
+  @Synchronized
+  fun exists(context: Context, packId: String, fileName: String): Boolean {
+    val target = dirOf(context, packId, fileName) ?: return false
+    return File(target, FILE_NAME).isFile || File(previous(target), FILE_NAME).isFile
   }
 
   /** Copies only app-private project files, while a concurrent editor save cannot replace them. */

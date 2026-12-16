@@ -779,4 +779,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Position, Größe und Winkel lassen sich im Element-Menü genau einstellen.',
     ],
   },
+  {
+    id: 105,
+    date: '2026-12-15',
+    items: [
+      'Mit Google Drive kannst du Sticker auch auf dem zweiten Gerät weiterbearbeiten.',
+      'Video-Sticker brauchen zum Weiterbearbeiten viel weniger Speicher.',
+      'Beschädigte Sicherungen erkennt die App, bevor sie etwas ersetzt.',
+    ],
+  },
 ];

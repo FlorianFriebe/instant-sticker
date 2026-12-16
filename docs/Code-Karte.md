@@ -525,6 +525,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
 - `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
+- `ProjectTimes.kt` – "Wieder bearbeiten" of videos: a project keeps only the trimmed part of the video ([com.frieb.wasticker.media.VideoClip]).
 - `SharedMediaFailure.kt` – Media shared, dragged or caught into the app: copies it without leaving half-written files and names, in words for the person, why it could not be opened (in…
 - `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
@@ -565,6 +566,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
+- `VideoClip.kt` – Copies only a time range of a video's picture track into a new MP4, without re-encoding (sound is left out, stickers have none).
 - `VideoFramePicker.kt` – Picks which decoded video frames become sticker frames while the video plays through once ([SequentialVideoFrames]): one frame per target time, the frame sho…
 - `YuvToArgb.kt` – Turns one YUV 4:2:0 video frame (the planes a hardware decoder hands out) into ARGB pixels, optionally keeping only every [step]-th pixel to shrink large fra…
 
@@ -593,6 +595,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DriveAuth.kt` – Google-Drive-Sync: the access token for the hidden app folder ("drive.appdata", nothing else of the person's Drive).
 - `DriveRest.kt` – Google-Drive-Sync: the few Drive REST calls the sync needs, all inside the hidden app folder ("appDataFolder": only this app sees it, the person's other Driv…
 - `PackSync.kt` – Google-Drive-Sync: one sync run.
+- `ProjectSync.kt` – Google-Drive-Sync of "Wieder bearbeiten" projects.
 - `SyncIndex.kt` – Google-Drive-Sync: the small JSON files of the sync.
 - `SyncMerge.kt` – Google-Drive-Sync: the same pack was changed on two devices.
 - `SyncPlan.kt` – Google-Drive-Sync: decides per pack what to do by comparing three fingerprints: this device now ([local]), the Drive copy ([remote]) and the state after the …
