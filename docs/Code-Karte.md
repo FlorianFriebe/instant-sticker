@@ -389,6 +389,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DesignSection.tsx` – Settings section "DESIGN": light/dark/system and the vibration switch.
 - `DrivePage.tsx` – "Google Drive" page (S1): a status card (state, last sync, packs, "Jetzt abgleichen" / "Konto"), then how it syncs.
 - `EditorSection.tsx` – Settings page "Editor": the rounding new stickers start with, start/end detection and the tablet control side.
+- `ExportQualityRow.tsx` – Shows the four export priorities on the Editor settings page.
 - `HelpSection.tsx` – Settings section "HILFE": replay the intro, the guide in the wiki, the crash report and privacy.
 - `MagnetCard.tsx` – Big card at the top of the "Sticker-Magnet" page: on/off with one tap, orange while it listens.
 - `PacksSection.tsx` – Settings pages "Sichern und Wiederherstellen" (creator name, backup, restore) and "Speicherplatz" (used, empty the cache).
@@ -396,6 +397,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `QuickTiles.tsx` – Four big tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
 - `SettingsHome.tsx` – Start page of the settings (E1): four quick tiles, then three groups.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the „An“/„Aus“ pill.
+- `exportQuality.ts` – Shared export quality choice stored with the app's editor settings.
 - `index.tsx` – "Einstellungen" (E1): a start page with quick tiles and three groups (`SettingsHome`); each row opens a short page of its own.
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
 - `settingsSummary.ts` – Grey summaries on the settings start page ("An · Express aus · 3 Apps") and the order the "Aussehen" quick tile steps through.
@@ -617,6 +619,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EncodeBudget.kt` – Picks WebP qualities so a sticker fits WhatsApp's size limit with as few encodes as possible: a rough size model for animated presets (one probe encode, then…
 - `ExportCancel.kt` – One cancel switch for the running sticker export ("Abbrechen" in the app or in the notification).
 - `ExportProgress.kt` – Progress of an animated export, for the ring in "Sticker wird erstellt".
+- `ExportQuality.kt` – Chooses the order and size target of attempts to fit a sticker into WhatsApp's limits.
 - `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
 - `FrameEdits.kt` – "Trimmen → Frames": single frames taken out or shown twice as long.
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".

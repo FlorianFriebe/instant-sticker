@@ -18,6 +18,7 @@ object BackupSettings {
       "fangRules",
       "cornerOwn",
       "cornerStart",
+      "exportQuality",
       "autoTrimLoop",
       "recentEmojis",
       "galleryColumns",

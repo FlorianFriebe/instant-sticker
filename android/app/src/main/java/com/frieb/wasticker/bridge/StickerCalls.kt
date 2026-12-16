@@ -10,6 +10,7 @@ import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.StickerExportService
+import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.CutoutGeometry
 import com.frieb.wasticker.media.FrameStrip
 import com.frieb.wasticker.media.LoopDetector
@@ -21,6 +22,7 @@ import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
 import com.frieb.wasticker.packs.addEncodedSticker
 import com.frieb.wasticker.render.ExportCancel
 import com.frieb.wasticker.render.ExportProgress
+import com.frieb.wasticker.render.ExportQuality
 import com.frieb.wasticker.render.StickerFonts
 import com.frieb.wasticker.render.StickerFrameRenderer
 import com.frieb.wasticker.render.StickerTooLargeException
@@ -168,6 +170,7 @@ internal object StickerCalls {
     val kind = options.getString("kind") ?: "static"
     val spec = options.cropStyleSpec().withStyleOptions(context, options)
     val trim = options.trimOptions()
+    val quality = ExportQuality.fromSetting(OverlayPrefs.getAppValue(context, ExportQuality.KEY))
     return if (kind == "gif" || kind == "video") {
       WebpStickerEngine.createAnimatedSticker(
         context = context,
@@ -180,6 +183,7 @@ internal object StickerCalls {
         playback = trim.playback,
         reverse = trim.reverse,
         edits = trim.edits,
+        quality = quality,
         onProgress = onProgress
       )
     } else if (spec.hasTextAnimation) {
@@ -189,10 +193,11 @@ internal object StickerCalls {
         spec = spec,
         playback = trim.playback,
         reverse = trim.reverse,
+        quality = quality,
         onProgress = onProgress
       )
     } else {
-      WebpStickerEngine.createStaticSticker(context = context, uri = uri, spec = spec)
+      WebpStickerEngine.createStaticSticker(context = context, uri = uri, spec = spec, quality = quality)
     }
   }
 

@@ -4,6 +4,7 @@ import { ArrowsClockwise, ArrowsLeftRight } from '../../icons';
 import { CornerIcon } from '../EditorScreen/ToolIcons';
 import { useCornerStart } from '../EditorScreen/crop/cornerStart';
 import { CornerStartRow } from './CornerStartRow';
+import { ExportQualityRow } from './ExportQualityRow';
 import { useHandSide } from '../../app/handSide';
 import { useTheme } from '../../ThemeContext';
 import { useAutoLoopSetting } from '../EditorScreen/trim/autoLoopSetting';
@@ -23,6 +24,8 @@ export const EditorSection: React.FC = () => {
         value={cornerStart}
         onChange={setCornerStart}
       />
+      <SettingsDivider />
+      <ExportQualityRow />
       <SettingsDivider />
       <SettingsRow
         icon={<ArrowsClockwise size={18} color={iconColor} weight="bold" />}
