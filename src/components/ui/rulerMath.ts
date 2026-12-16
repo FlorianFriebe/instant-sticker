@@ -78,3 +78,11 @@ export function feedbackFor(value: number, stops: number[], min: number, max: nu
   if (value <= min || value >= max) return 'threshold';
   return 'tick';
 }
+
+/** Reads Android decimal-pad input, including a German decimal comma. */
+export function parseRulerInput(text: string, min: number, max: number): number | undefined {
+  const raw = text.trim().replace(',', '.');
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw)) return undefined;
+  const value = Number(raw);
+  return Number.isFinite(value) ? Math.min(max, Math.max(min, value)) : undefined;
+}

@@ -216,7 +216,12 @@ object StickerFrameRenderer {
     }
     val layer = canvas.save()
     canvas.rotate(item.rotation + effect.rotation, centerX, centerY)
-    canvas.scale(effect.scale, effect.scale, centerX, centerY)
+    canvas.scale(
+      if (item.flipX) -effect.scale else effect.scale,
+      if (item.flipY) -effect.scale else effect.scale,
+      centerX,
+      centerY
+    )
     canvas.drawBitmap(image, null, RectF(centerX - w / 2, centerY - h / 2, centerX + w / 2, centerY + h / 2), paint)
     canvas.restoreToCount(layer)
   }
@@ -239,7 +244,9 @@ object StickerFrameRenderer {
       canvas.save()
     }
     canvas.rotate(item.rotation + effect.rotation, centerX, centerY)
-    canvas.scale(scale.w * effect.scale, scale.h * effect.scale, centerX, centerY)
+    val sx = scale.w * effect.scale * if (item.flipX) -1 else 1
+    val sy = scale.h * effect.scale * if (item.flipY) -1 else 1
+    canvas.scale(sx, sy, centerX, centerY)
     drawMemeLines(canvas, item.style, fit, centerX, centerY, rect.width(), rect.height())
     canvas.restoreToCount(layer)
   }

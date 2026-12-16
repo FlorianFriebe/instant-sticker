@@ -176,7 +176,7 @@ export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
       setSelectedId(copyId);
     },
     /** Element menu: "Ausblenden", "Sperren", "Deckkraft". */
-    setLayerFlags: (id: string, change: Pick<MemeTextItem, 'hidden' | 'pinned' | 'opacity'>) => patch(id, change),
+    setLayerFlags: (id: string, change: Pick<MemeTextItem, 'hidden' | 'pinned' | 'opacity' | 'flipX' | 'flipY'>) => patch(id, change),
     /** "Schere": cut this layer off at the picture's edge, or let it reach past it. */
     toggleClip: (id: string) => setTexts((prev) => prev.map((t) => (t.id === id ? { ...t, clip: !t.clip } : t))),
     updateStyle,

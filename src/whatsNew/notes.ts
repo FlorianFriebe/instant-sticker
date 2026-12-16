@@ -793,4 +793,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Zieh Texte und Sticker in der Ebenenleiste nach vorn oder hinten.', 'Halte eine Ebene gedrückt, um ihre Einstellungen zu öffnen.'],
   },
+  {
+    id: 107,
+    date: '2026-12-16',
+    items: ['Wische über genaue Werte oder tippe sie ein. Richte Ebenen aus und spiegle sie.'],
+  },
 ];

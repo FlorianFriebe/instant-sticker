@@ -116,6 +116,10 @@ export function LayerPanel({ s, stillSource }: LayerPanelProps) {
             onCopy={() => menuItem && texts.duplicate(menuItem.id)}
             onChange={(change) => menuItem && texts.setLayerFlags(menuItem.id, change)}
             onChangeBox={(box) => menuItem && texts.setBox(menuItem.id, box)}
+            onToggleRatio={() => menuItem && texts.toggleLock(menuItem.id)}
+            onBegin={s.history.beginStep}
+            onEnd={s.history.endStep}
+            aspect={(s.crop.width * s.source.width) / (s.crop.height * s.source.height)}
           />
         </>
       }
