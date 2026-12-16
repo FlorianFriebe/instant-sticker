@@ -115,6 +115,8 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Vorlage:** jede Design-Runde beginnt mit dem echten Stand: `tools/design-ref/` rendert die App aus dem Code
   (Ist, und Variante A von einem schon gebauten Branch); neue Varianten werden auf diesen Screenshots gezeichnet,
   nie auf alten Entwürfen. Ablauf in [`tools/design-ref/README.md`](tools/design-ref/README.md).
+  Wie jeder Screen am Ende aussehen soll (neueste Entscheidung, bei Widerspruch gültig), steht in
+  [`docs/design/soll/`](docs/design/soll/README.md).
 
 ### Bewegung und Haptik
 - Welche Bewegung ein Moment bekommt (Tippen, Dialog, Seite, Leiste, Laden …), steht **nur** in der Tabelle
