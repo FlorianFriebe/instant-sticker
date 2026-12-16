@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
-import type { AspectLock, LoadedMedia, NormalizedCrop } from '../../types';
+import type { AspectLock, CropEdgeLines, LoadedMedia, NormalizedCrop } from '../../types';
 import {
   type Box,
   type DragMode,
@@ -15,7 +15,9 @@ import {
   getTargetPixelRatio,
 } from './cropMath';
 import { useTapTracker } from './useTapTracker';
+import { haptic } from '../../motion';
 import { Motion } from '../../theme';
+import { isCropHandle, NO_CROP_GUIDES, snapCropEdges, type CropGuides } from './cropMagnetMath';
 
 interface UseCropGesturesArgs {
   media: LoadedMedia;
@@ -29,6 +31,7 @@ interface UseCropGesturesArgs {
   fitToCrop: boolean;
   /** Crop tab: a short tap on the picture, at x/y from 0 to 1 on the media. */
   onTapPoint?: (x: number, y: number) => void;
+  cropEdges?: CropEdgeLines | null;
 }
 
 /** Share of the canvas the crop fills after cropping. */
@@ -47,11 +50,13 @@ export function useCropGestures({
   onCommitCrop,
   fitToCrop,
   onTapPoint,
+  cropEdges,
 }: UseCropGesturesArgs) {
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
-  const [draftCrop, setDraftCrop] = useState<NormalizedCrop | null>(null);
-  const activeCrop = draftCrop ?? crop;
+  const [draft, setDraft] = useState<{ crop: NormalizedCrop; guides: CropGuides } | null>(null);
+  const activeCrop = draft?.crop ?? crop;
   const draftRef = useRef<NormalizedCrop | null>(null);
+  const guideRef = useRef(NO_CROP_GUIDES);
 
   // Viewport zoom (1x..5x) & pan so tiny cutouts can be zoomed in effortlessly!
   const [viewTf, setViewTf] = useState<ViewTransform>({
@@ -180,9 +185,13 @@ export function useCropGestures({
       viewTfRef.current.zoom
     );
 
-  const applyLiveCrop = (next: NormalizedCrop) => {
-    draftRef.current = next;
-    setDraftCrop(next);
+  const applyLiveCrop = (next: NormalizedCrop, mode: DragMode) => {
+    const edges = fitToCrop || aspectLock !== 'free' ? null : cropEdges ?? null;
+    const snapped = snapCropEdges(next, mode, edges, imgBox, guideRef.current);
+    if (snapped.latched) haptic('snap');
+    guideRef.current = snapped.guides;
+    draftRef.current = snapped.crop;
+    setDraft({ crop: snapped.crop, guides: snapped.guides });
   };
 
   const beginPinchView = (evt: GestureResponderEvent) => {
@@ -190,6 +199,8 @@ export function useCropGestures({
     const a = t?.[0];
     const b = t?.[1];
     if (!a || !b) return;
+    guideRef.current = NO_CROP_GUIDES;
+    setDraft((current) => current && { ...current, guides: NO_CROP_GUIDES });
     const dist = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
     const midX = (a.pageX + b.pageX) / 2;
     const midY = (a.pageY + b.pageY) / 2;
@@ -223,8 +234,8 @@ export function useCropGestures({
     const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
     const mode = detectMode(locationX, locationY);
     // A short touch on a handle is not a tap on the picture.
-    if (mode === 'NONE' || mode === 'MOVE_CROP') tap.start(locationX, locationY, pageX, pageY);
-    else tap.cancel();
+    if (isCropHandle(mode) || mode === 'PAN_VIEW') tap.cancel();
+    else tap.start(locationX, locationY, pageX, pageY);
     dragRef.current = {
       mode,
       originPageX: pageX,
@@ -288,10 +299,11 @@ export function useCropGestures({
 
     const dx = (evt.nativeEvent.pageX - originPageX) / imgBox.width;
     const dy = (evt.nativeEvent.pageY - originPageY) / imgBox.height;
-    applyLiveCrop(dragCrop(mode, startCrop, dx, dy, normRatio));
+    applyLiveCrop(dragCrop(mode, startCrop, dx, dy, normRatio), mode);
   };
 
-  const onResponderEnd = () => {
+  const onResponderEnd = (commit: boolean) => {
+    if (!commit) tap.cancel();
     const at = tap.end();
     // Double tap: back to the whole picture (there is no zoom button any more).
     if (at) {
@@ -307,12 +319,13 @@ export function useCropGestures({
       onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
     }
     dragRef.current.mode = 'NONE';
+    guideRef.current = NO_CROP_GUIDES;
     const committed = draftRef.current;
     draftRef.current = null;
-    if (committed) {
+    if (commit && committed) {
       onCommitCrop(committed);
     }
-    setDraftCrop(null);
+    setDraft(null);
   };
 
   const onLayout = (e: LayoutChangeEvent) => {
@@ -326,13 +339,14 @@ export function useCropGestures({
     containerSize,
     imgBox,
     activeCrop,
+    cropGuides: cropEdges && !fitToCrop ? draft?.guides ?? NO_CROP_GUIDES : NO_CROP_GUIDES,
     responderProps: {
       onStartShouldSetResponder,
       onMoveShouldSetResponder: () => true,
       onResponderGrant,
       onResponderMove,
-      onResponderRelease: onResponderEnd,
-      onResponderTerminate: onResponderEnd,
+      onResponderRelease: () => onResponderEnd(true),
+      onResponderTerminate: () => onResponderEnd(false),
     },
   };
 }

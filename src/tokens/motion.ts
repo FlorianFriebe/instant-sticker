@@ -61,6 +61,10 @@ export const Motion = {
   /** Source-pixel crop steps while a plus or minus button is held. */
   cropStepHoldMs: 400,
   cropStepRepeatMs: 90,
+  /** Crop edge candidates appear, latch and release at these distances in dp. */
+  cropGuideDistance: 19,
+  cropSnapDistance: 8,
+  cropSnapReleaseDistance: 14,
   /** … on One UI's basic curve (fast start, soft end, no overshoot) … */
   zoomCurve: [0.22, 0.25, 0, 1] as const,
   /** … and the zoom layer stays over the re-laid-out list until it shows every tile, at most this long (ms). */

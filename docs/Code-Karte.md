@@ -97,6 +97,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/CropCanvas/`
 
 - `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image.
+- `CropEdgeGuides.tsx` – Draws the nearby image-edge guides during a free-crop drag.
 - `CropFramePreview.tsx` – Live preview of the sticker frame: corners, border and thirds grid.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
@@ -109,6 +110,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
 - `ZoomHud.tsx` – Floating top-left badge with the crop size in pixels (zoom has no buttons: pinch, double tap resets).
 - `boxGlideMath.ts` – The picture glides instead of jumping when the canvas gets taller or shorter (tool sheet folded or opened): from the old picture box to the new one as a tran…
+- `cropMagnetMath.ts` – Aligns the dragged free-crop edges with nearby image edges in screen coordinates.
 - `cropMath.ts` – Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits.
 - `index.tsx` – Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures.
 - `memeTextMath.ts` – Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt.
@@ -168,6 +170,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `insetMath.ts` – Centered source-pixel adjustments for free and fixed-aspect crop frames.
 - `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
+- `useCropEdges.ts` – Loads edge candidates once for the current picture when free crop is opened.
 - `useCropInset.ts` – Stores a crop and the source-pixel offset from its last manual or automatic placement.
 - `useStartCorner.ts` – Puts the rounding chosen under "Neue Sticker starten mit" on a newly opened sticker.
 - `useTapToFrame.ts` – "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the frame around that point and puts the crop there (still adjustable by hand).
@@ -569,6 +572,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `android/app/src/main/java/com/frieb/wasticker/media/`
 
 - `ColorSampler.kt` – Editor pipette: the colour of a photo at a point, averaged over a few pixels so a single noisy pixel does not decide.
+- `CropEdgeDetector.kt` – Finds strong horizontal and vertical luminance transitions across most of an image.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
 - `EdgeRefine.kt` – Finds the end of thin, flat borders around a coarse crop in source pixels.
 - `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.

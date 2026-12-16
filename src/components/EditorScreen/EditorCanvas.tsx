@@ -13,6 +13,7 @@ import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
 import { useTapToFrame } from './crop/useTapToFrame';
 import { CropInsetControl } from './crop/CropInsetControl';
+import { useCropEdges } from './crop/useCropEdges';
 import { pickWithPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
 
@@ -53,6 +54,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
   const cropTab = s.mode === 'crop' && media.textOnly !== true;
   const showCropInset = cropTab && s.cropTool === 'format';
+  const cropEdges = useCropEdges(media, cropTab && s.aspectLock === 'free' && s.unlockedCropMode === 'free', s.playheadMs);
   const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
   const pipetteOn = usePipetteOwner() !== null;
   const pipetteSample = usePipetteSample(media, s.parkedMs ?? s.playheadMs);
@@ -114,6 +116,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           }
           fitToCrop={s.mode !== 'crop'}
           onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}
+          cropEdges={cropEdges}
           texts={texts.texts}
           textLayouts={textLayouts}
           selectedTextId={texts.selectedId}

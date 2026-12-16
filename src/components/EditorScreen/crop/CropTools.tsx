@@ -2,14 +2,14 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
 import { Control, Space } from '../../../theme';
-import type { AspectLock, NormalizedCrop } from '../../../types';
+import type { AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useSidePanel, useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { BORDER_RULER } from '../editorOptions';
 import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
-import { FormatTiles, isFullCrop } from './FormatTiles';
+import { FormatTiles } from './FormatTiles';
 import { ToolDial, type DialItem } from '../ToolDial';
 import { CornerIcon, RingIcon } from '../ToolIcons';
 import { orientationLabel, withAngle, type Orientation } from './orientMath';
@@ -21,12 +21,12 @@ interface CropToolsProps {
   tool: CropTool;
   onSelectTool: (tool: CropTool) => void;
   aspectLock: AspectLock;
-  crop: NormalizedCrop;
+  unlockedCropMode: UnlockedCropMode;
   customAspect: { w: number; h: number };
   onChangeCustomAspect: (next: { w: number; h: number }) => void;
   onSelectAspect: (next: AspectLock) => void;
   onAutoCrop: () => void;
-  onApplyPreset: (preset: NormalizedCrop) => void;
+  onApplyPreset: (preset: NormalizedCrop, selected: UnlockedCropMode) => void;
   cornerRadiusRatio: number;
   onChangeCorner: (ratio: number) => void;
   /** "Eigene" rounding (%), see useCornerOwn. */
@@ -65,8 +65,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
   // Upright the cards stand in two columns: room for fewer colour fields beside the pipette.
   const sidePanel = useSidePanel();
   const narrowCard = cards && !sidePanel;
-  const formatValue =
-    p.aspectLock !== 'free' ? p.aspectLock : isFullCrop(p.crop) ? 'Voll' : 'Frei';
+  const formatValue = p.aspectLock === 'free' ? { auto: 'Auto', full: 'Voll', free: 'Frei' }[p.unlockedCropMode] : p.aspectLock;
   const items: DialItem<CropTool>[] = [
     { key: 'format', label: 'Zuschnitt', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
     ...(p.turn
@@ -87,12 +86,12 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     format: (
       <FormatTiles
         aspectLock={p.aspectLock}
-        crop={p.crop}
+        unlockedCropMode={p.unlockedCropMode}
         customAspect={p.customAspect}
         onChangeCustomAspect={p.onChangeCustomAspect}
         onSelectAspect={p.onSelectAspect}
         onAutoCrop={p.onAutoCrop}
-        onFull={() => p.onApplyPreset(FULL_PRESET)}
+        onFull={() => p.onApplyPreset(FULL_PRESET, 'full')}
       />
     ),
     turn: p.turn ? (

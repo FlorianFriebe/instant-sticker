@@ -14,6 +14,7 @@ import type {
   LoopRange,
   NormalizedCrop,
   SmartCropResult,
+  CropEdgeLines,
   StickerStyleConfig,
   StripFrame,
   SubjectCutoutResult,
@@ -100,6 +101,10 @@ export const mediaBridge = {
       return { x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false };
     }
     return NativeWaSticker.detectSmartCrop(uri, kind);
+  },
+
+  async findCropEdges(uri: string, kind: string, atMs: number): Promise<CropEdgeLines> {
+    return NativeWaSticker?.findCropEdges(uri, kind, atMs) ?? { x: [], y: [] };
   },
 
   /** "Start und Ende erkennen": one loop of the GIF inside `crop` of a screen recording, or null. */

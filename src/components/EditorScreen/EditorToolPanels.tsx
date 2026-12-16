@@ -32,7 +32,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           tool={s.cropTool}
           onSelectTool={s.setCropTool}
           aspectLock={s.aspectLock}
-          crop={s.crop}
+          unlockedCropMode={s.unlockedCropMode}
           customAspect={s.customAspect}
           onChangeCustomAspect={s.setCustomAspect}
           onSelectAspect={s.selectAspect}

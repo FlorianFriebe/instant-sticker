@@ -11,11 +11,13 @@ import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.StickerExportService
 import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.media.CropEdgeDetector
 import com.frieb.wasticker.media.CutoutGeometry
 import com.frieb.wasticker.media.FrameStrip
 import com.frieb.wasticker.media.LoopDetector
 import com.frieb.wasticker.media.MediaFrames
 import com.frieb.wasticker.media.SmartCropDetector
+import com.frieb.wasticker.media.StillFrame
 import com.frieb.wasticker.media.SubjectCutout
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
@@ -299,6 +301,24 @@ internal object StickerCalls {
       putDouble("height", suggested?.height?.toDouble() ?: 1.0)
       putBoolean("detectedTikTokSheet", suggested?.detectedTikTokSheet ?: false)
       putInt("removedBorderPx", suggested?.removedBorderPx ?: 0)
+    }
+  }
+
+  /** Strong straight edges for the free crop, in normalized picture coordinates. */
+  fun findCropEdges(context: Context, uri: Uri, kind: String, atMs: Long): WritableMap {
+    val bitmap = StillFrame.read(context, uri, kind, atMs)
+    val lines = if (bitmap == null) {
+      CropEdgeDetector.Lines(emptyList(), emptyList())
+    } else {
+      try {
+        CropEdgeDetector.detect(bitmap.width, bitmap.height, bitmap::getPixel)
+      } finally {
+        bitmap.recycle()
+      }
+    }
+    return Arguments.createMap().apply {
+      putArray("x", Arguments.createArray().apply { lines.x.forEach(::pushDouble) })
+      putArray("y", Arguments.createArray().apply { lines.y.forEach(::pushDouble) })
     }
   }
 

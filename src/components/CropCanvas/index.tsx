@@ -10,6 +10,7 @@ import type {
   MemeTextLayout,
   AspectLock,
   BorderStyle,
+  CropEdgeLines,
   LoadedMedia,
   LookSettings,
   NormalizedCrop,
@@ -21,6 +22,7 @@ import { BrushLayer } from './BrushLayer';
 import { useBoxGlide } from './useBoxGlide';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
+import { CropEdgeGuides } from './CropEdgeGuides';
 import { CropMasks } from './CropMasks';
 import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
@@ -43,6 +45,7 @@ interface CropCanvasProps {
   fitToCrop?: boolean;
   /** Crop tab: a short tap on the picture ("Tippe aufs GIF"), x/y from 0 to 1. */
   onTapPoint?: (x: number, y: number) => void;
+  cropEdges?: CropEdgeLines | null;
   texts: MemeTextItem[];
   textLayouts: Record<string, MemeTextLayout>;
   selectedTextId: string | null;
@@ -110,6 +113,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   borderWidthPx,
   fitToCrop = false,
   onTapPoint,
+  cropEdges,
   texts,
   textLayouts,
   selectedTextId,
@@ -136,8 +140,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     containerSize,
     imgBox,
     activeCrop,
+    cropGuides,
     responderProps,
-  } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint });
+  } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges });
 
   const cropPx = {
     left: imgBox.left + activeCrop.x * imgBox.width,
@@ -242,6 +247,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           />
 
           {/* Handles only where the crop can be changed. */}
+          {!fitToCrop ? <CropEdgeGuides guides={cropGuides} box={imgBox} /> : null}
           {fitToCrop ? null : <CropHandles cropPx={cropPx} />}
 
           {/* Full Gesture Touch Capture Layer (1-finger crop/pan + 2-finger image zoom) */}

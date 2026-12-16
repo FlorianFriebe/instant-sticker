@@ -14,15 +14,23 @@ internal object StillFrame {
 
   /** Writes the frame shown at [atMs] to the cache and returns the file. */
   fun write(context: Context, uri: Uri, kind: String, atMs: Long): File {
-    val at = atMs.coerceAtLeast(0L)
-    val bitmap = if (kind == "video") videoFrame(context, uri, at) else animatedFrame(context, uri, at)
-    bitmap ?: throw IllegalArgumentException("Bild konnte nicht gelesen werden.")
+    val bitmap = read(context, uri, kind, atMs) ?: throw IllegalArgumentException("Bild konnte nicht gelesen werden.")
     val dir = File(context.cacheDir, "stills").apply { mkdirs() }
     dir.listFiles()?.forEach { it.delete() }
     val out = File(dir, "still_${System.currentTimeMillis()}.png")
     FileOutputStream(out).use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
     return out
+  }
+
+  /** Reads a frame without writing to the shared still-frame cache. */
+  fun read(context: Context, uri: Uri, kind: String, atMs: Long): Bitmap? {
+    val at = atMs.coerceAtLeast(0L)
+    return when (kind) {
+      "video" -> videoFrame(context, uri, at)
+      "gif" -> animatedFrame(context, uri, at)
+      else -> MediaFrames.decodeOrientedBitmap(context, uri)
+    }
   }
 
   private fun videoFrame(context: Context, uri: Uri, atMs: Long): Bitmap? {
