@@ -4,6 +4,7 @@ import {
   changeFrameDrops,
   changeFrameFactors,
   frameLabel,
+  frameStatus,
   keepKnown,
   markOf,
   stepIndex,
@@ -54,5 +55,17 @@ describe('frameEditMath', () => {
     expect(changeFrameFactors([{ atMs: 40, factor: 2 }], [0, 40], 0.5))
       .toEqual([{ atMs: 0, factor: 0.5 }, { atMs: 40, factor: 0.5 }]);
     expect(changeFrameFactors([{ atMs: 40, factor: 4 }], [40], 1)).toEqual([]);
+  });
+});
+
+describe('frameStatus', () => {
+  const times = [0, 80, 160, 240];
+  it('names one chosen frame', () => {
+    expect(frameStatus(times, [80], [])).toBe('Frame 2 von 4');
+    expect(frameStatus(times, [80], [160, 999])).toBe('Frame 2 von 4 · 1 weg');
+  });
+  it('counts several or none', () => {
+    expect(frameStatus(times, [0, 160], [])).toBe('2 Frames gewählt');
+    expect(frameStatus(times, [], [0, 80])).toBe('Kein Frame gewählt · 2 weg');
   });
 });

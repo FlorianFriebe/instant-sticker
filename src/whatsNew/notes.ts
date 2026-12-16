@@ -823,4 +823,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Der Text-Tab passt wieder ganz hinein.', 'Das Schloss vorn in der Ebenenleiste ist weg.'],
   },
+  {
+    id: 113,
+    date: '2026-12-16',
+    items: ['Unter Trimmen › Frames siehst du in der Zeitzeile, welcher Frame gewählt ist.'],
+  },
 ];
