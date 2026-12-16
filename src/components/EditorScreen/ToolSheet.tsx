@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { glide, TabContent } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { EditorLayout, Radii, SheetLayout, Space } from '../../theme';
+import { EditorLayout, Radii, SheetLayout, Space, ToolGrid } from '../../theme';
 import type { EditorMode } from './editorOptions';
 import { ModeBar } from './ModeBar';
 import type { LayerTab } from './text/LayerTools';
@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
   },
   toolsWrap: {
     // The gap above the tools belongs to the collapsing part.
-    paddingTop: Space.md,
+    paddingTop: ToolGrid.top,
   },
   morph: { overflow: 'hidden' },
   toolPanel: {
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     height: EditorLayout.toolsHeight,
-    paddingTop: Space.xs,
+    // No inset of its own: the head row starts right at the top of the grid (#272).
   },
   fill: { flex: 1 },
   filler: {

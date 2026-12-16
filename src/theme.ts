@@ -64,8 +64,8 @@ export const LayerLayout = {
   textChipWidth: 92,
   chipContentGap: 3,
   dragScale: 1.06,
-  /** Layer card (long press on a chip): room above the grid. */
-  cardTop: 6,
+  /** Layer card (long press on a chip): room above its header, so header + room = the grid's head row (40). */
+  cardTop: 4,
   /** Round "Seitenverhältnis" button on the seam between B and H. */
   chainSize: 24,
   chainBorder: 2,
@@ -212,6 +212,22 @@ export const Control = {
   /** Stacked EditorButton: icon above a short word. */
   tallHeight: 48,
   /** Text / Stift / Sticker as three icons, in one row with the element strip. */
+} as const;
+
+/**
+ * The grid every editor tool tab sits on (#272), like a website grid: the head row (element strip
+ * or sub-tabs) at the top of the panel, then `rows` rows of `Control.height` with `Control.rowGap`
+ * between them, and `bottom` free below the last row. `top` is the room between the tab bar's
+ * divider and the panel. Controls use `columns` columns after the grey word (`Control.labelWidth`).
+ * Big elements (dial circles, tiles, the timeline, cards) take exactly 2 or 3 rows.
+ */
+export const ToolGrid = {
+  top: Space.md,
+  headHeight: LayerLayout.stripHeight,
+  rows: 4,
+  bottom: Space.md,
+  columns: 12,
+  columnGap: Control.gap,
 } as const;
 
 /**

@@ -847,4 +847,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Doppelte zeigen „orange bleibt“, die Ebenen-Karte hebt den Namen weiß hervor.',
     ],
   },
+  {
+    id: 117,
+    date: '2026-12-16',
+    items: [
+      'Text, Stift und Sticker sagen dir, was zu tun ist, solange noch nichts da ist.',
+      'Der Text-Tab sitzt genau im Raster und füllt die Höhe ganz aus.',
+    ],
+  },
 ];

@@ -133,7 +133,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
 - `index.tsx` – Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow.
-- `toolBudget.ts` – Height budget of the editor tool tabs: which rows each tab stacks, so a test can check that every tab fits into the fixed `EditorLayout.toolsHeight` (nothing…
+- `toolBudget.ts` – Height budget of the editor tool tabs: which rows each tab stacks, so a test can check that every tab fills the fixed `EditorLayout.toolsHeight` exactly on t…
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
 - `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" before leaving (the preview is a Modal and handles back itself).
 - `useEditorCheckpoint.ts` – Saves the latest editor state periodically and flushes it as the app goes to the background.

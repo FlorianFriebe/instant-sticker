@@ -4,13 +4,20 @@ import type { EditorSettings } from '../useEditorSettings';
 import { PenMini, StickerMini, TextMini } from './LayerMinis';
 import { ElementStrip } from './ElementStrip';
 import { buildElements, tabOf, type CanvasElement } from './elementList';
-import { LayerTools } from './LayerTools';
+import { LayerTools, type LayerTab } from './LayerTools';
 import { PenTools } from './PenTools';
 import { StickerSources, type Source } from './StickerSources';
 import { TextGrid } from './TextGrid';
 import { TextTools } from './TextTools';
 import { useRecentEmojis } from './useRecentEmojis';
 import { LayerCard } from './LayerCard';
+
+/** Grey hint in the empty element strip, per tab (#272 T2). */
+const EMPTY_HINT: Record<LayerTab, string> = {
+  text: 'Tippe +, um Text hinzuzufügen',
+  pen: 'Zeichne mit dem Finger aufs Bild',
+  sticker: 'Tippe ein Emoji an, um es aufzukleben',
+};
 
 interface LayerPanelProps {
   s: EditorSettings;
@@ -111,6 +118,7 @@ export function LayerPanel({ s }: LayerPanelProps) {
             }}
             onAdd={tab === 'text' && texts.canAdd ? texts.add : undefined}
             addLabel="Text hinzufügen"
+            emptyHint={EMPTY_HINT[tab]}
           />
         </>
       }
