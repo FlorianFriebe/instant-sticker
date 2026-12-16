@@ -1,17 +1,18 @@
 /** Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails. */
 import { StyleSheet } from 'react-native';
-import { Colors, Elevation, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Colors, Elevation, Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 
 /** Width of the orange start and end handles. */
-export const HANDLE = 18;
+export const HANDLE = TrimLayout.handleWidth;
 const STEP_BUTTON = 40;
 
 /** Layout of the trim filmstrip (TrimStrip). */
 export const styles = StyleSheet.create({
-  stack: { gap: Space.sm },
+  stack: { gap: Space.xxs },
   /** Inset from the sheet edge so handles stay clear of the back-gesture zone. */
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   stripWrap: { flex: 1 },
+  frameWindow: { position: 'absolute', top: TrimLayout.lengthLine, bottom: TrimLayout.lengthLine, overflow: 'hidden', borderRadius: Radii.xs },
   strip: { borderRadius: Radii.md, overflow: 'hidden' },
   thumbs: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
   thumb: { flex: 1, height: '100%' },

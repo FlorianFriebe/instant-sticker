@@ -301,8 +301,16 @@ internal object StickerCalls {
   }
 
   /** "Freistellen": a PNG of the subject with transparent background. */
-  fun segmentSubject(context: Context, uriString: String): WritableMap {
-    val res = SubjectCutout.create(context, Uri.parse(uriString))
+  fun segmentSubject(context: Context, uriString: String, options: ReadableMap?): WritableMap {
+    val crop = options?.getMap("crop")?.let {
+      floatArrayOf(
+        it.getDouble("x").toFloat(),
+        it.getDouble("y").toFloat(),
+        it.getDouble("width").toFloat(),
+        it.getDouble("height").toFloat()
+      )
+    }
+    val res = SubjectCutout.create(context, Uri.parse(uriString), crop, options?.optString("accuracy") == "fast")
     return Arguments.createMap().apply {
       putString("cutoutUri", Uri.fromFile(res.file).toString())
       putInt("width", res.width)

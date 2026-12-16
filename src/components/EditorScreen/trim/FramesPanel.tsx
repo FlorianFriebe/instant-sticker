@@ -1,5 +1,5 @@
 /** Selects, trims, and retimes individual animation frames within the editor's fixed tools area. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Star, Trash, X } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
@@ -20,8 +20,6 @@ interface FramesPanelProps {
   onMakeStill: (atMs: number) => void;
   stillFrameMs?: number;
   stillBusy: boolean;
-  /** Which frame is chosen ("Frame 2 von 24"), shown in the time line by `TrimTools`; null while none are loaded. */
-  onStatus?: (status: string | null) => void;
 }
 
 const durations = [
@@ -31,31 +29,15 @@ const durations = [
   { factor: 4, label: '4×' },
 ] as const;
 
-export function FramesPanel({
-  frames, drops, factors, onToggleDrop, onSetFactor, onShow, onMakeStill, stillFrameMs, stillBusy, onStatus,
+export function useFrameSelection({
+  frames, drops, factors, onToggleDrop, onSetFactor, onShow, onMakeStill, stillFrameMs, stillBusy,
 }: FramesPanelProps) {
-  const { colors } = useTheme();
   const [picked, setPicked] = useState<number[]>([]);
   const [multi, setMulti] = useState(false);
   const times = frames?.map(({ atMs }) => atMs) ?? [];
   const known = picked.filter((atMs) => times.includes(atMs));
   const shown = known.length ? known : multi || !times.length ? [] : [times[0]!];
   const status = times.length ? frameStatus(times, shown, drops) : null;
-  useEffect(() => {
-    onStatus?.(status);
-  }, [onStatus, status]);
-  useEffect(() => () => onStatus?.(null), [onStatus]);
-
-  if (!frames?.length) {
-    return (
-      <View style={[styles.empty, { backgroundColor: colors.control }]}>
-        <Text style={[styles.note, { color: colors.textSecondary }]}>
-          {frames === null ? 'Frames werden geladen …' : 'Frames konnten nicht gelesen werden.'}
-        </Text>
-      </View>
-    );
-  }
-
   const current = shown.at(-1);
   const durationFor = (atMs: number) => factors.find((edit) => edit.atMs === atMs)?.factor ?? 1;
   const allDropped = shown.length > 0 && shown.every((atMs) => drops.includes(atMs));
@@ -73,54 +55,79 @@ export function FramesPanel({
     if (next.includes(atMs)) onShow(atMs);
   };
 
+  return {
+    frames, drops, stillFrameMs, stillBusy, status, shown, current, durationFor, allDropped, canDrop, select,
+    setFactor: (factor: FrameDurationFactor) => onSetFactor(shown, factor),
+    toggleDrop: () => onToggleDrop(shown, times),
+    makeStill: () => { if (current !== undefined) onMakeStill(current); },
+  };
+}
+
+export type FrameSelection = ReturnType<typeof useFrameSelection>;
+
+/** The selectable frames inside the trim timeline. */
+export function FrameTimeline({ selection }: { selection: FrameSelection }) {
+  const { colors } = useTheme();
+  const { frames, drops, stillFrameMs, shown, select } = selection;
+  if (!frames?.length) {
+    return (
+      <View style={[styles.empty, { backgroundColor: colors.control }]}>
+        <Text style={[styles.note, { color: colors.textSecondary }]}>
+          {frames === null ? 'Frames werden geladen …' : 'Frames konnten nicht gelesen werden.'}
+        </Text>
+      </View>
+    );
+  }
   return (
-    <View style={styles.stack}>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
-        {frames.map((frame, i) => {
-          const removed = drops.includes(frame.atMs);
-          const isStill = frame.atMs === stillFrameMs;
-          const selected = shown.includes(frame.atMs);
-          return (
-            <PressableScale key={frame.atMs}
-              onPress={() => select(frame.atMs, false)} onLongPress={() => select(frame.atMs, true)}
-              accessibilityRole="button" accessibilityState={{ selected }}
-              accessibilityLabel={`Frame ${i + 1}${removed ? ', weg' : ''}${isStill ? ', Standbild' : ''}`}
-              style={[styles.thumbBox, { borderColor: selected ? colors.selection : 'transparent' }]}
-            >
-              <Image source={{ uri: frame.uri }} style={[styles.thumbnail, removed && styles.removed]} />
-              {removed ? <View style={[styles.removalTag, { backgroundColor: colors.controlOn }]}><X size={11} color={colors.controlOnText} /></View> : null}
-              {isStill ? <View style={[styles.stillTag, { backgroundColor: colors.controlOn }]}><Star size={11} weight="fill" color={colors.controlOnText} /></View> : null}
-            </PressableScale>
-          );
-        })}
-      </ScrollView>
-      <ToolRow label="Dauer">
-        {durations.map(({ factor, label }) => (
-          <EditorButton key={factor} label={label} style={styles.factor}
-            disabled={!shown.length} selected={!allDropped && shown.length > 0 && shown.every((atMs) => durationFor(atMs) === factor)}
-            onPress={() => onSetFactor(shown, factor)} />
-        ))}
-        <EditorButton square style={styles.action} accessibilityLabel="Als Standbild"
-          disabled={current === undefined || stillBusy} icon={(c) => <Star size={16} color={c} weight="fill" />}
-          onPress={() => { if (current !== undefined) onMakeStill(current); }} />
-        <EditorButton square style={styles.action} accessibilityLabel={allDropped ? 'Frames wieder zeigen' : 'Frames weg'}
-          selected={allDropped} disabled={!canDrop} icon={(c) => <Trash size={16} color={c} />}
-          onPress={() => onToggleDrop(shown, times)} />
-      </ToolRow>
-    </View>
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.strip}>
+      {frames.map((frame, i) => {
+        const removed = drops.includes(frame.atMs);
+        const isStill = frame.atMs === stillFrameMs;
+        const selected = shown.includes(frame.atMs);
+        return (
+          <PressableScale key={frame.atMs}
+            onPress={() => select(frame.atMs, false)} onLongPress={() => select(frame.atMs, true)}
+            accessibilityRole="button" accessibilityState={{ selected }}
+            accessibilityLabel={`Frame ${i + 1}${removed ? ', weg' : ''}${isStill ? ', Standbild' : ''}`}
+            style={[styles.thumbBox, { borderColor: selected ? colors.selection : 'transparent' }]}
+          >
+            <Image source={{ uri: frame.uri }} style={[styles.thumbnail, removed && styles.removed]} />
+            {removed ? <View style={[styles.removalTag, { backgroundColor: colors.controlOn }]}><X size={TrimLayout.stillGlyph} color={colors.controlOnText} /></View> : null}
+            {isStill ? <View style={[styles.stillTag, { backgroundColor: colors.controlOn }]}><Star size={TrimLayout.stillGlyph} weight="fill" color={colors.controlOnText} /></View> : null}
+          </PressableScale>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+export function FrameActions({ selection }: { selection: FrameSelection }) {
+  const { shown, durationFor, allDropped, canDrop, current, stillBusy, setFactor, toggleDrop, makeStill } = selection;
+  return (
+    <ToolRow label="Dauer">
+      {durations.map(({ factor, label }) => (
+        <EditorButton key={factor} label={label} style={styles.factor}
+          disabled={!shown.length} selected={!allDropped && shown.length > 0 && shown.every((atMs) => durationFor(atMs) === factor)}
+          onPress={() => setFactor(factor)} />
+      ))}
+      <EditorButton square accessibilityLabel="Als Standbild"
+        disabled={current === undefined || stillBusy} icon={(c) => <Star size={16} color={c} />}
+        onPress={makeStill} />
+      <EditorButton square accessibilityLabel={allDropped ? 'Frames wieder zeigen' : 'Frames weg'}
+        selected={allDropped} disabled={!canDrop} icon={(c) => <Trash size={16} color={c} />}
+        onPress={toggleDrop} />
+    </ToolRow>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.xs },
-  strip: { gap: TrimLayout.frameGap },
-  thumbBox: { borderWidth: 2, borderRadius: Radii.sm, width: TrimLayout.frameSize, height: TrimLayout.frameSize, overflow: 'hidden' },
+  strip: { flexGrow: 1, gap: Space.xxs },
+  thumbBox: { borderWidth: TrimLayout.frameSelection, borderRadius: Radii.sm, flexGrow: 1, width: TrimLayout.frameWidth, overflow: 'hidden' },
   thumbnail: { width: '100%', height: '100%' },
   removed: { opacity: 0.3 },
   stillTag: { position: 'absolute', right: 0, top: 0, width: TrimLayout.stillBadge, height: TrimLayout.stillBadge, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
   removalTag: { position: 'absolute', right: 0, bottom: 0, borderTopLeftRadius: Radii.sm, paddingHorizontal: Space.xxs },
   factor: { paddingHorizontal: 0 },
-  action: { width: TrimLayout.actionSize },
   note: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  empty: { borderRadius: Radii.control, padding: Space.sm, alignItems: 'center' },
+  empty: { flex: 1, justifyContent: 'center', borderRadius: Radii.control, padding: Space.sm, alignItems: 'center' },
 });

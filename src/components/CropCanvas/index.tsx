@@ -11,10 +11,11 @@ import type {
   AspectLock,
   BorderStyle,
   LoadedMedia,
+  LookSettings,
   NormalizedCrop,
   PaintStroke,
 } from '../../types';
-import type { LookFilterStyle } from '../../look/lookMath';
+import { LookLayer } from '../ui/LookLayer';
 import { PaintStrokesView, PenLayer } from './PaintLayer';
 import { BrushLayer } from './BrushLayer';
 import { useBoxGlide } from './useBoxGlide';
@@ -78,7 +79,7 @@ interface CropCanvasProps {
     onStroke: (stroke: BrushStroke) => void;
   } | null;
   /** "Look": colour filter of the picture (React Native `filter`, Android 12+). */
-  lookFilter?: LookFilterStyle;
+  look?: LookSettings;
   /** "Text → Stift" lines, shown in every tab. */
   strokes?: PaintStroke[];
   /** Line picked in the element strip: drawn with an orange halo. */
@@ -124,7 +125,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   subjectOutline = null,
   cutoutBackdrop = null,
   brush = null,
-  lookFilter,
+  look,
   strokes = [],
   highlightStroke = null,
   pen = null,
@@ -146,6 +147,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   };
 
   // Screen size of one 512-sticker pixel, as used for the border preview.
+  const lookBounds = [
+    cropPx.left, cropPx.top, cropPx.left + cropPx.width, cropPx.top + cropPx.height,
+  ] as const;
+
   const stickerPx = Math.max(1, cropPx.width, cropPx.height) / 512;
 
   const glideStyle = useBoxGlide(imgBox, containerSize);
@@ -157,9 +162,11 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     <View style={styles.root} onLayout={onLayout}>
       {imgBox.width > 0 && imgBox.height > 0 && (
         <Animated.View style={[StyleSheet.absoluteFill, glideStyle]} pointerEvents="box-none">
-          <View style={[StyleSheet.absoluteFill, lookFilter && lookFilter.length > 0 ? { filter: lookFilter } : null]} pointerEvents="none">
+          <View style={StyleSheet.absoluteFill} pointerEvents="none">
           {media.kind === 'video' && videoRenderer ? (
-            videoRenderer(imgBox)
+            <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
+              {videoRenderer(imgBox)}
+            </LookLayer>
           ) : (
             <>
               {cutoutUri && cutoutBackdrop && cutoutBackdrop.opacity > 0 ? (
@@ -195,6 +202,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                   clipAtEdge={subjectOutline.clipAtEdge}
                 />
               ) : null}
+              <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
               <Image
                 source={{ uri: cutoutUri ?? media.uri }}
                 style={[
@@ -216,6 +224,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                 ]}
                 resizeMode="stretch"
               />
+              </LookLayer>
             </>
           )}
           </View>

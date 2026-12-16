@@ -89,7 +89,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
   const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
-  const frameCutout = useFrameCutoutPreview(source, art.frameCutout, trimStartMs, trimEndMs, mode === 'trim');
+  const frameCutout = useFrameCutoutPreview(source, art.frameCutout, trimStartMs, trimEndMs, mode === 'trim', art.frameCutoutOptions, crop);
 
   // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
   useEffect(() => {
@@ -287,6 +287,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     texts: memeTexts.texts,
     cutoutUri: cutout.activeUri,
     cutoutFrames: frameCut,
+    frameCutoutOptions: art.frameCutoutOptions,
     subjectOutline: outline != null && outline.px > 0,
     cutoutBackground: frameCut
       ? art.frameBackground
@@ -390,7 +391,13 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setPlayheadMs,
     timelineThumbs,
     cutout,
-    frameCutout,
+    frameCutout: {
+      ...frameCutout,
+      toggle: (on: boolean) => {
+        if (on) frameCutout.retry();
+        art.setFrameCutout(on);
+      },
+    },
     styleConfig,
   };
 }

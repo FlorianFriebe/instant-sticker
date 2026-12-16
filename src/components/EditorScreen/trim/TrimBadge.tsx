@@ -4,13 +4,14 @@ import { Colors, Fonts, FontSize, Radii, Space } from '../../../theme';
 
 interface TrimBadgeProps {
   label: string;
+  announce?: boolean;
 }
 
 /** Small pill on the canvas showing the trimmed range or the current frame. */
-export function TrimBadge({ label }: TrimBadgeProps) {
+export function TrimBadge({ label, announce = false }: TrimBadgeProps) {
   return (
     <View pointerEvents="none" style={styles.badge}>
-      <Text style={styles.text}>{label}</Text>
+      <Text accessibilityLiveRegion={announce ? 'polite' : 'none'} style={styles.text}>{label}</Text>
     </View>
   );
 }
@@ -20,6 +21,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.md,
     bottom: Space.md,
+    maxWidth: '90%',
     paddingHorizontal: Space.md,
     paddingVertical: Space.xs,
     borderRadius: Radii.pill,

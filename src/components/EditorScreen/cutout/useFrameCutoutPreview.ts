@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+/** Loads the middle frame with the same cut-out area and accuracy as the animation renderer. */
+import { useEffect, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
-import type { LoadedMedia } from '../../../types';
+import type { FrameCutoutOptions, LoadedMedia, NormalizedCrop } from '../../../types';
 import { cutoutPreviewMs } from '../trim/trimMath';
-
-export type FramePreviewStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** One cut-out frame of a video or GIF: the still (shown faintly behind) and its cut-out PNG. */
 export interface FramePreview {
@@ -26,52 +25,46 @@ export function useFrameCutoutPreview(
   on: boolean,
   trimStartMs: number,
   trimEndMs: number,
-  hold: boolean
+  hold: boolean,
+  options: FrameCutoutOptions,
+  crop: NormalizedCrop
 ) {
   const animated = media.kind === 'gif' || media.kind === 'video';
   const atMs = cutoutPreviewMs(trimStartMs, trimEndMs);
-  const [preview, setPreview] = useState<FramePreview | null>(null);
-  const [status, setStatus] = useState<FramePreviewStatus>('idle');
-  const [error, setError] = useState<string | null>(null);
-  const request = useRef(0);
-  const current = preview && preview.atMs === atMs ? preview : null;
-  const done = current !== null;
+  const [preview, setPreview] = useState<(FramePreview & { key: string }) | null>(null);
+  const [failure, setFailure] = useState<{ key: string; message: string } | null>(null);
+  const [retry, setRetry] = useState(0);
+  const area = options.area === 'crop' ? crop : null;
+  const key = JSON.stringify([media.uri, media.kind, atMs, options.accuracy, area, retry]);
+  const current = preview?.key === key ? preview : null;
+  const error = failure?.key === key ? failure.message : null;
+  const done = current !== null || error !== null;
+  const hasPreview = preview !== null;
+  const accuracy = options.accuracy;
 
   useEffect(() => {
     if (!animated || !on || hold || done) return;
-    const id = ++request.current;
-    // The first run starts at once; later ones wait until the trim handles settle.
-    const delay = preview ? SETTLE_MS : 0;
-    const timer = setTimeout(() => {
-      setStatus('loading');
-      setError(null);
-      WaStickerBridge.extractStillFrame(media.uri, media.kind, atMs)
-        .then(async (still) => {
-          const res = await WaStickerBridge.segmentSubject(still.uri);
-          if (id !== request.current) return;
-          setPreview({ stillUri: still.uri, cutoutUri: res.cutoutUri, atMs });
-          setStatus('ready');
-        })
-        .catch((e: unknown) => {
-          if (id !== request.current) return;
-          setStatus('error');
-          setError(e instanceof Error ? e.message : 'Freistellen hat nicht geklappt.');
-        });
-    }, delay);
+    let active = true;
+    const timer = setTimeout(async () => {
+      try {
+        const still = await WaStickerBridge.extractStillFrame(media.uri, media.kind, atMs);
+        if (!active) return;
+        const res = await WaStickerBridge.segmentSubject(still.uri, { accuracy, crop: area });
+        if (active) setPreview({ stillUri: still.uri, cutoutUri: res.cutoutUri, atMs, key });
+      } catch (e: unknown) {
+        if (active) setFailure({ key, message: e instanceof Error ? e.message : 'Freistellen hat nicht geklappt.' });
+      }
+    }, hasPreview ? SETTLE_MS : 0);
     return () => {
       clearTimeout(timer);
-      request.current += 1;
+      active = false;
     };
-    // `preview` only decides the delay; a new result must not start another run.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [animated, on, hold, done, media.uri, media.kind, atMs]);
+  }, [animated, on, hold, done, key, hasPreview, media.uri, media.kind, atMs, area, accuracy]);
 
-  const shown = animated && on ? current : null;
   return {
-    /** Cut-out frame for the canvas, null while none fits the clip. */
-    preview: shown,
-    /** Working on a frame right now (the canvas shows the working pill). */
-    working: animated && on && !hold && status === 'loading',
-    error: animated && on && status === 'error' ? error : null,
+    preview: animated && on ? current : null,
+    retry: () => { if (error !== null) setRetry((n) => n + 1); },
+    working: animated && on && !hold && !done,
+    error: animated && on ? error : null,
   };
 }

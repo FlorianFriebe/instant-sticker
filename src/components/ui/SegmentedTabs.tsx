@@ -5,7 +5,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space, ToolGrid } from '../../theme';
 
 export interface SegmentOption<T extends string> {
   value: T;
@@ -21,8 +21,8 @@ interface SegmentedTabsProps<T extends string> {
   options: SegmentOption<T>[];
   value: T;
   onChange: (value: T) => void;
-  /** 44 for editor tabs, 36 for inline choices (formats, presets). */
-  height?: 44 | 36;
+  /** 44 for full-size tabs, 40 for editor grid headers, 36 for inline choices. */
+  height?: 44 | typeof ToolGrid.headHeight | 36;
   /**
    * Colour of the labels that are not selected: `secondary` for tabs, `primary`
    * when every segment is a real choice to compare (fonts).

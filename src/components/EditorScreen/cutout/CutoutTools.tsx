@@ -3,15 +3,15 @@
  * it with the pen (always both possible), "Rand" sets outline, smoothness, background and the scissor.
  */
 import React, { useEffect, useState } from "react";
-import { ActivityIndicator, StyleSheet, View } from "react-native";
+import { View } from "react-native";
 import { Selection } from "../../../icons";
 import { useTheme } from "../../../ThemeContext";
-import { Control, Fonts, FontSize, Space } from "../../../theme";
+import { Control, ToolGrid } from "../../../theme";
 import { SegmentedTabs, ToolCard, ToolCardGrid } from "../../ui";
 import { useToolCards } from "../../ui/controlSize";
-import { Text } from "../../ui/Text";
 import { RingIcon } from "../ToolIcons";
 import { toggledMethod } from "./cutoutMath";
+import { CutoutPrompt } from "./CutoutPrompt";
 import { EdgeTools } from "./EdgeTools";
 import { SelectionTools } from "./SelectionTools";
 import type { CutoutState, PenKind } from "./useCutout";
@@ -55,32 +55,6 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
     setPending(null);
   };
 
-  let status: React.ReactNode = null;
-  if (loading) {
-    status = (
-      <View style={styles.statusRow}>
-        <ActivityIndicator size="small" color={colors.accent} />
-        <Text style={[styles.hint, { color: colors.textSecondary }]}>
-          {pending === "pen"
-            ? "Bild wird vorbereitet …"
-            : "Motiv wird erkannt …"}
-        </Text>
-      </View>
-    );
-  } else if (cutout.status === "error" && cutout.error) {
-    status = (
-      <Text style={[styles.hint, { color: colors.danger }]}>
-        {cutout.error}
-      </Text>
-    );
-  } else if (!cutout.active && (tab === "edge" || cards)) {
-    status = (
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>
-        Erst unter „Auswahl“ das Motiv wählen.
-      </Text>
-    );
-  }
-
   const selection = (
     <SelectionTools
       cutout={cutout}
@@ -91,28 +65,26 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
   );
   const edge = cutout.active ? (
     <EdgeTools cutout={cutout} recentColors={recentColors} onRememberColor={onRememberColor} />
-  ) : null;
+  ) : <CutoutPrompt busy={loading} onRecognize={() => void toggleAuto()} />;
 
   // Tablet: Auswahl and Rand as two cards side by side.
   if (cards) {
-    const busyOrError = loading || cutout.status === "error";
     return (
       <ToolCardGrid>
         <ToolCard title="Auswahl" icon={(c) => <Selection size={ICON} color={c} weight="bold" />}>
           {selection}
-          {busyOrError ? status : null}
         </ToolCard>
         <ToolCard title="Rand" icon={(c) => <RingIcon size={ICON} color={c} />}>
-          {edge ?? (busyOrError ? null : status)}
+          {edge}
         </ToolCard>
       </ToolCardGrid>
     );
   }
 
   return (
-    <View style={styles.stack}>
+    <View style={{ gap: Control.rowGap }}>
       <SegmentedTabs<CutoutTab>
-        height={36}
+        height={ToolGrid.headHeight}
         options={[
           {
             value: "select",
@@ -140,22 +112,6 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
         onChange={setTab}
       />
       {tab === "select" ? selection : edge}
-      {status}
     </View>
   );
 };
-
-const styles = StyleSheet.create({
-  stack: { gap: Control.rowGap + Control.gap },
-  statusRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: Space.sm,
-  },
-  hint: {
-    fontFamily: Fonts.regular,
-    fontSize: FontSize.sm,
-    textAlign: "center",
-  },
-});

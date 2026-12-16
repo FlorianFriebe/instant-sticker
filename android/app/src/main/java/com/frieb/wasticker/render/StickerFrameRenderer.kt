@@ -101,7 +101,9 @@ object StickerFrameRenderer {
       }
       canvas.clipPath(clipPath)
     }
-    canvas.drawBitmap(source, srcRect, dstRect, imgPaint)
+    LookVignette.draw(canvas, dstRect, LookVignette.paint(dstRect, LookVignette.amount(spec.look))) {
+      canvas.drawBitmap(source, srcRect, dstRect, imgPaint)
+    }
     PaintStrokes.draw(canvas, spec.strokes, source.width, source.height, srcRect, dstRect)
     canvas.restoreToCount(clipSave)
 

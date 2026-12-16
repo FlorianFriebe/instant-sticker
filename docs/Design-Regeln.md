@@ -139,6 +139,14 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Tippen links/rechts der Nadel = ein Schritt, Doppeltipp = Standardwert.
 - Bereich, Schritt und Stufen stehen als `*_RULER` in `EditorScreen/editorOptions.ts`.
 
+### Zeitleiste und Freistellen
+
+- Beim Trimmen stehen die Zeitleiste, die Farblinie und die Zeitzeile gemeinsam auf drei Rasterreihen.
+  Darunter folgen die Unter-Tabs und eine Bedienreihe. Unter „Frames“ sind die Bilder direkt in
+  der Zeitleiste auswählbar. Die Zeitausgabe zeigt dann die Frame-Nummer.
+- Unter „Freistellen → Rand“ füllt die Karte zur Motiverkennung die vier Bedienreihen, solange noch
+  kein Motiv gewählt ist. Die Schere beim Foto sitzt nach der Auswahl neben der Konturdicke.
+
 ### BottomSheet
 
 1. Handle tippen = auf/zu (Griffbereich 48 dp über die ganze Breite, nichts liegt darüber).

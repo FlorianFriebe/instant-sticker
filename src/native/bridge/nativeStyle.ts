@@ -2,6 +2,7 @@
 import { lookOps, type LookOp } from '../../look/lookMath';
 import type {
   MemeTextItem,
+  FrameCutoutOptions,
   PaintStroke,
   MemeTextStyle,
   StickerStyleConfig,
@@ -47,6 +48,8 @@ export interface NativeStyleOptions {
   borderColor: string;
   memeTexts: NativeMemeText[];
   cutout: boolean;
+  cutoutAccuracy?: FrameCutoutOptions['accuracy'];
+  cutoutArea?: FrameCutoutOptions['area'];
   subjectOutline: boolean;
   /** "#AARRGGBB" behind a cut-out subject, read by `withStyleOptions` in BridgeArgs.kt. */
   cutoutBackground: string | null;
@@ -91,6 +94,10 @@ export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
       .filter((t) => !t.hidden && (t.image !== undefined || t.text.trim().length > 0))
       .map(nativeMemeText),
     cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
+    ...(cfg.cutoutFrames && cfg.frameCutoutOptions && {
+      cutoutAccuracy: cfg.frameCutoutOptions.accuracy,
+      cutoutArea: cfg.frameCutoutOptions.area,
+    }),
     subjectOutline: cfg.subjectOutline,
     cutoutBackground: cfg.cutoutBackground,
     cutoutClip: cfg.cutoutClip,

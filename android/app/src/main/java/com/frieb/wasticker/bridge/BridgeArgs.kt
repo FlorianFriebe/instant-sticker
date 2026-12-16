@@ -110,6 +110,8 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
     borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
     texts = ImageLayers.withPictures(context, options.memeTexts()),
     cutout = options.optBool("cutout", false),
+    cutoutFast = options.optString("cutoutAccuracy") == "fast",
+    cutoutFullFrame = options.optString("cutoutArea") == "full",
     subjectOutline = options.optBool("subjectOutline", false),
     cutoutBackground = options.optString("cutoutBackground")
       ?.let { StickerColors.parseHex(it, Color.TRANSPARENT) }

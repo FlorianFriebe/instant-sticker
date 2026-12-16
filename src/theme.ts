@@ -99,12 +99,15 @@ export const StickerLibraryLayout = {
 
 /** Compact trim tools, shared by the timeline and frame controls. */
 export const TrimLayout = {
-  actionSize: 40,
-  frameSize: 44,
-  frameGap: 7,
+  frameWidth: 48,
+  frameSelection: 2,
   stillBadge: 18,
-  timelineGap: 6,
-  tabsHeight: 36,
+  stillGlyph: 11,
+  lengthLine: 3,
+  readoutHeight: 17,
+  handleWidth: 20,
+  handleGrabInner: 32,
+  handleGrabOuter: 8,
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */
@@ -229,6 +232,9 @@ export const ToolGrid = {
   bottom: Space.md,
   columns: 12,
   columnGap: Control.gap,
+  twoRows: 2 * Control.height + Control.rowGap,
+  threeRows: 3 * Control.height + 2 * Control.rowGap,
+  bodyHeight: 4 * Control.height + 3 * Control.rowGap,
 } as const;
 
 /**

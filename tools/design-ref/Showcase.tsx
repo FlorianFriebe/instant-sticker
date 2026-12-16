@@ -10,7 +10,6 @@ import {
   StickerFangIcon, StickerTile, Toast, ToolRow, ToolRows, ToolCard, ToolCardGrid,
 } from '../../src/components/ui';
 import { ControlSizeProvider } from '../../src/components/ui/controlSize';
-import { SectionTitle } from '../../src/components/ui/SectionTitle';
 import { SkeletonGrid, SkeletonPackCards } from '../../src/components/ui/Skeleton';
 import { ProgressRing } from '../../src/components/PreviewExportModal/ProgressRing';
 import { StatusPill } from '../../src/components/PacksTab/StatusPill';
@@ -183,7 +182,6 @@ function Blocks() {
           <ScissorIcon size={24} color={c.textPrimary} />
           <ScissorIcon size={24} color={c.textPrimary} crossed />
         </Row>
-        <SectionTitle>Abschnittstitel</SectionTitle>
       </S>
       <S id="type" bg={c.sheet}>
         {(['hero', 'headline', 'display', 'title', 'xl', 'lg', 'md', 'body', 'sm', 'xs', 'tiny', 'micro'] as const).map((k) => (

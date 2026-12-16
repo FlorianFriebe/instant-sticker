@@ -1,8 +1,7 @@
 /**
  * Size of the editor controls: `Control` on phones, the bigger `WideControl` on tablets.
  * The editor sets it once (ControlSizeProvider); EditorButton, ToolRow, ScrubRuler and ColorPanel read it.
- * With `columns={2}` (tablet upright) the rows of a tool tab stand in two columns; with `stacked`
- * (tablet across, side panel) tabs show all their sub-tabs below each other under plain headings.
+ * With `columns={2}` (tablet upright) the rows of a tool tab stand in two columns.
  */
 import React, { createContext, useContext } from 'react';
 import { Control, WideControl } from '../../theme';
@@ -13,8 +12,6 @@ interface ControlLayout {
   size: ControlSize;
   /** Columns the `ToolRows` of a tab are laid out in. */
   columns: 1 | 2;
-  /** Sub-tabs below each other instead of a tab switch. */
-  stacked: boolean;
   /** Tablet: settings grouped in cards (`ToolCard`), every sub-tab at once. */
   cards: boolean;
   /** Tablet across: the narrower side panel (one column of cards). */
@@ -24,7 +21,6 @@ interface ControlLayout {
 const ControlContext = createContext<ControlLayout>({
   size: Control,
   columns: 1,
-  stacked: false,
   cards: false,
   across: false,
 });
@@ -32,28 +28,21 @@ const ControlContext = createContext<ControlLayout>({
 export function ControlSizeProvider({
   wide,
   columns = 1,
-  stacked = false,
   cards = false,
   across = false,
   children,
 }: {
   wide: boolean;
   columns?: 1 | 2;
-  stacked?: boolean;
   cards?: boolean;
   across?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <ControlContext.Provider value={{ size: wide ? WideControl : Control, columns, stacked: stacked || cards, cards, across }}>
+    <ControlContext.Provider value={{ size: wide ? WideControl : Control, columns, cards, across }}>
       {children}
     </ControlContext.Provider>
   );
-}
-
-/** True in the tablet side panel: show every sub-tab at once (see SectionTitle). */
-export function useStackedTabs(): boolean {
-  return useContext(ControlContext).stacked;
 }
 
 /** True in the tablet editor: settings stand in cards (see ToolCard). */

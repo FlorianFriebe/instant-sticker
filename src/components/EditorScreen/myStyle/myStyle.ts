@@ -95,6 +95,9 @@ function parseLook(v: unknown): LookSettings {
     brightness: num(o.brightness, -50, 50) ?? NEUTRAL_LOOK.brightness,
     contrast: num(o.contrast, -50, 50) ?? NEUTRAL_LOOK.contrast,
     saturation: num(o.saturation, -50, 50) ?? NEUTRAL_LOOK.saturation,
+    ...(typeof o.strength === 'number' && { strength: num(o.strength, 0, 100) ?? 100 }),
+    ...(typeof o.warmth === 'number' && { warmth: num(o.warmth, -50, 50) ?? 0 }),
+    ...(typeof o.vignette === 'number' && { vignette: num(o.vignette, 0, 100) ?? 0 }),
   };
 }
 

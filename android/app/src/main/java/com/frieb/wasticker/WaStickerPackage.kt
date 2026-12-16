@@ -7,6 +7,7 @@ import com.facebook.react.uimanager.ViewManager
 import com.frieb.wasticker.bridge.CrashLogModule
 import com.frieb.wasticker.bridge.DriveSyncModule
 import com.frieb.wasticker.bridge.PackBackupModule
+import com.frieb.wasticker.bridge.StickerLookViewManager
 import com.frieb.wasticker.bridge.WaStickerModule
 
 /** Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native. */
@@ -20,5 +21,5 @@ class WaStickerPackage : ReactPackage {
     )
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
-    emptyList()
+    listOf(StickerLookViewManager())
 }

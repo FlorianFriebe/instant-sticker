@@ -194,7 +194,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       pointerEvents="none"
       style={[styles.wrap, { left: box.left, top: box.top, width: box.width, height: box.height }]}
     >
-      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="fill" nativeControls={false} />
+      <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="fill" nativeControls={false} surfaceType="textureView" />
     </View>
   );
 };

@@ -252,8 +252,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   /** "Freistellen": writes a PNG of the subject with transparent background. */
   @ReactMethod
-  fun segmentSubject(uriString: String, promise: Promise) = asyncCutout(promise) {
-    StickerCalls.segmentSubject(reactContext, uriString)
+  fun segmentSubject(uriString: String, options: ReadableMap?, promise: Promise) = asyncCutout(promise) {
+    StickerCalls.segmentSubject(reactContext, uriString, options)
   }
 
   /** Empty (fully transparent) cut-out for painting the subject in by hand ("Selbst"). */

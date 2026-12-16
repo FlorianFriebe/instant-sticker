@@ -82,7 +82,7 @@ export function SidePanel({
   }
   const pad = { paddingTop: insets.top + Space.md, paddingBottom: insets.bottom + Space.md };
   const tools = (
-    <ControlSizeProvider wide stacked cards across>
+    <ControlSizeProvider wide cards across>
       <View style={styles.tools}>{children}</View>
     </ControlSizeProvider>
   );

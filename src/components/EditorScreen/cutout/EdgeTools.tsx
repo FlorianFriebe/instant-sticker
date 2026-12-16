@@ -39,8 +39,20 @@ export function EdgeTools({
           format={pxLabel}
           accessibilityLabel="Dicke der Kontur ums Motiv"
         />
+        <EditorButton
+          square
+          role="switch"
+          selected={cutout.clipAtEdge}
+          accessibilityLabel={
+            cutout.clipAtEdge ? "An der Bildkante" : "Kontur auch am Bildrand"
+          }
+          icon={(c) => (
+            <ScissorIcon size={ICON} color={c} crossed={!cutout.clipAtEdge} />
+          )}
+          onPress={() => cutout.setClipAtEdge(!cutout.clipAtEdge)}
+        />
       </ToolRow>
-      <ToolRow label="Farbe">
+      <ToolRow label="Farbe" grid>
         <ColorPanel
           id="cutout-outline"
           value={cutout.outlineColor}
@@ -70,7 +82,7 @@ export function EdgeTools({
           accessibilityLabel="Glätte der Schnittkante"
         />
       </ToolRow>
-      <ToolRow label="Grund">
+      <ToolRow label="Grund" grid>
         <ColorPanel
           id="cutout-backdrop"
           value={cutout.backdropInSticker ? cutout.backdropTint : null}
@@ -81,19 +93,6 @@ export function EdgeTools({
           size={Control.swatch}
           recent={recentColors}
           onRemember={onRememberColor}
-        />
-      </ToolRow>
-      <ToolRow label="Schnitt">
-        <EditorButton
-          role="switch"
-          selected={cutout.clipAtEdge}
-          label={
-            cutout.clipAtEdge ? "An der Bildkante" : "Kontur auch am Bildrand"
-          }
-          icon={(c) => (
-            <ScissorIcon size={ICON} color={c} crossed={!cutout.clipAtEdge} />
-          )}
-          onPress={() => cutout.setClipAtEdge(!cutout.clipAtEdge)}
         />
       </ToolRow>
     </ToolRows>

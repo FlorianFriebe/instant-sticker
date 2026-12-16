@@ -19,6 +19,7 @@ interface PreviewStageProps {
   activeFrameIdx: number;
   loading: boolean;
   isAnimated: boolean;
+  showExportInfo?: boolean;
 }
 
 /** Sticker inside the stage, as before (212 in 250). */
@@ -30,6 +31,7 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
   activeFrameIdx,
   loading,
   isAnimated,
+  showExportInfo = true,
 }) => {
   const { colors } = useTheme();
   const pill = [styles.pill, { backgroundColor: colors.card }];
@@ -48,7 +50,7 @@ export const PreviewStage: React.FC<PreviewStageProps> = ({
           <StickerFrames frames={frames} activeFrameIdx={activeFrameIdx} size={Math.round(stage * STICKER_RATIO)} />
         )}
       </View>}
-      {showPills && <View style={styles.pills}>
+      {showPills && showExportInfo && <View style={styles.pills}>
         <View style={pill}>
           <Text style={pillText}>{isAnimated ? '▶ Animiert' : 'Statisch'}</Text>
         </View>

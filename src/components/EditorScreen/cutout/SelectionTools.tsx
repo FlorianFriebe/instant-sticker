@@ -40,10 +40,10 @@ export function SelectionTools({
     <ToolRows>
       <ToolRow label="Auto">
         <EditorButton
-          label="Motiv erkennen"
+          label={pending === "auto" ? "Motiv wird erkannt …" : "Motiv erkennen"}
           role="switch"
           selected={auto}
-          disabled={pending === "auto"}
+          disabled={pending !== null}
           icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
           onPress={onToggleAuto}
         />
@@ -53,14 +53,14 @@ export function SelectionTools({
         <EditorButton
           label="Pinsel"
           selected={pen && cutout.penKind === "brush"}
-          disabled={pending === "pen"}
+          disabled={pending !== null}
           icon={(c) => <PaintBrush size={ICON} color={c} weight="bold" />}
           onPress={() => onPickPen("brush")}
         />
         <EditorButton
           label="Kreis"
           selected={ring}
-          disabled={pending === "pen"}
+          disabled={pending !== null}
           accessibilityLabel="Kreis: Rand malen, das Innere wird hinzugefügt oder entfernt"
           icon={(c) => <Lasso size={ICON} color={c} weight="bold" />}
           onPress={() => onPickPen("ring")}

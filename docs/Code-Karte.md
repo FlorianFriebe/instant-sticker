@@ -173,8 +173,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/cutout/`
 
+- `CutoutPrompt.tsx` – Explains how to unlock the edge controls and starts automatic subject selection.
 - `CutoutTools.tsx` – "Freistellen" for photos: two sub-tabs.
 - `EdgeTools.tsx` – "Freistellen → Rand": outline around the subject, how smooth the cut edge is, the colour behind the subject (first square = transparent) and the scissor: the…
+- `FrameCutoutPreviewPage.tsx` – Plays the rendered video cut-out in a preview page without opening the save flow.
 - `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs, built like the photo tab: "Auswahl" switches automatic subject detection on (with "Vorher" to peek), "Rand" sets outline, …
 - `PeekButton.tsx` – Lies in the sheet, never on the picture.
 - `SelectionTools.tsx` – "Freistellen → Auswahl": find the subject automatically and/or pick it with the pen, both at any time.
@@ -184,7 +186,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/look/`
 
-- `LookTools.tsx` – "Look": filter tiles with their strength, or Helligkeit / Kontrast / Sättigung on a ruler.
+- `LookTools.tsx` – Preset thumbnails, strength, vignette and four colour-adjustment rulers.
 - `eraseMath.ts` – "Stift → Radierer" on the drawn lines (pure, tested).
 - `paintMath.ts` – Pen strokes follow the photo when it is turned or mirrored.
 - `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out.
@@ -233,12 +235,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
 - `FramesPanel.tsx` – Selects, trims, and retimes individual animation frames within the editor's fixed tools area.
-- `SmoothnessBar.tsx` – Shows the compact trim warning when the selected range is likely to stutter.
+- `SmoothnessBar.tsx` – Shows the length guide and warns when the current trim is likely to stutter.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame), a white playhead (hold it for frame by frame), and tabs for speed, fra…
+- `TrimTools.tsx` – Filmstrip, range readout and the active trim controls on the editor grid.
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
@@ -429,11 +431,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DialogHost.tsx` – One host for every app dialog: the card with a round icon, title, text and the app's buttons.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
+- `LookLayer.tsx` – Applies the sticker colour and edge effects to the picture layer in the editor.
 - `PageModal.tsx` – The one way a full page opens over the app: it glides in from the right on the app's curve and leaves the same way, a little quicker (Android's own Modal sli…
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
 - `ScrubField.tsx` – A precise editor value that can be scrubbed, typed, or changed through accessibility actions.
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
-- `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
 - `SideHandle.tsx` – Handle of a tablet side panel (editor tools, pack list).
@@ -545,6 +547,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerDragOut.kt` – Starts an Android global drag with a read-only copy of the exact sticker WebP.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
 - `StickerJobKey.kt` – Tells whether two sticker requests make the same sticker: the options JS sends, without the parts that only say where it goes (pack, emojis, the sticker it r…
+- `StickerLookViewManager.kt` – Composites the editor picture with the same look as the sticker renderer.
 - `StickerProjectStore.kt` – "Wieder bearbeiten": keeps the editor state (an EditorDraft as JSON) of each saved sticker with private copies of the media it needs, so "Bearbeiten" in a pa…
 - `SystemCalls.kt` – System hand-offs for WaStickerModule: WhatsApp, the share sheet, the quick tile, overlay permission.
 - `TrashCalls.kt` – "Mülleimer" for the bridge: the list with pictures and days left.
@@ -630,6 +633,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ImageLayers.kt` – "Text → Sticker" with a picture: a photo from the gallery or one of the user's own stickers placed on the sticker like an emoji.
 - `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned, mirrored and/or slightly tilted copy of a photo, which the editor then uses like the original (crop, …
 - `LookColors.kt` – Colour matrices of the "Look" tab (filter presets, brightness, contrast, saturation).
+- `LookVignette.kt` – Draws crop-relative edge darkening while preserving the original image alpha.
 - `MemeTextStyle.kt` – Look of the meme text, independent of Android so it can be unit tested.
 - `OutlineField.kt` – Smooth outline around a cut-out subject ("Freistellen → Kontur"), free of Android types.
 - `PaintStrokes.kt` – Draws "Malen" lines onto the sticker the way the editor shows them.

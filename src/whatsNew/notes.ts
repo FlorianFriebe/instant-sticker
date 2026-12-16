@@ -860,4 +860,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Sticker: Solange noch nichts aufgeklebt ist, siehst du vier Reihen Emojis.'],
   },
+  {
+    id: 119,
+    date: '2026-12-16',
+    items: [
+      'Starte die Motiverkennung direkt unter „Rand“. Schau Videos freigestellt an.',
+      'Stelle unter „Look“ ein, wie warm das Bild wirkt und wie dunkel die Ränder sind.',
+      'Wähle Frames in der größeren Zeitleiste. Die Farblinie zeigt die flüssige Länge.',
+    ],
+  },
 ];

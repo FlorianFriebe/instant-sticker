@@ -1,13 +1,14 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, type LayoutChangeEvent, View } from 'react-native';
-import { haptic, measureRect, type ViewHandle } from '../../../motion';
+import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Motion, Space } from '../../../theme';
+import { Motion, Space, TrimLayout } from '../../../theme';
 import { HANDLE, styles } from './trimStripStyles';
 import { formatTime } from '../crop/editorFormat';
 import {
   type Edge,
   FRAME_MS,
+  MIN_CLIP_MS,
   fineZoom,
   frameNumber,
   moveEdge,
@@ -17,13 +18,16 @@ import {
 } from './trimMath';
 import { FrameHead, TrimTimeBubble } from './TrimReadout';
 import { CutButtons } from './CutButtons';
-import { Grip, StepButton, StripThumbs, ZoomedFrames } from './StripFrames';
+import { Grip, PlayheadZoom, RangeFrames, StepButton, ZoomedFrames } from './StripFrames';
+import { FrameTimeline, type FrameSelection } from './FramesPanel';
 import { useBackGestureGuard } from './useBackGestureGuard';
 
 export type TrimEdge = Edge;
 
 interface TrimStripProps {
   durationMs: number;
+  height: number;
+  frameSelection?: FrameSelection;
   startMs: number;
   endMs: number;
   playheadMs: number;
@@ -42,11 +46,6 @@ interface TrimStripProps {
   onCut: (edge: Edge) => void;
 }
 
-const STRIP = 56;
-const FINE_STRIP = 64;
-/** How far a handle reaches towards the clip (inner) and towards the screen edge (outer). */
-const GRAB_INNER = 28;
-const GRAB_OUTER = 8;
 const MOVE_SLOP = 6;
 const LONG_PRESS_MS = 350;
 
@@ -58,6 +57,8 @@ const LONG_PRESS_MS = 350;
  */
 export function TrimStrip({
   durationMs,
+  height,
+  frameSelection,
   startMs,
   endMs,
   playheadMs,
@@ -82,6 +83,7 @@ export function TrimStrip({
   const snapped = useRef(false);
   const scrubbing = useRef(false);
   const dur = Math.max(1, durationMs);
+  const canTrim = durationMs > MIN_CLIP_MS;
   const drag = useRef<{ edge: Edge | null; x: number; ms: number; lastX: number; moved: boolean; fine: boolean }>({
     edge: null,
     x: 0,
@@ -136,14 +138,14 @@ export function TrimStrip({
       drag.current = { edge: fine, x, ms: edgeMs(fine), lastX: x, moved: false, fine: true };
       return;
     }
-    const edge = pickEdge(
+    const edge = canTrim ? pickEdge(
       x,
       handleX(range.current.startMs),
       handleX(range.current.endMs),
       HANDLE,
-      GRAB_INNER,
-      GRAB_OUTER
-    );
+      TrimLayout.handleGrabInner,
+      TrimLayout.handleGrabOuter
+    ) : null;
     drag.current = { edge, x, ms: edge ? edgeMs(edge) : 0, lastX: x, moved: false, fine: false };
     if (!edge) {
       // Anywhere else on the strip: drag the playhead; hold still to go frame by frame.
@@ -214,7 +216,7 @@ export function TrimStrip({
     if (d.moved) setEdge(d.edge, d.ms + ((x - d.x) / width) * dur);
   };
 
-  const release = () => {
+  const release = (commit: boolean) => {
     clearTimer();
     // The sheet may have been dragged since the last layout.
     guardRemeasure();
@@ -223,7 +225,7 @@ export function TrimStrip({
     snapped.current = false;
     const wasPlayhead = !d.edge && scrubbing.current;
     drag.current = { ...d, edge: null, fine: wasPlayhead ? false : d.fine };
-    if (scrubbing.current && dragMsRef.current !== null) {
+    if (commit && scrubbing.current && dragMsRef.current !== null) {
       haptic('snap');
       onPark(dragMsRef.current);
     }
@@ -243,16 +245,6 @@ export function TrimStrip({
     setWidth(e.nativeEvent.layout.width);
     guardLayout();
   };
-
-  // "Anfang | Ende" float above the strip, or below it when the strip is close to the top.
-  const [noRoomAbove, setNoRoomAbove] = useState(false);
-  const wrapRef = useRef<ViewHandle>(null);
-  useEffect(() => {
-    if (parkedMs === null) return;
-    measureRect(wrapRef.current, (r) => setNoRoomAbove(r !== null && r.y < Control.height * 2 + Space.xl));
-  }, [parkedMs]);
-
-  const grip = (on: boolean, left: number, ring = false) => <Grip held={on} left={left} ring={ring} />;
 
   let content: React.ReactNode = null;
   if (width > 0 && fine) {
@@ -274,52 +266,27 @@ export function TrimStrip({
             fine === 'start' ? { left: center, right: 0 } : { left: 0, width: center },
           ]}
         />
-        {grip(true, center - HANDLE / 2, true)}
+        <Grip held left={center - HANDLE / 2} ring />
       </>
     );
   } else if (width > 0 && playFine && dragMs !== null) {
-    const contentW = width * zoom;
-    const center = width / 2;
-    const offset = center - (dragMs / dur) * contentW;
-    const sx = Math.max(0, Math.min(width, offset + (startMs / dur) * contentW));
-    const ex = Math.max(0, Math.min(width, offset + (endMs / dur) * contentW));
-    content = (
-      <>
-        <ZoomedFrames thumbnails={thumbnails} width={width} contentW={contentW} offset={offset} durationMs={dur} />
-        <View pointerEvents="none" style={[styles.dim, { left: 0, width: sx }]} />
-        <View pointerEvents="none" style={[styles.dim, { left: ex, right: 0 }]} />
-        <View pointerEvents="none" style={[styles.playhead, styles.playheadHeld, { left: center - 2 }]}>
-          <View style={styles.playheadKnob} />
-        </View>
-      </>
-    );
+    content = <PlayheadZoom thumbnails={thumbnails} width={width} contentW={width * zoom}
+      durationMs={dur} startMs={startMs} endMs={endMs} atMs={dragMs} />;
   } else if (width > 0) {
-    const sx = (startMs / dur) * width;
-    const ex = (endMs / dur) * width;
-    const shownPlayhead = dragMs ?? parkedMs ?? Math.min(Math.max(playheadMs, startMs), endMs);
-    const px = (shownPlayhead / dur) * width;
-    const stopped = dragMs !== null || parkedMs !== null;
-    content = (
-      <>
-        <StripThumbs thumbnails={thumbnails} width={width} left={0} />
-        <View pointerEvents="none" style={[styles.dim, { left: 0, width: sx }]} />
-        <View pointerEvents="none" style={[styles.dim, { left: ex, right: 0 }]} />
-        <View
-          pointerEvents="none"
-          style={[styles.selection, { left: sx, width: ex - sx, borderColor: colors.accent }]}
-        />
-        <View pointerEvents="none" style={[styles.playhead, { left: px - 1.5 }]}>
-          {stopped ? <View style={styles.playheadKnob} /> : null}
-        </View>
-        {grip(held === 'start', Math.max(0, sx - HANDLE / 2))}
-        {grip(held === 'end', Math.min(width - HANDLE, ex - HANDLE / 2))}
-      </>
-    );
+    content = <RangeFrames thumbnails={thumbnails} width={width} durationMs={dur}
+      startMs={startMs} endMs={endMs} playheadMs={dragMs ?? parkedMs ?? playheadMs}
+      stopped={dragMs !== null || parkedMs !== null} held={held} />;
   }
 
-  const showCut = !fine && held === null && dragMs === null && parkedMs !== null && width > 0;
-
-  const stepButton = (dir: -1 | 1) => <StepButton dir={dir} onPress={() => step(dir)} />;
+  const stripHeight = fine || playFine ? height - TrimLayout.readoutHeight - Space.xxs : height;
+  const startX = handleX(startMs);
+  const endX = handleX(endMs);
+  const innerWidth = endX - startX - HANDLE;
+  const frameWindow = innerWidth >= TrimLayout.frameWidth
+    ? { left: startX + HANDLE / 2, width: innerWidth }
+    : { left: 0, width };
+  const showFrames = frameSelection && !fine && !playFine && held === null && width > 0;
+  const showCut = canTrim && !frameSelection && !fine && held === null && dragMs === null && parkedMs !== null && width > 0;
 
   return (
     <View style={styles.stack}>
@@ -331,12 +298,12 @@ export function TrimStrip({
         <FrameHead text={`${formatTime(dragMs ?? 0, 2)} · Bild ${frameNumber(dragMs ?? 0)}`} />
       ) : null}
       <View style={styles.row}>
-        {fine ? stepButton(-1) : null}
-        <View ref={wrapRef} style={styles.stripWrap}>
+        {fine ? <StepButton dir={-1} onPress={() => step(-1)} /> : null}
+        <View style={styles.stripWrap}>
           <View
             ref={guardRef}
             onLayout={onLayout}
-            style={[styles.strip, { height: fine || playFine ? FINE_STRIP : STRIP, backgroundColor: colors.thumb }]}
+            style={[styles.strip, { height: stripHeight, backgroundColor: colors.thumb }]}
             accessibilityLabel="Ausschnitt"
             accessibilityHint="Griffe ziehen, lange halten für Bild für Bild. Weiße Linie ziehen oder halten, dann Anfang oder Ende setzen."
             onStartShouldSetResponder={() => true}
@@ -344,11 +311,16 @@ export function TrimStrip({
             onResponderTerminationRequest={() => false}
             onResponderGrant={grant}
             onResponderMove={move}
-            onResponderRelease={release}
-            onResponderTerminate={release}
+            onResponderRelease={() => release(true)}
+            onResponderTerminate={() => release(false)}
           >
             {content}
           </View>
+          {showFrames ? (
+            <View style={[styles.frameWindow, frameWindow]}>
+              <FrameTimeline selection={frameSelection} />
+            </View>
+          ) : null}
           {!fine && held && width > 0 ? (
             <TrimTimeBubble ms={shownMs(held)} x={handleX(shownMs(held))} width={width} />
           ) : null}
@@ -356,13 +328,12 @@ export function TrimStrip({
             <CutButtons
               x={((parkedMs ?? 0) / dur) * width}
               width={width}
-              stripHeight={STRIP}
-              below={noRoomAbove}
+              stripHeight={stripHeight}
               onCut={onCut}
             />
           ) : null}
         </View>
-        {fine ? stepButton(1) : null}
+        {fine ? <StepButton dir={1} onPress={() => step(1)} /> : null}
       </View>
     </View>
   );
