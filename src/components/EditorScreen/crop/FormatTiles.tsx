@@ -2,12 +2,12 @@ import { useState } from 'react';
 import { Check, Minus, Plus, Sparkle } from '../../../icons';
 import { haptic } from '../../../motion';
 import { EditorButton, ToolRow, ToolRows } from '../../ui';
-import type { AspectLock, NormalizedCrop } from '../../../types';
+import type { AspectLock, UnlockedCropMode } from '../../../types';
 import { CUSTOM_ASPECT_MAX, FORMAT_PRESETS } from '../editorOptions';
 
 interface FormatTilesProps {
   aspectLock: AspectLock;
-  crop: NormalizedCrop;
+  unlockedCropMode: UnlockedCropMode;
   customAspect: { w: number; h: number };
   onChangeCustomAspect: (next: { w: number; h: number }) => void;
   onSelectAspect: (next: AspectLock) => void;
@@ -17,7 +17,6 @@ interface FormatTilesProps {
 
 const ICON = 15;
 
-export const isFullCrop = (c: NormalizedCrop) => c.x < 0.002 && c.y < 0.002 && c.width > 0.996 && c.height > 0.996;
 export const isCustomAspect = (lock: AspectLock) => lock !== 'free' && !FORMAT_PRESETS.some((p) => p.value === lock);
 
 /**
@@ -26,7 +25,7 @@ export const isCustomAspect = (lock: AspectLock) => lock !== 'free' && !FORMAT_P
  */
 export function FormatTiles({
   aspectLock,
-  crop,
+  unlockedCropMode,
   customAspect,
   onChangeCustomAspect,
   onSelectAspect,
@@ -34,7 +33,7 @@ export function FormatTiles({
   onFull,
 }: FormatTilesProps) {
   const custom = isCustomAspect(aspectLock);
-  const full = aspectLock === 'free' && isFullCrop(crop);
+  const selected = aspectLock === 'free' ? unlockedCropMode : null;
   const [editing, setEditing] = useState(false);
 
   const applyCustom = (next: { w: number; h: number }) => {
@@ -75,14 +74,15 @@ export function FormatTiles({
         <EditorButton
           label="Auto"
           accessibilityLabel="Format Auto"
+          selected={selected === 'auto'}
           icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
           onPress={choose(onAutoCrop)}
         />
-        <EditorButton label="Voll" accessibilityLabel="Format Voll" selected={full} onPress={choose(onFull)} />
+        <EditorButton label="Voll" accessibilityLabel="Format Voll" selected={selected === 'full'} onPress={choose(onFull)} />
         <EditorButton
           label="Frei"
           accessibilityLabel="Format Frei"
-          selected={aspectLock === 'free' && !full}
+          selected={selected === 'free'}
           onPress={choose(() => onSelectAspect('free'))}
         />
       </ToolRow>

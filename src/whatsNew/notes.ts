@@ -879,4 +879,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Verkleinere oder vergrößere den Zuschnitt unter „Rand“ pixelweise.'],
   },
+  {
+    id: 122,
+    date: '2026-12-16',
+    items: ['Im freien Zuschnitt rasten die Griffe an starken Bildkanten ein.'],
+  },
 ];

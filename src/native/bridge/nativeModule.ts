@@ -21,6 +21,7 @@ import type {
   LoopRange,
   NormalizedCrop,
   SmartCropResult,
+  CropEdgeLines,
   StickerDuplicateGroup,
   StickerPackInfo,
   TrashItem,
@@ -66,6 +67,7 @@ export interface NativeWaStickerModuleType {
   ): Promise<GalleryPageResult>;
   getGalleryThumbnails(uris: string[]): Promise<string[]>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
+  findCropEdges(uri: string, kind: string, atMs: number): Promise<CropEdgeLines>;
   detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null>;
   detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null>;
   segmentSubject(uri: string, options: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null } | null): Promise<SubjectCutoutResult>;

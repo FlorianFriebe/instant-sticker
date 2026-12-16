@@ -180,6 +180,13 @@ export interface SmartCropResult extends NormalizedCrop {
   removedBorderPx?: number;
 }
 
+export interface CropEdgeLines {
+  x: number[];
+  y: number[];
+}
+
+export type UnlockedCropMode = 'auto' | 'full' | 'free';
+
 /** One loop of a GIF in a screen recording ("Start und Ende erkennen"). */
 export interface LoopRange {
   startMs: number;
@@ -293,6 +300,7 @@ export interface EditorDraftSettings {
     orientation: { turns: number; flipH: boolean; angle?: number };
   };
   aspectLock: AspectLock;
+  unlockedCropMode?: UnlockedCropMode;
   customAspect: { w: number; h: number };
   style: StickerStyleConfig;
   frameCutout: boolean;

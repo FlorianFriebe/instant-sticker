@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   AspectLock,
@@ -8,6 +8,7 @@ import type {
   PaintStroke,
   Playback,
   StickerStyleConfig,
+  UnlockedCropMode,
 } from '../../types';
 import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './cutout/useCutout';
@@ -52,6 +53,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   /** "Text": which colour drop button (Text / Kontur) is open. */
   const [textColorOpen, setTextColorOpen] = useState<TextColorOpen>(null);
   const [aspectLock, setAspectLock] = useState<AspectLock>(restored?.aspectLock ?? (textOnly ? '1:1' : 'free'));
+  const [unlockedCropMode, setUnlockedCropMode] = useState<UnlockedCropMode>(restored?.unlockedCropMode ?? 'auto');
+  const cropRequest = useRef(0);
   const { crop, setCrop, inset: cropInset } = useCropInset(
     restoredStyle?.crop ?? (textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }),
     source.width,
@@ -99,9 +102,10 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   useEffect(() => {
     if (textOnly || restored) return;
     let active = true;
+    const request = ++cropRequest.current;
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
       .then((res) => {
-        if (!active) return;
+        if (!active || cropRequest.current !== request) return;
         setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
         setCropNotice(res.removedBorderPx ?? null);
         setAutoDetectedTikTok(res.detectedTikTokSheet);
@@ -144,20 +148,27 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   };
 
   const selectAspect = (next: AspectLock) => {
+    cropRequest.current += 1;
+    if (next === 'free') setUnlockedCropMode('free');
     setAspectLock(next);
     setCrop((prev) => fitCropToAspectLock(prev, source.width, source.height, next));
   };
 
   const runSmartAutoCrop = async () => {
-    const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
+    const request = ++cropRequest.current;
+    setUnlockedCropMode('auto');
     setAspectLock('free');
+    const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
+    if (cropRequest.current !== request) return;
     setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
     setCropNotice(res.removedBorderPx ?? null);
     setAutoDetectedTikTok(res.detectedTikTokSheet);
   };
 
   /** Switch to free aspect and apply a fixed crop preset. */
-  const applyCropPreset = (preset: NormalizedCrop) => {
+  const applyCropPreset = (preset: NormalizedCrop, selected: UnlockedCropMode = 'auto') => {
+    cropRequest.current += 1;
+    setUnlockedCropMode(selected);
     setAspectLock('free');
     setCrop(preset);
   };
@@ -238,6 +249,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     {
       crop,
       aspectLock,
+      unlockedCropMode,
       cornerRadiusRatio,
       borderWidthPx,
       borderColor,
@@ -255,6 +267,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     (v) => {
       setCrop(v.crop);
       setAspectLock(v.aspectLock);
+      setUnlockedCropMode(v.unlockedCropMode);
       setCornerRadiusRatio(v.cornerRadiusRatio);
       setBorderWidthPx(v.borderWidthPx);
       setBorderColor(v.borderColor);
@@ -319,6 +332,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     stillFrameMs,
     picture: { base: pic.base, source, orientation: pic.orientation },
     aspectLock,
+    unlockedCropMode,
     customAspect,
     style: { ...styleConfig, borderWidthPx, borderColor },
     frameCutout: art.frameCutout,
@@ -351,6 +365,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     textColorOpen,
     setTextColorOpen,
     aspectLock,
+    unlockedCropMode,
     selectAspect,
     crop,
     setCrop,
