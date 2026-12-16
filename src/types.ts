@@ -242,6 +242,15 @@ export interface StickerStyleConfig {
   frameDrops?: number[];
   /** "Trimmen → Frames": start times (ms) of frames shown twice as long. Missing = none. */
   frameHolds?: number[];
+  frameFactors?: FrameDurationEdit[];
+}
+
+export type FrameDurationFactor = 0.5 | 1 | 2 | 4;
+
+/** Duration multiplier for a frame starting at a source timestamp. */
+export interface FrameDurationEdit {
+  atMs: number;
+  factor: FrameDurationFactor;
 }
 
 /** One frame of "Trimmen → Frames": start time in the source and a small picture. */
@@ -265,6 +274,7 @@ export interface CreateStickerInput extends StickerStyleConfig {
 /** Source geometry and editable settings preserved across process restarts. */
 export interface EditorDraftSettings {
   mode: 'crop' | 'text' | 'look' | 'cutout' | 'trim';
+  stillFrameMs?: number;
   picture: {
     base: LoadedMedia;
     source: LoadedMedia;

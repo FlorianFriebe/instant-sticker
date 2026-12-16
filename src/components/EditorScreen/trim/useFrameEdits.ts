@@ -1,30 +1,29 @@
-/** State of "Trimmen → Frames": frames taken out and frames shown longer, by start time (ms). */
+/** State of removed frames, per-frame duration, and compatibility with older projects. */
 import { useState } from 'react';
-import { toggleTime } from './frameEditMath';
+import type { FrameDurationEdit, FrameDurationFactor, StickerStyleConfig } from '../../../types';
+import { changeFrameDrops, changeFrameFactors } from './frameEditMath';
 
-export interface FrameEditsState {
+interface Edits {
   drops: number[];
-  holds: number[];
-  setDrops: (drops: number[]) => void;
-  setHolds: (holds: number[]) => void;
-  /** "Weg": takes the frame out (and no longer holds it), or puts it back. */
-  toggleDrop: (atMs: number) => void;
-  /** "Länger": shows the frame twice as long, or normal again. */
-  toggleHold: (atMs: number) => void;
+  factors: FrameDurationEdit[];
 }
 
-export function useFrameEdits(restored?: { frameDrops?: number[]; frameHolds?: number[] }): FrameEditsState {
-  const [drops, setDrops] = useState<number[]>(restored?.frameDrops ?? []);
-  const [holds, setHolds] = useState<number[]>(restored?.frameHolds ?? []);
+export function useFrameEdits(restored?: Pick<StickerStyleConfig, 'frameDrops' | 'frameHolds' | 'frameFactors'>) {
+  const [edits, setEdits] = useState<Edits>(() => ({
+    drops: restored?.frameDrops ?? [],
+    factors: restored?.frameFactors ?? (restored?.frameHolds ?? []).map((atMs) => ({ atMs, factor: 2 })),
+  }));
   return {
-    drops,
-    holds,
-    setDrops,
-    setHolds,
-    toggleDrop: (atMs) => {
-      setDrops((d) => toggleTime(d, atMs));
-      setHolds((h) => h.filter((t) => t !== atMs));
-    },
-    toggleHold: (atMs) => setHolds((h) => toggleTime(h, atMs)),
+    ...edits,
+    replace: setEdits,
+    toggleDrop: (selection: number[], available: number[]) => setEdits(({ drops, factors }) => {
+      const next = changeFrameDrops(drops, selection, available);
+      if (next === drops) return { drops, factors };
+      return { drops: next, factors: factors.filter(({ atMs }) => !next.includes(atMs)) };
+    }),
+    setFactor: (selection: number[], factor: FrameDurationFactor) => setEdits(({ drops, factors }) => ({
+      drops: drops.filter((atMs) => !selection.includes(atMs)),
+      factors: changeFrameFactors(factors, selection, factor),
+    })),
   };
 }

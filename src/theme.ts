@@ -95,6 +95,16 @@ export const StickerLibraryLayout = {
   keeperBorder: 3,
 } as const;
 
+/** Compact trim tools, shared by the timeline and frame controls. */
+export const TrimLayout = {
+  actionSize: 40,
+  frameSize: 44,
+  frameGap: 7,
+  stillBadge: 18,
+  timelineGap: 6,
+  tabsHeight: 36,
+} as const;
+
 /** Bottom sheets (src/components/ui/BottomSheet). */
 /** Orange header of the main tabs (Erstellen, Packs). */
 export const HeaderLayout = {

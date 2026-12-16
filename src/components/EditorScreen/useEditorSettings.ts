@@ -80,6 +80,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const [playback, setPlayback] = useState<Playback>(restoredStyle?.playback ?? 'loop');
   const [reverse, setReverse] = useState(restoredStyle?.reverse === true);
   const frameEdits = useFrameEdits(restoredStyle);
+  const [stillFrameMs, setStillFrameMs] = useState<number | undefined>(restored?.stillFrameMs);
   /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
   const [trimTab, setTrimTab] = useState<TrimTab>('speed');
   const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
@@ -190,6 +191,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const makeStill = (atMs: number) => {
     if (!isAnimated) return;
     void pic.makeStill(atMs, () => {
+      setStillFrameMs(atMs);
       setParkedMs(null);
       setMode('crop');
     });
@@ -240,7 +242,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       playback,
       reverse,
       frameDrops: frameEdits.drops,
-      frameHolds: frameEdits.holds,
+      frameFactors: frameEdits.factors,
     },
     (v) => {
       setCrop(v.crop);
@@ -256,8 +258,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setSpeedMultiplier(v.speedMultiplier);
       setPlayback(v.playback);
       setReverse(v.reverse);
-      frameEdits.setDrops(v.frameDrops);
-      frameEdits.setHolds(v.frameHolds);
+      frameEdits.replace({ drops: v.frameDrops, factors: v.frameFactors });
     },
     autoCropDone
   );
@@ -301,11 +302,12 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     playback,
     reverse,
     frameDrops: frameEdits.drops,
-    frameHolds: frameEdits.holds,
+    frameFactors: frameEdits.factors,
   };
 
   const draft: EditorDraftSettings = {
     mode,
+    stillFrameMs,
     picture: { base: pic.base, source, orientation: pic.orientation },
     aspectLock,
     customAspect,
@@ -375,6 +377,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     reverse,
     setReverse,
     frameEdits,
+    stillFrameMs,
     trimTab,
     setTrimTab,
     trimFine,

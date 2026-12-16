@@ -162,8 +162,22 @@ internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
   speed = if (hasKey("speedMultiplier")) getDouble("speedMultiplier").toFloat() else 1.0f,
   playback = optString("playback"),
   reverse = optBool("reverse", false),
-  edits = FrameEdits(drops = optTimes("frameDrops"), holds = optTimes("frameHolds")),
+  edits = FrameEdits(drops = optTimes("frameDrops"), holds = optTimes("frameHolds"), factors = frameFactors()),
 )
+
+private fun ReadableMap.frameFactors(): Map<Long, Double> {
+  if (!hasKey("frameFactors") || isNull("frameFactors")) return emptyMap()
+  val entries = getArray("frameFactors") ?: return emptyMap()
+  return buildMap {
+    for (i in 0 until entries.size()) {
+      val entry = entries.getMap(i) ?: continue
+      val multiplier = entry.optFloat("factor", 1f)
+      if (multiplier == 0.5f || multiplier == 1f || multiplier == 2f || multiplier == 4f) {
+        put(entry.optFloat("atMs", -1f).toLong(), multiplier.toDouble())
+      }
+    }
+  }.toSortedMap()
+}
 
 /** Frame start times (ms) of "Trimmen → Frames"; empty when missing. */
 private fun ReadableMap.optTimes(key: String): Set<Long> {

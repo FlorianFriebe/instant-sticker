@@ -1,21 +1,21 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
-import { ArrowsClockwise, FilmStrip, Gauge, Image as ImageIcon, Pause, Play } from '../../../icons';
+import { ArrowsClockwise, FilmStrip, Gauge, Pause, Play } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 import type { Playback } from '../../../types';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useControlColumns, useStackedTabs, useToolCards } from '../../ui/controlSize';
 import { SectionTitle } from '../../ui/SectionTitle';
-import { formatSpeed, formatTime } from '../crop/editorFormat';
+import { formatSpeed } from '../crop/editorFormat';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
-import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
+import { SmoothnessBadge } from './SmoothnessBar';
 import { TrimStrip, type TrimEdge } from './TrimStrip';
 import { edgeAtPlayhead, rangeLabel } from './trimMath';
 
-export type TrimTab = 'speed' | 'frames' | 'playback' | 'still';
+export type TrimTab = 'speed' | 'frames' | 'playback';
 
 interface TrimToolsProps {
   durationMs: number;
@@ -39,11 +39,6 @@ interface TrimToolsProps {
   /** Playhead stopped by the user; null while playing. */
   parkedMs: number | null;
   onPark: (ms: number | null) => void;
-  /** Only videos can be paused in the editor (GIFs just loop). */
-  canPlay: boolean;
-  /** "Als Standbild": continue with the frame at this time as a photo. */
-  onMakeStill: (atMs: number) => void;
-  stillBusy: boolean;
   /** "Frames": the frame strip (FramesPanel), built by the caller. */
   framesPanel: React.ReactNode;
 }
@@ -60,9 +55,7 @@ const FPS_LABEL = '30 fps';
 
 /**
  * "Trimmen" (like Samsung Studio): filmstrip with handles (hold one for frame by frame),
- * a white playhead (hold it for frame by frame, let go for "Anfang | Ende"), a thin
- * smoothness line, the row play/pause · range · smoothness, then sub-tabs Tempo
- * (compact ruler 0.5–2×), Frames (take single frames out or show them longer), Abspielen (loop, bounce, once; forwards or backwards) and Standbild (one frame as a static sticker).
+ * a white playhead (hold it for frame by frame), and tabs for speed, frames and playback.
  */
 export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   const { colors } = useTheme();
@@ -84,10 +77,19 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
       return <Glyph size={ICON} color={on ? colors.accent : colors.textSecondary} weight="bold" />;
     };
 
-  const timeline = (
-    <>
-      {showStrip ? (
-        <TrimStrip
+  const parked = p.parkedMs;
+  const [range, length] = rangeLabel(p.trimStartMs, p.trimEndMs).split(' · ');
+  const timeline = showStrip ? (
+    <View style={styles.timeline}>
+      <View style={styles.timelineRow}>
+        {!p.fine ? (
+          <EditorButton square grow={false} style={styles.pause}
+            accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
+            onPress={() => p.onPark(parked === null ? Math.max(p.trimStartMs, Math.min(p.playheadMs, p.trimEndMs)) : null)}
+            icon={(color) => parked === null ? <Pause size={16} color={color} weight="fill" /> : <Play size={16} color={color} weight="fill" />} />
+        ) : null}
+        <View style={styles.filmstrip}>
+          <TrimStrip
           durationMs={p.durationMs}
           startMs={p.trimStartMs}
           endMs={p.trimEndMs}
@@ -100,35 +102,21 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
           parkedMs={p.parkedMs}
           onPark={p.onPark}
           onCut={cut}
-        />
+          />
+        </View>
+      </View>
+      {!p.fine ? (
+        <View style={[styles.timelineRow, styles.timeLine]}>
+          <Text style={[styles.range, { color: colors.textPrimary }]} numberOfLines={1}>
+            {range}<Text style={{ color: colors.textSecondary }}>{` · ${length}`}</Text>
+          </Text>
+          <SmoothnessBadge startMs={p.trimStartMs} endMs={p.trimEndMs} speed={p.speedMultiplier} playback={p.playback} />
+        </View>
       ) : null}
-      {showStrip && !p.fine ? (
-        <SmoothnessLine
-          durationMs={p.durationMs}
-          startMs={p.trimStartMs}
-          endMs={p.trimEndMs}
-          speed={p.speedMultiplier}
-          playback={p.playback}
-        />
-      ) : null}
-      {showStrip && !p.fine ? <PlayheadRow {...p} /> : null}
-
-    </>
-  );
+    </View>
+  ) : null;
   const parts: Record<TrimTab, React.ReactNode> = {
     frames: p.framesPanel,
-    still: (
-            <ToolRows>
-              <ToolRow label="Bild">
-                <EditorButton
-                  label={p.stillBusy ? 'Einen Moment …' : `Standbild bei ${formatTime(p.parkedMs ?? p.playheadMs, 1)}`}
-                  icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}
-                  disabled={p.stillBusy}
-                  onPress={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)}
-                />
-              </ToolRow>
-            </ToolRows>
-    ),
     speed: (
             <ToolRows>
               <ToolRow label="Tempo">
@@ -192,18 +180,15 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
       {parts.frames}
       <SectionTitle>Abspielen</SectionTitle>
       {parts.playback}
-      <SectionTitle>Standbild</SectionTitle>
-      {parts.still}
     </>
   ) : (
     <>
           <SegmentedTabs<TrimTab>
-            height={36}
+            height={TrimLayout.tabsHeight}
             options={[
               { value: 'speed', label: 'Tempo', icon: icon(Gauge) },
               { value: 'frames', label: 'Frames', icon: icon(FilmStrip) },
               { value: 'playback', label: 'Abspielen', icon: icon(ArrowsClockwise) },
-              { value: 'still', label: 'Standbild', icon: icon(ImageIcon) },
             ]}
             value={p.tab}
             onChange={p.onSelectTab}
@@ -212,7 +197,7 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
     </>
   );
 
-  // Tablet upright: timeline on top, Tempo and Abspielen as cards side by side, Standbild below.
+  // Tablet upright: timeline on top, Tempo and Abspielen as cards side by side, Frames below.
   // Across (side panel): the cards below each other, the timeline at the bottom of the column.
   if (cards) {
     return (
@@ -237,9 +222,6 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
             <ToolCard title="Frames" icon={(c) => <FilmStrip size={ICON} color={c} weight="bold" />}>
               {parts.frames}
             </ToolCard>
-            <ToolCard title="Standbild" icon={(c) => <ImageIcon size={ICON} color={c} weight="bold" />}>
-              {parts.still}
-            </ToolCard>
           </>
         )}
         {across ? timeline : null}
@@ -256,39 +238,14 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
   );
 };
 
-/** Under the strip: play / pause, "start – end · length", and how smooth it will be saved. */
-function PlayheadRow(p: TrimToolsProps) {
-  const { colors } = useTheme();
-  const parked = p.parkedMs;
-  return (
-    <View style={styles.playRow}>
-      {p.canPlay ? (
-        <EditorButton
-          square
-          grow={false}
-          onPress={() => p.onPark(parked === null ? p.playheadMs : null)}
-          accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
-          icon={(c) =>
-            parked === null ? (
-              <Pause size={ICON} color={c} weight="fill" />
-            ) : (
-              <Play size={ICON} color={c} weight="fill" />
-            )
-          }
-        />
-      ) : null}
-      <Text style={[styles.range, { color: colors.textPrimary }]} numberOfLines={1}>
-        {rangeLabel(p.trimStartMs, p.trimEndMs)}
-      </Text>
-      <SmoothnessBadge startMs={p.trimStartMs} endMs={p.trimEndMs} speed={p.speedMultiplier} playback={p.playback} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  playRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, marginTop: -Space.xs },
-  range: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  stack: { gap: Control.rowGap + Control.gap },
+  timeline: { gap: Space.xxs },
+  timelineRow: { flexDirection: 'row', alignItems: 'center', gap: TrimLayout.timelineGap },
+  filmstrip: { flex: 1, minWidth: 0 },
+  pause: { width: TrimLayout.actionSize, height: TrimLayout.actionSize },
+  timeLine: { paddingLeft: TrimLayout.actionSize + TrimLayout.timelineGap },
+  range: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.xs },
+  stack: { gap: Control.rowGap },
   fill: { flex: 1 },
   banner: {
     flexDirection: 'row',
