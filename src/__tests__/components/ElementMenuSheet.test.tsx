@@ -21,6 +21,8 @@ async function show(pinned = false) {
         onCopy={() => {}}
         onChange={() => {}}
         onChangeBox={onChangeBox}
+        onToggleRatio={() => {}}
+        aspect={1}
       />
     </ThemeProvider>
   );
@@ -30,7 +32,6 @@ async function show(pinned = false) {
 describe('ElementMenuSheet', () => {
   it('moves one percent horizontally through an accessibility action', async () => {
     const { box, onChangeBox } = await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'Horizontale Position' }));
     await fireEvent(screen.getByRole('adjustable', { name: 'Horizontale Position' }), 'accessibilityAction', {
       nativeEvent: { actionName: 'increment' },
     });
@@ -39,15 +40,25 @@ describe('ElementMenuSheet', () => {
 
   it('keeps the aspect ratio when changing width', async () => {
     const { box, onChangeBox } = await show();
-    await fireEvent.press(screen.getByRole('button', { name: 'Breite' }));
     await fireEvent(screen.getByRole('adjustable', { name: 'Breite' }), 'accessibilityAction', {
       nativeEvent: { actionName: 'increment' },
     });
     expect(onChangeBox).toHaveBeenLastCalledWith({ ...box, w: 0.51, h: 0.255 });
   });
 
-  it('hides transform controls for a pinned element', async () => {
+  it('disables transform controls for a pinned element', async () => {
     await show(true);
-    expect(screen.queryByRole('button', { name: 'Horizontale Position' })).toBeNull();
+    expect(screen.getByRole('adjustable', { name: 'Horizontale Position' })).toBeDisabled();
+  });
+
+  it('accepts a decimal comma from the keyboard', async () => {
+    const { box, onChangeBox } = await show();
+    await fireEvent(screen.getByRole('adjustable', { name: 'Horizontale Position' }), 'accessibilityAction', {
+      nativeEvent: { actionName: 'activate' },
+    });
+    const field = screen.getByLabelText('Horizontale Position');
+    await fireEvent.changeText(field, '12,5');
+    await fireEvent(field, 'submitEditing');
+    expect(onChangeBox).toHaveBeenLastCalledWith({ ...box, x: 0.125 });
   });
 });

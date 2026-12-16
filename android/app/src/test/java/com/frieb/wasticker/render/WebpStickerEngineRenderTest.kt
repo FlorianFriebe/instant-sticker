@@ -250,6 +250,40 @@ class WebpStickerEngineRenderTest {
   }
 
   @Test
+  fun mirrorsTextPixelsAroundTheLayerCenter() {
+    val layer = MemeTextItem(
+      text = "F",
+      style = MemeTextStyle(color = Color.BLUE, outlinePx = 0f),
+      box = MemeTextBox(0.5f, 0.5f, 0.45f, 0.45f)
+    )
+    val normal = render(source(256, 256), spec().copy(texts = listOf(layer)))
+    val mirrored = render(source(256, 256), spec().copy(texts = listOf(layer.copy(flipX = true))))
+    val ink = (0 until 512).sumOf { x -> (0 until 512).count { y -> normal.getPixel(x, y) == Color.BLUE } }
+    val reflected = (0 until 512).sumOf { x ->
+      (0 until 512).count { y -> normal.getPixel(x, y) == Color.BLUE && mirrored.getPixel(511 - x, y) == Color.BLUE }
+    }
+    assertTrue(ink > 0)
+    assertTrue(reflected > ink * 0.95)
+  }
+
+  @Test
+  fun mirrorsImageLayersAroundTheirCenter() {
+    val marker = Bitmap.createBitmap(64, 64, Bitmap.Config.ARGB_8888)
+    for (x in 0 until 32) for (y in 0 until 32) marker.setPixel(x, y, Color.BLUE)
+    val layer = MemeTextItem(
+      text = "",
+      style = MemeTextStyle(),
+      box = MemeTextBox(0.5f, 0.5f, 0.5f, 0.5f),
+      image = marker
+    )
+    val normal = render(source(256, 256), spec().copy(texts = listOf(layer)))
+    val mirrored = render(source(256, 256), spec().copy(texts = listOf(layer.copy(flipX = true, flipY = true))))
+    assertEquals(Color.BLUE, normal.getPixel(180, 180))
+    assertEquals(red, mirrored.getPixel(180, 180))
+    assertEquals(Color.BLUE, mirrored.getPixel(330, 330))
+  }
+
+  @Test
   fun paintStrokeIsDrawnOverTheImage() {
     val line = PaintStroke(Color.WHITE, 0.05f, floatArrayOf(0.1f, 0.5f, 0.9f, 0.5f))
     val out = render(source(400, 400), spec().copy(strokes = listOf(line)))

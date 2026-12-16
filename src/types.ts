@@ -81,6 +81,8 @@ export interface MemeTextItem {
   pinned?: boolean;
   /** Element menu "Deckkraft": 0.1 … 1; missing = 1. */
   opacity?: number;
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 /**

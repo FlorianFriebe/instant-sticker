@@ -197,7 +197,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/text/`
 
-- `ElementMenuSheet.tsx` – Element menu of a text or sticker on the canvas (⋯ next to the selected chip in the strip): one step to the front or back, a copy, hide, lock in place, and o…
+- `ElementMenuSheet.tsx` – Edits a layer's exact position, size, angle, appearance, and stacking order.
 - `ElementStrip.tsx` – Draws the editor's layers in paint order and lets users select, reorder, and open them.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
@@ -213,6 +213,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TextGrid.tsx` – "Text" in the big tablet card (R1/F2): four rows with nothing folded away.
 - `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Effekt).
 - `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and pen lines are on the sticker, in the order they were added.
+- `elementTransformMath.ts` – Computes precise layer alignment and rotation in crop-relative coordinates.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `gridRows.ts` – Splits a list into rows for the emoji and picture grids, which scroll up and down inside the fixed tab height.
 - `layerCycle.ts` – Order and names of Text / Stift / Sticker: tapping the open "Text" tab again moves on to the next one, and the tab shows the current one's icon and word with…
@@ -419,6 +420,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
 - `PageModal.tsx` – The one way a full page opens over the app: it glides in from the right on the app's curve and leaves the same way, a little quicker (Android's own Modal sli…
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
+- `ScrubField.tsx` – A precise editor value that can be scrubbed, typed, or changed through accessibility actions.
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
 - `SectionTitle.tsx` – Plain heading above one part of a tool tab when its sub-tabs stand below each other (tablet side panel).
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).

@@ -74,6 +74,18 @@ export const LayerLayout = {
   backdropColor: '#000000',
 } as const;
 
+/** Compact swipe field inside the layer precision panel. */
+export const ScrubFieldLayout = {
+  prefixWidth: 18,
+  scaleWidth: 90,
+  tickPitch: 7,
+  tickWidth: 1.5,
+  tickSmall: 5,
+  tickLarge: 9,
+  needleWidth: 2.5,
+  needleHeight: 14,
+} as const;
+
 /** Bottom sheets (src/components/ui/BottomSheet). */
 /** Orange header of the main tabs (Erstellen, Packs). */
 export const HeaderLayout = {

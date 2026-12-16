@@ -11,12 +11,13 @@ const SETTLE_MS = 450;
 export function useEditHistory<T>(value: T, restore: (v: T) => void, enabled: boolean) {
   const key = JSON.stringify(value);
   const [h, setH] = useState<HistoryState>(EMPTY_HISTORY);
+  const [held, setHeld] = useState(false);
 
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || held) return;
     const t = setTimeout(() => setH((prev) => pushHistory(prev, key)), h.index < 0 ? 0 : SETTLE_MS);
     return () => clearTimeout(t);
-  }, [key, enabled, h.index]);
+  }, [key, enabled, held, h.index]);
 
   const go = (delta: number) => {
     const current = h.stack[h.index];
@@ -40,5 +41,10 @@ export function useEditHistory<T>(value: T, restore: (v: T) => void, enabled: bo
     checkpoint: () => {
       if (enabled) setH((prev) => pushHistory(prev, key));
     },
+    beginStep: () => {
+      if (enabled) setH((prev) => pushHistory(prev, key));
+      setHeld(true);
+    },
+    endStep: () => setHeld(false),
   };
 }

@@ -117,7 +117,9 @@ data class MemeTextItem(
   /** "Schere": cut off at the picture's edge (with its rounding) instead of reaching past it. */
   val clip: Boolean = false,
   /** "Deckkraft" of the element menu: 0.1 … 1, the whole layer at once. */
-  val opacity: Float = 1f
+  val opacity: Float = 1f,
+  val flipX: Boolean = false,
+  val flipY: Boolean = false
 ) {
   /** Width and height the text is laid out in (fractions of the image). */
   fun layoutSize(): TextStretch {

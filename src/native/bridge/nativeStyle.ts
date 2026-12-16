@@ -38,6 +38,8 @@ export interface NativeMemeText extends NativeTextStyleKeys {
   clip?: boolean;
   /** Below 1: the whole layer is see-through (`MemeTextItem.opacity` in Kotlin). */
   opacity?: number;
+  flipX?: boolean;
+  flipY?: boolean;
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -78,7 +80,8 @@ export function nativeMemeText(item: MemeTextItem): NativeMemeText {
   const image = item.image ? { image: item.image } : {};
   const clip = item.clip ? { clip: true } : {};
   const opacity = item.opacity !== undefined && item.opacity < 1 ? { opacity: item.opacity } : {};
-  return { text: item.text, ...item.box, ...stretch, ...image, ...clip, ...opacity, ...textStyleKeys(item.style) };
+  const reflection = { ...(item.flipX ? { flipX: true } : {}), ...(item.flipY ? { flipY: true } : {}) };
+  return { text: item.text, ...item.box, ...stretch, ...image, ...clip, ...opacity, ...reflection, ...textStyleKeys(item.style) };
 }
 
 export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {

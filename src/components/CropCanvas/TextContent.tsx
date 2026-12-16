@@ -66,6 +66,11 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
       ))}
     </View>
   );
+  const content = item.flipX || item.flipY ? (
+    <View style={[StyleSheet.absoluteFill, { transform: [{ scaleX: item.flipX ? -1 : 1 }, { scaleY: item.flipY ? -1 : 1 }] }]}>
+      {drawn}
+    </View>
+  ) : drawn;
   return (
     <View
       pointerEvents="none"
@@ -83,10 +88,10 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
     >
       {progress && isTextAnimated(item.style.anim) ? (
         <TextMotion anim={item.style.anim} progress={progress} width={box.w * cropW} height={box.h * cropH}>
-          {drawn}
+          {content}
         </TextMotion>
       ) : (
-        drawn
+        content
       )}
     </View>
   );
