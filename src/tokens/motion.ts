@@ -58,6 +58,9 @@ export const Motion = {
   zoomSettleMs: 280,
   /** Two taps closer than this count as a double tap (crop canvas: zoom back to 1×). */
   doubleTapMs: 300,
+  /** Source-pixel crop steps while a plus or minus button is held. */
+  cropStepHoldMs: 400,
+  cropStepRepeatMs: 90,
   /** … on One UI's basic curve (fast start, soft end, no overshoot) … */
   zoomCurve: [0.22, 0.25, 0, 1] as const,
   /** … and the zoom layer stays over the re-laid-out list until it shows every tile, at most this long (ms). */
