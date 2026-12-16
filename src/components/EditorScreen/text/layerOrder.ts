@@ -4,10 +4,16 @@ import type { MemeTextItem } from '../../../types';
 /** Moves layer `id` one step to the front (+1, drawn later) or to the back (-1). */
 export function moveLayer(list: MemeTextItem[], id: string, dir: -1 | 1): MemeTextItem[] {
   const i = list.findIndex((t) => t.id === id);
-  const j = i + dir;
+  return moveLayerTo(list, id, i + dir);
+}
+
+/** Drops a layer at its final index while keeping the other layers in order. */
+export function moveLayerTo(list: MemeTextItem[], id: string, j: number): MemeTextItem[] {
+  const i = list.findIndex((t) => t.id === id);
   if (i < 0 || j < 0 || j >= list.length) return list;
+  if (i === j) return list;
   const next = [...list];
-  [next[i], next[j]] = [next[j]!, next[i]!];
+  next.splice(j, 0, next.splice(i, 1)[0]!);
   return next;
 }
 

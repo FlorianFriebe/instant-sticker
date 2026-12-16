@@ -1,6 +1,5 @@
 package com.frieb.wasticker.packs
 
-import com.frieb.wasticker.bridge.optString
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.ByteArrayInputStream

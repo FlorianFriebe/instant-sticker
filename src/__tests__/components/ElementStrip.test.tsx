@@ -1,10 +1,12 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ElementStrip } from '../../components/EditorScreen/text/ElementStrip';
 import { TextTools } from '../../components/EditorScreen/text/TextTools';
 import { DEFAULT_TEXT_STYLE } from '../../components/EditorScreen/editorOptions';
 import type { CanvasElement } from '../../components/EditorScreen/text/elementList';
 import { ThemeProvider } from '../../ThemeContext';
+import { LayerPopover } from '../../components/EditorScreen/text/LayerPopover';
 
 const elements: CanvasElement[] = [
   { kind: 'text', id: 't1', label: 'HALLO', num: 1 },
@@ -13,35 +15,63 @@ const elements: CanvasElement[] = [
 ];
 
 describe('ElementStrip', () => {
-  it('selects any element and deletes the selected one with ×', async () => {
+  it('selects layers and keeps the delete button on the selected pen line', async () => {
     const onSelect = jest.fn();
     const onRemove = jest.fn();
-    const onToggleClip = jest.fn();
+    const onReorder = jest.fn();
     await render(
-      <ThemeProvider>
+      <GestureHandlerRootView><ThemeProvider>
         <ElementStrip
           elements={elements}
           selectedId="t2"
-          selectedLine={null}
+          selectedLine={0}
           onSelect={onSelect}
           onRemove={onRemove}
-          locked
-          onToggleLock={() => {}}
-          clipped={false}
+          onMenu={() => {}}
+          onReorder={onReorder}
+        />
+      </ThemeProvider></GestureHandlerRootView>
+    );
+    await fireEvent.press(screen.getByLabelText('Linie 1'));
+    expect(onSelect).toHaveBeenCalledWith(elements[2]);
+    expect(screen.getByLabelText('Bild, unten fest')).toBeTruthy();
+    expect(screen.queryByLabelText('Text 1: HALLO löschen')).toBeNull();
+    expect(screen.queryByLabelText('Sticker 😺 löschen')).toBeNull();
+    expect(screen.queryByLabelText('Seitenverhältnis halten')).toBeNull();
+    await fireEvent.press(screen.getByLabelText('Linie 1 löschen'));
+    expect(onRemove).toHaveBeenCalledWith(elements[2]);
+    await fireEvent(screen.getByLabelText('Sticker 😺'), 'accessibilityAction', { nativeEvent: { actionName: 'backward' } });
+    expect(onReorder).toHaveBeenCalledWith('t2', 0);
+  });
+});
+
+describe('LayerPopover', () => {
+  it('shows the active layer settings and updates opacity through an accessibility action', async () => {
+    const onChange = jest.fn();
+    const onToggleClip = jest.fn();
+    await render(
+      <ThemeProvider>
+        <LayerPopover
+          item={{ id: 't1', text: 'HALLO', style: DEFAULT_TEXT_STYLE, box: { x: 0.5, y: 0.5, w: 0.5, h: 0.25 }, clip: true }}
+          layer={{ kind: 'text', id: 't1', label: 'HALLO', num: 1 }}
+          anchor={null}
+          canCopy
+          onClose={() => {}}
+          onCopy={() => {}}
+          onDelete={() => {}}
+          onPrecise={() => {}}
+          onChange={onChange}
+          onToggleRatio={() => {}}
           onToggleClip={onToggleClip}
         />
       </ThemeProvider>
     );
-    await fireEvent.press(screen.getByLabelText('Linie 1'));
-    expect(onSelect).toHaveBeenCalledWith(elements[2]);
-    // Only the selected sticker has a delete button.
-    expect(screen.queryByLabelText('Text 1: HALLO löschen')).toBeNull();
-    await fireEvent.press(screen.getByLabelText('Sticker 😺 löschen'));
-    expect(onRemove).toHaveBeenCalledWith(elements[1]);
-    expect(screen.getByLabelText('Seitenverhältnis halten')).toBeTruthy();
-    // New layers stay whole; the scissor cuts them at the picture's edge.
-    await fireEvent.press(screen.getByLabelText('Ganz zeigen, auch über den Bildrand'));
-    expect(onToggleClip).toHaveBeenCalled();
+    await fireEvent.press(screen.getByRole('switch', { name: 'Am Bildrand abschneiden' }));
+    expect(onToggleClip).toHaveBeenCalledTimes(1);
+    await fireEvent(screen.getByRole('adjustable', { name: 'Deckkraft' }), 'accessibilityAction', {
+      nativeEvent: { actionName: 'decrement' },
+    });
+    expect(onChange).toHaveBeenCalledWith({ opacity: 0.95 });
   });
 });
 

@@ -12,7 +12,8 @@ object StickerFonts {
     MemeTextStyle.FONT_MEME to "fonts/Oswald-SemiBold.ttf",
     MemeTextStyle.FONT_CLEAN to "fonts/Inter-SemiBold.ttf",
     MemeTextStyle.FONT_SERIF to "fonts/Lora-SemiBold.ttf",
-    MemeTextStyle.FONT_HAND to "fonts/Kalam-Bold.ttf"
+    MemeTextStyle.FONT_HAND to "fonts/Kalam-Bold.ttf",
+    MemeTextStyle.FONT_ROUND to "fonts/Nunito-ExtraBold.ttf"
   )
   @Volatile private var loaded: Map<String, Typeface> = emptyMap()
 

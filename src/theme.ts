@@ -53,6 +53,25 @@ export const Elevation = {
   loupe: '0px 2px 8px rgba(0, 0, 0, 0.35)',
   /** Small round buttons floating over other controls (Trimmen: Anfang / Ende). */
   floating: '0px 2px 6px rgba(0, 0, 0, 0.25)',
+  layerLift: '0px 6px 14px rgba(0, 0, 0, 0.2)',
+  layerMenu: '0px 12px 32px rgba(0, 0, 0, 0.25)',
+} as const;
+
+/** Dimensions of the editor's layer strip and anchored layer menu. */
+export const LayerLayout = {
+  stripHeight: 52,
+  gap: 6,
+  textChipWidth: 92,
+  chipContentGap: 3,
+  dragScale: 1.06,
+  menuWidth: 262,
+  actionHeight: 40,
+  rulerHeight: 28,
+  rulerValueWidth: 44,
+  arrowWidth: 18,
+  arrowHeight: 10,
+  backdropOpacity: 0.25,
+  backdropColor: '#000000',
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */
@@ -222,6 +241,7 @@ export const MemeFonts = {
   klar: 'Inter-SemiBold',
   serif: 'Lora-SemiBold',
   hand: 'Kalam-Bold',
+  rund: 'Nunito-ExtraBold',
 } as const;
 
 /**

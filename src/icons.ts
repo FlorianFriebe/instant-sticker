@@ -117,3 +117,7 @@ export { WaveSine } from 'phosphor-react-native/src/icons/WaveSine';
 export { WhatsappLogo } from 'phosphor-react-native/src/icons/WhatsappLogo';
 export { X } from 'phosphor-react-native/src/icons/X';
 export type { Icon } from 'phosphor-react-native';
+export { DotsSixVertical } from 'phosphor-react-native/src/icons/DotsSixVertical';
+export { EyeSlash } from 'phosphor-react-native/src/icons/EyeSlash';
+export { LockOpen } from 'phosphor-react-native/src/icons/LockOpen';
+export { FrameCorners } from 'phosphor-react-native/src/icons/FrameCorners';

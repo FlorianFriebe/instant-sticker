@@ -198,11 +198,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/text/`
 
 - `ElementMenuSheet.tsx` – Element menu of a text or sticker on the canvas (⋯ next to the selected chip in the strip): one step to the front or back, a copy, hide, lock in place, and o…
-- `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
+- `ElementStrip.tsx` – Draws the editor's layers in paint order and lets users select, reorder, and open them.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
 - `LayerMinis.tsx` – Small cards of Text / Stift / Sticker on the tablet (W1): a few live settings each, so the part that is not open can still be used.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
+- `LayerPopover.tsx` – Opens the quick layer actions next to the chip that was held in the editor.
 - `LayerTools.tsx` – "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or Sticker (one fixed height for all three).
 - `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
 - `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.

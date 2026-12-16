@@ -37,5 +37,8 @@ export function useEditHistory<T>(value: T, restore: (v: T) => void, enabled: bo
     canRedo: canRedo(h),
     undo: () => go(-1),
     redo: () => go(1),
+    checkpoint: () => {
+      if (enabled) setH((prev) => pushHistory(prev, key));
+    },
   };
 }

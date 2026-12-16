@@ -98,7 +98,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Auswahl, Schalter, Aufklapp-Knopf im Editor | `EditorButton` (eine Knopfform) | `src/components/ui` |
 | An/Aus in den Einstellungen | `SettingsSwitch` (Pille „An“ orange / „Aus“ weiß, kein kleiner Schalter); Seiten der Einstellungen über `SettingsHome` | `src/components/Settings` |
 | Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
-| Elemente auf dem Sticker | `ElementStrip` (× löscht, Kette und Schere daneben) | `EditorScreen/text` |
+| Elemente auf dem Sticker | `ElementStrip` in Zeichenreihenfolge, Ebenenmenü durch langes Drücken, × für Linien | `EditorScreen/text` |
 | Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
 | Farbe wählen | `ColorPanel` (7 eigene Felder, Pipette; Farbrad per langem Druck) | `src/components/EditorScreen` |
 | Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |

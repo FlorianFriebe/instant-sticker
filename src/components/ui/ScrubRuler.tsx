@@ -49,6 +49,10 @@ interface ScrubRulerProps {
    * with the value on its right, without caption, stop names or accessory.
    */
   compact?: boolean;
+  /** Track dimensions for constrained editor overlays. */
+  compactHeight?: number;
+  compactValueWidth?: number;
+  compactRadius?: number;
   /** Compact only: drawn in place of the value text (e.g. a dot as thick as the pen). */
   valueView?: (value: number) => React.ReactNode;
 }
@@ -97,10 +101,14 @@ export function ScrubRuler({
   accessory,
   accessibilityLabel,
   compact = false,
+  compactHeight,
+  compactValueWidth = COMPACT_VALUE_WIDTH,
+  compactRadius = Radii.control,
   valueView,
 }: ScrubRulerProps) {
   const { colors } = useTheme();
-  const ch = useControl().height;
+  const control = useControl();
+  const ch = compactHeight ?? control.height;
   const fadeId = `ruler-fade-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
   const [width, setWidth] = useState(0);
   const geometry = useMemo<RulerGeometry>(() => ({ min, max, step, pitch: PITCH }), [min, max, step]);
@@ -240,7 +248,7 @@ export function ScrubRuler({
     <GestureDetector gesture={gesture}>
       <View
         onLayout={onLayout}
-        style={compact ? [styles.track, { height: ch, backgroundColor: colors.control }] : styles.ruler}
+        style={compact ? [styles.track, { height: ch, borderRadius: compactRadius, backgroundColor: colors.control }] : styles.ruler}
         accessible
         accessibilityRole="adjustable"
         accessibilityLabel={accessibilityLabel}
@@ -330,7 +338,11 @@ export function ScrubRuler({
             {valueView(value)}
           </View>
         ) : (
-          <Text numberOfLines={1} style={[styles.compactValue, { color: colors.textPrimary }]}>
+          <Text numberOfLines={1} style={[
+            styles.compactValue,
+            compactHeight ? styles.smallCompactValue : null,
+            { width: compactValueWidth, color: colors.textPrimary },
+          ]}>
             {format(value)}
           </Text>
         )}
@@ -366,7 +378,8 @@ const styles = StyleSheet.create({
   track: { flex: 1, height: Control.height, borderRadius: Radii.control, overflow: 'hidden' },
   needleCompact: { top: COMPACT_NEEDLE_INSET, height: Control.height - 2 * COMPACT_NEEDLE_INSET },
   compactValueView: { width: COMPACT_VALUE_WIDTH, height: Control.height, alignItems: 'center', justifyContent: 'center' },
-  compactValue: { width: COMPACT_VALUE_WIDTH, textAlign: 'right', fontFamily: Fonts.bold, fontSize: FontSize.md },
+  compactValue: { textAlign: 'right', fontFamily: Fonts.bold, fontSize: FontSize.md },
+  smallCompactValue: { fontFamily: Fonts.semibold, fontSize: FontSize.body },
   needle: {
     position: 'absolute',
     left: '50%',

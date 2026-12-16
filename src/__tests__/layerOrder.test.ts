@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { COPY_OFFSET, duplicateLayer, moveLayer } from '../components/EditorScreen/text/layerOrder';
+import { COPY_OFFSET, duplicateLayer, moveLayer, moveLayerTo } from '../components/EditorScreen/text/layerOrder';
 import { nativeMemeText } from '../native/bridge/nativeStyle';
 import type { MemeTextItem } from '../types';
 
@@ -17,6 +17,12 @@ describe('layerOrder', () => {
   it('stays put at the ends', () => {
     expect(moveLayer(list, 'c', 1)).toBe(list);
     expect(moveLayer(list, 'a', -1)).toBe(list);
+  });
+
+  it('inserts a dragged layer at its destination and preserves the other layers', () => {
+    expect(moveLayerTo(list, 'b', 0).map((t) => t.id)).toEqual(['b', 'a', 'c']);
+    expect(moveLayerTo(list, 'a', 2).map((t) => t.id)).toEqual(['b', 'c', 'a']);
+    expect(moveLayerTo(list, 'b', 1)).toBe(list);
   });
 
   it('copies a layer just above it, moved and visible', () => {
