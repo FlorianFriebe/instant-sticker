@@ -21,7 +21,9 @@ Quelldateien enthält. Ältere Sicherungen lassen sich weiterhin öffnen. Beim T
 die ursprünglichen Bilder und Videos der Projekte nicht mitgegeben.
 Beim Kopieren in ein anderes Pack bekommt der Sticker eine eigene Kopie seines Projekts.
 Änderungen an dieser Kopie wirken sich nur auf den Sticker im Ziel-Pack aus.
-Im Element-Menü (⋯) kannst du unter **Maße** die Mitte, Breite, Höhe und den Winkel genau einstellen.
+Die Ebenenleiste zeigt die Zeichenreihenfolge von hinten nach vorn. Zieh am Griff einer Textebene oder direkt
+am Sticker, um die Reihenfolge zu ändern. Halte eine Ebene gedrückt, um sie zu kopieren,
+auszublenden, zu sperren oder ihre Deckkraft zu ändern. Unter **Genau anpassen** findest du Position, Größe und Winkel.
 Position und Größe stehen in Prozent des Zuschnitts. Bei geschlossener Kette bleibt das Seitenverhältnis erhalten.
 
 * **Tab „Erstellen“:** „+“ oben links (auch im Tab „Packs“ an derselben Stelle) fragt, was du erstellen willst: einen neuen Sticker aus Dateien, als reiner Text-Sticker (ohne Bild) oder aus der Zwischenablage, oder ein neues Pack (im Tab „Packs“ steht das Pack oben). Teilst du mehrere Bilder oder Videos auf einmal an die App, öffnet das erste im Editor, die anderen warten in der Aufnahmen-Inbox. Schnell-Schalter für den nativen **Sticker-Magnet-Modus**, **Aufnahmen-Inbox** (für gefangene Screenshots & Bildschirmaufnahmen) und deine komplette durchscrollbare **In-App Kamera-Roll** mit Filtern (`Alle`, `Screenshots`, `Videos & GIFs`, `Favoriten`).

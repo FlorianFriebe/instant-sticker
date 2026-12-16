@@ -1,6 +1,6 @@
 /** "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil. */
 import type React from 'react';
-import { Fonts, MemeFonts } from '../../../theme';
+import { Fonts, FontSize, MemeFonts } from '../../../theme';
 import type { MemeTextStyle } from '../../../types';
 import { EditorButton, ToolRow } from '../../ui';
 import { FONT_OPTIONS } from '../editorOptions';
@@ -21,7 +21,7 @@ const TOGGLE_LOOK: Record<ToggleKey, object> = {
   strike: { textDecorationLine: 'line-through' },
   caps: { fontFamily: Fonts.bold },
 };
-const FONT_LOOK = Object.fromEntries(FONT_OPTIONS.map((f) => [f.value, { fontFamily: MemeFonts[f.value] }]));
+const FONT_LOOK = Object.fromEntries(FONT_OPTIONS.map((f) => [f.value, { fontFamily: MemeFonts[f.value], fontSize: FontSize.xl }]));
 
 interface FontRowsProps {
   textStyle: MemeTextStyle;
@@ -39,7 +39,7 @@ export function FontRows({ textStyle, onChange, trailing, squareToggles = false 
         {FONT_OPTIONS.map((f) => (
           <EditorButton
             key={f.value}
-            label={f.label}
+            label="Aa"
             selected={textStyle.font === f.value}
             labelStyle={FONT_LOOK[f.value]}
             accessibilityLabel={`Schrift ${f.label}`}

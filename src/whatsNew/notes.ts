@@ -788,4 +788,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Beschädigte Sicherungen erkennt die App, bevor sie etwas ersetzt.',
     ],
   },
+  {
+    id: 106,
+    date: '2026-12-16',
+    items: ['Zieh Texte und Sticker in der Ebenenleiste nach vorn oder hinten.', 'Halte eine Ebene gedrückt, um ihre Einstellungen zu öffnen.'],
+  },
 ];

@@ -42,6 +42,7 @@ class MemeTextStyleTest {
     assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(null), 0f)
     assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(Float.NaN), 0f)
     assertEquals("serif", MemeTextStyle.normalizeFont("serif"))
+    assertEquals("rund", MemeTextStyle.normalizeFont("rund"))
     assertEquals("meme", MemeTextStyle.normalizeFont("comic"))
   }
 }
@@ -80,7 +81,11 @@ class MemeTextBoxTest {
   @Test
   fun singleLineIsCentredOnCentre() {
     // One line of size 50: block height 50, baseline sits 0.8 × 50 below the block top.
-    assertEquals(115f, MemeTextBox.firstBaseline(centerY = 100f, lineCount = 1, textSize = 50f, lineHeight = 56f), 0.001f)
+    assertEquals(
+      115f,
+      MemeTextBox.firstBaseline(centerY = 100f, lineCount = 1, textSize = 50f, lineHeight = 56f),
+      0.001f
+    )
   }
 
   @Test

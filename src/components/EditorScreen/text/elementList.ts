@@ -2,11 +2,11 @@
  * The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and
  * pen lines are on the sticker, in the order they were added. No React, so it is testable.
  */
-import type { MemeTextItem, PaintStroke } from '../../../types';
+import type { MemeFont, MemeTextItem, PaintStroke } from '../../../types';
 import type { LayerTab } from './LayerTools';
 
 export type CanvasElement =
-  | { kind: 'text'; id: string; label: string; num: number }
+  | { kind: 'text'; id: string; label: string; num: number; font?: MemeFont }
   | { kind: 'emoji'; id: string; label: string }
   | { kind: 'image'; id: string; uri: string }
   | { kind: 'line'; index: number; color: string };
@@ -33,7 +33,7 @@ export function buildElements(texts: MemeTextItem[], strokes: PaintStroke[]): Ca
   for (const t of texts) {
     if (t.image) out.push({ kind: 'image', id: t.id, uri: t.image });
     else if (isEmojiText(t.text)) out.push({ kind: 'emoji', id: t.id, label: t.text.trim() });
-    else out.push({ kind: 'text', id: t.id, label: chipLabel(t), num: ++num });
+    else out.push({ kind: 'text', id: t.id, label: chipLabel(t), num: ++num, ...(t.style.font !== 'meme' ? { font: t.style.font } : {}) });
   }
   strokes.forEach((s, index) => out.push({ kind: 'line', index, color: s.color }));
   return out;

@@ -224,6 +224,7 @@ export const FONT_OPTIONS: { label: string; value: MemeFont }[] = [
   { label: 'Klar', value: 'klar' },
   { label: 'Serif', value: 'serif' },
   { label: 'Hand', value: 'hand' },
+  { label: 'Rund', value: 'rund' },
 ];
 
 /** Classic meme look: white caps with a thick black outline. */
