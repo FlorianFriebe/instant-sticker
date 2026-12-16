@@ -19,6 +19,7 @@ object CacheJanitor {
       "oriented",
       "cutouts",
       "stills",
+      "crop_loupe_frames",
       "clipboard",
       "slideshow",
       "camera",

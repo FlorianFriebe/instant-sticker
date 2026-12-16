@@ -884,4 +884,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Im freien Zuschnitt rasten die Griffe an starken Bildkanten ein.'],
   },
+  {
+    id: 123,
+    date: '2026-12-16',
+    items: ['Tippe doppelt auf einen Zuschnittgriff, um beim Ziehen die Lupe zu nutzen.'],
+  },
 ];
