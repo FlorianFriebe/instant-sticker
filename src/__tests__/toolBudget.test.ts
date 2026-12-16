@@ -7,6 +7,7 @@ import {
   LAYER_STACKS,
   panelHeight,
   stackHeight,
+  STICKER_EMPTY_STACK,
 } from '../components/EditorScreen/toolBudget';
 
 describe('toolBudget', () => {
@@ -34,6 +35,11 @@ describe('toolBudget', () => {
       else expect(t.stack).not.toBeNull();
     }
     expect(GRID_TABS.map((t) => t.tab)).toContain('Text');
+  });
+
+  it('fits four emoji rows into Sticker while the strip is hidden (#279)', () => {
+    expect(panelHeight(STICKER_EMPTY_STACK)).toBeLessThanOrEqual(EditorLayout.toolsHeight);
+    expect(STICKER_EMPTY_STACK.rows[0]).toBeGreaterThan(LAYER_STACKS.sticker.rows[1]!);
   });
 
   it('puts the layer card on the grid too', () => {

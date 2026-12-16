@@ -171,7 +171,8 @@ export const TileLayout = {
 export const StickerGridLayout = {
   /** Narrowest emoji cell: 9 columns on a 358-wide phone. */
   minCell: 38,
-  rowHeight: 42,
+  /** 3 rows under the element strip fill the grid exactly (#279: 4 rows when the strip is hidden). */
+  rowHeight: 41,
   emoji: 26,
   /** Source and lens buttons of the bottom bar. */
   barButton: 30,

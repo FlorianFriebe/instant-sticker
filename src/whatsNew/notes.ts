@@ -855,4 +855,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Der Text-Tab sitzt genau im Raster und füllt die Höhe ganz aus.',
     ],
   },
+  {
+    id: 118,
+    date: '2026-12-16',
+    items: ['Sticker: Solange noch nichts aufgeklebt ist, siehst du vier Reihen Emojis.'],
+  },
 ];

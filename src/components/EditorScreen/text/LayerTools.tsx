@@ -5,7 +5,7 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Control } from '../../../theme';
+import { Control, ToolGrid } from '../../../theme';
 import { useToolCards } from '../../ui/controlSize';
 import { LayerCards } from './LayerCards';
 
@@ -16,6 +16,8 @@ interface LayerToolsProps {
   tab: LayerTab;
   /** `ElementStrip`: shown in all three sub-tabs. */
   strip: React.ReactNode;
+  /** K1 (#279): false hides the strip (Sticker with nothing on the sticker yet), the grid gets its room. */
+  showStrip?: boolean;
   text: React.ReactNode;
   pen: React.ReactNode;
   sticker: React.ReactNode;
@@ -27,7 +29,7 @@ interface LayerToolsProps {
   };
 }
 
-export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, text, pen, sticker, cards }) => {
+export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, showStrip = true, text, pen, sticker, cards }) => {
   const asCards = useToolCards();
   if (asCards && cards) {
     return (
@@ -42,7 +44,7 @@ export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, text, pen, s
   }
   return (
     <View style={styles.stack}>
-      {strip}
+      {showStrip ? strip : null}
       {/* All three bodies lie on top of each other in the fixed tab height; the emoji and
           picture grids of "Sticker" fill the rest and scroll inside it. */}
       <View style={styles.bodies}>
@@ -51,7 +53,7 @@ export const LayerTools: React.FC<LayerToolsProps> = ({ tab, strip, text, pen, s
           return (
             <View
               key={key}
-              style={[styles.body, i > 0 ? styles.overlap : null, on ? null : styles.hidden]}
+              style={[styles.body, key === 'sticker' ? styles.stickerBody : null, i > 0 ? styles.overlap : null, on ? null : styles.hidden]}
               pointerEvents={on ? 'auto' : 'none'}
               importantForAccessibility={on ? 'auto' : 'no-hide-descendants'}
               accessibilityElementsHidden={!on}
@@ -69,6 +71,8 @@ const styles = StyleSheet.create({
   stack: { flex: 1, gap: Control.rowGap },
   bodies: { flex: 1, flexDirection: 'row' },
   body: { width: '100%' },
+  // The bar under the emoji grid ends on the grid's bottom line like every other tab.
+  stickerBody: { paddingBottom: ToolGrid.bottom },
   overlap: { marginLeft: '-100%' },
   hidden: { opacity: 0 },
 });

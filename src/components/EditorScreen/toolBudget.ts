@@ -42,6 +42,12 @@ export const LAYER_STACKS: Record<'text' | 'pen' | 'sticker', ToolStack> = {
   },
 };
 
+/** K1 (#279): Sticker while nothing is on the sticker: no strip, four emoji rows, hairline, bar. */
+export const STICKER_EMPTY_STACK: ToolStack = {
+  rows: [StickerGridLayout.rowHeight * 4, 1, row],
+  gap: Control.gap,
+};
+
 /** Layer card (long press on a chip): room on top + header, two button rows, two rows of number fields. */
 export const LAYER_CARD_STACK: ToolStack = {
   rows: [LayerLayout.cardTop + Control.chipHeight, row, row, row, row],
@@ -56,7 +62,7 @@ export const LAYER_CARD_STACK: ToolStack = {
 export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | null }[] = [
   { tab: 'Text', stack: LAYER_STACKS.text, issue: null },
   { tab: 'Stift', stack: LAYER_STACKS.pen, issue: 278 },
-  { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: 279 },
+  { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: null },
   { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: null, issue: 273 },
   { tab: 'Look (Filter, Licht)', stack: null, issue: 281 },
   { tab: 'Freistellen (Auswahl, Rand)', stack: null, issue: 282 },
