@@ -65,7 +65,7 @@ const designRules = {
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'tools/design-ref/**'],
   },
   {
     files: ['src/**/*.{ts,tsx}', 'App.tsx'],

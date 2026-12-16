@@ -269,3 +269,15 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 
 - UI-Texte Deutsch, kurz, ohne Fachbegriffe. Code und Kommentare Englisch.
 - Ehrlich beschriften, was passiert (z. B. „Als Bilder in einen Chat“, wenn Sticker als Bilder ankommen).
+
+## 7 · Neue Entwürfe
+
+Jeder Vorschlag für ein Design-Board startet vom **echten Stand der App**, nicht von alten Entwürfen:
+
+1. Den betroffenen Bildschirm mit `tools/design-ref/` aus dem aktuellen `main` rendern (Ist).
+2. Ist schon etwas gebaut (Branch, PR), denselben Bildschirm auch davon rendern (Variante A).
+3. Neue Varianten auf diesen Screenshots zeichnen; nur der neue Teil wird gezeichnet, mit den Tokens und
+   Bausteinen aus diesem Dokument.
+4. Board-Reihe: Ist · A · B · C · D, dazu eine Handy-Ansicht zum Durchwischen.
+
+Ablauf und Befehle: [`tools/design-ref/README.md`](../tools/design-ref/README.md).

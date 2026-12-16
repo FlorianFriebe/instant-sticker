@@ -15,6 +15,7 @@
     "metro.config.js",
     "jest.setup.js",
     "android",
-    "ios"
+    "ios",
+    "tools/design-ref"
   ]
 }
