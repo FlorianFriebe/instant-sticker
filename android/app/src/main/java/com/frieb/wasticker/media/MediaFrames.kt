@@ -305,7 +305,7 @@ object MediaFrames {
     }
   }
 
-  fun decodeOrientedBitmap(context: Context, uri: Uri): Bitmap? {
+  fun decodeOrientedBitmap(context: Context, uri: Uri, maxDimension: Int = 2048): Bitmap? {
     val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     context.contentResolver.openInputStream(uri)?.use {
       BitmapFactory.decodeStream(it, null, boundsOpts)
@@ -315,7 +315,7 @@ object MediaFrames {
     if (rawW <= 0 || rawH <= 0) return null
 
     var sampleSize = 1
-    while (max(rawW / sampleSize, rawH / sampleSize) > 2048) {
+    while (max(rawW / sampleSize, rawH / sampleSize) > maxDimension) {
       sampleSize *= 2
     }
 

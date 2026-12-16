@@ -869,4 +869,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Wähle Frames in der größeren Zeitleiste. Die Farblinie zeigt die flüssige Länge.',
     ],
   },
+  {
+    id: 120,
+    date: '2026-12-16',
+    items: ['Der automatische Zuschnitt prüft die Kanten und entfernt einfarbige Ränder.'],
+  },
 ];
