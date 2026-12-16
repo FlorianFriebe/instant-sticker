@@ -112,7 +112,9 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   ein neuer Sticker startet, steht in den Einstellungen (`useCornerStart`).
 - **Mein Stil** (`MyStyle/MyStyleEditor.tsx`) nutzt genau diese Bausteine: jeder Stil-Teil (`StylePart`) hat dort
   seinen Regler; ein neuer Teil braucht Eintrag in `myStyle.ts`, Regler im Editor und Wirkung in `stylePreviewMath.ts`.
-- **Vorlage:** die „(Ist)“-Artboards im Design-File zeigen den Stand der App; neue Varianten daneben.
+- **Vorlage:** jede Design-Runde beginnt mit dem echten Stand: `tools/design-ref/` rendert die App aus dem Code
+  (Ist, und Variante A von einem schon gebauten Branch); neue Varianten werden auf diesen Screenshots gezeichnet,
+  nie auf alten Entwürfen. Ablauf in [`tools/design-ref/README.md`](tools/design-ref/README.md).
 
 ### Bewegung und Haptik
 - Welche Bewegung ein Moment bekommt (Tippen, Dialog, Seite, Leiste, Laden …), steht **nur** in der Tabelle

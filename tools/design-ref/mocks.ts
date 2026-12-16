@@ -1,0 +1,74 @@
+/** fake native modules so the real UI renders in a browser. */
+import { NativeModules } from 'react-native';
+
+const q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
+const M = '/mock/';
+const now = Date.now();
+const sticker = (i: number, emojis = ['😂']) => ({
+  fileName: `s${i}.webp`, fileUri: `${M}st${i % 24}.png`, stillUri: `${M}st${i % 24}.png`,
+  emojis, isPlaceholder: false, sizeBytes: 40000, createdAt: now - i * 3600e3,
+});
+const pack = (id: string, name: string, n: number, off: number, animated = false, added = true, synced = true) => ({
+  identifier: id, name, animated, imageDataVersion: synced ? '1' : '2', addedToWhatsApp: added,
+  realStickerCount: n, totalStickerCount: Math.max(n, 3), trayUri: `${M}st${off % 24}.png`,
+  stickers: Array.from({ length: n }, (_, k) => sticker(off + k)),
+});
+const packsEmpty = q.get('empty') === '1';
+const PACKS = packsEmpty ? [] : [
+  pack('p1', 'Lieblinge', 18, 0, false, true),
+  pack('p2', 'Arbeit 😅', 30, 3, false, true),
+  pack('p3', 'Memes', 7, 9, true, false),
+  pack('p4', 'Familie', 4, 14, false, true),
+  pack('p5', 'Reaktionen', 12, 5, true, true),
+];
+const gallery = Array.from({ length: 30 }, (_, i) => ({
+  id: `g${i}`, uri: i % 7 === 3 ? `${M}v.mp4` : `${M}g${i}.jpg`, kind: i % 7 === 3 ? 'video' : i % 9 === 5 ? 'gif' : 'static',
+  width: 540, height: 1100, durationMs: i % 7 === 3 ? 8000 : i % 9 === 5 ? 2400 : 0,
+  dateAddedSec: Math.floor(now / 1000) - i * 40000, isFavorite: i % 5 === 0,
+  mimeType: 'image/jpeg', displayName: `Screenshot_${i}.jpg`,
+}));
+const values: Record<string, string | null> = { 'whatsNew.seenId': '9999' };
+const P = <T,>(v: T) => Promise.resolve(v);
+const media = (i = 0) => ({ uri: `${M}g${i}.jpg`, kind: 'static', width: 540, height: 1100, durationMs: 0, mimeType: 'image/jpeg' });
+
+const impl: Record<string, (...a: any[]) => any> = {
+  getInitialSharedMedia: () => P(null), clearSharedMedia: () => P(true), takeSharedMediaError: () => P(null),
+  getLatestGalleryMedia: () => P(media(0)),
+  getGalleryMediaPage: (_f: string, _s: boolean, limit: number, offset: number) =>
+    P({ items: q.get('nogallery') === '1' ? [] : gallery.slice(offset, offset + limit), hasMore: false }),
+  getGalleryThumbnails: (uris: string[]) => P(uris.map((u) => (u.endsWith('.mp4') ? `${M}g3.jpg` : u))),
+  detectSmartCrop: () => P({ x: 0.08, y: 0.3, width: 0.84, height: 0.41, detectedTikTokSheet: false }),
+  detectCropAtPoint: () => P(null), detectLoop: () => P(null),
+  getCapturedInbox: () => P(q.get('inbox') === '1' ? [media(1), media(2), media(4)] : []),
+  removeCapturedItem: () => P(true), clearCapturedInbox: () => P(true),
+  getOverlaySettings: () => P({ autoOpenEnabled: true }), updateOverlaySettings: () => P(true),
+  getAppearanceMode: () => P(q.get('theme') ?? 'light'), setAppearanceMode: () => P(true),
+  saveEditorDraft: () => P(undefined), loadEditorDraft: () => P(null),
+  getAppVersion: () => P({ name: q.get('update') === '1' ? '2.1.140' : '2.1.203', code: q.get('update') === '1' ? 140 : 203, fromStore: false }),
+  getScreenshotApps: () => P(['WhatsApp', 'Instagram', 'TikTok']),
+  getLaunchableApps: () => P([{ label: 'WhatsApp', packageName: 'com.whatsapp', iconUri: null }]),
+  getStorageUsage: () => P({ packsBytes: 48e6, cacheBytes: 12e6 }), clearCache: () => P(0),
+  isOnboardingDone: () => P(q.get('onboarding') !== '1'), setOnboardingDone: () => P(true),
+  getAppValue: (k: string) => P(values[k] ?? null), setAppValue: (k: string, v: string | null) => { values[k] = v; return P(true); },
+  isHapticsEnabled: () => P(true), setHapticsEnabled: () => P(true), haptic: () => undefined, setBackGestureGuard: () => undefined,
+  getPacks: () => P(PACKS), getTrash: () => P([]),
+  isWatcherRunning: () => P(q.get('magnet') !== '0'), setWatcherRunning: (v: boolean) => P(v),
+  isQuickTileAdded: () => P(false), isWhatsAppInstalled: () => P(true),
+  getShareTargets: () => P(['whatsapp', 'telegram']), consumePendingTab: () => P(null), getIncomingPack: () => P(null),
+  inspectMedia: (u: string) => P(u.endsWith('.mp4') ? { uri: u, kind: 'video', width: 540, height: 1100, durationMs: 8000, mimeType: 'video/mp4' } : media(0)), pickMedia: () => P(media(3)), createTextCanvas: () => P(media(0)),
+  findDuplicateStickers: () => P([['p1/s3.webp', 'p2/s3.webp'], ['p1/s5.webp', 'p5/s5.webp', 'p2/s5.webp'], ['p1/s14.webp', 'p4/s14.webp']]),
+  getFrameStrip: (_u: string, _k: string, a: number, b: number) => P(Array.from({ length: 24 }, (_, k) => ({ atMs: a + ((b - a) * k) / 24, uri: `${M}g${[3, 10, 17, 24][Math.floor(k / 6)]}.jpg` }))),
+  getTimelineThumbnails: (_u: string, _k: string, n: number) => P(Array.from({ length: n }, (_, k) => `${M}g${[3, 10, 17, 24][Math.floor((k * 4) / n)]}.jpg`)),
+  renderStickerPreview: () => P({ frames: [`${M}st0.png`], frameDurationMs: 100 }), prepareSticker: () => P(true),
+  createAndAddSticker: () => new Promise((r) => setTimeout(() => r({ packIdentifier: 'p1', packName: 'Lieblinge', animated: false, stickerFileName: 's0.webp', stickerUri: `${M}st0.png`, sizeBytes: 40000, frameCount: 1, needsWhatsAppActivation: false, whatsAppPromptLaunched: false }), Number(q.get('slow') || 300))),
+  layoutMemeText: (o: { text?: string }) => P({ fontRatio: 0.13, lines: String(o.text ?? '').split('\n') }),
+  sampleColor: () => P('#FF6117'), requestMediaPermissions: () => P(true),
+};
+const proxy = new Proxy(impl, {
+  get: (t, k: string) => t[k] ?? ((..._a: unknown[]) => P(null)),
+});
+NativeModules.WaStickerModule = proxy;
+NativeModules.DriveSyncModule = { status: () => P({ enabled: q.get('drive') === '1', account: q.get('drive') === '1' ? 'flori@example.com' : null, lastSync: now - 3600e3, wifiOnly: true }), connect: () => P(null), disconnect: () => P(null), syncNow: () => P(null), setWifiOnly: () => P(null) };
+NativeModules.CrashLogModule = { recordJsError: () => P(true), getStatus: () => P({ count: 0, unseen: false }), markSeen: () => P(true), clear: () => P(true), share: () => P(true) };
+NativeModules.PackBackupModule = new Proxy({}, { get: () => () => P(null) });
+(globalThis as any).__mockValues = values;
