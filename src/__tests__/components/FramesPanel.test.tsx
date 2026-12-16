@@ -13,6 +13,7 @@ async function show(drops: number[] = []) {
   const onSetFactor = jest.fn<(selection: number[], factor: FrameDurationFactor) => void>();
   const onShow = jest.fn<Toggle>();
   const onMakeStill = jest.fn<Toggle>();
+  const onStatus = jest.fn<(status: string | null) => void>();
   await render(
     <GestureHandlerRootView>
       <ThemeProvider>
@@ -26,11 +27,12 @@ async function show(drops: number[] = []) {
           onMakeStill={onMakeStill}
           stillFrameMs={160}
           stillBusy={false}
+          onStatus={onStatus}
         />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
-  return { onToggleDrop, onSetFactor, onShow, onMakeStill };
+  return { onToggleDrop, onSetFactor, onShow, onMakeStill, onStatus };
 }
 
 describe('FramesPanel', () => {
@@ -53,6 +55,15 @@ describe('FramesPanel', () => {
     await fireEvent.press(screen.getByLabelText('Als Standbild'));
     expect(onMakeStill).toHaveBeenCalledWith(80);
     expect(screen.getByRole('button', { name: 'Frame 3, weg, Standbild' })).toBeTruthy();
+  });
+
+  it('reports the chosen frame for the time line', async () => {
+    const { onStatus } = await show();
+    expect(onStatus).toHaveBeenLastCalledWith('Frame 1 von 3');
+    await fireEvent.press(screen.getByRole('button', { name: 'Frame 2' }));
+    expect(onStatus).toHaveBeenLastCalledWith('Frame 2 von 3');
+    await fireEvent(screen.getByRole('button', { name: 'Frame 3, Standbild' }), 'longPress');
+    expect(onStatus).toHaveBeenLastCalledWith('2 Frames gewählt');
   });
 
   it('says when frames are loading', async () => {

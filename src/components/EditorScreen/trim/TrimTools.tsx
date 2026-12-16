@@ -41,6 +41,8 @@ interface TrimToolsProps {
   onPark: (ms: number | null) => void;
   /** "Frames": the frame strip (FramesPanel), built by the caller. */
   framesPanel: React.ReactNode;
+  /** "Frames": the chosen frame ("Frame 2 von 24"), shown in the time line instead of the length. */
+  frameStatus?: string | null;
 }
 
 const ICON = 15;
@@ -79,6 +81,8 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
 
   const parked = p.parkedMs;
   const [range, length] = rangeLabel(p.trimStartMs, p.trimEndMs).split(' · ');
+  // Only phones show one sub-tab at a time; there the chosen frame replaces the length.
+  const frameText = !stacked && !cards && p.tab === 'frames' ? p.frameStatus : null;
   const timeline = showStrip ? (
     <View style={styles.timeline}>
       <View style={styles.timelineRow}>
@@ -107,8 +111,13 @@ export const TrimTools: React.FC<TrimToolsProps> = (p) => {
       </View>
       {!p.fine ? (
         <View style={[styles.timelineRow, styles.timeLine]}>
-          <Text style={[styles.range, { color: colors.textPrimary }]} numberOfLines={1}>
-            {range}<Text style={{ color: colors.textSecondary }}>{` · ${length}`}</Text>
+          <Text style={[styles.range, { color: colors.textPrimary }]} numberOfLines={1} accessibilityLiveRegion={frameText ? 'polite' : 'none'}>
+            {range}
+            {frameText ? (
+              <Text style={{ color: colors.accent }}>{` · ${frameText}`}</Text>
+            ) : (
+              <Text style={{ color: colors.textSecondary }}>{` · ${length}`}</Text>
+            )}
           </Text>
           <SmoothnessBadge startMs={p.trimStartMs} endMs={p.trimEndMs} speed={p.speedMultiplier} playback={p.playback} />
         </View>

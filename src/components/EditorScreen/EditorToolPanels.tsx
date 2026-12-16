@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { LoadedMedia } from '../../types';
 import { CropTools } from './crop/CropTools';
 import { CutoutTools } from './cutout/CutoutTools';
@@ -24,6 +25,7 @@ interface EditorToolPanelsProps {
 export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolPanelsProps) {
   const art = s.art;
   const cornerOwn = useCornerOwn();
+  const [frameStatus, setFrameStatus] = useState<string | null>(null);
   return (
     <>
       {s.mode === 'crop' && (
@@ -112,7 +114,8 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onFineChange={s.setTrimFine}
           parkedMs={s.parkedMs}
           onPark={s.setParkedMs}
-          framesPanel={<TrimFrames s={s} media={media} />}
+          framesPanel={<TrimFrames s={s} media={media} onStatus={setFrameStatus} />}
+          frameStatus={frameStatus}
         />
       )}
     </>
@@ -120,7 +123,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
 }
 
 /** "Trimmen → Frames": reads the frames while that tab is open; a chosen frame parks the video there. */
-function TrimFrames({ s, media }: { s: EditorSettings; media: LoadedMedia }) {
+function TrimFrames({ s, media, onStatus }: { s: EditorSettings; media: LoadedMedia; onStatus: (status: string | null) => void }) {
   // Without sub-tabs (tablet) the frames are always on screen.
   const stacked = useStackedTabs();
   const cards = useToolCards();
@@ -137,6 +140,7 @@ function TrimFrames({ s, media }: { s: EditorSettings; media: LoadedMedia }) {
       onMakeStill={s.makeStill}
       stillBusy={s.orienting}
       stillFrameMs={s.stillFrameMs}
+      onStatus={onStatus}
     />
   );
 }

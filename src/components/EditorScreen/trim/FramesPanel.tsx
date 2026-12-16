@@ -1,5 +1,5 @@
 /** Selects, trims, and retimes individual animation frames within the editor's fixed tools area. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Star, Trash, X } from '../../../icons';
 import { haptic, PressableScale } from '../../../motion';
@@ -8,7 +8,7 @@ import { Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 import type { FrameDurationEdit, FrameDurationFactor, StripFrame } from '../../../types';
 import { EditorButton, ToolRow } from '../../ui';
 import { Text } from '../../ui/Text';
-import { changeFrameDrops } from './frameEditMath';
+import { changeFrameDrops, frameStatus } from './frameEditMath';
 
 interface FramesPanelProps {
   frames: StripFrame[] | null;
@@ -20,6 +20,8 @@ interface FramesPanelProps {
   onMakeStill: (atMs: number) => void;
   stillFrameMs?: number;
   stillBusy: boolean;
+  /** Which frame is chosen ("Frame 2 von 24"), shown in the time line by `TrimTools`; null while none are loaded. */
+  onStatus?: (status: string | null) => void;
 }
 
 const durations = [
@@ -30,11 +32,19 @@ const durations = [
 ] as const;
 
 export function FramesPanel({
-  frames, drops, factors, onToggleDrop, onSetFactor, onShow, onMakeStill, stillFrameMs, stillBusy,
+  frames, drops, factors, onToggleDrop, onSetFactor, onShow, onMakeStill, stillFrameMs, stillBusy, onStatus,
 }: FramesPanelProps) {
   const { colors } = useTheme();
   const [picked, setPicked] = useState<number[]>([]);
   const [multi, setMulti] = useState(false);
+  const times = frames?.map(({ atMs }) => atMs) ?? [];
+  const known = picked.filter((atMs) => times.includes(atMs));
+  const shown = known.length ? known : multi || !times.length ? [] : [times[0]!];
+  const status = times.length ? frameStatus(times, shown, drops) : null;
+  useEffect(() => {
+    onStatus?.(status);
+  }, [onStatus, status]);
+  useEffect(() => () => onStatus?.(null), [onStatus]);
 
   if (!frames?.length) {
     return (
@@ -46,9 +56,6 @@ export function FramesPanel({
     );
   }
 
-  const times = frames.map(({ atMs }) => atMs);
-  const known = picked.filter((atMs) => times.includes(atMs));
-  const shown = known.length ? known : multi ? [] : [times[0]!];
   const current = shown.at(-1);
   const durationFor = (atMs: number) => factors.find((edit) => edit.atMs === atMs)?.factor ?? 1;
   const allDropped = shown.length > 0 && shown.every((atMs) => drops.includes(atMs));
