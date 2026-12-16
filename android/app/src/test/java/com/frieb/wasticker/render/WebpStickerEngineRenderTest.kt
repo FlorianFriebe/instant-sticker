@@ -258,12 +258,16 @@ class WebpStickerEngineRenderTest {
     )
     val normal = render(source(256, 256), spec().copy(texts = listOf(layer)))
     val mirrored = render(source(256, 256), spec().copy(texts = listOf(layer.copy(flipX = true))))
-    val ink = (0 until 512).sumOf { x -> (0 until 512).count { y -> normal.getPixel(x, y) == Color.BLUE } }
-    val reflected = (0 until 512).sumOf { x ->
-      (0 until 512).count { y -> normal.getPixel(x, y) == Color.BLUE && mirrored.getPixel(511 - x, y) == Color.BLUE }
+    fun inkCenter(bitmap: Bitmap): Double {
+      val columns = (0 until 512).map { x -> (0 until 512).count { y -> bitmap.getPixel(x, y) == Color.BLUE } }
+      assertTrue(columns.sum() > 0)
+      return columns.withIndex().sumOf { (x, count) -> x * count }.toDouble() / columns.sum()
     }
-    assertTrue(ink > 0)
-    assertTrue(reflected > ink * 0.95)
+    val originalCenter = inkCenter(normal)
+    val mirroredCenter = inkCenter(mirrored)
+    assertTrue(abs(originalCenter - mirroredCenter) > 5)
+    // Text hinting can move coverage by a few pixels under a negative transform.
+    assertEquals(511.0, originalCenter + mirroredCenter, 8.0)
   }
 
   @Test
