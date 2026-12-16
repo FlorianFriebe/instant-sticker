@@ -99,9 +99,11 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   Strich nur die Pipette (Farbe aus dem Bild, Lupe auf dem Canvas; die genommene Farbe zeigt sich im Pipetten-Feld). Feste Felder nur mit
   `swatches` (z. B. Mein Stil). Eckig (`Radii.swatch`), gewählt = Ring in `colors.selection`.
   Text- und Konturfarbe sind Aufklapp-Knöpfe nebeneinander; das Feld klappt darunter auf.
-- **Elemente auf dem Sticker:** `ElementStrip` (Texte, Emoji-Sticker, jede Linie) steht in Text, Stift und Sticker;
-  das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis) und die Schere
-  (`MemeTextItem.clip`: an der Bildkante samt Rundung abschneiden; neu = ganz, darf in die freie Sticker-Fläche ragen).
+- **Elemente auf dem Sticker:** `ElementStrip` (Texte, Emoji-Sticker, jede Linie) steht in Text, Stift und Sticker und ist
+  zugleich die Ebenen-Liste: Bild-Kachel, dann Texte und Sticker in Zeichen-Reihenfolge (links hinten), feste Breite,
+  langer Text läuft aus. Am Griff ⠿ in der Pill ziehen = Reihenfolge; lange drücken = `ElementPopover` (Kopie, Ausblenden,
+  Sperren, Löschen, Genau anpassen, Seitenverhältnis und Schere als ganze Reihe an/aus, Deckkraft). Die Schere ist
+  `MemeTextItem.clip` (an der Bildkante samt Rundung abschneiden; neu = ganz). Nur die gewählte Linie hat ein ×.
 - **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`), „Kontur“ (`RingIcon`) und „Schere“ (`ScissorIcon`) aus `ToolIcons.tsx`.
 - **Höhe:** der Werkzeugbereich ist bei jedem Tab **genau** `EditorLayout.toolsHeight` hoch (so hoch wie „Text“),
   damit beim Tab-Wechsel nichts springt. Alles muss hineinpassen; nur die Emoji- und Bilderliste unter „Sticker“

@@ -1,6 +1,6 @@
 /**
- * Element menu of a text or sticker on the canvas (⋯ next to the selected chip in the strip):
- * one step to the front or back, a copy, hide, lock in place, and opacity.
+ * "Genau anpassen" of a text or sticker (from the element menu at its chip): copy, hide,
+ * lock in place, opacity and exact position, size and angle.
  */
 import { useState } from 'react';
 import { StyleSheet } from 'react-native';
@@ -15,12 +15,8 @@ import { ELEMENT_ANGLE_RULER, ELEMENT_POSITION_RULER, ELEMENT_SIZE_RULER, OPACIT
 interface ElementMenuSheetProps {
   /** The element the menu is open for; null = closed. */
   item: MemeTextItem | null;
-  /** Its place in the drawing order: first = at the back, last = at the front. */
-  isBack: boolean;
-  isFront: boolean;
   canCopy: boolean;
   onClose: () => void;
-  onMove: (dir: -1 | 1) => void;
   onCopy: () => void;
   onChange: (change: Pick<MemeTextItem, 'hidden' | 'pinned' | 'opacity'>) => void;
   onChangeBox: (box: MemeTextBox) => void;
@@ -30,11 +26,8 @@ const percent = (v: number) => `${Math.round(v)} %`;
 
 export function ElementMenuSheet({
   item,
-  isBack,
-  isFront,
   canCopy,
   onClose,
-  onMove,
   onCopy,
   onChange,
   onChangeBox,
@@ -49,10 +42,6 @@ export function ElementMenuSheet({
             {item.image ? 'Bild-Sticker' : item.text.trim() || 'Text'}
           </Text>
           <ToolRows>
-            <ToolRow label="Ebene">
-              <EditorButton label="Nach hinten" disabled={isBack} onPress={() => onMove(-1)} />
-              <EditorButton label="Nach vorn" disabled={isFront} onPress={() => onMove(1)} />
-            </ToolRow>
             <ToolRow label="Element">
               <EditorButton
                 label="Kopie"

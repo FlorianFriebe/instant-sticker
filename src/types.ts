@@ -7,8 +7,8 @@ export type Playback = 'loop' | 'bounce' | 'once';
 /** 'custom' uses `StickerStyleConfig.borderColor`. */
 export type BorderStyle = 'none' | 'white' | 'black' | 'custom';
 
-/** Meme text fonts: Oswald, Inter, Lora, Kalam (see android/app/src/main/assets/fonts). */
-export type MemeFont = 'meme' | 'klar' | 'serif' | 'hand';
+/** Meme text fonts: Oswald, Inter, Lora, Kalam, Nunito (see android/app/src/main/assets/fonts). */
+export type MemeFont = 'meme' | 'klar' | 'serif' | 'hand' | 'rund';
 
 /** Look of the meme text; colours are "#RRGGBB". */
 export interface MemeTextStyle {

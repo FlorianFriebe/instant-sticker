@@ -1,19 +1,23 @@
 /**
- * Strip of everything on the sticker (texts, emoji stickers, every pen line), shown in
- * Text, Stift and Sticker. Tap selects (and switches to the element's sub-tab), × deletes;
- * next to a selected text or sticker sit the chain, the scissor (cut at the picture's edge) and
- * ⋯ for the element menu.
+ * Strip of everything on the sticker, shown in Text, Stift and Sticker; it is also the layer list:
+ * texts and stickers stand in drawing order (left = back, right = front) behind a tile for the
+ * picture. Tap selects, the grip ⠿ inside a chip drags it to another place, a long press opens the
+ * element menu. Pen lines follow at the end; the selected line has an × to delete it.
  */
-import React from 'react';
-import { Image, ScrollView, StyleSheet, View } from 'react-native';
-import { DotsThree, LinkSimple, LinkSimpleBreak, Plus, Scribble, X } from '../../../icons';
-import { PressableScale } from '../../../motion';
+import { useRef, useState } from 'react';
+import { ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useSharedValue } from 'react-native-reanimated';
+import { Lock, Plus, Scribble, X } from '../../../icons';
+import { PressableScale, type WindowRect } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, MemeFonts, Radii, Space } from '../../../theme';
-import { EditorButton } from '../../ui';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
+import type { MemeFont } from '../../../types';
 import { Text } from '../../ui/Text';
-import { ScissorIcon } from '../ToolIcons';
 import type { CanvasElement } from './elementList';
+import { elementName, LayerChip, type DragState, type LayerElement } from './ElementChip';
+import { CHIP_GAP } from './stripDrag';
+
+const isLayer = (el: CanvasElement): el is LayerElement => el.kind !== 'line';
 
 interface ElementStripProps {
   elements: CanvasElement[];
@@ -22,131 +26,120 @@ interface ElementStripProps {
   /** Selected pen line. */
   selectedLine: number | null;
   onSelect: (el: CanvasElement) => void;
+  /** × of the selected pen line. */
   onRemove: (el: CanvasElement) => void;
-  /** Chain of the selected text or emoji: closed = it only grows evenly. */
-  locked: boolean;
-  onToggleLock: () => void;
-  /** Scissor of the selected text or emoji: on = cut off at the picture's edge. */
-  clipped: boolean;
-  onToggleClip: () => void;
-  /** ⋯ of the selected text or sticker: the element menu (front/back, copy, hide, lock, opacity). */
-  onMenu?: () => void;
+  /** Grip dragged: layer `id` goes to drawing place `to` (0 = back). */
+  onReorder?: (id: string, to: number) => void;
+  /** Long press on a text or sticker: the element menu, opened at the chip. */
+  onMenu?: (el: CanvasElement, at: WindowRect | null) => void;
+  /** Font of each text, so its chip shows the words in it. */
+  fontOf?: (id: string) => MemeFont | undefined;
   /** "+" at the end (Text: a new text); none = no button. */
   onAdd?: () => void;
   addLabel?: string;
 }
 
-const LABEL_MAX = 92;
 const LINE_ICON = 18;
 const X_SIZE = 20;
 
-/** Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×. */
 export function ElementStrip({
   elements,
   selectedId,
   selectedLine,
   onSelect,
   onRemove,
-  locked,
-  onToggleLock,
-  clipped,
-  onToggleClip,
+  onReorder,
   onMenu,
+  fontOf,
   addLabel,
   onAdd,
 }: ElementStripProps) {
   const { colors } = useTheme();
-  const isSel = (el: CanvasElement) => (el.kind === 'line' ? el.index === selectedLine : el.id === selectedId);
+  const layers = elements.filter(isLayer);
+  const lines = elements.filter((el): el is Extract<CanvasElement, { kind: 'line' }> => el.kind === 'line');
   const empty = elements.length === 0;
+  const [dragging, setDragging] = useState(false);
+  const drag: DragState = {
+    from: useSharedValue(-1),
+    to: useSharedValue(-1),
+    dx: useSharedValue(0),
+    lefts: useSharedValue<number[]>([]),
+    widths: useSharedValue<number[]>([]),
+  };
+  const boxes = useRef<{ x: number; width: number }[]>([]);
+  const measured = (i: number, e: LayoutChangeEvent) => {
+    boxes.current[i] = { x: e.nativeEvent.layout.x, width: e.nativeEvent.layout.width };
+    const list = boxes.current.slice(0, layers.length);
+    drag.lefts.set(list.map((b) => b?.x ?? 0));
+    drag.widths.set(list.map((b) => b?.width ?? 0));
+  };
 
   return (
     <ScrollView
       horizontal
       // Only as tall as its chips: a ScrollView grows by default and took half the tab.
       style={styles.strip}
+      scrollEnabled={!dragging}
       showsHorizontalScrollIndicator={false}
       contentContainerStyle={styles.row}
       keyboardShouldPersistTaps="handled"
     >
-      {elements.map((el) => {
-        const on = isSel(el);
-        const key = el.kind === 'line' ? `line-${el.index}` : el.id;
-        const name =
-          el.kind === 'text'
-            ? `Text ${el.num}: ${el.label}`
-            : el.kind === 'emoji'
-              ? `Sticker ${el.label}`
-              : el.kind === 'image'
-                ? 'Bild-Sticker'
-                : `Linie ${el.index + 1}`;
+      {layers.length > 0 ? (
+        <View
+          accessible
+          accessibilityLabel="Bild, unten fest"
+          style={[styles.tile, { backgroundColor: colors.control }]}
+        >
+          <Lock size={14} color={colors.textSecondary} weight="bold" />
+        </View>
+      ) : null}
+      <View style={styles.layers}>
+        {layers.map((el, i) => (
+          <LayerChip
+            key={el.id}
+            el={el}
+            index={i}
+            selected={el.id === selectedId}
+            font={el.kind === 'text' ? fontOf?.(el.id) : undefined}
+            drag={drag}
+            onLayout={(e) => measured(i, e)}
+            onSelect={() => onSelect(el)}
+            onMenu={onMenu ? (at) => onMenu(el, at) : undefined}
+            onDragging={setDragging}
+            onDrop={(to) => {
+              if (to !== i) onReorder?.(el.id, to);
+            }}
+          />
+        ))}
+      </View>
+      {lines.map((el) => {
+        const on = el.index === selectedLine;
         return (
-          <React.Fragment key={key}>
-            <PressableScale
-              onPress={() => onSelect(el)}
-              accessibilityRole="button"
-              accessibilityLabel={name}
-              accessibilityState={{ selected: on }}
-              style={[
-                styles.chip,
-                on ? styles.chipOn : null,
-                { backgroundColor: on ? colors.sheet : colors.control, borderColor: on ? colors.selection : 'transparent' },
-              ]}
-            >
-              {el.kind === 'text' ? (
-                <>
-                  <Text style={[styles.num, { color: on ? colors.selection : colors.textSecondary }]}>{el.num}</Text>
-                  <Text numberOfLines={1} style={[styles.label, { color: colors.textPrimary }]}>
-                    {el.label}
-                  </Text>
-                </>
-              ) : el.kind === 'emoji' ? (
-                <Text style={styles.emoji}>{el.label}</Text>
-              ) : el.kind === 'image' ? (
-                <Image source={{ uri: el.uri }} style={styles.picture} resizeMode="contain" />
-              ) : (
-                <Scribble size={LINE_ICON} color={el.color} weight="bold" />
-              )}
-              {on ? (
-                <PressableScale
-                  onPress={() => onRemove(el)}
-                  hitSlop={Space.sm}
-                  accessibilityRole="button"
-                  accessibilityLabel={`${name} löschen`}
-                  style={[styles.x, { backgroundColor: colors.controlOn }]}
-                >
-                  <X size={11} color={colors.controlOnText} weight="bold" />
-                </PressableScale>
-              ) : null}
-            </PressableScale>
-            {on && el.kind !== 'line' ? (
-              <EditorButton
-                square
-                selected={locked}
-                role="switch"
-                accessibilityLabel="Seitenverhältnis halten"
-                icon={(c) => (locked ? <LinkSimple size={16} color={c} weight="bold" /> : <LinkSimpleBreak size={16} color={c} weight="bold" />)}
-                onPress={onToggleLock}
-              />
+          <PressableScale
+            key={`line-${el.index}`}
+            onPress={() => onSelect(el)}
+            accessibilityRole="button"
+            accessibilityLabel={elementName(el)}
+            accessibilityState={{ selected: on }}
+            style={[
+              styles.lineChip,
+              on ? styles.lineChipOn : null,
+              { backgroundColor: on ? colors.sheet : colors.control, borderColor: on ? colors.selection : 'transparent' },
+            ]}
+          >
+            <Scribble size={LINE_ICON} color={el.color} weight="bold" />
+            {on ? (
+              <PressableScale
+                onPress={() => onRemove(el)}
+                hitSlop={Space.sm}
+                accessibilityRole="button"
+                accessibilityLabel={`${elementName(el)} löschen`}
+                style={[styles.x, { backgroundColor: colors.controlOn }]}
+              >
+                <X size={11} color={colors.controlOnText} weight="bold" />
+              </PressableScale>
             ) : null}
-            {on && el.kind !== 'line' ? (
-              <EditorButton
-                square
-                selected={clipped}
-                role="switch"
-                accessibilityLabel={clipped ? 'Am Bildrand abgeschnitten' : 'Ganz zeigen, auch über den Bildrand'}
-                icon={(c) => <ScissorIcon size={16} color={c} crossed={!clipped} />}
-                onPress={onToggleClip}
-              />
-            ) : null}
-            {on && el.kind !== 'line' && onMenu ? (
-              <EditorButton
-                square
-                accessibilityLabel="Mehr zu diesem Element"
-                icon={(c) => <DotsThree size={18} color={c} weight="bold" />}
-                onPress={onMenu}
-              />
-            ) : null}
-          </React.Fragment>
+          </PressableScale>
         );
       })}
       {onAdd ? (
@@ -154,7 +147,7 @@ export function ElementStrip({
           onPress={onAdd}
           accessibilityRole="button"
           accessibilityLabel={addLabel ?? 'Hinzufügen'}
-          style={[styles.chip, styles.add, empty ? styles.addWide : null, { borderColor: colors.handle }]}
+          style={[styles.lineChip, styles.add, empty ? styles.addWide : null, { borderColor: colors.handle }]}
         >
           <Plus size={16} color={colors.accent} weight="bold" />
           {empty && addLabel ? <Text style={[styles.addLabel, { color: colors.textPrimary }]}>{addLabel}</Text> : null}
@@ -167,8 +160,16 @@ export function ElementStrip({
 
 const styles = StyleSheet.create({
   strip: { flexGrow: 0, flexShrink: 0 },
-  row: { gap: Control.gap, alignItems: 'center' },
-  chip: {
+  row: { gap: CHIP_GAP, alignItems: 'center' },
+  layers: { flexDirection: 'row', gap: CHIP_GAP },
+  tile: {
+    width: Control.chipHeight,
+    height: Control.chipHeight,
+    borderRadius: Radii.control,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  lineChip: {
     height: Control.chipHeight,
     minWidth: Control.chipHeight,
     borderRadius: Radii.control,
@@ -179,11 +180,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: Space.xs,
   },
-  chipOn: { paddingRight: Space.xs },
-  num: { fontFamily: Fonts.bold, fontSize: FontSize.xs },
-  label: { maxWidth: LABEL_MAX, fontFamily: MemeFonts.meme, fontSize: FontSize.md },
-  emoji: { fontSize: FontSize.xl },
-  picture: { width: Control.chipHeight - Space.sm, height: Control.chipHeight - Space.sm },
+  lineChipOn: { paddingRight: Space.xs },
   x: { width: X_SIZE, height: X_SIZE, borderRadius: Radii.xs, alignItems: 'center', justifyContent: 'center' },
   add: { borderStyle: 'dashed', borderWidth: 1.5, paddingHorizontal: 0 },
   addWide: { paddingHorizontal: Space.md },

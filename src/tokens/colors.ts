@@ -48,6 +48,8 @@ export interface ThemeColors {
   inverse: string;
   inverseText: string;
   backdrop: string;
+  /** Light dimming behind a menu that opens at a chip (element menu of the strip). */
+  menuBackdrop: string;
   /** Floating bottom navigation pill and its inactive labels. */
   nav: string;
   navText: string;
@@ -109,6 +111,7 @@ export const LightColors: ThemeColors = {
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   backdrop: 'rgba(0, 0, 0, 0.45)',
+  menuBackdrop: 'rgba(0, 0, 0, 0.25)',
   nav: Brand.anthracite,
   navText: '#BDBDBD',
   thumb: '#D6D6D6',
@@ -156,6 +159,7 @@ export const DarkColors: ThemeColors = {
   inverse: '#F2F2F2',
   inverseText: '#141414',
   backdrop: 'rgba(0, 0, 0, 0.6)',
+  menuBackdrop: 'rgba(0, 0, 0, 0.45)',
   nav: '#2E2E2E',
   navText: '#BDBDBD',
   thumb: '#2E2E2E',

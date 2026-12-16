@@ -15,7 +15,7 @@ mkdir -p "$OUT/fonts" && cp android/app/src/main/assets/fonts/*.ttf "$OUT/fonts/
 python3 - "$OUT/index.html" <<'PY'
 import sys
 p=sys.argv[1]; s=open(p).read()
-names=['Inter-Regular','Inter-Medium','Inter-SemiBold','Inter-Bold','Oswald-SemiBold','Lora-SemiBold','Kalam-Bold']
+names=['Inter-Regular','Inter-Medium','Inter-SemiBold','Inter-Bold','Oswald-SemiBold','Lora-SemiBold','Kalam-Bold','Nunito-ExtraBold']
 css=''.join("@font-face{font-family:'%s';src:url('/fonts/%s.ttf');}"%(n,n) for n in names)
 s=s.replace('</head>','<style>*:focus{outline:none!important}'+css+'</style></head>',1); open(p,'w').write(s)
 PY

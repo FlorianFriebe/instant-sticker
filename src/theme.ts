@@ -53,6 +53,10 @@ export const Elevation = {
   loupe: '0px 2px 8px rgba(0, 0, 0, 0.35)',
   /** Small round buttons floating over other controls (Trimmen: Anfang / Ende). */
   floating: '0px 2px 6px rgba(0, 0, 0, 0.25)',
+  /** A chip lifted by its grip in the element strip. */
+  lifted: '0px 6px 14px rgba(0, 0, 0, 0.2)',
+  /** Menu that opens at a chip (element menu of the strip). */
+  popover: '0px 12px 32px rgba(0, 0, 0, 0.25)',
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */
@@ -222,6 +226,7 @@ export const MemeFonts = {
   klar: 'Inter-SemiBold',
   serif: 'Lora-SemiBold',
   hand: 'Kalam-Bold',
+  rund: 'Nunito-ExtraBold',
 } as const;
 
 /**

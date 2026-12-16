@@ -39,7 +39,7 @@ export function FontRows({ textStyle, onChange, trailing, squareToggles = false 
         {FONT_OPTIONS.map((f) => (
           <EditorButton
             key={f.value}
-            label={f.label}
+            label="Aa"
             selected={textStyle.font === f.value}
             labelStyle={FONT_LOOK[f.value]}
             accessibilityLabel={`Schrift ${f.label}`}

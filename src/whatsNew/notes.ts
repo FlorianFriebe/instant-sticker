@@ -779,4 +779,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Position, Größe und Winkel lassen sich im Element-Menü genau einstellen.',
     ],
   },
+  {
+    id: 105,
+    date: '2026-12-16',
+    items: [
+      'Texte und Sticker in der Leiste am Griff ziehen legt fest, was vorn liegt.',
+      'Lange auf ein Element drücken öffnet sein Menü, mit Deckkraft-Regler.',
+      'Neue Schrift „Rund“; die Schrift-Knöpfe zeigen nur noch „Aa“.',
+    ],
+  },
 ];

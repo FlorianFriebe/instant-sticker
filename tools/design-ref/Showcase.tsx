@@ -192,7 +192,7 @@ function Blocks() {
         {(['regular', 'medium', 'semibold', 'bold'] as const).map((k) => (
           <Text key={k} style={{ fontFamily: Fonts[k], fontSize: FontSize.xl, color: c.textPrimary, marginTop: 4 }}>Inter {k}</Text>
         ))}
-        {[['Meme', 'Oswald-SemiBold'], ['Klar', 'Inter-SemiBold'], ['Serif', 'Lora-SemiBold'], ['Hand', 'Kalam-Bold']].map(([n, f]) => (
+        {[['Meme', 'Oswald-SemiBold'], ['Klar', 'Inter-SemiBold'], ['Serif', 'Lora-SemiBold'], ['Hand', 'Kalam-Bold'], ['Rund', 'Nunito-ExtraBold']].map(([n, f]) => (
           <Text key={n} style={{ fontFamily: f, fontSize: FontSize.display, color: c.textPrimary, marginTop: 4 }}>{n}: Wenn der Kaffee leer ist</Text>
         ))}
       </S>

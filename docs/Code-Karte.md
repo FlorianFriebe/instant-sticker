@@ -197,8 +197,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/text/`
 
-- `ElementMenuSheet.tsx` – Element menu of a text or sticker on the canvas (⋯ next to the selected chip in the strip): one step to the front or back, a copy, hide, lock in place, and o…
-- `ElementStrip.tsx` – Chips of `Control.chipHeight`; the selected one has an orange ring and a dark ×.
+- `ElementChip.tsx` – One chip of the element strip for a text or sticker: fixed width, grip ⠿ to drag it to another drawing place (the others step aside), long press for the elem…
+- `ElementMenuSheet.tsx` – "Genau anpassen" of a text or sticker (from the element menu at its chip): copy, hide, lock in place, opacity and exact position, size and angle.
+- `ElementPopover.tsx` – Element menu of a text or sticker, opened by a long press on its chip in the strip: a card that grows out of the chip over a light dimming.
+- `ElementStrip.tsx` – Strip of everything on the sticker, shown in Text, Stift and Sticker; it is also the layer list: texts and stickers stand in drawing order (left = back, righ…
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
 - `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
 - `LayerMinis.tsx` – Small cards of Text / Stift / Sticker on the tablet (W1): a few live settings each, so the part that is not open can still be used.
@@ -206,6 +208,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `LayerTools.tsx` – "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or Sticker (one fixed height for all three).
 - `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
 - `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.
+- `PopoverRows.tsx` – The two kinds of entries of the element menu: quick buttons (icon over word) and whole-row switches.
 - `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
@@ -215,8 +218,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `gridRows.ts` – Splits a list into rows for the emoji and picture grids, which scroll up and down inside the fixed tab height.
 - `layerCycle.ts` – Order and names of Text / Stift / Sticker: tapping the open "Text" tab again moves on to the next one, and the tab shows the current one's icon and word with…
-- `layerOrder.ts` – Element menu: pure helpers to move a layer forward/back and to copy it.
+- `layerOrder.ts` – Element menu and strip: pure helpers to move a layer forward/back or to a place, and to copy it.
 - `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).
+- `stripDrag.ts` – Dragging a chip of the element strip by its grip: where it lands, how far the other chips step aside, and whether its label needs the fade.
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
 - `usePictureSources.ts` – Pictures of `source` (null = nothing to load yet).

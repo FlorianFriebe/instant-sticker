@@ -116,7 +116,7 @@
         <error line="50" column="127" source="standard:argument-list-wrapping" />
     </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/render/StickerFonts.kt">
-        <error line="17" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="18" column="1" source="standard:spacing-between-declarations-with-annotations" />
     </file>
     <file name="android/app/src/main/java/com/frieb/wasticker/render/WebpAnimMuxer.kt">
         <error line="144" column="24" source="standard:paren-spacing" />
@@ -160,15 +160,15 @@
         <error line="52" column="115" source="standard:statement-wrapping" />
     </file>
     <file name="android/app/src/test/java/com/frieb/wasticker/render/MemeTextStyleTest.kt">
-        <error line="83" column="18" source="standard:argument-list-wrapping" />
-        <error line="83" column="24" source="standard:argument-list-wrapping" />
-        <error line="83" column="50" source="standard:argument-list-wrapping" />
-        <error line="83" column="66" source="standard:argument-list-wrapping" />
-        <error line="83" column="81" source="standard:argument-list-wrapping" />
-        <error line="83" column="97" source="standard:argument-list-wrapping" />
-        <error line="83" column="113" source="standard:argument-list-wrapping" />
-        <error line="83" column="116" source="standard:argument-list-wrapping" />
-        <error line="83" column="121" source="standard:max-line-length" />
-        <error line="83" column="122" source="standard:argument-list-wrapping" />
+        <error line="84" column="18" source="standard:argument-list-wrapping" />
+        <error line="84" column="24" source="standard:argument-list-wrapping" />
+        <error line="84" column="50" source="standard:argument-list-wrapping" />
+        <error line="84" column="66" source="standard:argument-list-wrapping" />
+        <error line="84" column="81" source="standard:argument-list-wrapping" />
+        <error line="84" column="97" source="standard:argument-list-wrapping" />
+        <error line="84" column="113" source="standard:argument-list-wrapping" />
+        <error line="84" column="116" source="standard:argument-list-wrapping" />
+        <error line="84" column="121" source="standard:max-line-length" />
+        <error line="84" column="122" source="standard:argument-list-wrapping" />
     </file>
 </baseline>

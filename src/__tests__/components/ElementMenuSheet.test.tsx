@@ -13,11 +13,8 @@ async function show(pinned = false) {
     <ThemeProvider>
       <ElementMenuSheet
         item={{ id: 'one', text: 'Moin', style: DEFAULT_TEXT_STYLE, box, pinned }}
-        isBack
-        isFront
         canCopy
         onClose={() => {}}
-        onMove={() => {}}
         onCopy={() => {}}
         onChange={() => {}}
         onChangeBox={onChangeBox}

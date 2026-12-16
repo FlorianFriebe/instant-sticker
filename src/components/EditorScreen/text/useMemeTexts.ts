@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../../types';
 import { hasContent, isRatioLocked, newTextBox, undistortBox } from '../../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from '../editorOptions';
-import { duplicateLayer, moveLayer } from './layerOrder';
+import { duplicateLayer, moveLayer, moveLayerTo } from './layerOrder';
 
 /** Box of the first text on an empty canvas: centred, nearly the whole sticker. */
 const TEXT_ONLY_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.9, h: 0.6 };
@@ -166,6 +166,8 @@ export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
       ),
     /** Element menu: one step to the front (+1) or back (-1). */
     moveLayer: (id: string, dir: -1 | 1) => setTexts((prev) => moveLayer(prev, id, dir)),
+    /** Strip: drag a layer by its grip to drawing place `to` (0 = back). */
+    moveLayerTo: (id: string, to: number) => setTexts((prev) => moveLayerTo(prev, id, to)),
     /** Element menu "Kopie": a copy just above, slightly moved, selected. */
     duplicate: (id: string) => {
       if (texts.length >= MAX_MEME_TEXTS) return;

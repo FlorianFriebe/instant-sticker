@@ -42,6 +42,7 @@ class MemeTextStyleTest {
     assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(null), 0f)
     assertEquals(MemeTextStyle.DEFAULT_OUTLINE_PX, MemeTextStyle.normalizeOutlinePx(Float.NaN), 0f)
     assertEquals("serif", MemeTextStyle.normalizeFont("serif"))
+    assertEquals("rund", MemeTextStyle.normalizeFont("rund"))
     assertEquals("meme", MemeTextStyle.normalizeFont("comic"))
   }
 }
