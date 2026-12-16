@@ -16,7 +16,8 @@ import { LayerCard } from './LayerCard';
 const EMPTY_HINT: Record<LayerTab, string> = {
   text: 'Tippe +, um Text hinzuzufügen',
   pen: 'Zeichne mit dem Finger aufs Bild',
-  sticker: 'Tippe ein Emoji an, um es aufzukleben',
+  // K1: the strip is hidden in Sticker while nothing is on the sticker.
+  sticker: '',
 };
 
 interface LayerPanelProps {
@@ -95,13 +96,15 @@ export function LayerPanel({ s }: LayerPanelProps) {
     );
   }
 
+  const elements = buildElements(texts.texts, art.strokes);
   return (
     <LayerTools
       tab={tab}
+      showStrip={tab !== 'sticker' || elements.length > 0}
       strip={
         <>
           <ElementStrip
-            elements={buildElements(texts.texts, art.strokes)}
+            elements={elements}
             selectedId={tab === 'pen' ? null : texts.selectedId}
             selectedLine={art.selectedStroke}
             onSelect={select}
