@@ -11,10 +11,12 @@ import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { stickerStillUri } from '../PacksTab/stickerUri';
-import { Chip, StickerTile } from '../ui';
+import { StickerTile } from '../ui';
 import { Text, TextInput } from '../ui/Text';
 import { AllStickersBar } from './AllStickersBar';
-import { STICKER_FILTERS } from './allStickers';
+import type { DuplicateStickerGroup, StickerEntry } from './allStickers';
+import { DuplicateGroupCard } from './DuplicateGroupCard';
+import { LibraryFilters } from './LibraryFilters';
 import { CopyPickSheet } from './CopyPickSheet';
 import { useAllStickers } from './useAllStickers';
 
@@ -40,6 +42,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
   const columns = Math.max(MIN_COLUMNS, Math.floor(inner / TILE_TARGET));
   const tile = Math.floor((inner - Space.sm * (columns - 1)) / columns);
   const favorites = new Set(s.favorites);
+  const grouped = s.filter === 'duplicates';
 
   const empty =
     s.filter === 'favorites'
@@ -52,14 +55,14 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
 
   return (
     <View style={styles.root}>
-      <FlatList
-        key={columns}
-        data={s.shown}
-        numColumns={columns}
+      <FlatList<StickerEntry | DuplicateStickerGroup>
+        key={grouped ? 'duplicates' : columns}
+        data={grouped ? s.groups : s.shown}
+        numColumns={grouped ? 1 : columns}
         keyExtractor={(e) => e.key}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.content}
-        columnWrapperStyle={styles.row}
+        columnWrapperStyle={grouped ? undefined : styles.row}
         ListHeaderComponent={
           <View style={styles.head}>
             {viewSwitch}
@@ -73,15 +76,13 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
                 style={[styles.input, { color: colors.textPrimary }]}
               />
             </View>
-            <View style={styles.chips}>
-              {STICKER_FILTERS.map((f) => (
-                <Chip key={f.id} label={f.label} selected={s.filter === f.id} onPress={() => s.setFilter(f.id)} />
-              ))}
-            </View>
+            <LibraryFilters filter={s.filter} hasDuplicates={s.hasDuplicates} onSelect={s.setFilter} />
           </View>
         }
         ListEmptyComponent={<Text style={[styles.empty, { color: colors.textSecondary }]}>{empty}</Text>}
-        renderItem={({ item }) => (
+        renderItem={({ item }) => 'members' in item ? (
+          <DuplicateGroupCard group={item} busy={s.busy} onDelete={(group, keep) => void s.removeCopies(group, keep)} />
+        ) : (
           <StickerTile
             uri={stickerStillUri(item.sticker)}
             size={tile}
@@ -128,7 +129,6 @@ const styles = StyleSheet.create({
   head: { gap: Space.md, paddingTop: Space.md, paddingBottom: Space.sm },
   field: { borderRadius: Radii.lg, paddingHorizontal: Space.md },
   input: { fontFamily: Fonts.medium, fontSize: FontSize.md, paddingVertical: Space.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
   empty: { fontFamily: Fonts.regular, fontSize: FontSize.md, textAlign: 'center', paddingVertical: Space.xl },
   heart: { position: 'absolute', top: Space.xs, right: Space.xs },
   bar: { position: 'absolute', left: Space.lg, right: Space.lg, bottom: BOTTOM_NAV_SPACE + Space.sm },

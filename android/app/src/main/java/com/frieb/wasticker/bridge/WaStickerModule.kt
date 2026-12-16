@@ -314,6 +314,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun getPacks(promise: Promise) = async(promise, "GET_PACKS_ERR") { PackCalls.allPacks(reactContext) }
 
   @ReactMethod
+  fun findDuplicateStickers(promise: Promise) = async(promise, "FIND_DUPLICATES_ERR") {
+    PackCalls.findDuplicateStickers(reactContext)
+  }
+
+  @ReactMethod
   fun createPack(name: String, animated: Boolean, promise: Promise) = async(promise, "CREATE_PACK_ERR") {
     StickerPackStore.createCustomPack(reactContext, name, animated)
     PackCalls.allPacks(reactContext)

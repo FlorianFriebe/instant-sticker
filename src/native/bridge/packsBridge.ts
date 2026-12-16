@@ -4,6 +4,7 @@ import type {
   PackShareMode,
   ShareFormat,
   ShareTarget,
+  StickerDuplicateGroup,
   StickerPackInfo,
   TrashItem,
 } from '../../types';
@@ -13,6 +14,10 @@ export const packsBridge = {
   async getPacks(): Promise<StickerPackInfo[]> {
     if (!NativeWaSticker) return [];
     return NativeWaSticker.getPacks();
+  },
+
+  async findDuplicateStickers(): Promise<StickerDuplicateGroup[]> {
+    return NativeWaSticker?.findDuplicateStickers?.() ?? [];
   },
 
   async createPack(name: string, animated: boolean): Promise<StickerPackInfo[]> {

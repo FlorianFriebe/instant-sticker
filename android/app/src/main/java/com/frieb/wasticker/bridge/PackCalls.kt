@@ -6,6 +6,7 @@ import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.packs.IncomingPack
+import com.frieb.wasticker.packs.StickerDuplicates
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerStillCache
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
@@ -58,6 +59,22 @@ internal object PackCalls {
 
   /** All packs, freshly loaded. */
   fun allPacks(context: Context): WritableArray = serializePacks(context, StickerPackStore.loadPacks(context))
+
+  fun findDuplicateStickers(context: Context): WritableArray {
+    val files = buildMap {
+      for (pack in StickerPackStore.loadPacks(context)) {
+        val directory = StickerPackStore.packDir(context, pack.identifier)
+        for (sticker in pack.stickers) {
+          if (!sticker.isPlaceholder) put("${pack.identifier}/${sticker.fileName}", File(directory, sticker.fileName))
+        }
+      }
+    }
+    return Arguments.createArray().apply {
+      for (group in StickerDuplicates.find(files)) {
+        pushArray(Arguments.createArray().apply { group.forEach(::pushString) })
+      }
+    }
+  }
 
   /** The staged received pack, `{ error }` if the last file was invalid, or null. */
   fun incomingPack(): WritableMap? {

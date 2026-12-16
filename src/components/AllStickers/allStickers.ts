@@ -9,7 +9,12 @@ export interface StickerEntry {
   key: string;
 }
 
-export type StickerFilter = 'all' | 'favorites' | 'recent' | 'animated' | 'static';
+export type StickerFilter = 'all' | 'favorites' | 'recent' | 'animated' | 'static' | 'duplicates';
+
+export interface DuplicateStickerGroup {
+  key: string;
+  members: StickerEntry[];
+}
 
 export const STICKER_FILTERS: { id: StickerFilter; label: string }[] = [
   { id: 'all', label: 'Alle' },
@@ -17,6 +22,7 @@ export const STICKER_FILTERS: { id: StickerFilter; label: string }[] = [
   { id: 'recent', label: 'Zuletzt' },
   { id: 'animated', label: 'GIFs' },
   { id: 'static', label: 'Bilder' },
+  { id: 'duplicates', label: 'Doppelte' },
 ];
 
 /** How many stickers "Zuletzt" keeps. */
@@ -33,6 +39,16 @@ export function allStickers(packs: StickerPackInfo[]): StickerEntry[] {
     }
   }
   return out.sort((a, b) => b.sticker.createdAt - a.sticker.createdAt);
+}
+
+/** Resolves the latest pack entries and keeps the oldest sticker first. */
+export function resolveDuplicateGroups(keys: string[][], entries: StickerEntry[]): DuplicateStickerGroup[] {
+  const byKey = new Map(entries.map((entry) => [entry.key, entry]));
+  return keys.flatMap((group) => {
+    const members = group.flatMap((key) => byKey.get(key) ?? [])
+      .sort((a, b) => a.sticker.createdAt - b.sticker.createdAt || a.key.localeCompare(b.key));
+    return members.length > 1 ? [{ key: members[0]!.key, members }] : [];
+  }).sort((a, b) => b.members.length - a.members.length);
 }
 
 /** The stickers to show for a search text and a filter; "Zuletzt" keeps the order they were used in. */

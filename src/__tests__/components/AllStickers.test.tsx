@@ -3,6 +3,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { AllStickersView } from '../../components/AllStickers';
 import { ThemeProvider } from '../../ThemeContext';
+import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerPackInfo } from '../../types';
 
 function pack(id: string, animated: boolean, emojis: string[]): StickerPackInfo {
@@ -67,5 +68,23 @@ describe('Alle Sticker', () => {
     await fireEvent(screen.getAllByLabelText('Sticker aus Bilder')[0]!, 'longPress');
     expect(screen.getByLabelText('In Pack kopieren')).toBeTruthy();
     expect(screen.getByLabelText('Favorit')).toBeTruthy();
+  });
+
+  it('keeps the selected duplicate and removes the filter after cleaning the group', async () => {
+    const find = jest.spyOn(WaStickerBridge, 'findDuplicateStickers').mockResolvedValue([['Bilder/Bilder_0.webp', 'Bilder/Bilder_1.webp']]);
+    const remove = jest.spyOn(WaStickerBridge, 'deleteSticker').mockResolvedValue([]);
+    try {
+      await renderView();
+      await fireEvent.press(await screen.findByText('Doppelte'));
+      const copies = screen.getAllByRole('button', { name: 'Sticker aus Bilder behalten' });
+      expect(screen.getByRole('button', { name: 'Sticker aus Bilder behalten', selected: true })).toBe(copies[0]);
+      await fireEvent.press(copies[1]!);
+      await fireEvent.press(screen.getByText('Kopien löschen'));
+      expect(remove).toHaveBeenCalledWith('Bilder', 'Bilder_0.webp');
+      expect(screen.queryByText('Doppelte')).toBeNull();
+    } finally {
+      find.mockRestore();
+      remove.mockRestore();
+    }
   });
 });

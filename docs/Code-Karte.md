@@ -38,6 +38,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `AllStickersBar.tsx` – Dark bar while stickers are selected in "Alle Sticker": Favorit, In Pack kopieren, Fertig.
 - `CopyPickSheet.tsx` – "In Pack kopieren" from "Alle Sticker": pick the pack of the same kind that gets copies.
+- `DuplicateGroupCard.tsx` – A group of identical stickers with a selectable copy to keep.
+- `LibraryFilters.tsx` – A horizontally scrollable, softly clipped row of sticker-library filters.
 - `allStickers.ts` – All real stickers (no placeholders), newest first.
 - `index.tsx` – "Alle Sticker" in the Packs tab: every sticker of every pack in one grid, with search, favourites, recently opened and GIF / picture filters; long press sele…
 - `stickerMarks.ts` – Favourite and recently used stickers, kept as app values and shared by every screen that shows them.
@@ -584,6 +586,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
 - `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
 - `RestorePlan.kt` – "Packs wiederherstellen" with a preview: how each pack in a backup relates to the packs on the phone, and what happens to it unless the person chooses otherw…
+- `StickerDuplicates.kt` – Groups byte-identical sticker files using their size and SHA-256 digest.
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
