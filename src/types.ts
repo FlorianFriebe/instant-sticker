@@ -176,6 +176,8 @@ export interface NormalizedCrop {
 
 export interface SmartCropResult extends NormalizedCrop {
   detectedTikTokSheet: boolean;
+  /** Largest inward correction on one edge in source pixels. */
+  removedBorderPx?: number;
 }
 
 /** One loop of a GIF in a screen recording ("Start und Ende erkennen"). */

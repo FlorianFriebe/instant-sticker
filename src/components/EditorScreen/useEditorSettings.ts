@@ -18,7 +18,6 @@ import { useEditorSource } from './useEditorSource';
 import { useTilt } from './crop/useTilt';
 import { useMyStyle } from './myStyle/useMyStyle';
 import { styleTextPatch } from './myStyle/myStyle';
-import { insetDetectedCrop } from './crop/detectInset';
 import { useEditHistory } from './useEditHistory';
 import { useLookAndPaint } from './look/useLookAndPaint';
 import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
@@ -56,6 +55,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     restoredStyle?.crop ?? (textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 })
   );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
+  const [cropNotice, setCropNotice] = useState<number | null>(null);
   /** Undo history starts once the first auto crop has landed. */
   const [autoCropDone, setAutoCropDone] = useState(textOnly || Boolean(restored));
 
@@ -98,7 +98,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
       .then((res) => {
         if (!active) return;
-        setCrop(insetDetectedCrop(res, media.width, media.height));
+        setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+        setCropNotice(res.removedBorderPx ?? null);
         setAutoDetectedTikTok(res.detectedTikTokSheet);
       })
       .catch(() => {})
@@ -109,6 +110,12 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       active = false;
     };
   }, [media.uri, media.kind, media.width, media.height, textOnly, restored]);
+
+  useEffect(() => {
+    if (!cropNotice) return;
+    const timer = setTimeout(() => setCropNotice(null), 2200);
+    return () => clearTimeout(timer);
+  }, [cropNotice]);
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {
@@ -144,7 +151,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const runSmartAutoCrop = async () => {
     const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
     setAspectLock('free');
-    setCrop(insetDetectedCrop(res, source.width, source.height));
+    setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+    setCropNotice(res.removedBorderPx ?? null);
     setAutoDetectedTikTok(res.detectedTikTokSheet);
   };
 
@@ -348,6 +356,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setCrop,
     autoDetectedTikTok,
     runSmartAutoCrop,
+    cropNotice,
     autoCropDone,
     applyCropPreset,
     cornerRadiusRatio,

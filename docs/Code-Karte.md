@@ -163,7 +163,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right, and tilt it degree by degree with the "Winkel" ruler (zoomed in so no corners …
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
 - `cornerStart.ts` – "Neue Sticker starten mit": the rounding every new sticker opens with (Eckig, TikTok or the user's own), chosen in the settings and kept as an app value.
-- `detectInset.ts` – Pulls a detected frame (auto crop, tap-to-frame) a few pixels inward, so no light edge of the source shows.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
 - `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
@@ -568,6 +567,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ColorSampler.kt` – Editor pipette: the colour of a photo at a point, averaged over a few pixels so a single noisy pixel does not decide.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
+- `EdgeRefine.kt` – Finds the end of thin, flat borders around a coarse crop in source pixels.
 - `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.
 - `FrameStrip.kt` – Frame strip of "Trimmen → Frames": every frame the sticker will be made from, read exactly as the export reads it, each as a small picture with its start tim…
 - `GalleryMediaQuery.kt` – Paged MediaStore query behind the in-app gallery (filters: all, screenshots, animated, favorites).

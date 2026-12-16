@@ -26,7 +26,8 @@ object SmartCropDetector {
     val y: Float,
     val width: Float,
     val height: Float,
-    val detectedTikTokSheet: Boolean
+    val detectedTikTokSheet: Boolean,
+    val removedBorderPx: Int = 0
   )
 
   /** Width the frames are scaled to for motion and tap detection. */
@@ -56,7 +57,7 @@ object SmartCropDetector {
           } catch (_: Exception) {}
         }
       } else {
-        MediaFrames.decodeOrientedBitmap(context, uri)
+        cropBitmap(context, uri)
       }
     } catch (_: Exception) {
       null
@@ -89,23 +90,23 @@ object SmartCropDetector {
     }
 
     return try {
-      snapNearSquare(detectRaw(small, aspect), origW, origH)
+      refine(detectRaw(small, aspect), source)
     } finally {
       if (small !== source && !small.isRecycled) small.recycle()
     }
   }
 
   /** Pixels of a bitmap scaled to [SCAN_WIDTH] wide; recycles nothing. */
-  private class Scan(val px: IntArray, val w: Int, val h: Int)
+  private class Scan(val px: IntArray, val w: Int, val h: Int, val atMs: Long)
 
-  private fun scan(src: Bitmap): Scan {
+  private fun scan(src: Bitmap, atMs: Long = 0): Scan {
     val w = min(SCAN_WIDTH, src.width).coerceAtLeast(16)
     val h = (src.height.toFloat() * w / src.width).roundToInt().coerceAtLeast(16)
     val small = Bitmap.createScaledBitmap(src, w, h, true)
     val px = IntArray(w * h)
     small.getPixels(px, 0, w, 0, 0, w, h)
     if (small !== src) small.recycle()
-    return Scan(px, w, h)
+    return Scan(px, w, h, atMs)
   }
 
   /** A frame scaled down by the decoder where possible (much faster than full size). */
@@ -149,7 +150,7 @@ object SmartCropDetector {
       for (i in 0 until count) {
         val tMs = (durMs * (0.05 + 0.9 * i / max(1, count - 1))).toLong()
         val bmp = frameAt(retriever, tMs) ?: continue
-        val sc = scan(bmp)
+        val sc = scan(bmp, tMs)
         bmp.recycle()
         if (out.isEmpty() || (sc.w == out[0].w && sc.h == out[0].h)) out.add(sc)
       }
@@ -179,7 +180,7 @@ object SmartCropDetector {
     val mid = frames[frames.size / 2]
     val bg = RegionFinder.backgroundColors(mid.px, mid.w, mid.h)
     val grown = RegionFinder.growToBackground(mid.px, mid.w, mid.h, box, gap = 3, bg = bg)
-    return snapNearSquare(toCrop(grown, mid.w, mid.h, true), f0.w, f0.h)
+    return refineVideoCrop(context, uri, mid.atMs, toCrop(grown, mid.w, mid.h, true), mid.w, mid.h)
   }
 
   /**
@@ -199,31 +200,91 @@ object SmartCropDetector {
         if (box != null && box.contains((nx * f0.w).toInt(), (ny * f0.h).toInt())) {
           val bg = RegionFinder.backgroundColors(f0.px, f0.w, f0.h)
           val grown = RegionFinder.growToBackground(f0.px, f0.w, f0.h, box, gap = 3, bg = bg)
-          return snapNearSquare(toCrop(grown, f0.w, f0.h, true), f0.w, f0.h)
+          return refineVideoCrop(context, uri, atMs, toCrop(grown, f0.w, f0.h, true), f0.w, f0.h)
         }
       }
     }
     val picked: Bitmap? = if (kind == "video") {
-      val retriever = openRetriever(context, uri)
-      try {
-        frameAt(retriever, atMs)
-      } finally {
-        try {
-          retriever.release()
-        } catch (_: Exception) {}
-      }
+      fullFrameAt(context, uri, atMs)
     } else {
-      MediaFrames.decodeOrientedBitmap(context, uri)
+      cropBitmap(context, uri)
     }
     val bmp = picked ?: return null
-    val sc = try {
-      scan(bmp)
+    return try {
+      val sc = scan(bmp)
+      val box = RegionFinder.tapBox(sc.px, sc.w, sc.h, (nx * sc.w).toInt(), (ny * sc.h).toInt())
+      if (box.width < sc.w * 0.05f || box.height < sc.h * 0.03f) {
+        null
+      } else {
+        refine(toCrop(box, sc.w, sc.h, false), bmp)
+      }
     } finally {
       if (!bmp.isRecycled) bmp.recycle()
     }
-    val box = RegionFinder.tapBox(sc.px, sc.w, sc.h, (nx * sc.w).toInt(), (ny * sc.h).toInt())
-    if (box.width < sc.w * 0.05f || box.height < sc.h * 0.03f) return null
-    return snapNearSquare(toCrop(box, sc.w, sc.h, false), sc.w, sc.h)
+  }
+
+  private fun cropBitmap(context: Context, uri: Uri): Bitmap? = try {
+    MediaFrames.decodeOrientedBitmap(context, uri, Int.MAX_VALUE)
+  } catch (_: OutOfMemoryError) {
+    MediaFrames.decodeOrientedBitmap(context, uri)
+  }
+
+  private fun fullFrameAt(context: Context, uri: Uri, atMs: Long): Bitmap? {
+    val retriever = openRetriever(context, uri)
+    return try {
+      retriever.getFrameAtTime(atMs.coerceAtLeast(0) * 1000, MediaMetadataRetriever.OPTION_CLOSEST)
+    } finally {
+      try {
+        retriever.release()
+      } catch (_: Exception) {}
+    }
+  }
+
+  private fun refineVideoCrop(
+    context: Context,
+    uri: Uri,
+    atMs: Long,
+    crop: SuggestedCrop,
+    scanWidth: Int,
+    scanHeight: Int
+  ): SuggestedCrop {
+    val frame = try {
+      fullFrameAt(context, uri, atMs)
+    } catch (_: Exception) {
+      null
+    }
+    return if (frame == null) {
+      snapNearSquare(crop, scanWidth, scanHeight)
+    } else {
+      try {
+        refine(crop, frame)
+      } finally {
+        frame.recycle()
+      }
+    }
+  }
+
+  private fun refine(crop: SuggestedCrop, source: Bitmap): SuggestedCrop {
+    val w = source.width
+    val h = source.height
+    val box = RegionFinder.Box(
+      (crop.x * w).roundToInt(),
+      (crop.y * h).roundToInt(),
+      ((crop.x + crop.width) * w).roundToInt().coerceAtMost(w),
+      ((crop.y + crop.height) * h).roundToInt().coerceAtMost(h)
+    )
+    val refined = EdgeRefine.refine(w, h, box, source::getPixel)
+    val removed = maxOf(
+      refined.left - box.left,
+      refined.top - box.top,
+      box.right - refined.right,
+      box.bottom - refined.bottom
+    )
+    return snapNearSquare(
+      toCrop(refined, w, h, crop.detectedTikTokSheet).copy(removedBorderPx = removed.coerceAtLeast(0)),
+      w,
+      h
+    )
   }
 
   /** Square-ish results become exact squares, so the 512×512 sticker has no empty edge. */
@@ -243,10 +304,7 @@ object SmartCropDetector {
       if (tikTokRect != null) return tikTokRect
     }
 
-    // 2. Fallback: trim uniform letterbox bars on tall screenshots
-    if (aspect > 1.85f) {
-      return SuggestedCrop(0.03f, 0.09f, 0.94f, 0.79f, false)
-    }
+    // The full-resolution pass checks the actual borders of other images.
     return SuggestedCrop(0f, 0f, 1f, 1f, false)
   }
 

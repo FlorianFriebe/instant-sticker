@@ -281,6 +281,7 @@ internal object StickerCalls {
       putDouble("width", found.width.toDouble())
       putDouble("height", found.height.toDouble())
       putBoolean("detectedTikTokSheet", found.detectedTikTokSheet)
+      putInt("removedBorderPx", found.removedBorderPx)
     }
   }
 
@@ -297,6 +298,7 @@ internal object StickerCalls {
       putDouble("width", suggested?.width?.toDouble() ?: 1.0)
       putDouble("height", suggested?.height?.toDouble() ?: 1.0)
       putBoolean("detectedTikTokSheet", suggested?.detectedTikTokSheet ?: false)
+      putInt("removedBorderPx", suggested?.removedBorderPx ?: 0)
     }
   }
 

@@ -146,7 +146,9 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         ) : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
-        {cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} /> : null}
+        {cropTab && s.cropNotice ? (
+          <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} announce />
+        ) : cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={
