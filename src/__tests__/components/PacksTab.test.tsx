@@ -1,6 +1,6 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
-import { Dimensions } from 'react-native';
+import { Dimensions, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PacksTab } from '../../components/PacksTab';
 import { StickerViewer } from '../../components/PacksTab/StickerViewer';
@@ -103,6 +103,17 @@ describe('Packs tab', () => {
     await renderTab([pack('a', 'Katzen', 5), pack('b', 'Memes', 12)]);
     expect(await screen.findByText('Katzen')).toBeTruthy();
     expect(screen.getByText('Memes')).toBeTruthy();
+  });
+
+  it('keeps the Pack-Liste / Alle Sticker switch full width in the grid layout (#285)', async () => {
+    await renderTab([pack('a', 'Katzen', 2), pack('b', 'Hunde', 1)]);
+    const full = () => StyleSheet.flatten(screen.getByTestId('pack-view-switch').props.style);
+    expect(full().width).toBe('100%');
+    const toggle = screen.queryByLabelText('Als Raster zeigen') ?? screen.getByLabelText('Als Liste zeigen');
+    const before = toggle.props.accessibilityLabel;
+    await fireEvent.press(toggle);
+    expect(screen.queryByLabelText(before)).toBeNull();
+    expect(full().width).toBe('100%');
   });
 
   it('filters animated and still packs with the chips', async () => {
