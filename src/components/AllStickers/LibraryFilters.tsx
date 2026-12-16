@@ -1,5 +1,5 @@
 /** A horizontally scrollable, softly clipped row of sticker-library filters. */
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ScrollView } from 'react-native-gesture-handler';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -23,6 +23,11 @@ export function LibraryFilters({ filter, hasDuplicates, onSelect }: LibraryFilte
   const [content, setContent] = useState(0);
   const [viewport, setViewport] = useState(0);
   const id = `library-${useId().replace(/[^a-zA-Z0-9]/g, '')}`;
+  useEffect(() => {
+    if (filter === 'duplicates' && viewport > 0 && content > viewport) {
+      scroll.current?.scrollToEnd({ animated: true });
+    }
+  }, [content, filter, viewport]);
   return (
     <View style={styles.root} onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.width)}>
       <ScrollView
@@ -41,10 +46,7 @@ export function LibraryFilters({ filter, hasDuplicates, onSelect }: LibraryFilte
           const selected = filter === key;
           return (
             <PressableScale key={key} accessibilityRole="button" accessibilityState={{ selected }}
-              onPress={() => {
-                onSelect(key);
-                if (key === 'duplicates') scroll.current?.scrollToEnd({ animated: true });
-              }}
+              onPress={() => onSelect(key)}
               style={[styles.chip, { backgroundColor: selected ? colors.controlOn : colors.card }]}
             >
               <Text numberOfLines={1} style={[styles.label, { color: selected ? colors.controlOnText : colors.textPrimary }]}>{label}</Text>
