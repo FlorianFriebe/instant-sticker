@@ -36,11 +36,9 @@ async function show(drops: number[] = []) {
 describe('FramesPanel', () => {
   it('steps to the next frame and takes it out', async () => {
     const { onToggleDrop, onShow } = await show();
-    expect(screen.getByText('Frame 1 von 3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Frame 1', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Frame 2' }));
     expect(onShow).toHaveBeenCalledWith(80);
-    expect(screen.getByText('Frame 2 von 3')).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Frame 2', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Frames weg'));
     expect(onToggleDrop).toHaveBeenCalledWith([80], [0, 80, 160]);
@@ -48,7 +46,6 @@ describe('FramesPanel', () => {
 
   it('retimes selected frames and captures the most recently selected one', async () => {
     const { onSetFactor, onMakeStill } = await show([160]);
-    expect(screen.getByText('Frame 1 von 3 · 1 weg')).toBeTruthy();
     await fireEvent(screen.getByRole('button', { name: 'Frame 1' }), 'longPress');
     await fireEvent.press(screen.getByRole('button', { name: 'Frame 2' }));
     await fireEvent.press(screen.getByText('½×'));

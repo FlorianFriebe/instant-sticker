@@ -78,7 +78,7 @@ function LayerPopoverContent({
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.backdrop, backdrop]} />
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityLabel="Ebenenmenü schließen" />
       {anchor ? (
-        <Animated.View pointerEvents="none" accessible={false} style={[styles.lifted, card, anchor, { backgroundColor: colors.card, borderColor: colors.selection }]}>
+        <Animated.View pointerEvents="none" accessible={false} style={[styles.lifted, card, { left: anchor.x, top: anchor.y, width: anchor.width, height: anchor.height }, { backgroundColor: colors.card, borderColor: colors.selection }]}>
           {layer.kind === 'image' ? (
             <Image source={{ uri: layer.uri }} resizeMode="contain" style={styles.thumbnail} />
           ) : (

@@ -8,7 +8,7 @@ import { Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 import type { FrameDurationEdit, FrameDurationFactor, StripFrame } from '../../../types';
 import { EditorButton, ToolRow } from '../../ui';
 import { Text } from '../../ui/Text';
-import { changeFrameDrops, frameLabel } from './frameEditMath';
+import { changeFrameDrops } from './frameEditMath';
 
 interface FramesPanelProps {
   frames: StripFrame[] | null;
@@ -87,11 +87,6 @@ export function FramesPanel({
           );
         })}
       </ScrollView>
-      <View accessibilityLiveRegion="polite">
-        <Text style={[styles.status, { color: colors.textSecondary }]}>
-          {shown.length > 1 ? `${shown.length} Frames gewählt` : frameLabel(Math.max(0, times.indexOf(current ?? -1)), times.length, times.filter((t) => drops.includes(t)).length)}
-        </Text>
-      </View>
       <ToolRow label="Dauer">
         {durations.map(({ factor, label }) => (
           <EditorButton key={factor} label={label} style={styles.factor}
@@ -119,7 +114,6 @@ const styles = StyleSheet.create({
   removalTag: { position: 'absolute', right: 0, bottom: 0, borderTopLeftRadius: Radii.sm, paddingHorizontal: Space.xxs },
   factor: { paddingHorizontal: 0 },
   action: { width: TrimLayout.actionSize },
-  status: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
   note: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   empty: { borderRadius: Radii.control, padding: Space.sm, alignItems: 'center' },
 });
