@@ -54,7 +54,6 @@ export const Elevation = {
   /** Small round buttons floating over other controls (Trimmen: Anfang / Ende). */
   floating: '0px 2px 6px rgba(0, 0, 0, 0.25)',
   layerLift: '0px 6px 14px rgba(0, 0, 0, 0.2)',
-  layerMenu: '0px 12px 32px rgba(0, 0, 0, 0.25)',
 } as const;
 
 /** Dimensions of the editor's layer strip and anchored layer menu. */
@@ -65,14 +64,16 @@ export const LayerLayout = {
   textChipWidth: 92,
   chipContentGap: 3,
   dragScale: 1.06,
-  menuWidth: 262,
-  actionHeight: 40,
-  rulerHeight: 28,
-  rulerValueWidth: 44,
-  arrowWidth: 18,
-  arrowHeight: 10,
-  backdropOpacity: 0.25,
-  backdropColor: '#000000',
+  /** Layer card (long press on a chip): room above the grid. */
+  cardTop: 6,
+  /** Round "Seitenverhältnis" button on the seam between B and H. */
+  chainSize: 24,
+  chainBorder: 2,
+  /** Picture of an image layer in the card's header. */
+  thumb: 24,
+  /** Dots under a cycling align button. */
+  dot: 4,
+  dotGap: 3,
 } as const;
 
 /** Compact swipe field inside the layer precision panel. */

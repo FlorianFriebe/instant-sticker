@@ -200,13 +200,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/text/`
 
-- `ElementMenuSheet.tsx` – Edits a layer's exact position, size, angle, appearance, and stacking order.
 - `ElementStrip.tsx` – Draws the editor's layers in paint order and lets users select, reorder, and open them.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
+- `LayerCard.tsx` – Layer card (long press on a text or sticker chip): takes the place of the tools, in the same fixed height, with every setting of the layer in a strict 6-colu…
 - `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
 - `LayerMinis.tsx` – Small cards of Text / Stift / Sticker on the tablet (W1): a few live settings each, so the part that is not open can still be used.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
-- `LayerPopover.tsx` – Opens the quick layer actions next to the chip that was held in the editor.
 - `LayerTools.tsx` – "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or Sticker (one fixed height for all three).
 - `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
 - `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.
@@ -220,6 +219,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `elementTransformMath.ts` – Computes precise layer alignment and rotation in crop-relative coordinates.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `gridRows.ts` – Splits a list into rows for the emoji and picture grids, which scroll up and down inside the fixed tab height.
+- `layerCardMath.ts` – Pure helpers of the layer card: its 6-column grid and the align buttons that cycle on each tap.
 - `layerCycle.ts` – Order and names of Text / Stift / Sticker: tapping the open "Text" tab again moves on to the next one, and the tab shows the current one's icon and word with…
 - `layerOrder.ts` – Element menu: pure helpers to move a layer forward/back and to copy it.
 - `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).

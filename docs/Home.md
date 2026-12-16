@@ -22,8 +22,10 @@ die ursprünglichen Bilder und Videos der Projekte nicht mitgegeben.
 Beim Kopieren in ein anderes Pack bekommt der Sticker eine eigene Kopie seines Projekts.
 Änderungen an dieser Kopie wirken sich nur auf den Sticker im Ziel-Pack aus.
 Die Ebenenleiste zeigt die Zeichenreihenfolge von hinten nach vorn. Zieh am Griff einer Textebene oder direkt
-am Sticker, um die Reihenfolge zu ändern. Halte eine Ebene gedrückt, um sie zu kopieren,
-auszublenden, zu sperren oder ihre Deckkraft zu ändern. Unter **Genau anpassen** findest du Position, Größe und Winkel.
+am Sticker, um die Reihenfolge zu ändern. Halte eine Ebene gedrückt: Statt der Werkzeuge erscheint
+die **Ebenen-Karte** mit allem auf einer Seite (Kopie, Ausblenden, Sperren, Reihenfolge, Löschen, Ausrichten, Drehen,
+Spiegeln, Abschneiden, Position, Größe, Winkel, Deckkraft). Mit ‹ › wechselst du die Ebene, ✓ schließt die Karte.
+Das Bild wird dabei nicht abgedunkelt. Die Ausrichten-Knöpfe schalten bei jedem Tipp weiter (links, mittig, rechts).
 Wische über ein Zahlenfeld oder tippe es an, um den Wert einzugeben. Position und Größe stehen in Prozent
 des Zuschnitts. Mit den Symbolknöpfen richtest du die Ebene aus, drehst oder spiegelst sie. Bei geschlossener
 Kette bleibt das Seitenverhältnis erhalten.

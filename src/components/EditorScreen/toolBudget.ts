@@ -30,3 +30,9 @@ export const LAYER_STACKS: Record<'text' | 'pen' | 'sticker', ToolStack> = {
     gap: Control.gap,
   },
 };
+
+/** Layer card (long press on a chip): room on top + header, two button rows, two rows of number fields. */
+export const LAYER_CARD_STACK: ToolStack = {
+  rows: [LayerLayout.cardTop + Control.chipHeight, row, row, row, row],
+  gap: Control.rowGap,
+};

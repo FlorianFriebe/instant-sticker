@@ -833,4 +833,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Sticker wie auf der Handy-Tastatur: mehr Emojis auf einen Blick.', 'Kategorien und Suche stehen unten in einer Leiste.'],
   },
+  {
+    id: 115,
+    date: '2026-12-16',
+    items: ['Halte eine Ebene gedrückt: Alle Einstellungen stehen jetzt auf einer Karte.', 'Wechsle dort mit ‹ › die Ebene. Das Bild bleibt hell.'],
+  },
 ];

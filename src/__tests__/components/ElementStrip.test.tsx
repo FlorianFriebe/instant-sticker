@@ -6,7 +6,6 @@ import { TextTools } from '../../components/EditorScreen/text/TextTools';
 import { DEFAULT_TEXT_STYLE } from '../../components/EditorScreen/editorOptions';
 import type { CanvasElement } from '../../components/EditorScreen/text/elementList';
 import { ThemeProvider } from '../../ThemeContext';
-import { LayerPopover } from '../../components/EditorScreen/text/LayerPopover';
 
 const elements: CanvasElement[] = [
   { kind: 'text', id: 't1', label: 'HALLO', num: 1 },
@@ -42,36 +41,6 @@ describe('ElementStrip', () => {
     expect(onRemove).toHaveBeenCalledWith(elements[2]);
     await fireEvent(screen.getByLabelText('Sticker 😺'), 'accessibilityAction', { nativeEvent: { actionName: 'backward' } });
     expect(onReorder).toHaveBeenCalledWith('t2', 0);
-  });
-});
-
-describe('LayerPopover', () => {
-  it('shows the active layer settings and updates opacity through an accessibility action', async () => {
-    const onChange = jest.fn();
-    const onToggleClip = jest.fn();
-    await render(
-      <ThemeProvider>
-        <LayerPopover
-          item={{ id: 't1', text: 'HALLO', style: DEFAULT_TEXT_STYLE, box: { x: 0.5, y: 0.5, w: 0.5, h: 0.25 }, clip: true }}
-          layer={{ kind: 'text', id: 't1', label: 'HALLO', num: 1 }}
-          anchor={null}
-          canCopy
-          onClose={() => {}}
-          onCopy={() => {}}
-          onDelete={() => {}}
-          onPrecise={() => {}}
-          onChange={onChange}
-          onToggleRatio={() => {}}
-          onToggleClip={onToggleClip}
-        />
-      </ThemeProvider>
-    );
-    await fireEvent.press(screen.getByRole('switch', { name: 'Am Bildrand abschneiden' }));
-    expect(onToggleClip).toHaveBeenCalledTimes(1);
-    await fireEvent(screen.getByRole('adjustable', { name: 'Deckkraft' }), 'accessibilityAction', {
-      nativeEvent: { actionName: 'decrement' },
-    });
-    expect(onChange).toHaveBeenCalledWith({ opacity: 0.95 });
   });
 });
 

@@ -10,9 +10,7 @@ import { StickerSources, type Source } from './StickerSources';
 import { TextGrid } from './TextGrid';
 import { TextTools } from './TextTools';
 import { useRecentEmojis } from './useRecentEmojis';
-import { ElementMenuSheet } from './ElementMenuSheet';
-import { LayerPopover } from './LayerPopover';
-import type { WindowRect } from '../../../motion';
+import { LayerCard } from './LayerCard';
 
 interface LayerPanelProps {
   s: EditorSettings;
@@ -23,11 +21,12 @@ export function LayerPanel({ s }: LayerPanelProps) {
   const art = s.art;
   const tab = art.layerTab;
   const [source, setSource] = useState<Source>('emoji');
-  const [menu, setMenu] = useState<{ layer: Exclude<CanvasElement, { kind: 'line' }>; anchor: WindowRect | null } | null>(null);
-  const [preciseId, setPreciseId] = useState<string | null>(null);
-  const layerItem = texts.texts.find((t) => t.id === menu?.layer.id);
-  const menuItem = texts.texts.find((t) => t.id === preciseId) ?? null;
-  const order = menuItem ? texts.texts.indexOf(menuItem) : -1;
+  /** Long press on a chip: the layer card replaces the tools and follows the selected layer. */
+  const [cardOpen, setCardOpen] = useState(false);
+  // A tap on an empty spot of the picture deselects the layer and closes the card.
+  if (cardOpen && !texts.selectedId) setCardOpen(false);
+  const cardItem = cardOpen ? texts.texts.find((t) => t.id === texts.selectedId) ?? null : null;
+  const order = cardItem ? texts.texts.indexOf(cardItem) : -1;
   const emojis = useRecentEmojis(tab);
   const addEmoji = (e: string) => {
     texts.addEmoji(e);
@@ -56,6 +55,39 @@ export function LayerPanel({ s }: LayerPanelProps) {
     else texts.remove(el.id);
   };
 
+  if (cardItem) {
+    const goTo = (i: number) => {
+      const next = texts.texts[i];
+      if (next) texts.select(next.id);
+    };
+    return (
+      <LayerCard
+        item={cardItem}
+        index={order}
+        count={texts.texts.length}
+        onPrev={() => goTo(order - 1)}
+        onNext={() => goTo(order + 1)}
+        onDone={() => setCardOpen(false)}
+        canCopy={texts.canAdd}
+        onCopy={() => texts.duplicate(cardItem.id)}
+        onDelete={() => {
+          texts.remove(cardItem.id);
+          setCardOpen(false);
+        }}
+        isBack={order <= 0}
+        isFront={order === texts.texts.length - 1}
+        onMove={(dir) => texts.moveLayer(cardItem.id, dir)}
+        onChange={(change) => texts.setLayerFlags(cardItem.id, change)}
+        onChangeBox={(box) => texts.setBox(cardItem.id, box)}
+        onToggleRatio={() => texts.toggleLock(cardItem.id)}
+        onToggleClip={() => texts.toggleClip(cardItem.id)}
+        onBegin={s.history.beginStep}
+        onEnd={s.history.endStep}
+        aspect={(s.crop.width * s.source.width) / (s.crop.height * s.source.height)}
+      />
+    );
+  }
+
   return (
     <LayerTools
       tab={tab}
@@ -71,53 +103,14 @@ export function LayerPanel({ s }: LayerPanelProps) {
               s.history.checkpoint();
               texts.reorder(id, index);
             }}
-            onMenu={(layer, anchor) => {
+            onMenu={(layer) => {
               texts.finishEditing();
               texts.select(layer.id);
               art.setSelectedStroke(null);
-              setMenu({ layer, anchor });
+              setCardOpen(true);
             }}
             onAdd={tab === 'text' && texts.canAdd ? texts.add : undefined}
             addLabel="Text hinzufügen"
-          />
-          {menu && layerItem ? (
-            <LayerPopover
-              item={layerItem}
-              layer={menu.layer}
-              anchor={menu.anchor}
-              canCopy={texts.canAdd}
-              onClose={() => setMenu(null)}
-              onCopy={() => {
-                texts.duplicate(layerItem.id);
-                setMenu(null);
-              }}
-              onDelete={() => {
-                texts.remove(layerItem.id);
-                setMenu(null);
-              }}
-              onPrecise={() => {
-                setPreciseId(layerItem.id);
-                setMenu(null);
-              }}
-              onChange={(change) => texts.setLayerFlags(layerItem.id, change)}
-              onToggleRatio={() => texts.toggleLock(layerItem.id)}
-              onToggleClip={() => texts.toggleClip(layerItem.id)}
-            />
-          ) : null}
-          <ElementMenuSheet
-            item={menuItem}
-            isBack={order <= 0}
-            isFront={order === texts.texts.length - 1}
-            canCopy={texts.canAdd}
-            onClose={() => setPreciseId(null)}
-            onMove={(dir) => menuItem && texts.moveLayer(menuItem.id, dir)}
-            onCopy={() => menuItem && texts.duplicate(menuItem.id)}
-            onChange={(change) => menuItem && texts.setLayerFlags(menuItem.id, change)}
-            onChangeBox={(box) => menuItem && texts.setBox(menuItem.id, box)}
-            onToggleRatio={() => menuItem && texts.toggleLock(menuItem.id)}
-            onBegin={s.history.beginStep}
-            onEnd={s.history.endStep}
-            aspect={(s.crop.width * s.source.width) / (s.crop.height * s.source.height)}
           />
         </>
       }
