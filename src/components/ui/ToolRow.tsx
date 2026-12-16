@@ -9,15 +9,17 @@ import { useControl, useControlColumns } from './controlSize';
 interface ToolRowProps {
   /** Grey word on the left ("Schrift", "Farbe"); none = the controls start under the labels. */
   label?: string;
+  /** Reserves a full control row for content shorter than an editor button. */
+  grid?: boolean;
   children: React.ReactNode;
 }
 
 /** Label column of `Control.labelWidth`, then the controls with `Control.gap` between them. */
-export function ToolRow({ label, children }: ToolRowProps) {
+export function ToolRow({ label, grid, children }: ToolRowProps) {
   const { colors } = useTheme();
   const c = useControl();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, grid && { minHeight: c.height }]}>
       <Text numberOfLines={1} style={[styles.label, { width: c.labelWidth, color: colors.textSecondary }]}>
         {label ?? ''}
       </Text>

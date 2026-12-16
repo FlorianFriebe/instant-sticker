@@ -45,6 +45,8 @@ object WebpStickerEngine {
     val texts: List<MemeTextItem> = emptyList(),
     /** Source is a transparent cut-out: no corner clip and no frame border. */
     val cutout: Boolean = false,
+    val cutoutFast: Boolean = false,
+    val cutoutFullFrame: Boolean = false,
     /** With [cutout]: sticker outline around the subject in the border colour. */
     val subjectOutline: Boolean = false,
     /** With [cutout]: colour (ARGB) filled behind the subject, "Freistellen → Hintergrund → Im Sticker". */
@@ -57,7 +59,8 @@ object WebpStickerEngine {
     val strokes: List<PaintStroke> = emptyList()
   ) {
     /** The crop as x, y, width, height: video frames are cut out only there ([SubjectCutout.cutFrames]). */
-    fun cutoutCrop(): FloatArray = floatArrayOf(cropX, cropY, cropWidth, cropHeight)
+    fun cutoutCrop(): FloatArray? =
+      if (cutoutFullFrame) null else floatArrayOf(cropX, cropY, cropWidth, cropHeight)
 
     /** A text moves ("Text → Effekt"): a photo then becomes an animated sticker. */
     val hasTextAnimation: Boolean get() = texts.any { TextAnimation.isAnimated(it.style.anim) }
@@ -162,7 +165,7 @@ object WebpStickerEngine {
     }
     // "Freistellen" on a video or GIF: each frame is cut out on its own.
     val frames = if (spec.cutout) {
-      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop()) { done, total ->
+      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {
@@ -310,7 +313,7 @@ object WebpStickerEngine {
 
     // "Freistellen" on a video or GIF: each frame is cut out on its own (part of "read").
     val cutFrames = if (spec.cutout) {
-      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop()) { done, total ->
+      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {

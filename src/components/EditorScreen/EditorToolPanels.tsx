@@ -1,14 +1,13 @@
-import { useState } from 'react';
 import type { LoadedMedia } from '../../types';
 import { CropTools } from './crop/CropTools';
 import { CutoutTools } from './cutout/CutoutTools';
+import { FrameCutoutPreviewPage, useCutoutPlayback } from './cutout/FrameCutoutPreviewPage';
 import { FrameCutoutTools } from './cutout/FrameCutoutTools';
 import { LayerPanel } from './text/LayerPanel';
 import { LookTools } from './look/LookTools';
 import { TrimTools } from './trim/TrimTools';
-import { FramesPanel } from './trim/FramesPanel';
+import { useFrameSelection } from './trim/FramesPanel';
 import { useFrameStrip } from './trim/useFrameStrip';
-import { useStackedTabs, useToolCards } from '../ui/controlSize';
 import { useCornerOwn } from './crop/useCornerOwn';
 import type { EditorSettings } from './useEditorSettings';
 
@@ -25,7 +24,7 @@ interface EditorToolPanelsProps {
 export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolPanelsProps) {
   const art = s.art;
   const cornerOwn = useCornerOwn();
-  const [frameStatus, setFrameStatus] = useState<string | null>(null);
+  const cutoutPlayback = useCutoutPlayback(media, s.styleConfig);
   return (
     <>
       {s.mode === 'crop' && (
@@ -78,7 +77,11 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
       {s.mode === 'cutout' && isAnimated && (
         <FrameCutoutTools
           on={art.frameCutout}
-          onToggle={art.setFrameCutout}
+          onToggle={s.frameCutout.toggle}
+          options={art.frameCutoutOptions}
+          onOptions={art.updateFrameCutout}
+          onPreview={() => void cutoutPlayback.open()}
+          ready={s.frameCutout.preview !== null}
           outlinePx={art.frameOutlinePx}
           onChangeOutline={art.setFrameOutlinePx}
           outlineColor={art.frameOutlineColor}
@@ -88,59 +91,53 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           recentColors={s.recentColors}
           onRememberColor={s.rememberColor}
           working={s.frameCutout.working}
-          error={s.frameCutout.error}
           onPeek={s.cutout.setShowOriginal}
         />
       )}
 
-      {s.mode === 'trim' && isAnimated && (
-        <TrimTools
-          durationMs={media.durationMs}
-          trimStartMs={s.trimStartMs}
-          trimEndMs={s.trimEndMs}
-          playheadMs={s.playheadMs}
-          thumbnails={s.timelineThumbs}
-          onChangeRange={s.setTrimRange}
-          onScrubChange={s.setScrubMs}
-          speedMultiplier={s.speedMultiplier}
-          onSelectSpeed={s.setSpeedMultiplier}
-          playback={s.playback}
-          onSelectPlayback={s.setPlayback}
-          reverse={s.reverse}
-          onSelectReverse={s.setReverse}
-          tab={s.trimTab}
-          onSelectTab={s.setTrimTab}
-          fine={s.trimFine}
-          onFineChange={s.setTrimFine}
-          parkedMs={s.parkedMs}
-          onPark={s.setParkedMs}
-          framesPanel={<TrimFrames s={s} media={media} onStatus={setFrameStatus} />}
-          frameStatus={frameStatus}
-        />
-      )}
+      {s.mode === 'cutout' && isAnimated && <FrameCutoutPreviewPage preview={cutoutPlayback} once={s.playback === 'once'} />}
+
+      {s.mode === 'trim' && isAnimated && <TrimPanel s={s} media={media} />}
     </>
   );
 }
 
-/** "Trimmen → Frames": reads the frames while that tab is open; a chosen frame parks the video there. */
-function TrimFrames({ s, media, onStatus }: { s: EditorSettings; media: LoadedMedia; onStatus: (status: string | null) => void }) {
-  // Without sub-tabs (tablet) the frames are always on screen.
-  const stacked = useStackedTabs();
-  const cards = useToolCards();
-  const shown = s.trimTab === 'frames' || stacked || cards;
-  const frames = useFrameStrip(media.uri, media.kind, s.trimStartMs, s.trimEndMs, shown);
+/** Loads editable frames only for the Frames tab and gives the timeline access to the selection. */
+function TrimPanel({ s, media }: { s: EditorSettings; media: LoadedMedia }) {
+  const frames = useFrameStrip(media.uri, media.kind, s.trimStartMs, s.trimEndMs, s.trimTab === 'frames');
+  const selection = useFrameSelection({
+    frames,
+    drops: s.frameEdits.drops,
+    factors: s.frameEdits.factors,
+    onToggleDrop: s.frameEdits.toggleDrop,
+    onSetFactor: s.frameEdits.setFactor,
+    onShow: s.setParkedMs,
+    onMakeStill: s.makeStill,
+    stillBusy: s.orienting,
+    stillFrameMs: s.stillFrameMs,
+  });
   return (
-    <FramesPanel
-      frames={frames}
-      drops={s.frameEdits.drops}
-      factors={s.frameEdits.factors}
-      onToggleDrop={s.frameEdits.toggleDrop}
-      onSetFactor={s.frameEdits.setFactor}
-      onShow={s.setParkedMs}
-      onMakeStill={s.makeStill}
-      stillBusy={s.orienting}
-      stillFrameMs={s.stillFrameMs}
-      onStatus={onStatus}
+    <TrimTools
+      durationMs={media.durationMs}
+      trimStartMs={s.trimStartMs}
+      trimEndMs={s.trimEndMs}
+      playheadMs={s.playheadMs}
+      thumbnails={s.timelineThumbs}
+      onChangeRange={s.setTrimRange}
+      onScrubChange={s.setScrubMs}
+      speedMultiplier={s.speedMultiplier}
+      onSelectSpeed={s.setSpeedMultiplier}
+      playback={s.playback}
+      onSelectPlayback={s.setPlayback}
+      reverse={s.reverse}
+      onSelectReverse={s.setReverse}
+      tab={s.trimTab}
+      onSelectTab={s.setTrimTab}
+      fine={s.trimFine}
+      onFineChange={s.setTrimFine}
+      parkedMs={s.parkedMs}
+      onPark={s.setParkedMs}
+      frameSelection={selection}
     />
   );
 }

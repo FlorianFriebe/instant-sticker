@@ -6,7 +6,7 @@ import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Space } from '../../../theme';
 import { HANDLE, styles } from './trimStripStyles';
-import { FRAME_MS } from './trimMath';
+import { FRAME_MS, type Edge } from './trimMath';
 
 interface StripThumbsProps {
   thumbnails: string[];
@@ -16,7 +16,7 @@ interface StripThumbsProps {
 }
 
 /** The video thumbnails side by side, or one grey block while they load. */
-export function StripThumbs({ thumbnails, width, left }: StripThumbsProps) {
+function StripThumbs({ thumbnails, width, left }: StripThumbsProps) {
   const { colors } = useTheme();
   return (
     <View pointerEvents="none" style={[styles.thumbs, { width, left }]}>
@@ -28,6 +28,39 @@ export function StripThumbs({ thumbnails, width, left }: StripThumbsProps) {
         <View style={[styles.thumb, { backgroundColor: colors.thumb }]} />
       )}
     </View>
+  );
+}
+
+interface RangeFramesProps {
+  thumbnails: string[];
+  width: number;
+  durationMs: number;
+  startMs: number;
+  endMs: number;
+  playheadMs: number;
+  stopped: boolean;
+  held: Edge | null;
+}
+
+/** Normal timeline with the shaded unselected area, grips and playhead. */
+export function RangeFrames({ thumbnails, width, durationMs, startMs, endMs, playheadMs, stopped, held }: RangeFramesProps) {
+  const { colors } = useTheme();
+  const start = (startMs / durationMs) * width;
+  const end = (endMs / durationMs) * width;
+  const time = stopped ? playheadMs : Math.min(Math.max(playheadMs, startMs), endMs);
+  const x = (time / durationMs) * width;
+  return (
+    <>
+      <StripThumbs thumbnails={thumbnails} width={width} left={0} />
+      <View pointerEvents="none" style={[styles.dim, { left: 0, width: start }]} />
+      <View pointerEvents="none" style={[styles.dim, { left: end, right: 0 }]} />
+      <View pointerEvents="none" style={[styles.selection, { left: start, width: end - start, borderColor: colors.accent }]} />
+      <View pointerEvents="none" style={[styles.playhead, { left: x - 1.5 }]}>
+        {stopped ? <View style={styles.playheadKnob} /> : null}
+      </View>
+      <Grip held={held === 'start'} left={Math.max(0, start - HANDLE / 2)} />
+      <Grip held={held === 'end'} left={Math.min(width - HANDLE, end - HANDLE / 2)} />
+    </>
   );
 }
 
@@ -61,6 +94,28 @@ export function ZoomedFrames({ thumbnails, width, contentW, offset, durationMs }
       <StripThumbs thumbnails={thumbnails} width={contentW} left={offset} />
       <View pointerEvents="none" style={StyleSheet.absoluteFill}>
         {ticks}
+      </View>
+    </>
+  );
+}
+
+interface PlayheadZoomProps extends Omit<ZoomedFramesProps, 'offset'> {
+  startMs: number;
+  endMs: number;
+  atMs: number;
+}
+
+/** Centers the playhead on a zoomed timeline while the finger scrubs frame by frame. */
+export function PlayheadZoom({ thumbnails, width, contentW, durationMs, startMs, endMs, atMs }: PlayheadZoomProps) {
+  const offset = width / 2 - (atMs / durationMs) * contentW;
+  const x = (ms: number) => Math.max(0, Math.min(width, offset + (ms / durationMs) * contentW));
+  return (
+    <>
+      <ZoomedFrames thumbnails={thumbnails} width={width} contentW={contentW} offset={offset} durationMs={durationMs} />
+      <View pointerEvents="none" style={[styles.dim, { left: 0, width: x(startMs) }]} />
+      <View pointerEvents="none" style={[styles.dim, { left: x(endMs), right: 0 }]} />
+      <View pointerEvents="none" style={[styles.playhead, styles.playheadHeld, { left: width / 2 - 2 }]}>
+        <View style={styles.playheadKnob} />
       </View>
     </>
   );

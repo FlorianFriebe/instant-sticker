@@ -201,6 +201,10 @@ export interface LookSettings {
   brightness: number;
   contrast: number;
   saturation: number;
+  /** Cool to warm, -50..50. Missing values in older projects are neutral. */
+  warmth?: number;
+  /** Edge darkening, 0..100. */
+  vignette?: number;
 }
 
 /** "Text → Stift": one line, points and width normalized to the image (width to its long side). */
@@ -208,6 +212,11 @@ export interface PaintStroke {
   color: string;
   width: number;
   points: number[];
+}
+
+export interface FrameCutoutOptions {
+  accuracy: 'fast' | 'precise';
+  area: 'crop' | 'full';
 }
 
 export interface StickerStyleConfig {
@@ -223,6 +232,7 @@ export interface StickerStyleConfig {
   cutoutUri: string | null;
   /** Video or GIF: every frame is cut out on its own when saving (ML Kit). */
   cutoutFrames: boolean;
+  frameCutoutOptions?: FrameCutoutOptions;
   /** With a cut-out: sticker outline around the subject in the border colour. */
   subjectOutline: boolean;
   /** With a cut-out: "#AARRGGBB" filled behind the subject in the sticker, or null. */

@@ -39,9 +39,10 @@ object SubjectCutout {
   class CutoutException(val code: String, message: String) : Exception(message)
 
   /** Blocking; call from a worker thread. Results are cached per source URI. */
-  fun create(context: Context, uri: Uri): Result {
+  fun create(context: Context, uri: Uri, crop: FloatArray? = null, fast: Boolean = false): Result {
     val dir = File(context.cacheDir, "cutouts").apply { mkdirs() }
-    val out = File(dir, "cutout_${hash(uri.toString())}.png")
+    val key = if (crop == null && !fast) uri.toString() else "$uri|$fast|${crop?.joinToString()}"
+    val out = File(dir, "cutout_${hash(key)}.png")
 
     val source = MediaFrames.decodeOrientedBitmap(context, uri)
       ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
@@ -59,12 +60,7 @@ object SubjectCutout {
       )
     }
     val foreground: Bitmap = try {
-      val result = Tasks.await(
-        segmenter.process(InputImage.fromBitmap(source, 0)),
-        60,
-        TimeUnit.SECONDS
-      )
-      result.foregroundBitmap
+      segmentPart(segmenter, source, segmentBox(source, crop), fast, timeout = 60)
         ?: throw CutoutException("CUTOUT_EMPTY", "Kein Motiv erkannt.")
     } catch (e: CutoutException) {
       throw e
@@ -98,9 +94,12 @@ object SubjectCutout {
   private const val FAIL_FAST_FRAMES = 3
 
   private fun unavailableMessage(e: Exception?): String =
-    "Freistellen klappt gerade nicht (" + (e?.message?.take(80) ?: "kein Motiv erkannt") +
-      "). Beim ersten Mal lädt Android das Modell über die Google-Play-Dienste, " +
-      "das kann ein paar Minuten dauern."
+    if (e is CutoutException && e.code == "CUTOUT_EMPTY") {
+      "In der Animation wurde kein Motiv erkannt."
+    } else {
+      "Freistellen ist gerade nicht verfügbar. Beim ersten Mal laden die Google Play-Dienste das Modell. " +
+        "Bitte in ein paar Minuten erneut versuchen."
+    }
 
   /**
    * "Freistellen" for videos and GIFs: every frame cut out on its own with one segmenter.
@@ -113,11 +112,13 @@ object SubjectCutout {
   fun cutFrames(
     frames: List<Pair<Bitmap, Int>>,
     crop: FloatArray? = null,
+    fast: Boolean = false,
     onFrame: (Int, Int) -> Unit = { _, _ -> }
   ): List<Pair<Bitmap, Int>> {
     val segmenter = try {
       SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
     } catch (e: Exception) {
+      frames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
       throw CutoutException("CUTOUT_UNAVAILABLE", "Freistellen ist auf diesem Gerät gerade nicht verfügbar.")
     }
     val out = ArrayList<Pair<Bitmap, Int>>(frames.size)
@@ -125,9 +126,9 @@ object SubjectCutout {
     var firstError: Exception? = null
     try {
       frames.forEachIndexed { i, (bmp, dur) ->
-        val box = crop?.let { CutoutGeometry.segmentBox(bmp.width, bmp.height, it[0], it[1], it[2], it[3]) }
         val fg = try {
-          val result = segmentPart(segmenter, bmp, box)
+          val result = segmentPart(segmenter, bmp, segmentBox(bmp, crop), fast)
+            ?: throw CutoutException("CUTOUT_EMPTY", "Kein Motiv erkannt.")
           failedInARow = 0
           result
         } catch (e: Exception) {
@@ -161,19 +162,32 @@ object SubjectCutout {
     }
   }
 
+  private fun segmentBox(bmp: Bitmap, crop: FloatArray?): CutoutGeometry.PixelBox? =
+    crop?.let { CutoutGeometry.segmentBox(bmp.width, bmp.height, it[0], it[1], it[2], it[3]) }
+
   /** Cuts out [bmp], or only its [box] (placed back at its spot in a full-size frame). */
   private fun segmentPart(
     segmenter: SubjectSegmenter,
     bmp: Bitmap,
-    box: CutoutGeometry.PixelBox?
+    box: CutoutGeometry.PixelBox?,
+    fast: Boolean,
+    timeout: Long = FRAME_TIMEOUT_S
   ): Bitmap? {
-    val input = if (box != null) Bitmap.createBitmap(bmp, box.left, box.top, box.width, box.height) else bmp
+    val part = if (box != null) Bitmap.createBitmap(bmp, box.left, box.top, box.width, box.height) else bmp
+    val (width, height) = CutoutGeometry.segmentInputSize(part.width, part.height, fast)
+    val input = if (width == part.width && height == part.height) {
+      part
+    } else {
+      Bitmap.createScaledBitmap(part, width, height, true)
+    }
     try {
-      val cut = Tasks.await(segmenter.process(InputImage.fromBitmap(input, 0)), FRAME_TIMEOUT_S, TimeUnit.SECONDS)
-        .foregroundBitmap
-      return if (box == null || cut == null) cut else placeInFrame(cut, box, bmp.width, bmp.height)
+      val cut = Tasks.await(segmenter.process(InputImage.fromBitmap(input, 0)), timeout, TimeUnit.SECONDS)
+        .foregroundBitmap ?: return null
+      val dest = box ?: if (input === part) return cut else CutoutGeometry.PixelBox(0, 0, bmp.width, bmp.height)
+      return placeInFrame(cut, dest, bmp.width, bmp.height)
     } finally {
-      if (input !== bmp && !input.isRecycled) input.recycle()
+      if (input !== part && !input.isRecycled) input.recycle()
+      if (part !== bmp && !part.isRecycled) part.recycle()
     }
   }
 

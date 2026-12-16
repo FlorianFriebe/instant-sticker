@@ -3,6 +3,13 @@ import { isNeutralLook, lookOps, NEUTRAL_LOOK, previewFilter, scaleOp } from '..
 import { DEFAULT_TEXT_STYLE, hasMovingText } from '../components/EditorScreen/editorOptions';
 import { mirrorStroke, strokeFromScreen, turnStrokeClockwise } from '../components/EditorScreen/look/paintMath';
 
+it('sends warmth and vignette to the Android renderer in order', () => {
+  const look = { ...NEUTRAL_LOOK, warmth: -25, vignette: 75 };
+  expect(isNeutralLook(look)).toBe(false);
+  expect(lookOps(look)).toEqual([{ op: 'warmth', amount: -0.5 }, { op: 'vignette', amount: 0.75 }]);
+  expect(previewFilter(look)).toEqual([]);
+});
+
 describe('lookOps', () => {
   it('is empty for the neutral look', () => {
     expect(lookOps(NEUTRAL_LOOK)).toEqual([]);

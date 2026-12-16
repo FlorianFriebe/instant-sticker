@@ -24,6 +24,8 @@ interface EditorButtonProps {
   square?: boolean;
   /** Icon above a short label, `Control.tallHeight` high (e.g. text effects). */
   stacked?: boolean;
+  /** Image above the label, for preset buttons that demonstrate their effect. */
+  preview?: React.ReactNode;
   /** `true` (default) shares the row with its neighbours; `false` keeps its own width. */
   grow?: boolean;
   disabled?: boolean;
@@ -52,6 +54,7 @@ export function EditorButton({
   drop = false,
   square = false,
   stacked = false,
+  preview,
   grow = true,
   disabled = false,
   onPress,
@@ -77,17 +80,18 @@ export function EditorButton({
       style={[
         styles.base,
         square ? styles.square : grow ? styles.grow : styles.own,
-        stacked ? styles.stacked : null,
+        stacked || preview ? styles.stacked : null,
         { height: stacked ? c.tallHeight : c.height },
         square ? { width: c.height } : null,
         { backgroundColor: selected ? colors.controlOn : colors.control, opacity: disabled ? 0.4 : 1 },
         style,
       ]}
     >
+      {preview}
       {icon ? icon(fg) : null}
       {swatch ? <View style={[styles.swatch, { backgroundColor: swatch, borderColor: colors.handle }]} /> : null}
       {label ? (
-        <Text numberOfLines={1} style={[stacked ? styles.labelSmall : styles.label, { color: fg }, labelStyle]}>
+        <Text numberOfLines={1} style={[stacked || preview ? styles.labelSmall : styles.label, { color: fg }, labelStyle]}>
           {label}
         </Text>
       ) : null}

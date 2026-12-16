@@ -1,6 +1,7 @@
 /** Media in and out: shared/gallery media, smart crop, cut-out, previews, capture inbox, sticker export. */
 import type {
   BrushStroke,
+  FrameCutoutOptions,
   CreateStickerInput,
   CreateStickerResult,
   GalleryDateRange,
@@ -125,8 +126,8 @@ export const mediaBridge = {
     return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect, pixelWidth });
   },
 
-  async segmentSubject(uri: string): Promise<SubjectCutoutResult> {
-    return requireNative().segmentSubject(uri);
+  async segmentSubject(uri: string, options?: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null }): Promise<SubjectCutoutResult> {
+    return requireNative().segmentSubject(uri, options ?? null);
   },
 
   /** Transparent cut-out of the image's size, to paint the subject in by hand. */

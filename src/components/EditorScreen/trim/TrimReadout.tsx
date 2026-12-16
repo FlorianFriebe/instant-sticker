@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { MagnifyingGlassPlus } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 import { formatTime } from '../crop/editorFormat';
 
 /** Size of the time bubble over a held trim handle. */
@@ -42,7 +42,7 @@ export function FrameHead({ text }: FrameHeadProps) {
         <MagnifyingGlassPlus size={14} color={colors.accent} weight="bold" />
         <Text style={[styles.headAccent, { color: colors.accent }]}>Bild für Bild</Text>
       </View>
-      <Text style={[styles.headValue, { color: colors.textPrimary }]}>{text}</Text>
+      <Text numberOfLines={1} style={[styles.headValue, { color: colors.textPrimary }]}>{text}</Text>
     </View>
   );
 }
@@ -50,7 +50,7 @@ export function FrameHead({ text }: FrameHeadProps) {
 const styles = StyleSheet.create({
   bubble: {
     position: 'absolute',
-    top: -(BUBBLE_H + Space.xs),
+    top: Space.xs,
     width: BUBBLE_W,
     height: BUBBLE_H,
     borderRadius: Radii.pill,
@@ -58,7 +58,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   bubbleText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  head: { height: TrimLayout.readoutHeight, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   headLeft: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   headAccent: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
   headValue: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },

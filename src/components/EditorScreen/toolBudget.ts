@@ -24,6 +24,19 @@ export const GRID_STACK: ToolStack = {
   gap: Control.rowGap,
 };
 
+const LOOK_FILTER_STACK: ToolStack = {
+  rows: [ToolGrid.headHeight, ToolGrid.twoRows, row, row],
+  gap: Control.rowGap,
+};
+const CUTOUT_BODY_STACK: ToolStack = {
+  rows: [ToolGrid.headHeight, ToolGrid.bodyHeight],
+  gap: Control.rowGap,
+};
+const TRIM_STACK: ToolStack = {
+  rows: [ToolGrid.threeRows, ToolGrid.headHeight, row],
+  gap: Control.rowGap,
+};
+
 /** Height a stack takes in the panel: its rows plus the free space under the last row. */
 export function panelHeight(stack: ToolStack): number {
   return stackHeight(stack) + ToolGrid.bottom;
@@ -64,8 +77,15 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Stift', stack: LAYER_STACKS.pen, issue: 278 },
   { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: null },
   { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: null, issue: 273 },
-  { tab: 'Look (Filter, Licht)', stack: null, issue: 281 },
-  { tab: 'Freistellen (Auswahl, Rand)', stack: null, issue: 282 },
-  { tab: 'Video-Freistellen', stack: null, issue: 283 },
-  { tab: 'Trimmen (Tempo, Frames, Abspielen)', stack: null, issue: 284 },
+  { tab: 'Look → Filter', stack: LOOK_FILTER_STACK, issue: null },
+  { tab: 'Look → Licht', stack: GRID_STACK, issue: null },
+  { tab: 'Freistellen → Auswahl', stack: GRID_STACK, issue: null },
+  { tab: 'Freistellen → Rand (ohne Motiv)', stack: CUTOUT_BODY_STACK, issue: null },
+  { tab: 'Freistellen → Rand', stack: GRID_STACK, issue: null },
+  { tab: 'Video-Freistellen → Auswahl', stack: GRID_STACK, issue: null },
+  { tab: 'Video-Freistellen → Rand (ohne Motiv)', stack: CUTOUT_BODY_STACK, issue: null },
+  { tab: 'Video-Freistellen → Rand', stack: CUTOUT_BODY_STACK, issue: null },
+  { tab: 'Trimmen → Tempo', stack: TRIM_STACK, issue: null },
+  { tab: 'Trimmen → Frames', stack: TRIM_STACK, issue: null },
+  { tab: 'Trimmen → Abspielen', stack: TRIM_STACK, issue: null },
 ];

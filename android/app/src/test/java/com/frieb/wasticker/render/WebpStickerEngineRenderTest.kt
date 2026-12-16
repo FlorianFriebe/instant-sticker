@@ -6,7 +6,11 @@ import android.graphics.Color
 import android.net.Uri
 import com.facebook.react.bridge.JavaOnlyMap
 import com.frieb.wasticker.bridge.StickerCalls
+import com.frieb.wasticker.bridge.withStyleOptions
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -58,6 +62,39 @@ class WebpStickerEngineRenderTest {
 
   private fun isWhite(px: Int) =
     Color.alpha(px) > 200 && Color.red(px) > 230 && Color.green(px) > 230 && Color.blue(px) > 230
+
+  @Test
+  fun warmthAndVignetteAffectOnlyPicturePixels() {
+    val input = source(128, 128).apply {
+      eraseColor(Color.rgb(128, 128, 128))
+      setPixels(IntArray(8 * 8), 0, 8, 0, 0, 8, 8)
+    }
+    val output = render(input, spec().copy(look = listOf(LookOp("warmth", 1f), LookOp("vignette", 1f))))
+    val center = output.getPixel(256, 256)
+    val edge = output.getPixel(6, 256)
+    assertTrue(Color.red(center) > Color.blue(center))
+    assertEquals(128, Color.green(center))
+    assertTrue(Color.red(edge) < Color.red(center))
+    assertEquals(255, Color.alpha(edge))
+    assertTrue(isTransparent(output.getPixel(17, 17)))
+    input.recycle()
+    output.recycle()
+  }
+
+  @Test
+  fun videoCutoutReadsAccuracyAndAreaWithCompatibleDefaults() {
+    val context = RuntimeEnvironment.getApplication()
+    val crop = spec().copy(cropX = 0.1f, cropWidth = 0.8f)
+    val restored = crop.withStyleOptions(context, JavaOnlyMap.of("cutout", true))
+    val chosen = crop.withStyleOptions(
+      context,
+      JavaOnlyMap.of("cutout", true, "cutoutAccuracy", "fast", "cutoutArea", "full")
+    )
+    assertFalse(restored.cutoutFast)
+    assertArrayEquals(floatArrayOf(0.1f, 0f, 0.8f, 1f), restored.cutoutCrop(), 0f)
+    assertTrue(chosen.cutoutFast)
+    assertNull(chosen.cutoutCrop())
+  }
 
   @Test
   fun roundedCropMatchesDecodedWebpAndPreview() {

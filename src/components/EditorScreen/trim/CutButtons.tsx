@@ -1,6 +1,6 @@
 /**
  * "Anfang" and "Ende" at the stopped playhead: two small round icon buttons floating above the
- * strip (below it when there is no room above), so the frames stay visible. Like Samsung Studio.
+ * bottom of the strip, so the frames stay visible. Like Samsung Studio.
  */
 import { StyleSheet, View } from 'react-native';
 import { ArrowLineLeft, ArrowLineRight } from '../../../icons';
@@ -20,16 +20,14 @@ interface CutButtonsProps {
   width: number;
   /** Height of the strip the buttons float over or under. */
   stripHeight: number;
-  /** No room above the strip: the buttons go below it. */
-  below: boolean;
   onCut: (edge: Edge) => void;
 }
 
 /** Two round buttons centred on the playhead line, above (or below) the strip. */
-export function CutButtons({ x, width, stripHeight, below, onCut }: CutButtonsProps) {
+export function CutButtons({ x, width, stripHeight, onCut }: CutButtonsProps) {
   const { colors } = useTheme();
   const left = cutBoxLeft(x, BOX_W, width);
-  const top = below ? stripHeight + Space.xs : -(SIZE + Space.xs);
+  const top = stripHeight - SIZE - Space.xs;
   const round = [styles.button, { backgroundColor: colors.sheet, boxShadow: Elevation.floating }];
   return (
     <View pointerEvents="box-none" style={[styles.box, { left, top }]}>

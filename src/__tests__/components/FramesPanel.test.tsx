@@ -1,19 +1,30 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { FramesPanel } from '../../components/EditorScreen/trim/FramesPanel';
+import { FrameActions, FrameTimeline, useFrameSelection } from '../../components/EditorScreen/trim/FramesPanel';
+import { Text } from '../../components/ui/Text';
 import { ThemeProvider } from '../../ThemeContext';
 import type { FrameDurationFactor, StripFrame } from '../../types';
 
 const frames: StripFrame[] = [0, 80, 160].map((atMs) => ({ atMs, uri: `file:///f${atMs}.jpg` }));
 type Toggle = (atMs: number) => void;
 
+function FramesPanel(props: Parameters<typeof useFrameSelection>[0]) {
+  const selection = useFrameSelection(props);
+  return (
+    <>
+      <FrameTimeline selection={selection} />
+      <Text>{selection.status}</Text>
+      <FrameActions selection={selection} />
+    </>
+  );
+}
+
 async function show(drops: number[] = []) {
   const onToggleDrop = jest.fn<(selection: number[], available: number[]) => void>();
   const onSetFactor = jest.fn<(selection: number[], factor: FrameDurationFactor) => void>();
   const onShow = jest.fn<Toggle>();
   const onMakeStill = jest.fn<Toggle>();
-  const onStatus = jest.fn<(status: string | null) => void>();
   await render(
     <GestureHandlerRootView>
       <ThemeProvider>
@@ -27,12 +38,11 @@ async function show(drops: number[] = []) {
           onMakeStill={onMakeStill}
           stillFrameMs={160}
           stillBusy={false}
-          onStatus={onStatus}
         />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
-  return { onToggleDrop, onSetFactor, onShow, onMakeStill, onStatus };
+  return { onToggleDrop, onSetFactor, onShow, onMakeStill };
 }
 
 describe('FramesPanel', () => {
@@ -58,12 +68,12 @@ describe('FramesPanel', () => {
   });
 
   it('reports the chosen frame for the time line', async () => {
-    const { onStatus } = await show();
-    expect(onStatus).toHaveBeenLastCalledWith('Frame 1 von 3');
+    await show();
+    expect(screen.getByText('Frame 1 von 3')).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Frame 2' }));
-    expect(onStatus).toHaveBeenLastCalledWith('Frame 2 von 3');
+    expect(screen.getByText('Frame 2 von 3')).toBeTruthy();
     await fireEvent(screen.getByRole('button', { name: 'Frame 3, Standbild' }), 'longPress');
-    expect(onStatus).toHaveBeenLastCalledWith('2 Frames gewählt');
+    expect(screen.getByText('2 Frames gewählt')).toBeTruthy();
   });
 
   it('says when frames are loading', async () => {

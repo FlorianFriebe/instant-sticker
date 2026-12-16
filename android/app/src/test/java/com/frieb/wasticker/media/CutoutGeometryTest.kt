@@ -5,6 +5,13 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 
 class CutoutGeometryTest {
+  @Test
+  fun fastSegmentationScalesTheLongSideWithoutUpsampling() {
+    assertEquals(256 to 128, CutoutGeometry.segmentInputSize(540, 270, true))
+    assertEquals(64 to 256, CutoutGeometry.segmentInputSize(270, 1080, true))
+    assertEquals(200 to 120, CutoutGeometry.segmentInputSize(200, 120, true))
+    assertEquals(540 to 270, CutoutGeometry.segmentInputSize(540, 270, false))
+  }
 
   @Test
   fun segmentBoxIsTheCropWithAMargin() {

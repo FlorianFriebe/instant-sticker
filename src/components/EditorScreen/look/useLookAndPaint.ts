@@ -1,5 +1,5 @@
 import { useState, type SetStateAction } from 'react';
-import type { EditorDraftSettings, LookSettings, PaintStroke } from '../../../types';
+import type { EditorDraftSettings, FrameCutoutOptions, LookSettings, PaintStroke } from '../../../types';
 import { NEUTRAL_LOOK } from '../../../look/lookMath';
 import { PEN_RULER } from '../editorOptions';
 import type { LookTab } from './LookTools';
@@ -25,6 +25,9 @@ export function useLookAndPaint(restored?: EditorDraftSettings) {
   const [eraserSize, setEraserSize] = useState(PEN_RULER.reset * 2);
   /** "Freistellen" on a video or GIF: every frame is cut out when saving. */
   const [frameCutout, setFrameCutout] = useState(restored?.frameCutout ?? false);
+  const [frameCutoutOptions, setFrameCutoutOptions] = useState<FrameCutoutOptions>(
+    restored?.style.frameCutoutOptions ?? { accuracy: restored?.frameCutout ? 'precise' : 'fast', area: 'crop' }
+  );
   const [frameOutlinePx, setFrameOutlinePx] = useState(restored?.frameOutlinePx ?? 0);
   const [frameOutlineColor, setFrameOutlineColor] = useState(restored?.frameOutlineColor ?? '#FFFFFF');
   /** Colour filled behind the cut-out subject of a video; null keeps it transparent. */
@@ -84,6 +87,8 @@ export function useLookAndPaint(restored?: EditorDraftSettings) {
     setPenSize,
     frameCutout,
     setFrameCutout,
+    frameCutoutOptions,
+    updateFrameCutout: (patch: Partial<FrameCutoutOptions>) => setFrameCutoutOptions((current) => ({ ...current, ...patch })),
     frameOutlinePx,
     setFrameOutlinePx,
     frameOutlineColor,

@@ -60,7 +60,10 @@ export const LOOK_STRENGTH_RULER = {
   ],
 };
 
-/** "Look → Licht": Helligkeit, Kontrast and Sättigung in % (0 = unchanged). */
+/** "Look → Filter → Vignette": edge darkening in %. */
+export const VIGNETTE_RULER = { ...LOOK_STRENGTH_RULER, reset: 0 };
+
+/** "Look → Licht": Helligkeit, Kontrast, Sättigung and Wärme (0 = unchanged). */
 export const LOOK_RULER = {
   min: -50,
   max: 50,

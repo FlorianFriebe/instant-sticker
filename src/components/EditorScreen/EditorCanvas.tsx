@@ -1,5 +1,4 @@
 import { StyleSheet, View } from 'react-native';
-import { previewFilter } from '../../look/lookMath';
 import { Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
 import { CropCanvas } from '../CropCanvas';
@@ -44,6 +43,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const parkedGif = useGifTrimFrame(media, s.mode === 'trim', s.parkedMs, s.setPlayheadMs);
   const shownMedia: LoadedMedia = frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
   const working = s.cutout.status === 'loading' || s.frameCutout.working;
+  const cutoutError = s.mode === 'cutout' ? s.cutout.error ?? s.frameCutout.error : null;
   const texts = s.memeTexts;
   // Width/height of the cropped image, for the native text layout.
   const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
@@ -97,7 +97,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                 }
               : null
           }
-          lookFilter={previewFilter(art.look)}
+          look={art.look}
           strokes={art.strokes}
           highlightStroke={paintPen ? art.selectedStroke : null}
           pen={
@@ -140,7 +140,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : undefined
           }
         />
-        {s.mode === 'cutout' && frame && !working ? (
+        {cutoutError ? <TrimBadge label={cutoutError} announce /> : null}
+        {s.mode === 'cutout' && frame && !working && !cutoutError ? (
           <TrimBadge label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`} />
         ) : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}

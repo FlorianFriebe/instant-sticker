@@ -4,7 +4,7 @@ import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
 import { FontSize, MemeFonts, Space } from '../../theme';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
-import { previewFilter } from '../../look/lookMath';
+import { LookLayer } from '../ui/LookLayer';
 import { previewValues } from './stylePreviewMath';
 
 /** Largest side of the sample sticker (dp). */
@@ -36,13 +36,14 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
             borderRadius: v.radius,
             borderWidth: v.borderWidth,
             borderColor: v.borderColor,
-            backgroundColor: colors.accentSurface,
-            filter: previewFilter(v.look),
           },
         ]}
       >
-        <View style={[styles.head, { backgroundColor: colors.accent }]} />
-        <View style={[styles.body, { backgroundColor: colors.accent }]} />
+        <LookLayer style={[StyleSheet.absoluteFill, styles.picture]} look={v.look} pointerEvents="none">
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.accentSurface }]} />
+          <View style={[styles.head, { backgroundColor: colors.accent }]} />
+          <View style={[styles.body, { backgroundColor: colors.accent }]} />
+        </LookLayer>
         {v.showText ? (
         <Text
           numberOfLines={1}
@@ -68,6 +69,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
 const styles = StyleSheet.create({
   area: { alignItems: 'center', justifyContent: 'center', paddingVertical: Space.xl, minHeight: BOX + Space.xl * 2 },
   sticker: { overflow: 'hidden', alignItems: 'center', justifyContent: 'flex-end' },
+  picture: { alignItems: 'center' },
   head: { position: 'absolute', top: '16%', width: '36%', aspectRatio: 1, borderRadius: BOX, opacity: 0.55 },
   body: {
     position: 'absolute',

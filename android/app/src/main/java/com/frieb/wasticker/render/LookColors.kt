@@ -28,6 +28,10 @@ object LookColors {
         0f, a, 0f,
         0f, 0f, a
       )
+      "warmth" -> {
+        val warmth = a.coerceIn(-1f, 1f)
+        rgb(1f + 0.25f * warmth, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 1f - 0.25f * warmth)
+      }
       "contrast" -> {
         val m = rgb(a, 0f, 0f, 0f, a, 0f, 0f, 0f, a)
         val offset = (0.5f - 0.5f * a) * 255f
@@ -63,9 +67,10 @@ object LookColors {
 
   /** All steps in order (first step applied first); null when there is nothing to change. */
   fun matrix(steps: List<LookOp>): FloatArray? {
-    if (steps.isEmpty()) return null
+    val colors = steps.filterNot { it.op == "vignette" }
+    if (colors.isEmpty()) return null
     var m = identity()
-    for (step in steps) m = concat(stepMatrix(step), m)
+    for (step in colors) m = concat(stepMatrix(step), m)
     return m
   }
 
