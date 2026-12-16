@@ -874,4 +874,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Der automatische Zuschnitt prüft die Kanten und entfernt einfarbige Ränder.'],
   },
+  {
+    id: 121,
+    date: '2026-12-16',
+    items: ['Verkleinere oder vergrößere den Zuschnitt unter „Rand“ pixelweise.'],
+  },
 ];

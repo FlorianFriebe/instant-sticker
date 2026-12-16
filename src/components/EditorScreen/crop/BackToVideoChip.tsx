@@ -6,12 +6,13 @@ import { Colors, Fonts, FontSize, Radii, Space } from '../../../theme';
 
 interface BackToVideoChipProps {
   onPress: () => void;
+  aboveCanvas?: boolean;
 }
 
 /** Pill on the canvas after "Als Standbild": back to the whole video or GIF. */
-export function BackToVideoChip({ onPress }: BackToVideoChipProps) {
+export function BackToVideoChip({ onPress, aboveCanvas = false }: BackToVideoChipProps) {
   return (
-    <PressableScale onPress={onPress} accessibilityRole="button" style={styles.chip}>
+    <PressableScale onPress={onPress} accessibilityRole="button" style={[styles.chip, aboveCanvas && styles.aboveCanvas]}>
       <FilmStrip size={16} color={Colors.white} weight="bold" />
       <Text style={styles.text}>Zurück zum Video</Text>
     </PressableScale>
@@ -32,4 +33,5 @@ const styles = StyleSheet.create({
     backgroundColor: Colors.overlay,
   },
   text: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, color: Colors.white },
+  aboveCanvas: { top: Space.md, right: Space.md, left: undefined, bottom: undefined },
 });

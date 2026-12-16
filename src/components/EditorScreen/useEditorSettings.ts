@@ -29,6 +29,7 @@ import type { TrimTab } from './trim/TrimTools';
 import type { TrimEdge } from './trim/TrimStrip';
 import { useFrameEdits } from './trim/useFrameEdits';
 import { useStartCorner } from './crop/useStartCorner';
+import { useCropInset } from './crop/useCropInset';
 
 const MAX_RECENT_COLORS = 3;
 
@@ -51,8 +52,11 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   /** "Text": which colour drop button (Text / Kontur) is open. */
   const [textColorOpen, setTextColorOpen] = useState<TextColorOpen>(null);
   const [aspectLock, setAspectLock] = useState<AspectLock>(restored?.aspectLock ?? (textOnly ? '1:1' : 'free'));
-  const [crop, setCrop] = useState<NormalizedCrop>(
-    restoredStyle?.crop ?? (textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 })
+  const { crop, setCrop, inset: cropInset } = useCropInset(
+    restoredStyle?.crop ?? (textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }),
+    source.width,
+    source.height,
+    aspectLock !== 'free'
   );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
   const [cropNotice, setCropNotice] = useState<number | null>(null);
@@ -109,7 +113,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind, media.width, media.height, textOnly, restored]);
+  }, [media.uri, media.kind, media.width, media.height, textOnly, restored, setCrop]);
 
   useEffect(() => {
     if (!cropNotice) return;
@@ -141,11 +145,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
 
   const selectAspect = (next: AspectLock) => {
     setAspectLock(next);
-    if (next !== 'free') {
-      setCrop((prev) =>
-        fitCropToAspectLock(prev, source.width, source.height, next)
-      );
-    }
+    setCrop((prev) => fitCropToAspectLock(prev, source.width, source.height, next));
   };
 
   const runSmartAutoCrop = async () => {
@@ -357,6 +357,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     autoDetectedTikTok,
     runSmartAutoCrop,
     cropNotice,
+    cropInset,
     autoCropDone,
     applyCropPreset,
     cornerRadiusRatio,

@@ -12,6 +12,7 @@ import { useGifTrimFrame } from './trim/useGifTrimFrame';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
 import { useTapToFrame } from './crop/useTapToFrame';
+import { CropInsetControl } from './crop/CropInsetControl';
 import { pickWithPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
 
@@ -51,6 +52,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const art = s.art;
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
   const cropTab = s.mode === 'crop' && media.textOnly !== true;
+  const showCropInset = cropTab && s.cropTool === 'format';
   const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
   const pipetteOn = usePipetteOwner() !== null;
   const pipetteSample = usePipetteSample(media, s.parkedMs ?? s.playheadMs);
@@ -145,10 +147,11 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           <TrimBadge label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`} />
         ) : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
-        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
+        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} aboveCanvas={showCropInset} /> : null}
+        {showCropInset ? <CropInsetControl {...s.cropInset} /> : null}
         {cropTab && s.cropNotice ? (
-          <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} announce />
-        ) : cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} /> : null}
+          <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} aboveControls={showCropInset} announce />
+        ) : cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={showCropInset} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={
