@@ -16,6 +16,14 @@ export const packsBridge = {
     return NativeWaSticker.getPacks();
   },
 
+  async isStickerDragMultiWindow(): Promise<boolean> {
+    return NativeWaSticker?.isStickerDragMultiWindow?.() ?? false;
+  },
+
+  async startStickerDrag(viewTag: number, packId: string, fileName: string, multiWindowOnly: boolean): Promise<boolean> {
+    return NativeWaSticker?.startStickerDrag?.(viewTag, packId, fileName, multiWindowOnly) ?? false;
+  },
+
   async findDuplicateStickers(): Promise<StickerDuplicateGroup[]> {
     return NativeWaSticker?.findDuplicateStickers?.() ?? [];
   },

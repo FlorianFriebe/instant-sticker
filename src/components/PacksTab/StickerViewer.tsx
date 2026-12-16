@@ -21,11 +21,13 @@ import type { StickerItemInfo } from '../../types';
 import { GlassButton } from '../ui';
 import { sheetRelease } from '../ui/sheetMath';
 import { StickerActionBar } from './StickerActionBar';
+import { DraggableSticker } from './DraggableSticker';
 
 /** Largest edge of the sticker in the full-screen view. */
 const MAX_STICKER = 360;
 
 interface StickerViewerProps {
+  packId?: string;
   stickers: StickerItemInfo[];
   /** File name of the sticker to show; null hides the view. */
   fileName: string | null;
@@ -55,6 +57,7 @@ export const StickerViewer: React.FC<StickerViewerProps> = ({ stickers, fileName
 type ViewerBodyProps = Omit<StickerViewerProps, 'fileName' | 'origin'> & { start: number; origin: WindowRect | null };
 
 function ViewerBody({
+  packId,
   stickers,
   start,
   origin,
@@ -210,12 +213,7 @@ function ViewerBody({
                 }}
                 renderItem={({ item }) => (
                   <View style={[styles.page, { width }]}>
-                    <Image
-                      source={{ uri: `${item.fileUri}?v=${item.createdAt}` }}
-                      style={{ width: size, height: size }}
-                      resizeMode="contain"
-                      accessibilityLabel="Sticker"
-                    />
+                    <DraggableSticker packId={packId} item={item} size={size} />
                   </View>
                 )}
               />

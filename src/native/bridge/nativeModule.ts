@@ -149,6 +149,8 @@ export interface NativeWaStickerModuleType {
     projectJson?: string;
   }): Promise<CreateStickerResult>;
   getPacks(): Promise<StickerPackInfo[]>;
+  isStickerDragMultiWindow(): Promise<boolean>;
+  startStickerDrag(viewTag: number, packId: string, fileName: string, multiWindowOnly: boolean): Promise<boolean>;
   findDuplicateStickers(): Promise<StickerDuplicateGroup[]>;
   createPack(name: string, animated: boolean): Promise<StickerPackInfo[]>;
   renamePack(packIdentifier: string, newName: string): Promise<StickerPackInfo[]>;

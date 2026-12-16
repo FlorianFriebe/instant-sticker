@@ -28,6 +28,7 @@ object MediaDropTarget {
   fun attach(activity: Activity) {
     activity.window.decorView.setOnDragListener(
       View.OnDragListener { _, event ->
+        if (event.localState === StickerDragOut.localState) return@OnDragListener false
         when (event.action) {
           DragEvent.ACTION_DRAG_STARTED -> firstMediaMime(event.clipDescription) != null
           DragEvent.ACTION_DROP -> drop(activity, event)

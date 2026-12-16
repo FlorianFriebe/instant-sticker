@@ -808,4 +808,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Wähle mehrere Frames und ändere ihre Dauer. Standbilder tragen einen Stern.'],
   },
+  {
+    id: 110,
+    date: '2026-12-16',
+    items: ['Zieh Sticker aus der Großansicht oder im geteilten Fenster in andere Apps.'],
+  },
 ];

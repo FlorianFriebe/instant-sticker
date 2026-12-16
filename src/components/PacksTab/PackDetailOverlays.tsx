@@ -20,6 +20,7 @@ interface PackDetailOverlaysProps {
 export const PackDetailOverlays: React.FC<PackDetailOverlaysProps> = ({ pack, packs, stickers, state, actions }) => (
   <>
     <StickerViewer
+      packId={pack.identifier}
       stickers={stickers}
       fileName={state.viewing}
       origin={state.viewerOrigin}
