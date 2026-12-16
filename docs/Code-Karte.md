@@ -210,7 +210,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `LayerTools.tsx` – "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or Sticker (one fixed height for all three).
 - `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
 - `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.
-- `StickerSearch.tsx` – "Text → Sticker": search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
+- `StickerBar.tsx` – Hairline on top, then one row that never wraps.
+- `StickerSearch.tsx` – Search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
 - `TextGrid.tsx` – "Text" in the big tablet card (R1/F2): four rows with nothing folded away.

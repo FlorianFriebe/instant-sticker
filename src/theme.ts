@@ -166,6 +166,20 @@ export const TileLayout = {
 } as const;
 
 /** Editor layout. */
+/** "Text → Sticker" in keyboard style: emoji grid on top, source / lens / categories bar below. */
+export const StickerGridLayout = {
+  /** Narrowest emoji cell: 9 columns on a 358-wide phone. */
+  minCell: 38,
+  rowHeight: 42,
+  emoji: 26,
+  /** Source and lens buttons of the bottom bar. */
+  barButton: 30,
+  categoryIcon: 17,
+  /** Narrowest category icon before the icons scroll sideways. */
+  minCategory: 22,
+  dividerHeight: 22,
+} as const;
+
 export const EditorLayout = {
   /**
    * Height of the tool area under the editor tabs: the same fixed height for

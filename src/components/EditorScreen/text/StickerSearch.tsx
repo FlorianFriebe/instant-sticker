@@ -1,67 +1,78 @@
-/** "Text → Sticker": emoji categories with a search button in front, and the emoji grid. */
-import React, { useEffect, useMemo, useState } from 'react';
+/**
+ * "Text → Sticker" in keyboard style: the emoji grid on top (all categories one after another),
+ * the bar below with source, lens and category icons; the lens turns the bar into the search field.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, View } from 'react-native';
 import { Text, TextInput } from '../../ui/Text';
-import { MagnifyingGlass, X } from '../../../icons';
+import {
+  Airplane, ClockCounterClockwise, Flag, Hamburger, Hand, Hash, Lightbulb, MagnifyingGlass, PawPrint, Smiley,
+  SoccerBall, X, type Icon,
+} from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space, StickerGridLayout } from '../../../theme';
 import { EditorButton } from '../../ui';
 import { MAX_MEME_TEXTS } from '../editorOptions';
-import { cellsPerRow, toRows } from './gridRows';
+import { cellsPerRow, sectionRows, type SectionRow } from './gridRows';
+import { StickerBar, StickerBarLine } from './StickerBar';
 import {
-  ALL_EMOJIS,
-  EMOJI_GROUPS,
-  emojisInGroup,
-  RECENT_EMOJIS_KEY,
-  rememberEmoji,
-  searchEmojis,
+  ALL_EMOJIS, EMOJI_GROUPS, emojisInGroup, RECENT_EMOJIS_KEY, rememberEmoji, searchEmojis, type EmojiEntry,
 } from './emojiSearch';
 
 interface StickerSearchProps {
   canAdd: boolean;
   onAdd: (emoji: string) => void;
+  /** Source buttons for the bar (`StickerSources`). */
+  sources: React.ReactNode;
+  searchOpen: boolean;
+  onSearchOpen: (open: boolean) => void;
 }
 
-/** Emoji cell; the grid fills the rest of the fixed tab height and scrolls up and down inside it. */
-const CELL = 44;
 const ICON = 16;
 type Category = 'recent' | number;
+type Row = SectionRow<Category, EmojiEntry>;
+
+/** Category icon per emoji group (`EMOJI_GROUPS`). */
+const GROUP_ICONS: Record<number, Icon> = {
+  0: Smiley, 1: Hand, 3: PawPrint, 4: Hamburger, 6: SoccerBall, 5: Airplane, 7: Lightbulb, 8: Hash, 9: Flag,
+};
+const VIEWABILITY = { itemVisiblePercentThreshold: 60 };
 
 /**
- * "Text → Sticker": search every emoji by German words ("katze", "herz rot") or
- * browse the categories; a tap puts it on the sticker as a movable layer.
+ * Search every emoji by German words ("katze", "herz rot") or browse the categories;
+ * a tap puts it on the sticker as a movable layer.
  */
-export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) => {
+export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd, sources, searchOpen, onSearchOpen }) => {
   const { colors } = useTheme();
   const [query, setQuery] = useState('');
   const [recent, setRecent] = useState<string[]>([]);
-  const [category, setCategory] = useState<Category>(0);
+  const [active, setActive] = useState<Category>(0);
   const [width, setWidth] = useState(0);
-  const perRow = cellsPerRow(width, CELL);
-  /** The lens turns the category row into the search field. */
-  const [searchOpen, setSearchOpen] = useState(false);
+  const list = useRef<FlatList<Row>>(null);
+  const perRow = cellsPerRow(width, StickerGridLayout.minCell);
 
   useEffect(() => {
     WaStickerBridge.getAppValue(RECENT_EMOJIS_KEY)
       .then((raw) => {
-        const list = raw ? (JSON.parse(raw) as unknown) : [];
-        if (Array.isArray(list) && list.length > 0) {
-          setRecent(list.filter((e): e is string => typeof e === 'string'));
-          setCategory('recent');
-        }
+        const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+        if (Array.isArray(parsed)) setRecent(parsed.filter((e): e is string => typeof e === 'string'));
       })
       .catch(() => {});
   }, []);
 
-  const results = useMemo(() => {
-    if (query.trim()) return searchEmojis(query);
-    if (category === 'recent') return ALL_EMOJIS.filter((e) => recent.includes(e.emoji)).sort(
+  const searching = query.trim().length > 0;
+  const { rows, firstRow } = useMemo(() => {
+    if (searching) return sectionRows<Category, EmojiEntry>([{ key: 0, items: searchEmojis(query) }], perRow);
+    const recentEntries = ALL_EMOJIS.filter((e) => recent.includes(e.emoji)).sort(
       (a, b) => recent.indexOf(a.emoji) - recent.indexOf(b.emoji)
     );
-    return emojisInGroup(category);
-  }, [query, category, recent]);
+    return sectionRows<Category, EmojiEntry>(
+      [{ key: 'recent', items: recentEntries }, ...EMOJI_GROUPS.map((g) => ({ key: g.group, items: emojisInGroup(g.group) }))],
+      perRow
+    );
+  }, [searching, query, recent, perRow]);
 
   const add = (emoji: string) => {
     if (!canAdd) return;
@@ -71,83 +82,51 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
     WaStickerBridge.setAppValue(RECENT_EMOJIS_KEY, JSON.stringify(next)).catch(() => {});
   };
 
-  const chips: { key: Category; label: string }[] = [
-    ...(recent.length > 0 ? [{ key: 'recent' as const, label: 'Zuletzt' }] : []),
-    ...EMOJI_GROUPS.map((g) => ({ key: g.group, label: g.label })),
+  const jump = (key: Category) => {
+    setActive(key);
+    const index = firstRow.get(key);
+    if (index !== undefined) list.current?.scrollToIndex({ index, animated: false });
+  };
+  // While scrolling, the mark in the bar follows the category at the top of the grid
+  // (not for search results). FlatList wants the same callback for its whole life.
+  const searchingRef = useRef(searching);
+  useEffect(() => {
+    searchingRef.current = searching;
+  }, [searching]);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { item: Row }[] }) => {
+    const top = viewableItems[0]?.item;
+    if (top && !searchingRef.current) setActive(top.section);
+  }, []);
+
+  const categories: { key: Category; label: string; Glyph: Icon }[] = [
+    ...(recent.length > 0 ? [{ key: 'recent' as const, label: 'Zuletzt', Glyph: ClockCounterClockwise }] : []),
+    ...EMOJI_GROUPS.map((g) => ({ key: g.group, label: g.label, Glyph: GROUP_ICONS[g.group] ?? Smiley })),
   ];
-  const searching = query.trim().length > 0;
 
   return (
     <View style={styles.stack}>
-      {searchOpen ? (
-        <View style={styles.searchRow}>
-          <View style={[styles.search, { backgroundColor: colors.sheet, borderColor: colors.selection }]}>
-            <MagnifyingGlass size={ICON} color={colors.textSecondary} weight="bold" />
-            <TextInput
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Sticker suchen, z. B. Katze"
-              placeholderTextColor={colors.textSecondary}
-              autoCorrect={false}
-              autoFocus
-              returnKeyType="search"
-              accessibilityLabel="Sticker suchen"
-              style={[styles.input, { color: colors.textPrimary }]}
-            />
-          </View>
-          <EditorButton
-            square
-            accessibilityLabel="Suche schließen"
-            icon={(c) => <X size={ICON} color={c} weight="bold" />}
-            onPress={() => {
-              setQuery('');
-              setSearchOpen(false);
-            }}
-          />
-        </View>
-      ) : (
-        <ScrollView
-          horizontal
-          // Only as tall as the chips (a ScrollView grows by default and pushed the grid down).
-          style={styles.chipStrip}
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.chips}
-        >
-          <EditorButton
-            square
-            accessibilityLabel="Sticker suchen"
-            icon={(c) => <MagnifyingGlass size={ICON} color={c} weight="bold" />}
-            onPress={() => setSearchOpen(true)}
-          />
-          {chips.map((c) => (
-            <EditorButton
-              key={String(c.key)}
-              label={c.label}
-              grow={false}
-              selected={c.key === category}
-              onPress={() => setCategory(c.key)}
-            />
-          ))}
-        </ScrollView>
-      )}
-      {searching ? (
-        <Text style={[styles.count, { color: colors.textSecondary }]}>
-          {results.length === 0 ? 'Nichts gefunden. Anderes Wort probieren?' : `${results.length} Treffer`}
-        </Text>
-      ) : null}
-
       {/* Decided exception (2026-12-09): the emoji list scrolls inside the fixed tab height. */}
       {/* eslint-disable-next-line sheets/sheet-no-scroll */}
       <FlatList
-        data={toRows(results, perRow)}
-        keyExtractor={(row) => row[0]?.emoji ?? ''}
+        ref={list}
+        data={rows}
+        keyExtractor={(row) => `${row.section}-${row.items[0]?.emoji ?? ''}`}
+        getItemLayout={(_, index) => ({ length: StickerGridLayout.rowHeight, offset: StickerGridLayout.rowHeight * index, index })}
+        onViewableItemsChanged={onViewable}
+        viewabilityConfig={VIEWABILITY}
         showsVerticalScrollIndicator
         keyboardShouldPersistTaps="handled"
         style={styles.grid}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        ListHeaderComponent={!canAdd ? (
+          <Text style={[styles.note, { color: colors.textSecondary }]}>{`Höchstens ${MAX_MEME_TEXTS} Texte und Sticker pro Sticker.`}</Text>
+        ) : undefined}
+        ListEmptyComponent={searching ? (
+          <Text style={[styles.note, { color: colors.textSecondary }]}>Nichts gefunden. Anderes Wort probieren?</Text>
+        ) : undefined}
         renderItem={({ item: row }) => (
           <View style={styles.row}>
-            {row.map((e) => (
+            {row.items.map((e) => (
               <PressableScale
                 key={e.emoji}
                 onPress={() => add(e.emoji)}
@@ -159,18 +138,79 @@ export const StickerSearch: React.FC<StickerSearchProps> = ({ canAdd, onAdd }) =
                 <Text style={styles.emoji}>{e.emoji}</Text>
               </PressableScale>
             ))}
+            {/* Keep the cells of a short last row as wide as the others. */}
+            {Array.from({ length: perRow - row.items.length }, (_, i) => <View key={i} style={styles.cell} />)}
           </View>
         )}
       />
-      {!canAdd ? (
-        <Text style={[styles.count, { color: colors.textSecondary }]}>{`Höchstens ${MAX_MEME_TEXTS} Texte und Sticker pro Sticker.`}</Text>
-      ) : null}
+      {searchOpen ? (
+        <View style={styles.searchWrap}>
+          <StickerBarLine />
+          <View style={styles.searchRow}>
+            <View style={[styles.search, { backgroundColor: colors.sheet, borderColor: colors.selection }]}>
+              <MagnifyingGlass size={ICON} color={colors.textSecondary} weight="bold" />
+              <TextInput
+                value={query}
+                onChangeText={setQuery}
+                placeholder="Sticker suchen, z. B. Katze"
+                placeholderTextColor={colors.textSecondary}
+                autoCorrect={false}
+                autoFocus
+                returnKeyType="search"
+                accessibilityLabel="Sticker suchen"
+                style={[styles.input, { color: colors.textPrimary }]}
+              />
+            </View>
+            <EditorButton
+              square
+              accessibilityLabel="Suche schließen"
+              icon={(c) => <X size={ICON} color={c} weight="bold" />}
+              onPress={() => {
+                setQuery('');
+                onSearchOpen(false);
+              }}
+            />
+          </View>
+        </View>
+      ) : (
+        <StickerBar sources={sources} onSearch={() => onSearchOpen(true)}>
+          <ScrollView
+            horizontal
+            style={styles.categories}
+            contentContainerStyle={styles.categoryRow}
+            showsHorizontalScrollIndicator={false}
+          >
+            {categories.map(({ key, label, Glyph }) => {
+              const on = key === active;
+              return (
+                <PressableScale
+                  key={String(key)}
+                  onPress={() => jump(key)}
+                  accessibilityRole="button"
+                  accessibilityLabel={label}
+                  accessibilityState={{ selected: on }}
+                  style={styles.category}
+                >
+                  <Glyph size={StickerGridLayout.categoryIcon} color={on ? colors.accent : colors.textSecondary} weight={on ? 'fill' : 'bold'} />
+                </PressableScale>
+              );
+            })}
+          </ScrollView>
+        </StickerBar>
+      )}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  stack: { flex: 1, gap: Control.rowGap },
+  stack: { flex: 1, gap: Control.gap },
+  // At least two rows (tablet side panel has no fixed height).
+  grid: { flex: 1, minHeight: StickerGridLayout.rowHeight * 2 },
+  row: { flexDirection: 'row', height: StickerGridLayout.rowHeight },
+  cell: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  emoji: { fontSize: StickerGridLayout.emoji, lineHeight: StickerGridLayout.rowHeight },
+  note: { fontFamily: Fonts.regular, fontSize: FontSize.sm, paddingVertical: Space.xs },
+  searchWrap: { gap: Control.gap },
   searchRow: { flexDirection: 'row', gap: Control.gap },
   search: {
     flex: 1,
@@ -183,12 +223,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.md,
   },
   input: { flex: 1, padding: 0, fontFamily: Fonts.medium, fontSize: FontSize.md },
-  chipStrip: { flexGrow: 0, flexShrink: 0 },
-  chips: { gap: Control.gap },
-  count: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
-  // At least the two rows it had before (tablet side panel has no fixed height).
-  grid: { flex: 1, minHeight: CELL * 2 },
-  row: { flexDirection: 'row', justifyContent: 'space-between' },
-  cell: { width: CELL, height: CELL, alignItems: 'center', justifyContent: 'center' },
-  emoji: { fontSize: FontSize.xl },
+  categories: { flex: 1 },
+  // Spread evenly over the rest of the row; scroll sideways only when they do not fit.
+  categoryRow: { flexGrow: 1 },
+  category: { flex: 1, minWidth: StickerGridLayout.minCategory, height: Control.height, alignItems: 'center', justifyContent: 'center' },
 });

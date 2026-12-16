@@ -828,4 +828,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-16',
     items: ['Unter Trimmen › Frames siehst du in der Zeitzeile, welcher Frame gewählt ist.'],
   },
+  {
+    id: 114,
+    date: '2026-12-16',
+    items: ['Sticker wie auf der Handy-Tastatur: mehr Emojis auf einen Blick.', 'Kategorien und Suche stehen unten in einer Leiste.'],
+  },
 ];
