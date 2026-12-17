@@ -125,6 +125,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useLoupeFrame.ts` – Takes one animated source frame per loupe drag without touching the editor's still caches.
 - `useTapTracker.ts` – Tells a short tap from a drag: `start` on touch down, `move` on every move, `end` returns where the tap began (container coordinates) or null.
 - `useTextAnimClock.ts` – Loop position (0..1) for the effect preview of the texts.
+- `useViewGlide.ts` – Glides the crop canvas view: to the crop outside the crop tab and in "Vorschau" (it fills `FIT_FILL`), close to the crop once for "Zoom" (#301), and back to …
 
 ### `src/components/EditorScreen/`
 
@@ -134,7 +135,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
 - `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
-- `ToolDial.tsx` – Row of round tool buttons, each with its name and current value.
 - `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon) and the "Schere" switch (ScissorIcon, plain or crossed out).
 - `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
@@ -165,19 +165,24 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
-- `CropInsetControl.tsx` – Pixel stepper at the bottom of the crop canvas, with hold-to-repeat and double-tap reset.
-- `CropTools.tsx` – "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each showing its value, with the active tool's controls below.
-- `FormatTiles.tsx` – "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei, then 1:1, 4:5 and an own format whose width and height steps apply right a…
+- `CropTools.tsx` – "Zuschnitt": sub-tabs (Zuschnitt, Drehen for photos, Rundung, Kontur) with the active tool's rows below; on a tablet every tool in its own card.
+- `FormatTiles.tsx` – "Zuschnitt → Zuschnitt" (#299): four rows on the grid.
+- `RatioCard.tsx` – Card for an own ratio on one "Verhältnis" button (#299): opens with a long press, covers the sub-tabs and the first row, Breite and Höhe −/+ (applied right a…
+- `TapHintChip.tsx` – One-time hint at the top of the crop canvas (#299, HA): a tap into the picture finds the frame.
 - `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right, and tilt it degree by degree with the "Winkel" ruler (zoomed in so no corners …
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
 - `cornerStart.ts` – "Neue Sticker starten mit": the rounding every new sticker opens with (Eckig, TikTok or the user's own), chosen in the settings and kept as an app value.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
 - `insetMath.ts` – Centered source-pixel adjustments for free and fixed-aspect crop frames.
 - `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.
+- `ratioMath.ts` – Ratio buttons of "Zuschnitt → Verhältnis" (#299): own values per button, Hoch/Quer and the "Motiv" frame.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
 - `useCropEdges.ts` – Loads edge candidates once for the current picture when free crop is opened.
+- `useCropHelp.ts` – "Zuschnitt → Hilfe" (#299, #301): Kanten-Magnet, Raster, Zoom and Vorschau, the short name pill on the canvas, and the one-time hint "Tippen = Rahmen finden".
 - `useCropInset.ts` – Stores a crop and the source-pixel offset from its last manual or automatic placement.
+- `useRatioPills.ts` – The four ratio buttons of "Zuschnitt → Verhältnis" with their own values, kept on the phone (#299).
 - `useStartCorner.ts` – Puts the rounding chosen under "Neue Sticker starten mit" on a newly opened sticker.
+- `useSubjectCrop.ts` – "Zuschnitt → Motiv" (#300): finds the subject (person, animal, thing) inside the current frame with the same on-device recognition as "Freistellen" and puts …
 - `useTapToFrame.ts` – "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the frame around that point and puts the crop there (still adjustable by hand).
 - `useTilt.ts` – Keeps the ruler's value while the tilted copy of the photo is made.
 

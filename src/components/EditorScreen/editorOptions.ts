@@ -89,14 +89,20 @@ export const PEN_RULER = {
   ],
 };
 
-/** Fixed formats of "Zuschnitt → Format" (besides Auto, Voll and Eigenes). */
-export const FORMAT_PRESETS: { label: string; value: AspectLock; iconW: number; iconH: number }[] = [
-  { label: 'Frei', value: 'free', iconW: 18, iconH: 18 },
-  { label: '1:1', value: '1:1', iconW: 18, iconH: 18 },
-  { label: '4:5', value: '4:5', iconW: 16, iconH: 20 },
-];
+/**
+ * "Zuschnitt → Verhältnis" (#299): the four ratio buttons, each written upright (W:H, W ≤ H).
+ * A long press gives a button its own ratio, kept on the phone (`useRatioPills`).
+ */
+export const RATIO_PILLS: AspectLock[] = ['1:1', '4:5', '3:4', '9:16'];
 
-/** Start value of "Eigenes" format. */
+/** "Zuschnitt → Rand": source pixels per edge; the range follows the room around the frame. */
+export const CROP_INSET_RULER = {
+  step: 1,
+  reset: 0,
+  stops: [{ value: 0, label: '0' }],
+};
+
+/** Start value of an own ratio in older drafts ("Eigenes" before #299). */
 export const DEFAULT_CUSTOM_ASPECT = { w: 3, h: 2 };
 /** Each side of the own format is 1..CUSTOM_ASPECT_MAX. */
 export const CUSTOM_ASPECT_MAX = 21;

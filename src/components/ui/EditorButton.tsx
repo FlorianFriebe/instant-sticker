@@ -4,7 +4,7 @@ import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from
 import { CaretDown } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Control, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Control, Fonts, FontSize, LayerLayout, Radii, Space } from '../../theme';
 import { useControl } from './controlSize';
 import { Text } from './Text';
 
@@ -33,6 +33,12 @@ interface EditorButtonProps {
   /** For hold buttons ("Vorher halten"). */
   onPressIn?: () => void;
   onPressOut?: () => void;
+  /** Long press (e.g. an own value for a ratio button); the caller gives the haptic. */
+  onLongPress?: () => void;
+  /** Small orange dot at the top right: the button holds a changed value. */
+  marked?: boolean;
+  /** Toggle with several states: small dots under the content, the current one orange. */
+  states?: { count: number; index: number };
   /** Overrides the label font (font choices show their own typeface). */
   labelStyle?: StyleProp<TextStyle>;
   accessibilityLabel?: string;
@@ -60,6 +66,9 @@ export function EditorButton({
   onPress,
   onPressIn,
   onPressOut,
+  onLongPress,
+  marked = false,
+  states,
   labelStyle,
   accessibilityLabel,
   role = 'button',
@@ -73,6 +82,7 @@ export function EditorButton({
       onPress={onPress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
+      onLongPress={onLongPress}
       disabled={disabled}
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? [label, value].filter(Boolean).join(' ')}
@@ -101,6 +111,14 @@ export function EditorButton({
         </Text>
       ) : null}
       {drop ? <CaretDown size={12} color={fg} weight="bold" /> : null}
+      {marked ? <View style={[styles.mark, { backgroundColor: colors.accent }]} /> : null}
+      {states ? (
+        <View style={styles.states} pointerEvents="none">
+          {Array.from({ length: states.count }, (_, i) => (
+            <View key={i} style={[styles.dot, { backgroundColor: i === states.index ? colors.accent : colors.handle }]} />
+          ))}
+        </View>
+      ) : null}
     </PressableScale>
   );
 }
@@ -122,4 +140,14 @@ const styles = StyleSheet.create({
   label: { flexShrink: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
   labelSmall: { flexShrink: 1, fontFamily: Fonts.semibold, fontSize: FontSize.xs },
   value: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
+  mark: {
+    position: 'absolute',
+    top: Space.xs,
+    right: Space.xs,
+    width: LayerLayout.dot,
+    height: LayerLayout.dot,
+    borderRadius: LayerLayout.dot / 2,
+  },
+  states: { position: 'absolute', bottom: Space.xxs, flexDirection: 'row', gap: LayerLayout.dotGap },
+  dot: { width: LayerLayout.dot, height: LayerLayout.dot, borderRadius: LayerLayout.dot / 2 },
 });

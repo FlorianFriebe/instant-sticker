@@ -10,7 +10,7 @@ Zuerst `docs/Design-Regeln.md` und den Abschnitt „Editor-Bausteine“ in `AGEN
 ## Bausteine, nichts anderes
 - Jede Wahl, jeder Schalter, jeder Aufklapp-Knopf: `EditorButton` (eine Knopfform, Tokens `Control`, `Radii.control`).
 - Einstellungen untereinander: `ToolRow` in `ToolRows` (graues Wort links). Unter-Tabs nur, wenn eine Seite nicht passt.
-- Werkzeugwahl: `ToolDial` oder `SegmentedTabs` (Höhe 36, Icon optional).
+- Werkzeugwahl: `SegmentedTabs` mit Icon (Kopfreihe `ToolGrid.headHeight`, sonst Höhe 36).
 - Zahlen: `ScrubRuler` mit `compact`. Bereich, Schritt und Stufen als `*_RULER` in `src/components/EditorScreen/editorOptions.ts`.
 - Farben: `ColorPanel` (in `EditorScreen/color/`), eckige Felder, Zuletzt, „+“.
 - Icons: Phosphor, außer `CornerIcon` und `RingIcon` aus `ToolIcons.tsx`.
@@ -18,7 +18,7 @@ Zuerst `docs/Design-Regeln.md` und den Abschnitt „Editor-Bausteine“ in `AGEN
 
 ## Aufbau
 - Jedes Werkzeug hat einen Ordner in `src/components/EditorScreen/`: `crop/`, `text/`, `cutout/`, `trim/`, `look/`,
-  `color/`, `myStyle/`. Im Wurzelordner liegt nur, was alle teilen (Screen, Canvas, Sheet, `ToolDial`, `editorOptions.ts`).
+  `color/`, `myStyle/`. Im Wurzelordner liegt nur, was alle teilen (Screen, Canvas, Sheet, `editorOptions.ts`).
 - Neuer Tab = eigener Ordner mit `<Name>Tools.tsx` (präsentational: Props rein, Callbacks raus), Hooks und `*Math.ts` daneben.
 - State in `useEditorSettings.ts` bzw. einem eigenen `use<Name>…`-Hook.
 - Rechnen (Geometrie, Umrechnung) in eine reine `*Math.ts` mit Test in `src/__tests__/`.

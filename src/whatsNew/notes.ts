@@ -902,4 +902,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-17',
     items: ['Tippe doppelt auf einen Zuschnittgriff, um beim Ziehen die Lupe zu nutzen.'],
   },
+  {
+    id: 126,
+    date: '2026-12-17',
+    items: [
+      'Zuschnitt: Reiter statt Kreise, neu Motiv, 3:4, 9:16 und Hoch/Quer.',
+      'Verhältnis lange drücken = eigenes Verhältnis für diesen Knopf.',
+      'Neue Hilfe-Reihe: Magnet, Raster, Zoom und Vorschau, Rand als Regler.',
+    ],
+  },
 ];

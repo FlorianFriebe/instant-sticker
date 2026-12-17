@@ -185,7 +185,8 @@ export interface CropEdgeLines {
   y: number[];
 }
 
-export type UnlockedCropMode = 'auto' | 'full' | 'free';
+/** How the free crop was placed; 'subject' = "Motiv" (#300). */
+export type UnlockedCropMode = 'auto' | 'full' | 'free' | 'subject';
 
 /** One loop of a GIF in a screen recording ("Start und Ende erkennen"). */
 export interface LoopRange {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
-import { CropDial, EditorLayout, ToolGrid } from '../theme';
+import { EditorLayout, ToolGrid } from '../theme';
 import {
-  CROP_STACK,
+  CROP_TOOL_STACK,
   GRID_STACK,
   GRID_TABS,
   LAYER_CARD_STACK,
@@ -43,9 +43,9 @@ describe('toolBudget', () => {
     expect(STICKER_EMPTY_STACK.rows[0]).toBeGreaterThan(LAYER_STACKS.sticker.rows[1]!);
   });
 
-  it('lets the Zuschnitt dial take the head row and two grid rows (#273)', () => {
-    expect(CropDial.height).toBe(GRID_STACK.rows[0]! + 2 * (GRID_STACK.rows[1]! + GRID_STACK.gap));
-    expect(CROP_STACK.rows).toHaveLength(ToolGrid.rows - 1);
+  it('puts the Zuschnitt sub-tabs on the head row, like Look (#298)', () => {
+    expect(CROP_TOOL_STACK.rows[0]).toBe(ToolGrid.headHeight);
+    expect(panelHeight(CROP_TOOL_STACK)).toBeLessThan(EditorLayout.toolsHeight);
   });
 
   it('puts the layer card on the grid too', () => {

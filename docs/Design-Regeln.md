@@ -103,7 +103,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Elemente auf dem Sticker | `ElementStrip` in Zeichenreihenfolge, Ebenenmenü durch langes Drücken, × für Linien | `EditorScreen/text` |
 | Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
 | Farbe wählen | `ColorPanel` (7 eigene Felder, Pipette; Farbrad per langem Druck) | `src/components/EditorScreen` |
-| Werkzeug wählen | `ToolDial` oder `SegmentedTabs` (Höhe 36) | `EditorScreen`, `ui` |
+| Werkzeug wählen | `SegmentedTabs` mit Icon (Kopfreihe 40, auch Zuschnitt, #298) | `ui` |
 | Unten eingeblendete Fläche | `BottomSheet` (in einem Modal: `SheetModal`) | `src/components/ui` |
 | Sticker als Kachel | `StickerTile` | `src/components/ui` |
 | Teilen (Sticker, Auswahl, Pack) | `ShareSheetModal` + `useShareSheet` | `src/components/share` |

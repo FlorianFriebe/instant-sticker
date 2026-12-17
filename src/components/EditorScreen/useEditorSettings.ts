@@ -31,6 +31,8 @@ import type { TrimEdge } from './trim/TrimStrip';
 import { useFrameEdits } from './trim/useFrameEdits';
 import { useStartCorner } from './crop/useStartCorner';
 import { useCropInset } from './crop/useCropInset';
+import { useCropHelp } from './crop/useCropHelp';
+import { useSubjectCrop } from './crop/useSubjectCrop';
 
 const MAX_RECENT_COLORS = 3;
 
@@ -164,6 +166,20 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setCropNotice(res.removedBorderPx ?? null);
     setAutoDetectedTikTok(res.detectedTikTokSheet);
   };
+
+  const subject = useSubjectCrop({
+    source,
+    crop,
+    aspectLock,
+    atMs: parkedMs ?? playheadMs,
+    begin: () => ++cropRequest.current,
+    isCurrent: (request) => cropRequest.current === request,
+    apply: (next) => {
+      setUnlockedCropMode('subject');
+      setCrop(next);
+    },
+  });
+  const cropHelp = useCropHelp(mode === 'crop' && cropTool === 'format');
 
   /** Switch to free aspect and apply a fixed crop preset. */
   const applyCropPreset = (preset: NormalizedCrop, selected: UnlockedCropMode = 'auto') => {
@@ -371,6 +387,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setCrop,
     autoDetectedTikTok,
     runSmartAutoCrop,
+    runSubjectCrop: subject.run,
+    subjectLabel: subject.label,
+    cropHelp,
     cropNotice,
     cropInset,
     autoCropDone,

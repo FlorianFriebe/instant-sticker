@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
-import { useReducedMotion } from 'react-native-reanimated';
 import type { AspectLock, CropEdgeLines, LoadedMedia, NormalizedCrop } from '../../types';
 import {
   type Box,
@@ -9,7 +8,6 @@ import {
   MAX_VIEW_ZOOM,
   clamp,
   clampViewPan,
-  fitViewToCrop,
   detectDragMode,
   dragCrop,
   getTargetPixelRatio,
@@ -19,6 +17,7 @@ import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { isCropHandle, NO_CROP_GUIDES, snapCropEdges, type CropGuides } from './cropMagnetMath';
 import { useCropLoupeGesture } from './useCropLoupeGesture';
+import { useViewGlide } from './useViewGlide';
 
 interface UseCropGesturesArgs {
   media: LoadedMedia;
@@ -33,11 +32,12 @@ interface UseCropGesturesArgs {
   /** Crop tab: a short tap on the picture, at x/y from 0 to 1 on the media. */
   onTapPoint?: (x: number, y: number) => void;
   cropEdges?: CropEdgeLines | null;
+  /** "Zoom" (#301): glide close to the crop (it fills `ZOOM_FILL`), still editable. */
+  zoomToCrop?: boolean;
+  /** "Vorschau" (#299): like `fitToCrop`, inside the crop tab. */
+  preview?: boolean;
 }
 
-/** Share of the canvas the crop fills after cropping. */
-const FIT_FILL = 0.9;
-const FIT_MS = 280;
 
 /**
  * Layout, viewport zoom/pan and touch handling of the crop canvas.
@@ -52,7 +52,11 @@ export function useCropGestures({
   fitToCrop,
   onTapPoint,
   cropEdges,
+  zoomToCrop = false,
+  preview = false,
 }: UseCropGesturesArgs) {
+  // "Vorschau" locks the crop like the other tabs do.
+  const locked = fitToCrop || preview;
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [draft, setDraft] = useState<{ crop: NormalizedCrop; guides: CropGuides } | null>(null);
   const activeCrop = draft?.crop ?? crop;
@@ -111,31 +115,7 @@ export function useCropGestures({
     setViewTf(next);
   };
 
-  // Leaving the crop tab: glide to a view where the crop fills the canvas
-  // (jumps there when the phone's "Animationen entfernen" is on).
-  const reduceMotion = useReducedMotion();
-  useEffect(() => {
-    if (!fitToCrop || baseBox.width <= 0 || baseBox.height <= 0) return;
-    const from = viewTfRef.current;
-    const to = fitViewToCrop(crop, baseBox, containerSize, FIT_FILL);
-    const duration = reduceMotion ? 0 : FIT_MS;
-    const startedAt = Date.now();
-    let frame = 0;
-    const step = () => {
-      const t = duration > 0 ? Math.min(1, (Date.now() - startedAt) / duration) : 1;
-      const k = 1 - (1 - t) * (1 - t) * (1 - t);
-      const next = {
-        zoom: from.zoom + (to.zoom - from.zoom) * k,
-        panX: from.panX + (to.panX - from.panX) * k,
-        panY: from.panY + (to.panY - from.panY) * k,
-      };
-      viewTfRef.current = next;
-      setViewTf(next);
-      if (t < 1) frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(frame);
-  }, [fitToCrop, crop, baseBox, containerSize, reduceMotion]);
+  useViewGlide({ viewTfRef, setViewTf, crop, baseBox, containerSize, fitToCrop, zoomToCrop, preview });
 
   const resetZoom = () => {
     applyViewTf({ zoom: 1, panX: 0, panY: 0 });
@@ -143,7 +123,7 @@ export function useCropGestures({
 
   const tap = useTapTracker();
   const lastTapAt = useRef(0);
-  const loupe = useCropLoupeGesture(!fitToCrop);
+  const loupe = useCropLoupeGesture(!locked);
 
   const insideImage = (x: number, y: number) =>
     x >= imgBox.left && x <= imgBox.left + imgBox.width && y >= imgBox.top && y <= imgBox.top + imgBox.height;
@@ -175,7 +155,7 @@ export function useCropGestures({
   }, [aspectLock, media.width, media.height]);
 
   const detectMode = (touchX: number, touchY: number): DragMode =>
-    fitToCrop
+    locked
       ? viewTfRef.current.zoom > 1.01
         ? 'PAN_VIEW'
         : 'NONE'
@@ -188,7 +168,7 @@ export function useCropGestures({
     );
 
   const applyLiveCrop = (next: NormalizedCrop, mode: DragMode) => {
-    const edges = fitToCrop || aspectLock !== 'free' ? null : cropEdges ?? null;
+    const edges = locked || aspectLock !== 'free' ? null : cropEdges ?? null;
     const snapped = snapCropEdges(next, mode, edges, imgBox, guideRef.current);
     if (snapped.latched) haptic('snap');
     guideRef.current = snapped.guides;
@@ -223,7 +203,7 @@ export function useCropGestures({
     const touches = evt.nativeEvent.touches;
     if (touches && touches.length >= 2) return true;
     const { locationX, locationY } = evt.nativeEvent;
-    if (onTapPoint && !fitToCrop && insideImage(locationX, locationY)) return true;
+    if (onTapPoint && !locked && insideImage(locationX, locationY)) return true;
     return detectMode(locationX, locationY) !== 'NONE';
   };
 
@@ -323,7 +303,7 @@ export function useCropGestures({
         lastTapAt.current = now;
       }
     }
-    if (at && onTapPoint && !fitToCrop && imgBox.width > 0 && imgBox.height > 0) {
+    if (at && onTapPoint && !locked && imgBox.width > 0 && imgBox.height > 0) {
       onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
     }
     dragRef.current.mode = 'NONE';
@@ -347,7 +327,7 @@ export function useCropGestures({
     containerSize,
     imgBox,
     activeCrop,
-    cropGuides: cropEdges && !fitToCrop ? draft?.guides ?? NO_CROP_GUIDES : NO_CROP_GUIDES,
+    cropGuides: cropEdges && !locked ? draft?.guides ?? NO_CROP_GUIDES : NO_CROP_GUIDES,
     loupe,
     responderProps: {
       onStartShouldSetResponder,
