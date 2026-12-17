@@ -897,4 +897,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-17',
     items: ['Zuschnitt: größere Knöpfe, alles füllt den Werkzeugbereich genau aus.'],
   },
+  {
+    id: 125,
+    date: '2026-12-17',
+    items: ['Tippe doppelt auf einen Zuschnittgriff, um beim Ziehen die Lupe zu nutzen.'],
+  },
 ];

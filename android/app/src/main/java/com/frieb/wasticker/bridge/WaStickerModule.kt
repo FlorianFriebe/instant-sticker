@@ -244,6 +244,12 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       StickerCalls.findCropEdges(reactContext, Uri.parse(uriString), kind, atMs.toLong())
     }
 
+  @ReactMethod
+  fun getCropLoupeFrame(uriString: String, kind: String, atMs: Double, promise: Promise) =
+    analysis.runAsync(promise, "LOUPE_FRAME_ERR") {
+      StillFrame.writeLoupeFrame(reactContext, Uri.parse(uriString), kind, atMs.toLong())?.toString()
+    }
+
   /** "Start und Ende erkennen": one loop of the GIF inside the crop of a recording; null when none. */
   @ReactMethod
   fun detectLoop(uriString: String, crop: ReadableMap, promise: Promise) =

@@ -10,6 +10,7 @@ interface CropFramePreviewProps {
   borderStyle: BorderStyle;
   borderWidthPx: number;
   borderColor: string;
+  showGrid?: boolean;
 }
 
 /** Live preview of the sticker frame: corners, border and thirds grid. Meme text lives in MemeTextLayer. */
@@ -19,6 +20,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
   borderStyle,
   borderWidthPx,
   borderColor,
+  showGrid = true,
 }) => {
   const minCropSide = Math.min(cropPx.width, cropPx.height);
   const previewRadius = minCropSide * cornerRadiusRatio;
@@ -55,10 +57,14 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
         },
       ]}
     >
-      <View style={[styles.gridLineV, { left: '33.33%' }]} />
-      <View style={[styles.gridLineV, { left: '66.66%' }]} />
-      <View style={[styles.gridLineH, { top: '33.33%' }]} />
-      <View style={[styles.gridLineH, { top: '66.66%' }]} />
+      {showGrid ? (
+        <>
+          <View style={[styles.gridLineV, { left: '33.33%' }]} />
+          <View style={[styles.gridLineV, { left: '66.66%' }]} />
+          <View style={[styles.gridLineH, { top: '33.33%' }]} />
+          <View style={[styles.gridLineH, { top: '66.66%' }]} />
+        </>
+      ) : null}
     </View>
   );
 };
