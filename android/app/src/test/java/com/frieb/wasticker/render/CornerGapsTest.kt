@@ -1,0 +1,105 @@
+package com.frieb.wasticker.render
+
+import com.frieb.wasticker.render.CornerGaps.argb
+import com.frieb.wasticker.render.CornerGaps.distance
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+/** #316: finding the empty wedges and strips, and the four fill kinds on plain pixel arrays. */
+class CornerGapsTest {
+  private val size = 256
+  private val black = argb(255, 0, 0, 0)
+  private val blue = argb(255, 0, 0, 255)
+
+  private fun picture(x: Int, y: Int) = argb(255, 200, (x * 255) / size, (y * 255) / size)
+
+  /** A picture with rounded top corners (radius 40) on black, as left by a TikTok screenshot. */
+  private fun rounded(r: Int = 40): IntArray = IntArray(size * size) { i ->
+    val x = i % size
+    val y = i / size
+    val cx = if (x < r) {
+      r
+    } else if (x >= size - r) {
+      size - 1 - r
+    } else {
+      x
+    }
+    val inside = y >= r || (x - cx) * (x - cx) + (y - r) * (y - r) <= r * r
+    if (inside) picture(x, y) else black
+  }
+
+  private fun options(mode: String, soft: Float = 12f) = CornerFill.Options(
+    mode = mode,
+    softnessPx = soft,
+    color = blue,
+    corners = 15
+  )
+
+  @Test
+  fun detectsTheRoundedCornersOnly() {
+    val found = CornerGaps.detect(rounded(), size, size)
+    assertEquals(0b0011, found.corners)
+    assertEquals(false, found.sides)
+  }
+
+  @Test
+  fun offLeavesThePictureAlone() {
+    val input = rounded()
+    assertTrue(CornerFill.apply(input, size, size, options("off")).contentEquals(input))
+  }
+
+  @Test
+  fun colourFillsTheGapExactly() {
+    val out = CornerFill.apply(rounded(), size, size, options("color"))
+    assertEquals(blue, out[0])
+    assertEquals(blue, out[size - 1])
+    // The middle of the picture is untouched.
+    assertEquals(picture(128, 128), out[128 * size + 128])
+  }
+
+  @Test
+  fun blurHidesTheWedgeAndHasNoHardEdgeAtTwelvePixels() {
+    val hard = CornerFill.apply(rounded(), size, size, options("blur", 0f))
+    val soft = CornerFill.apply(rounded(), size, size, options("blur", 12f))
+    // No black left in the corner.
+    assertTrue(distance(soft[0], black) > 100)
+    // At 0 px the picture keeps its own pixels right next to the gap: a visible step.
+    val step = { px: IntArray -> (1 until 30).maxOf { d -> distance(px[d * size + d], px[(d + 1) * size + d + 1]) } }
+    assertTrue(step(soft) <= step(hard))
+    // Far from the gap the picture stays exactly as it was.
+    assertEquals(picture(128, 128), soft[128 * size + 128])
+  }
+
+  @Test
+  fun extendContinuesTheEdgePixels() {
+    val out = CornerFill.apply(rounded(), size, size, options("extend", 0f))
+    // The pixel at the very corner takes the colour of the nearest picture pixels (red family).
+    assertTrue(distance(out[0], picture(12, 12)) < 60)
+  }
+
+  @Test
+  fun findsAnEvenSideStrip() {
+    val input = IntArray(size * size) { i ->
+      if (i / size <
+        10
+      ) {
+        argb(255, 255, 255, 255)
+      } else {
+        picture(i % size, i / size)
+      }
+    }
+    assertEquals(10, CornerGaps.sideStrip(input, size, size, 0))
+    assertEquals(0, CornerGaps.sideStrip(input, size, size, 2))
+    val filled = CornerFill.apply(input, size, size, options("color", 0f).copy(corners = 0, sides = true))
+    assertEquals(blue, filled[5 * size + 100])
+    assertEquals(picture(100, 100), filled[100 * size + 100])
+  }
+
+  @Test
+  fun randColourIsTheMeanNextToTheGap() {
+    val input = rounded()
+    val out = CornerFill.apply(input, size, size, options("color", 0f).copy(edgeColor = true, corners = 1))
+    assertTrue(distance(out[0], argb(255, 200, 20, 20)) < 60)
+  }
+}

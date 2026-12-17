@@ -1,4 +1,7 @@
-/** Renders a corner-repair sample using the same pixels as sticker export and supplies image colours. */
+/**
+ * Renders a corner-fill sample with the same pixels as the sticker export, finds the empty corners
+ * and side strips of the crop (#316) and supplies image colours.
+ */
 package com.frieb.wasticker.render
 
 import android.content.Context
@@ -6,7 +9,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
-import android.graphics.RectF
 import android.net.Uri
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.WritableMap
@@ -35,15 +37,15 @@ internal object CornerFillPreview {
         layout.dstHeight.roundToInt(),
         Bitmap.Config.ARGB_8888
       )
+      val found: CornerGaps.Found
       val picture = try {
-        CornerFill.draw(
-          Canvas(bitmap),
-          source,
-          src,
-          RectF(0f, 0f, bitmap.width.toFloat(), bitmap.height.toFloat()),
-          Paint(Paint.FILTER_BITMAP_FLAG),
-          fill
-        )
+        Canvas(bitmap).drawBitmap(source, src, Rect(0, 0, bitmap.width, bitmap.height), Paint(Paint.FILTER_BITMAP_FLAG))
+        val w = bitmap.width
+        val h = bitmap.height
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        found = CornerGaps.detect(pixels, w, h)
+        bitmap.setPixels(CornerFill.apply(pixels, w, h, fill), 0, w, 0, 0, w, h)
         write(dir, bitmap)
       } finally {
         bitmap.recycle()
@@ -62,6 +64,9 @@ internal object CornerFillPreview {
         putString("uri", Uri.fromFile(picture).toString())
         putString("sourceUri", still?.let { Uri.fromFile(it).toString() })
         putArray("colors", colors)
+        putInt("foundCorners", found.corners)
+        putBoolean("foundSides", found.sides)
+        putString("edgeColor", "#%06X".format(found.edgeColor and 0xffffff))
       }
     } finally {
       source.recycle()

@@ -965,4 +965,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-17',
     items: ['Packs und Sicherung sind an einem Ort. Tipps zeigen schnelle App-Starts.', 'Alle Sticker lassen sich wie die Galerie mit zwei Fingern zoomen.'],
   },
+  {
+    id: 137,
+    date: '2026-12-17',
+    items: [
+      'Ecken füllen mit weichem Verlauf, Weichheit frei von 0 bis 30 px.',
+      'Helle Ecken werden nach dem Zuschnitt erkannt und angeboten.',
+      'Drehen, Rundung, Kontur: Rahmen bleibt fest, Zoom bleibt an.',
+    ],
+  },
 ];

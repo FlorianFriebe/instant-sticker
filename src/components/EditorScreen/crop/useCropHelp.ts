@@ -1,19 +1,19 @@
 /**
- * "Zuschnitt → Hilfe" (#299, #301): Kanten-Magnet, Raster, Zoom and Vorschau, the short name pill
+ * "Zuschnitt → Hilfe" (#299, #301, #314): Kanten-Magnet, Raster and Zoom, the short name pill
  * on the canvas, and the one-time hint "Tippen = Rahmen finden". Magnet, Raster and the hint are
- * kept on the phone; Zoom and Vorschau end when the sub-tab or the editor tab changes.
+ * kept on the phone; Zoom stays across the crop sub-tabs and ends when Zoom is tapped again or
+ * another editor tab opens.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
 
-export type CropHelpKey = 'magnet' | 'grid' | 'zoom' | 'preview';
+export type CropHelpKey = 'magnet' | 'grid' | 'zoom';
 
 const KEYS = { magnet: 'cropMagnet', grid: 'cropGrid', hint: 'cropTapHintSeen' } as const;
 const NAMES: Record<CropHelpKey, [string, string]> = {
   magnet: ['Kanten-Magnet an', 'Kanten-Magnet aus'],
   grid: ['Raster an', 'Raster aus'],
   zoom: ['Zoom auf den Rahmen', 'Ganzes Bild'],
-  preview: ['Vorschau', 'Vorschau aus'],
 };
 /** How long the name pill stays on the canvas. */
 const FLASH_MS = 1400;
@@ -24,7 +24,6 @@ export function useCropHelp(active: boolean) {
   const [magnet, setMagnet] = useState(true);
   const [grid, setGrid] = useState(true);
   const [zoom, setZoom] = useState(false);
-  const [preview, setPreview] = useState(false);
   const [hintSeen, setHintSeen] = useState(true);
   const [flash, setFlash] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -44,14 +43,11 @@ export function useCropHelp(active: boolean) {
     };
   }, []);
 
-  // Leaving the sub-tab "Zuschnitt" (or the tab) ends Zoom and Vorschau.
+  // Leaving the crop tab ends Zoom (#314: switching its sub-tabs keeps it).
   const [wasActive, setWasActive] = useState(active);
   if (wasActive !== active) {
     setWasActive(active);
-    if (!active) {
-      setZoom(false);
-      setPreview(false);
-    }
+    if (!active) setZoom(false);
   }
 
   useEffect(() => () => {
@@ -65,7 +61,7 @@ export function useCropHelp(active: boolean) {
   }, []);
 
   const toggle = (key: CropHelpKey) => {
-    const now = { magnet, grid, zoom, preview }[key];
+    const now = { magnet, grid, zoom }[key];
     const next = !now;
     show(NAMES[key][next ? 0 : 1]);
     if (key === 'magnet') {
@@ -74,12 +70,8 @@ export function useCropHelp(active: boolean) {
     } else if (key === 'grid') {
       setGrid(next);
       WaStickerBridge.setAppValue(KEYS.grid, next ? '1' : '0').catch(() => undefined);
-    } else if (key === 'zoom') {
-      setZoom(next);
-      if (next) setPreview(false);
     } else {
-      setPreview(next);
-      if (next) setZoom(false);
+      setZoom(next);
     }
   };
 
@@ -91,7 +83,7 @@ export function useCropHelp(active: boolean) {
     });
   }, []);
 
-  return { magnet, grid, zoom, preview, flash, hintSeen, toggle, tapped };
+  return { magnet, grid, zoom, flash, hintSeen, toggle, tapped };
 }
 
 export type CropHelp = ReturnType<typeof useCropHelp>;

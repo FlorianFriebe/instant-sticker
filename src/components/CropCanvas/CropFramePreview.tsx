@@ -16,8 +16,6 @@ interface CropFramePreviewProps {
   borderGapPx?: number;
   borderColor: string;
   showGrid?: boolean;
-  /** "Vorschau": no orange frame line when the sticker has no border. */
-  bare?: boolean;
 }
 
 /** Live preview of the sticker frame: corners, border and thirds grid. Meme text lives in MemeTextLayer. */
@@ -31,7 +29,6 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
   borderGapPx = 0,
   borderColor,
   showGrid = true,
-  bare = false,
 }) => {
   const minCropSide = Math.min(cropPx.width, cropPx.height);
   const previewRadius = minCropSide * cornerRadiusRatio;
@@ -68,7 +65,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
           ...roundedStyle(radii),
           borderWidth: external ? 0 : previewBorderWidth > 0 ? previewBorderWidth : 1.5,
           borderColor:
-            previewBorderWidth > 0 ? previewBorderColor : bare ? 'transparent' : Colors.whatsapp,
+            previewBorderWidth > 0 ? previewBorderColor : Colors.whatsapp,
         },
       ]}
     >

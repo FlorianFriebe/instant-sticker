@@ -63,8 +63,8 @@ interface CropCanvasProps {
   showGrid?: boolean;
   /** "Hilfe → Zoom" (#301): close to the crop, still editable. */
   zoomToCrop?: boolean;
-  /** "Hilfe → Vorschau" (#299): the finished sticker, without frame line, handles and dimming. */
-  preview?: boolean;
+  /** Drehen, Rundung, Kontur (#314): the crop frame stays put (no handles, edges or size pill). */
+  frameLocked?: boolean;
   loupeFrameMs?: number;
   onLoupeActivity?: (active: boolean) => void;
   texts: MemeTextItem[];
@@ -144,7 +144,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   cropEdges,
   showGrid = true,
   zoomToCrop = false,
-  preview = false,
+  frameLocked = false,
   loupeFrameMs = 0,
   onLoupeActivity,
   texts,
@@ -176,10 +176,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     const committed = texts.find((item) => item.id === live.id)?.box;
     if (!committed || (committed.x === live.box.x && committed.y === live.box.y && committed.w === live.box.w && committed.h === live.box.h && committed.r === live.box.r)) layerDraft.set(null);
   }, [texts, layerDraft]);
-  const { onLayout, containerSize, imgBox, activeCrop, cropGuides, loupe, responderProps } = useCropGestures({
-    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, preview, onEmptyTap: textEditing ? onDeselectText : undefined,
+  const { onLayout, containerSize, imgBox, activeCrop, dragging, touching, cropGuides, loupe, responderProps } = useCropGestures({
+    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, frameLocked, onEmptyTap: textEditing ? onDeselectText : undefined,
   });
-  const locked = fitToCrop || preview;
+  const locked = fitToCrop || frameLocked;
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
   const loupeUri = cutoutUri ?? (media.kind === 'static' ? media.uri : frameUri);
   const loupeVisible = loupe.visible;
@@ -281,10 +281,11 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             </LookLayer>
           ) : null}
 
-          {cornerRepairUri && <LookLayer style={{ position: 'absolute', ...cropPx, ...roundedStyle(scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), Math.min(cropPx.width, cropPx.height))), overflow: 'hidden' }} look={look}>
+          {/* The fill is drawn for the committed crop: hidden while a finger is on the picture (#316). */}
+          {cornerRepairUri && !touching && <LookLayer style={{ position: 'absolute', ...cropPx, ...roundedStyle(scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), Math.min(cropPx.width, cropPx.height))), overflow: 'hidden' }} look={look}>
             <Image source={{ uri: cornerRepairUri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
           </LookLayer>}
-          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} solid={preview} />
+          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} />
 
           <CropFramePreview
             cropPx={cropPx}
@@ -294,8 +295,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             borderKind={borderKind}
             borderGapPx={borderGapPx}
             borderColor={borderColor}
-            showGrid={showGrid && !preview}
-            bare={preview}
+            showGrid={showGrid}
           />
 
           {/* Handles only where the crop can be changed. */}
@@ -364,6 +364,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             aspectLock={aspectLock}
             pixelW={pixelW}
             pixelH={pixelH}
+            active={dragging && !locked}
           />
         </Animated.View>
       )}

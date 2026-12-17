@@ -1,5 +1,6 @@
 import type { LoadedMedia } from '../../types';
-import { CORNER_FILL_CHOICES, CornerFillTools } from './crop/CornerFillTools';
+import { CornerFillTools } from './crop/CornerFillTools';
+import { CORNER_FILL_NAMES } from './crop/cornerFillMath';
 import { CropTools } from './crop/CropTools';
 import { CutoutTools } from './cutout/CutoutTools';
 import { FrameCutoutPreviewPage, useCutoutPlayback } from './cutout/FrameCutoutPreviewPage';
@@ -28,16 +29,16 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
   const cutoutPlayback = useCutoutPlayback(media, s.styleConfig);
   return (
     <>
-      {s.mode === 'crop' && s.cornerFillOpen && <CornerFillTools value={s.cornerFill} onChange={(value) => {
-        if (value.mode !== s.cornerFill.mode) s.setCornerFillNotice(CORNER_FILL_CHOICES.find((c) => c.mode === value.mode)?.label ?? null);
-        s.setCornerFill(value);
-        if (value.mode !== 'off') s.rounding.update(value.corners, 0);
-      }} onDone={() => s.setCornerFillOpen(false)} suggestions={s.cornerRepairPreview?.colors ?? []} recentColors={s.recentColors} onRememberColor={s.rememberColor} />}
+      {s.mode === 'crop' && s.cornerFillOpen && <CornerFillTools value={s.cornerFill} onChange={s.changeCornerFill}
+        onDone={s.doneCornerFill} edgeColor={s.cornerFound?.edgeColor ?? '#FFFFFF'}
+        recentColors={s.recentColors} onRememberColor={s.rememberColor} />}
       {s.mode === 'crop' && !s.cornerFillOpen && (
         <CropTools
           tool={s.cropTool}
           onSelectTool={s.setCropTool}
           cornerFillActive={s.cornerFill.mode !== 'off'}
+          cornerFillName={s.cornerFill.mode !== 'off' ? CORNER_FILL_NAMES[s.cornerFill.mode] : null}
+          cornerFound={s.cornerFound !== null && (s.cornerFound.corners > 0 || s.cornerFound.sides)}
           onOpenCornerFill={s.openCornerFill}
           aspectLock={s.aspectLock}
           unlockedCropMode={s.unlockedCropMode}

@@ -90,11 +90,11 @@ class WebpStickerEngineRenderTest {
         }
       }
     }
-    val output = render(input, spec().copy(cornerFill = CornerFill.Options("edge", 3f, Color.WHITE, 1)))
+    val output = render(input, spec().copy(cornerFill = CornerFill.Options("blur", 12f, Color.WHITE, corners = 1)))
     assertTrue(isRed(output.getPixel(0, 0)))
     assertEquals(Color.BLACK, output.getPixel(511, 0))
     assertTrue(isRed(output.getPixel(256, 256)))
-    val colored = render(input, spec().copy(cornerFill = CornerFill.Options("color", 0f, Color.BLUE, 3)))
+    val colored = render(input, spec().copy(cornerFill = CornerFill.Options("color", 0f, Color.BLUE, corners = 3)))
     assertEquals(Color.BLUE, colored.getPixel(0, 0))
     assertEquals(Color.BLUE, colored.getPixel(511, 0))
     colored.recycle()

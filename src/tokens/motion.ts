@@ -60,6 +60,8 @@ export const Motion = {
   doubleTapMs: 300,
   /** Source-pixel crop steps while a plus or minus button is held. */
   cropStepHoldMs: 400,
+  /** The crop size pill stays this long after the finger lifts, then fades (#315). */
+  sizePillHoldMs: 1000,
   cropStepRepeatMs: 90,
   /** Crop edge candidates appear, latch and release at these distances in dp. */
   cropGuideDistance: 19,
