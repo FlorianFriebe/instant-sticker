@@ -13,6 +13,9 @@ internal object CornerBlend {
   /** Verlauf: blur radius on the 512-px sticker (three box passes, roughly a Gaussian). */
   const val BLUR_PX = 22f
 
+  /** Pixels this close to the gap do not feed the fill (sticker pixels). */
+  private const val SEED_PX = 6f
+
   /**
    * Returns `pixels` with the gap filled. `softPx` and the blur are in sticker pixels; `scale` is
    * working pixels per sticker pixel. The picture keeps full weight `softPx` away from the gap and
@@ -29,13 +32,17 @@ internal object CornerBlend {
     scale: Float
   ): IntArray {
     if (mode == "off" || gap.none { it }) return pixels
+    val dist = distanceToGap(gap, w, h)
+    // The fill grows from pixels a little away from the gap: the seam of a scaled-up rounding is
+    // still dark and would smear into the whole wedge.
+    val seed = SEED_PX * scale
+    val source = BooleanArray(w * h) { dist[it] < seed }
     val fill = when (mode) {
       "color" -> IntArray(w * h) { color }
-      "extend" -> diffuse(pixels, w, h, gap)
-      else -> blur(diffuse(pixels, w, h, gap), w, h, (BLUR_PX * scale / 2f).roundToInt().coerceAtLeast(1))
+      "extend" -> diffuse(pixels, w, h, source)
+      else -> blur(diffuse(pixels, w, h, source), w, h, (BLUR_PX * scale / 2f).roundToInt().coerceAtLeast(1))
     }
     val soft = softPx * scale
-    val dist = distanceToGap(gap, w, h)
     val out = pixels.copyOf()
     for (i in out.indices) {
       val t = if (gap[i]) {

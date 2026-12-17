@@ -75,22 +75,19 @@ internal object CornerGaps {
 
   /**
    * Gap mask (1 = to fill) for the chosen corners and, with `sides`, the side strips.
-   * The 1-px soft seam of the source rounding is counted as gap too.
+   * The soft seam of the source rounding is counted as gap too.
    */
   fun mask(pixels: IntArray, w: Int, h: Int, corners: Int, sides: Boolean): BooleanArray {
     val gap = BooleanArray(w * h)
     for (corner in 0..3) {
       if ((corners and (1 shl corner)) == 0) continue
       val r = cornerRadius(pixels, w, h, corner) ?: continue
-      val at = cornerReader(pixels, w, h, corner)
-      val background = at(0, 0)
       val bound = (r + 2).roundToInt().coerceAtMost(min(w, h))
       for (y in 0 until bound) {
         for (x in 0 until bound) {
           if (x > r || y > r) continue
-          val d = hypot(r - x - 0.5f, r - y - 0.5f)
-          val outside = d > r - 1f && distance(background, at(x, y)) <= GAP_STEP
-          if (outside || (d > r - 1f && d < r + 1f)) gap[cornerIndex(w, h, corner, x, y)] = true
+          // Everything outside the arc, plus the soft seam of the source rounding.
+          if (hypot(r - x - 0.5f, r - y - 0.5f) > r - SEAM_PX) gap[cornerIndex(w, h, corner, x, y)] = true
         }
       }
     }
@@ -165,6 +162,7 @@ internal object CornerGaps {
   }
 
   private const val EDGE_STEP = 32
-  private const val GAP_STEP = 48
+  /** Width of the blended seam along a rounded corner that counts as gap. */
+  private const val SEAM_PX = 2.5f
   private const val SIDE_STEP = 20
 }
