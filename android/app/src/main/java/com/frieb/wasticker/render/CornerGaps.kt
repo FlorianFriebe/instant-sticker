@@ -162,6 +162,7 @@ internal object CornerGaps {
   }
 
   private const val EDGE_STEP = 32
+
   /** Width of the blended seam along a rounded corner that counts as gap. */
   private const val SEAM_PX = 2.5f
   private const val SIDE_STEP = 20
