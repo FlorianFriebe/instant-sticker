@@ -18,6 +18,7 @@ import { useTapTracker } from './useTapTracker';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { isCropHandle, NO_CROP_GUIDES, snapCropEdges, type CropGuides } from './cropMagnetMath';
+import { useCropLoupeGesture } from './useCropLoupeGesture';
 
 interface UseCropGesturesArgs {
   media: LoadedMedia;
@@ -142,6 +143,7 @@ export function useCropGestures({
 
   const tap = useTapTracker();
   const lastTapAt = useRef(0);
+  const loupe = useCropLoupeGesture(!fitToCrop);
 
   const insideImage = (x: number, y: number) =>
     x >= imgBox.left && x <= imgBox.left + imgBox.width && y >= imgBox.top && y <= imgBox.top + imgBox.height;
@@ -199,6 +201,7 @@ export function useCropGestures({
     const a = t?.[0];
     const b = t?.[1];
     if (!a || !b) return;
+    loupe.cancel();
     guideRef.current = NO_CROP_GUIDES;
     setDraft((current) => current && { ...current, guides: NO_CROP_GUIDES });
     const dist = Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY);
@@ -233,8 +236,9 @@ export function useCropGestures({
     }
     const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
     const mode = detectMode(locationX, locationY);
-    // A short touch on a handle is not a tap on the picture.
-    if (isCropHandle(mode) || mode === 'PAN_VIEW') tap.cancel();
+    loupe.begin(mode, { x: pageX, y: pageY }, { x: locationX, y: locationY });
+    // Handle taps arm the loupe and are routed separately from taps on the picture.
+    if (mode === 'PAN_VIEW') tap.cancel();
     else tap.start(locationX, locationY, pageX, pageY);
     dragRef.current = {
       mode,
@@ -299,12 +303,16 @@ export function useCropGestures({
 
     const dx = (evt.nativeEvent.pageX - originPageX) / imgBox.width;
     const dy = (evt.nativeEvent.pageY - originPageY) / imgBox.height;
+    if (isCropHandle(mode)) loupe.move({ x: evt.nativeEvent.pageX, y: evt.nativeEvent.pageY });
     applyLiveCrop(dragCrop(mode, startCrop, dx, dy, normRatio), mode);
   };
 
   const onResponderEnd = (commit: boolean) => {
     if (!commit) tap.cancel();
-    const at = tap.end();
+    const tapped = tap.end();
+    const mode = dragRef.current.mode;
+    loupe.end(mode, tapped);
+    const at = isCropHandle(mode) ? null : tapped;
     // Double tap: back to the whole picture (there is no zoom button any more).
     if (at) {
       const now = Date.now();
@@ -340,6 +348,7 @@ export function useCropGestures({
     imgBox,
     activeCrop,
     cropGuides: cropEdges && !fitToCrop ? draft?.guides ?? NO_CROP_GUIDES : NO_CROP_GUIDES,
+    loupe,
     responderProps: {
       onStartShouldSetResponder,
       onMoveShouldSetResponder: () => true,

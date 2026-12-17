@@ -1,8 +1,9 @@
 /** Pipette on the canvas: touch or drag over the picture, a loupe shows the colour, letting go takes it. */
 import { useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
-import { Colors, Elevation, Radii } from '../../theme';
+import { Colors, Radii } from '../../theme';
 import { haptic } from '../../motion';
+import { CanvasLoupe } from './CanvasLoupe';
 
 interface PipetteLayerProps {
   imgBox: { left: number; top: number; width: number; height: number };
@@ -97,14 +98,9 @@ export function PipetteLayer({ imgBox, sample, onPick }: PipetteLayerProps) {
       {at ? (
         <>
           <View pointerEvents="none" style={[styles.dot, { left: at.x - DOT / 2, top: at.y - DOT / 2 }]} />
-          <View
-            pointerEvents="none"
-            style={[
-              styles.loupe,
-              { left: at.x - LOUPE / 2, top: Math.max(0, at.y - LOUPE_LIFT - LOUPE / 2) },
-              hex ? { backgroundColor: hex } : null,
-            ]}
-          />
+          <CanvasLoupe size={LOUPE} style={{ left: at.x - LOUPE / 2, top: Math.max(0, at.y - LOUPE_LIFT - LOUPE / 2) }}>
+            {hex ? <View style={[StyleSheet.absoluteFill, { backgroundColor: hex }]} /> : null}
+          </CanvasLoupe>
         </>
       ) : null}
     </View>
@@ -112,15 +108,6 @@ export function PipetteLayer({ imgBox, sample, onPick }: PipetteLayerProps) {
 }
 
 const styles = StyleSheet.create({
-  loupe: {
-    position: 'absolute',
-    width: LOUPE,
-    height: LOUPE,
-    borderRadius: Radii.pill,
-    borderWidth: 3,
-    borderColor: Colors.white,
-    boxShadow: Elevation.loupe,
-  },
   dot: {
     position: 'absolute',
     width: DOT,

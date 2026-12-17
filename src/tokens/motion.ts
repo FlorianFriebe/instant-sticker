@@ -65,6 +65,9 @@ export const Motion = {
   cropGuideDistance: 19,
   cropSnapDistance: 8,
   cropSnapReleaseDistance: 14,
+  /** Ignore small movements when matching a handle double tap or starting a loupe drag. */
+  cropLoupeTapDistance: 20,
+  cropLoupeDragDistance: 4,
   /** … on One UI's basic curve (fast start, soft end, no overshoot) … */
   zoomCurve: [0.22, 0.25, 0, 1] as const,
   /** … and the zoom layer stays over the re-laid-out list until it shows every tile, at most this long (ms). */
