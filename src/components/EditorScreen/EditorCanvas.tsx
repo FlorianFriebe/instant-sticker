@@ -13,7 +13,7 @@ import { useGifTrimFrame } from './trim/useGifTrimFrame';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
 import { useTapToFrame } from './crop/useTapToFrame';
-import { CropInsetControl } from './crop/CropInsetControl';
+import { TapHintChip } from './crop/TapHintChip';
 import { useCropEdges } from './crop/useCropEdges';
 import { pickWithPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
@@ -56,8 +56,13 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const art = s.art;
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
   const cropTab = s.mode === 'crop' && media.textOnly !== true;
-  const showCropInset = cropTab && s.cropTool === 'format';
-  const cropEdges = useCropEdges(media, cropTab && s.aspectLock === 'free' && s.unlockedCropMode === 'free', s.playheadMs);
+  const formatTab = cropTab && s.cropTool === 'format';
+  const help = s.cropHelp;
+  const cropEdges = useCropEdges(
+    media,
+    cropTab && help.magnet && s.aspectLock === 'free' && s.unlockedCropMode === 'free',
+    s.playheadMs
+  );
   const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
   const pipetteOn = usePipetteOwner() !== null;
   const pipetteSample = usePipetteSample(media, s.parkedMs ?? s.playheadMs);
@@ -120,8 +125,18 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : null
           }
           fitToCrop={s.mode !== 'crop'}
-          onTapPoint={cropTab ? tapFrame.onTapPoint : undefined}
+          onTapPoint={
+            cropTab
+              ? (x, y) => {
+                  help.tapped();
+                  tapFrame.onTapPoint(x, y);
+                }
+              : undefined
+          }
           cropEdges={cropEdges}
+          showGrid={!cropTab || help.grid}
+          zoomToCrop={formatTab && help.zoom}
+          preview={formatTab && help.preview}
           loupeFrameMs={s.parkedMs ?? s.playheadMs}
           onLoupeActivity={setLoupeActive}
           texts={texts.texts}
@@ -157,11 +172,13 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           <TrimBadge label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`} />
         ) : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
-        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} aboveCanvas={showCropInset} /> : null}
-        {showCropInset ? <CropInsetControl {...s.cropInset} /> : null}
-        {cropTab && s.cropNotice ? (
-          <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} aboveControls={showCropInset} announce />
-        ) : cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={showCropInset} /> : null}
+        {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
+        {formatTab && !help.hintSeen ? <TapHintChip /> : null}
+        {cropTab && (help.flash ?? s.subjectLabel) ? (
+          <TrimBadge label={help.flash ?? s.subjectLabel ?? ''} aboveControls={s.canBackToVideo} announce />
+        ) : cropTab && s.cropNotice ? (
+          <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} aboveControls={s.canBackToVideo} announce />
+        ) : cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={s.canBackToVideo} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={

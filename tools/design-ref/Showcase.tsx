@@ -18,7 +18,6 @@ import { SettingsRow } from '../../src/components/SettingsRow';
 import { SettingsSection, SettingsSwitch, SettingsDivider } from '../../src/components/Settings/SettingsSection';
 import { StickerFangToggle } from '../../src/components/CreateTab/StickerFangToggle';
 import { BottomNav } from '../../src/components/BottomNav';
-import { ToolDial } from '../../src/components/EditorScreen/ToolDial';
 import { ModeBar } from '../../src/components/EditorScreen/ModeBar';
 import { CornerIcon, RingIcon, ScissorIcon } from '../../src/components/EditorScreen/ToolIcons';
 import { ColorPanel } from '../../src/components/EditorScreen/color/ColorPanel';
@@ -100,11 +99,11 @@ function Blocks() {
       <S id="dial" bg={c.sheet}>
         <ModeBar mode="crop" onSelectMode={noop} modes={['crop', 'text', 'look', 'cutout', 'trim']} layerTab="text" />
         <View style={{ height: Space.md }} />
-        <ToolDial active="crop" onSelect={noop} items={[
-          { key: 'crop', label: 'Zuschnitt', value: 'Frei', icon: (col) => <Icons.Crop size={22} color={col} /> },
-          { key: 'rot', label: 'Drehen', value: '0°', icon: (col) => <Icons.ArrowClockwise size={22} color={col} /> },
-          { key: 'round', label: 'Rundung', value: '10,5 %', icon: (col) => <CornerIcon size={22} color={col} /> },
-          { key: 'ring', label: 'Kontur', value: 'Aus', icon: (col) => <RingIcon size={22} color={col} /> },
+        <SegmentedTabs height={40} value="crop" onChange={noop} options={[
+          { value: 'crop', label: 'Zuschnitt', icon: (on: boolean) => <Icons.Crop size={15} color={on ? c.accent : c.textSecondary} /> },
+          { value: 'rot', label: 'Drehen', icon: (on: boolean) => <Icons.ArrowClockwise size={15} color={on ? c.accent : c.textSecondary} /> },
+          { value: 'round', label: 'Rundung', icon: (on: boolean) => <CornerIcon size={15} color={on ? c.accent : c.textSecondary} /> },
+          { value: 'ring', label: 'Kontur', icon: (on: boolean) => <RingIcon size={15} color={on ? c.accent : c.textSecondary} /> },
         ]} />
       </S>
       <S id="segmented">

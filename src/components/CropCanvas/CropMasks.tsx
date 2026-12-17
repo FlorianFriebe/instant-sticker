@@ -8,6 +8,8 @@ interface CropMasksProps {
   cropPx: Box;
   /** Rounding of the sticker (share of the shorter crop side): the corners outside it are dimmed too. */
   cornerRadiusRatio: number;
+  /** "Vorschau": cover instead of dim, so only the sticker shows. */
+  solid?: boolean;
 }
 
 /**
@@ -15,7 +17,7 @@ interface CropMasksProps {
  * corners cut off by the rounding, so the rounding in use is easy to see. One ring with a very wide
  * border whose inner edge is the rounded crop shape, clipped to the picture.
  */
-export const CropMasks: React.FC<CropMasksProps> = ({ imgBox, cropPx, cornerRadiusRatio }) => {
+export const CropMasks: React.FC<CropMasksProps> = ({ imgBox, cropPx, cornerRadiusRatio, solid = false }) => {
   const radius = Math.min(cropPx.width, cropPx.height) * cornerRadiusRatio;
   // Wide enough to cover the whole picture from any crop position.
   const ring = imgBox.width + imgBox.height;
@@ -36,6 +38,7 @@ export const CropMasks: React.FC<CropMasksProps> = ({ imgBox, cropPx, cornerRadi
             // Inner radius = outer radius - border width = the sticker's rounding.
             borderRadius: radius + ring,
           },
+          solid ? styles.solid : null,
         ]}
       />
     </View>
@@ -45,4 +48,5 @@ export const CropMasks: React.FC<CropMasksProps> = ({ imgBox, cropPx, cornerRadi
 const styles = StyleSheet.create({
   clip: { position: 'absolute', overflow: 'hidden' },
   ring: { position: 'absolute', borderColor: Colors.canvasMask },
+  solid: { borderColor: Colors.canvasBg },
 });

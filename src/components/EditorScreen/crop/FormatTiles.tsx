@@ -1,141 +1,138 @@
-import type React from 'react';
-import { useState } from 'react';
-import { Check, Minus, Plus, Sparkle } from '../../../icons';
+/**
+ * "Zuschnitt → Zuschnitt" (#299): four rows on the grid. Zuschnitt (Auto, Voll, Frei, Motiv),
+ * Verhältnis (four buttons with own values per long press, Hoch/Quer switch), Rand (ruler in
+ * source pixels) and Hilfe (Kanten-Magnet, Raster, Zoom, Vorschau).
+ */
+import { StyleSheet } from 'react-native';
+import { Eye, GridFour, Magnet, MagnifyingGlassPlus, Rectangle, Sparkle, UserFocus } from '../../../icons';
 import { haptic } from '../../../motion';
-import { EditorButton, ToolRow, ToolRows } from '../../ui';
 import type { AspectLock, UnlockedCropMode } from '../../../types';
-import { CUSTOM_ASPECT_MAX, FORMAT_PRESETS } from '../editorOptions';
+import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
+import { CROP_INSET_RULER } from '../editorOptions';
+import { lockOrientation, pillLock, pillMatches, swapLock } from './ratioMath';
+import type { CropHelp, CropHelpKey } from './useCropHelp';
 
 interface FormatTilesProps {
   aspectLock: AspectLock;
   unlockedCropMode: UnlockedCropMode;
-  customAspect: { w: number; h: number };
-  onChangeCustomAspect: (next: { w: number; h: number }) => void;
   onSelectAspect: (next: AspectLock) => void;
   onAutoCrop: () => void;
   onFull: () => void;
+  onSubject: () => void;
+  /** Values of the four ratio buttons (upright) and their start values. */
+  pills: AspectLock[];
+  defaults: AspectLock[];
+  /** Long press on ratio button `index`: open its card. */
+  onEditPill: (index: number) => void;
+  /** "Quer" while no ratio is set: the next ratio button is turned. */
+  landscape: boolean;
+  onLandscape: (on: boolean) => void;
+  inset: { pixels: number; min: number; max: number; set: (px: number) => void };
+  help: CropHelp;
 }
 
 const ICON = 15;
 
-export const isCustomAspect = (lock: AspectLock) => lock !== 'free' && !FORMAT_PRESETS.some((p) => p.value === lock);
+const HELP: { key: CropHelpKey; name: string; Glyph: typeof Eye }[] = [
+  { key: 'magnet', name: 'Kanten-Magnet', Glyph: Magnet },
+  { key: 'grid', name: 'Raster', Glyph: GridFour },
+  { key: 'zoom', name: 'Zoom', Glyph: MagnifyingGlassPlus },
+  { key: 'preview', name: 'Vorschau', Glyph: Eye },
+];
 
-/**
- * "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei,
- * then 1:1, 4:5 and an own format whose width and height steps apply right away. While the own
- * format is edited, its Breite and Höhe steppers take the two rows, with ✓ to close.
- */
-export function FormatTiles({
-  aspectLock,
-  unlockedCropMode,
-  customAspect,
-  onChangeCustomAspect,
-  onSelectAspect,
-  onAutoCrop,
-  onFull,
-}: FormatTilesProps) {
-  const custom = isCustomAspect(aspectLock);
-  const selected = aspectLock === 'free' ? unlockedCropMode : null;
-  const [editing, setEditing] = useState(false);
+const signedPx = (v: number) => `${v > 0 ? '+' : ''}${v} px`;
 
-  const applyCustom = (next: { w: number; h: number }) => {
-    onChangeCustomAspect(next);
-    onSelectAspect(`${next.w}:${next.h}`);
+export function FormatTiles(p: FormatTilesProps) {
+  const selected = p.unlockedCropMode === 'subject' ? 'subject' : p.aspectLock === 'free' ? p.unlockedCropMode : null;
+  const orientation = lockOrientation(p.aspectLock);
+  const landscape = orientation ? orientation === 'landscape' : p.landscape;
+  // Square ratios have no Hoch/Quer.
+  const square = p.aspectLock !== 'free' && orientation === null;
+
+  const toggleOrientation = () => {
+    p.onLandscape(!landscape);
+    if (orientation) p.onSelectAspect(swapLock(p.aspectLock));
   };
-  const step = (side: 'w' | 'h', delta: number) => {
-    const v = Math.min(CUSTOM_ASPECT_MAX, Math.max(1, customAspect[side] + delta));
-    if (v === customAspect[side]) return;
-    haptic('tick');
-    applyCustom({ ...customAspect, [side]: v });
-  };
-  const stepper = (side: 'w' | 'h', label: string, end?: React.ReactNode) => (
-    <ToolRow label={label}>
-      <EditorButton
-        square
-        accessibilityLabel={`${label} kleiner`}
-        icon={(c) => <Minus size={ICON} color={c} weight="bold" />}
-        onPress={() => step(side, -1)}
-      />
-      <EditorButton label={String(customAspect[side])} accessibilityLabel={`${label} ${customAspect[side]}`} onPress={() => {}} />
-      <EditorButton
-        square
-        accessibilityLabel={`${label} größer`}
-        icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
-        onPress={() => step(side, 1)}
-      />
-      {end}
-    </ToolRow>
-  );
-  const choose = (fn: () => void) => () => {
-    setEditing(false);
-    fn();
-  };
-
-  const merken = (
-    <EditorButton
-      square
-      selected
-      accessibilityLabel="Eigenes Format merken"
-      icon={(c) => <Check size={ICON} color={c} weight="bold" />}
-      onPress={() => {
-        haptic('success');
-        setEditing(false);
-      }}
-    />
-  );
-
-  // Editing the own format: Breite and Höhe take the two rows (the grid has no room for more, #273).
-  if (custom && editing) {
-    return (
-      <ToolRows>
-        {stepper('w', 'Breite')}
-        {stepper('h', 'Höhe', merken)}
-      </ToolRows>
-    );
-  }
 
   return (
     <ToolRows>
       <ToolRow label="Zuschnitt">
         <EditorButton
           label="Auto"
-          accessibilityLabel="Format Auto"
           selected={selected === 'auto'}
           icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
-          onPress={choose(onAutoCrop)}
+          onPress={p.onAutoCrop}
         />
-        <EditorButton label="Voll" accessibilityLabel="Format Voll" selected={selected === 'full'} onPress={choose(onFull)} />
+        <EditorButton label="Voll" selected={selected === 'full'} onPress={p.onFull} />
+        <EditorButton label="Frei" selected={selected === 'free'} onPress={() => p.onSelectAspect('free')} />
         <EditorButton
-          label="Frei"
-          accessibilityLabel="Format Frei"
-          selected={selected === 'free'}
-          onPress={choose(() => onSelectAspect('free'))}
+          label="Motiv"
+          accessibilityLabel="Motiv: eng um Person, Tier oder Gegenstand"
+          selected={selected === 'subject'}
+          icon={(c) => <UserFocus size={ICON} color={c} weight="bold" />}
+          onPress={p.onSubject}
         />
       </ToolRow>
       <ToolRow label="Verhältnis">
-        {FORMAT_PRESETS.filter((p) => p.value !== 'free').map((p) => (
+        {p.pills.map((value, i) => (
           <EditorButton
-            key={p.value}
-            label={p.label}
-            accessibilityLabel={`Format ${p.label}`}
-            selected={aspectLock === p.value}
-            onPress={choose(() => onSelectAspect(p.value))}
+            key={i}
+            label={value}
+            accessibilityLabel={`Verhältnis ${value}, lange drücken für ein eigenes`}
+            selected={pillMatches(value, p.aspectLock)}
+            marked={value !== p.defaults[i]}
+            onPress={() => p.onSelectAspect(pillLock(value, landscape))}
+            onLongPress={() => {
+              haptic('dragStart');
+              p.onEditPill(i);
+            }}
           />
         ))}
         <EditorButton
-          label={custom ? aspectLock : 'Eigenes'}
-          accessibilityLabel="Format Eigenes"
-          selected={custom}
-          drop={custom}
-          onPress={() => {
-            if (custom) setEditing(true);
-            else {
-              setEditing(true);
-              applyCustom(customAspect);
-            }
-          }}
+          role="switch"
+          label={landscape ? 'Quer' : 'Hoch'}
+          accessibilityLabel={`Ausrichtung ${landscape ? 'Quer' : 'Hoch'}`}
+          disabled={square}
+          states={{ count: 2, index: landscape ? 1 : 0 }}
+          icon={(c) => (
+            <Rectangle size={ICON} color={c} weight="bold" style={landscape ? null : styles.upright} />
+          )}
+          style={styles.wide}
+          onPress={toggleOrientation}
         />
+      </ToolRow>
+      <ToolRow label="Rand">
+        <ScrubRuler
+          compact
+          value={p.inset.pixels}
+          min={p.inset.min}
+          max={Math.max(p.inset.max, p.inset.min + CROP_INSET_RULER.step)}
+          step={CROP_INSET_RULER.step}
+          stops={CROP_INSET_RULER.stops}
+          resetValue={CROP_INSET_RULER.reset}
+          onChange={p.inset.set}
+          format={signedPx}
+          accessibilityLabel="Rand nach innen oder außen"
+        />
+      </ToolRow>
+      <ToolRow label="Hilfe">
+        {HELP.map(({ key, name, Glyph }) => (
+          <EditorButton
+            key={key}
+            role="switch"
+            accessibilityLabel={name}
+            selected={p.help[key]}
+            icon={(c) => <Glyph size={ICON + 3} color={c} weight="bold" />}
+            onPress={() => p.help.toggle(key)}
+          />
+        ))}
       </ToolRow>
     </ToolRows>
   );
 }
+
+const styles = StyleSheet.create({
+  /** Hoch/Quer takes the room of two ratio buttons. */
+  wide: { flex: 2 },
+  upright: { transform: [{ rotate: '90deg' }] },
+});

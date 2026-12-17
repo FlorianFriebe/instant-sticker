@@ -23,11 +23,23 @@ export function useCropInset(initial: NormalizedCrop, width: number, height: num
     });
     return true;
   };
+  /** Jumps to `next` pixels (the "Rand" ruler), kept inside the room around the frame. */
+  const set = (next: number) => {
+    setState((current) => {
+      const limits = cropPixelSteps(current.base, width, height, locked);
+      const value = Math.max(limits.min, Math.min(limits.max, Math.round(next)));
+      if (value === current.pixels) return current;
+      return { ...current, crop: insetCropByPixels(current.base, limits, value), pixels: value };
+    });
+  };
   return {
     crop: state.crop,
     setCrop,
     inset: {
       pixels,
+      min: steps.min,
+      max: steps.max,
+      set,
       canShrink: canStep(-1),
       canGrow: canStep(1),
       step,

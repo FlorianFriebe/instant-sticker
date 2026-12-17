@@ -33,10 +33,11 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onSelectTool={s.setCropTool}
           aspectLock={s.aspectLock}
           unlockedCropMode={s.unlockedCropMode}
-          customAspect={s.customAspect}
-          onChangeCustomAspect={s.setCustomAspect}
           onSelectAspect={s.selectAspect}
           onAutoCrop={s.runSmartAutoCrop}
+          onSubjectCrop={s.runSubjectCrop}
+          inset={s.cropInset}
+          help={s.cropHelp}
           onApplyPreset={s.applyCropPreset}
           cornerRadiusRatio={s.cornerRadiusRatio}
           onChangeCorner={s.setCornerRadiusRatio}

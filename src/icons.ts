@@ -140,3 +140,7 @@ export { StackPlus } from 'phosphor-react-native/src/icons/StackPlus';
 export { CircleIcon as Circle } from 'phosphor-react-native/src/icons/Circle';
 export { Highlighter } from 'phosphor-react-native/src/icons/Highlighter';
 export { Square } from 'phosphor-react-native/src/icons/Square';
+export { GridFour } from 'phosphor-react-native/src/icons/GridFour';
+export { HandTap } from 'phosphor-react-native/src/icons/HandTap';
+export { Magnet } from 'phosphor-react-native/src/icons/Magnet';
+export { Rectangle } from 'phosphor-react-native/src/icons/Rectangle';

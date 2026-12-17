@@ -1,17 +1,22 @@
-import React from 'react';
+/** "Zuschnitt" tab: sub-tabs Zuschnitt, Drehen, Rundung and Kontur (K1, #298) with their rows. */
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
-import { Control, CropDial } from '../../../theme';
+import { useTheme } from '../../../ThemeContext';
+import { Control, ToolGrid } from '../../../theme';
 import type { AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
-import { ScrubRuler, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
+import { ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useSidePanel, useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
-import { BORDER_RULER } from '../editorOptions';
+import { BORDER_RULER, RATIO_PILLS } from '../editorOptions';
 import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
 import { FormatTiles } from './FormatTiles';
-import { ToolDial, type DialItem } from '../ToolDial';
+import { RatioCard } from './RatioCard';
 import { CornerIcon, RingIcon } from '../ToolIcons';
+import type { CropHelp } from './useCropHelp';
+import { useRatioPills } from './useRatioPills';
+import { lockOrientation, pillLock } from './ratioMath';
 import { orientationLabel, withAngle, type Orientation } from './orientMath';
 import { TurnTools, type TiltControl } from './TurnTools';
 
@@ -22,10 +27,11 @@ interface CropToolsProps {
   onSelectTool: (tool: CropTool) => void;
   aspectLock: AspectLock;
   unlockedCropMode: UnlockedCropMode;
-  customAspect: { w: number; h: number };
-  onChangeCustomAspect: (next: { w: number; h: number }) => void;
   onSelectAspect: (next: AspectLock) => void;
   onAutoCrop: () => void;
+  onSubjectCrop: () => void;
+  inset: { pixels: number; min: number; max: number; set: (px: number) => void };
+  help: CropHelp;
   onApplyPreset: (preset: NormalizedCrop, selected: UnlockedCropMode) => void;
   cornerRadiusRatio: number;
   onChangeCorner: (ratio: number) => void;
@@ -52,24 +58,38 @@ interface CropToolsProps {
 const FULL_PRESET: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
 /** Icon in a tablet card's title. */
 const CARD_ICON = 20;
+/** Icon in a sub-tab. */
+const TAB_ICON = 15;
+
+interface CropItem {
+  key: CropTool;
+  label: string;
+  /** Current value, shown in the tablet card's title. */
+  value: string;
+  icon: (color: string) => React.ReactNode;
+}
 
 const percent = (ratio: number) => `${formatNumber(ratio * 100)} %`;
 const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
 
 /**
- * "Zuschnitt": a dial of tools (Format, Drehen for photos, Rundung, Kontur), each
- * showing its value, with the active tool's controls below. "Kontur" holds both the
- * thickness and the colour, like the outlines in Text and Freistellen.
+ * "Zuschnitt": sub-tabs (Zuschnitt, Drehen for photos, Rundung, Kontur) with the active tool's
+ * rows below; on a tablet every tool in its own card. "Kontur" holds both the thickness and the
+ * colour, like the outlines in Text and Freistellen.
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
+  const { colors } = useTheme();
   const cards = useToolCards();
+  const ratio = useRatioPills();
+  const [editPill, setEditPill] = useState<number | null>(null);
+  /** "Quer" chosen while no ratio is set. */
+  const [landscape, setLandscape] = useState(false);
   // Upright the cards stand in two columns: room for fewer colour fields beside the pipette.
   const sidePanel = useSidePanel();
   const narrowCard = cards && !sidePanel;
-  // Upright phone (Z2, #273): the icons grow with the dial's circles.
-  const iconSize = cards ? CARD_ICON : CropDial.icon;
-  const formatValue = p.aspectLock === 'free' ? { auto: 'Auto', full: 'Voll', free: 'Frei' }[p.unlockedCropMode] : p.aspectLock;
-  const items: DialItem<CropTool>[] = [
+  const iconSize = cards ? CARD_ICON : TAB_ICON;
+  const formatValue = p.aspectLock === 'free' ? { auto: 'Auto', full: 'Voll', free: 'Frei', subject: 'Motiv' }[p.unlockedCropMode] : p.aspectLock;
+  const items: CropItem[] = [
     { key: 'format', label: 'Zuschnitt', value: formatValue, icon: (c) => <Crop size={iconSize} color={c} weight="bold" /> },
     ...(p.turn
       ? [
@@ -90,11 +110,17 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
       <FormatTiles
         aspectLock={p.aspectLock}
         unlockedCropMode={p.unlockedCropMode}
-        customAspect={p.customAspect}
-        onChangeCustomAspect={p.onChangeCustomAspect}
         onSelectAspect={p.onSelectAspect}
         onAutoCrop={p.onAutoCrop}
         onFull={() => p.onApplyPreset(FULL_PRESET, 'full')}
+        onSubject={p.onSubjectCrop}
+        pills={ratio.pills}
+        defaults={RATIO_PILLS}
+        onEditPill={setEditPill}
+        landscape={landscape}
+        onLandscape={setLandscape}
+        inset={p.inset}
+        help={p.help}
       />
     ),
     turn: p.turn ? (
@@ -157,15 +183,41 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     );
   }
 
+  const pill = editPill !== null && p.tool === 'format' ? editPill : null;
+  const pillValue = pill !== null ? ratio.pills[pill] ?? null : null;
   return (
     <View style={styles.stack}>
-      <ToolDial big items={items} active={p.tool} onSelect={p.onSelectTool} />
+      <SegmentedTabs<CropTool>
+        height={ToolGrid.headHeight}
+        options={items.map((it) => ({
+          value: it.key,
+          label: it.label,
+          icon: (on: boolean) => it.icon(on ? colors.accent : colors.textSecondary),
+        }))}
+        value={p.tool}
+        onChange={(tool) => {
+          setEditPill(null);
+          p.onSelectTool(tool);
+        }}
+      />
       {parts[p.tool]}
+      {pill !== null && pillValue !== null ? (
+        <RatioCard
+          value={pillValue}
+          fallback={RATIO_PILLS[pill] ?? pillValue}
+          onChange={(next) => {
+            ratio.setPill(pill, next);
+            // The edited button applies its new value right away.
+            p.onSelectAspect(pillLock(next, landscape || lockOrientation(p.aspectLock) === 'landscape'));
+          }}
+          onClose={() => setEditPill(null)}
+        />
+      ) : null}
     </View>
   );
 };
 
-/** Dial (head row + two grid rows), then the active tool's two rows, on the `ToolGrid` (#273). */
+/** Sub-tabs (head row), then the active tool's rows, on the `ToolGrid` (#298). */
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap },
 });

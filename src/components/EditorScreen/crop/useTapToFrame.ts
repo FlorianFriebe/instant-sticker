@@ -6,7 +6,8 @@ import type { LoadedMedia, NormalizedCrop } from '../../../types';
 type TapState = 'hint' | 'busy' | 'none' | 'idle';
 
 const LABEL: Record<TapState, string | null> = {
-  hint: 'Tippe aufs GIF oder Bild, um den Rahmen zu finden',
+  // Shown once as `TapHintChip` at the top (#299), not as a pill at the bottom.
+  hint: null,
   busy: 'Rahmen wird gesucht …',
   none: 'Kein Rahmen gefunden, bitte von Hand ziehen',
   idle: null,

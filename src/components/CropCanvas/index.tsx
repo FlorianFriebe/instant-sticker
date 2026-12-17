@@ -49,6 +49,12 @@ interface CropCanvasProps {
   /** Crop tab: a short tap on the picture ("Tippe aufs GIF"), x/y from 0 to 1. */
   onTapPoint?: (x: number, y: number) => void;
   cropEdges?: CropEdgeLines | null;
+  /** Thirds grid inside the crop ("Hilfe → Raster"). */
+  showGrid?: boolean;
+  /** "Hilfe → Zoom" (#301): close to the crop, still editable. */
+  zoomToCrop?: boolean;
+  /** "Hilfe → Vorschau" (#299): the finished sticker, without frame line, handles and dimming. */
+  preview?: boolean;
   loupeFrameMs?: number;
   onLoupeActivity?: (active: boolean) => void;
   texts: MemeTextItem[];
@@ -123,6 +129,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   fitToCrop = false,
   onTapPoint,
   cropEdges,
+  showGrid = true,
+  zoomToCrop = false,
+  preview = false,
   loupeFrameMs = 0,
   onLoupeActivity,
   texts,
@@ -146,15 +155,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   pen = null,
   videoRenderer,
 }) => {
-  const {
-    onLayout,
-    containerSize,
-    imgBox,
-    activeCrop,
-    cropGuides,
-    loupe,
-    responderProps,
-  } = useCropGestures({ media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges });
+  const { onLayout, containerSize, imgBox, activeCrop, cropGuides, loupe, responderProps } = useCropGestures({
+    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, preview,
+  });
+  const locked = fitToCrop || preview;
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
   const loupeUri = cutoutUri ?? (media.kind === 'static' ? media.uri : frameUri);
   const loupeVisible = loupe.visible;
@@ -258,7 +262,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
 
           <PaintStrokesView imgBox={imgBox} strokes={strokes} highlight={highlightStroke} />
 
-          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} />
+          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} solid={preview} />
 
           <CropFramePreview
             cropPx={cropPx}
@@ -266,11 +270,13 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             borderStyle={borderStyle}
             borderWidthPx={borderWidthPx}
             borderColor={borderColor}
+            showGrid={showGrid && !preview}
+            bare={preview}
           />
 
           {/* Handles only where the crop can be changed. */}
-          {!fitToCrop ? <CropEdgeGuides guides={cropGuides} box={imgBox} /> : null}
-          {fitToCrop ? null : <CropHandles cropPx={cropPx} />}
+          {!locked ? <CropEdgeGuides guides={cropGuides} box={imgBox} /> : null}
+          {locked ? null : <CropHandles cropPx={cropPx} />}
 
           {/* Full Gesture Touch Capture Layer (1-finger crop/pan + 2-finger image zoom) */}
           <View style={StyleSheet.absoluteFill} {...responderProps} />
@@ -306,7 +312,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           ) : null}
 
           {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
-          {!pipette && !fitToCrop && loupe.session > 0 ? (
+          {!pipette && !locked && loupe.session > 0 ? (
             <CropLoupe uri={loupeUri} visible={loupeVisible} viewport={containerSize} point={loupe.point}
               imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} look={look} />
           ) : null}
