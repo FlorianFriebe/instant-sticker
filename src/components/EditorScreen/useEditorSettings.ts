@@ -3,7 +3,6 @@ import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   AspectLock,
-  CornerFill,
   BorderKind,
   EditorDraftSettings,
   LoadedMedia,
@@ -18,7 +17,7 @@ import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } 
 import { LINE_STYLE, useMemeTexts } from './text/useMemeTexts';
 import { flipVertical, turnCounterClockwise, mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './crop/orientMath';
 import { useEditorSource } from './useEditorSource';
-import { useCornerRepairPreview } from './crop/useCornerRepairPreview';
+import { useCornerFill } from './crop/useCornerFill';
 import { useHorizon } from './crop/useHorizon';
 import { useTilt } from './crop/useTilt';
 import { useMyStyle } from './myStyle/useMyStyle';
@@ -79,15 +78,6 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const setCornerRadiusRatio = rounding.setUniform;
   useStartCorner(textOnly || Boolean(restored), setCornerRadiusRatio);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
-  const [cornerFill, setCornerFill] = useState<CornerFill>(restoredStyle?.cornerFill ?? { mode: 'off', transitionPx: 3, color: '#FFFFFF', corners: 15 });
-  const [cornerFillOpen, setCornerFillOpen] = useState(false);
-  const [cornerFillAt, setCornerFillAt] = useState(0);
-  const [cornerFillNotice, setCornerFillNotice] = useState<string | null>(null);
-  useEffect(() => {
-    if (!cornerFillNotice) return;
-    const timer = setTimeout(() => setCornerFillNotice(null), 2200);
-    return () => clearTimeout(timer);
-  }, [cornerFillNotice]);
   const [borderKind, setBorderKind] = useState<BorderKind>(restoredStyle?.borderKind ?? 'smooth');
   const [borderGapPx, setBorderGapPx] = useState(restoredStyle?.borderGapPx ?? 0);
   const [borderWidthPx, setBorderWidthPx] = useState(restoredStyle?.borderWidthPx ?? 0);
@@ -121,7 +111,11 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   /** Playhead stopped by the user (pause or dragged); null while playing. */
   const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
-  const cornerRepairPreview = useCornerRepairPreview(source, crop, cornerFill, cornerFillOpen && mode === 'crop', cornerFillAt);
+  const corner = useCornerFill({
+    media: source, crop, saved: restoredStyle?.cornerFill, cropTab: mode === 'crop' && !textOnly,
+    atMs: parkedMs ?? playheadMs, rounding,
+  });
+  const { cornerFill, setCornerFill } = corner;
   const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
   const frameCutout = useFrameCutoutPreview(source, art.frameCutout, trimStartMs, trimEndMs, mode === 'trim', art.frameCutoutOptions, crop);
 
@@ -205,7 +199,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     },
   });
   const lines = useLineLayers(memeTexts, crop, source, art.eraser);
-  const cropHelp = useCropHelp(mode === 'crop' && cropTool === 'format' && !cornerFillOpen);
+  const cropHelp = useCropHelp(mode === 'crop');
 
   /** Switch to free aspect and apply a fixed crop preset. */
   const applyCropPreset = (preset: NormalizedCrop, selected: UnlockedCropMode = 'auto') => {
@@ -427,7 +421,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setMode: (next: EditorMode) => {
       // A paused playhead only belongs to "Trimmen"; other tools see the video play.
       if (next !== 'trim') setParkedMs(null);
-      if (next !== 'crop') { setCornerFillOpen(false); horizon.reset(); }
+      if (next !== 'crop') { corner.closeCornerFill(); horizon.reset(); }
       setMode(next);
     },
     cropTool,
@@ -452,14 +446,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     cornerRadii: rounding.individual,
     rounding,
     setCornerRadiusRatio,
-    cornerFill,
-    setCornerFill,
-    cornerFillOpen,
-    setCornerFillOpen,
-    cornerRepairPreview,
-    openCornerFill: () => { setCornerFillAt(parkedMs ?? playheadMs); setCornerFillOpen(true); },
-    cornerFillNotice,
-    setCornerFillNotice,
+    ...corner,
     borderStyle,
     borderWidthPx,
     setBorderWidthPx,

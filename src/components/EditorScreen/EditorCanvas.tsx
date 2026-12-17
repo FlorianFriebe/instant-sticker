@@ -141,8 +141,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           }
           cropEdges={cropEdges}
           showGrid={!cropTab || help.grid}
-          zoomToCrop={formatTab && help.zoom}
-          preview={formatTab && help.preview}
+          zoomToCrop={cropTab && help.zoom}
+          frameLocked={cropTab && s.cropTool !== 'format'}
           loupeFrameMs={s.parkedMs ?? s.playheadMs}
           onLoupeActivity={setLoupeActive}
           texts={texts.texts}
@@ -181,6 +181,10 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
         {formatTab && !help.hintSeen ? <TapHintChip /> : null}
         {s.mode === 'text' && texts.removed ? <RemovedChip onUndo={texts.undoRemove} /> : null}
+        {formatTab && help.hintSeen && s.cornerFoundChip ? (
+          <RemovedChip top label={s.cornerFoundChip} action="Füllen" onUndo={s.openCornerFill} />
+        ) : null}
+        {cropTab && !s.cornerFillOpen && s.cornerFillUndo ? <RemovedChip label="Ecken gefüllt" onUndo={s.cornerFillUndo} /> : null}
         {cropTab && s.cornerFillOpen && s.cornerFillNotice ? (
           <TrimBadge label={s.cornerFillNotice} announce />
         ) : cropTab && s.horizon.notice && !s.cornerFillOpen ? (

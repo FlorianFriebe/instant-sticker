@@ -1,10 +1,10 @@
 /**
  * "Zuschnitt → Zuschnitt" (#299): four rows on the grid. Zuschnitt (Auto, Voll, Frei, Motiv),
  * Verhältnis (four buttons with own values per long press, Hoch/Quer switch), Rand (ruler in
- * source pixels) and Hilfe (Kanten-Magnet, Raster, Zoom, Vorschau).
+ * source pixels) and Hilfe (Kanten-Magnet, Raster, Zoom) plus "Ecken".
  */
 import { StyleSheet } from 'react-native';
-import { Eye, GridFour, Magnet, MagnifyingGlassPlus, Rectangle, Sparkle, UserFocus } from '../../../icons';
+import { GridFour, Magnet, MagnifyingGlassPlus, Rectangle, Sparkle, UserFocus } from '../../../icons';
 import { haptic } from '../../../motion';
 import type { AspectLock, UnlockedCropMode } from '../../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
@@ -30,17 +30,19 @@ interface FormatTilesProps {
   onLandscape: (on: boolean) => void;
   inset: { pixels: number; min: number; max: number; set: (px: number) => void };
   help: CropHelp;
-  cornerFillActive: boolean;
+  /** Name of the chosen fill, shown on the button; null while off (#316). */
+  cornerFillName: string | null;
+  /** Fill chosen or empty corners found: orange dot. */
+  cornerFound: boolean;
   onOpenCornerFill: () => void;
 }
 
 const ICON = 15;
 
-const HELP: { key: CropHelpKey; name: string; Glyph: typeof Eye }[] = [
+const HELP: { key: CropHelpKey; name: string; Glyph: typeof Magnet }[] = [
   { key: 'magnet', name: 'Kanten-Magnet', Glyph: Magnet },
   { key: 'grid', name: 'Raster', Glyph: GridFour },
   { key: 'zoom', name: 'Zoom', Glyph: MagnifyingGlassPlus },
-  { key: 'preview', name: 'Vorschau', Glyph: Eye },
 ];
 
 const signedPx = (v: number) => `${v > 0 ? '+' : ''}${v} px`;
@@ -129,7 +131,8 @@ export function FormatTiles(p: FormatTilesProps) {
             onPress={() => p.help.toggle(key)}
           />
         ))}
-        <EditorButton label="Ecken" marked={p.cornerFillActive} style={styles.wide}
+        <EditorButton label={p.cornerFillName ?? 'Ecken'} accessibilityLabel={`Ecken füllen: ${p.cornerFillName ?? 'Aus'}`}
+          marked={p.cornerFillName !== null || p.cornerFound} style={styles.corners}
           icon={(c) => <CornerIcon size={ICON} color={c} />} onPress={p.onOpenCornerFill} />
       </ToolRow>
     </ToolRows>
@@ -139,5 +142,7 @@ export function FormatTiles(p: FormatTilesProps) {
 const styles = StyleSheet.create({
   /** Hoch/Quer takes the room of two ratio buttons. */
   wide: { flex: 2 },
+  /** Hilfe row (#314): three icon buttons take 2 of 12 columns each, "Ecken" the other 6. */
+  corners: { flex: 3 },
   upright: { transform: [{ rotate: '90deg' }] },
 });

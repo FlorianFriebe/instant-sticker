@@ -62,6 +62,8 @@ const impl: Record<string, (...a: any[]) => any> = {
   renderStickerPreview: () => P({ frames: [`${M}st0.png`], frameDurationMs: 100 }), prepareSticker: () => P(true),
   createAndAddSticker: () => new Promise((r) => setTimeout(() => r({ packIdentifier: 'p1', packName: 'Lieblinge', animated: false, stickerFileName: 's0.webp', stickerUri: `${M}st0.png`, sizeBytes: 40000, frameCount: 1, needsWhatsAppActivation: false, whatsAppPromptLaunched: false }), Number(q.get('slow') || 300))),
   layoutMemeText: (o: { text?: string }) => P({ fontRatio: 0.13, lines: String(o.text ?? '').split('\n') }),
+  // #316: two light corners found at the top; no filled picture in the browser.
+  previewCornerFill: () => P({ uri: '', sourceUri: null, colors: [], foundCorners: 3, foundSides: false, edgeColor: '#D9CBB8' }),
   sampleColor: () => P('#FF6117'), requestMediaPermissions: () => P(true),
 };
 const proxy = new Proxy(impl, {

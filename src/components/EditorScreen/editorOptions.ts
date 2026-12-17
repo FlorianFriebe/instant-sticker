@@ -120,8 +120,8 @@ export const CORNER_RULER = {
   ],
 };
 
-/** Soft transition into the filled corners, in sticker pixels. */
-export const CORNER_FILL_RULER = { min: 0, max: 8, step: 1, reset: 3, stops: [] };
+/** "Ecken füllen → Weichheit" (#316): free 0..30 px on the 512-px sticker, no snapping stops. */
+export const CORNER_SOFTNESS_RULER = { min: 0, max: 30, step: 1, reset: 12, stops: [] };
 
 /** Transparent gap between picture and outline, in sticker pixels. */
 export const BORDER_GAP_RULER = { min: 0, max: 16, step: 1, reset: 0, stops: [] };

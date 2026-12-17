@@ -150,12 +150,19 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
 
 private fun ReadableMap.getMapOrNull(key: String) = if (hasKey(key) && !isNull(key)) getMap(key) else null
 
-internal fun ReadableMap.cornerFillOptions() = CornerFill.Options(
-  mode = optString("mode") ?: "off",
-  transitionPx = optFloat("transitionPx", 3f).coerceIn(0f, 8f),
-  color = StickerColors.parseHex(optString("color"), Color.WHITE),
-  corners = optFloat("corners", 15f).toInt() and 15
-)
+/** "Ecken füllen" (#316). Old drafts: mode "edge" = Farbe "Rand", `transitionPx` = softness. */
+internal fun ReadableMap.cornerFillOptions(): CornerFill.Options {
+  val raw = optString("mode") ?: "off"
+  val oldEdge = raw == "edge"
+  return CornerFill.Options(
+    mode = if (oldEdge) "color" else raw,
+    softnessPx = optFloat("softnessPx", optFloat("transitionPx", 12f)).coerceIn(0f, 30f),
+    color = StickerColors.parseHex(optString("color"), Color.WHITE),
+    edgeColor = oldEdge || optBool("edgeColor", false),
+    corners = optFloat("corners", 15f).toInt() and 15,
+    sides = optBool("sides", false)
+  )
+}
 
 /** "Look" steps from `look` (see src/look/lookMath.ts). */
 internal fun ReadableMap.lookOps(): List<LookOp> {

@@ -236,20 +236,32 @@ export interface FrameCutoutOptions {
   area: 'crop' | 'full';
 }
 
-export type CornerFillMode = 'off' | 'edge' | 'extend' | 'color';
+/** "Ecken füllen" (#316): Verlauf (`blur`), Weiterziehen (`extend`) or one colour. */
+export type CornerFillMode = 'off' | 'blur' | 'extend' | 'color';
 
 export interface CornerFillPreview {
   uri: string;
   sourceUri: string | null;
   colors: string[];
+  /** Corners (bit mask, clockwise from top left) with an empty wedge of a rounded picture. */
+  foundCorners: number;
+  /** Even empty strips along the sides of the crop. */
+  foundSides: boolean;
+  /** Mean picture colour next to the gaps ("Rand"), "#RRGGBB". */
+  edgeColor: string;
 }
 
 export interface CornerFill {
   mode: CornerFillMode;
-  transitionPx: number;
+  /** Soft blend into the picture, in px on the 512-px sticker (0..30). */
+  softnessPx: number;
   color: string;
+  /** "Farbe" uses the mean colour next to the gaps ("Rand") instead of `color`. */
+  edgeColor: boolean;
   /** Bit mask in clockwise order, starting at top left. */
   corners: number;
+  /** Also fill empty strips along the sides. */
+  sides: boolean;
 }
 
 export type TiltCorners = 'zoom' | 'fill' | 'empty';

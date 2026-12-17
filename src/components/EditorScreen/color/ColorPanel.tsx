@@ -11,6 +11,7 @@ import { isLightColor } from './colorMath';
 import { Brand, Control, Radii, Space } from '../../../theme';
 import { useControl } from '../../ui/controlSize';
 import { ColorSheet } from './ColorSheet';
+import { CornerIcon } from '../ToolIcons';
 import { stopPipette, togglePipette, usePipetteOwner } from './pipette';
 import { paletteLabel, usePalette } from './usePalette';
 import type { SwatchColor } from '../editorOptions';
@@ -37,6 +38,8 @@ interface ColorPanelProps {
   id: string;
   /** Control before the squares in the same row (e.g. a back chip). */
   leading?: React.ReactNode;
+  /** "Rand" square first (#316): the mean colour along the picture edge, chosen as its own value. */
+  edge?: { hex: string; selected: boolean; onPress: () => void };
 }
 
 const RING = 2;
@@ -63,6 +66,7 @@ export function ColorPanel({
   onRemember,
   id,
   leading,
+  edge,
 }: ColorPanelProps) {
   const { colors } = useTheme();
   // Tablets: the standard square sizes grow with the other controls.
@@ -76,7 +80,7 @@ export function ColorPanel({
     ? palette.slice(0, slots ?? palette.length).map((hex, i) => ({ hex, label: paletteLabel(i, hex) }))
     : swatches;
   const same = (a: string | null, b: string | null) => (a ?? '').toUpperCase() === (b ?? '').toUpperCase();
-  const known = value === null || suggestions.some((hex) => same(hex, value)) || list.some((c) => same(c.hex, value));
+  const known = value === null || edge?.selected === true || suggestions.some((hex) => same(hex, value)) || list.some((c) => same(c.hex, value));
 
   // The pipette belongs to this row: turn it off when the row goes away.
   useEffect(() => () => stopPipette(id), [id]);
@@ -129,6 +133,13 @@ export function ColorPanel({
                   <View style={[styles.slash, { width: size * 1.4, backgroundColor: colors.textSecondary }]} />
                 </View>
               )
+            ))
+          : null}
+        {edge
+          ? square('edge', 'Rand: mittlere Farbe der Bildkante', edge.selected, edge.onPress, (
+              <View style={[styles.fill, styles.center, { backgroundColor: edge.hex }]}>
+                <CornerIcon size={size * 0.6} color={isLightColor(edge.hex) ? Brand.anthracite : Brand.white} />
+              </View>
             ))
           : null}
         {suggestions.map((hex) => square(`image-${hex}`, `Bildfarbe ${hex}`, same(hex, value), () => onSelect(hex), fill(hex)))}

@@ -1,7 +1,7 @@
 /**
- * Glides the crop canvas view: to the crop outside the crop tab and in "Vorschau" (it fills
- * `FIT_FILL`), close to the crop once for "Zoom" (#301), and back to the whole picture when Zoom
- * or Vorschau end. Jumps when the phone's "Animationen entfernen" is on.
+ * Glides the crop canvas view: to the crop outside the crop tab (it fills `FIT_FILL`), close to
+ * the crop for "Zoom" (#301; again when the canvas changes size, #314), and back to the whole
+ * picture when Zoom ends. Jumps when the phone's "Animationen entfernen" is on.
  */
 import { useEffect, useRef, type Dispatch, type MutableRefObject, type SetStateAction } from 'react';
 import { useReducedMotion } from 'react-native-reanimated';
@@ -22,10 +22,9 @@ interface ViewGlideArgs {
   containerSize: { width: number; height: number };
   fitToCrop: boolean;
   zoomToCrop: boolean;
-  preview: boolean;
 }
 
-export function useViewGlide({ viewTfRef, setViewTf, crop, baseBox, containerSize, fitToCrop, zoomToCrop, preview }: ViewGlideArgs) {
+export function useViewGlide({ viewTfRef, setViewTf, crop, baseBox, containerSize, fitToCrop, zoomToCrop }: ViewGlideArgs) {
   const reduceMotion = useReducedMotion();
   const frame = useRef(0);
   const glideTo = (to: ViewTransform) => {
@@ -53,23 +52,24 @@ export function useViewGlide({ viewTfRef, setViewTf, crop, baseBox, containerSiz
   });
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
 
-  const locked = fitToCrop || preview;
   const ready = baseBox.width > 0 && baseBox.height > 0;
   useEffect(() => {
-    if (!locked || !ready) return;
+    if (!fitToCrop || !ready) return;
     glide.current(fitViewToCrop(crop, baseBox, containerSize, FIT_FILL));
-  }, [locked, ready, crop, baseBox, containerSize]);
+  }, [fitToCrop, ready, crop, baseBox, containerSize]);
 
   const latest = useRef({ crop, baseBox, containerSize });
   useEffect(() => {
     latest.current = { crop, baseBox, containerSize };
   });
   const wasHelped = useRef(false);
+  // Zoom on/off, and while on: the sheet folding in or out resizes the canvas, so the same
+  // framing is set again (the crop itself may change freely while zoomed).
   useEffect(() => {
     if (!ready || fitToCrop) return;
     const now = latest.current;
-    if (zoomToCrop) glide.current(fitViewToCrop(now.crop, now.baseBox, now.containerSize, ZOOM_FILL));
-    else if (!preview && wasHelped.current) glide.current({ zoom: 1, panX: 0, panY: 0 });
-    wasHelped.current = zoomToCrop || preview;
-  }, [zoomToCrop, preview, ready, fitToCrop]);
+    if (zoomToCrop) glide.current(fitViewToCrop(now.crop, baseBox, containerSize, ZOOM_FILL));
+    else if (wasHelped.current) glide.current({ zoom: 1, panX: 0, panY: 0 });
+    wasHelped.current = zoomToCrop;
+  }, [zoomToCrop, ready, fitToCrop, baseBox, containerSize]);
 }

@@ -28,6 +28,10 @@ export type CropTool = 'format' | 'turn' | 'corner' | 'border';
 interface CropToolsProps {
   tool: CropTool;
   cornerFillActive: boolean;
+  /** Name of the chosen fill ("Verlauf" …) for the "Ecken" button, null while off (#316). */
+  cornerFillName: string | null;
+  /** The detection found empty corners or sides: orange dot on "Ecken". */
+  cornerFound: boolean;
   onOpenCornerFill: () => void;
   onSelectTool: (tool: CropTool) => void;
   aspectLock: AspectLock;
@@ -135,7 +139,8 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         onLandscape={setLandscape}
         inset={p.inset}
         help={p.help}
-        cornerFillActive={p.cornerFillActive}
+        cornerFillName={p.cornerFillName}
+        cornerFound={p.cornerFound}
         onOpenCornerFill={p.onOpenCornerFill}
       />
     ),

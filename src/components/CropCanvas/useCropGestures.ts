@@ -34,8 +34,8 @@ interface UseCropGesturesArgs {
   cropEdges?: CropEdgeLines | null;
   /** "Zoom" (#301): glide close to the crop (it fills `ZOOM_FILL`), still editable. */
   zoomToCrop?: boolean;
-  /** "Vorschau" (#299): like `fitToCrop`, inside the crop tab. */
-  preview?: boolean;
+  /** Crop sub-tabs Drehen, Rundung, Kontur (#314): the crop is locked, the view stays where it is. */
+  frameLocked?: boolean;
 }
 
 
@@ -53,12 +53,13 @@ export function useCropGestures({
   onTapPoint,
   cropEdges,
   zoomToCrop = false,
-  preview = false,
+  frameLocked = false,
 }: UseCropGesturesArgs) {
-  // "Vorschau" locks the crop like the other tabs do.
-  const locked = fitToCrop || preview;
+  const locked = fitToCrop || frameLocked;
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
   const [draft, setDraft] = useState<{ crop: NormalizedCrop; guides: CropGuides } | null>(null);
+  /** A finger is on the canvas (the corner fill hides meanwhile, #316). */
+  const [touching, setTouching] = useState(false);
   const activeCrop = draft?.crop ?? crop;
   const draftRef = useRef<NormalizedCrop | null>(null);
   const guideRef = useRef(NO_CROP_GUIDES);
@@ -115,7 +116,7 @@ export function useCropGestures({
     setViewTf(next);
   };
 
-  useViewGlide({ viewTfRef, setViewTf, crop, baseBox, containerSize, fitToCrop, zoomToCrop, preview });
+  useViewGlide({ viewTfRef, setViewTf, crop, baseBox, containerSize, fitToCrop, zoomToCrop });
 
   const resetZoom = () => {
     applyViewTf({ zoom: 1, panX: 0, panY: 0 });
@@ -208,6 +209,7 @@ export function useCropGestures({
   };
 
   const onResponderGrant = (evt: GestureResponderEvent) => {
+    setTouching(true);
     const touches = evt.nativeEvent.touches;
     if (touches && touches.length >= 2) {
       tap.cancel();
@@ -306,6 +308,7 @@ export function useCropGestures({
     if (at && onTapPoint && !locked && imgBox.width > 0 && imgBox.height > 0) {
       onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
     }
+    setTouching(false);
     dragRef.current.mode = 'NONE';
     guideRef.current = NO_CROP_GUIDES;
     const committed = draftRef.current;
@@ -327,6 +330,9 @@ export function useCropGestures({
     containerSize,
     imgBox,
     activeCrop,
+    /** A finger is changing the crop right now (size pill, #315). */
+    dragging: draft !== null,
+    touching,
     cropGuides: cropEdges && !locked ? draft?.guides ?? NO_CROP_GUIDES : NO_CROP_GUIDES,
     loupe,
     responderProps: {
