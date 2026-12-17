@@ -19,7 +19,14 @@ Bildgröße 780 × 1590 px = 390 × 795 dp bei Faktor 2 (Floris Handy), helles D
 | Editor › Text | `text.jpg` | T2, 16.12. | #272 |
 | Editor › Ebenen-Leiste | `ebenen-leiste.jpg` | gebaut (main 42cf64a) | – |
 | Editor › Ebenen-Karte (lange drücken) | `ebenen-karte.jpg` | C4, Namensfeld weiß | #286 |
-| Editor › Zuschnitt | `zuschnitt.jpg` | Z2, 16.12. | #273–#277 |
+| Editor › Zuschnitt | `zuschnitt.jpg` | K1 + EA-1 + Hinweis HA, 17.12. | #298, #299 |
+| Editor › Zuschnitt › Verhältnis lange drücken | `zuschnitt-verhaeltnis-lang.jpg` | 17.12. | #299 |
+| Editor › Zuschnitt › Zoom | `zuschnitt-zoom.jpg` | 17.12. | #301 |
+| Editor › Zuschnitt › Motiv (Erklärung) | `zuschnitt-motiv-erklaert.jpg` | 17.12. | #300 |
+| Editor › Zuschnitt › Ecken füllen | `zuschnitt-ecken.jpg`, `zuschnitt-ecken-weiterziehen.jpg`, `zuschnitt-ecken-farbe.jpg`, `zuschnitt-ecken-erklaert.jpg` | EA, 17.12. | #302 |
+| Editor › Zuschnitt › Lupe | `zuschnitt-lupe.jpg` | Doppeltipp und halten, 17.12. | #305 |
+| Editor › Zuschnitt › Drehen | `drehen.jpg` | DC + Auto + Umschalter, 17.12. | #303 |
+| Editor › Zuschnitt › Kontur | `kontur.jpg` | OA, 17.12. | #304 |
 | Editor › Stift | `stift.jpg` | S6, 16.12. | #278 |
 | Editor › Sticker | `sticker.jpg` | K1, 16.12. | #279, #280 |
 | Editor › Look › Filter | `look-filter.jpg` | L1, 16.12. | #281 |
