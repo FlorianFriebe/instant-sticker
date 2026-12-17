@@ -84,6 +84,7 @@ export { Minus } from 'phosphor-react-native/src/icons/Minus';
 export { Moon } from 'phosphor-react-native/src/icons/Moon';
 export { Package } from 'phosphor-react-native/src/icons/Package';
 export { PaintBrush } from 'phosphor-react-native/src/icons/PaintBrush';
+export { PaintBucket } from 'phosphor-react-native/src/icons/PaintBucket';
 export { PaperPlaneTilt } from 'phosphor-react-native/src/icons/PaperPlaneTilt';
 export { Pause } from 'phosphor-react-native/src/icons/Pause';
 export { PawPrint } from 'phosphor-react-native/src/icons/PawPrint';

@@ -83,7 +83,7 @@ interface CropCanvasProps {
   /** Still images: show this cut-out PNG instead of the media. */
   cutoutUri?: string | null;
   /** Pipette on: touches read a colour from the picture instead of cropping. */
-  pipette?: { sample: (nx: number, ny: number) => Promise<string>; onPick: (hex: string) => void } | null;
+  pipette?: { sample: (nx: number, ny: number) => Promise<string>; onRelease: (colour: Promise<string | null>) => void } | null;
   /** "Winkel" ruler moved, tilted copy not made yet: turn the picture this much more (degrees). */
   tiltPreviewDeg?: number;
   tiltZoom?: boolean;
@@ -354,7 +354,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           ) : null}
 
           {horizon && <HorizonLayer box={imgBox} {...horizon} />}
-          {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
+          {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onRelease={pipette.onRelease} /> : null}
           {!pipette && !locked && loupe.session > 0 ? (
             <CropLoupe uri={loupeUri} visible={loupeVisible} viewport={containerSize} point={loupe.point}
               imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} look={look} />

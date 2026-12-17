@@ -1,11 +1,12 @@
 /**
  * "Ecken füllen" window (#316), shown in place of the crop controls: Füllen (Aus, Verlauf,
  * Weiterziehen, Farbe), Weichheit (free 0..30 px), Bereich (four corners and the sides) and Farbe
- * ("Rand", own colours, pipette; only for "Farbe").
+ * ("Rand", own colours, pipette; only for "Farbe"). On a tablet one card as tall as a page of
+ * crop cards with its dots (#330).
  */
 import { StyleSheet, View } from 'react-native';
-import { CaretLeft, Check } from '../../../icons';
-import { Control, Fonts, FontSize, ToolGrid } from '../../../theme';
+import { CaretLeft, Check, PaintBucket } from '../../../icons';
+import { Control, Fonts, FontSize, Radii, Space, ToolGrid, WideEditor } from '../../../theme';
 import { useTheme } from '../../../ThemeContext';
 import type { CornerFill, CornerFillMode } from '../../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
@@ -14,7 +15,7 @@ import { ColorPanel } from '../color/ColorPanel';
 import { CORNER_SOFTNESS_RULER } from '../editorOptions';
 import { CornerIcon } from '../ToolIcons';
 import { BackLevels, useBackLayer } from '../../../navigation';
-import { OneColumn } from '../../ui/controlSize';
+import { OneColumn, useControl, useControlColumns, useToolCards } from '../../ui/controlSize';
 import { CORNER_FILL_NAMES } from './cornerFillMath';
 
 /** Kinds with their share of the 12 columns: "Weiterziehen" needs the most room for its word. */
@@ -34,6 +35,8 @@ interface CornerFillToolsProps {
 
 const CORNERS = [{ label: 'Oben links', bit: 0 }, { label: 'Oben rechts', bit: 1 }, { label: 'Unten links', bit: 3 }, { label: 'Unten rechts', bit: 2 }];
 const ICON = 22;
+/** Dots under a page of tablet cards (`CardPager`: gap + dot row). */
+const PAGER_DOTS = Space.xs + Space.lg;
 
 /** Greys out a row that does nothing for the chosen kind. */
 function Dimmed({ off, children }: { off: boolean; children: React.ReactNode }) {
@@ -49,15 +52,14 @@ export function CornerFillTools({ value, onChange, onDone, edgeColor, recentColo
   const { colors } = useTheme();
   const change = (patch: Partial<CornerFill>) => onChange({ ...value, ...patch });
   const off = value.mode === 'off';
+  const cards = useToolCards();
+  const across = useControlColumns() === 1;
+  const c = useControl();
   useBackLayer(true, onDone, BackLevels.editor);
-  return (
-    <View style={styles.stack}>
-      <View style={styles.header}>
-        <EditorButton style={styles.back} icon={(c) => <CaretLeft size={ICON} color={c} />} accessibilityLabel="Zurück" onPress={onDone} />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Ecken füllen</Text>
-        <EditorButton style={styles.done} selected icon={(c) => <Check size={ICON} color={c} />} label="Fertig" onPress={onDone} />
-      </View>
-      <OneColumn><ToolRows>
+  // Tablet: the card takes the room of one page of crop cards plus their dots, so nothing moves.
+  const cardHeight = (across ? 2 * WideEditor.cardHeight + Space.md : WideEditor.cardHeight) + PAGER_DOTS;
+  const rows = (
+    <ToolRows>
         <ToolRow label="Füllen">
           {MODES.map(({ mode, columns }) => (
             <EditorButton key={mode} label={CORNER_FILL_NAMES[mode]} selected={value.mode === mode} style={{ flex: columns }}
@@ -85,7 +87,21 @@ export function CornerFillTools({ value, onChange, onDone, edgeColor, recentColo
               onSelect={(color) => { if (color) change({ color, edgeColor: false }); }} />
           </Dimmed>
         </ToolRow>
-      </ToolRows></OneColumn>
+    </ToolRows>
+  );
+  return (
+    <View testID={cards ? 'corner-fill-card' : undefined}
+      style={cards ? [styles.card, { height: cardHeight, gap: c.rowGap, backgroundColor: colors.toolCard }] : styles.stack}>
+      <View style={[styles.header, cards && { height: c.height }]}>
+        <EditorButton style={styles.back} icon={(ic) => <CaretLeft size={ICON} color={ic} />} accessibilityLabel="Zurück" onPress={onDone} />
+        <View style={styles.titleBox}>
+          {cards ? <PaintBucket size={ICON} color={colors.accent} weight="bold" /> : null}
+          <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>Ecken füllen</Text>
+        </View>
+        <EditorButton style={styles.done} selected icon={(ic) => <Check size={ICON} color={ic} />} label="Fertig" onPress={onDone} />
+      </View>
+      {/* Upright the four rows stand in two columns of the wide card; across in one. */}
+      {cards ? <View style={styles.body}>{rows}</View> : <OneColumn>{rows}</OneColumn>}
     </View>
   );
 }
@@ -95,7 +111,10 @@ const styles = StyleSheet.create({
   header: { height: ToolGrid.headHeight, flexDirection: 'row', alignItems: 'center', gap: Control.gap },
   back: { flex: 2 },
   done: { flex: 3 },
-  title: { flex: 7, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: FontSize.body },
+  titleBox: { flex: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm },
+  title: { flexShrink: 1, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: FontSize.body },
+  card: { minWidth: 0, borderRadius: Radii.lg, padding: Space.md },
+  body: { flex: 1 },
   fill: { flex: 1 },
   dim: { opacity: 0.4 },
   /** Bereich: four corners at 2 of 12 columns each, "Seiten" the other 4. */

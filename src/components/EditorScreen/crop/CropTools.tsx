@@ -1,5 +1,5 @@
 /** "Zuschnitt" tab: sub-tabs Zuschnitt, Drehen, Rundung and Kontur (K1, #298) with their rows. */
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
@@ -11,6 +11,7 @@ import { useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { BORDER_GAP_RULER, BORDER_RULER, RATIO_PILLS } from '../editorOptions';
 import { BorderKindButtons } from './BorderKindButtons';
+import { shownBorderKind, tapBorderKind } from './borderKindMath';
 import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
 import { FormatTiles } from './FormatTiles';
@@ -31,8 +32,6 @@ interface CropToolsProps {
   cornerFillActive: boolean;
   /** Name of the chosen fill ("Verlauf" …) for the "Ecken" button, null while off (#316). */
   cornerFillName: string | null;
-  /** The detection found empty corners or sides: orange dot on "Ecken". */
-  cornerFound: boolean;
   onOpenCornerFill: () => void;
   onSelectTool: (tool: CropTool) => void;
   aspectLock: AspectLock;
@@ -98,6 +97,11 @@ const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
  */
 export const CropTools: React.FC<CropToolsProps> = (p) => {
   const { colors } = useTheme();
+  // Width to bring back when the outline was turned off by tapping its kind again.
+  const lastBorderPx = useRef(p.borderWidthPx);
+  useEffect(() => {
+    if (p.borderWidthPx > 0) lastBorderPx.current = p.borderWidthPx;
+  }, [p.borderWidthPx]);
   const cards = useToolCards();
   const ratio = useRatioPills();
   const [editPill, setEditPill] = useState<number | null>(null);
@@ -139,7 +143,6 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         inset={p.inset}
         help={p.help}
         cornerFillName={p.cornerFillName}
-        cornerFound={p.cornerFound}
         onOpenCornerFill={p.onOpenCornerFill}
       />
     ),
@@ -160,9 +163,11 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     border: (
       <ToolRows>
         <ToolRow label="Art">
-          <BorderKindButtons value={p.borderKind} onChange={(kind) => {
-            p.onChangeBorderKind(kind);
-            if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
+          <BorderKindButtons value={shownBorderKind(p.borderKind, p.borderWidthPx)} onChange={(kind) => {
+            const next = tapBorderKind(shownBorderKind(p.borderKind, p.borderWidthPx), kind, p.borderWidthPx,
+              lastBorderPx.current, BORDER_RULER.onDefault);
+            if (next.kind !== p.borderKind) p.onChangeBorderKind(next.kind);
+            if (next.widthPx !== p.borderWidthPx) p.onChangeBorderWidth(next.widthPx);
           }} />
         </ToolRow>
         <ToolRow label="Dicke">

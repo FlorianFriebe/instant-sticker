@@ -14,6 +14,29 @@ const elements: CanvasElement[] = [
 ];
 
 describe('ElementStrip', () => {
+  it('names circles and rectangles by their shape', async () => {
+    await render(
+      <GestureHandlerRootView><ThemeProvider>
+        <ElementStrip
+          elements={[
+            { kind: 'line', id: 'c', num: 1, color: '#FF0000', shape: 'circle' },
+            { kind: 'line', id: 'r', num: 2, color: '#00FF00', shape: 'rect' },
+            { kind: 'line', id: 'f', num: 3, color: '#0000FF' },
+          ]}
+          selectedId={null}
+          onSelect={() => {}}
+          onDeselect={() => {}}
+          onRemove={() => {}}
+          onMenu={() => {}}
+          onReorder={() => {}}
+        />
+      </ThemeProvider></GestureHandlerRootView>
+    );
+    expect(screen.getByLabelText('Kreis 1')).toBeTruthy();
+    expect(screen.getByLabelText('Rechteck 2')).toBeTruthy();
+    expect(screen.getByLabelText('Linie 3')).toBeTruthy();
+  });
+
   it('selects layers and shows the delete button only in the selected chip', async () => {
     const onSelect = jest.fn();
     const onRemove = jest.fn();

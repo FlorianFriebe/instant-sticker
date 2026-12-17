@@ -170,7 +170,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/crop/`
 
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
-- `BorderKindButtons.tsx` – Outline kind and spacing choices shared by the crop editor and saved style controls.
+- `BorderKindButtons.tsx` – `value` null = outline off, no kind looks chosen; tapping the chosen kind again is handled by the caller (`tapBorderKind`).
 - `CornerFillTools.tsx` – "Ecken füllen" window (#316), shown in place of the crop controls: Füllen (Aus, Verlauf, Weiterziehen, Farbe), Weichheit (free 0..30 px), Bereich (four corne…
 - `CornerSelection.tsx` – The all-corners and individual-corner selection shared by rounding controls.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
@@ -179,6 +179,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `RatioCard.tsx` – Card for an own ratio on one "Verhältnis" button (#299): opens with a long press, covers the sub-tabs and the first row, Breite and Höhe −/+ (applied right a…
 - `TapHintChip.tsx` – One-time hint at the top of the crop canvas (#299, HA): a tap into the picture finds the frame.
 - `TurnTools.tsx` – Photo rotation, manual/automatic alignment and the treatment of empty corners.
+- `borderKindMath.ts` – What a tap on an outline kind does: another kind switches on, the chosen kind again turns the outline off.
 - `cornerFillMath.ts` – "Ecken füllen" (#316): default value, old saved values, names and the "found" chip text.
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
 - `cornerRoundingMath.ts` – Shared four-corner rounding calculations for the controls, style and live canvas.

@@ -974,4 +974,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Drehen, Rundung, Kontur: Rahmen bleibt fest, Zoom bleibt an.',
     ],
   },
+  {
+    id: 138,
+    date: '2026-12-17',
+    items: [
+      'Pipette endet nach dem Loslassen. Kontur aus: gewählte Art nochmal tippen.',
+      'Kreis und Rechteck haben eigene Symbole. Ecken-Knopf mit Farbeimer.',
+      'Tablet: Ecken füllen als eigene Karte, nichts überlappt mehr.',
+    ],
+  },
 ];

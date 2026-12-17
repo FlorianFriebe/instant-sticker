@@ -4,11 +4,10 @@
  * source pixels) and Hilfe (Kanten-Magnet, Raster, Zoom) plus "Ecken".
  */
 import { StyleSheet } from 'react-native';
-import { GridFour, Magnet, MagnifyingGlassPlus, Rectangle, Sparkle, UserFocus } from '../../../icons';
+import { GridFour, Magnet, MagnifyingGlassPlus, PaintBucket, Rectangle, Sparkle, UserFocus } from '../../../icons';
 import { haptic } from '../../../motion';
 import type { AspectLock, UnlockedCropMode } from '../../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
-import { CornerIcon } from '../ToolIcons';
 import { CROP_INSET_RULER } from '../editorOptions';
 import { lockOrientation, pillLock, pillMatches, swapLock } from './ratioMath';
 import type { CropHelp, CropHelpKey } from './useCropHelp';
@@ -32,8 +31,6 @@ interface FormatTilesProps {
   help: CropHelp;
   /** Name of the chosen fill, shown on the button; null while off (#316). */
   cornerFillName: string | null;
-  /** Fill chosen or empty corners found: orange dot. */
-  cornerFound: boolean;
   onOpenCornerFill: () => void;
 }
 
@@ -132,8 +129,8 @@ export function FormatTiles(p: FormatTilesProps) {
           />
         ))}
         <EditorButton label={p.cornerFillName ?? 'Ecken'} accessibilityLabel={`Ecken füllen: ${p.cornerFillName ?? 'Aus'}`}
-          marked={p.cornerFillName !== null || p.cornerFound} style={styles.corners}
-          icon={(c) => <CornerIcon size={ICON} color={c} />} onPress={p.onOpenCornerFill} />
+          selected={p.cornerFillName !== null} style={styles.corners}
+          icon={(c) => <PaintBucket size={ICON} color={c} weight="bold" />} onPress={p.onOpenCornerFill} />
       </ToolRow>
     </ToolRows>
   );
