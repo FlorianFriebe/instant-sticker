@@ -38,6 +38,7 @@ interface UseCropGesturesArgs {
   zoomToCrop?: boolean;
   /** Crop sub-tabs Drehen, Rundung, Kontur (#314): the crop is locked, the view stays where it is. */
   frameLocked?: boolean;
+  pinchOnly?: boolean;
 }
 
 
@@ -57,6 +58,7 @@ export function useCropGestures({
   cropEdges,
   zoomToCrop = false,
   frameLocked = false,
+  pinchOnly = false,
 }: UseCropGesturesArgs) {
   const locked = fitToCrop || frameLocked;
   const [containerSize, setContainerSize] = useState({ width: 0, height: 0 });
@@ -206,6 +208,7 @@ export function useCropGestures({
   const onStartShouldSetResponder = (evt: GestureResponderEvent) => {
     const touches = evt.nativeEvent.touches;
     if (touches && touches.length >= 2) return true;
+    if (pinchOnly) return false;
     const { locationX, locationY } = evt.nativeEvent;
     if (onEmptyTap && locked) return true;
     if (onTapPoint && !locked && insideImage(locationX, locationY)) return true;
@@ -221,10 +224,10 @@ export function useCropGestures({
       return;
     }
     const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
-    const mode = detectMode(locationX, locationY);
+    const mode = pinchOnly ? 'NONE' : detectMode(locationX, locationY);
     loupe.begin(mode, { x: pageX, y: pageY }, { x: locationX, y: locationY });
     // Handle taps activate the loupe and are routed separately from taps on the picture.
-    if (mode === 'PAN_VIEW' && !onEmptyTap) tap.cancel();
+    if (pinchOnly || mode === 'PAN_VIEW' && !onEmptyTap) tap.cancel();
     else tap.start(locationX, locationY, pageX, pageY);
     dragRef.current = {
       mode,

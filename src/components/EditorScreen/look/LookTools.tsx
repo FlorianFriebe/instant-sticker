@@ -2,11 +2,11 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { Sliders, Sun } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
-import { Control, FontSize, Radii, ToolGrid, WideControl } from '../../../theme';
+import { Control, FontSize, Radii, ToolGrid } from '../../../theme';
 import type { LookSettings } from '../../../types';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { LookLayer } from '../../ui/LookLayer';
-import { useToolCards } from '../../ui/controlSize';
+import { useControl, useToolCards } from '../../ui/controlSize';
 import { LOOK_FILTERS, LOOK_RULER, LOOK_STRENGTH_RULER, VIGNETTE_RULER } from '../editorOptions';
 
 export type LookTab = 'filter' | 'light';
@@ -34,7 +34,7 @@ export function LookTools({ look, onChange, tab, onSelectTab, thumbUri }: LookTo
   const cards = useToolCards();
   const filter = (
     <ToolRows>
-      <View style={styles.tiles}>
+      <FilterTiles>
         {LOOK_FILTERS.map((f) => (
           <EditorButton
             key={f.value}
@@ -43,7 +43,7 @@ export function LookTools({ look, onChange, tab, onSelectTab, thumbUri }: LookTo
             selected={look.filter === f.value}
             onPress={() => onChange({ filter: f.value })}
             labelStyle={styles.tileLabel}
-            style={[styles.tile, cards && styles.wideTile]}
+            style={[styles.tile, cards && { height: '100%' }]}
             preview={
               <LookLayer style={[styles.thumb, { backgroundColor: colors.thumb }]} look={{ ...look, filter: f.value }}>
                 {thumbUri ? <Image source={{ uri: thumbUri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
@@ -51,7 +51,7 @@ export function LookTools({ look, onChange, tab, onSelectTab, thumbUri }: LookTo
             }
           />
         ))}
-      </View>
+      </FilterTiles>
       <View style={look.filter === 'none' ? styles.off : undefined} pointerEvents={look.filter === 'none' ? 'none' : 'auto'}
         importantForAccessibility={look.filter === 'none' ? 'no-hide-descendants' : 'auto'}>
         <ToolRow label="Stärke">
@@ -104,11 +104,16 @@ export function LookTools({ look, onChange, tab, onSelectTab, thumbUri }: LookTo
   );
 }
 
+function FilterTiles({ children }: { children: React.ReactNode }) {
+  const c = useControl();
+  const cards = useToolCards();
+  return <View style={[styles.tiles, cards && { height: 2 * c.height + c.rowGap }]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap },
   tiles: { flexDirection: 'row', gap: Control.gap },
   tile: { height: ToolGrid.twoRows, flexDirection: 'column', borderRadius: Radii.control },
-  wideTile: { height: 2 * WideControl.height + WideControl.rowGap },
   thumb: { alignSelf: 'stretch', flex: 1, overflow: 'hidden', borderRadius: Radii.swatch },
   tileLabel: { fontSize: FontSize.micro },
   off: { opacity: 0.4 },

@@ -4,8 +4,8 @@ import { render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ControlSizeProvider } from '../../components/ui/controlSize';
 import { ToolCard, ToolCardGrid } from '../../components/ui/ToolCard';
+import { circularPage } from '../../components/EditorScreen/wide/CardPager';
 import { Text } from '../../components/ui/Text';
-import { WideEditor } from '../../theme';
 import { ThemeProvider } from '../../ThemeContext';
 
 function show(cards: boolean, columns: 1 | 2 = 2) {
@@ -28,20 +28,26 @@ function show(cards: boolean, columns: 1 | 2 = 2) {
 }
 
 describe('ToolCard', () => {
+  it('cycles card pages in both directions', () => {
+    expect(circularPage(0, -1, 3)).toBe(2);
+    expect(circularPage(2, 1, 3)).toBe(0);
+    expect(circularPage(0, -1, 2)).toBe(1);
+    expect(circularPage(0, 1, 2)).toBe(1);
+  });
   it('shows name and value of every card on the tablet', async () => {
     await show(true);
     expect(screen.getByText('Rundung')).toBeTruthy();
     expect(screen.getByText('12 %')).toBeTruthy();
     expect(screen.getByText('Kontur')).toBeTruthy();
     expect(screen.getByText('Regler B')).toBeTruthy();
-    for (const card of screen.getAllByTestId('tool-card')) expect(card).toHaveStyle({ height: WideEditor.cardHeight });
+    for (const card of screen.getAllByTestId('tool-card')) expect(card).toHaveStyle({ flex: 1 });
   });
 
   it('across (one column) shows the cards below each other', async () => {
     await show(true, 1);
     expect(screen.getByText('Rundung')).toBeTruthy();
     expect(screen.getByText('Kontur')).toBeTruthy();
-    for (const card of screen.getAllByTestId('tool-card')) expect(card).toHaveStyle({ height: WideEditor.cardHeight });
+    for (const card of screen.getAllByTestId('tool-card')) expect(card).toHaveStyle({ flex: 1 });
   });
 
   it('shows only the content on phones', async () => {

@@ -6,7 +6,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../theme';
+import { Fonts, FontSize, Radii, Space, WideControl } from '../../theme';
 import { OneColumn, useControlColumns, useToolCards } from './controlSize';
 import { Text } from './Text';
 
@@ -46,17 +46,18 @@ export function ToolCard({ title, icon, value, children }: ToolCardProps) {
 /**
  * One page of cards, side by side upright and stacked in the side panel.
  */
-export function ToolCardGrid({ children }: { children: React.ReactNode }) {
+export function ToolCardGrid({ children, paged = false }: { children: React.ReactNode; paged?: boolean }) {
   const items = React.Children.toArray(children).filter(Boolean);
   const columns = useControlColumns();
-  if (columns === 1) return <View style={styles.list}>{items}</View>;
-  return <View style={styles.grid}>{items}</View>;
+  if (columns === 1) return <View style={[styles.list, !paged && styles.unpaged]}>{items}</View>;
+  return <View style={[styles.grid, !paged && styles.unpaged]}>{items}</View>;
 }
 
 const styles = StyleSheet.create({
-  grid: { flexDirection: 'row', gap: Space.md },
-  list: { gap: Space.md },
-  card: { height: WideEditor.cardHeight, minWidth: 0, borderRadius: Radii.lg, padding: Space.md, gap: WideControl.rowGap },
+  unpaged: { marginBottom: Space.lg + Space.xs },
+  grid: { flex: 1, flexDirection: 'row', gap: Space.md },
+  list: { flex: 1, gap: Space.md },
+  card: { flex: 1, minWidth: 0, borderRadius: Radii.lg, padding: Space.md, gap: WideControl.rowGap },
   wide: { flex: 1 },
   body: { flex: 1, justifyContent: "space-evenly" },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },

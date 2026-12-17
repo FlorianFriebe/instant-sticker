@@ -112,7 +112,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
   const corner = useCornerFill({
-    media: source, crop, saved: restoredStyle?.cornerFill, cropTab: mode === 'crop' && !textOnly,
+    media: source, crop, angle: pic.orientation.angle ?? 0, saved: restored?.picture?.orientation.corners === 'fill' ? { ...restoredStyle?.cornerFill, mode: 'extend', corners: 15 } : restoredStyle?.cornerFill, cropTab: mode === 'crop' && !textOnly,
     atMs: parkedMs ?? playheadMs, rounding,
   });
   const { cornerFill, setCornerFill } = corner;
@@ -224,6 +224,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     void pic.orient(next, (picture) => {
       if (next.turns !== pic.orientation.turns && next.flipH === pic.orientation.flipH) haptic('snap');
       cutout.reset();
+      if ((next.angle ?? 0) !== 0 && next.angle !== pic.orientation.angle && cornerFill.mode !== 'off') {
+        corner.changeCornerFill({ ...cornerFill, corners: 15 });
+      }
       setCrop((prev) => {
         const mapped = mapCrop(prev);
         return aspectLock === 'free'
@@ -410,10 +413,6 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     horizon,
     turnLeft,
     flip,
-    setTiltCorners: (corners: NonNullable<Orientation['corners']>) => {
-      horizon.reset();
-      reorient({ ...pic.orientation, corners }, (c) => c);
-    },
     makeStill,
     canBackToVideo,
     backToVideo,

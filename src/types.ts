@@ -266,8 +266,6 @@ export interface CornerFill {
   sides: boolean;
 }
 
-export type TiltCorners = 'zoom' | 'fill' | 'empty';
-
 export type BorderKind = 'smooth' | 'dash' | 'dot' | 'scribble';
 
 /** Individual rounding ratios in clockwise order, starting at top left. */
@@ -346,7 +344,7 @@ export interface EditorDraftSettings {
   picture: {
     base: LoadedMedia;
     source: LoadedMedia;
-    orientation: { turns: number; flipH: boolean; angle?: number; corners?: TiltCorners };
+    orientation: { turns: number; flipH: boolean; angle?: number; transparentCorners?: true; corners?: string };
   };
   aspectLock: AspectLock;
   unlockedCropMode?: UnlockedCropMode;

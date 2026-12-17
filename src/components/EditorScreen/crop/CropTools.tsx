@@ -5,7 +5,7 @@ import { ArrowClockwise, Crop } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Control, ToolGrid } from '../../../theme';
 import { mixedRadii } from './cornerRoundingMath';
-import type { CornerRadii, TiltCorners, BorderKind, AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
+import type { CornerRadii, BorderKind, AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
@@ -67,7 +67,6 @@ interface CropToolsProps {
     onTurn: () => void;
     onTurnLeft: () => void;
     onFlip: () => void;
-    onCorners: (mode: TiltCorners) => void;
     horizon: ReturnType<typeof useHorizon>;
     onMirror: () => void;
     tilt: TiltControl;
@@ -144,7 +143,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
       />
     ),
     turn: p.turn ? (
-      <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onTurnLeft={p.turn.onTurnLeft} onMirror={p.turn.onMirror} onFlip={p.turn.onFlip} tilt={p.turn.tilt} horizon={p.turn.horizon} corners={p.turn.orientation.corners ?? 'zoom'} onCorners={p.turn.onCorners} />
+      <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onTurnLeft={p.turn.onTurnLeft} onMirror={p.turn.onMirror} onFlip={p.turn.onFlip} tilt={p.turn.tilt} horizon={p.turn.horizon} />
     ) : null,
     corner: (
       <CornerTools
@@ -217,19 +216,17 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
   // Tablet: two cards per page.
   if (cards) {
     const page = p.tool === 'turn' || p.tool === 'border' ? 1 : 0;
-    const visible = items.filter((it) => page === 0 ? it.key === 'format' || it.key === 'corner' : it.key === 'turn' || it.key === 'border');
-    return (
-      <CardPager count={2} page={page} onChange={(i) => p.onSelectTool(i === 0 ? 'format' : p.turn ? 'turn' : 'border')}>
-        <ToolCardGrid>
-          {visible.map((it) => (
-            <ToolCard key={it.key} title={it.label} value={it.value} icon={it.icon}>
-              {parts[it.key]}
-              {it.key === 'format' ? ratioCard : null}
-            </ToolCard>
-          ))}
-        </ToolCardGrid>
-      </CardPager>
-    );
+    const pages = [0, 1].map((index) => (
+      <ToolCardGrid key={index} paged>
+        {items.filter((it) => index === 0 ? it.key === 'format' || it.key === 'corner' : it.key === 'turn' || it.key === 'border').map((it) => (
+          <ToolCard key={it.key} title={it.label} value={it.value} icon={it.icon}>
+            {parts[it.key]}
+            {it.key === 'format' ? ratioCard : null}
+          </ToolCard>
+        ))}
+      </ToolCardGrid>
+    ));
+    return <CardPager pages={pages} page={page} disabled={editPill !== null} onChange={(i) => p.onSelectTool(i === 0 ? 'format' : p.turn ? 'turn' : 'border')} />;
   }
 
   return (

@@ -974,4 +974,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Drehen, Rundung, Kontur: Rahmen bleibt fest, Zoom bleibt an.',
     ],
   },
+  {
+    id: 138,
+    date: '2026-12-17',
+    items: [
+      'Elemente behalten ihr gezogenes Format, die Griffe sind leichter zu greifen.',
+      'Horizont-Linie ziehen und leere Ecken nach dem Drehen füllen.',
+      'Am Tablet folgen Werkzeugkarten beim Wischen und sind gleich hoch.',
+    ],
+  },
 ];

@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import { Text } from './Text';
+import { useCardSwipe } from '../EditorScreen/wide/CardPager';
 import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -170,7 +171,9 @@ export function ScrubRuler({
     );
   };
 
+  const cardSwipe = useCardSwipe();
   const pan = usePanGesture({
+    block: cardSwipe,
     activeOffsetX: [-Motion.swipeActivate / 2, Motion.swipeActivate / 2],
     onBegin: () => {
       'worklet';

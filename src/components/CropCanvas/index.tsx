@@ -36,7 +36,6 @@ import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
 import { PipetteLayer } from './PipetteLayer';
-import { fillScale } from '../EditorScreen/crop/orientMath';
 import { useCropGestures } from './useCropGestures';
 import { useLoupeFrame } from './useLoupeFrame';
 
@@ -86,8 +85,7 @@ interface CropCanvasProps {
   pipette?: { sample: (nx: number, ny: number) => Promise<string>; onPick: (hex: string) => void } | null;
   /** "Winkel" ruler moved, tilted copy not made yet: turn the picture this much more (degrees). */
   tiltPreviewDeg?: number;
-  tiltZoom?: boolean;
-  horizon?: { points: HorizonPoint[]; onChange: (p: HorizonPoint[]) => void; onCommit: (p: HorizonPoint[]) => void; disabled: boolean } | null;
+  horizon?: { points: HorizonPoint[]; onCommit: (p: HorizonPoint[]) => void; disabled: boolean } | null;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
   subjectOutline?: { color: string; radius512: number; clipAtEdge: boolean } | null;
   /**
@@ -160,7 +158,6 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   cutoutUri = null,
   pipette = null,
   tiltPreviewDeg = 0,
-  tiltZoom = true,
   horizon = null,
   subjectOutline = null,
   cutoutBackdrop = null,
@@ -177,7 +174,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     if (!committed || (committed.x === live.box.x && committed.y === live.box.y && committed.w === live.box.w && committed.h === live.box.h && committed.r === live.box.r)) layerDraft.set(null);
   }, [texts, layerDraft]);
   const { onLayout, containerSize, imgBox, activeCrop, dragging, touching, cropGuides, loupe, responderProps } = useCropGestures({
-    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, frameLocked, onEmptyTap: textEditing ? onDeselectText : undefined,
+    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, frameLocked, pinchOnly: !!horizon, onEmptyTap: textEditing ? onDeselectText : undefined,
   });
   const locked = fitToCrop || frameLocked;
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
@@ -250,13 +247,14 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                 />
               ) : null}
               <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
+              <View style={{ position: 'absolute', ...imgBox, overflow: 'hidden' }}>
               <Image
                 source={{ uri: cutoutUri ?? media.uri }}
                 style={[
                   styles.media,
                   {
-                    left: imgBox.left,
-                    top: imgBox.top,
+                    left: 0,
+                    top: 0,
                     width: imgBox.width,
                     height: imgBox.height,
                   },
@@ -264,13 +262,13 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                     ? {
                         transform: [
                           { rotate: `${tiltPreviewDeg}deg` },
-                          { scale: tiltZoom ? fillScale(imgBox.width, imgBox.height, tiltPreviewDeg) : 1 },
                         ],
                       }
                     : null,
                 ]}
                 resizeMode="stretch"
               />
+              </View>
               </LookLayer>
             </>
           )}
@@ -282,7 +280,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           ) : null}
 
           {/* The fill is drawn for the committed crop: hidden while a finger is on the picture (#316). */}
-          {cornerRepairUri && !touching && <LookLayer style={{ position: 'absolute', ...cropPx, ...roundedStyle(scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), Math.min(cropPx.width, cropPx.height))), overflow: 'hidden' }} look={look}>
+          {cornerRepairUri && !touching && !tiltPreviewDeg && <LookLayer style={{ position: 'absolute', ...cropPx, ...roundedStyle(scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), Math.min(cropPx.width, cropPx.height))), overflow: 'hidden' }} look={look}>
             <Image source={{ uri: cornerRepairUri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
           </LookLayer>}
           <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} />
@@ -353,7 +351,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             />
           ) : null}
 
-          {horizon && <HorizonLayer box={imgBox} {...horizon} />}
+          {horizon && <HorizonLayer box={imgBox} {...horizon} pinch={responderProps} />}
           {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
           {!pipette && !locked && loupe.session > 0 ? (
             <CropLoupe uri={loupeUri} visible={loupeVisible} viewport={containerSize} point={loupe.point}

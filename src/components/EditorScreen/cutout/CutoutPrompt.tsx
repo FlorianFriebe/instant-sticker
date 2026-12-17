@@ -5,6 +5,7 @@ import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, ToolGrid } from '../../../theme';
 import { EditorButton } from '../../ui';
 import { Text } from '../../ui/Text';
+import { useToolCards } from '../../ui/controlSize';
 
 interface CutoutPromptProps {
   busy: boolean;
@@ -13,8 +14,9 @@ interface CutoutPromptProps {
 
 export function CutoutPrompt({ busy, onRecognize }: CutoutPromptProps) {
   const { colors } = useTheme();
+  const cards = useToolCards();
   return (
-    <View style={[styles.card, { backgroundColor: colors.control }]}>
+    <View style={[styles.card, cards && styles.wide, { backgroundColor: colors.control }]}>
       <UserFocus size={24} color={colors.accent} />
       <Text style={[styles.title, { color: colors.textPrimary }]}>Erst das Motiv wählen</Text>
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
@@ -34,6 +36,7 @@ export function CutoutPrompt({ busy, onRecognize }: CutoutPromptProps) {
 
 const styles = StyleSheet.create({
   card: { height: ToolGrid.bodyHeight, borderRadius: Radii.control, alignItems: 'center', justifyContent: 'center', gap: Space.xs, paddingHorizontal: Space.sm },
+  wide: { flex: 1, height: undefined },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.body },
   hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, textAlign: 'center' },
 });

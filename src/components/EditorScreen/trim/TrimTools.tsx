@@ -1,14 +1,16 @@
 /** Filmstrip, range readout and the active trim controls on the editor grid. */
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { ArrowLeft, ArrowLineRight, ArrowRight, ArrowsClockwise, ArrowsLeftRight, FilmStrip, Gauge, Pause, Play } from '../../../icons';
 import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Space, ToolGrid, TrimLayout } from '../../../theme';
+import { Control, Fonts, FontSize, Space, ToolGrid, TrimLayout, WideControl } from '../../../theme';
 import type { Playback } from '../../../types';
-import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow } from '../../ui';
+import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow } from '../../ui';
+import { OneColumn, useToolCards } from '../../ui/controlSize';
 import { formatSpeed } from '../crop/editorFormat';
-import { PLAYBACK_GRID_SPANS } from '../toolBudget';
+import { PLAYBACK_GRID_SPANS, tabletRowHeight } from '../toolBudget';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
 import { FrameActions, type FrameSelection } from './FramesPanel';
 import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
@@ -48,6 +50,11 @@ const PLAYBACK_ICONS = { loop: ArrowsClockwise, bounce: ArrowsLeftRight, once: A
 
 export function TrimTools(p: TrimToolsProps) {
   const { colors } = useTheme();
+  const cards = useToolCards();
+  const [timelineHeight, setTimelineHeight] = useState(0);
+  const [controlsHeight, setControlsHeight] = useState(0);
+  const rowHeight = tabletRowHeight(controlsHeight, 2);
+  const stripHeight = cards && timelineHeight > 0 ? Math.max(STRIP_HEIGHT, timelineHeight - TrimLayout.readoutHeight - TrimLayout.lengthLine - 2 * Space.xs) : STRIP_HEIGHT;
   const parked = p.parkedMs;
   const frames = p.tab === 'frames' ? p.frameSelection : undefined;
   const [range, length] = rangeLabel(p.trimStartMs, p.trimEndMs).split(' · ');
@@ -63,11 +70,10 @@ export function TrimTools(p: TrimToolsProps) {
   };
   const smoothness = { startMs: p.trimStartMs, endMs: p.trimEndMs, speed: p.speedMultiplier, playback: p.playback };
 
-  return (
-    <View style={styles.stack}>
-      <View style={styles.timeline}>
+  const timeline = (
+      <View style={[styles.timeline, cards && styles.wide]} onLayout={cards ? (e) => setTimelineHeight(e.nativeEvent.layout.height) : undefined}>
         {!p.fine ? (
-          <EditorButton grow={false} style={styles.pause}
+          <EditorButton grow={false} style={[styles.pause, cards && { height: stripHeight }]}
             accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
             onPress={() => p.onPark(parked === null ? Math.max(p.trimStartMs, Math.min(p.playheadMs, p.trimEndMs)) : null)}
             icon={(c) => parked === null ? <Pause size={16} color={c} weight="fill" /> : <Play size={16} color={c} weight="fill" />}
@@ -75,7 +81,7 @@ export function TrimTools(p: TrimToolsProps) {
         ) : null}
         <View style={styles.filmstrip}>
           <TrimStrip
-            height={STRIP_HEIGHT}
+            height={stripHeight}
             durationMs={p.durationMs}
             startMs={p.trimStartMs}
             endMs={p.trimEndMs}
@@ -104,8 +110,12 @@ export function TrimTools(p: TrimToolsProps) {
           </View>
         </View>
       </View>
+  );
+  const controls = (
+    <View style={[styles.stack, cards && styles.controls]} onLayout={cards ? (e) => setControlsHeight(e.nativeEvent.layout.height) : undefined}>
+      <OneColumn rowHeight={cards ? rowHeight : undefined}>
       <SegmentedTabs<TrimTab>
-        height={ToolGrid.headHeight}
+        height={cards ? WideControl.height : ToolGrid.headHeight}
         options={[
           { value: 'speed', label: 'Tempo', icon: tabIcon(Gauge) },
           { value: 'frames', label: 'Frames', icon: tabIcon(FilmStrip) },
@@ -142,11 +152,23 @@ export function TrimTools(p: TrimToolsProps) {
             onPress={() => p.onSelectReverse(!p.reverse)} />
         </ToolRow>
       )}
+      </OneColumn>
     </View>
   );
+  if (cards) {
+    return (
+      <ToolCardGrid>
+        <ToolCard title="Zeitleiste" icon={(c) => <FilmStrip size={ICON} color={c} />}>{timeline}</ToolCard>
+        <ToolCard title="Trimmen" icon={(c) => <Gauge size={ICON} color={c} />}>{controls}</ToolCard>
+      </ToolCardGrid>
+    );
+  }
+  return <View style={styles.stack}>{timeline}{controls}</View>;
 }
 
 const styles = StyleSheet.create({
+  wide: { flex: 1, height: undefined },
+  controls: { flex: 1, justifyContent: 'space-evenly' },
   stack: { gap: Control.rowGap },
   timeline: { height: ToolGrid.threeRows, flexDirection: 'row', alignItems: 'flex-start', gap: Control.gap },
   filmstrip: { flex: 1, minWidth: 0, gap: Space.xs },

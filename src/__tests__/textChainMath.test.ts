@@ -3,9 +3,10 @@ import {
   boxSizePx,
   isDistorted,
   isRatioLocked,
+  layerHandleHit,
   scaleTextBoxByCorner,
   stepBoxSize,
-  undistortBox,
+  toggleRatioLock,
 } from '../components/CropCanvas/memeTextMath';
 import type { MemeTextBox } from '../types';
 
@@ -33,13 +34,19 @@ describe('text chain', () => {
     expect(next.w / next.h).toBeCloseTo(2, 6);
   });
 
-  it('closing the chain brings the height back to the text shape', () => {
-    const pulled = { box: { ...box, h: 0.5 }, stretch: { w: 0.4, h: 0.2 } };
-    expect(isDistorted(pulled)).toBe(true);
-    const fixed = undistortBox(pulled);
-    expect(fixed.w).toBe(0.4);
-    expect(fixed.h).toBeCloseTo(0.2, 6);
-    expect(isDistorted({ box: fixed, stretch: pulled.stretch })).toBe(false);
+  it('closing the chain keeps the pulled box and stretch', () => {
+    const pulled = { locked: false, box: { ...box, h: 0.5 }, stretch: { w: 0.4, h: 0.2 } };
+    const fixed = toggleRatioLock(pulled);
+    expect(fixed).toEqual({ ...pulled, locked: true });
+    expect(isDistorted(fixed)).toBe(true);
+    expect(toggleRatioLock(fixed)).toEqual(pulled);
+  });
+
+  it('grabs larger side handles while keeping the centre movable', () => {
+    expect(layerHandleHit(-20, 50, 100, 100, false, true, 26, 48)).toBe('left');
+    expect(layerHandleHit(120, 50, 100, 100, false, true, 26, 48)).toBe('right');
+    expect(layerHandleHit(10, 10, 20, 20, false, true, 26, 48)).toBe('body');
+    expect(layerHandleHit(50, -20, 100, 100, true, true, 26, 48)).toBeNull();
   });
 
   it('measures px on the 512 px sticker', () => {

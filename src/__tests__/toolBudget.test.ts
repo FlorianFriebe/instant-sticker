@@ -1,9 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
-import { EditorLayout, Space, WideEditor } from '../theme';
+import { Control, EditorLayout, WideControl } from '../theme';
 import {
   GRID_STACK,
   PLAYBACK_GRID_SPANS,
-  WIDE_CARD_STACK,
+  tabletRowHeight,
   GRID_TABS,
   LAYER_CARD_STACK,
   LAYER_STACKS,
@@ -45,14 +45,22 @@ describe('toolBudget', () => {
   });
 
   it('gives corner fill, rotation and outlines the exact grid height', () => {
-    for (const tab of ['Zuschnitt → Ecken füllen', 'Zuschnitt → Drehen', 'Zuschnitt → Rundung', 'Zuschnitt → Kontur']) {
+    for (const tab of ['Zuschnitt → Ecken füllen', 'Zuschnitt → Rundung', 'Zuschnitt → Kontur']) {
       expect(GRID_TABS.find((t) => t.tab === tab)?.stack).toEqual(GRID_STACK);
     }
   });
 
 
+  it('gives rotation a double-height angle row', () => {
+    const stack = GRID_TABS.find((t) => t.tab === 'Zuschnitt → Drehen')!.stack!;
+    expect(stack.rows).toHaveLength(4);
+    expect(panelHeight(stack)).toBe(EditorLayout.toolsHeight);
+  });
+
   it('fits the equal tablet cards and playback row', () => {
-    expect(stackHeight(WIDE_CARD_STACK) + 2 * Space.md).toBe(WideEditor.cardHeight);
+    expect(tabletRowHeight(200)).toBe(WideControl.height);
+    expect(tabletRowHeight(240)).toBe(54);
+    expect(tabletRowHeight(400)).toBe(Control.tabletMaxRow);
     expect(PLAYBACK_GRID_SPANS.reduce((total, span) => total + span, 0)).toBe(12);
   });
 

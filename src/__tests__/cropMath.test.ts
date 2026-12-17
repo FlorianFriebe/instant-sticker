@@ -69,6 +69,8 @@ describe('detectDragMode', () => {
     expect(detectDragMode(200, 305, box, half, 1)).toBe('B');
     expect(detectDragMode(95, 200, box, half, 1)).toBe('L');
     expect(detectDragMode(305, 200, box, half, 1)).toBe('R');
+    expect(detectDragMode(330, 200, box, half, 1)).toBe('R');
+    expect(detectDragMode(200, 70, box, half, 1)).toBe('T');
   });
 
   it('pans the view outside the crop only when zoomed in', () => {
@@ -79,7 +81,7 @@ describe('detectDragMode', () => {
 
   it('keeps a tiny crop movable', () => {
     const tiny = { x: 0.5, y: 0.5, width: 0.02, height: 0.02 }; // 8 px
-    expect(detectDragMode(204, 204, box, tiny, 1)).not.toBe('NONE');
+    expect(detectDragMode(202, 202, box, tiny, 1)).toBe('MOVE_CROP');
   });
 });
 

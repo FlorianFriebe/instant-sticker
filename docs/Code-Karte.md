@@ -105,7 +105,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CropLoupe.tsx` – Shows the picture and its actual crop line at three times the current canvas scale.
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
 - `DraggableText.tsx` – Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke.
-- `HorizonLayer.tsx` – Interactive image-space line with two draggable endpoints for the horizon tool.
+- `HorizonLayer.tsx` – Interactive image-space horizon line, with endpoint and whole-line dragging.
 - `LineDrawing.tsx` – Fills its (turned, mirrored) box; the drawing is a bit bigger than the box so the round ends never get cut when the box was squeezed.
 - `MemeTextLayer.tsx` – All meme texts over the crop.
 - `PaintLayer.tsx` – "Text → Stift" on the canvas: turns touches into new strokes (the lines themselves are layers, #307).
@@ -289,7 +289,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/wide/`
 
-- `CardPager.tsx` – Tablet card pages with horizontal swipes and accessible page dots.
+- `CardPager.tsx` – Circular tablet card pages with finger-tracked swipes and accessible page dots.
 - `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
 - `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
 - `SideRail.tsx` – Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, home, "Mein Stil", the editor tabs (icon over name), and undo / redo at th…

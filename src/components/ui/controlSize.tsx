@@ -66,7 +66,7 @@ export function useControlColumns(): 1 | 2 {
 }
 
 /** Inside a tool card: rows stand in one column even when the sheet has two. */
-export function OneColumn({ children }: { children: React.ReactNode }) {
+export function OneColumn({ children, rowHeight }: { children: React.ReactNode; rowHeight?: number }) {
   const layout = useContext(ControlContext);
-  return <ControlContext.Provider value={{ ...layout, columns: 1 }}>{children}</ControlContext.Provider>;
+  return <ControlContext.Provider value={{ ...layout, columns: 1, size: rowHeight ? { ...layout.size, height: rowHeight } : layout.size }}>{children}</ControlContext.Provider>;
 }

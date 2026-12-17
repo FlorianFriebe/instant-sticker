@@ -142,6 +142,12 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Tippen links/rechts der Nadel = ein Schritt, Doppeltipp = Standardwert.
 - Bereich, Schritt und Stufen stehen als `*_RULER` in `EditorScreen/editorOptions.ts`.
 
+### Zuschnitt → Drehen
+
+- Drehen, Winkel über zwei Rasterreihen, Horizont. Eine Schrägstellung lässt durchsichtige Keile an den Bildrändern. „Ecken füllen“ erkennt und füllt sie wie andere leere Ecken.
+- „Linie“ aktiviert das Ziehen auf dem Bild. Die Linie ist durchgehend weiß mit dunklem Schatten, mit zwei Pillen quer zur Linie. Die Endpunkte und die Linie selbst sind verschiebbar. Zwei Finger zoomen weiterhin.
+- An Elementen bleiben beim Schließen der Kette die gezogenen Proportionen erhalten. Die seitlichen Griffe und Rahmenkanten haben größere, adaptiv begrenzte Greifbereiche.
+
 ### Zuschnitt → Rundung
 
 - Vier Reihen: Vorlage (Eckig, TikTok, eigene Rundung), Ecken (Alle oder einzelne Ecken), Rundungs-Regler und Hilfe („Ecken füllen“). Vorlagen und Regler gelten für die gewählten Ecken. Bei unterschiedlichen Werten steht am Regler ein Strich. Die Rundung, Kontur und abgeschnittenen Ebenen folgen jeder Ecke einzeln, auch beim Export.
@@ -238,9 +244,9 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - **Editor** (`EditorScreen/wide/editorFrame.ts`): unter 600 dp das Sheet wie am Handy; ab 600 dp hochkant das
   breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2} cards`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`
   = 340 dp). Jede graue **Karte** (`ToolCard` in `ToolCardGrid`: orangenes Icon, Name, Wert rechts) hat dieselbe
-  Höhe: Kopf, vier Reihen à 44 dp, 12 dp Abstand und Rand. Hochkant stehen zwei Karten nebeneinander, quer untereinander.
+  Höhe: Kopf, vier Reihen mit mindestens 44 dp, 8 dp Abstand und Rand. Hochkant stehen zwei Karten nebeneinander, quer untereinander. Der Kartenbereich füllt bei allen Tabs dieselbe Höhe einschließlich der Ebenenleiste bei Text/Stift/Sticker. Die Karten teilen sich den verfügbaren Platz, die Reihen wachsen gleichmäßig bis zur maximalen Knopfhöhe von 64 dp.
   Zuschnitt blättert zwischen Zuschnitt/Rundung und Drehen/Kontur; erneuter Tipp auf den Haupt-Tab oder Wischen wechselt
-  die Seite. Punkte zeigen die Seite an, auch bei Text/Stift/Sticker. Look zeigt Filter und Licht, Freistellen Auswahl
+  die Seite. Beim Wischen folgen die Karten dem Finger und die Seiten laufen in beide Richtungen im Kreis. Punkte zeigen die Seite an, auch bei Text/Stift/Sticker. Look zeigt Filter und Licht, Freistellen Auswahl
   und Rand. Handy und Tablet haben dieselben Einstellungen, Farben und Filter. Am Handy zeigt `ToolCard` nur ihren Inhalt. Text / Stift / Sticker
   (`LayerCards`): oben die Leiste „Auf dem Sticker“, darunter der offene Teil als große Karte, die anderen zwei als kleine
   Karten in einer 152-dp-Spalte rechts mit ein paar Live-Einstellungen (`LayerMinis`); Tipp auf ihren Kopf macht sie groß.

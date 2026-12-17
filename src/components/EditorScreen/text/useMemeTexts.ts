@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../../types';
-import { hasContent, isRatioLocked, newTextBox, undistortBox } from '../../CropCanvas/memeTextMath';
+import { hasContent, newTextBox, toggleRatioLock } from '../../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from '../editorOptions';
 import { duplicateLayer, moveLayer, moveLayerTo } from './layerOrder';
 import { isLine } from './lineMath';
@@ -210,13 +210,13 @@ export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
     setBox: (id: string, box: MemeTextBox) => patch(id, { box }),
     /**
      * Chain: opening it lets the side handles pull the text out of shape;
-     * closing it puts the text back into its own shape at the same width.
+     * closing it preserves the current shape.
      */
     toggleLock: (id: string) =>
       setTexts((prev) =>
         prev.map((t) => {
           if (t.id !== id) return t;
-          return isRatioLocked(t) ? { ...t, locked: false } : { ...t, locked: true, box: undistortBox(t) };
+          return toggleRatioLock(t);
         })
       ),
     /** Element menu: one step to the front (+1) or back (-1). */

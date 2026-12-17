@@ -46,6 +46,7 @@ interface Options {
 
 export function useLayerGesture({ id, box, cropW, cropH, others, draft, pinned, locked, selected, hit, onSelect, onEdit, onChange, onGuides, onTouch }: Options) {
   const start = useSharedValue<{ box: MemeTextBox; point: ReturnType<typeof coordinates>; handle: TextBoxHandle | 'body' } | null>(null);
+  const activeHandle = useSharedValue<TextBoxHandle | null>(null);
   const moved = useSharedValue(false);
   const snapKey = useSharedValue('');
   const lastTap = useSharedValue(0);
@@ -59,7 +60,7 @@ export function useLayerGesture({ id, box, cropW, cropH, others, draft, pinned, 
     onGuides(null);
     onTouch(false);
   };
-  return useManualGesture({
+  const gesture = useManualGesture({
     shouldCancelWhenOutside: false,
     onTouchesDown: (event) => {
       'worklet';
@@ -68,6 +69,7 @@ export function useLayerGesture({ id, box, cropW, cropH, others, draft, pinned, 
       const b = event.allTouches[1];
       if (start.get()) {
         if (b) {
+          activeHandle.set(null);
           start.set({ box: draft.get()?.box ?? box, point: coordinates(a, b), handle: 'body' });
           moved.set(true);
         }
@@ -79,10 +81,12 @@ export function useLayerGesture({ id, box, cropW, cropH, others, draft, pinned, 
         return;
       }
       start.set({ box, point: coordinates(a, b), handle });
+      activeHandle.set(handle === 'body' ? null : handle);
       moved.set(false);
       snapKey.set('');
       GestureStateManager.activate(event.handlerTag);
       scheduleOnRN(begin);
+      if (handle !== 'body') scheduleOnRN(haptic, 'dragStart');
     },
     onTouchesMove: (event) => {
       'worklet';
@@ -137,9 +141,11 @@ export function useLayerGesture({ id, box, cropW, cropH, others, draft, pinned, 
       const edit = tapped && now - lastTap.get() < Motion.doubleTapMs;
       if (tapped) lastTap.set(now);
       start.set(null);
+      activeHandle.set(null);
       if (!next) draft.set(null);
       // The final draft stays visible until React receives the committed box.
       scheduleOnRN(finish, next, edit);
     },
   });
+  return { gesture, activeHandle };
 }

@@ -29,7 +29,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Zuschnitt › Rundung / Kontur (Rahmen fest) | `zuschnitt-fest-rundung.jpg`, `zuschnitt-fest-kontur.jpg` | 17.12. abends | #314 |
 | Editor › Zuschnitt › Größen-Pille | `zuschnitt-pille.jpg` | A, 17.12. abends | #315 |
 | Editor › Zuschnitt › Lupe | `zuschnitt-lupe.jpg` | Doppeltipp und halten, 17.12. | #305 |
-| Editor › Zuschnitt › Drehen | `drehen.jpg` | DC + Auto + Umschalter, 17.12. | #303 |
+| Editor › Zuschnitt › Drehen | `drehen.jpg` | Winkel doppelt, Horizont-Linie ziehen, 17.12. | #334, #335 |
 | Editor › Zuschnitt › Kontur | `kontur.jpg` | OA, 17.12. | #304 |
 | Editor › Stift | `stift.jpg` | S6, 16.12. | #278 |
 | Editor › Stift › glatte Linien | `stift-glatt.jpg` | A, 17.12. abends | #317 |
@@ -48,6 +48,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Einstellungen › Editor | `export-qualitaet.jpg` | gebaut (main 42cf64a) | – |
 | Einstellungen › Start | `einstellungen.jpg` | A, 17.12. abends (Reihe „Töne“ erst später) | #323 |
 | Einstellungen › Schneller zum Sticker | `einstellungen-profi-tipps.jpg` | A, 17.12. abends | #324 |
-| Tablet hoch › Zuschnitt | `tablet-hoch-zuschnitt-1.jpg`, `tablet-hoch-zuschnitt-2.jpg` | 17.12. abends | #322 |
-| Tablet hoch › Text / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | #322 |
-| Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | #322 |
+| Tablet hoch › Zuschnitt | `tablet-hoch-zuschnitt-1.jpg`, `tablet-hoch-zuschnitt-2.jpg` | 17.12. abends | #336, #337 |
+| Tablet hoch › Text / Stift / Sticker / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-stift.jpg`, `tablet-hoch-sticker.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | #336, #337 |
+| Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | #336, #337 |
+| Tablet quer › Text / Stift / Sticker / Look / Freistellen | `tablet-quer-text.jpg`, `tablet-quer-stift.jpg`, `tablet-quer-sticker.jpg`, `tablet-quer-look.jpg`, `tablet-quer-freistellen.jpg` | 17.12. abends | #336, #337 |
