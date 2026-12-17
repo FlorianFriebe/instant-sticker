@@ -1,4 +1,4 @@
-/** Pipette on the canvas: touch or drag over the picture, a loupe shows the colour, letting go takes it. */
+/** Pipette on the canvas: touch or drag over the picture, a loupe shows the colour, letting go takes it and ends the pipette. */
 import { useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
 import { Colors, Radii } from '../../theme';
@@ -9,7 +9,8 @@ interface PipetteLayerProps {
   imgBox: { left: number; top: number; width: number; height: number };
   /** Reads the colour at a point of the picture (0..1). */
   sample: (nx: number, ny: number) => Promise<string>;
-  onPick: (hex: string) => void;
+  /** Letting go: gets the colour still being read (null = none) and turns the pipette off. */
+  onRelease: (colour: Promise<string | null>) => void;
 }
 
 /** Loupe size and how far above the finger it floats, so the finger does not hide it. */
@@ -21,7 +22,7 @@ const DOT = 10;
  * Covers the canvas while the pipette is on. Samples are asked one at a time; points
  * that came in meanwhile are skipped except the newest.
  */
-export function PipetteLayer({ imgBox, sample, onPick }: PipetteLayerProps) {
+export function PipetteLayer({ imgBox, sample, onRelease }: PipetteLayerProps) {
   const origin = useRef({ x: 0, y: 0 });
   const [at, setAt] = useState<{ x: number; y: number } | null>(null);
   const [hex, setHex] = useState<string | null>(null);
@@ -64,16 +65,20 @@ export function PipetteLayer({ imgBox, sample, onPick }: PipetteLayerProps) {
     y: e.nativeEvent.pageY - origin.current.y,
   });
 
-  const release = async (e: GestureResponderEvent) => {
+  const release = (e: GestureResponderEvent) => {
     const { x, y } = point(e);
+    const { nx, ny } = norm(x, y);
     next.current = null;
-    if (inFlight.current) await inFlight.current;
-    const final = await sample(norm(x, y).nx, norm(x, y).ny).catch(() => last.current);
+    const pending = inFlight.current;
     setAt(null);
-    if (final) {
-      haptic('snap');
-      onPick(final);
-    }
+    onRelease(
+      (async () => {
+        if (pending) await pending;
+        const final = await sample(nx, ny).catch(() => last.current);
+        if (final) haptic('snap');
+        return final;
+      })()
+    );
   };
 
   return (
@@ -91,8 +96,8 @@ export function PipetteLayer({ imgBox, sample, onPick }: PipetteLayerProps) {
         const p = point(e);
         ask(p.x, p.y);
       }}
-      onResponderRelease={(e) => void release(e)}
-      onResponderTerminate={() => setAt(null)}
+      onResponderRelease={release}
+      onResponderTerminate={() => { setAt(null); onRelease(Promise.resolve(null)); }}
       accessibilityLabel="Pipette: ins Bild tippen, um eine Farbe zu nehmen"
     >
       {at ? (

@@ -38,7 +38,6 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           onSelectTool={s.setCropTool}
           cornerFillActive={s.cornerFill.mode !== 'off'}
           cornerFillName={s.cornerFill.mode !== 'off' ? CORNER_FILL_NAMES[s.cornerFill.mode] : null}
-          cornerFound={s.cornerFound !== null && (s.cornerFound.corners > 0 || s.cornerFound.sides)}
           onOpenCornerFill={s.openCornerFill}
           aspectLock={s.aspectLock}
           unlockedCropMode={s.unlockedCropMode}

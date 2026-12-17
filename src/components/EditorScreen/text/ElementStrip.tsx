@@ -5,7 +5,7 @@ import { GestureDetector, useNativeGesture, usePanGesture } from 'react-native-g
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { DotsSixVertical, Plus, Scribble, X } from '../../../icons';
+import { Circle, DotsSixVertical, Plus, Scribble, Square, X } from '../../../icons';
 import { glide, haptic, measureRect, PressableScale, type ViewHandle, type WindowRect } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Elevation, Fonts, FontSize, LayerLayout, MemeFonts, Motion, Radii, Space } from '../../../theme';
@@ -47,7 +47,7 @@ const layerName = (layer: Layer) =>
     : layer.kind === 'emoji'
       ? `Sticker ${layer.label}`
       : layer.kind === 'line'
-        ? `Linie ${layer.num}`
+        ? `${layer.shape === 'circle' ? 'Kreis' : layer.shape === 'rect' ? 'Rechteck' : 'Linie'} ${layer.num}`
         : 'Bild-Sticker';
 
 export function ElementStrip({
@@ -194,7 +194,9 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onR
           ) : layer.kind === 'emoji' ? (
             <Text style={styles.emoji}>{layer.label}</Text>
           ) : layer.kind === 'line' ? (
-            <Scribble size={18} color={layer.color} weight="bold" />
+            layer.shape === 'circle' ? <Circle size={18} color={layer.color} weight="bold" />
+              : layer.shape === 'rect' ? <Square size={18} color={layer.color} weight="bold" />
+                : <Scribble size={18} color={layer.color} weight="bold" />
           ) : (
             <Image source={{ uri: layer.uri }} style={styles.picture} resizeMode="contain" />
           )}

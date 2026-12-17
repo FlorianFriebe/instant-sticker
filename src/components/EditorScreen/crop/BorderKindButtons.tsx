@@ -8,7 +8,8 @@ export const BORDER_KINDS: { value: BorderKind; label: string }[] = [
   { value: 'dot', label: 'Punkte' }, { value: 'scribble', label: 'Kritzel' },
 ];
 
-export function BorderKindButtons({ value, onChange }: { value: BorderKind; onChange: (value: BorderKind) => void }) {
+/** `value` null = outline off, no kind looks chosen; tapping the chosen kind again is handled by the caller (`tapBorderKind`). */
+export function BorderKindButtons({ value, onChange }: { value: BorderKind | null; onChange: (value: BorderKind) => void }) {
   return BORDER_KINDS.map((kind) => (
     <EditorButton key={kind.value} label={kind.label} selected={value === kind.value} onPress={() => onChange(kind.value)}
       icon={(color) => <Svg width={12} height={14} viewBox="0 0 12 14">

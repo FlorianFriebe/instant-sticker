@@ -31,12 +31,17 @@ export function stopPipette(owner?: string) {
   emit();
 }
 
-/** Gives the picked colour to the row that asked and turns the pipette off. */
-export function pickWithPipette(hex: string) {
+/**
+ * Letting go of the picture: the pipette turns off at once (the next colour needs a new tap
+ * on the pipette), and the colour read at that point goes to the row that asked, once it is
+ * there. No colour (reading failed) = nothing changes.
+ */
+export async function finishPipette(colour: Promise<string | null>): Promise<void> {
   const target = current;
   current = null;
   emit();
-  target?.onPick(hex);
+  const hex = await colour.catch(() => null);
+  if (hex) target?.onPick(hex);
 }
 
 /** Which row has the pipette on (null = off). */

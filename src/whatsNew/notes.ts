@@ -983,4 +983,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Am Tablet folgen Werkzeugkarten beim Wischen und sind gleich hoch.',
     ],
   },
+  {
+    id: 139,
+    date: '2026-12-17',
+    items: [
+      'Pipette endet nach dem Loslassen. Kontur aus: gewählte Art nochmal tippen.',
+      'Kreis und Rechteck haben eigene Symbole. Ecken-Knopf mit Farbeimer.',
+      'Tablet: Ecken füllen als eigene Karte, nichts überlappt mehr.',
+    ],
+  },
 ];

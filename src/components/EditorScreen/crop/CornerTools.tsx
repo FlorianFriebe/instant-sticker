@@ -1,7 +1,7 @@
 /** "Zuschnitt → Rundung": Eckig, TikTok and an own value as buttons, then the compact ruler. */
 import React, { useState } from 'react';
 import type { CornerRadii } from '../../../types';
-import { CornerIcon } from '../ToolIcons';
+import { PaintBucket } from '../../../icons';
 import { CornerSelection } from './CornerSelection';
 import { ALL_CORNERS, selectedMixed, selectedRadius } from './cornerRoundingMath';
 import { StyleSheet, View } from 'react-native';
@@ -83,7 +83,7 @@ export const CornerTools: React.FC<CornerToolsProps> = ({ radii, onChange, own, 
         />
       </ToolRow>
       <ToolRow label="Hilfe">
-        <EditorButton label="Ecken füllen" marked={fillActive} icon={(c) => <CornerIcon size={GLYPH} color={c} />} onPress={onOpenFill} />
+        <EditorButton label="Ecken füllen" selected={fillActive} icon={(c) => <PaintBucket size={GLYPH} color={c} weight="bold" />} onPress={onOpenFill} />
       </ToolRow>
     </ToolRows>
   );

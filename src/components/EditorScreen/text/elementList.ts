@@ -9,7 +9,7 @@ export type CanvasElement =
   | { kind: 'text'; id: string; label: string; num: number; font?: MemeFont }
   | { kind: 'emoji'; id: string; label: string }
   | { kind: 'image'; id: string; uri: string }
-  | { kind: 'line'; id: string; num: number; color: string };
+  | { kind: 'line'; id: string; num: number; color: string; shape?: 'circle' | 'rect' };
 
 const EMOJI_ONLY = /^(?:\p{Extended_Pictographic}|\p{Emoji_Component}|\p{Emoji_Modifier}|‍|️|⃣|\s)+$/u;
 const HAS_PICTOGRAPH = /\p{Extended_Pictographic}|\p{Regional_Indicator}/u;
@@ -32,7 +32,7 @@ export function buildElements(texts: MemeTextItem[]): CanvasElement[] {
   let num = 0;
   let lineNum = 0;
   for (const t of texts) {
-    if (t.line) out.push({ kind: 'line', id: t.id, num: ++lineNum, color: t.line.color });
+    if (t.line) out.push({ kind: 'line', id: t.id, num: ++lineNum, color: t.line.color, ...(t.line.shape ? { shape: t.line.shape } : {}) });
     else if (t.image) out.push({ kind: 'image', id: t.id, uri: t.image });
     else if (isEmojiText(t.text)) out.push({ kind: 'emoji', id: t.id, label: t.text.trim() });
     else out.push({ kind: 'text', id: t.id, label: chipLabel(t), num: ++num, ...(t.style.font !== 'meme' ? { font: t.style.font } : {}) });

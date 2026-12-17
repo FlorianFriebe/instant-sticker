@@ -16,7 +16,7 @@ import { useMemeTextLayouts } from './text/useMemeTextLayouts';
 import { useTapToFrame } from './crop/useTapToFrame';
 import { TapHintChip } from './crop/TapHintChip';
 import { useCropEdges } from './crop/useCropEdges';
-import { pickWithPipette, usePipetteOwner } from './color/pipette';
+import { finishPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
 import { brushLook } from './look/penShapeMath';
 
@@ -88,7 +88,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           tiltPreviewDeg={s.tilt.previewDeg}
           horizon={cropTab && s.cropTool === 'turn' && s.horizon.active && !s.cornerFillOpen ? { points: s.horizon.points,
             onCommit: s.horizon.commitPoints, disabled: s.orienting } : null}
-          pipette={pipetteOn ? { sample: pipetteSample, onPick: pickWithPipette } : null}
+          pipette={pipetteOn ? { sample: pipetteSample, onRelease: (colour) => void finishPipette(colour) } : null}
           subjectOutline={
             cutoutShown && outline.px > 0
               ? { color: outline.color, radius512: outline.px, clipAtEdge: frameCut || s.cutout.clipAtEdge }

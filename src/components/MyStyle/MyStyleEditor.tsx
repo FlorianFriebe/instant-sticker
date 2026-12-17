@@ -17,6 +17,7 @@ import {
 import { LookTools, type LookTab } from '../EditorScreen/look/LookTools';
 import { STYLE_FORMATS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
 import { BorderKindButtons } from '../EditorScreen/crop/BorderKindButtons';
+import { shownBorderKind, tapBorderKind } from '../EditorScreen/crop/borderKindMath';
 import { FontRows } from '../EditorScreen/text/FontRows';
 
 interface MyStyleEditorProps {
@@ -115,7 +116,10 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
         </ToolRows>
       );
     case 'borderKind':
-      return <ToolRow label="Art"><BorderKindButtons value={draft.borderKind ?? 'smooth'} onChange={(borderKind) => onPatch({ borderKind })} /></ToolRow>;
+      return <ToolRow label="Art"><BorderKindButtons value={shownBorderKind(draft.borderKind ?? 'smooth', draft.borderWidthPx)} onChange={(kind) => {
+        const next = tapBorderKind(shownBorderKind(draft.borderKind ?? 'smooth', draft.borderWidthPx), kind, draft.borderWidthPx, 0, BORDER_RULER.onDefault);
+        onPatch({ borderKind: next.kind, borderWidthPx: next.widthPx });
+      }} /></ToolRow>;
     case 'borderGap':
       return <ToolRow label="Abstand"><ScrubRuler compact {...BORDER_GAP_RULER} resetValue={0} value={draft.borderGapPx ?? 0}
         onChange={(borderGapPx) => onPatch({ borderGapPx })} format={(v) => `${v} px`} accessibilityLabel="Abstand der Kontur" /></ToolRow>;
