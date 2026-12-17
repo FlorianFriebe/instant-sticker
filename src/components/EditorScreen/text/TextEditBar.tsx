@@ -65,6 +65,7 @@ export function TextEditBar({ number, value, onChangeText, textStyle, onChangeTe
           </PressableScale>
         </View>
         <SegmentedTabs
+        shape="control"
           height={36}
           inactiveTone="primary"
           options={FONT_OPTIONS}

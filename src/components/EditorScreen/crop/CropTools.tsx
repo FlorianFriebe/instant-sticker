@@ -237,6 +237,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
   return (
     <View style={styles.stack}>
       <SegmentedTabs<CropTool>
+        shape="control"
         height={ToolGrid.headHeight}
         options={items.map((it) => ({
           value: it.key,

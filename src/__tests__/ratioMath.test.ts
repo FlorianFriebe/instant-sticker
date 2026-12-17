@@ -46,7 +46,9 @@ describe('ratioMath (#299)', () => {
   it('reads saved buttons and falls back per entry', () => {
     expect(parsePills(null)).toEqual(RATIO_PILLS);
     expect(parsePills('nope')).toEqual(RATIO_PILLS);
-    expect(parsePills(JSON.stringify(['2:3', 7, 'x']))).toEqual(['2:3', RATIO_PILLS[1], RATIO_PILLS[2], RATIO_PILLS[3]]);
+    expect(parsePills(JSON.stringify(['2:3', 7, 'x']))).toEqual(['2:3', RATIO_PILLS[1], RATIO_PILLS[2]]);
+    // Saved before #340 (four buttons): the fourth value is dropped.
+    expect(parsePills(JSON.stringify(['1:1', '4:5', '3:4', '9:16']))).toEqual(['1:1', '4:5', '3:4']);
   });
 });
 

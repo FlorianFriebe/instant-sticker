@@ -197,7 +197,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useCropHelp.ts` – "Zuschnitt → Hilfe" (#299, #301, #314): Kanten-Magnet, Raster and Zoom, the short name pill on the canvas, and the one-time hint "Tippen = Rahmen finden".
 - `useCropInset.ts` – Stores a crop and the source-pixel offset from its last manual or automatic placement.
 - `useHorizon.ts` – Holds the manual horizon line and runs native automatic straightening.
-- `useRatioPills.ts` – The four ratio buttons of "Zuschnitt → Verhältnis" with their own values, kept on the phone (#299).
+- `useRatioPills.ts` – The three ratio buttons of "Zuschnitt → Verhältnis" with their own values, kept on the phone (#299).
 - `useStartCorner.ts` – Puts the rounding chosen under "Neue Sticker starten mit" on a newly opened sticker.
 - `useSubjectCrop.ts` – "Zuschnitt → Motiv" (#300): finds the subject (person, animal, thing) inside the current frame with the same on-device recognition as "Freistellen" and puts …
 - `useTapToFrame.ts` – "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the frame around that point and puts the crop there (still adjustable by hand).
