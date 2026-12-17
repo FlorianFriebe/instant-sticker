@@ -10,7 +10,7 @@ import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
 import { Text } from '../../ui/Text';
 import type { EditorMode } from '../editorOptions';
-import { LayerDots, modeFace } from '../ModeBar';
+import { LayerDots, ModeDots, modeFace } from '../ModeBar';
 import type { LayerTab } from '../text/LayerTools';
 
 const ICON = 22;
@@ -21,6 +21,7 @@ interface SideRailProps {
   onSelectMode: (mode: EditorMode) => void;
   /** Text / Stift / Sticker on the "Text" tab; a tap on the open one moves on. */
   layerTab?: LayerTab;
+  cropPage?: number;
   /** Home: always asks "Bearbeitung verlassen?" before the editor closes. */
   onHome: () => void;
   onStyle: () => void;
@@ -91,7 +92,7 @@ export function SideRail(p: SideRailProps) {
             <RailButton
               key={m}
               label={label}
-              badge={m === 'text' && p.layerTab ? <LayerDots side tab={p.layerTab} active={m === p.mode} /> : undefined}
+              badge={m === 'text' && p.layerTab ? <LayerDots side tab={p.layerTab} active={m === p.mode} /> : m === "crop" && p.cropPage !== undefined ? <ModeDots side count={2} index={p.cropPage} active={m === p.mode} /> : undefined}
               showLabel
               active={m === p.mode}
               icon={(c) => <Glyph size={ICON} color={m === p.mode ? colors.accent : c} weight="bold" />}

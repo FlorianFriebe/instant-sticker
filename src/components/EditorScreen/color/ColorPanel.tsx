@@ -67,7 +67,8 @@ export function ColorPanel({
   const { colors } = useTheme();
   // Tablets: the standard square sizes grow with the other controls.
   const c = useControl();
-  const size = baseSize === Control.swatch ? c.swatch : baseSize === Control.swatchWide ? c.swatchWide : baseSize;
+  const maxSize = baseSize === Control.swatch ? c.swatch : baseSize === Control.swatchWide ? c.swatchWide : baseSize;
+  const [availableWidth, setAvailableWidth] = useState(0);
   const { palette, setSlot, reset, save } = usePalette();
   const [sheet, setSheet] = useState<Sheet>(null);
   const pipetteOn = usePipetteOwner() === id;
@@ -75,6 +76,8 @@ export function ColorPanel({
   const list: SwatchColor[] = own
     ? palette.slice(0, slots ?? palette.length).map((hex, i) => ({ hex, label: paletteLabel(i, hex) }))
     : swatches;
+  const squareCount = list.length + suggestions.length + (allowNone ? 1 : 0) + 1;
+  const size = availableWidth > 0 ? Math.max(Space.xs, Math.min(maxSize, (availableWidth - 2 * Space.xxs - 2 * StyleSheet.hairlineWidth) / squareCount - 2 * (RING + RING_GAP - 1))) : maxSize;
   const same = (a: string | null, b: string | null) => (a ?? '').toUpperCase() === (b ?? '').toUpperCase();
   const known = value === null || suggestions.some((hex) => same(hex, value)) || list.some((c) => same(c.hex, value));
 
@@ -115,7 +118,7 @@ export function ColorPanel({
   return (
     <View style={styles.row}>
       {leading}
-      <View style={styles.squares}>
+      <View style={styles.squares} onLayout={(e) => setAvailableWidth(e.nativeEvent.layout.width)}>
         {allowNone
           ? square('none', none === 'transparent' ? 'Transparent' : 'Aus', value === null, () => onSelect(null), (
               none === 'transparent' ? (

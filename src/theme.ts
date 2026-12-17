@@ -273,7 +273,8 @@ export const WideEditor = {
   /** Settings column of the side panel (with the rail 548 dp). */
   columnWidth: 464,
   /** Upright: every tab's tool area is this tall (cards for every part), so switching tabs never jumps. */
-  sheetToolsHeight: 544,
+  cardHeight: 4 * WideControl.height + 4 * WideControl.rowGap + 2 * Space.md + 20,
+  sheetToolsHeight: 340,
 } as const;
 
 /** Font sizes in use across the app (dp). */

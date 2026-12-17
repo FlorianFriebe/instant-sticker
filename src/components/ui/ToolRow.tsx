@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, Space } from '../../theme';
 import { Text } from './Text';
-import { useControl, useControlColumns } from './controlSize';
+import { useControl, useControlColumns, useToolCards } from './controlSize';
 
 interface ToolRowProps {
   /** Grey word on the left ("Schrift", "Farbe"); none = the controls start under the labels. */
@@ -35,6 +35,7 @@ export function ToolRow({ label, grid, children }: ToolRowProps) {
 export function ToolRows({ children }: { children: React.ReactNode }) {
   const c = useControl();
   const columns = useControlColumns();
+  const cards = useToolCards();
   if (columns === 2) {
     const rows = React.Children.toArray(children).filter(Boolean);
     const half = Math.ceil(rows.length / 2);
@@ -45,11 +46,12 @@ export function ToolRows({ children }: { children: React.ReactNode }) {
       </View>
     );
   }
-  return <View style={[styles.rows, { gap: c.rowGap }]}>{children}</View>;
+  return <View style={[styles.rows, cards && styles.cardRows, { gap: c.rowGap }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
   rows: { gap: Control.rowGap },
+  cardRows: { flex: 1, justifyContent: "space-between" },
   twoCols: { flexDirection: 'row', alignItems: 'flex-start' },
   col: { flex: 1, minWidth: 0 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },

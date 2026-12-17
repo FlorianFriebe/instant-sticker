@@ -21,6 +21,7 @@ interface ModeBarProps {
    * and a tap on it while open calls `onSelectMode('text')` again (the editor moves on).
    */
   layerTab?: LayerTab;
+  cropPage?: number;
 }
 
 export const LAYER_ICONS: Record<LayerTab, Icon> = { text: TextT, pen: PencilSimple, sticker: Smiley };
@@ -36,13 +37,16 @@ export function modeFace(mode: EditorMode, layerTab?: LayerTab): { Glyph: Icon; 
  * icon; `side` (tablet tab rail) stacks them at the right edge of the icon's pill.
  */
 export function LayerDots({ tab, active, side = false }: { tab: LayerTab; active: boolean; side?: boolean }) {
+  return <ModeDots count={LAYER_TABS.length} index={layerIndex(tab)} active={active} side={side} />;
+}
+
+export function ModeDots({ count, index: at, active, side = false }: { count: number; index: number; active: boolean; side?: boolean }) {
   const { colors } = useTheme();
-  const at = layerIndex(tab);
   return (
     <View style={side ? styles.dotsSide : styles.dots}>
-      {LAYER_TABS.map((t, i) => (
+      {Array.from({ length: count }, (_, i) => (
         <View
-          key={t}
+          key={i}
           style={[styles.dot, { backgroundColor: i === at && active ? colors.accent : colors.handle }]}
         />
       ))}
@@ -71,7 +75,7 @@ const DOT_GAP = 2;
  * orange-tinted pill glides behind the active icon; it can also be dragged across the
  * tabs with resistance at the ends.
  */
-export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes, layerTab }) => {
+export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes, layerTab, cropPage }) => {
   const { colors } = useTheme();
   const indicator = useSlidingIndicator(modes, mode);
   const drag = useDragToSelect({
@@ -91,7 +95,7 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes, lay
         {modes.map((id) => {
           const active = mode === id;
           const { Glyph, label } = modeFace(id, layerTab);
-          const cycles = id === 'text' && layerTab != null;
+          const cycles = (id === 'text' && layerTab != null) || (id === 'crop' && cropPage !== undefined);
           return (
             <PressableScale
               key={id}
@@ -123,6 +127,7 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes, lay
                 {label}
               </Text>
               {id === 'text' && layerTab ? <LayerDots tab={layerTab} active={active} /> : null}
+              {id === 'crop' && cropPage !== undefined ? <ModeDots count={2} index={cropPage} active={active} /> : null}
             </PressableScale>
           );
         })}

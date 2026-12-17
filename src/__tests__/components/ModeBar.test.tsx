@@ -6,11 +6,11 @@ import { ModeBar } from '../../components/EditorScreen/ModeBar';
 import type { EditorMode } from '../../components/EditorScreen/editorOptions';
 import { ThemeProvider } from '../../ThemeContext';
 
-function show(mode: EditorMode, onSelect: (m: EditorMode) => void) {
+function show(mode: EditorMode, onSelect: (m: EditorMode) => void, cropPage?: number) {
   return render(
     <GestureHandlerRootView>
       <ThemeProvider>
-        <ModeBar mode={mode} onSelectMode={onSelect} modes={['crop', 'text', 'look']} layerTab="pen" />
+        <ModeBar mode={mode} onSelectMode={onSelect} modes={['crop', 'text', 'look']} layerTab="pen" cropPage={cropPage} />
       </ThemeProvider>
     </GestureHandlerRootView>
   );
@@ -28,6 +28,13 @@ describe('ModeBar with Text / Stift / Sticker', () => {
     await show('text', onSelect);
     await fireEvent.press(screen.getByLabelText('Stift, nochmal tippen für Sticker'));
     expect(onSelect).toHaveBeenCalledWith('text');
+  });
+
+  it('retapping Zuschnitt on a tablet requests the other card page', async () => {
+    const onSelect = jest.fn<(m: EditorMode) => void>();
+    await show('crop', onSelect, 0);
+    await fireEvent.press(screen.getByLabelText('Zuschnitt'));
+    expect(onSelect).toHaveBeenCalledWith('crop');
   });
 
   it('a tap on another open tab does nothing', async () => {

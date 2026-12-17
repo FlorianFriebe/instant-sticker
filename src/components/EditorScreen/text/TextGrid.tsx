@@ -7,7 +7,7 @@
 import type { MemeTextStyle } from '../../../types';
 import { Control } from '../../../theme';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
-import { OneColumn, useSidePanel } from '../../ui/controlSize';
+import { OneColumn } from '../../ui/controlSize';
 import { useTheme } from '../../../ThemeContext';
 import { ColorPanel } from '../color/ColorPanel';
 import { TEXT_ANIMS, TEXT_OUTLINE_RULER } from '../editorOptions';
@@ -28,7 +28,6 @@ interface TextGridProps {
 const ICON = 16;
 /** Own colour fields in the row: upright there is room for 7, in the side panel for 4. */
 const SLOTS_WIDE = 7;
-const SLOTS_NARROW = 4;
 
 export function TextGrid({
   textStyle,
@@ -39,7 +38,6 @@ export function TextGrid({
   onRememberColor,
 }: TextGridProps) {
   // Side panel (across) is narrower than the upright big card.
-  const narrow = useSidePanel();
   const { colors } = useTheme();
   const px = textStyle.outlinePx;
   const outline = target === 'outline';
@@ -67,7 +65,7 @@ export function TextGrid({
     <OneColumn>
       <ToolRows>
         <FontRows textStyle={textStyle} onChange={onChangeTextStyle} trailing={
-            narrow ? undefined : (
+            (
               // Upright: B I U S AA as squares, so the ring and the Kontur ruler fit beside them.
               <>
                 <RingIcon size={ICON} color={colors.textSecondary} />
@@ -75,9 +73,8 @@ export function TextGrid({
               </>
             )
           }
-          squareToggles={!narrow}
+          squareToggles
         />
-        {narrow ? <ToolRow label="Kontur">{outlineRuler}</ToolRow> : null}
         <ToolRow label="Farbe">
           <ColorPanel
             id="text-grid-color"
@@ -85,7 +82,7 @@ export function TextGrid({
             onSelect={(hex) => {
               if (hex) pick(hex);
             }}
-            slots={narrow ? SLOTS_NARROW : SLOTS_WIDE}
+            slots={SLOTS_WIDE}
             size={Control.swatch}
             recent={recentColors}
             onRemember={onRememberColor}
