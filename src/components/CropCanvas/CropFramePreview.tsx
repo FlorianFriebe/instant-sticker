@@ -2,12 +2,14 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Colors } from '../../theme';
 import { BorderPreview } from './BorderPreview';
-import type { BorderKind, BorderStyle } from '../../types';
+import type { BorderKind, BorderStyle, CornerRadii } from '../../types';
+import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import type { Box } from './cropMath';
 
 interface CropFramePreviewProps {
   cropPx: Box;
   cornerRadiusRatio: number;
+  cornerRadii?: CornerRadii;
   borderStyle: BorderStyle;
   borderWidthPx: number;
   borderKind?: BorderKind;
@@ -22,6 +24,7 @@ interface CropFramePreviewProps {
 export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
   cropPx,
   cornerRadiusRatio,
+  cornerRadii,
   borderStyle,
   borderWidthPx,
   borderKind = 'smooth',
@@ -32,6 +35,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
 }) => {
   const minCropSide = Math.min(cropPx.width, cropPx.height);
   const previewRadius = minCropSide * cornerRadiusRatio;
+  const radii = scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), minCropSide);
   const maxCropSide = Math.max(1, Math.max(cropPx.width, cropPx.height));
   const previewScaleFrom512 = maxCropSide / 512;
   const previewBorderWidth =
@@ -51,7 +55,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
   const external = previewBorderWidth > 0 && (borderKind !== 'smooth' || borderGapPx > 0);
   return (
     <>
-    {external && <BorderPreview box={cropPx} radius={previewRadius} width={previewBorderWidth} gap={borderGapPx * previewScaleFrom512} color={previewBorderColor} kind={borderKind} />}
+    {external && <BorderPreview box={cropPx} radius={previewRadius} cornerRadii={cornerRadii ? radii : undefined} width={previewBorderWidth} gap={borderGapPx * previewScaleFrom512} color={previewBorderColor} kind={borderKind} />}
     <View
       pointerEvents="none"
       style={[
@@ -61,7 +65,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
           top: cropPx.top,
           width: cropPx.width,
           height: cropPx.height,
-          borderRadius: previewRadius,
+          ...roundedStyle(radii),
           borderWidth: external ? 0 : previewBorderWidth > 0 ? previewBorderWidth : 1.5,
           borderColor:
             previewBorderWidth > 0 ? previewBorderColor : bare ? 'transparent' : Colors.whatsapp,

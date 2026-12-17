@@ -11,6 +11,7 @@ import type {
   AspectLock,
   BorderStyle,
   BorderKind,
+  CornerRadii,
   CropEdgeLines,
   LoadedMedia,
   LookSettings,
@@ -28,6 +29,7 @@ import { CropEdgeGuides } from './CropEdgeGuides';
 import { CropLoupe } from './CropLoupe';
 import { HorizonLayer } from './HorizonLayer';
 import type { HorizonPoint } from '../EditorScreen/crop/horizonMath';
+import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import { CropMasks } from './CropMasks';
 import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
@@ -45,6 +47,7 @@ interface CropCanvasProps {
   aspectLock: AspectLock;
   onCommitCrop: (next: NormalizedCrop) => void;
   cornerRadiusRatio: number;
+  cornerRadii?: CornerRadii;
   borderStyle: BorderStyle;
   borderWidthPx: number;
   borderKind?: BorderKind;
@@ -128,6 +131,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   aspectLock,
   onCommitCrop,
   cornerRadiusRatio,
+  cornerRadii,
   borderStyle,
   borderWidthPx,
   borderKind,
@@ -267,14 +271,14 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             </LookLayer>
           ) : null}
 
-          {cornerRepairUri && <LookLayer style={{ position: 'absolute', ...cropPx, borderRadius: Math.min(cropPx.width, cropPx.height) * cornerRadiusRatio, overflow: 'hidden' }} look={look}>
+          {cornerRepairUri && <LookLayer style={{ position: 'absolute', ...cropPx, ...roundedStyle(scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), Math.min(cropPx.width, cropPx.height))), overflow: 'hidden' }} look={look}>
             <Image source={{ uri: cornerRepairUri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
           </LookLayer>}
-          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} solid={preview} />
+          <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} solid={preview} />
 
           <CropFramePreview
             cropPx={cropPx}
-            cornerRadiusRatio={cornerRadiusRatio}
+            cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii}
             borderStyle={borderStyle}
             borderWidthPx={borderWidthPx}
             borderKind={borderKind}
@@ -294,7 +298,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {/* Above the crop gestures so the texts can be grabbed in text mode. */}
           <MemeTextLayer
             cropPx={cropPx}
-            cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio}
+            cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio} cornerRadii={cutoutUri ? undefined : cornerRadii}
             texts={texts}
             layouts={textLayouts}
             selectedId={selectedTextId}
@@ -314,7 +318,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             <MemeTextLayer
               touchOnly
               cropPx={cropPx}
-              cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio}
+              cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio} cornerRadii={cutoutUri ? undefined : cornerRadii}
               texts={texts}
               layouts={textLayouts}
               selectedId={selectedTextId}
@@ -341,7 +345,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
           {!pipette && !locked && loupe.session > 0 ? (
             <CropLoupe uri={loupeUri} visible={loupeVisible} viewport={containerSize} point={loupe.point}
-              imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} look={look} />
+              imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} look={look} />
           ) : null}
 
           <ZoomHud

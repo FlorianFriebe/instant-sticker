@@ -66,6 +66,13 @@ object StickerFrameRenderer {
       layout.dstTop + layout.dstHeight
     )
     val radius = layout.cornerRadius
+    val cornerRadii = if (!spec.cutout) {
+      spec.cornerRadii?.takeIf { it.size == 4 }?.map {
+        it.coerceIn(0f, 0.5f) * minOf(dstRect.width(), dstRect.height())
+      }
+    } else {
+      null
+    }
     val hasBorder = layout.hasBorder
     val strokeW = layout.borderStrokeWidth
 
@@ -112,11 +119,8 @@ object StickerFrameRenderer {
     }
 
     val clipSave = canvas.save()
-    if (radius > 0.5f) {
-      val clipPath = Path().apply {
-        addRoundRect(dstRect, radius, radius, Path.Direction.CW)
-      }
-      canvas.clipPath(clipPath)
+    if (cornerRadii?.any { it > 0.5f } ?: (radius > 0.5f)) {
+      canvas.clipPath(roundedPicturePath(dstRect, radius, cornerRadii))
     }
     LookVignette.draw(canvas, dstRect, LookVignette.paint(dstRect, LookVignette.amount(spec.look))) {
       CornerFill.draw(
@@ -132,11 +136,20 @@ object StickerFrameRenderer {
     canvas.restoreToCount(clipSave)
 
     if (hasBorder) {
-      FrameBorder.draw(canvas, dstRect, radius, strokeW, stickerBorderColor(spec), spec.borderKind, spec.borderGapPx)
+      FrameBorder.draw(
+        canvas,
+        dstRect,
+        radius,
+        strokeW,
+        stickerBorderColor(spec),
+        spec.borderKind,
+        spec.borderGapPx,
+        cornerRadii
+      )
     }
 
     // Meme texts and pictures, each in its own box with its own look.
-    drawLayers(canvas, dstRect, spec.texts, progress, radius)
+    drawLayers(canvas, dstRect, spec.texts, progress, radius, cornerRadii)
 
     return out
   }
@@ -147,7 +160,14 @@ object StickerFrameRenderer {
    * A layer with less than full opacity is drawn into its own see-through layer, so text,
    * outline and shadow fade together.
    */
-  internal fun drawLayers(canvas: Canvas, rect: RectF, texts: List<MemeTextItem>, progress: Float, radius: Float = 0f) {
+  internal fun drawLayers(
+    canvas: Canvas,
+    rect: RectF,
+    texts: List<MemeTextItem>,
+    progress: Float,
+    radius: Float = 0f,
+    cornerRadii: List<Float>? = null
+  ) {
     for (item in texts) {
       val save = if (item.opacity < 1f) {
         canvas.saveLayerAlpha(null, (item.opacity * 255f).roundToInt().coerceIn(0, 255))
@@ -155,8 +175,8 @@ object StickerFrameRenderer {
         canvas.save()
       }
       if (item.clip) {
-        if (radius > 0.5f) {
-          canvas.clipPath(Path().apply { addRoundRect(rect, radius, radius, Path.Direction.CW) })
+        if (cornerRadii?.any { it > 0.5f } ?: (radius > 0.5f)) {
+          canvas.clipPath(roundedPicturePath(rect, radius, cornerRadii))
         } else {
           canvas.clipRect(rect)
         }

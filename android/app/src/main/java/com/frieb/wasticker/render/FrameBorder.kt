@@ -9,11 +9,20 @@ import android.graphics.Path
 import android.graphics.RectF
 
 internal object FrameBorder {
-  fun draw(canvas: Canvas, picture: RectF, radius: Float, width: Float, color: Int, kind: String, gap: Float) {
+  fun draw(
+    canvas: Canvas,
+    picture: RectF,
+    radius: Float,
+    width: Float,
+    color: Int,
+    kind: String,
+    gap: Float,
+    cornerRadii: List<Float>? = null
+  ) {
     val outset = if (gap > 0f || kind != "smooth") gap + width / 2f else 0f
     val rect = RectF(picture).apply { inset(-outset, -outset) }
     val rounded = if (radius > 0.5f || outset > 0f) radius + outset else 0f
-    val path = Path().apply { addRoundRect(rect, rounded, rounded, Path.Direction.CW) }
+    val path = roundedPicturePath(rect, rounded, cornerRadii?.map { it + outset })
     drawPath(canvas, path, width, color, kind)
   }
 

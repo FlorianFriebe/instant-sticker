@@ -2,6 +2,7 @@
 import { lookOps, type LookOp } from '../../look/lookMath';
 import type {
   CornerFill,
+  CornerRadii,
   BorderKind,
   MemeTextItem,
   FrameCutoutOptions,
@@ -50,6 +51,7 @@ export interface NativeMemeText extends NativeTextStyleKeys {
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
 export interface NativeStyleOptions {
   cornerFill?: CornerFill;
+  cornerRadii?: CornerRadii;
   borderKind?: BorderKind;
   borderGapPx?: number;
   borderColor: string;
@@ -102,6 +104,7 @@ export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
     borderColor: cfg.borderColor,
     borderKind: cfg.borderKind,
     borderGapPx: cfg.borderGapPx,
+    ...(cfg.cornerRadii && { cornerRadii: cfg.cornerRadii }),
     ...(cfg.cornerFill && { cornerFill: cfg.cornerFill }),
     memeTexts: cfg.texts
       .filter((t) => !t.hidden && (t.image !== undefined || t.line !== undefined || t.text.trim().length > 0))

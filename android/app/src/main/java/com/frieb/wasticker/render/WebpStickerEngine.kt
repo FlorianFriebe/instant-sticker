@@ -57,6 +57,7 @@ object WebpStickerEngine {
     val look: List<LookOp> = emptyList(),
     /** "Malen": lines over the image, under the texts. */
     val strokes: List<PaintStroke> = emptyList(),
+    val cornerRadii: List<Float>? = null,
     val cornerFill: CornerFill.Options = CornerFill.Options(),
     val borderKind: String = "smooth",
     val borderGapPx: Float = 0f

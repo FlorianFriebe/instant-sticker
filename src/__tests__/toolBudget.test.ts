@@ -1,7 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
-import { EditorLayout, ToolGrid } from '../theme';
+import { EditorLayout } from '../theme';
 import {
-  CROP_TOOL_STACK,
   GRID_STACK,
   GRID_TABS,
   LAYER_CARD_STACK,
@@ -44,14 +43,11 @@ describe('toolBudget', () => {
   });
 
   it('gives corner fill, rotation and outlines the exact grid height', () => {
-    for (const tab of ['Zuschnitt → Ecken füllen', 'Zuschnitt → Drehen', 'Zuschnitt → Kontur']) {
+    for (const tab of ['Zuschnitt → Ecken füllen', 'Zuschnitt → Drehen', 'Zuschnitt → Rundung', 'Zuschnitt → Kontur']) {
       expect(GRID_TABS.find((t) => t.tab === tab)?.stack).toEqual(GRID_STACK);
     }
   });
-  it('puts the Zuschnitt sub-tabs on the head row, like Look (#298)', () => {
-    expect(CROP_TOOL_STACK.rows[0]).toBe(ToolGrid.headHeight);
-    expect(panelHeight(CROP_TOOL_STACK)).toBeLessThan(EditorLayout.toolsHeight);
-  });
+
 
   it('puts the layer card on the grid too', () => {
     expect(panelHeight(LAYER_CARD_STACK)).toBe(EditorLayout.toolsHeight);

@@ -78,7 +78,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           crop={s.crop}
           aspectLock={s.aspectLock}
           onCommitCrop={s.setCrop}
-          cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
+          cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio} cornerRadii={cutoutShown ? undefined : s.cornerRadii}
           borderStyle={cutoutShown ? 'none' : s.borderStyle}
           borderWidthPx={s.borderWidthPx}
           cornerRepairUri={!cutoutShown && s.cornerFill.mode !== 'off' ? s.cornerRepairPreview?.uri : undefined}

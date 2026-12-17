@@ -170,6 +170,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
 - `BorderKindButtons.tsx` – Outline kind and spacing choices shared by the crop editor and saved style controls.
 - `CornerFillTools.tsx` – Full-height corner repair tool shown in place of the crop controls.
+- `CornerSelection.tsx` – The all-corners and individual-corner selection shared by rounding controls.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
 - `CropTools.tsx` – "Zuschnitt": sub-tabs (Zuschnitt, Drehen for photos, Rundung, Kontur) with the active tool's rows below; on a tablet every tool in its own card.
 - `FormatTiles.tsx` – "Zuschnitt → Zuschnitt" (#299): four rows on the grid.
@@ -177,6 +178,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TapHintChip.tsx` – One-time hint at the top of the crop canvas (#299, HA): a tap into the picture finds the frame.
 - `TurnTools.tsx` – Photo rotation, manual/automatic alignment and the treatment of empty corners.
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
+- `cornerRoundingMath.ts` – Shared four-corner rounding calculations for the controls, style and live canvas.
 - `cornerStart.ts` – "Neue Sticker starten mit": the rounding every new sticker opens with (Eckig, TikTok or the user's own), chosen in the settings and kept as an app value.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
 - `horizonMath.ts` – Math for aligning a line drawn on a photo to its nearest horizontal or vertical axis.
@@ -185,6 +187,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ratioMath.ts` – Ratio buttons of "Zuschnitt → Verhältnis" (#299): own values per button, Hoch/Quer and the "Motiv" frame.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
 - `useCornerRepairPreview.ts` – Debounces native repair previews while an editor user adjusts corner settings or the crop.
+- `useCornerRounding.ts` – Preserves independent rounding choices in the editor and old uniform styles.
 - `useCropEdges.ts` – Loads edge candidates once for the current picture when free crop is opened.
 - `useCropHelp.ts` – "Zuschnitt → Hilfe" (#299, #301): Kanten-Magnet, Raster, Zoom and Vorschau, the short name pill on the canvas, and the one-time hint "Tippen = Rahmen finden".
 - `useCropInset.ts` – Stores a crop and the source-pixel offset from its last manual or automatic placement.
@@ -654,6 +657,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CornerFill.kt` – Repairs the small background wedges left by rounded source pictures inside a square crop.
 - `CornerFillPreview.kt` – Renders a corner-repair sample using the same pixels as sticker export and supplies image colours.
+- `CornerRounding.kt` – Shared rounded picture path for clipping and outlining four independent corners.
 - `EncodeBudget.kt` – Picks WebP qualities so a sticker fits WhatsApp's size limit with as few encodes as possible: a rough size model for animated presets (one probe encode, then…
 - `ExportCancel.kt` – One cancel switch for the running sticker export ("Abbrechen" in the app or in the notification).
 - `ExportProgress.kt` – Progress of an animated export, for the ring in "Sticker wird erstellt".

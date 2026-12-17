@@ -61,12 +61,6 @@ export const STICKER_EMPTY_STACK: ToolStack = {
   gap: Control.gap,
 };
 
-/** K1 (#298): Zuschnitt sub-tabs that still have their two rows under the head row. */
-export const CROP_TOOL_STACK: ToolStack = {
-  rows: [ToolGrid.headHeight, row, row],
-  gap: Control.rowGap,
-};
-
 /** Layer card (long press on a chip): room on top + header, two button rows, two rows of number fields. */
 export const LAYER_CARD_STACK: ToolStack = {
   rows: [LayerLayout.cardTop + Control.chipHeight, row, row, row, row],
@@ -85,7 +79,7 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Zuschnitt → Zuschnitt', stack: GRID_STACK, issue: null },
   { tab: 'Zuschnitt → Ecken füllen', stack: GRID_STACK, issue: null },
   { tab: 'Zuschnitt → Drehen', stack: GRID_STACK, issue: null },
-  { tab: 'Zuschnitt → Rundung', stack: CROP_TOOL_STACK, issue: 311 },
+  { tab: 'Zuschnitt → Rundung', stack: GRID_STACK, issue: null },
   { tab: 'Zuschnitt → Kontur', stack: GRID_STACK, issue: null },
   { tab: 'Look → Filter', stack: LOOK_FILTER_STACK, issue: null },
   { tab: 'Look → Licht', stack: GRID_STACK, issue: null },

@@ -15,7 +15,8 @@ internal data class ExpressStyle(
   val borderColor: Int,
   val look: List<LookOp>,
   val borderKind: String = "smooth",
-  val borderGapPx: Float = 0f
+  val borderGapPx: Float = 0f,
+  val cornerRadii: List<Float>? = null
 ) {
   /** Frame style name the renderer reads ("none" or "custom"). */
   val borderStyle: String get() = if (borderWidthPx > 0) "custom" else "none"
@@ -66,7 +67,13 @@ internal data class ExpressStyle(
         }
         val kind = if (on("borderKind")) o.optString("borderKind", "smooth") else "smooth"
         val gap = if (on("borderGap")) o.optDouble("borderGapPx", 0.0).toFloat().coerceIn(0f, 16f) else 0f
-        ExpressStyle(corner, border, color, look, kind, gap)
+        val radii = o.optJSONArray("cornerRadii")
+        val corners = if (on("corner") && radii?.length() == 4) {
+          List(4) { radii.optDouble(it, corner.toDouble()).toFloat().coerceIn(0f, 0.5f) }
+        } else {
+          null
+        }
+        ExpressStyle(corner, border, color, look, kind, gap, corners)
       } catch (_: Exception) {
         DEFAULT
       }

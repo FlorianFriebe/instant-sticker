@@ -1,4 +1,5 @@
 /** Sample sticker on the "Mein Stil" page: its size per format and which values it shows. */
+import { resolveRadii, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import type { AspectLock } from '../../types';
 import { DEFAULT_TEXT_STYLE } from '../EditorScreen/editorOptions';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
@@ -27,6 +28,7 @@ export function previewValues(style: MyStyle, box: number) {
   return {
     ...size,
     radius: parts.corner ? shorter * Math.min(0.5, Math.max(0, style.cornerRadiusRatio)) : 0,
+    cornerRadii: parts.corner && style.cornerRadii ? scaleRadii(resolveRadii(style.cornerRadiusRatio, style.cornerRadii), shorter) : undefined,
     borderWidth: parts.border ? style.borderWidthPx * scale : 0,
     borderColor: style.borderColor,
     borderKind: parts.borderKind ? style.borderKind ?? 'smooth' : 'smooth' as const,

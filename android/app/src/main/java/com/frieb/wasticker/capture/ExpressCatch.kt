@@ -43,6 +43,7 @@ internal object ExpressCatch {
       cropWidth = crop.width,
       cropHeight = crop.height,
       cornerRadiusRatio = style.cornerRadiusRatio,
+      cornerRadii = style.cornerRadii,
       borderStyle = style.borderStyle,
       borderWidthPx = style.borderWidthPx,
       borderColor = style.borderColor,

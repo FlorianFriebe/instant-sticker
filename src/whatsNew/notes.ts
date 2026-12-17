@@ -940,4 +940,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Im Stift-Tab lässt sich das gewählte Element einfach verschieben.',
     ],
   },
+  {
+    id: 132,
+    date: '2026-12-17',
+    items: ['Die Rundung lässt sich jetzt für jede Ecke einzeln einstellen.'],
+  },
 ];

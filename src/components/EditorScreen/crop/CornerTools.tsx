@@ -1,5 +1,9 @@
 /** "Zuschnitt → Rundung": Eckig, TikTok and an own value as buttons, then the compact ruler. */
-import React from 'react';
+import React, { useState } from 'react';
+import type { CornerRadii } from '../../../types';
+import { CornerIcon } from '../ToolIcons';
+import { CornerSelection } from './CornerSelection';
+import { ALL_CORNERS, selectedMixed, selectedRadius } from './cornerRoundingMath';
 import { StyleSheet, View } from 'react-native';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { CORNER_RULER } from '../editorOptions';
@@ -8,8 +12,10 @@ import { CORNER_SQUARE, CORNER_TIKTOK, cornerChoice, type CornerChoice } from '.
 
 interface CornerToolsProps {
   /** Rounding in percent of the shorter crop side. */
-  percent: number;
-  onChange: (percent: number) => void;
+  radii: CornerRadii;
+  onChange: (mask: number, ratio: number) => void;
+  fillActive: boolean;
+  onOpenFill: () => void;
   /** The saved "Eigene" value (%). */
   own: number;
   /** The ruler moved: "Eigene" follows it. */
@@ -28,8 +34,11 @@ const pct = (v: number) => `${formatNumber(v)} %`;
  * "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler. Moving the
  * ruler away from Eckig/TikTok lands on "Eigene", which remembers the value.
  */
-export const CornerTools: React.FC<CornerToolsProps> = ({ percent, onChange, own, onFollowOwn, onSaveOwn }) => {
-  const choice = cornerChoice(percent, own);
+export const CornerTools: React.FC<CornerToolsProps> = ({ radii, onChange, own, onFollowOwn, onSaveOwn, fillActive, onOpenFill }) => {
+  const [selection, setSelection] = useState(ALL_CORNERS);
+  const percent = Math.round(selectedRadius(radii, selection) * 1000) / 10;
+  const mixed = selectedMixed(radii, selection);
+  const choice = mixed ? null : cornerChoice(percent, own);
 
   /** `label` is spoken; `shown` replaces it on the button ("Eigene" only shows its value). */
   const button = (key: CornerChoice, label: string, value: number, detail?: string, shown: string = label) => {
@@ -42,18 +51,19 @@ export const CornerTools: React.FC<CornerToolsProps> = ({ percent, onChange, own
         selected={choice === key}
         accessibilityLabel={`Rundung ${label}${detail ? ` ${detail}` : ''}`}
         icon={(c) => <View style={[styles.glyph, { borderColor: c, borderRadius: radius }]} />}
-        onPress={() => onChange(value)}
+        onPress={() => onChange(selection, value / 100)}
       />
     );
   };
 
   return (
     <ToolRows>
-      <ToolRow label="Ecken">
+      <ToolRow label="Vorlage">
         {button('square', 'Eckig', CORNER_SQUARE)}
         {button('tiktok', 'TikTok', CORNER_TIKTOK)}
         {button('own', 'Eigene', own, pct(own), pct(own))}
       </ToolRow>
+      <CornerSelection value={selection} onChange={setSelection} />
       <ToolRow label="Rundung">
         <ScrubRuler
           compact
@@ -64,13 +74,16 @@ export const CornerTools: React.FC<CornerToolsProps> = ({ percent, onChange, own
           stops={CORNER_RULER.stops}
           resetValue={CORNER_RULER.reset}
           onChange={(v) => {
-            onChange(v);
+            onChange(selection, v / 100);
             onFollowOwn(v);
           }}
           onChangeEnd={onSaveOwn}
-          format={pct}
+          format={(v) => mixed ? '–' : pct(v)}
           accessibilityLabel="Rundung der Ecken"
         />
+      </ToolRow>
+      <ToolRow label="Hilfe">
+        <EditorButton label="Ecken füllen" marked={fillActive} icon={(c) => <CornerIcon size={GLYPH} color={c} />} onPress={onOpenFill} />
       </ToolRow>
     </ToolRows>
   );

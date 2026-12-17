@@ -6,6 +6,7 @@ import { FontSize, MemeFonts, Space } from '../../theme';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
 import { LookLayer } from '../ui/LookLayer';
 import { BorderPreview } from '../CropCanvas/BorderPreview';
+import { resolveRadii, roundedStyle } from '../EditorScreen/crop/cornerRoundingMath';
 import { previewValues } from './stylePreviewMath';
 
 /** Largest side of the sample sticker (dp). */
@@ -29,7 +30,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
   return (
     <View style={[styles.area, { backgroundColor: colors.segment }]}>
       <View>
-      {external && <BorderPreview box={{ left: 0, top: 0, width: v.width, height: v.height }} radius={v.radius} width={v.borderWidth} gap={v.borderGap} color={v.borderColor} kind={v.borderKind} />}
+      {external && <BorderPreview box={{ left: 0, top: 0, width: v.width, height: v.height }} radius={v.radius} cornerRadii={v.cornerRadii} width={v.borderWidth} gap={v.borderGap} color={v.borderColor} kind={v.borderKind} />}
       <View
         accessibilityLabel="Vorschau deines Stils"
         style={[
@@ -37,7 +38,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
           {
             width: v.width,
             height: v.height,
-            borderRadius: v.radius,
+            ...roundedStyle(resolveRadii(v.radius, v.cornerRadii)),
             borderWidth: external ? 0 : v.borderWidth,
             borderColor: v.borderColor,
           },

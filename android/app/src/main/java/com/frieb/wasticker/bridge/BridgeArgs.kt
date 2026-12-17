@@ -138,6 +138,12 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
     cutoutClip = options.optBool("cutoutClip", false),
     look = options.lookOps(),
     strokes = options.paintStrokes(),
+    cornerRadii = if (options.hasKey("cornerRadii") && !options.isNull("cornerRadii")) {
+      val radii = options.getArray("cornerRadii")
+      if (radii?.size() == 4) List(4) { radii.getDouble(it).toFloat().coerceIn(0f, 0.5f) } else null
+    } else {
+      null
+    },
     cornerFill = options.getMapOrNull("cornerFill")?.cornerFillOptions() ?: CornerFill.Options()
   )
 }

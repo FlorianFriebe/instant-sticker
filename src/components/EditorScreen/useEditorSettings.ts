@@ -15,7 +15,7 @@ import type {
 import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './cutout/useCutout';
 import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
-import { useMemeTexts } from './text/useMemeTexts';
+import { LINE_STYLE, useMemeTexts } from './text/useMemeTexts';
 import { flipVertical, turnCounterClockwise, mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './crop/orientMath';
 import { useEditorSource } from './useEditorSource';
 import { useCornerRepairPreview } from './crop/useCornerRepairPreview';
@@ -32,12 +32,12 @@ import type { TextColorOpen } from './text/TextTools';
 import type { TrimTab } from './trim/TrimTools';
 import type { TrimEdge } from './trim/TrimStrip';
 import { useFrameEdits } from './trim/useFrameEdits';
+import { useCornerRounding } from './crop/useCornerRounding';
 import { useStartCorner } from './crop/useStartCorner';
 import { useCropInset } from './crop/useCropInset';
 import { useCropHelp } from './crop/useCropHelp';
 import { useSubjectCrop } from './crop/useSubjectCrop';
 import { withLegacyLines } from './text/lineMath';
-import { LINE_STYLE } from './text/useMemeTexts';
 import { useLineLayers } from './text/useLineLayers';
 
 const MAX_RECENT_COLORS = 3;
@@ -74,7 +74,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   /** Undo history starts once the first auto crop has landed. */
   const [autoCropDone, setAutoCropDone] = useState(textOnly || Boolean(restored));
 
-  const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(restoredStyle?.cornerRadiusRatio ?? (textOnly ? 0 : 0.105));
+  const rounding = useCornerRounding(restoredStyle?.cornerRadiusRatio ?? (textOnly ? 0 : 0.105), restoredStyle?.cornerRadii);
+  const cornerRadiusRatio = rounding.ratio;
+  const setCornerRadiusRatio = rounding.setUniform;
   useStartCorner(textOnly || Boolean(restored), setCornerRadiusRatio);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
   const [cornerFill, setCornerFill] = useState<CornerFill>(restoredStyle?.cornerFill ?? { mode: 'off', transitionPx: 3, color: '#FFFFFF', corners: 15 });
@@ -274,6 +276,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     current: () => ({
       aspectLock,
       cornerRadiusRatio,
+      cornerRadii: rounding.individual,
       borderWidthPx,
       borderKind,
       borderGapPx,
@@ -284,7 +287,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     apply: (st) => {
       const p = st.parts;
       if (p.format && !textOnly) selectAspect(st.aspectLock);
-      if (p.corner) setCornerRadiusRatio(st.cornerRadiusRatio);
+      if (p.corner) rounding.restore(st.cornerRadiusRatio, st.cornerRadii);
       if (p.border) setBorderWidthPx(st.borderWidthPx);
       if (p.borderColor) setBorderColor(st.borderColor);
       if (p.borderKind) setBorderKind(st.borderKind ?? 'smooth');
@@ -300,6 +303,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       aspectLock,
       unlockedCropMode,
       cornerRadiusRatio,
+      cornerRadii: rounding.individual,
       cornerFill,
       borderWidthPx,
       borderKind,
@@ -319,7 +323,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setCrop(v.crop);
       setAspectLock(v.aspectLock);
       setUnlockedCropMode(v.unlockedCropMode);
-      setCornerRadiusRatio(v.cornerRadiusRatio);
+      rounding.restore(v.cornerRadiusRatio, v.cornerRadii);
       setCornerFill(v.cornerFill);
       setBorderWidthPx(v.borderWidthPx);
       setBorderKind(v.borderKind);
@@ -355,6 +359,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const styleConfig: StickerStyleConfig = {
     crop,
     cornerRadiusRatio,
+    cornerRadii: rounding.individual,
     cornerFill,
     borderKind,
     borderGapPx,
@@ -444,6 +449,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     autoCropDone,
     applyCropPreset,
     cornerRadiusRatio,
+    cornerRadii: rounding.individual,
+    rounding,
     setCornerRadiusRatio,
     cornerFill,
     setCornerFill,

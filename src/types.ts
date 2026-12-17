@@ -256,7 +256,11 @@ export type TiltCorners = 'zoom' | 'fill' | 'empty';
 
 export type BorderKind = 'smooth' | 'dash' | 'dot' | 'scribble';
 
+/** Individual rounding ratios in clockwise order, starting at top left. */
+export type CornerRadii = readonly [number, number, number, number];
+
 export interface StickerStyleConfig {
+  cornerRadii?: CornerRadii;
   borderKind?: BorderKind;
   borderGapPx?: number;
   cornerFill?: CornerFill;

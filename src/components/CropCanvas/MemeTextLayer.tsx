@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
-import type { MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
+import type { CornerRadii, MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
 import { DraggableText, type Guides } from './DraggableText';
+import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import type { Box } from './cropMath';
 import { estimateTextLayout, hasContent, textLayoutSize } from './memeTextMath';
 import { isTextAnimated } from './textAnimMath';
@@ -13,6 +14,7 @@ interface MemeTextLayerProps {
   cropPx: Box;
   /** Rounding of the picture (share of the shorter side): layers with the scissor are cut there. */
   cornerRadiusRatio: number;
+  cornerRadii?: CornerRadii;
   texts: MemeTextItem[];
   /** Native layouts by text id; missing ones are estimated. */
   layouts: Record<string, MemeTextLayout>;
@@ -58,6 +60,7 @@ const GHOST_OPACITY = 0.35;
 export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   cropPx,
   cornerRadiusRatio,
+  cornerRadii,
   texts,
   layouts,
   selectedId,
@@ -83,7 +86,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   // The sticker is the square around the picture: unclipped layers are cut off only there.
   const side = Math.max(cropPx.width, cropPx.height);
   const square = { left: (cropPx.width - side) / 2, top: (cropPx.height - side) / 2, width: side, height: side };
-  const radius = Math.min(cropPx.width, cropPx.height) * cornerRadiusRatio;
+  const radii = scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), Math.min(cropPx.width, cropPx.height));
   const content = (list: MemeTextItem[]) =>
     list.map((item) => (
       <TextContent
@@ -107,7 +110,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
           {/* Strip order = draw order (#307): unclipped runs are cut at the sticker square, clipped ones at the picture. */}
           {runs(texts).map((run) =>
             run[0]!.clip ? (
-              <View key={run[0]!.id} style={[styles.layer, styles.clip, styles.fill, { borderRadius: radius }]}>
+              <View key={run[0]!.id} style={[styles.layer, styles.clip, styles.fill, roundedStyle(radii)]}>
                 {content(run)}
               </View>
             ) : (

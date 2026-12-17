@@ -64,6 +64,19 @@ class WebpStickerEngineRenderTest {
     Color.alpha(px) > 200 && Color.red(px) > 230 && Color.green(px) > 230 && Color.blue(px) > 230
 
   @Test
+  fun independentlyRoundedCornersClipOnlyTheirOwnPixels() {
+    val input = source(128, 128)
+    val output = render(input, spec().copy(cornerRadii = listOf(0.25f, 0f, 0.1f, 0f)))
+    assertTrue(isTransparent(output.getPixel(0, 0)))
+    assertTrue(isRed(output.getPixel(511, 0)))
+    assertTrue(isTransparent(output.getPixel(511, 511)))
+    assertTrue(isRed(output.getPixel(0, 511)))
+    assertTrue(isRed(output.getPixel(256, 256)))
+    input.recycle()
+    output.recycle()
+  }
+
+  @Test
   fun cornerFillRepairsOnlyTheSelectedRoundedCorner() {
     val input = source(128, 128)
     android.graphics.Canvas(input).apply {

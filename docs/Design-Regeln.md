@@ -142,6 +142,10 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Tippen links/rechts der Nadel = ein Schritt, Doppeltipp = Standardwert.
 - Bereich, Schritt und Stufen stehen als `*_RULER` in `EditorScreen/editorOptions.ts`.
 
+### Zuschnitt → Rundung
+
+- Vier Reihen: Vorlage (Eckig, TikTok, eigene Rundung), Ecken (Alle oder einzelne Ecken), Rundungs-Regler und Hilfe („Ecken füllen“). Vorlagen und Regler gelten für die gewählten Ecken. Bei unterschiedlichen Werten steht am Regler ein Strich. Die Rundung, Kontur und abgeschnittenen Ebenen folgen jeder Ecke einzeln, auch beim Export.
+
 ### Zeitleiste und Freistellen
 
 - Beim Trimmen stehen die Zeitleiste, die Farblinie und die Zeitzeile gemeinsam auf drei Rasterreihen.

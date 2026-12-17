@@ -21,6 +21,10 @@ const style: MyStyle = {
 };
 
 describe('myStyle', () => {
+  it('keeps individual corners in a saved style', () => {
+    const next = { ...style, cornerRadii: [0.2, 0, 0.1, 0.3] as const };
+    expect(parseMyStyle(serializeMyStyle(next))).toEqual(next);
+  });
   it('round-trips border type and transparent gap', () => {
     const next = { ...style, borderKind: 'dash' as const, borderGapPx: 8, parts: { ...style.parts, borderKind: true, borderGap: true } };
     expect(parseMyStyle(serializeMyStyle(next))).toEqual(next);

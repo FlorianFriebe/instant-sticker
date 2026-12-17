@@ -1,5 +1,7 @@
 /** The control under an opened "Mein Stil" row: one per style part, built from the editor's own pieces. */
 import React, { useState } from 'react';
+import { CornerSelection } from '../EditorScreen/crop/CornerSelection';
+import { ALL_CORNERS, resolveRadii, selectedRadius, selectedMixed, updateRadii, mixedRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import { Control } from '../../theme';
 import type { LookSettings, MemeTextStyle } from '../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../ui';
@@ -34,6 +36,8 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
   recentColors,
   onRememberColor,
 }) => {
+  const [cornerSelection, setCornerSelection] = useState(ALL_CORNERS);
+  const cornerRadii = resolveRadii(draft.cornerRadiusRatio, draft.cornerRadii);
   const [lookTab, setLookTab] = useState<LookTab>('filter');
   const text = draft.textStyle;
 
@@ -72,17 +76,21 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
     case 'corner':
       return (
         <ToolRows>
+          <CornerSelection value={cornerSelection} onChange={setCornerSelection} />
           <ToolRow label="Rundung">
             <ScrubRuler
             compact
-            value={Math.round(draft.cornerRadiusRatio * 1000) / 10}
+            value={Math.round(selectedRadius(cornerRadii, cornerSelection) * 1000) / 10}
             min={CORNER_RULER.min}
             max={CORNER_RULER.max}
             step={CORNER_RULER.step}
             stops={CORNER_RULER.stops}
             resetValue={CORNER_RULER.reset}
-            onChange={(v) => onPatch({ cornerRadiusRatio: v / 100 })}
-            format={(v) => `${formatNumber(v)} %`}
+            onChange={(v) => {
+              const next = updateRadii(cornerRadii, cornerSelection, v / 100);
+              onPatch({ cornerRadiusRatio: next[0], cornerRadii: mixedRadii(next) ? next : undefined });
+            }}
+            format={(v) => selectedMixed(cornerRadii, cornerSelection) ? '–' : `${formatNumber(v)} %`}
             accessibilityLabel="Rundung der Ecken"
             />
           </ToolRow>

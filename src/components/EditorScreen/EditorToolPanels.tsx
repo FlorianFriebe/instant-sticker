@@ -31,7 +31,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
       {s.mode === 'crop' && s.cornerFillOpen && <CornerFillTools value={s.cornerFill} onChange={(value) => {
         if (value.mode !== s.cornerFill.mode) s.setCornerFillNotice(CORNER_FILL_CHOICES.find((c) => c.mode === value.mode)?.label ?? null);
         s.setCornerFill(value);
-        if (value.mode !== 'off') s.setCornerRadiusRatio(0);
+        if (value.mode !== 'off') s.rounding.update(value.corners, 0);
       }} onDone={() => s.setCornerFillOpen(false)} suggestions={s.cornerRepairPreview?.colors ?? []} recentColors={s.recentColors} onRememberColor={s.rememberColor} />}
       {s.mode === 'crop' && !s.cornerFillOpen && (
         <CropTools
@@ -48,7 +48,8 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           help={s.cropHelp}
           onApplyPreset={s.applyCropPreset}
           cornerRadiusRatio={s.cornerRadiusRatio}
-          onChangeCorner={s.setCornerRadiusRatio}
+          cornerRadii={s.rounding.radii}
+          onChangeCorner={s.rounding.update}
           cornerOwn={cornerOwn.own}
           onFollowCornerOwn={cornerOwn.follow}
           onSaveCornerOwn={cornerOwn.save}

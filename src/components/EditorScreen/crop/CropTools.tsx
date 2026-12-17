@@ -4,7 +4,8 @@ import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Control, ToolGrid } from '../../../theme';
-import type { TiltCorners, BorderKind, AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
+import { mixedRadii } from './cornerRoundingMath';
+import type { CornerRadii, TiltCorners, BorderKind, AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useSidePanel, useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
@@ -38,7 +39,8 @@ interface CropToolsProps {
   help: CropHelp;
   onApplyPreset: (preset: NormalizedCrop, selected: UnlockedCropMode) => void;
   cornerRadiusRatio: number;
-  onChangeCorner: (ratio: number) => void;
+  cornerRadii: CornerRadii;
+  onChangeCorner: (mask: number, ratio: number) => void;
   /** "Eigene" rounding (%), see useCornerOwn. */
   cornerOwn: number;
   onFollowCornerOwn: (percent: number) => void;
@@ -113,7 +115,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
           },
         ]
       : []),
-    { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={iconSize} color={c} /> },
+    { key: 'corner', label: 'Rundung', value: mixedRadii(p.cornerRadii) ? 'Individuell' : percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={iconSize} color={c} /> },
     { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={iconSize} color={c} /> },
   ];
 
@@ -142,8 +144,10 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     ) : null,
     corner: (
       <CornerTools
-        percent={Math.round(p.cornerRadiusRatio * 1000) / 10}
-        onChange={(v) => p.onChangeCorner(v / 100)}
+        radii={p.cornerRadii}
+        onChange={p.onChangeCorner}
+        fillActive={p.cornerFillActive}
+        onOpenFill={p.onOpenCornerFill}
         own={p.cornerOwn}
         onFollowOwn={p.onFollowCornerOwn}
         onSaveOwn={p.onSaveCornerOwn}

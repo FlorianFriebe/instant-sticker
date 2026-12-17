@@ -1,5 +1,6 @@
 /** "Mein Stil": which settings a saved style carries, and applying it to a new sticker. */
-import type { BorderKind, AspectLock, LookFilter, LookSettings, MemeTextStyle } from '../../../types';
+import { parseRadii, mixedRadii } from '../crop/cornerRoundingMath';
+import type { CornerRadii, BorderKind, AspectLock, LookFilter, LookSettings, MemeTextStyle } from '../../../types';
 import { lookOps, NEUTRAL_LOOK } from '../../../look/lookMath';
 import { colorName, DEFAULT_TEXT_STYLE, FONT_OPTIONS, LOOK_FILTERS, TEXT_ANIMS } from '../editorOptions';
 
@@ -41,6 +42,7 @@ export const STYLE_PART_LABELS: Record<StylePart, string> = {
 export interface MyStyle {
   aspectLock: AspectLock;
   cornerRadiusRatio: number;
+  cornerRadii?: CornerRadii;
   borderWidthPx: number;
   borderColor: string;
   borderKind?: BorderKind;
@@ -124,6 +126,7 @@ export function parseMyStyle(raw: string | null): MyStyle | null {
   try {
     const o = JSON.parse(raw) as Record<string, unknown>;
     const corner = num(o.cornerRadiusRatio, 0, 0.5);
+    const cornerRadii = parseRadii(o.cornerRadii);
     const border = num(o.borderWidthPx, 0, 24);
     const color = typeof o.borderColor === 'string' && HEX.test(o.borderColor) ? o.borderColor : null;
     if (corner === null || border === null || color === null) return null;
@@ -132,6 +135,7 @@ export function parseMyStyle(raw: string | null): MyStyle | null {
     return {
       aspectLock: aspect,
       cornerRadiusRatio: corner,
+      ...(cornerRadii && { cornerRadii }),
       borderWidthPx: Math.round(border),
       borderColor: color,
       ...(o.borderKind !== undefined && { borderKind: o.borderKind === 'dash' || o.borderKind === 'dot' || o.borderKind === 'scribble' ? o.borderKind : 'smooth' }),
@@ -172,7 +176,7 @@ export function describePart(part: StylePart, s: MyStyle): string {
     case 'format':
       return s.aspectLock === 'free' ? 'Frei' : `${s.aspectLock} fest`;
     case 'corner':
-      return formatPct(s.cornerRadiusRatio);
+      return s.cornerRadii && mixedRadii(s.cornerRadii) ? 'Individuell' : formatPct(s.cornerRadiusRatio);
     case 'border':
       return s.borderWidthPx === 0 ? 'Aus' : `${s.borderWidthPx} px`;
     case 'borderKind':

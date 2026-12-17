@@ -4,7 +4,7 @@ import { Image, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
 import { glide } from '../../motion';
 import { Colors, LoupeLayout, Space } from '../../theme';
-import type { LookSettings } from '../../types';
+import type { CornerRadii, LookSettings } from '../../types';
 import { LookLayer } from '../ui/LookLayer';
 import { CanvasLoupe } from './CanvasLoupe';
 import { CropFramePreview } from './CropFramePreview';
@@ -20,10 +20,11 @@ interface CropLoupeProps {
   imgBox: Box;
   cropPx: Box;
   cornerRadiusRatio: number;
+  cornerRadii?: CornerRadii;
   look?: LookSettings;
 }
 
-export function CropLoupe({ uri, visible, point, viewport, imgBox, cropPx, cornerRadiusRatio, look }: CropLoupeProps) {
+export function CropLoupe({ uri, visible, point, viewport, imgBox, cropPx, cornerRadiusRatio, cornerRadii, look }: CropLoupeProps) {
   const scale = LoupeLayout.cropScale;
   const size = Math.max(0, Math.min(LoupeLayout.cropSize, viewport.width - 2 * Space.xs, viewport.height - 2 * Space.xs));
   const opacity = useSharedValue(0);
@@ -49,8 +50,8 @@ export function CropLoupe({ uri, visible, point, viewport, imgBox, cropPx, corne
           lookBounds={[crop.left, crop.top, crop.left + crop.width, crop.top + crop.height]}>
           <Image source={{ uri }} style={[styles.image, image]} resizeMode="stretch" />
         </LookLayer>
-        <CropMasks imgBox={image} cropPx={crop} cornerRadiusRatio={cornerRadiusRatio} />
-        <CropFramePreview cropPx={crop} cornerRadiusRatio={cornerRadiusRatio} borderStyle="none"
+        <CropMasks imgBox={image} cropPx={crop} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} />
+        <CropFramePreview cropPx={crop} cornerRadiusRatio={cornerRadiusRatio} cornerRadii={cornerRadii} borderStyle="none"
           borderWidthPx={0} borderColor={Colors.whatsapp} showGrid={false} />
       </Animated.View>
     </CanvasLoupe>
