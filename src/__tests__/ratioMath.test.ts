@@ -1,3 +1,5 @@
+/** Ratio buttons (own values, Hoch/Quer) and the Motiv frame of the Zuschnitt tab. */
+import { describe, expect, it } from '@jest/globals';
 import {
   lockOrientation,
   parsePills,
