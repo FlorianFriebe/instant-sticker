@@ -194,6 +194,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `LookTools.tsx` – Preset thumbnails, strength, vignette and four colour-adjustment rulers.
 - `eraseMath.ts` – "Stift → Radierer" on the drawn lines (pure, tested).
 - `paintMath.ts` – Pen strokes follow the photo when it is turned or mirrored.
+- `penShapeMath.ts` – "Stift" brushes and shapes (#278 S6): marker look and the points of a circle or rectangle drawn by dragging.
 - `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out.
 
 ### `src/components/EditorScreen/myStyle/`

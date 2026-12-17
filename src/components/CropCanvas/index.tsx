@@ -18,6 +18,7 @@ import type {
 } from '../../types';
 import { LookLayer } from '../ui/LookLayer';
 import { PaintStrokesView, PenLayer } from './PaintLayer';
+import type { PenShape } from '../EditorScreen/look/penShapeMath';
 import { BrushLayer } from './BrushLayer';
 import { useBoxGlide } from './useBoxGlide';
 import { CropFramePreview } from './CropFramePreview';
@@ -91,6 +92,10 @@ interface CropCanvasProps {
   pen?: {
     color: string;
     size: number;
+    /** Marker: the line is drawn see-through (0..1). */
+    opacity?: number;
+    /** S6: the next line is a circle or rectangle pulled from start to end. */
+    shape?: PenShape;
     onStroke: (stroke: PaintStroke) => void;
     /** "Radierer" on: erase with the touch path instead of drawing. */
     onErase?: ((path: PaintStroke, aspect: number) => void) | null;
@@ -267,7 +272,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             onToggleLock={onToggleTextLock}
           />
 
-          {pen ? <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} onStroke={pen.onStroke} onErase={pen.onErase} /> : null}
+          {pen ? (
+            <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} opacity={pen.opacity} shape={pen.shape}
+              onStroke={pen.onStroke} onErase={pen.onErase} />
+          ) : null}
 
           {brush ? (
             <BrushLayer

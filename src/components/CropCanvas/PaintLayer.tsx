@@ -5,6 +5,7 @@ import Svg, { Polyline } from 'react-native-svg';
 import type { PaintStroke } from '../../types';
 import { useTheme } from '../../ThemeContext';
 import { strokeFromScreen } from '../EditorScreen/look/paintMath';
+import { shapePoints, type PenShape } from '../EditorScreen/look/penShapeMath';
 import type { Box } from './cropMath';
 
 /** Skip points closer than this (dp) to keep strokes small. */
@@ -18,12 +19,13 @@ const toScreen = (imgBox: Box, s: PaintStroke) => {
   return pts.join(',');
 };
 
-const line = (key: string, points: string, width: number, color: string) => (
+const line = (key: string, points: string, width: number, color: string, opacity = 1) => (
   <Polyline
     key={key}
     points={points}
     fill="none"
     stroke={color}
+    strokeOpacity={opacity}
     strokeWidth={width}
     strokeLinecap="round"
     strokeLinejoin="round"
@@ -47,7 +49,7 @@ export const PaintStrokesView: React.FC<{ imgBox: Box; strokes: PaintStroke[]; h
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Svg style={StyleSheet.absoluteFill}>
         {picked ? line('halo', toScreen(imgBox, picked), picked.width * longSide + HALO, colors.selection) : null}
-        {strokes.map((s, i) => line(`s${i}`, toScreen(imgBox, s), s.width * longSide, s.color))}
+        {strokes.map((s, i) => line(`s${i}`, toScreen(imgBox, s), s.width * longSide, s.color, s.opacity ?? 1))}
       </Svg>
     </View>
   );
@@ -61,10 +63,14 @@ interface PenLayerProps {
   onStroke: (stroke: PaintStroke) => void;
   /** "Radierer" on: the touch path is handed to `onErase` instead, drawn as a see-through grey trail. */
   onErase?: ((path: PaintStroke, aspect: number) => void) | null;
+  /** Marker (#278): the line is see-through. */
+  opacity?: number;
+  /** S6: 'circle' / 'rect' pull a shape from the first touch to the finger instead of a free line. */
+  shape?: PenShape;
 }
 
 /** "Text → Stift": touches draw a line (or erase); it is handed over normalized to the image. */
-export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke, onErase = null }) => {
+export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStroke, onErase = null, opacity = 1, shape = 'free' }) => {
   const { colors } = useTheme();
   const [live, setLive] = useState<number[]>([]);
   const points = useRef<number[]>([]);
@@ -77,7 +83,8 @@ export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStrok
     const p = points.current;
     const n = p.length;
     if (n >= 2 && Math.hypot(x - p[n - 2]!, y - p[n - 1]!) < MIN_STEP) return;
-    points.current = [...p, x, y];
+    // A shape only needs where the finger started and where it is now.
+    points.current = shape !== 'free' && n >= 2 ? [p[0]!, p[1]!, x, y] : [...p, x, y];
     setLive(points.current);
   };
 
@@ -86,12 +93,16 @@ export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStrok
     points.current = [];
     setLive([]);
     if (p.length < 2) return;
-    const stroke = strokeFromScreen(p, imgBox, size, color);
+    const stroke = strokeFromScreen(shaped(p), imgBox, size, color);
     if (onErase) onErase(stroke, Math.max(1, imgBox.width) / Math.max(1, imgBox.height));
-    else onStroke(stroke);
+    else onStroke(opacity < 1 ? { ...stroke, opacity } : stroke);
   };
 
-  const livePts = live.length === 2 ? [...live, live[0]! + DOT, live[1]!] : live;
+  /** Freehand points as drawn; for a shape the circle or rectangle through start and end. */
+  const shaped = (p: number[]) =>
+    shape === 'free' || onErase || p.length < 4 ? p : shapePoints(shape, p[0]!, p[1]!, p[2]!, p[3]!);
+  const drawn = shaped(live);
+  const livePts = drawn.length === 2 ? [...drawn, drawn[0]! + DOT, drawn[1]!] : drawn;
 
   return (
     <View
@@ -113,7 +124,7 @@ export const PenLayer: React.FC<PenLayerProps> = ({ imgBox, color, size, onStrok
       accessibilityLabel={onErase ? 'Radierfläche' : 'Malfläche'}
     >
       <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg style={StyleSheet.absoluteFill}>{livePts.length >= 2 ? line('live', livePts.join(','), size, onErase ? colors.eraserTrail : color) : null}</Svg>
+        <Svg style={StyleSheet.absoluteFill}>{livePts.length >= 2 ? line('live', livePts.join(','), size, onErase ? colors.eraserTrail : color, onErase ? 1 : opacity) : null}</Svg>
       </View>
     </View>
   );

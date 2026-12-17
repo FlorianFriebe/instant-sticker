@@ -2,12 +2,13 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../../ThemeContext';
-import { ArrowCounterClockwise, Eraser, Trash } from '../../../icons';
-import { Control, Radii } from '../../../theme';
+import { ArrowCounterClockwise, Circle, Eraser, Highlighter, PencilSimple, Square, Trash } from '../../../icons';
+import { Control, Radii, Space } from '../../../theme';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { ColorPanel } from '../color/ColorPanel';
 import { PEN_RULER } from '../editorOptions';
 import type { EraserMode } from '../look/eraseMath';
+import type { PenBrush, PenShape } from '../look/penShapeMath';
 
 interface PenToolsProps {
   penColor: string;
@@ -19,6 +20,11 @@ interface PenToolsProps {
   onSelectEraser: (mode: EraserMode | null) => void;
   eraserSize: number;
   onChangeEraserSize: (size: number) => void;
+  /** S6 (#278): "Pinsel" row, pen or marker (one is always on) and circle / rectangle (tap again = freehand). */
+  brush: PenBrush;
+  onSelectBrush: (brush: PenBrush) => void;
+  shape: PenShape;
+  onToggleShape: (shape: Exclude<PenShape, 'free'>) => void;
   strokeCount: number;
   onRemoveLast: () => void;
   onClear: () => void;
@@ -42,12 +48,17 @@ export const PenTools: React.FC<PenToolsProps> = ({
   onSelectEraser,
   eraserSize,
   onChangeEraserSize,
+  brush,
+  onSelectBrush,
+  shape,
+  onToggleShape,
   strokeCount,
   onRemoveLast,
   onClear,
   recentColors,
   onRememberColor,
 }) => {
+  const { colors } = useTheme();
   const erasing = eraser !== null;
   const pick = (mode: EraserMode) => onSelectEraser(eraser === mode ? null : mode);
   return (
@@ -81,6 +92,33 @@ export const PenTools: React.FC<PenToolsProps> = ({
             onRemember={onRememberColor}
           />
         </View>
+      </ToolRow>
+      <ToolRow label="Pinsel">
+        <EditorButton
+          selected={!erasing && brush === 'pen'}
+          icon={(c) => <PencilSimple size={ICON} color={c} weight="bold" />}
+          accessibilityLabel="Pinsel: Stift"
+          onPress={() => onSelectBrush('pen')}
+        />
+        <EditorButton
+          selected={!erasing && brush === 'marker'}
+          icon={(c) => <Highlighter size={ICON} color={c} weight="bold" />}
+          accessibilityLabel="Pinsel: Marker"
+          onPress={() => onSelectBrush('marker')}
+        />
+        <View style={[styles.divider, { backgroundColor: colors.handle }]} />
+        <EditorButton
+          selected={!erasing && shape === 'circle'}
+          icon={(c) => <Circle size={ICON} color={c} weight="bold" />}
+          accessibilityLabel="Form: Kreis"
+          onPress={() => onToggleShape('circle')}
+        />
+        <EditorButton
+          selected={!erasing && shape === 'rect'}
+          icon={(c) => <Square size={ICON} color={c} weight="bold" />}
+          accessibilityLabel="Form: Rechteck"
+          onPress={() => onToggleShape('rect')}
+        />
       </ToolRow>
       <ToolRow label="Radierer">
         <EditorButton
@@ -139,4 +177,5 @@ const styles = StyleSheet.create({
   ring: { borderRadius: Radii.pill, borderWidth: 1.5 },
   fill: { flex: 1 },
   muted: { opacity: 0.4 },
+  divider: { width: 1, alignSelf: 'stretch', marginVertical: Space.sm },
 });

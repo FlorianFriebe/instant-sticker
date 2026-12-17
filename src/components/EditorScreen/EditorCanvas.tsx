@@ -16,6 +16,7 @@ import { CropInsetControl } from './crop/CropInsetControl';
 import { useCropEdges } from './crop/useCropEdges';
 import { pickWithPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
+import { brushLook } from './look/penShapeMath';
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -108,7 +109,9 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
             paintPen
               ? {
                   color: art.penColor,
-                  size: art.eraser ? art.eraserSize : art.penSize,
+                  size: art.eraser ? art.eraserSize : brushLook(art.penBrush, art.penSize).width,
+                  opacity: art.eraser ? 1 : brushLook(art.penBrush, art.penSize).opacity,
+                  shape: art.eraser ? 'free' : art.penShape,
                   onStroke: art.addStroke,
                   onErase: art.eraser ? art.eraseWith : null,
                 }

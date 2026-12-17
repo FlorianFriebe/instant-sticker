@@ -221,6 +221,8 @@ export interface PaintStroke {
   color: string;
   width: number;
   points: number[];
+  /** "Marker" (#278): 0..1, the whole line drawn see-through. Missing = 1. */
+  opacity?: number;
 }
 
 export interface FrameCutoutOptions {

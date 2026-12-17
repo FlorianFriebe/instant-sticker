@@ -6,6 +6,7 @@ import type { LookTab } from './LookTools';
 import type { LayerTab } from '../text/LayerTools';
 import { strokeSelectionAfterRemove } from '../text/elementList';
 import { eraseArea, strokesHitBy, type EraserMode } from './eraseMath';
+import type { PenBrush, PenShape } from './penShapeMath';
 
 /** State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out. */
 export function useLookAndPaint(restored?: EditorDraftSettings) {
@@ -23,6 +24,9 @@ export function useLookAndPaint(restored?: EditorDraftSettings) {
   const [eraser, setEraser] = useState<EraserMode | null>(null);
   /** Eraser width in dp on screen (the same "Dicke" ruler sets it while erasing). */
   const [eraserSize, setEraserSize] = useState(PEN_RULER.reset * 2);
+  /** S6 (#278): pen or marker, and freehand or a circle / rectangle for the next lines. */
+  const [penBrush, setPenBrush] = useState<PenBrush>('pen');
+  const [penShape, setPenShape] = useState<PenShape>('free');
   /** "Freistellen" on a video or GIF: every frame is cut out when saving. */
   const [frameCutout, setFrameCutout] = useState(restored?.frameCutout ?? false);
   const [frameCutoutOptions, setFrameCutoutOptions] = useState<FrameCutoutOptions>(
@@ -72,6 +76,18 @@ export function useLookAndPaint(restored?: EditorDraftSettings) {
     },
     eraser,
     setEraser,
+    penBrush,
+    /** Picking a brush draws again. */
+    setPenBrush: (b: PenBrush) => {
+      setPenBrush(b);
+      setEraser(null);
+    },
+    penShape,
+    /** Tap a shape, tap it again for freehand; either way the pen draws again. */
+    togglePenShape: (shape: Exclude<PenShape, 'free'>) => {
+      setPenShape((cur) => (cur === shape ? 'free' : shape));
+      setEraser(null);
+    },
     eraserSize,
     setEraserSize,
     /** One eraser stroke; `aspect` = width / height of the picture. */
