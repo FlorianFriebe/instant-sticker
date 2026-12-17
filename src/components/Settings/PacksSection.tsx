@@ -15,11 +15,9 @@ interface PacksSectionProps {
   visible: boolean;
   /** Packs were restored from a backup: reload the pack list. */
   onPacksRestored: () => void;
-  /** Which page: "Sichern und Wiederherstellen" or "Speicherplatz". */
-  part: 'backup' | 'storage';
 }
 
-export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRestored, part }) => {
+export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRestored }) => {
   const { colors } = useTheme();
   const iconColor = colors.textPrimary;
   const backup = usePackBackup(onPacksRestored);
@@ -34,8 +32,7 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
         (storage.freed !== null ? ` ${formatBytes(storage.freed)} frei gemacht.` : ' Tippen leert den Zwischenspeicher, deine Packs bleiben.')
       : 'Wird gemessen …';
 
-  if (part === 'storage') {
-    return (
+  const storageSection = (
       <SettingsSection label="SPEICHER">
         <SettingsRow
           icon={<HardDrives size={18} color={iconColor} weight="bold" />}
@@ -45,13 +42,11 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
           onPress={storage.clearing || !storage.usage ? undefined : () => void storage.clear()}
         />
       </SettingsSection>
-    );
-  }
+  );
 
   return (
+    <>
     <SettingsSection label="PACKS">
-      <PublisherNameRow key={publisher.name ?? ''} name={publisher.name} onSave={publisher.save} />
-      <SettingsDivider />
       <SettingsRow
         icon={<CloudArrowUp size={18} color={iconColor} weight="bold" />}
         title="Alle Packs sichern"
@@ -84,5 +79,10 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
         />
       )}
     </SettingsSection>
+    {storageSection}
+    <SettingsSection label="HERAUSGEBER">
+      <PublisherNameRow key={publisher.name ?? ''} name={publisher.name} onSave={publisher.save} />
+    </SettingsSection>
+    </>
   );
 };

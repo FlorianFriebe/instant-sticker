@@ -22,6 +22,7 @@ import { CatchSection } from './CatchSection';
 import { DesignSection } from './DesignSection';
 import { EditorSection } from './EditorSection';
 import { HelpSection } from './HelpSection';
+import { ShortcutTips } from './ShortcutTips';
 import { PacksSection } from './PacksSection';
 import { DrivePage } from './DrivePage';
 import { MagnetCard } from './MagnetCard';
@@ -116,23 +117,27 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         );
       case 'editor':
         return <EditorSection />;
-      case 'drive':
-        return <DrivePage visible={visible} sync={driveSync} />;
-      case 'backup':
-      case 'storage':
-        return <PacksSection visible={visible} onPacksRestored={onPacksRestored} part={p} />;
+      case 'packs':
+        return (
+          <>
+            <DrivePage visible={visible} sync={driveSync} />
+            <PacksSection visible={visible} onPacksRestored={onPacksRestored} />
+          </>
+        );
+      case 'tips':
+        return <ShortcutTips />;
       case 'look':
         return <DesignSection />;
       case 'help':
         return (
           <>
-            <HelpSection visible={visible} onReplayOnboarding={onReplayOnboarding} />
             <AboutSection
               visible={visible}
               onShowWhatsNew={onShowWhatsNew}
               updateCheck={updateCheck}
               onCheckUpdate={onCheckUpdate}
             />
+            <HelpSection visible={visible} onReplayOnboarding={onReplayOnboarding} />
           </>
         );
     }

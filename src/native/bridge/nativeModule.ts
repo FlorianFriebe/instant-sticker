@@ -121,6 +121,7 @@ export interface NativeWaStickerModuleType {
   loadStickerProject(packId: string, fileName: string): Promise<string | null>;
   discardEditorDraft(id: string): Promise<void>;
   setAppearanceMode(mode: AppearanceMode): Promise<boolean>;
+  getManufacturer(): Promise<string>;
   getAppVersion(): Promise<AppVersion>;
   getScreenshotApps(): Promise<string[]>;
   getLaunchableApps(): Promise<InstalledApp[]>;

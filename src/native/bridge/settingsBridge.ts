@@ -106,6 +106,10 @@ export const settingsBridge = {
     return NativeWaSticker.getLaunchableApps();
   },
 
+  async getManufacturer(): Promise<string> {
+    return NativeWaSticker?.getManufacturer() ?? "";
+  },
+
   /** Installed version; null outside Android. */
   async getAppVersion(): Promise<AppVersion | null> {
     if (!NativeWaSticker) return null;

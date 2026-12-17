@@ -44,6 +44,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   getOverlaySettings: () => P({ autoOpenEnabled: true }), updateOverlaySettings: () => P(true),
   getAppearanceMode: () => P(q.get('theme') ?? 'light'), setAppearanceMode: () => P(true),
   saveEditorDraft: () => P(undefined), loadEditorDraft: () => P(null),
+  getManufacturer: () => P("Samsung"),
   getAppVersion: () => P({ name: q.get('update') === '1' ? '2.1.140' : '2.1.203', code: q.get('update') === '1' ? 140 : 203, fromStore: false }),
   getScreenshotApps: () => P(['WhatsApp', 'Instagram', 'TikTok']),
   getLaunchableApps: () => P([{ label: 'WhatsApp', packageName: 'com.whatsapp', iconUri: null }]),

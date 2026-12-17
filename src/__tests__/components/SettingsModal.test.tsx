@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SettingsModal } from '../../components/Settings';
 import { ThemeProvider } from '../../ThemeContext';
+import { WaStickerBridge } from '../../native/waSticker';
 import type { OverlaySettings } from '../../types';
 
 async function setup(settings: OverlaySettings = { autoOpenEnabled: false }, connect = async () => {}) {
@@ -57,10 +58,24 @@ describe('SettingsModal', () => {
     const order = ['STICKER ERSTELLEN', 'PACKS UND SICHERUNG', 'APP'];
     const labels = screen.getAllByText(/^[A-ZÄÖÜ -]+$/).map((n) => n.props.children as string);
     expect(labels.filter((l) => order.includes(l))).toEqual(order);
-    for (const row of ['Sticker-Magnet', 'Mein Stil', 'Editor', 'Google Drive', 'Speicherplatz', 'Hilfe und Info']) {
+    for (const row of ['Sticker-Magnet', 'Mein Stil', 'Editor', 'Packs und Sicherung', 'Hilfe und Info']) {
       expect(screen.getAllByText(row).length).toBeGreaterThan(0);
     }
     expect(screen.getByLabelText('Magnet aus')).toBeTruthy();
+  });
+
+  it('shows the manufacturer tip and the other phone instructions', async () => {
+    const manufacturer = jest.spyOn(WaStickerBridge, 'getManufacturer').mockResolvedValue('samsung');
+    try {
+      await setup();
+      await fireEvent.press(await screen.findByText('Profi-Tipp für dein Samsung'));
+      expect(screen.getByText('Seitentaste 2× drücken')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Andere'));
+      expect(screen.getAllByText('Schnelles Tippen')).toHaveLength(2);
+      expect(screen.getByText('Kachel im Schnellstart')).toBeTruthy();
+    } finally {
+      manufacturer.mockRestore();
+    }
   });
 
   it('the Magnet tile switches the Sticker-Magnet', async () => {
@@ -71,8 +86,10 @@ describe('SettingsModal', () => {
 
   it('a row opens its page and "Zurück" comes back', async () => {
     const { onClose } = await setup();
-    await fireEvent.press(screen.getByText('Sichern und Wiederherstellen'));
+    await fireEvent.press(screen.getByText('Packs und Sicherung'));
     expect(screen.getByText('Alle Packs sichern')).toBeTruthy();
+    expect(screen.getByText('Speicherplatz')).toBeTruthy();
+    expect(screen.getByText('Mit Google Drive verbinden')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Zurück zu den Einstellungen'));
     expect(screen.getByText('STICKER ERSTELLEN')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
@@ -121,7 +138,7 @@ describe('SettingsModal', () => {
   it('the Drive page connects without waiting for the first sync', async () => {
     const connect = jest.fn(async () => {});
     await setup(undefined, connect);
-    await fireEvent.press(screen.getByText('Google Drive'));
+    await fireEvent.press(screen.getByText('Packs und Sicherung'));
     await fireEvent.press(screen.getByText('Mit Google Drive verbinden'));
     expect(connect).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Nur im WLAN')).toBeTruthy();
