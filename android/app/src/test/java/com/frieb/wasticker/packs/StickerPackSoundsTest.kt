@@ -1,0 +1,143 @@
+package com.frieb.wasticker.packs
+
+import android.content.Context
+import android.graphics.Bitmap
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** A sticker's sound is stored, swapped, removed and deleted with it; WhatsApp only gets valid sounds. */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class StickerPackSoundsTest {
+  private lateinit var context: Context
+  private val sounds = StickerSoundRulesTest()
+
+  @Before
+  fun setUp() {
+    context = RuntimeEnvironment.getApplication()
+    File(context.filesDir, "sticker_packs").deleteRecursively()
+  }
+
+  private fun addSticker(): StickerPackStore.AddedStickerOutcome {
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      return StickerPackStore.addEncodedSticker(context, byteArrayOf(1, 2, 3), preview, false, emptyList())
+    } finally {
+      preview.recycle()
+    }
+  }
+
+  private fun entry(
+    packId: String,
+    fileName: String,
+  ) = StickerPackStore.getPackById(context, packId)!!.stickers.first { it.fileName == fileName }
+
+  @Test
+  fun setsSwapsAndRemovesASound() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    val dir = StickerPackStore.packDir(context, packId)
+    val before = StickerPackStore.getPackById(context, packId)!!.imageDataVersion
+
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(3.0))
+    val first = entry(packId, added.entry.fileName).soundFile!!
+    assertTrue(first.endsWith(".opus"))
+    assertTrue(File(dir, first).isFile)
+    assertTrue(StickerPackStore.getPackById(context, packId)!!.imageDataVersion > before)
+    assertEquals(first, servableSoundName(null, dir, first))
+
+    Thread.sleep(2)
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.m4a(2.0), "m4a")
+    val second = entry(packId, added.entry.fileName).soundFile!!
+    assertTrue(second.endsWith(".m4a"))
+    assertFalse(File(dir, first).exists())
+
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, null)
+    assertNull(entry(packId, added.entry.fileName).soundFile)
+    assertFalse(File(dir, second).exists())
+  }
+
+  @Test
+  fun refusesASoundWhatsAppWouldReject() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    assertThrows(IllegalArgumentException::class.java) {
+      StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(11.0))
+    }
+    assertNull(entry(packId, added.entry.fileName).soundFile)
+    val dir = StickerPackStore.packDir(context, packId)
+    assertTrue(dir.list()!!.none { it.endsWith(".opus") })
+  }
+
+  @Test
+  fun deletingTheStickerDeletesItsSound() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(1.0))
+    val sound = entry(packId, added.entry.fileName).soundFile!!
+    StickerPackStore.deleteSticker(context, packId, added.entry.fileName, toTrash = false)
+    assertFalse(File(StickerPackStore.packDir(context, packId), sound).exists())
+  }
+
+  @Test
+  fun vanishedOrBrokenSoundIsNotServed() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    val dir = StickerPackStore.packDir(context, packId)
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(1.0))
+    val sound = entry(packId, added.entry.fileName).soundFile!!
+
+    File(dir, sound).writeBytes(byteArrayOf(9, 9, 9))
+    File(dir, sound).setLastModified(System.currentTimeMillis() + 5_000)
+    assertEquals("", servableSoundName(null, dir, sound))
+
+    File(dir, sound).delete()
+    assertEquals("", servableSoundName(null, dir, sound))
+    // The next load repairs the index: the sticker stays, without sound.
+    assertNull(entry(packId, added.entry.fileName).soundFile)
+  }
+
+  @Test
+  fun indexKeepsSoundAndReadsOldEntries() {
+    val pack =
+      StickerPackStore.PackRecord(
+        identifier = "p",
+        name = "P",
+        publisher = "x",
+        trayImageFile = "tray.png",
+        animated = false,
+        imageDataVersion = 1L,
+        addedToWhatsApp = false,
+        stickers =
+        mutableListOf(
+          StickerPackStore.StickerEntry("a.webp", listOf("😀"), false, 3L, 1L, soundFile = "a_s1.opus"),
+          StickerPackStore.StickerEntry("b.webp", listOf("😀"), false, 3L, 1L),
+        ),
+      )
+    val text = PackIndexJson.serialize(listOf(pack))
+    assertFalse(text.contains("\"soundFile\": null"))
+    val back = PackIndexJson.parse(text).single()
+    assertEquals("a_s1.opus", back.stickers[0].soundFile)
+    assertNull(back.stickers[1].soundFile)
+
+    val old = """{"packs":[{"identifier":"p","name":"P","stickers":[{"fileName":"a.webp","emojis":["😀"]}]}]}"""
+    assertNull(PackIndexJson.parse(old).single().stickers.single().soundFile)
+  }
+
+  @Test
+  fun soundNameBelongsToItsSticker() {
+    assertEquals("st_1_2_s5.opus", soundFileNameFor("st_1_2.webp", "OPUS", 5L))
+  }
+}

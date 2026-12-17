@@ -74,6 +74,7 @@ fun StickerPackStore.addEncodedSticker(
   val stickerFile = File.createTempFile("st_${now}_", ".webp", dir)
   val fileName = stickerFile.name
   var obsolete: File? = null
+  var obsoleteSound: File? = null
   var discardCompanion: (() -> Unit)? = null
   val newEntry: StickerEntry
   try {
@@ -99,6 +100,7 @@ fun StickerPackStore.addEncodedSticker(
     if (replaceIdx >= 0) {
       val removed = targetPack.stickers.removeAt(replaceIdx)
       obsolete = File(dir, removed.fileName)
+      obsoleteSound = removed.soundFile?.let { File(dir, it) }
       targetPack.stickers.add(replaceIdx, newEntry)
     } else if (placeholderIdx >= 0) {
       val removed = targetPack.stickers.removeAt(placeholderIdx)
@@ -125,6 +127,7 @@ fun StickerPackStore.addEncodedSticker(
     throw e
   }
   obsolete?.delete()
+  obsoleteSound?.delete()
   notifyProviderChanged(context, targetPack.identifier)
 
   return@synchronized AddedStickerOutcome(
@@ -214,6 +217,8 @@ fun StickerPackStore.deleteSticker(
       savePacks(context, packs)
     }
     file.delete()
+    // The trash keeps the picture only; restoring with sound comes with #352.
+    removed.soundFile?.let { File(dir, it).delete() }
     notifyProviderChanged(context, pack.identifier)
   }
   return@synchronized packs

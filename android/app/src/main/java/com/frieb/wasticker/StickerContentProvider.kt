@@ -11,6 +11,8 @@ import android.os.ParcelFileDescriptor
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.packs.PackPublisher
 import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.StickerSoundRules
+import com.frieb.wasticker.packs.servableSoundName
 import java.io.File
 import java.io.FileNotFoundException
 
@@ -50,6 +52,9 @@ class StickerContentProvider : ContentProvider() {
     const val STICKER_FILE_NAME_IN_QUERY = "sticker_file_name"
     const val STICKER_FILE_EMOJI_IN_QUERY = "sticker_emoji"
     const val STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY = "sticker_accessibility_text"
+
+    /** Optional sound per sticker (WhatsApp 2.26.48.10+; older versions ignore it). Empty = none. */
+    const val STICKER_SOUND_FILE_NAME_IN_QUERY = "sticker_sound_file_name"
   }
 
   private val uriMatcher = UriMatcher(UriMatcher.NO_MATCH)
@@ -141,16 +146,19 @@ class StickerContentProvider : ContentProvider() {
     val columns = arrayOf(
       STICKER_FILE_NAME_IN_QUERY,
       STICKER_FILE_EMOJI_IN_QUERY,
-      STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY
+      STICKER_FILE_ACCESSIBILITY_TEXT_IN_QUERY,
+      STICKER_SOUND_FILE_NAME_IN_QUERY
     )
     val cursor = MatrixCursor(columns)
     if (pack != null) {
+      val dir = context?.let { StickerPackStore.packDir(it, pack.identifier) }
       for (s in pack.stickers) {
         cursor.addRow(
           arrayOf<Any>(
             s.fileName,
             s.emojis.joinToString(","),
-            ""
+            "",
+            dir?.let { servableSoundName(context, it, s.soundFile) } ?: ""
           )
         )
       }
@@ -189,7 +197,7 @@ class StickerContentProvider : ContentProvider() {
       STICKERS_CODE -> "vnd.android.cursor.dir/vnd.$AUTHORITY.$STICKERS"
       STICKERS_ASSET_CODE -> {
         val last = uri.lastPathSegment?.lowercase() ?: ""
-        if (last.endsWith(".png")) "image/png" else "image/webp"
+        StickerSoundRules.mimeType(last) ?: if (last.endsWith(".png")) "image/png" else "image/webp"
       }
       else -> throw IllegalArgumentException("Unbekannte URI: $uri")
     }

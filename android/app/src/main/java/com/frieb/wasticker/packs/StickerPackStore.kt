@@ -34,7 +34,9 @@ object StickerPackStore {
     val emojis: List<String>,
     val isPlaceholder: Boolean,
     val sizeBytes: Long,
-    val createdAt: Long
+    val createdAt: Long,
+    /** Sound file in the pack folder (.opus or .m4a) that WhatsApp plays with this sticker; null = none. */
+    val soundFile: String? = null
   )
 
   data class PackRecord(
@@ -328,6 +330,15 @@ object StickerPackStore {
 
     // Remove entries whose files vanished
     if (pack.stickers.removeAll { !File(dir, it.fileName).exists() }) changed = true
+
+    // Forget sounds whose files vanished (the sticker stays, without sound)
+    for ((i, entry) in pack.stickers.withIndex()) {
+      val sound = entry.soundFile ?: continue
+      if (File(dir, sound).exists()) continue
+      pack.stickers[i] = entry.copy(soundFile = null)
+      pack.imageDataVersion += 1L
+      changed = true
+    }
 
     // Placeholders from before the calm picture (numbered "#1", "#2") are drawn again once.
     for ((i, entry) in pack.stickers.withIndex()) {
