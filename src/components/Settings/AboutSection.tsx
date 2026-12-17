@@ -53,19 +53,19 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ visible, onShowWhats
       />
       <SettingsDivider />
       <SettingsRow
-        icon={<Sparkle size={18} color={iconColor} weight="bold" />}
-        title="Neuigkeiten"
-        subtitle="Was zuletzt dazugekommen ist."
-        right={chevron}
-        onPress={onShowWhatsNew}
-      />
-      <SettingsDivider />
-      <SettingsRow
         icon={<ArrowCircleUp size={18} color={iconColor} weight="bold" />}
         title="Nach Update suchen"
         subtitle={updateCheck ? CHECK_TEXT[updateCheck] : 'Schaut auf GitHub nach einer neuen Version.'}
         right={checking ? <ActivityIndicator size="small" color={colors.accent} /> : chevron}
         onPress={checking ? undefined : onCheckUpdate}
+      />
+      <SettingsDivider />
+      <SettingsRow
+        icon={<Sparkle size={18} color={iconColor} weight="bold" />}
+        title="Neuigkeiten"
+        subtitle="Was zuletzt dazugekommen ist."
+        right={chevron}
+        onPress={onShowWhatsNew}
       />
     </SettingsSection>
   );

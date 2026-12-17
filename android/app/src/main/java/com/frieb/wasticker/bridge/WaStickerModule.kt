@@ -734,6 +734,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** Phone manufacturer for shortcut instructions. */
+  @ReactMethod
+  fun getManufacturer(promise: Promise) = promise.resolve(android.os.Build.MANUFACTURER)
+
   /** Installed version name/code and whether the Play Store installed the app ("Update laden" hint). */
   @ReactMethod
   fun getAppVersion(promise: Promise) {

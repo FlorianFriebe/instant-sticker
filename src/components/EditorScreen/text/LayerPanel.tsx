@@ -40,6 +40,17 @@ export function LayerPanel({ s }: LayerPanelProps) {
     texts.addEmoji(e);
     emojis.remember(e);
   };
+  const selectedShape = texts.texts.find((t) => t.id === texts.selectedId)?.line;
+  const shapeColor = selectedShape?.shape ? selectedShape.color : art.penColor;
+  const shapeSize = selectedShape?.shape ? Math.round(selectedShape.width * 512) : art.penSize;
+  const changeColor = (hex: string) => {
+    art.setPenColor(hex);
+    if (selectedShape?.shape) s.lines.updateSelected({ color: hex });
+  };
+  const changeSize = (size: number) => {
+    art.setPenSize(size);
+    if (selectedShape?.shape) s.lines.updateSelected({ width: size / 512 });
+  };
   const drawWith = (hex: string) => {
     art.setPenColor(hex);
     art.setEraser(null);
@@ -98,6 +109,7 @@ export function LayerPanel({ s }: LayerPanelProps) {
             elements={elements}
             selectedId={texts.selectedId}
             onSelect={select}
+            onDeselect={() => texts.select(null)}
             onRemove={remove}
             onReorder={(id, index) => {
               s.history.checkpoint();
@@ -126,10 +138,10 @@ export function LayerPanel({ s }: LayerPanelProps) {
       }
       pen={
         <PenTools
-          penColor={art.penColor}
-          onSelectPenColor={art.setPenColor}
-          penSize={art.penSize}
-          onChangePenSize={art.setPenSize}
+          penColor={shapeColor}
+          onSelectPenColor={changeColor}
+          penSize={shapeSize}
+          onChangePenSize={changeSize}
           eraser={art.eraser}
           onSelectEraser={art.setEraser}
           eraserSize={art.eraserSize}
@@ -182,10 +194,10 @@ export function LayerPanel({ s }: LayerPanelProps) {
           ),
           pen: (
             <PenMini
-              size={art.penSize}
-              onChangeSize={art.setPenSize}
-              color={art.penColor}
-              onSelectColor={drawWith}
+              size={shapeSize}
+              onChangeSize={changeSize}
+              color={shapeColor}
+              onSelectColor={(hex) => { changeColor(hex); drawWith(hex); }}
               recentColors={s.recentColors}
               onRememberColor={s.rememberColor}
             />

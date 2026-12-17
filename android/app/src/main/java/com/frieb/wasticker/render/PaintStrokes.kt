@@ -14,13 +14,26 @@ import kotlin.math.sqrt
  * [width] is normalized to the image's long side. [opacity] 0..1 draws the whole line
  * see-through ("Marker", #278).
  */
-data class PaintStroke(val color: Int, val width: Float, val points: FloatArray, val opacity: Float = 1f)
+data class PaintStroke(
+  val color: Int,
+  val width: Float,
+  val points: FloatArray,
+  val opacity: Float = 1f,
+  val smooth: Boolean = false
+)
 
 /**
  * A drawn line as a layer (#307): [points] are x,y pairs relative to the layer's box as drawn
  * (its `stretch`), [width] is a share of the crop's long side at that size.
  */
-data class LineShape(val color: Int, val width: Float, val points: FloatArray, val opacity: Float = 1f)
+data class LineShape(
+  val color: Int,
+  val width: Float,
+  val points: FloatArray,
+  val opacity: Float = 1f,
+  val smooth: Boolean = false,
+  val shape: String? = null
+)
 
 /** Draws "Malen" lines onto the sticker the way the editor shows them. */
 object PaintStrokes {
@@ -56,7 +69,7 @@ object PaintStrokes {
     rotation: Float = 0f,
     alpha: Float = 1f,
   ) {
-    if (line.points.size < 2 || alpha <= 0f) return
+    if ((line.points.size < 2 && line.shape == null) || alpha <= 0f) return
     val box = item.box.clamped()
     val cx = rect.left + rect.width() * box.x
     val cy = rect.top + rect.height() * box.y
@@ -68,22 +81,32 @@ object PaintStrokes {
       strokeCap = Paint.Cap.ROUND
       strokeJoin = Paint.Join.ROUND
       color = strokeColor(line.color, line.opacity * alpha)
-      strokeWidth = layerLineWidth(line.width, rect.width(), rect.height(), stretch.w, stretch.h)
+      strokeWidth =
+        if (line.shape !=
+          null
+        ) {
+          line.width * maxOf(rect.width(), rect.height())
+        } else {
+          layerLineWidth(line.width, rect.width(), rect.height(), stretch.w, stretch.h)
+        }
+      if (line.shape == "rect") strokeJoin = Paint.Join.MITER
     }
     val path = Path()
-    var i = 0
-    while (i + 1 < line.points.size) {
-      val u = if (item.flipX) 1f - line.points[i] else line.points[i]
-      val v = if (item.flipY) 1f - line.points[i + 1] else line.points[i + 1]
-      val x = cx + (u - 0.5f) * bw
-      val y = cy + (v - 0.5f) * bh
-      if (i == 0) {
-        path.moveTo(x, y)
-        if (line.points.size == 2) path.lineTo(x + DOT_LENGTH, y)
-      } else {
-        path.lineTo(x, y)
+    val bounds = RectF(cx - bw / 2, cy - bh / 2, cx + bw / 2, cy + bh / 2)
+    when (line.shape) {
+      "rect" -> path.addRect(bounds, Path.Direction.CW)
+      "circle" -> path.addOval(bounds, Path.Direction.CW)
+      else -> {
+        val points = FloatArray(line.points.size) { i ->
+          val v = line.points[i]
+          if (i % 2 == 0) {
+            cx + ((if (item.flipX) 1f - v else v) - 0.5f) * bw
+          } else {
+            cy + ((if (item.flipY) 1f - v else v) - 0.5f) * bh
+          }
+        }
+        appendPoints(path, points, line.smooth)
       }
-      i += 2
     }
     val save = canvas.save()
     canvas.rotate(item.rotation + rotation, cx, cy)
@@ -95,6 +118,22 @@ object PaintStrokes {
   /** Width of a line layer in px: share of the long side, grown with the box (geometric mean). */
   fun layerLineWidth(width: Float, rectW: Float, rectH: Float, scaleW: Float, scaleH: Float): Float =
     width * maxOf(rectW, rectH) * sqrt((scaleW * scaleH).coerceAtLeast(1e-6f))
+
+  private fun appendPoints(path: Path, points: FloatArray, smooth: Boolean) {
+    if (points.size < 2) return
+    path.moveTo(points[0], points[1])
+    if (points.size == 2) path.lineTo(points[0] + DOT_LENGTH, points[1])
+    var i = 2
+    while (i + 1 < points.size) {
+      if (smooth && i + 3 < points.size) {
+        val midpoint = strokeMidpoint(points, i)
+        path.quadTo(points[i], points[i + 1], midpoint.first, midpoint.second)
+      } else {
+        path.lineTo(points[i], points[i + 1])
+      }
+      i += 2
+    }
+  }
 
   fun draw(
     canvas: Canvas,
@@ -115,20 +154,19 @@ object PaintStrokes {
       paint.color = strokeColor(s.color, s.opacity)
       paint.strokeWidth = strokeWidth(s.width, srcW, srcH, src.width(), dst.width())
       val path = Path()
-      var i = 0
-      while (i + 1 < s.points.size) {
-        val x = mapCoord(s.points[i], srcW, src.left, src.right, dst.left, dst.width())
-        val y = mapCoord(s.points[i + 1], srcH, src.top, src.bottom, dst.top, dst.height())
-        if (i == 0) {
-          path.moveTo(x, y)
-          // A tap (one point) is drawn as a dot.
-          if (s.points.size == 2) path.lineTo(x + DOT_LENGTH, y)
+      val points = FloatArray(s.points.size) { i ->
+        if (i % 2 == 0) {
+          mapCoord(s.points[i], srcW, src.left, src.right, dst.left, dst.width())
         } else {
-          path.lineTo(x, y)
+          mapCoord(s.points[i], srcH, src.top, src.bottom, dst.top, dst.height())
         }
-        i += 2
       }
+      appendPoints(path, points, s.smooth)
       canvas.drawPath(path, paint)
     }
   }
 }
+
+/** Midpoint of successive curve controls, matching the editor's smoothPath. */
+internal fun strokeMidpoint(points: FloatArray, index: Int): Pair<Float, Float> =
+  (points[index] + points[index + 2]) / 2 to (points[index + 1] + points[index + 3]) / 2

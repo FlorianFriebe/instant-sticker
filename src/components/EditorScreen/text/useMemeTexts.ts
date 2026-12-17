@@ -127,6 +127,7 @@ export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
     if (editingId) finishEditing();
     const item = build(nextId());
     setTexts((prev) => [...prev, item]);
+    setSelectedId(item.line?.shape ? item.id : null);
   };
 
   /** Eraser and "Alles löschen": a new list of layers; `newId` gives ids for line pieces. */

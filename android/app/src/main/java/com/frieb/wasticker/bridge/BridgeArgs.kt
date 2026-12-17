@@ -88,12 +88,15 @@ internal fun ReadableMap.lineShape(): LineShape? {
   if (!hasKey("line") || isNull("line")) return null
   val m = getMap("line") ?: return null
   val pts = m.getArray("points") ?: return null
-  if (pts.size() < 2) return null
+  val shape = m.optString("shape")?.takeIf { it == "rect" || it == "circle" }
+  if (pts.size() < 2 && shape == null) return null
   return LineShape(
     color = StickerColors.parseHex(m.optString("color"), Color.WHITE),
     width = m.optFloat("width", 0.02f),
     points = FloatArray(pts.size()) { pts.getDouble(it).toFloat() },
-    opacity = m.optFloat("opacity", 1f).coerceIn(0f, 1f)
+    opacity = m.optFloat("opacity", 1f).coerceIn(0f, 1f),
+    smooth = m.optBool("smooth", false),
+    shape = shape
   )
 }
 
@@ -186,7 +189,8 @@ internal fun ReadableMap.paintStrokes(): List<PaintStroke> {
       color = StickerColors.parseHex(m.optString("color"), Color.WHITE),
       width = m.getDouble("width").toFloat(),
       points = FloatArray(pts.size()) { pts.getDouble(it).toFloat() },
-      opacity = m.optFloat("opacity", 1f)
+      opacity = m.optFloat("opacity", 1f),
+      smooth = m.optBool("smooth", false)
     )
   }
 }

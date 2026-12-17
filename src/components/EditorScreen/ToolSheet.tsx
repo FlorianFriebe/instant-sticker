@@ -18,6 +18,7 @@ interface ToolSheetProps {
   modes: EditorMode[];
   /** Text / Stift / Sticker shown on the "Text" tab (see `ModeBar`). */
   layerTab?: LayerTab;
+  cropPage?: number;
   collapsed: boolean;
   onToggle: () => void;
   onExpand: () => void;
@@ -43,6 +44,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
   onSelectMode,
   modes,
   layerTab,
+  cropPage,
   collapsed,
   onToggle,
   onExpand,
@@ -115,6 +117,7 @@ export const ToolSheet: React.FC<ToolSheetProps> = ({
             }}
             modes={modes}
             layerTab={layerTab}
+            cropPage={cropPage}
           />
         </View>
       </GestureDetector>

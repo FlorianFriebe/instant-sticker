@@ -30,6 +30,14 @@ describe('strokeToLayer', () => {
     expect(l.line.points[0]).toBeCloseTo(0.01 / 0.62);
   });
 
+  it('keeps true shape widths constant and legacy strokes scalable', () => {
+    const shape = strokeToLayer({ ...stroke, shape: "rect", points: [0.2, 0.2, 0.8, 0.8] }, crop, src, "r", LINE_STYLE);
+    expect(shape.line.shape).toBe("rect");
+    expect(shape.line.points).toEqual([]);
+    const large = { ...shape, box: { ...shape.box, w: shape.box.w * 2, h: shape.box.h * 2 } };
+    expect(lineWidthPx(large, 100, 100)).toBeCloseTo(lineWidthPx(shape, 100, 100));
+  });
+
   it('goes back onto the picture unchanged', () => {
     const l = strokeToLayer(stroke, crop, src, 'a', LINE_STYLE);
     const back = layerToStroke(l, crop, src);

@@ -2,7 +2,7 @@
  * Height budget of the editor tool tabs: which rows each tab stacks, so a test can check
  * that every tab fills the fixed `EditorLayout.toolsHeight` exactly on the `ToolGrid` (#272).
  */
-import { Control, LayerLayout, StickerGridLayout, ToolGrid } from '../../theme';
+import { Control, LayerLayout, StickerGridLayout, ToolGrid, WideControl, WideEditor, Space } from '../../theme';
 
 /** One tab as it shows when opened: the heights of its rows from top to bottom. */
 export interface ToolStack {
@@ -32,6 +32,15 @@ const CUTOUT_BODY_STACK: ToolStack = {
   rows: [ToolGrid.headHeight, ToolGrid.bodyHeight],
   gap: Control.rowGap,
 };
+/** Ablauf shares its row in the ratio 2 : 2 : 2 : 6 on the twelve-column grid. */
+export const PLAYBACK_GRID_SPANS = [2, 2, 2, 6] as const;
+
+/** All tablet cards use the same head and four rows with the same gaps. */
+export const WIDE_CARD_STACK: ToolStack = {
+  rows: [WideEditor.cardHeight - 4 * (WideControl.height + WideControl.rowGap) - 2 * Space.md, ...Array.from({ length: 4 }, () => WideControl.height)],
+  gap: WideControl.rowGap,
+};
+
 const TRIM_STACK: ToolStack = {
   rows: [ToolGrid.threeRows, ToolGrid.headHeight, row],
   gap: Control.rowGap,

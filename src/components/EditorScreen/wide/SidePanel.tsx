@@ -7,7 +7,7 @@
  * panel to the other side.
  */
 import React, { useEffect, useRef } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { HandSide } from '../../../app/handSide';
@@ -28,8 +28,6 @@ interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   onDone: () => void;
   /** The children fill the column (Mein Stil), instead of growing from the bottom. */
   fill?: boolean;
-  /** The tab lays out its own height in the column (Text / Stift / Sticker), nothing scrolls around it. */
-  own?: boolean;
   children: React.ReactNode;
 }
 
@@ -40,7 +38,6 @@ export function SidePanel({
   onSwitchSide,
   onDone,
   fill = false,
-  own = false,
   children,
   ...rail
 }: SidePanelProps) {
@@ -90,15 +87,8 @@ export function SidePanel({
     <View style={[styles.column, pad, { backgroundColor: colors.sheet }]}>
       {fill ? (
         <View style={styles.fill}>{children}</View>
-      ) : own ? (
-        <View style={styles.fill}>{tools}</View>
       ) : (
-        // Settings grow from the bottom. Only when a tab is taller than the column (low window,
-        // e.g. split screen, or big system font) does it scroll instead of overlapping or cutting off.
-        // eslint-disable-next-line sheets/sheet-no-scroll
-        <ScrollView style={styles.fill} contentContainerStyle={styles.scrollContent} bounces={false}>
-          {tools}
-        </ScrollView>
+        <View style={styles.fill}>{tools}</View>
       )}
       <PressableScale
         onPress={onDone}
@@ -147,7 +137,6 @@ const styles = StyleSheet.create({
   column: { width: WideEditor.columnWidth, paddingHorizontal: Space.lg, gap: Space.md },
   railWrap: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
   fill: { flex: 1 },
-  scrollContent: { flexGrow: 1, justifyContent: 'flex-end' },
   // Fills the column: tabs of their own height sit at the bottom, Text / Stift / Sticker fills it all.
   tools: { flexGrow: 1, justifyContent: 'flex-end', gap: WideControl.rowGap },
   done: { height: 52, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },

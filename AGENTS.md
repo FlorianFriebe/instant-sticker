@@ -108,6 +108,7 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   scrollt darin. `ToolSheet` setzt `height`, nie `minHeight` (Test `ToolSheet.test.tsx`).
   Darin gilt das Raster `ToolGrid` (Kopfreihe 40, 4 Reihen à 34, 10 Abstand, unten 12, 12 Spalten); `toolBudget.ts`
   führt jeden Tab, und wer auf dem Raster steht, füllt die Höhe genau (Regeln in `docs/Design-Regeln.md` Punkt 5).
+  Auf Tablets gelten dieselben Einstellungen in gleich hohen Karten (vier Reihen à 44 dp, Seitenwechsel).
 - **Einheiten:** Kontur und Textkontur in px auf dem 512-px-Sticker (Kotlin rechnet um), Rundung in %
   der kürzeren Seite. Format ist `'free'` oder ein Verhältnis `'B:H'` (`AspectLock`). Alles, was nicht in den
   Sticker kommt (auch die abgerundeten Ecken), ist auf der Arbeitsfläche abgedunkelt (`CropMasks`); mit welcher Rundung
@@ -181,7 +182,8 @@ Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
   [Design-Engineering.md](docs/Design-Engineering.md). Für Android gelten die
   [Design-Regeln](docs/Design-Regeln.md) vor den Upstream-Beispielen.
 - **Skills** (`.claude/skills/`, gespiegelt nach `.agents/skills/`): `neue-native-funktion`, `editor-werkzeug`,
-  `pr-fertig-machen`. Bei passenden Aufgaben laden.
+  `pr-fertig-machen`, `design-runde`, `issue-schreiben`, `feinschliff-pruefen`, `tempo-messen`. Bei passenden Aufgaben laden.
+- Offizielle Expo- und Callstack-Skills ergänzen die Arbeit an nativen Modulen, Animation, UI und Geräteprüfungen. Herkunft und Version stehen in [Design-Engineering.md](docs/Design-Engineering.md).
 - **Hooks** (`.claude/settings.json`, Skripte in `scripts/claude-hooks/`): ESLint nach jeder Datei-Änderung,
   Typecheck vor Ende eines Turns (nur wenn `.ts`/`.tsx` geändert), `npm ci` beim Start einer Cloud-Session.
 

@@ -4,9 +4,8 @@
  */
 import React from 'react';
 import { View } from 'react-native';
-import { syncSubtitle } from '../../app/driveSyncLogic';
 import type { DriveSync } from '../../app/useDriveSync';
-import { CaretRight, CloudCheck, Crop, HardDrives, Info, Package, Star, Sun } from '../../icons';
+import { CaretRight, Crop, Info, Package, Star, Sun } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Space } from '../../theme';
 import { useCornerStart } from '../EditorScreen/crop/cornerStart';
@@ -14,20 +13,22 @@ import { useAutoLoopSetting } from '../EditorScreen/trim/autoLoopSetting';
 import { useFangRules } from '../FangRules/useFangRules';
 import { SettingsRow } from '../SettingsRow';
 import { StickerFangIcon } from '../ui';
+import { ShortcutTipCard } from './ShortcutTips';
 import { QuickTiles } from './QuickTiles';
-import { useNow } from './DrivePage';
+import { useHapticsSetting } from '../../motion';
+import { useStorageUsage } from './useStorageUsage';
+import { formatBytes } from './settingsLogic';
 import { SettingsDivider, SettingsSection } from './SettingsSection';
-import { editorSummary, magnetSummary } from './settingsSummary';
+import { appearanceWord, editorSummary, magnetSummary } from './settingsSummary';
 
 /** The pages behind the rows of the start page. */
-export type SettingsPage = 'magnet' | 'editor' | 'drive' | 'backup' | 'storage' | 'look' | 'help';
+export type SettingsPage = 'magnet' | 'editor' | 'packs' | 'tips' | 'look' | 'help';
 
 export const PAGE_TITLES: Record<SettingsPage, string> = {
   magnet: 'Sticker-Magnet',
   editor: 'Editor',
-  drive: 'Google Drive',
-  backup: 'Sichern und Wiederherstellen',
-  storage: 'Speicherplatz',
+  packs: 'Packs und Sicherung',
+  tips: 'Schneller zum Sticker',
   look: 'Aussehen und Vibration',
   help: 'Hilfe und Info',
 };
@@ -43,11 +44,14 @@ interface SettingsHomeProps {
 }
 
 export function SettingsHome(p: SettingsHomeProps) {
-  const { colors } = useTheme();
+  const { colors, mode } = useTheme();
+  const [hapticsOn] = useHapticsSetting();
+  const { usage } = useStorageUsage(p.visible);
   const { rules } = useFangRules(p.visible);
   const [autoLoop] = useAutoLoopSetting();
   const [corner] = useCornerStart();
-  const now = useNow(p.visible, p.sync.lastSync);
+  const packs = [p.sync.enabled ? "Google Drive an" : "Google Drive aus", p.sync.packCount === 1 ? "1 Pack" : `${p.sync.packCount} Packs`];
+  if (usage) packs.push(`${formatBytes(usage.packsBytes + usage.cacheBytes)} belegt`);
   const ic = colors.textPrimary;
   const chevron = <CaretRight size={16} color={colors.textSecondary} weight="bold" />;
   const row = (page: SettingsPage, icon: React.ReactNode, subtitle: string) => (
@@ -66,10 +70,11 @@ export function SettingsHome(p: SettingsHomeProps) {
             return;
           }
           // Switching on needs Google's sign-in: show it on the Drive page.
-          p.onOpen('drive');
+          p.onOpen('packs');
           void p.sync.connect();
         }}
       />
+      <ShortcutTipCard onOpen={() => p.onOpen("tips")} />
       <SettingsSection label="STICKER ERSTELLEN">
         {row('magnet', <StickerFangIcon size={18} color={ic} variant="outline" />, magnetSummary(p.magnetOn, rules))}
         <SettingsDivider />
@@ -84,14 +89,10 @@ export function SettingsHome(p: SettingsHomeProps) {
         {row('editor', <Crop size={18} color={ic} weight="bold" />, editorSummary(corner, autoLoop))}
       </SettingsSection>
       <SettingsSection label="PACKS UND SICHERUNG">
-        {row('drive', <CloudCheck size={18} color={ic} weight="bold" />, syncSubtitle(p.sync, now))}
-        <SettingsDivider />
-        {row('backup', <Package size={18} color={ic} weight="bold" />, 'Dein Name, alle Packs als Datei')}
-        <SettingsDivider />
-        {row('storage', <HardDrives size={18} color={ic} weight="bold" />, 'Packs und Zwischenspeicher')}
+        {row('packs', <Package size={18} color={ic} weight="bold" />, packs.join(" · "))}
       </SettingsSection>
       <SettingsSection label="APP">
-        {row('look', <Sun size={18} color={ic} weight="bold" />, 'Hell, Dunkel oder wie das Handy')}
+        {row('look', <Sun size={18} color={ic} weight="bold" />, `${appearanceWord(mode)} · Vibration ${hapticsOn ? "an" : "aus"}`)}
         <SettingsDivider />
         {row('help', <Info size={18} color={ic} weight="bold" />, 'Anleitung, Neuigkeiten, Version')}
       </SettingsSection>

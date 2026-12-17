@@ -31,19 +31,19 @@ export const HelpSection: React.FC<HelpSectionProps> = ({ visible, onReplayOnboa
   return (
     <SettingsSection label="HILFE">
       <SettingsRow
-        icon={<HandWaving size={18} color={iconColor} weight="bold" />}
-        title="Einführung ansehen"
-        subtitle="Die Begrüßung mit Sticker-Magnet und Galerie noch einmal."
-        right={chevron}
-        onPress={onReplayOnboarding}
-      />
-      <SettingsDivider />
-      <SettingsRow
         icon={<BookOpen size={18} color={iconColor} weight="bold" />}
         title="Anleitung"
         subtitle="Alle Funktionen erklärt, im Wiki."
         right={external}
         onPress={() => open(WIKI_URL)}
+      />
+      <SettingsDivider />
+      <SettingsRow
+        icon={<HandWaving size={18} color={iconColor} weight="bold" />}
+        title="Einführung ansehen"
+        subtitle="Die Begrüßung mit Sticker-Magnet und Galerie noch einmal."
+        right={chevron}
+        onPress={onReplayOnboarding}
       />
       <SettingsDivider />
       <SettingsRow

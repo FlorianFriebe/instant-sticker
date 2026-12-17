@@ -65,6 +65,23 @@ class LineLayerTest {
   }
 
   @Test
+  fun rectangleWidthStaysEqualWhenScaled() {
+    val small = line(MemeTextBox(0.5f, 0.5f, 0.4f, 0.4f)).copy(
+      line = LineShape(Color.RED, 0.06f, floatArrayOf(), shape = "rect")
+    )
+    val large = small.copy(box = MemeTextBox(0.5f, 0.5f, 0.8f, 0.8f))
+    assertEquals(Color.RED, draw(small).getPixel(50, 30))
+    assertEquals(Color.RED, draw(large).getPixel(50, 10))
+    assertEquals(0, Color.alpha(draw(small).getPixel(50, 34)))
+    assertEquals(0, Color.alpha(draw(large).getPixel(50, 14)))
+  }
+
+  @Test
+  fun midpointMatchesEditorCurve() {
+    assertEquals(6f to 4f, strokeMidpoint(floatArrayOf(0f, 0f, 4f, 8f, 8f, 0f), 2))
+  }
+
+  @Test
   fun layerOrderDecidesWhatIsOnTop() {
     val blue = Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
     val picture = MemeTextItem("", MemeTextStyle(), MemeTextBox(0.5f, 0.5f, 0.3f, 0.3f), imageUri = "x", image = blue)

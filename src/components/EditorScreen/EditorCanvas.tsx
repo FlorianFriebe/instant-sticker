@@ -150,6 +150,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           selectedTextId={texts.selectedId}
           textEditing={s.mode === 'text' && art.layerTab !== 'pen'}
           onSelectText={texts.select}
+          onDeselectText={s.mode === 'text' ? () => texts.select(null) : undefined}
           onEditText={art.layerTab === 'text' ? texts.edit : texts.select}
           onChangeTextBox={texts.setBox}
           onToggleTextLock={texts.toggleLock}

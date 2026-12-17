@@ -21,3 +21,8 @@ zeigen kann, steht unter „Offen“.
 - Teilen bei wirklich vollem Speicher auf einem Gerät (der JVM-Test simuliert den Abbruch).
 - Ziehen von Stickern **aus** der App in einen Chat: würde mit dem langen Drücken für die Auswahl
   kollidieren und braucht einen eigenen Entwurf.
+
+
+## Schnell zum Sticker (#324)
+
+Die Einstellungen zeigen zum erkannten Hersteller passende Wege zum App-Start. Die Funktionen und Menüpfade hängen vom Modell und der Systemversion ab. Offizielle Hersteller-Hilfen: [Samsung Seitentaste](https://www.samsung.com/sg/support/mobile-devices/how-to-customise-the-side-button-with-new-features-on-your-galaxy-phone-and-tablet/), [RegiStar](https://galaxystore.samsung.com/detail/com.samsung.android.app.galaxyregistry), [Samsung Modi und Routinen](https://www.samsung.com/de/support/mobile-devices/modi-und-routinen/), [Google Pixel](https://support.google.com/pixelphone/answer/7443425), [Xiaomi](https://www.mi.com/global/support/faq/details/KA-728047/), [OnePlus Bildschirmgesten](https://service.oneplus.com/content/dam/support/user-manuals/en/OnePlus_Android_12_system_introduce_V1.0_20220525.pdf#page=61), [Motorola Schnellstart](https://en-apac.support.motorola.com/app/answers/detail/a_id/186835/).

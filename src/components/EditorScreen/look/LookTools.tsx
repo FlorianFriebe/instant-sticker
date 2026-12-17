@@ -2,7 +2,7 @@
 import { Image, StyleSheet, View } from 'react-native';
 import { Sliders, Sun } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
-import { Control, FontSize, Radii, ToolGrid } from '../../../theme';
+import { Control, FontSize, Radii, ToolGrid, WideControl } from '../../../theme';
 import type { LookSettings } from '../../../types';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { LookLayer } from '../../ui/LookLayer';
@@ -43,7 +43,7 @@ export function LookTools({ look, onChange, tab, onSelectTab, thumbUri }: LookTo
             selected={look.filter === f.value}
             onPress={() => onChange({ filter: f.value })}
             labelStyle={styles.tileLabel}
-            style={styles.tile}
+            style={[styles.tile, cards && styles.wideTile]}
             preview={
               <LookLayer style={[styles.thumb, { backgroundColor: colors.thumb }]} look={{ ...look, filter: f.value }}>
                 {thumbUri ? <Image source={{ uri: thumbUri }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
@@ -108,6 +108,7 @@ const styles = StyleSheet.create({
   stack: { gap: Control.rowGap },
   tiles: { flexDirection: 'row', gap: Control.gap },
   tile: { height: ToolGrid.twoRows, flexDirection: 'column', borderRadius: Radii.control },
+  wideTile: { height: 2 * WideControl.height + WideControl.rowGap },
   thumb: { alignSelf: 'stretch', flex: 1, overflow: 'hidden', borderRadius: Radii.swatch },
   tileLabel: { fontSize: FontSize.micro },
   off: { opacity: 0.4 },

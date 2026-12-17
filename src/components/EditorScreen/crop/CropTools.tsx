@@ -7,7 +7,7 @@ import { Control, ToolGrid } from '../../../theme';
 import { mixedRadii } from './cornerRoundingMath';
 import type { CornerRadii, TiltCorners, BorderKind, AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
-import { useSidePanel, useToolCards } from '../../ui/controlSize';
+import { useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { BORDER_GAP_RULER, BORDER_RULER, RATIO_PILLS } from '../editorOptions';
 import { BorderKindButtons } from './BorderKindButtons';
@@ -21,6 +21,7 @@ import { useRatioPills } from './useRatioPills';
 import { lockOrientation, pillLock } from './ratioMath';
 import { orientationLabel, withAngle, type Orientation } from './orientMath';
 import type { useHorizon } from './useHorizon';
+import { CardPager } from '../wide/CardPager';
 import { TurnTools, type TiltControl } from './TurnTools';
 
 export type CropTool = 'format' | 'turn' | 'corner' | 'border';
@@ -103,8 +104,6 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
   /** "Quer" chosen while no ratio is set. */
   const [landscape, setLandscape] = useState(false);
   // Upright the cards stand in two columns: room for fewer colour fields beside the pipette.
-  const sidePanel = useSidePanel();
-  const narrowCard = cards && !sidePanel;
   const iconSize = cards ? CARD_ICON : TAB_ICON;
   const formatValue = p.aspectLock === 'free' ? { auto: 'Auto', full: 'Voll', free: 'Frei', subject: 'Motiv' }[p.unlockedCropMode] : p.aspectLock;
   const items: CropItem[] = [
@@ -189,7 +188,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
               p.onSelectBorderColor(hex);
               if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
             }}
-            slots={narrowCard ? 5 : 7}
+            slots={7}
             size={Control.swatch}
             recent={p.recentColors}
             onRemember={p.onRememberColor}
@@ -203,21 +202,36 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     ),
   };
 
-  // Tablet: every tool in its own card, all at once.
+  const pill = editPill !== null && p.tool === 'format' ? editPill : null;
+  const pillValue = pill !== null ? ratio.pills[pill] ?? null : null;
+  const ratioCard = pill !== null && pillValue !== null ? (
+    <RatioCard value={pillValue} fallback={RATIO_PILLS[pill] ?? pillValue}
+      onChange={(next) => {
+        ratio.setPill(pill, next);
+        p.onSelectAspect(pillLock(next, landscape || lockOrientation(p.aspectLock) === 'landscape'));
+      }}
+      onClose={() => setEditPill(null)}
+    />
+  ) : null;
+
+  // Tablet: two cards per page.
   if (cards) {
+    const page = p.tool === 'turn' || p.tool === 'border' ? 1 : 0;
+    const visible = items.filter((it) => page === 0 ? it.key === 'format' || it.key === 'corner' : it.key === 'turn' || it.key === 'border');
     return (
-      <ToolCardGrid>
-        {items.map((it) => (
-          <ToolCard key={it.key} title={it.label} value={it.value} icon={it.icon}>
-            {parts[it.key]}
-          </ToolCard>
-        ))}
-      </ToolCardGrid>
+      <CardPager count={2} page={page} onChange={(i) => p.onSelectTool(i === 0 ? 'format' : p.turn ? 'turn' : 'border')}>
+        <ToolCardGrid>
+          {visible.map((it) => (
+            <ToolCard key={it.key} title={it.label} value={it.value} icon={it.icon}>
+              {parts[it.key]}
+              {it.key === 'format' ? ratioCard : null}
+            </ToolCard>
+          ))}
+        </ToolCardGrid>
+      </CardPager>
     );
   }
 
-  const pill = editPill !== null && p.tool === 'format' ? editPill : null;
-  const pillValue = pill !== null ? ratio.pills[pill] ?? null : null;
   return (
     <View style={styles.stack}>
       <SegmentedTabs<CropTool>
@@ -234,18 +248,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         }}
       />
       {parts[p.tool]}
-      {pill !== null && pillValue !== null ? (
-        <RatioCard
-          value={pillValue}
-          fallback={RATIO_PILLS[pill] ?? pillValue}
-          onChange={(next) => {
-            ratio.setPill(pill, next);
-            // The edited button applies its new value right away.
-            p.onSelectAspect(pillLock(next, landscape || lockOrientation(p.aspectLock) === 'landscape'));
-          }}
-          onClose={() => setEditPill(null)}
-        />
-      ) : null}
+      {ratioCard}
     </View>
   );
 };

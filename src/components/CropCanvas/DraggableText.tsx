@@ -1,27 +1,17 @@
-import React, { useRef } from 'react';
-import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
+import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { haptic } from '../../motion';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { useLayerGesture, type LayerDraft } from './useLayerGesture';
 import { useTheme } from '../../ThemeContext';
 import { FontSize, Fonts, Radii } from '../../theme';
 import { ChainButton } from '../ui';
 import type { MemeTextBox, MemeTextItem } from '../../types';
-import {
-  hasContent,
-  isRatioLocked,
-  moveTextBox,
-  pinchTextBox,
-  resizeRotatedTextBox,
-  scaleTextBoxByCorner,
-  snapAngle,
-  type TextBoxHandle,
-} from './memeTextMath';
-import { snapMove, type SnapLines } from './snapMath';
+import { hasContent, isRatioLocked, type TextBoxHandle } from './memeTextMath';
+import type { SnapLines } from './snapMath';
 import { isLine, lineGrabSpots, lineWidthPx } from '../EditorScreen/text/lineMath';
 
-const DOUBLE_TAP_MS = 300;
-/** Movement (dp) below which a touch counts as a tap. */
-const TAP_SLOP = 6;
 const CORNER = 26;
 const SIDE_LONG = 24;
 const SIDE_SHORT = 8;
@@ -37,6 +27,7 @@ interface Guides extends SnapLines {
 
 interface DraggableTextProps {
   item: MemeTextItem;
+  draft: LayerDraft;
   cropW: number;
   cropH: number;
   /** Boxes of the other elements: a moved text catches on their edges and middles. */
@@ -52,37 +43,10 @@ interface DraggableTextProps {
   onTouch: (touching: boolean) => void;
 }
 
-interface DragStart {
-  box: MemeTextBox;
-  pageX: number;
-  pageY: number;
-  moved: boolean;
-}
-
-interface PinchStart {
-  box: MemeTextBox;
-  dist: number;
-  angle: number;
-  midX: number;
-  midY: number;
-}
-
-function twoFingers(e: GestureResponderEvent) {
-  const t = e.nativeEvent.touches;
-  const a = t?.[0];
-  const b = t?.[1];
-  if (!a || !b) return null;
-  return {
-    dist: Math.max(1, Math.hypot(a.pageX - b.pageX, a.pageY - b.pageY)),
-    angle: (Math.atan2(b.pageY - a.pageY, b.pageX - a.pageX) * 180) / Math.PI,
-    midX: (a.pageX + b.pageX) / 2,
-    midY: (a.pageY + b.pageY) / 2,
-  };
-}
-
 /** Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke. */
 export const DraggableText: React.FC<DraggableTextProps> = ({
   item,
+  draft,
   cropW,
   cropH,
   others,
@@ -95,109 +59,9 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   onTouch,
 }) => {
   const { colors } = useTheme();
-  const drag = useRef<DragStart | null>(null);
-  const snapKey = useRef('');
-  const pinched = useRef(false);
-  const pinch = useRef<PinchStart | null>(null);
-  const lastTap = useRef(0);
-  // Handlers are recreated on every render, so `box` is always the current one.
   const { box } = item;
-
-  const begin = (e: GestureResponderEvent) => {
-    onTouch(true);
-    drag.current = { box: box, pageX: e.nativeEvent.pageX, pageY: e.nativeEvent.pageY, moved: false };
-  };
-  const delta = (e: GestureResponderEvent) => {
-    const s = drag.current;
-    if (!s) return null;
-    const dx = e.nativeEvent.pageX - s.pageX;
-    const dy = e.nativeEvent.pageY - s.pageY;
-    if (Math.abs(dx) > TAP_SLOP || Math.abs(dy) > TAP_SLOP) s.moved = true;
-    return { s, dx, dy };
-  };
-  const end = () => {
-    onTouch(false);
-    drag.current = null;
-    pinch.current = null;
-    pinched.current = false;
-    snapKey.current = '';
-    onGuides(null);
-  };
-
-  /** One finger catches on picture and other elements; two fingers only snap the angle. Lines + snap haptic. */
-  const commit = (next: MemeTextBox, turning: boolean) => {
-    const c = turning ? { box: next, lines: { x: [], y: [] } } : snapMove(next, others, cropW, cropH);
-    let out = c.box;
-    let angle: Guides['angle'] = null;
-    if (turning) {
-      const a = snapAngle(next.r ?? 0);
-      out = { ...out, r: a.angle };
-      if (a.snapped) angle = { deg: a.angle, x: out.x, y: out.y };
-    }
-    const { x, y } = c.lines;
-    const any = x.length > 0 || y.length > 0 || angle !== null;
-    const key = `${x.join()}|${y.join()}|${angle?.deg ?? ''}`;
-    if (key !== snapKey.current) {
-      if (any) haptic('snap');
-      snapKey.current = key;
-    }
-    onGuides(any ? { x, y, angle } : null);
-    onChange(out);
-  };
-
-  const onBodyMove = (e: GestureResponderEvent) => {
-    // "Sperren": taps still select and open it, but it stays where it is.
-    if (item.pinned) return;
-    const two = twoFingers(e);
-    if (two) {
-      if (!pinch.current) {
-        pinch.current = { box: box, ...two };
-        if (drag.current) drag.current.moved = true;
-        return;
-      }
-      const p = pinch.current;
-      const scaled = pinchTextBox(p.box, two.dist / p.dist, two.midX - p.midX, two.midY - p.midY, cropW, cropH);
-      commit({ ...scaled, r: (p.box.r ?? 0) + two.angle - p.angle }, true);
-      return;
-    }
-    if (pinch.current) {
-      // Back to one finger: continue moving from here without a jump.
-      pinch.current = null;
-      begin(e);
-      if (drag.current) drag.current.moved = true;
-      return;
-    }
-    const d = delta(e);
-    if (d && d.s.moved) commit(moveTextBox(d.s.box, d.dx, d.dy, cropW, cropH), false);
-  };
-
   const handle = (kind: TextBoxHandle, handleStyle: object, label: string) => (
-    <View
-      key={kind}
-      accessibilityLabel={label}
-      hitSlop={14}
-      onStartShouldSetResponder={() => true}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={begin}
-      onResponderMove={(e) => {
-        // A second finger turns a handle drag into the two-finger gesture for the rest of the touch.
-        if (pinched.current || twoFingers(e)) {
-          pinched.current = true;
-          onBodyMove(e);
-          return;
-        }
-        const d = delta(e);
-        if (!d) return;
-        onChange(
-          kind === 'corner' && locked
-            ? scaleTextBoxByCorner(d.s.box, d.dx, d.dy, cropW, cropH)
-            : resizeRotatedTextBox(d.s.box, kind, d.dx, d.dy, cropW, cropH)
-        );
-      }}
-      onResponderRelease={end}
-      onResponderTerminate={end}
-      style={handleStyle}
-    />
+    <View key={kind} accessibilityLabel={label} style={handleStyle} />
   );
 
   const empty = !hasContent(item);
@@ -208,38 +72,43 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const locked = isRatioLocked(item);
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
+  const hit = (x: number, y: number): TextBoxHandle | 'body' | 'chain' | null => {
+    'worklet';
+    const w = box.w * cropW;
+    const h = box.h * cropH;
+    const near = (a: number, b: number) => Math.hypot(x - a, y - b) <= CORNER;
+    if (selected && !item.pinned) {
+      if (!empty && near(0, 0)) return 'chain';
+      if (near(w, h)) return 'corner';
+      if (!locked) {
+        if (near(0, h / 2)) return 'left';
+        if (near(w, h / 2)) return 'right';
+        if (near(w / 2, 0)) return 'top';
+        if (near(w / 2, h)) return 'bottom';
+      }
+    }
+    if (spots && !spots.some((p) => Math.hypot(x - p.x, y - p.y) <= grab / 2)) return null;
+    return 'body';
+  };
+  const gesture = useLayerGesture({ id: item.id, box, cropW, cropH, others, draft, pinned: !!item.pinned, selected, locked, hit,
+    onSelect, onEdit, onChange, onGuides, onTouch });
+  const position = useAnimatedStyle(() => {
+    const live = draft.get();
+    const b = live?.id === item.id ? live.box : box;
+    return {
+      left: (b.x - b.w / 2) * cropW,
+      top: (b.y - b.h / 2) * cropH,
+      width: b.w * cropW,
+      height: b.h * cropH,
+      transform: [{ rotate: `${b.r ?? 0}deg` }],
+    };
+  });
+
   return (
-    <View
+    <GestureDetector gesture={gesture}>
+    <Animated.View
       pointerEvents={spots ? 'box-none' : 'auto'}
-      onStartShouldSetResponder={() => true}
-      onResponderTerminationRequest={() => false}
-      onResponderGrant={(e) => {
-        begin(e);
-        if (!selected) {
-          onSelect();
-        }
-      }}
-      onResponderMove={onBodyMove}
-      onResponderRelease={() => {
-        const tapped = drag.current !== null && !drag.current.moved && !pinch.current;
-        end();
-        if (!tapped) return;
-        const now = Date.now();
-        if (now - lastTap.current < DOUBLE_TAP_MS) onEdit();
-        lastTap.current = now;
-      }}
-      onResponderTerminate={end}
-      style={[
-        styles.box,
-        {
-          left: (box.x - box.w / 2) * cropW,
-          top: (box.y - box.h / 2) * cropH,
-          width: box.w * cropW,
-          height: box.h * cropH,
-          transform: [{ rotate: `${box.r ?? 0}deg` }],
-          borderColor: selected ? colors.accent : 'transparent',
-        },
-      ]}
+      style={[styles.box, { borderColor: selected ? colors.accent : 'transparent' }, position]}
     >
       {spots?.map((p, i) => (
         <View
@@ -271,7 +140,8 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
           {empty ? null : <ChainButton locked={locked} onToggle={onToggleLock} size={CHAIN} style={styles.chain} />}
         </>
       ) : null}
-    </View>
+    </Animated.View>
+    </GestureDetector>
   );
 };
 

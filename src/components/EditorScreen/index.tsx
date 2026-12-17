@@ -112,6 +112,10 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const modes = editorModes(isAnimated, original.textOnly === true);
   // A tap on the open "Text" tab moves on: Text → Stift → Sticker.
   const selectMode = (m: EditorMode) => {
+    if (m === 'crop' && s.mode === 'crop' && wide.frame !== 'phone') {
+      s.setCropTool(s.cropTool === 'format' || s.cropTool === 'corner' ? (isAnimated ? 'border' : 'turn') : 'format');
+      return;
+    }
     if (m !== 'text' || s.mode !== 'text') {
       s.setMode(m);
       return;
@@ -165,13 +169,12 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
             onToggle={wide.togglePanel}
             onSwitchSide={wide.switchSide}
             fill={styleInCard}
-            // Text / Stift / Sticker lay out their own height (the emoji list scrolls inside).
-            own={s.mode === 'text'}
             onDone={ex.openPreview}
             mode={s.mode}
             modes={modes}
             onSelectMode={selectMode}
             layerTab={art.layerTab}
+            cropPage={wide.frame !== "phone" ? (s.cropTool === "turn" || s.cropTool === "border" ? 1 : 0) : undefined}
             onHome={back.confirm}
             onStyle={openStyle}
             canUndo={s.history.canUndo}
@@ -189,6 +192,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
           mode={s.mode}
           onSelectMode={selectMode}
           layerTab={art.layerTab}
+            cropPage={wide.frame !== "phone" ? (s.cropTool === "turn" || s.cropTool === "border" ? 1 : 0) : undefined}
           modes={modes}
           collapsed={sheet.collapsed}
           onToggle={sheet.toggle}

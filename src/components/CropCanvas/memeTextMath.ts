@@ -10,7 +10,10 @@ export const TEXT_LINE_HEIGHT = 1.12;
 /** Which part of a text box is dragged. */
 export type TextBoxHandle = 'left' | 'right' | 'top' | 'bottom' | 'corner';
 
-const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const clamp = (v: number, lo: number, hi: number) => {
+  "worklet";
+  return Math.min(hi, Math.max(lo, v));
+};
 const RAD = Math.PI / 180;
 
 /** Moves a box by a drag of (dx, dy) dp on a crop of cropW × cropH dp. */
@@ -21,6 +24,7 @@ export function moveTextBox(
   cropW: number,
   cropH: number
 ): MemeTextBox {
+  "worklet";
   return {
     ...start,
     x: clamp(start.x + dx / Math.max(1, cropW), 0, 1),
@@ -34,6 +38,7 @@ export function moveTextBox(
  * the opposite edge stays where it is.
  */
 function dragEdge(center: number, size: number, delta: number, sign: 1 | -1) {
+  "worklet";
   const anchor = center - (sign * size) / 2;
   const nextSize = clamp(size + sign * delta, TEXT_BOX_MIN, TEXT_BOX_MAX);
   return { center: anchor + (sign * nextSize) / 2, size: nextSize };
@@ -51,6 +56,7 @@ export function resizeTextBox(
   cropW: number,
   cropH: number
 ): MemeTextBox {
+  "worklet";
   const fx = dx / Math.max(1, cropW);
   const fy = dy / Math.max(1, cropH);
   let { x, y, w, h } = start;
@@ -80,6 +86,7 @@ export function pinchTextBox(
   cropW: number,
   cropH: number
 ): MemeTextBox {
+  "worklet";
   const lo = Math.max(TEXT_BOX_MIN / start.w, TEXT_BOX_MIN / start.h);
   const hi = Math.min(TEXT_BOX_MAX / start.w, TEXT_BOX_MAX / start.h);
   const f = clamp(factor, lo, Math.max(lo, hi));
@@ -121,6 +128,7 @@ export function isRatioLocked(item: Pick<MemeTextItem, 'locked'>): boolean {
 
 /** Grows or shrinks a box evenly by `factor` around its centre, within the size limits. */
 export function scaleBoxEvenly(start: MemeTextBox, factor: number): MemeTextBox {
+  "worklet";
   const lo = Math.max(TEXT_BOX_MIN / start.w, TEXT_BOX_MIN / start.h);
   const hi = Math.min(TEXT_BOX_MAX / start.w, TEXT_BOX_MAX / start.h);
   const f = clamp(factor, lo, Math.max(lo, hi));
@@ -139,6 +147,7 @@ export function scaleTextBoxByCorner(
   cropW: number,
   cropH: number
 ): MemeTextBox {
+  "worklet";
   const a = (start.r ?? 0) * RAD;
   const cos = Math.cos(a);
   const sin = Math.sin(a);
@@ -209,6 +218,7 @@ export function resizeRotatedTextBox(
   cropW: number,
   cropH: number
 ): MemeTextBox {
+  "worklet";
   const a = (start.r ?? 0) * RAD;
   const cos = Math.cos(a);
   const sin = Math.sin(a);
@@ -228,6 +238,7 @@ const SNAP_ANGLE_DEG = 7;
 
 /** Angle in (-180, 180]; snapped to 0°, ±45°, ±90° … when close. */
 export function snapAngle(deg: number): { angle: number; snapped: boolean } {
+  "worklet";
   let a = ((deg % 360) + 360) % 360;
   if (a > 180) a -= 360;
   const nearest = Math.round(a / SNAP_EVERY_DEG) * SNAP_EVERY_DEG;

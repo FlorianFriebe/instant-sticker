@@ -3,7 +3,7 @@ import type { LayoutChangeEvent } from 'react-native';
 import { usePinchGesture } from 'react-native-gesture-handler';
 import { Easing, type SharedValue, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { haptic } from '../../motion';
+import { haptic, usePagerGesture } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import { Motion } from '../../theme';
 import { WIDE_WINDOW, columnsForTile, galleryGridFor, parseColumns, tileSizeFor } from './galleryLayout';
@@ -52,6 +52,7 @@ interface GalleryZoomOptions {
   /** Window size: the column range and start value depend on it (phone, tablet across, upright). */
   width: number;
   height: number;
+  storagePrefix?: string;
 }
 
 const settle = Easing.bezier(...Motion.zoomCurve);
@@ -85,8 +86,9 @@ function createMorphStore(): MorphStore {
  * photo under them kept in place. Letting go glides on into the nearer grid; then the list
  * takes the new column count and offset, exactly where the zoom layer stopped.
  */
-export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, height }: GalleryZoomOptions) {
+export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, height, storagePrefix = "" }: GalleryZoomOptions) {
   const grid = galleryGridFor(width, height);
+  const pager = usePagerGesture();
   const [columns, setColumns] = useState(grid.initial);
   const [pinching, setPinching] = useState(false);
   const [morph] = useState(createMorphStore);
@@ -145,13 +147,13 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
       setColumns(n);
     };
     apply(initial);
-    WaStickerBridge.getAppValue(key)
+    WaStickerBridge.getAppValue(storagePrefix + key)
       .then((v) => apply(parseColumns(v, { min, max, initial })))
       .catch(() => undefined);
     return () => {
       live = false;
     };
-  }, [key, min, max, initial, cols, minCols, maxCols]);
+  }, [key, min, max, initial, cols, minCols, maxCols, storagePrefix]);
 
   useEffect(() => {
     total.set(count);
@@ -220,13 +222,13 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
     haptic('snap');
     pending.current = offset;
     setColumns(to);
-    WaStickerBridge.setAppValue(grid.key, String(to)).catch(() => undefined);
+    WaStickerBridge.setAppValue(storagePrefix + grid.key, String(to)).catch(() => undefined);
     // Tablets: the other orientation gets the columns with the same tile size, so turning
     // the device keeps the photos as big as they are now.
     if (width >= WIDE_WINDOW && height >= WIDE_WINDOW) {
       const other = galleryGridFor(height, width);
       const n = columnsForTile(tileSizeFor(to, width), other.width, other.min, other.max);
-      WaStickerBridge.setAppValue(other.key, String(n)).catch(() => undefined);
+      WaStickerBridge.setAppValue(storagePrefix + other.key, String(n)).catch(() => undefined);
     }
   };
 
@@ -262,6 +264,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
 
   const pinch = usePinchGesture({
     enabled,
+    block: pager,
     onActivate: (e) => {
       'worklet';
       ignored.set(active.get());

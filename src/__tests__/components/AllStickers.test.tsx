@@ -48,6 +48,16 @@ async function renderView(onOpenSticker = jest.fn<Open>()) {
 }
 
 describe('Alle Sticker', () => {
+  it('loads its zoom size from the library-specific preference', async () => {
+    const read = jest.spyOn(WaStickerBridge, 'getAppValue').mockResolvedValue('5');
+    try {
+      await renderView();
+      expect(read.mock.calls.some(([key]) => key.startsWith('allStickers.galleryColumns'))).toBe(true);
+    } finally {
+      read.mockRestore();
+    }
+  });
+
   it('shows every sticker and opens one large', async () => {
     const open = await renderView();
     expect(screen.getAllByLabelText(/Sticker aus/)).toHaveLength(3);

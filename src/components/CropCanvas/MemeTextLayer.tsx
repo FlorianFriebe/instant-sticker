@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import type { CornerRadii, MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
+import type { LayerDraft } from './useLayerGesture';
 import { DraggableText, type Guides } from './DraggableText';
 import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import type { Box } from './cropMath';
@@ -12,6 +13,7 @@ import { useTextAnimClock } from './useTextAnimClock';
 
 interface MemeTextLayerProps {
   cropPx: Box;
+  draft: LayerDraft;
   /** Rounding of the picture (share of the shorter side): layers with the scissor are cut there. */
   cornerRadiusRatio: number;
   cornerRadii?: CornerRadii;
@@ -59,6 +61,7 @@ const GHOST_OPACITY = 0.35;
  */
 export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   cropPx,
+  draft,
   cornerRadiusRatio,
   cornerRadii,
   texts,
@@ -92,6 +95,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
       <TextContent
         key={item.id}
         item={item}
+        draft={draft}
         layout={layoutOf(item)}
         cropW={cropPx.width}
         cropH={cropPx.height}
@@ -133,6 +137,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
               <DraggableText
                 key={item.id}
                 item={item}
+                draft={draft}
                 cropW={cropPx.width}
                 cropH={cropPx.height}
                 others={texts.filter((t) => t.id !== item.id && hasContent(t)).map((t) => t.box)}

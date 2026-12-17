@@ -5,6 +5,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ControlSizeProvider } from '../../components/ui/controlSize';
 import { ToolCard, ToolCardGrid } from '../../components/ui/ToolCard';
 import { Text } from '../../components/ui/Text';
+import { WideEditor } from '../../theme';
 import { ThemeProvider } from '../../ThemeContext';
 
 function show(cards: boolean, columns: 1 | 2 = 2) {
@@ -33,12 +34,14 @@ describe('ToolCard', () => {
     expect(screen.getByText('12 %')).toBeTruthy();
     expect(screen.getByText('Kontur')).toBeTruthy();
     expect(screen.getByText('Regler B')).toBeTruthy();
+    for (const card of screen.getAllByTestId('tool-card')) expect(card).toHaveStyle({ height: WideEditor.cardHeight });
   });
 
   it('across (one column) shows the cards below each other', async () => {
     await show(true, 1);
     expect(screen.getByText('Rundung')).toBeTruthy();
     expect(screen.getByText('Kontur')).toBeTruthy();
+    for (const card of screen.getAllByTestId('tool-card')) expect(card).toHaveStyle({ height: WideEditor.cardHeight });
   });
 
   it('shows only the content on phones', async () => {

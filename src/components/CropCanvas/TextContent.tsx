@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, type TextStyle, View } from 'react-native';
 import { Text } from '../ui/Text';
-import type { SharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
+import type { LayerDraft } from './useLayerGesture';
 import { Colors, MemeFonts } from '../../theme';
 import type { MemeTextItem, MemeTextLayout, MemeTextStyle } from '../../types';
 import { hasContent, TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
@@ -39,6 +40,7 @@ function previewTextStyle(style: MemeTextStyle, fontSize: number, cropW: number)
 
 interface TextContentProps {
   item: MemeTextItem;
+  draft: LayerDraft;
   layout: MemeTextLayout;
   cropW: number;
   cropH: number;
@@ -47,12 +49,28 @@ interface TextContentProps {
 }
 
 /** The drawn text, sticker, picture or line of one layer at its box (no touch handling). */
-export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH, progress }) => {
+export const TextContent: React.FC<TextContentProps> = ({ item, draft, layout, cropW, cropH, progress }) => {
   const { box } = item;
+  const shape = Boolean(item.line?.shape);
+  const transform = useAnimatedStyle(() => {
+    const live = draft.get();
+    const b = live?.id === item.id ? live.box : box;
+    if (shape) return {
+      left: (b.x - b.w / 2) * cropW, top: (b.y - b.h / 2) * cropH, width: b.w * cropW, height: b.h * cropH,
+      transform: [{ rotate: `${b.r ?? 0}deg` }],
+    };
+    return { transform: [
+      { translateX: (b.x - box.x) * cropW },
+      { translateY: (b.y - box.y) * cropH },
+      { rotate: `${b.r ?? 0}deg` },
+      { scaleX: b.w / box.w },
+      { scaleY: b.h / box.h },
+    ] };
+  });
   if (!hasContent(item) || item.hidden) return null;
   const { sx, sy } = textStretchScale(item);
   const drawn = isLine(item) ? (
-    <LineDrawing item={item} cropW={cropW} cropH={cropH} />
+    <LineDrawing item={item} draft={draft} cropW={cropW} cropH={cropH} />
   ) : item.image ? (
     <Image source={{ uri: item.image }} fadeDuration={0} resizeMode="contain" style={StyleSheet.absoluteFill} />
   ) : layout.image ? (
@@ -76,7 +94,7 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
     </View>
   ) : drawn;
   return (
-    <View
+    <Animated.View
       pointerEvents="none"
       style={[
         styles.box,
@@ -85,9 +103,9 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
           top: (box.y - box.h / 2) * cropH,
           width: box.w * cropW,
           height: box.h * cropH,
-          transform: [{ rotate: `${box.r ?? 0}deg` }],
           opacity: item.opacity ?? 1,
         },
+        transform,
       ]}
     >
       {progress && isTextAnimated(item.style.anim) ? (
@@ -97,7 +115,7 @@ export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, c
       ) : (
         content
       )}
-    </View>
+    </Animated.View>
   );
 };
 

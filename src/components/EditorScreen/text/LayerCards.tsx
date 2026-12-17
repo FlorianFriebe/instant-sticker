@@ -8,11 +8,12 @@ import { StyleSheet, View } from 'react-native';
 import { ArrowsOutSimple } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space, WideEditor } from '../../../theme';
 import { ControlSizeProvider, OneColumn, useSidePanel } from '../../ui/controlSize';
 import { Text } from '../../ui/Text';
 import { LAYER_ICONS } from '../ModeBar';
-import { layerLabel } from './layerCycle';
+import { CardPager } from '../wide/CardPager';
+import { layerIndex, layerLabel } from './layerCycle';
 import type { LayerTab } from './LayerTools';
 
 /** Width of the column with the two small cards. */
@@ -36,7 +37,7 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
   // Across (side panel): the small cards as a row below the big one, everything at the bottom of
   // the column; only the emoji list of "Sticker" takes the whole height.
   const across = useSidePanel();
-  const bigFills = !across || tab === 'sticker';
+
   const head = (t: LayerTab, color: string) => {
     const Glyph = LAYER_ICONS[t];
     return (
@@ -49,13 +50,14 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
     );
   };
   return (
-    <View style={[styles.stack, across && !bigFills && styles.bottom]}>
+    <View style={[styles.stack, across && styles.bottom]}>
       {strip}
-      <View style={across ? (bigFills ? styles.column : styles.columnOwn) : styles.row}>
-        <View style={[styles.card, bigFills ? styles.big : null, { backgroundColor: colors.toolCard }]}>
+      <CardPager count={3} page={layerIndex(tab)} onChange={(i) => onGrow(ORDER[i]!)}>
+      <View style={across ? styles.column : styles.row}>
+        <View style={[styles.card, !across ? styles.big : null, { backgroundColor: colors.toolCard }]}>
           <View style={styles.head}>{head(tab, colors.accent)}</View>
           {/* Rows below each other inside the card, also upright where the sheet has two columns. */}
-          <View style={bigFills ? [styles.body, tab !== 'sticker' && styles.middle] : null}>
+          <View style={[styles.body, tab !== 'sticker' && styles.middle]}>
             <OneColumn>{bodies[tab]}</OneColumn>
           </View>
         </View>
@@ -76,24 +78,24 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
           ))}
         </View>
       </View>
+      </CardPager>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stack: { flex: 1, gap: Control.rowGap },
-  row: { flex: 1, flexDirection: 'row', gap: Space.md },
-  card: { borderRadius: Radii.lg, padding: Space.md, gap: Space.sm },
+  row: { height: WideEditor.cardHeight, flexDirection: 'row', gap: Space.md },
+  card: { height: WideEditor.cardHeight, borderRadius: Radii.lg, padding: Space.md, gap: Space.sm },
   big: { flex: 1, minWidth: 0 },
   body: { flex: 1 },
-  column: { flex: 1, gap: Space.md },
-  columnOwn: { gap: Space.md },
+  column: { gap: Space.md },
   bottom: { justifyContent: 'flex-end' },
   // Upright the card is taller than Text or Stift need: their rows stand in its middle.
   middle: { justifyContent: 'center' },
   minis: { width: MINI_WIDTH, gap: Space.md },
-  minisRow: { flexDirection: 'row', gap: Space.md },
-  mini: { flex: 1, paddingHorizontal: Space.sm },
+  minisRow: { height: WideEditor.cardHeight, flexDirection: 'row', gap: Space.md },
+  mini: { flex: 1, height: undefined, paddingHorizontal: Space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.md },
 });

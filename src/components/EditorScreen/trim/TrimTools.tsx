@@ -8,6 +8,7 @@ import { Control, Fonts, FontSize, Space, ToolGrid, TrimLayout } from '../../../
 import type { Playback } from '../../../types';
 import { EditorButton, ScrubRuler, SegmentedTabs, ToolRow } from '../../ui';
 import { formatSpeed } from '../crop/editorFormat';
+import { PLAYBACK_GRID_SPANS } from '../toolBudget';
 import { PLAYBACK_OPTIONS, SPEED_RULER } from '../editorOptions';
 import { FrameActions, type FrameSelection } from './FramesPanel';
 import { SmoothnessBadge, SmoothnessLine } from './SmoothnessBar';
@@ -129,21 +130,17 @@ export function TrimTools(p: TrimToolsProps) {
       ) : frames ? (
         <FrameActions selection={frames} />
       ) : (
-        <View style={styles.playback}>
-          <View style={styles.choices} accessibilityLabel="Ablauf">
-            {PLAYBACK_OPTIONS.map(({ value, label }) => {
-              const Glyph = PLAYBACK_ICONS[value];
-              return <EditorButton key={value} square accessibilityLabel={label} selected={p.playback === value}
-                icon={(c) => <Glyph size={ICON} color={c} weight="bold" />} onPress={() => p.onSelectPlayback(value)} />;
-            })}
-          </View>
-          <View style={styles.choices} accessibilityLabel="Richtung">
-            <EditorButton square accessibilityLabel="Vorwärts" selected={!p.reverse}
-              icon={(c) => <ArrowRight size={ICON} color={c} weight="bold" />} onPress={() => p.onSelectReverse(false)} />
-            <EditorButton square accessibilityLabel="Rückwärts" selected={p.reverse}
-              icon={(c) => <ArrowLeft size={ICON} color={c} weight="bold" />} onPress={() => p.onSelectReverse(true)} />
-          </View>
-        </View>
+        <ToolRow label="Ablauf">
+          {PLAYBACK_OPTIONS.map(({ value, label }) => {
+            const Glyph = PLAYBACK_ICONS[value];
+            return <EditorButton key={value} accessibilityLabel={label} selected={p.playback === value}
+              icon={(c) => <Glyph size={ICON} color={c} weight="bold" />} onPress={() => p.onSelectPlayback(value)} />;
+          })}
+          <EditorButton style={styles.direction} label={p.reverse ? 'Rückwärts' : 'Vorwärts'} role="switch"
+            accessibilityLabel={p.reverse ? 'Rückwärts' : 'Vorwärts'} states={{ count: 2, index: p.reverse ? 1 : 0 }}
+            icon={(c) => p.reverse ? <ArrowLeft size={ICON} color={c} weight="bold" /> : <ArrowRight size={ICON} color={c} weight="bold" />}
+            onPress={() => p.onSelectReverse(!p.reverse)} />
+        </ToolRow>
       )}
     </View>
   );
@@ -156,6 +153,5 @@ const styles = StyleSheet.create({
   pause: { width: Control.height, height: STRIP_HEIGHT, paddingHorizontal: 0 },
   readout: { height: TrimLayout.readoutHeight, flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   range: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.xs },
-  playback: { flexDirection: 'row', gap: Space.md },
-  choices: { flexDirection: 'row', gap: Control.gap },
+  direction: { flex: PLAYBACK_GRID_SPANS[3] / PLAYBACK_GRID_SPANS[0] },
 });

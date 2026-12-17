@@ -77,3 +77,18 @@ Der Median lag in dieser JVM-Messung rund 22 % niedriger. Gemessen
 wurde die Cache-Bereinigung im Testordner. Die daraus ableitbare
 Ersparnis für den App-Kaltstart bleibt offen, da der Cache auf einem
 Hintergrundthread bereinigt wird.
+
+## Sticker verschieben auf dem Tablet (#321, 17.12.2026)
+
+Im Development-Build von tools/design-ref wurde die App in einen React-Profiler gehüllt. Chrome, Viewport 800 × 1280 dp, gleiches Beispielbild und gleiches grinsendes Emoji. Nach der Auswahl wurde ein Maus-Drag mit 30 Schritten um 90 × 40 dp ausgeführt. Gemessen wurde die Summe von actualDuration aller App-Commits zwischen Drücken und Loslassen und zusätzlich bis 600 ms nach dem Loslassen.
+
+| React Profiler | Basis 26a7199 | Mit Änderung |
+| --- | ---: | ---: |
+| Commits während der Geste | 43 | 6 |
+| Summe Renderzeit während der Geste | 4.683,1 ms | 5,8 ms |
+| Commits bis 600 ms nach Ende | 46 | 10 |
+| Summe Renderzeit bis 600 ms nach Ende | 4.820,1 ms | 366,9 ms |
+
+Die Geste aktualisiert jetzt die sichtbare Ebene und ihren Rahmen über ein Shared Value. Ein Kotlin-Textlayout kann erst nach dem finalen Commit des Editor-Zustands angefordert werden. Die Canvas-Größe unterscheidet sich wegen #322 zwischen den Builds. Ein einzelner Dev-Browserlauf dient zur Diagnose der React-Arbeit; daraus lässt sich keine Geräte-Bildrate ableiten.
+
+Android-Debug-Build, Tablet_Test, 1600 × 2560 px hochkant, 320 dpi. Vor der Änderung wurden nach gfxinfo reset bei fünf Verschiebeversuchen (je 800 ms) nur drei Frames mit p50 129 ms und p95 200 ms erfasst. Nach der Änderung ergab ein separater 1.500-ms-Drag 53 Frames mit p50 57 ms, p95 81 ms und 29 Jank-Frames (54,72 %). Die Anzahl der Versuche und die Arbeitsfläche unterscheiden sich; diese Werte sind keine direkte FPS-Vergleichsmessung. Auf dem Emulator wurden Verschieben und Abwählen hochkant und quer sowie im Handy-Fenster geprüft. Die Bildrate am echten Tab S7 ist weiter geräteabhängig.

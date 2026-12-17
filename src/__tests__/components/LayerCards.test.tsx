@@ -40,5 +40,7 @@ describe('LayerCards', () => {
     await show('text', onGrow);
     await fireEvent.press(screen.getByLabelText('Sticker groß öffnen'));
     expect(onGrow).toHaveBeenCalledWith('sticker');
+    await fireEvent.press(screen.getByLabelText('Seite 2 von 3'));
+    expect(onGrow).toHaveBeenCalledWith('pen');
   });
 });
