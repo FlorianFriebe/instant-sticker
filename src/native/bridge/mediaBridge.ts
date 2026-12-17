@@ -260,8 +260,7 @@ export const mediaBridge = {
 
   /**
    * "Drehen" / "Spiegeln": copy of the photo, mirrored left/right first (when `flipH`)
-   * then turned `quarterTurns` × 90° clockwise and tilted `angleDeg` clockwise (zoomed in to
-   * fill). Always pass the original `uri`.
+   * then turned `quarterTurns` × 90° clockwise and tilted `angleDeg` clockwise, leaving transparent corners. Always pass the original `uri`.
    */
   async previewCornerFill(uri: string, kind: string, atMs: number, crop: NormalizedCrop, fill: CornerFill): Promise<CornerFillPreview | null> {
     return requireNative().previewCornerFill(uri, kind, atMs, crop, fill);
@@ -271,7 +270,7 @@ export const mediaBridge = {
     return requireNative().detectStraightenAngle(uri);
   },
 
-  async orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg = 0, corners = 'zoom'): Promise<LoadedMedia> {
+  async orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg = 0, corners = 'empty'): Promise<LoadedMedia> {
     return requireNative().orientImage(uri, quarterTurns, flipH, angleDeg, corners);
   },
 

@@ -138,7 +138,7 @@ const styles = StyleSheet.create({
   railWrap: { borderLeftWidth: StyleSheet.hairlineWidth, borderRightWidth: StyleSheet.hairlineWidth },
   fill: { flex: 1 },
   // Fills the column: tabs of their own height sit at the bottom, Text / Stift / Sticker fills it all.
-  tools: { flexGrow: 1, justifyContent: 'flex-end', gap: WideControl.rowGap },
+  tools: { flex: 1, gap: WideControl.rowGap },
   done: { height: 52, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
   doneText: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
 });

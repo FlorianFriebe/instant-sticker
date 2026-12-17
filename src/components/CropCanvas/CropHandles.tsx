@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Colors } from '../../theme';
+import { Colors, HandleSize } from '../../theme';
 import type { Box } from './cropMath';
 
 interface CropHandlesProps {
@@ -83,12 +83,12 @@ const styles = StyleSheet.create({
   },
   edgePillH: {
     position: 'absolute',
-    width: 28,
-    height: 4,
-    borderRadius: 2,
+    width: HandleSize.cropPillLength,
+    height: HandleSize.cropPillThickness,
+    borderRadius: HandleSize.cropPillThickness / 2,
     backgroundColor: HANDLE_COLOR,
     left: '50%',
-    marginLeft: -14,
+    marginLeft: -HandleSize.cropPillLength / 2,
   },
   edgeTop: {
     top: -2.5,
@@ -98,12 +98,12 @@ const styles = StyleSheet.create({
   },
   edgePillV: {
     position: 'absolute',
-    width: 4,
-    height: 28,
-    borderRadius: 2,
+    width: HandleSize.cropPillThickness,
+    height: HandleSize.cropPillLength,
+    borderRadius: HandleSize.cropPillThickness / 2,
     backgroundColor: HANDLE_COLOR,
     top: '50%',
-    marginTop: -14,
+    marginTop: -HandleSize.cropPillLength / 2,
   },
   edgeLeft: {
     left: -2.5,

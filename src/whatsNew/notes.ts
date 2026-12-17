@@ -978,6 +978,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 138,
     date: '2026-12-17',
     items: [
+      'Elemente behalten ihr gezogenes Format, die Griffe sind leichter zu greifen.',
+      'Horizont-Linie ziehen und leere Ecken nach dem Drehen füllen.',
+      'Am Tablet folgen Werkzeugkarten beim Wischen und sind gleich hoch.',
+    ],
+  },
+  {
+    id: 139,
+    date: '2026-12-17',
+    items: [
       'Pipette endet nach dem Loslassen. Kontur aus: gewählte Art nochmal tippen.',
       'Kreis und Rechteck haben eigene Symbole. Ecken-Knopf mit Farbeimer.',
       'Tablet: Ecken füllen als eigene Karte, nichts überlappt mehr.',

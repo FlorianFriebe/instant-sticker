@@ -2,7 +2,7 @@
  * Height budget of the editor tool tabs: which rows each tab stacks, so a test can check
  * that every tab fills the fixed `EditorLayout.toolsHeight` exactly on the `ToolGrid` (#272).
  */
-import { Control, LayerLayout, StickerGridLayout, ToolGrid, WideControl, WideEditor, Space } from '../../theme';
+import { Control, LayerLayout, StickerGridLayout, ToolGrid, WideControl } from '../../theme';
 
 /** One tab as it shows when opened: the heights of its rows from top to bottom. */
 export interface ToolStack {
@@ -28,6 +28,10 @@ const LOOK_FILTER_STACK: ToolStack = {
   rows: [ToolGrid.headHeight, ToolGrid.twoRows, row, row],
   gap: Control.rowGap,
 };
+const TURN_STACK: ToolStack = {
+  rows: [ToolGrid.headHeight, row, ToolGrid.twoRows, row],
+  gap: Control.rowGap,
+};
 const CUTOUT_BODY_STACK: ToolStack = {
   rows: [ToolGrid.headHeight, ToolGrid.bodyHeight],
   gap: Control.rowGap,
@@ -35,11 +39,11 @@ const CUTOUT_BODY_STACK: ToolStack = {
 /** Ablauf shares its row in the ratio 2 : 2 : 2 : 6 on the twelve-column grid. */
 export const PLAYBACK_GRID_SPANS = [2, 2, 2, 6] as const;
 
-/** All tablet cards use the same head and four rows with the same gaps. */
-export const WIDE_CARD_STACK: ToolStack = {
-  rows: [WideEditor.cardHeight - 4 * (WideControl.height + WideControl.rowGap) - 2 * Space.md, ...Array.from({ length: 4 }, () => WideControl.height)],
-  gap: WideControl.rowGap,
-};
+/** Evenly distributed tablet rows, with larger excess space kept between the controls. */
+export function tabletRowHeight(bodyHeight: number, rows: number = ToolGrid.rows): number {
+  const available = (bodyHeight - (rows - 1) * WideControl.rowGap) / rows;
+  return Math.min(Control.tabletMaxRow, Math.max(WideControl.height, available));
+}
 
 const TRIM_STACK: ToolStack = {
   rows: [ToolGrid.threeRows, ToolGrid.headHeight, row],
@@ -87,7 +91,7 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: null },
   { tab: 'Zuschnitt → Zuschnitt', stack: GRID_STACK, issue: null },
   { tab: 'Zuschnitt → Ecken füllen', stack: GRID_STACK, issue: null },
-  { tab: 'Zuschnitt → Drehen', stack: GRID_STACK, issue: null },
+  { tab: 'Zuschnitt → Drehen', stack: TURN_STACK, issue: null },
   { tab: 'Zuschnitt → Rundung', stack: GRID_STACK, issue: null },
   { tab: 'Zuschnitt → Kontur', stack: GRID_STACK, issue: null },
   { tab: 'Look → Filter', stack: LOOK_FILTER_STACK, issue: null },

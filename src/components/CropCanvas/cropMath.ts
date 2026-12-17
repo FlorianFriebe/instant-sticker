@@ -1,4 +1,5 @@
 /** Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits. */
+import { HandleSize } from '../../theme';
 import type { AspectLock, NormalizedCrop } from '../../types';
 
 /**
@@ -107,8 +108,8 @@ export function detectDragMode(
   const minSide = Math.min(boxW, boxH);
 
   // Adaptive handle hit-slop: shrinks on small boxes so the center ALWAYS stays draggable!
-  const innerPad = clamp(minSide * 0.24, 8, 22);
-  const outerSlop = 26;
+  const innerPad = Math.min(minSide * 0.24, HandleSize.cropInner);
+  const outerSlop = HandleSize.cropOuter;
 
   // 1. Center-priority MOVE zone so moving small cutouts NEVER fails!
   if (

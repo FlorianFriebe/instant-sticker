@@ -8,7 +8,7 @@ import { StyleSheet, View } from 'react-native';
 import { ArrowsOutSimple } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Radii, Space, WideEditor } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import { ControlSizeProvider, OneColumn, useSidePanel } from '../../ui/controlSize';
 import { Text } from '../../ui/Text';
 import { LAYER_ICONS } from '../ModeBar';
@@ -33,7 +33,7 @@ interface LayerCardsProps {
 
 export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProps) {
   const { colors } = useTheme();
-  const others = ORDER.filter((t) => t !== tab);
+
   // Across (side panel): the small cards as a row below the big one, everything at the bottom of
   // the column; only the emoji list of "Sticker" takes the whole height.
   const across = useSidePanel();
@@ -49,16 +49,17 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
       </>
     );
   };
-  return (
-    <View style={[styles.stack, across && styles.bottom]}>
-      {strip}
-      <CardPager count={3} page={layerIndex(tab)} onChange={(i) => onGrow(ORDER[i]!)}>
-      <View style={across ? styles.column : styles.row}>
-        <View style={[styles.card, !across ? styles.big : null, { backgroundColor: colors.toolCard }]}>
-          <View style={styles.head}>{head(tab, colors.accent)}</View>
-          {/* Rows below each other inside the card, also upright where the sheet has two columns. */}
-          <View style={[styles.body, tab !== 'sticker' && styles.middle]}>
-            <OneColumn>{bodies[tab]}</OneColumn>
+  const pages = ORDER.map((current) => {
+    const others = ORDER.filter((t) => t !== current);
+    return (
+      <View key={current} style={across ? styles.column : styles.row}>
+        <View style={styles.big}>
+          <View style={[styles.card, { backgroundColor: colors.toolCard }]}>
+            <View style={styles.head}>{head(current, colors.accent)}</View>
+            {/* Rows below each other inside the card, also upright where the sheet has two columns. */}
+            <View style={[styles.body, current !== 'sticker' && styles.middle]}>
+              <OneColumn>{bodies[current]}</OneColumn>
+            </View>
           </View>
         </View>
         <View style={across ? styles.minisRow : styles.minis}>
@@ -78,24 +79,28 @@ export function LayerCards({ tab, onGrow, strip, bodies, minis }: LayerCardsProp
           ))}
         </View>
       </View>
-      </CardPager>
+    );
+  });
+  return (
+    <View style={styles.stack}>
+      {strip}
+      <CardPager pages={pages} page={layerIndex(tab)} onChange={(i) => onGrow(ORDER[i]!)} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   stack: { flex: 1, gap: Control.rowGap },
-  row: { height: WideEditor.cardHeight, flexDirection: 'row', gap: Space.md },
-  card: { height: WideEditor.cardHeight, borderRadius: Radii.lg, padding: Space.md, gap: Space.sm },
+  row: { flex: 1, flexDirection: 'row', gap: Space.md },
+  card: { flex: 1, borderRadius: Radii.lg, padding: Space.md, gap: Space.sm },
   big: { flex: 1, minWidth: 0 },
   body: { flex: 1 },
-  column: { gap: Space.md },
-  bottom: { justifyContent: 'flex-end' },
+  column: { flex: 1, gap: Space.md },
   // Upright the card is taller than Text or Stift need: their rows stand in its middle.
   middle: { justifyContent: 'center' },
   minis: { width: MINI_WIDTH, gap: Space.md },
-  minisRow: { height: WideEditor.cardHeight, flexDirection: 'row', gap: Space.md },
-  mini: { flex: 1, height: undefined, paddingHorizontal: Space.sm },
+  minisRow: { flex: 1, flexDirection: 'row', gap: Space.md },
+  mini: { flex: 1, paddingHorizontal: Space.sm },
   head: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { flex: 1, fontFamily: Fonts.semibold, fontSize: FontSize.md },
 });

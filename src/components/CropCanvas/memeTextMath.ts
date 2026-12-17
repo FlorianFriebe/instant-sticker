@@ -166,14 +166,9 @@ export function scaleTextBoxByCorner(
   };
 }
 
-/**
- * Closing the chain on a pulled text: same width, height back to the text's
- * own shape (its layout size), so nothing is squashed any more.
- */
-export function undistortBox(item: Pick<MemeTextItem, 'box' | 'stretch'>): MemeTextBox {
-  const l = textLayoutSize(item);
-  const h = clamp(item.box.w * (l.h / l.w), TEXT_BOX_MIN, TEXT_BOX_MAX);
-  return { ...item.box, h };
+/** Toggle the ratio constraint while preserving the current box and layout. */
+export function toggleRatioLock<T extends Pick<MemeTextItem, 'locked'>>(item: T): T {
+  return { ...item, locked: !isRatioLocked(item) };
 }
 
 /** Long side of the exported sticker in px. */
@@ -270,4 +265,22 @@ export function estimateTextLayout(
   const byWidth = box.w / (longest * 0.6);
   const byHeight = box.h / Math.max(0.05, aspect) / (lines.length * TEXT_LINE_HEIGHT);
   return { fontRatio: Math.max(0.01, Math.min(byWidth, byHeight)), lines };
+}
+
+/** Handle zones extend outside a selected layer, with an adaptive free centre for movement. */
+export function layerHandleHit(x: number, y: number, w: number, h: number, locked: boolean, chain: boolean, corner: number, target: number): TextBoxHandle | 'body' | 'chain' | null {
+  'worklet';
+  const reach = target / 2;
+  const centerX = Math.min(reach, w / 4);
+  const centerY = Math.min(reach, h / 4);
+  if (x > centerX && x < w - centerX && y > centerY && y < h - centerY) return 'body';
+  if (!locked) {
+    if (x <= centerX && x >= -reach && Math.abs(y - h / 2) <= Math.min(reach, h / 4)) return 'left';
+    if (x >= w - centerX && x <= w + reach && Math.abs(y - h / 2) <= Math.min(reach, h / 4)) return 'right';
+    if (y <= centerY && y >= -reach && Math.abs(x - w / 2) <= Math.min(reach, w / 4)) return 'top';
+    if (y >= h - centerY && y <= h + reach && Math.abs(x - w / 2) <= Math.min(reach, w / 4)) return 'bottom';
+  }
+  if (chain && Math.hypot(x, y) <= corner) return 'chain';
+  if (Math.hypot(x - w, y - h) <= corner) return 'corner';
+  return null;
 }

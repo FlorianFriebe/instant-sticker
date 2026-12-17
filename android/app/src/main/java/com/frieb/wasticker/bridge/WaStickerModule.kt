@@ -228,7 +228,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     quarterTurns: Int,
     flipH: Boolean,
     angleDeg: Double,
-    corners: String,
+    @Suppress("UNUSED_PARAMETER") corners: String,
     promise: Promise
   ) =
     async(promise, "ORIENT_ERR") {
@@ -237,8 +237,7 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
         Uri.parse(uriString),
         quarterTurns,
         flipH,
-        angleDeg,
-        corners
+        angleDeg
       )
       MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
     }

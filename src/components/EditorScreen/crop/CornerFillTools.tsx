@@ -2,11 +2,11 @@
  * "Ecken füllen" window (#316), shown in place of the crop controls: Füllen (Aus, Verlauf,
  * Weiterziehen, Farbe), Weichheit (free 0..30 px), Bereich (four corners and the sides) and Farbe
  * ("Rand", own colours, pipette; only for "Farbe"). On a tablet one card as tall as a page of
- * crop cards with its dots (#330).
+ * crop cards (#330).
  */
 import { StyleSheet, View } from 'react-native';
 import { CaretLeft, Check, PaintBucket } from '../../../icons';
-import { Control, Fonts, FontSize, Radii, Space, ToolGrid, WideEditor } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space, ToolGrid } from '../../../theme';
 import { useTheme } from '../../../ThemeContext';
 import type { CornerFill, CornerFillMode } from '../../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
@@ -15,7 +15,7 @@ import { ColorPanel } from '../color/ColorPanel';
 import { CORNER_SOFTNESS_RULER } from '../editorOptions';
 import { CornerIcon } from '../ToolIcons';
 import { BackLevels, useBackLayer } from '../../../navigation';
-import { OneColumn, useControl, useControlColumns, useToolCards } from '../../ui/controlSize';
+import { OneColumn, useControl, useToolCards } from '../../ui/controlSize';
 import { CORNER_FILL_NAMES } from './cornerFillMath';
 
 /** Kinds with their share of the 12 columns: "Weiterziehen" needs the most room for its word. */
@@ -53,11 +53,8 @@ export function CornerFillTools({ value, onChange, onDone, edgeColor, recentColo
   const change = (patch: Partial<CornerFill>) => onChange({ ...value, ...patch });
   const off = value.mode === 'off';
   const cards = useToolCards();
-  const across = useControlColumns() === 1;
   const c = useControl();
   useBackLayer(true, onDone, BackLevels.editor);
-  // Tablet: the card takes the room of one page of crop cards plus their dots, so nothing moves.
-  const cardHeight = (across ? 2 * WideEditor.cardHeight + Space.md : WideEditor.cardHeight) + PAGER_DOTS;
   const rows = (
     <ToolRows>
         <ToolRow label="Füllen">
@@ -91,7 +88,7 @@ export function CornerFillTools({ value, onChange, onDone, edgeColor, recentColo
   );
   return (
     <View testID={cards ? 'corner-fill-card' : undefined}
-      style={cards ? [styles.card, { height: cardHeight, gap: c.rowGap, backgroundColor: colors.toolCard }] : styles.stack}>
+      style={cards ? [styles.card, { gap: c.rowGap, backgroundColor: colors.toolCard }] : styles.stack}>
       <View style={[styles.header, cards && { height: c.height }]}>
         <EditorButton style={styles.back} icon={(ic) => <CaretLeft size={ICON} color={ic} />} accessibilityLabel="Zurück" onPress={onDone} />
         <View style={styles.titleBox}>
@@ -113,7 +110,8 @@ const styles = StyleSheet.create({
   done: { flex: 3 },
   titleBox: { flex: 7, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Space.sm },
   title: { flexShrink: 1, textAlign: 'center', fontFamily: Fonts.semibold, fontSize: FontSize.body },
-  card: { minWidth: 0, borderRadius: Radii.lg, padding: Space.md },
+  /** Tablet: fills the card area like a page of crop cards; the room of their dots stays free below. */
+  card: { flex: 1, minWidth: 0, borderRadius: Radii.lg, padding: Space.md, marginBottom: PAGER_DOTS },
   body: { flex: 1 },
   fill: { flex: 1 },
   dim: { opacity: 0.4 },

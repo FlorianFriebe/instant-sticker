@@ -22,6 +22,7 @@ interface UseCornerFillArgs {
   media: LoadedMedia;
   crop: NormalizedCrop;
   saved: unknown;
+  angle: number;
   /** The crop tab is open (detection runs). */
   cropTab: boolean;
   /** Video/GIF position the window shows. */
@@ -29,7 +30,7 @@ interface UseCornerFillArgs {
   rounding: Rounding;
 }
 
-export function useCornerFill({ media, crop, saved, cropTab, atMs, rounding }: UseCornerFillArgs) {
+export function useCornerFill({ media, crop, saved, cropTab, atMs, rounding, angle }: UseCornerFillArgs) {
   const [cornerFill, setCornerFill] = useState<CornerFill>(() => normalizeCornerFill(saved));
   const [cornerFillOpen, setCornerFillOpen] = useState(false);
   const [cornerFillAt, setCornerFillAt] = useState(0);
@@ -53,8 +54,8 @@ export function useCornerFill({ media, crop, saved, cropTab, atMs, rounding }: U
   }, [undo]);
 
   // The found chip belongs to one crop: it goes after a while and when the window opens.
-  const cropKey = JSON.stringify(crop);
-  const label = found && cornerFill.mode === 'off' ? foundLabel(found.corners, found.sides) : null;
+  const cropKey = JSON.stringify({ crop, uri: media.uri });
+  const label = found && cornerFill.mode === 'off' ? (angle !== 0 && found.corners ? 'Leere Ecken nach dem Drehen' : foundLabel(found.corners, found.sides)) : null;
   const foundChip = label && hiddenFor !== cropKey && !cornerFillOpen ? label : null;
   useEffect(() => {
     if (!foundChip) return;

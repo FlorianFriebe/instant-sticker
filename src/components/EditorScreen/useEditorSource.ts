@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { EditorDraftSettings, LoadedMedia } from '../../types';
 import { isOriented, NO_ORIENTATION, type Orientation } from './crop/orientMath';
@@ -11,7 +11,11 @@ import { isOriented, NO_ORIENTATION, type Orientation } from './crop/orientMath'
 export function useEditorSource(media: LoadedMedia, restored?: EditorDraftSettings['picture']) {
   const [base, setBase] = useState<LoadedMedia>(restored?.base ?? media);
   const [source, setSource] = useState<LoadedMedia>(restored?.source ?? media);
-  const [orientation, setOrientation] = useState<Orientation>(restored?.orientation ?? NO_ORIENTATION);
+  const [orientation, setOrientation] = useState<Orientation>(() => {
+    if (!restored) return NO_ORIENTATION;
+    const { corners: _legacy, ...clean } = restored.orientation;
+    return clean;
+  });
   const [busy, setBusy] = useState(false);
   const running = useRef(false);
   /** Newest swap asked for while one was running (e.g. the "Winkel" ruler); runs next. */
@@ -53,14 +57,21 @@ export function useEditorSource(media: LoadedMedia, restored?: EditorDraftSettin
     swap(
       () =>
         isOriented(next)
-          ? WaStickerBridge.orientImage(base.uri, next.turns, next.flipH, next.angle ?? 0, next.corners ?? 'zoom')
+          ? WaStickerBridge.orientImage(base.uri, next.turns, next.flipH, next.angle ?? 0, 'empty')
           : Promise.resolve(base),
       (picture) => {
-        setOrientation(next);
+        setOrientation({ ...next, transparentCorners: true });
         setSource(picture);
         onApplied(picture);
       }
     );
+
+  const needsMigration = !!restored?.orientation.angle && !restored.orientation.transparentCorners;
+  useEffect(() => {
+    if (needsMigration) void orient(orientation, () => {});
+    // Restore legacy tilted drafts once from their original image.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   /** "Als Standbild": the frame at `atMs` becomes the (static) picture. */
   const makeStill = (atMs: number, onApplied: (next: LoadedMedia) => void) =>

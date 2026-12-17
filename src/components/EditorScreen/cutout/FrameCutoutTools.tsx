@@ -94,8 +94,8 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
     </ToolRows>
   );
   const edge = ready ? (
-    <View style={styles.edge}>
-      <ToolRows>
+    <View style={[styles.edge, cards && styles.wideEdge]}>
+      <ToolRows rowUnits={3}>
         <ToolRow label="Kontur">
           <ScrubRuler
             compact
@@ -184,4 +184,5 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
 const styles = StyleSheet.create({
   stack: { gap: Control.rowGap },
   edge: { minHeight: ToolGrid.bodyHeight },
+  wideEdge: { flex: 1 },
 });

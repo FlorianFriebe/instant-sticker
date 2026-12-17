@@ -128,7 +128,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
         </View>
       )}
       {editing ? (
-        <View pointerEvents="box-none" style={[styles.layer, frame]}>
+        <View pointerEvents="box-none" style={StyleSheet.absoluteFill}>
           {texts.map((item) => {
             const selected = item.id === selectedId;
             if ((!hasContent(item) || item.hidden) && !selected) return null;
@@ -138,6 +138,8 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
                 key={item.id}
                 item={item}
                 draft={draft}
+                cropLeft={cropPx.left}
+                cropTop={cropPx.top}
                 cropW={cropPx.width}
                 cropH={cropPx.height}
                 others={texts.filter((t) => t.id !== item.id && hasContent(t)).map((t) => t.box)}

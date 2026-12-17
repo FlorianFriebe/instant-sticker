@@ -1,6 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
 import {
-  fillScale,
   isOriented,
   mirror,
   mirrorCrop,
@@ -65,10 +64,4 @@ describe('orientMath', () => {
     expect(orientationLabel({ turns: 1, flipH: false, angle: -3 })).toBe('87°');
   });
 
-  it('zooms in so a tilted picture fills its frame', () => {
-    expect(fillScale(400, 300, 0)).toBe(1);
-    expect(fillScale(100, 100, 45)).toBeCloseTo(Math.SQRT2);
-    expect(fillScale(400, 300, -10)).toBeCloseTo(fillScale(400, 300, 10));
-    expect(fillScale(0, 300, 10)).toBe(1);
-  });
 });

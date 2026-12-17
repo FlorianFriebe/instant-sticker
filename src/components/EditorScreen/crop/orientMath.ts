@@ -1,15 +1,15 @@
 /** "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them. */
-import type { NormalizedCrop, TiltCorners } from '../../../types';
+import type { NormalizedCrop } from '../../../types';
 
 /**
  * How the photo is turned: mirrored left/right first (`flipH`), then `turns` × 90° clockwise,
- * then tilted by `angle` degrees clockwise (−45…45, zoomed in so no corners are empty).
+ * then tilted by `angle` degrees clockwise (−45…45, leaving transparent corners).
  */
 export interface Orientation {
   turns: number;
   flipH: boolean;
   angle?: number;
-  corners?: TiltCorners;
+  transparentCorners?: true;
 }
 
 export const NO_ORIENTATION: Orientation = { turns: 0, flipH: false };
@@ -51,18 +51,6 @@ export function turnCropClockwise(c: NormalizedCrop): NormalizedCrop {
 /** The crop on the mirrored picture that covers the same part of the image. */
 export function mirrorCrop(c: NormalizedCrop): NormalizedCrop {
   return { x: 1 - (c.x + c.width), y: c.y, width: c.width, height: c.height };
-}
-
-/**
- * How much a `width`×`height` picture tilted by `angleDeg` must be magnified to fill
- * its own frame again (1 = no tilt). Same as `ImageOrientation.fillScale` in Kotlin.
- */
-export function fillScale(width: number, height: number, angleDeg: number): number {
-  if (width <= 0 || height <= 0) return 1;
-  const a = (Math.min(45, Math.abs(angleDeg)) * Math.PI) / 180;
-  const c = Math.cos(a);
-  const s = Math.sin(a);
-  return Math.max((width * c + height * s) / width, (width * s + height * c) / height);
 }
 
 /** Value shown under "Drehen" in the tool dial, e.g. "90°", "87°" or "90° ⇆". */

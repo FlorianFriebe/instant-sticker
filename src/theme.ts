@@ -207,6 +207,22 @@ export const EditorLayout = {
   toolsHeight: 228,
 } as const;
 
+/** Visible grips and adaptive touch targets on the editor canvas, in dp. */
+export const HandleSize = {
+  target: 48,
+  cropOuter: 32,
+  cropInner: 24,
+  cropPillLength: 32,
+  cropPillThickness: 6,
+  layerPillLength: 28,
+  layerPillThickness: 10,
+  horizonLength: 24,
+  horizonThickness: 6,
+  horizonStroke: 2,
+  horizonShadow: 4,
+  horizonLineTarget: 16,
+} as const;
+
 /**
  * Editor controls: one button shape for every choice in the tool tabs
  * (`EditorButton`, `ToolRow`, compact `ScrubRuler`, `ColorPanel`). See docs/Design-Regeln.md.
@@ -214,6 +230,7 @@ export const EditorLayout = {
 export const Control = {
   /** Height of every button, drop button, compact ruler and search field. */
   height: 34,
+  tabletMaxRow: 64,
   /** Between buttons of one row. */
   gap: 4,
   /** Between rows. */
@@ -258,7 +275,7 @@ export const WideControl = {
   ...Control,
   height: 44,
   gap: 6,
-  rowGap: 12,
+  rowGap: Space.sm,
   labelWidth: 64,
   swatch: 32,
   swatchWide: 34,
@@ -273,7 +290,6 @@ export const WideEditor = {
   /** Settings column of the side panel (with the rail 548 dp). */
   columnWidth: 464,
   /** Upright: every tab's tool area is this tall (cards for every part), so switching tabs never jumps. */
-  cardHeight: 4 * WideControl.height + 4 * WideControl.rowGap + 2 * Space.md + 20,
   sheetToolsHeight: 340,
 } as const;
 

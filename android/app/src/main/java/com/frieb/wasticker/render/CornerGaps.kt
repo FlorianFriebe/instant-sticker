@@ -81,6 +81,10 @@ internal object CornerGaps {
     val gap = BooleanArray(w * h)
     for (corner in 0..3) {
       if ((corners and (1 shl corner)) == 0) continue
+      if (alpha(pixels[cornerIndex(w, h, corner, 0, 0)]) < 255) {
+        transparentGap(pixels, w, h, corner, gap)
+        continue
+      }
       val r = cornerRadius(pixels, w, h, corner) ?: continue
       val bound = (r + 2).roundToInt().coerceAtMost(min(w, h))
       for (y in 0 until bound) {
@@ -108,9 +112,35 @@ internal object CornerGaps {
     return gap
   }
 
+  /** Flood only edge-connected transparency; the opaque picture remains untouched. */
+  private fun transparentGap(pixels: IntArray, w: Int, h: Int, corner: Int, gap: BooleanArray) {
+    val start = cornerIndex(w, h, corner, 0, 0)
+    if (gap[start]) return
+    val queue = IntArray(w * h)
+    var head = 0
+    var tail = 0
+    fun add(i: Int) {
+      if (!gap[i] && alpha(pixels[i]) < 255) {
+        gap[i] = true
+        queue[tail++] = i
+      }
+    }
+    add(start)
+    while (head < tail) {
+      val i = queue[head++]
+      if (i % w > 0) add(i - 1)
+      if (i % w < w - 1) add(i + 1)
+      if (i >= w) add(i - w)
+      if (i < w * (h - 1)) add(i + w)
+    }
+  }
+
   /** Corners with a rounded wedge, side strips and the mean picture colour next to them. */
   fun detect(pixels: IntArray, w: Int, h: Int): Found {
-    val corners = (0..3).fold(0) { acc, c -> if (cornerRadius(pixels, w, h, c) != null) acc or (1 shl c) else acc }
+    val corners = (0..3).fold(0) { acc, c ->
+      val transparent = alpha(pixels[cornerIndex(w, h, c, 0, 0)]) < 255
+      if (transparent || cornerRadius(pixels, w, h, c) != null) acc or (1 shl c) else acc
+    }
     val sides = (0..3).any { sideStrip(pixels, w, h, it) > 0 }
     return Found(corners, sides, edgeColor(pixels, w, h, mask(pixels, w, h, corners, true)))
   }

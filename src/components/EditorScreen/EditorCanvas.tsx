@@ -86,8 +86,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           borderGapPx={s.borderGapPx}
           cutoutUri={cutoutUri}
           tiltPreviewDeg={s.tilt.previewDeg}
-          tiltZoom={s.orientation.corners === undefined || s.orientation.corners === 'zoom'}
-          horizon={cropTab && s.horizon.active && !s.cornerFillOpen ? { points: s.horizon.points, onChange: s.horizon.changePoints,
+          horizon={cropTab && s.cropTool === 'turn' && s.horizon.active && !s.cornerFillOpen ? { points: s.horizon.points,
             onCommit: s.horizon.commitPoints, disabled: s.orienting } : null}
           pipette={pipetteOn ? { sample: pipetteSample, onRelease: (colour) => void finishPipette(colour) } : null}
           subjectOutline={
@@ -182,13 +181,14 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
         {formatTab && !help.hintSeen ? <TapHintChip /> : null}
         {s.mode === 'text' && texts.removed ? <RemovedChip onUndo={texts.undoRemove} /> : null}
-        {formatTab && help.hintSeen && s.cornerFoundChip ? (
+        {cropTab && (help.hintSeen || s.orientation.angle) && s.cornerFoundChip ? (
           <RemovedChip top label={s.cornerFoundChip} action="Füllen" onUndo={s.openCornerFill} />
         ) : null}
+        {cropTab && s.cropTool === 'turn' && s.horizon.hint && !s.cornerFillOpen ? <TrimBadge label="Linie entlang einer Kante ziehen" top announce /> : null}
         {cropTab && !s.cornerFillOpen && s.cornerFillUndo ? <RemovedChip label="Ecken gefüllt" onUndo={s.cornerFillUndo} /> : null}
         {cropTab && s.cornerFillOpen && s.cornerFillNotice ? (
           <TrimBadge label={s.cornerFillNotice} announce />
-        ) : cropTab && s.horizon.notice && !s.cornerFillOpen ? (
+        ) : cropTab && s.cropTool === 'turn' && s.horizon.notice && !s.cornerFillOpen ? (
           <TrimBadge label={s.horizon.notice} announce />
         ) : formatTab && (help.flash ?? s.subjectLabel) ? (
           <TrimBadge label={help.flash ?? s.subjectLabel ?? ''} aboveControls={s.canBackToVideo} announce />

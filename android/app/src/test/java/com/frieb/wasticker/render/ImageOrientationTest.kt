@@ -64,21 +64,24 @@ class ImageOrientationTest {
   }
 
   @Test
-  fun fillScaleGrowsWithTheTilt() {
-    assertEquals(1.0, ImageOrientation.fillScale(400, 300, 0.0), 1e-9)
-    assertEquals(Math.sqrt(2.0), ImageOrientation.fillScale(100, 100, 45.0), 1e-9)
-    assertEquals(ImageOrientation.fillScale(400, 300, 10.0), ImageOrientation.fillScale(400, 300, -10.0), 1e-9)
-    // Beyond the ruler counts as the ruler's end.
-    assertEquals(ImageOrientation.fillScale(400, 300, 45.0), ImageOrientation.fillScale(400, 300, 80.0), 1e-9)
-  }
-
-  @Test
-  fun tiltKeepsShapeAndHasNoEmptyCorners() {
+  fun tiltKeepsSizeAndLeavesTransparentCorners() {
     val src = Bitmap.createBitmap(200, 100, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.BLUE) }
     val out = ImageOrientation.tilt(src, 12.0)
-    assertEquals(2.0, out.width.toDouble() / out.height, 0.05)
-    for ((x, y) in listOf(0 to 0, out.width - 1 to 0, 0 to out.height - 1, out.width - 1 to out.height - 1)) {
-      assertEquals(255, Color.alpha(out.getPixel(x, y)))
+    assertEquals(200, out.width)
+    assertEquals(100, out.height)
+    assertEquals(0, Color.alpha(out.getPixel(0, 0)))
+    assertEquals(Color.BLUE, out.getPixel(100, 50))
+    val pixels = IntArray(out.width * out.height)
+    out.getPixels(pixels, 0, out.width, 0, 0, out.width, out.height)
+    val found = CornerGaps.detect(pixels, out.width, out.height)
+    val mask = CornerGaps.mask(pixels, out.width, out.height, found.corners, false)
+    assertEquals(15, found.corners)
+    assertTrue(mask[0])
+    assertTrue(!mask[50 * out.width + 100])
+    for (mode in listOf("blur", "extend", "color")) {
+      val filled = CornerFill.apply(pixels, out.width, out.height, CornerFill.Options(mode = mode))
+      assertEquals(255, Color.alpha(filled[0]))
+      assertEquals(Color.BLUE, filled[50 * out.width + 100])
     }
   }
 
@@ -99,18 +102,5 @@ class ImageOrientationTest {
     }
     val colorCorrection = StraightenAngle.strongest(colors, 100, 100)
     assertTrue(colorCorrection != null && kotlin.math.abs(colorCorrection + 11) < 4)
-  }
-
-  @Test
-  fun tiltKeepsTheOriginalSizeWithFilledOrEmptyCorners() {
-    val source = Bitmap.createBitmap(100, 100, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }
-    val empty = ImageOrientation.tilt(source, 15.0, "empty")
-    val filled = ImageOrientation.tilt(source, 15.0, "fill")
-    assertEquals(100, empty.width)
-    assertEquals(100, filled.width)
-    assertEquals(Color.TRANSPARENT, empty.getPixel(0, 0))
-    assertEquals(Color.RED, filled.getPixel(0, 0))
-    assertEquals(Color.RED, filled.getPixel(50, 50))
-    listOf(source, empty, filled).forEach { it.recycle() }
   }
 }

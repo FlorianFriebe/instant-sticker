@@ -1,20 +1,20 @@
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useLayerGesture, type LayerDraft } from './useLayerGesture';
 import { useTheme } from '../../ThemeContext';
-import { FontSize, Fonts, Radii } from '../../theme';
+import { Elevation, FontSize, Fonts, HandleSize, Radii } from '../../theme';
 import { ChainButton } from '../ui';
 import type { MemeTextBox, MemeTextItem } from '../../types';
-import { hasContent, isRatioLocked, type TextBoxHandle } from './memeTextMath';
+import { hasContent, isRatioLocked, layerHandleHit, type TextBoxHandle } from './memeTextMath';
 import type { SnapLines } from './snapMath';
 import { isLine, lineGrabSpots, lineWidthPx } from '../EditorScreen/text/lineMath';
 
 const CORNER = 26;
-const SIDE_LONG = 24;
-const SIDE_SHORT = 8;
+const SIDE_LONG = HandleSize.layerPillLength;
+const SIDE_SHORT = HandleSize.layerPillThickness;
 const CHAIN = 30;
 /** A line that is not selected is grabbed only near its stroke (#309): spots this big, this far apart. */
 const GRAB = 28;
@@ -28,6 +28,8 @@ interface Guides extends SnapLines {
 interface DraggableTextProps {
   item: MemeTextItem;
   draft: LayerDraft;
+  cropLeft: number;
+  cropTop: number;
   cropW: number;
   cropH: number;
   /** Boxes of the other elements: a moved text catches on their edges and middles. */
@@ -47,6 +49,8 @@ interface DraggableTextProps {
 export const DraggableText: React.FC<DraggableTextProps> = ({
   item,
   draft,
+  cropLeft,
+  cropTop,
   cropW,
   cropH,
   others,
@@ -60,9 +64,6 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
 }) => {
   const { colors } = useTheme();
   const { box } = item;
-  const handle = (kind: TextBoxHandle, handleStyle: object, label: string) => (
-    <View key={kind} accessibilityLabel={label} style={handleStyle} />
-  );
 
   const empty = !hasContent(item);
   const line = isLine(item) ? item : null;
@@ -72,34 +73,33 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const locked = isRatioLocked(item);
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
-  const hit = (x: number, y: number): TextBoxHandle | 'body' | 'chain' | null => {
+  const pad = selected && !item.pinned ? HandleSize.target / 2 : 0;
+  const hit = (rawX: number, rawY: number): TextBoxHandle | 'body' | 'chain' | null => {
     'worklet';
+    const x = rawX - pad;
+    const y = rawY - pad;
     const w = box.w * cropW;
     const h = box.h * cropH;
-    const near = (a: number, b: number) => Math.hypot(x - a, y - b) <= CORNER;
     if (selected && !item.pinned) {
-      if (!empty && near(0, 0)) return 'chain';
-      if (near(w, h)) return 'corner';
-      if (!locked) {
-        if (near(0, h / 2)) return 'left';
-        if (near(w, h / 2)) return 'right';
-        if (near(w / 2, 0)) return 'top';
-        if (near(w / 2, h)) return 'bottom';
-      }
+      const handle = layerHandleHit(x, y, w, h, locked, !empty, CORNER, HandleSize.target);
+      if (handle) return handle;
     }
     if (spots && !spots.some((p) => Math.hypot(x - p.x, y - p.y) <= grab / 2)) return null;
-    return 'body';
+    return x >= 0 && x <= w && y >= 0 && y <= h ? 'body' : null;
   };
-  const gesture = useLayerGesture({ id: item.id, box, cropW, cropH, others, draft, pinned: !!item.pinned, selected, locked, hit,
+  const { gesture, activeHandle } = useLayerGesture({ id: item.id, box, cropW, cropH, others, draft, pinned: !!item.pinned, selected, locked, hit,
     onSelect, onEdit, onChange, onGuides, onTouch });
+  const handle = (kind: TextBoxHandle, handleStyle: StyleProp<ViewStyle>, label: string) => (
+    <ResizeHandle key={kind} kind={kind} active={activeHandle} style={handleStyle} label={label} />
+  );
   const position = useAnimatedStyle(() => {
     const live = draft.get();
     const b = live?.id === item.id ? live.box : box;
     return {
-      left: (b.x - b.w / 2) * cropW,
-      top: (b.y - b.h / 2) * cropH,
-      width: b.w * cropW,
-      height: b.h * cropH,
+      left: cropLeft + (b.x - b.w / 2) * cropW - pad,
+      top: cropTop + (b.y - b.h / 2) * cropH - pad,
+      width: b.w * cropW + 2 * pad,
+      height: b.h * cropH + 2 * pad,
       transform: [{ rotate: `${b.r ?? 0}deg` }],
     };
   });
@@ -108,8 +108,9 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
     <GestureDetector gesture={gesture}>
     <Animated.View
       pointerEvents={spots ? 'box-none' : 'auto'}
-      style={[styles.box, { borderColor: selected ? colors.accent : 'transparent' }, position]}
+      style={[styles.outer, position]}
     >
+      <View pointerEvents="box-none" style={[styles.box, { top: pad, left: pad, right: pad, bottom: pad, borderColor: selected ? colors.accent : 'transparent' }]}>
       {spots?.map((p, i) => (
         <View
           key={i}
@@ -140,12 +141,23 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
           {empty ? null : <ChainButton locked={locked} onToggle={onToggleLock} size={CHAIN} style={styles.chain} />}
         </>
       ) : null}
+      </View>
     </Animated.View>
     </GestureDetector>
   );
 };
 
+function ResizeHandle({ kind, active, style, label }: {
+  kind: TextBoxHandle; active: SharedValue<TextBoxHandle | null>; style: StyleProp<ViewStyle>; label: string;
+}) {
+  const ring = useAnimatedStyle(() => ({
+    boxShadow: active.get() === kind ? Elevation.handleRing : undefined,
+  }));
+  return <Animated.View pointerEvents="none" accessibilityLabel={label} style={[style, ring]} />;
+}
+
 const styles = StyleSheet.create({
+  outer: { position: 'absolute' },
   box: {
     position: 'absolute',
     borderWidth: 1.5,

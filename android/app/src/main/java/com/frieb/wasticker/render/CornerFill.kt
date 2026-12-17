@@ -51,12 +51,5 @@ object CornerFill {
     return CornerBlend.fill(pixels, w, h, gap, options.mode, options.softnessPx, color, scale)
   }
 
-  internal fun average(colors: List<Int>): Int = Color.argb(
-    colors.map(Color::alpha).average().roundToInt(),
-    colors.map(Color::red).average().roundToInt(),
-    colors.map(Color::green).average().roundToInt(),
-    colors.map(Color::blue).average().roundToInt()
-  )
-
   private const val STICKER_PX = 512f
 }
