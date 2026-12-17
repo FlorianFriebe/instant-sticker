@@ -23,21 +23,36 @@ async function drag(props: Partial<React.ComponentProps<typeof PenLayer>>) {
 }
 
 describe('PenLayer shapes and marker (#278)', () => {
-  it('turns a drag into a closed rectangle from start to end', async () => {
+  it('stores a rectangle as its two bounds and shape type', async () => {
     const s = await drag({ shape: 'rect' });
-    expect(s.points).toEqual([0.1, 0.1, 0.9, 0.1, 0.9, 0.9, 0.1, 0.9, 0.1, 0.1]);
+    expect(s.shape).toBe("rect");
+    expect(s.points).toEqual([0.1, 0.1, 0.9, 0.9]);
   });
 
-  it('turns a drag into an ellipse inside the dragged box', async () => {
+  it('stores an actual circle with square pixel bounds', async () => {
     const s = await drag({ shape: 'circle' });
     const xs = s.points.filter((_, i) => i % 2 === 0);
     expect(Math.min(...xs)).toBeCloseTo(0.1);
     expect(Math.max(...xs)).toBeCloseTo(0.9);
+    expect(s.shape).toBe("circle");
+    expect((s.points[3]! - s.points[1]!) * box.height).toBeCloseTo((s.points[2]! - s.points[0]!) * box.width);
+  });
+
+  it('deselects on a tap without adding a stroke', async () => {
+    const onStroke = jest.fn();
+    const onEmptyTap = jest.fn();
+    await render(<ThemeProvider><PenLayer imgBox={box} color="#FF0000" size={10} onStroke={onStroke} onEmptyTap={onEmptyTap} /></ThemeProvider>);
+    const layer = screen.getByLabelText('Malfläche');
+    await fireEvent(layer, 'responderGrant', touch(20, 10));
+    await fireEvent(layer, 'responderRelease', touch(20, 10));
+    expect(onEmptyTap).toHaveBeenCalledTimes(1);
+    expect(onStroke).not.toHaveBeenCalled();
   });
 
   it('keeps freehand lines and marks marker lines see-through', async () => {
     const free = await drag({});
     expect(free.points.length).toBe(6);
+    expect(free.smooth).toBe(true);
     expect(free.opacity).toBeUndefined();
     const marker = await drag({ opacity: 0.5 });
     expect(marker.opacity).toBe(0.5);

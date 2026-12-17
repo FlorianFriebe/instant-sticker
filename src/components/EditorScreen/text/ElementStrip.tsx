@@ -18,6 +18,7 @@ interface ElementStripProps {
   elements: CanvasElement[];
   selectedId: string | null;
   onSelect: (el: CanvasElement) => void;
+  onDeselect?: () => void;
   /** ✕ in the selected chip (#308): deletes at once (the editor offers "Rückgängig"). */
   onRemove: (el: CanvasElement) => void;
   onMenu: (el: Layer, anchor: WindowRect | null) => void;
@@ -50,7 +51,7 @@ const layerName = (layer: Layer) =>
         : 'Bild-Sticker';
 
 export function ElementStrip({
-  elements, selectedId, onSelect, onRemove, onMenu, onReorder, onAdd, addLabel, emptyHint,
+  elements, selectedId, onSelect, onDeselect, onRemove, onMenu, onReorder, onAdd, addLabel, emptyHint,
 }: ElementStripProps) {
   const { colors } = useTheme();
   const drag = useSharedValue<Drag>(idle);
@@ -63,7 +64,7 @@ export function ElementStrip({
         horizontal
         style={styles.strip}
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.row}
+        contentContainerStyle={[styles.row, { flexGrow: 1 }]}
         keyboardShouldPersistTaps="handled"
       >
         {layers.map((layer, index) => (
@@ -91,6 +92,7 @@ export function ElementStrip({
             <Plus size={16} color={colors.accent} weight="bold" />
           </PressableScale>
         ) : null}
+        {onDeselect && selectedId && <PressableScale accessibilityLabel="Element abwählen" onPress={onDeselect} style={{ flexGrow: 1, alignSelf: "stretch" }} />}
         {emptyHint && elements.length === 0 ? (
           <Text numberOfLines={1} style={[styles.hint, { color: colors.textSecondary }]}>{emptyHint}</Text>
         ) : null}

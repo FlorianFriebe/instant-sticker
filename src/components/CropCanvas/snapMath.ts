@@ -24,6 +24,7 @@ interface Bounds {
 
 /** Upright bounds (fractions of the crop) of a box turned by `r` degrees around its centre. */
 export function boxBounds(box: MemeTextBox, cropW: number, cropH: number): Bounds {
+  "worklet";
   const rad = ((box.r ?? 0) * Math.PI) / 180;
   const cos = Math.abs(Math.cos(rad));
   const sin = Math.abs(Math.sin(rad));
@@ -43,6 +44,7 @@ export function boxBounds(box: MemeTextBox, cropW: number, cropH: number): Bound
 
 /** Best shift (fraction) that puts one of `anchors` on one of `targets`, within SNAP_DP. */
 function nearest(anchors: number[], targets: number[], sizePx: number): { shift: number; line: number } | null {
+  "worklet";
   let best: { shift: number; line: number } | null = null;
   for (const a of anchors) {
     for (const t of targets) {
@@ -55,6 +57,7 @@ function nearest(anchors: number[], targets: number[], sizePx: number): { shift:
 
 /** Lines of `targets` that the snapped box now touches (shift already applied). */
 function touching(anchors: number[], targets: number[], sizePx: number): number[] {
+  "worklet";
   const hit = targets.filter((t) => anchors.some((a) => Math.abs(t - a) * sizePx < 0.5));
   return [...new Set(hit.map((t) => Math.round(t * 10000) / 10000))];
 }
@@ -69,6 +72,7 @@ export function snapMove(
   cropW: number,
   cropH: number
 ): { box: MemeTextBox; lines: SnapLines } {
+  "worklet";
   const me = boxBounds(box, cropW, cropH);
   const them = others.map((o) => boxBounds(o, cropW, cropH));
   const xs = [0, 0.5, 1, ...them.flatMap((b) => [b.left, b.cx, b.right])];

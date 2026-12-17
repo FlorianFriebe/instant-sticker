@@ -17,6 +17,7 @@ describe('ElementStrip', () => {
   it('selects layers and shows the delete button only in the selected chip', async () => {
     const onSelect = jest.fn();
     const onRemove = jest.fn();
+    const onDeselect = jest.fn();
     const onReorder = jest.fn();
     await render(
       <GestureHandlerRootView><ThemeProvider>
@@ -24,12 +25,15 @@ describe('ElementStrip', () => {
           elements={elements}
           selectedId="l1"
           onSelect={onSelect}
+          onDeselect={onDeselect}
           onRemove={onRemove}
           onMenu={() => {}}
           onReorder={onReorder}
         />
       </ThemeProvider></GestureHandlerRootView>
     );
+    await fireEvent.press(screen.getByLabelText('Element abwählen'));
+    expect(onDeselect).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByLabelText('Linie 1'));
     expect(onSelect).toHaveBeenCalledWith(elements[2]);
     expect(screen.queryByLabelText('Bild, unten fest')).toBeNull();

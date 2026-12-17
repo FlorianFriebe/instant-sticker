@@ -45,7 +45,7 @@ export interface NativeMemeText extends NativeTextStyleKeys {
   flipX?: boolean;
   flipY?: boolean;
   /** Drawn line layer (#307): `LineShape` in Kotlin, points relative to the box. */
-  line?: { color: string; width: number; points: number[]; opacity?: number };
+  line?: NonNullable<MemeTextItem['line']>;
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */

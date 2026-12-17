@@ -90,7 +90,7 @@ export interface MemeTextItem {
    * A drawn line as a layer (#307): `points` are x,y pairs relative to the box as it was drawn
    * (`stretch`), `width` is a share of the crop's long side at that size. Drawn instead of `text`.
    */
-  line?: { color: string; width: number; points: number[]; opacity?: number };
+  line?: { color: string; width: number; points: number[]; opacity?: number; smooth?: boolean; shape?: 'circle' | 'rect' };
 }
 
 /**
@@ -224,6 +224,8 @@ export interface LookSettings {
 
 /** "Text → Stift": one line, points and width normalized to the image (width to its long side). */
 export interface PaintStroke {
+  smooth?: boolean;
+  shape?: 'circle' | 'rect';
   color: string;
   width: number;
   points: number[];

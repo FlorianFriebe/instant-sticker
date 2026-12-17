@@ -29,6 +29,8 @@ interface UseCropGesturesArgs {
    * (one finger only pans a zoomed view, two fingers still zoom).
    */
   fitToCrop: boolean;
+  /** Text mode: a short tap on an empty canvas deselects the layer. */
+  onEmptyTap?: () => void;
   /** Crop tab: a short tap on the picture, at x/y from 0 to 1 on the media. */
   onTapPoint?: (x: number, y: number) => void;
   cropEdges?: CropEdgeLines | null;
@@ -51,6 +53,7 @@ export function useCropGestures({
   onCommitCrop,
   fitToCrop,
   onTapPoint,
+  onEmptyTap,
   cropEdges,
   zoomToCrop = false,
   preview = false,
@@ -203,6 +206,7 @@ export function useCropGestures({
     const touches = evt.nativeEvent.touches;
     if (touches && touches.length >= 2) return true;
     const { locationX, locationY } = evt.nativeEvent;
+    if (onEmptyTap && locked) return true;
     if (onTapPoint && !locked && insideImage(locationX, locationY)) return true;
     return detectMode(locationX, locationY) !== 'NONE';
   };
@@ -218,7 +222,7 @@ export function useCropGestures({
     const mode = detectMode(locationX, locationY);
     loupe.begin(mode, { x: pageX, y: pageY }, { x: locationX, y: locationY });
     // Handle taps activate the loupe and are routed separately from taps on the picture.
-    if (mode === 'PAN_VIEW') tap.cancel();
+    if (mode === 'PAN_VIEW' && !onEmptyTap) tap.cancel();
     else tap.start(locationX, locationY, pageX, pageY);
     dragRef.current = {
       mode,
@@ -303,6 +307,7 @@ export function useCropGestures({
         lastTapAt.current = now;
       }
     }
+    if (at && locked) onEmptyTap?.();
     if (at && onTapPoint && !locked && imgBox.width > 0 && imgBox.height > 0) {
       onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
     }

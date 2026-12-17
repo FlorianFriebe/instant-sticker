@@ -1,7 +1,8 @@
 /** Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures. */
 import React, { useEffect } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import Animated, { useSharedValue } from 'react-native-reanimated';
+import type { LayerDraft } from './useLayerGesture';
 import { Colors, Radii } from '../../theme';
 import type {
   BrushStroke,
@@ -72,6 +73,7 @@ interface CropCanvasProps {
   /** Text mode: texts can be selected, dragged and resized. */
   textEditing?: boolean;
   onSelectText: (id: string) => void;
+  onDeselectText?: () => void;
   onEditText: (id: string) => void;
   onChangeTextBox: (id: string, box: MemeTextBox) => void;
   /** Chain on a text's frame: closed = even scaling, open = free stretching. */
@@ -150,6 +152,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   selectedTextId,
   textEditing = false,
   onSelectText,
+  onDeselectText,
   onEditText,
   onChangeTextBox,
   onToggleTextLock,
@@ -166,8 +169,15 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   pen = null,
   videoRenderer,
 }) => {
+  const layerDraft: LayerDraft = useSharedValue<{ id: string; box: MemeTextBox } | null>(null);
+  useEffect(() => {
+    const live = layerDraft.get();
+    if (!live) return;
+    const committed = texts.find((item) => item.id === live.id)?.box;
+    if (!committed || (committed.x === live.box.x && committed.y === live.box.y && committed.w === live.box.w && committed.h === live.box.h && committed.r === live.box.r)) layerDraft.set(null);
+  }, [texts, layerDraft]);
   const { onLayout, containerSize, imgBox, activeCrop, cropGuides, loupe, responderProps } = useCropGestures({
-    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, preview,
+    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, preview, onEmptyTap: textEditing ? onDeselectText : undefined,
   });
   const locked = fitToCrop || preview;
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
@@ -297,6 +307,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
 
           {/* Above the crop gestures so the texts can be grabbed in text mode. */}
           <MemeTextLayer
+            draft={layerDraft}
             cropPx={cropPx}
             cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio} cornerRadii={cutoutUri ? undefined : cornerRadii}
             texts={texts}
@@ -311,11 +322,12 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
 
           {pen ? (
             <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} opacity={pen.opacity} shape={pen.shape}
-              onStroke={pen.onStroke} onErase={pen.onErase} />
+              onStroke={pen.onStroke} onErase={pen.onErase} onEmptyTap={onDeselectText} />
           ) : null}
           {/* "Stift" (#309): the selected layer can still be moved; every other touch draws. */}
           {pen && !pen.onErase && selectedTextId ? (
             <MemeTextLayer
+            draft={layerDraft}
               touchOnly
               cropPx={cropPx}
               cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio} cornerRadii={cutoutUri ? undefined : cornerRadii}

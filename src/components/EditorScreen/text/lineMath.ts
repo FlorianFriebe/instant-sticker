@@ -4,6 +4,7 @@
  * turning and mirroring the box moves the line. No React, so it is testable.
  */
 import type { MemeTextBox, MemeTextItem, MemeTextStyle, NormalizedCrop, PaintStroke } from '../../../types';
+import { shapePoints } from '../look/penShapeMath';
 import { eraseArea, strokesHitBy, type EraserMode } from '../look/eraseMath';
 
 /** Smallest box side (fraction of the crop), the same as `MemeTextBox.MIN_SIZE` in Kotlin. */
@@ -49,8 +50,8 @@ export function strokeToLayer(stroke: PaintStroke, crop: NormalizedCrop, src: Si
     vs.push(0.5);
   }
   // Half the line width on every side, so the round ends stay inside the box.
-  const padX = (width * c.long) / 2 / c.w;
-  const padY = (width * c.long) / 2 / c.h;
+  const padX = stroke.shape ? 0 : (width * c.long) / 2 / c.w;
+  const padY = stroke.shape ? 0 : (width * c.long) / 2 / c.h;
   let left = Math.min(...us) - padX;
   let right = Math.max(...us) + padX;
   let top = Math.min(...vs) - padY;
@@ -65,6 +66,15 @@ export function strokeToLayer(stroke: PaintStroke, crop: NormalizedCrop, src: Si
     top = mid - LINE_MIN_BOX / 2;
     bottom = mid + LINE_MIN_BOX / 2;
   }
+  if (stroke.shape === 'circle') {
+    const side = Math.max((right - left) * c.w, (bottom - top) * c.h);
+    const cx = (left + right) / 2;
+    const cy = (top + bottom) / 2;
+    left = cx - side / c.w / 2;
+    right = cx + side / c.w / 2;
+    top = cy - side / c.h / 2;
+    bottom = cy + side / c.h / 2;
+  }
   const w = right - left;
   const h = bottom - top;
   const points: number[] = [];
@@ -77,20 +87,21 @@ export function strokeToLayer(stroke: PaintStroke, crop: NormalizedCrop, src: Si
     box,
     stretch: { w, h },
     clip: true,
-    line: { color: stroke.color, width, points, ...(stroke.opacity !== undefined && stroke.opacity < 1 ? { opacity: stroke.opacity } : {}) },
+    line: { color: stroke.color, width, points: stroke.shape ? [] : points, ...(stroke.shape && { shape: stroke.shape }), ...(stroke.smooth && { smooth: true }), ...(stroke.opacity !== undefined && stroke.opacity < 1 ? { opacity: stroke.opacity } : {}) },
   };
 }
 
 /** Points of a line layer in px inside its (unturned) box of `boxW` × `boxH`, mirrored if set. */
 export function linePointsInBox(item: LineLayer, boxW: number, boxH: number): number[] {
-  return item.line.points.map((v, i) =>
+  const points = item.line.shape ? shapePoints(item.line.shape, 0, 0, 1, 1) : item.line.points;
+  return points.map((v, i) =>
     i % 2 === 0 ? (item.flipX ? 1 - v : v) * boxW : (item.flipY ? 1 - v : v) * boxH
   );
 }
 
 /** Line width in px on a crop of `cropW` × `cropH` px. */
 export function lineWidthPx(item: LineLayer, cropW: number, cropH: number): number {
-  return item.line.width * Math.max(cropW, cropH) * lineScale(item);
+  return item.line.width * Math.max(cropW, cropH) * (item.line.shape ? 1 : lineScale(item));
 }
 
 /**
@@ -115,8 +126,8 @@ export function layerToStroke(item: LineLayer, crop: NormalizedCrop, src: Size):
     const Y = cy + px * sin + py * cos;
     points.push(crop.x + (X / c.w) * crop.width, crop.y + (Y / c.h) * crop.height);
   }
-  const width = (item.line.width * lineScale(item) * c.long) / Math.max(src.width, src.height);
-  return { color: item.line.color, width, points, ...(item.line.opacity !== undefined ? { opacity: item.line.opacity } : {}) };
+  const width = (item.line.width * (item.line.shape ? 1 : lineScale(item)) * c.long) / Math.max(src.width, src.height);
+  return { color: item.line.color, width, points, ...(item.line.smooth && { smooth: true }), ...(item.line.opacity !== undefined ? { opacity: item.line.opacity } : {}) };
 }
 
 /**

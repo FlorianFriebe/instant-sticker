@@ -16,10 +16,10 @@ export function useLineLayers(
   const lastLine: MemeTextItem | undefined = lines[lines.length - 1];
   return {
     count: lines.length,
-    /** A finished pen stroke becomes a layer on top; nothing stays selected, so the pen draws on. */
+    updateSelected: (patch: Partial<NonNullable<MemeTextItem['line']>>) => texts.updateLayers((list) => list.map((item) => item.id === texts.selectedId && item.line?.shape ? { ...item, line: { ...item.line, ...patch } } : item)),
+    /** A finished pen stroke becomes a layer on top; shapes stay selected, freehand leaves the pen ready. */
     addStroke: (stroke: PaintStroke) => {
       texts.addLine((id) => strokeToLayer(stroke, crop, src, id, LINE_STYLE));
-      texts.select(null);
     },
     /** One eraser stroke; `aspect` = width / height of the picture. */
     eraseWith: (path: PaintStroke, aspect: number) =>
