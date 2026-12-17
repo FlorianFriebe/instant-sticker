@@ -24,16 +24,16 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Zuschnitt › Verhältnis lange drücken | `zuschnitt-verhaeltnis-lang.jpg` | 17.12. | #299 |
 | Editor › Zuschnitt › Zoom | `zuschnitt-zoom.jpg` | 17.12. | #301 |
 | Editor › Zuschnitt › Motiv (Erklärung) | `zuschnitt-motiv-erklaert.jpg` | 17.12. | #300 |
-| Editor › Zuschnitt › Ecken füllen | `zuschnitt-ecken-erkannt.jpg`, `zuschnitt-ecken.jpg`, `zuschnitt-ecken-farbe.jpg`, `zuschnitt-ecken-vorher.jpg`, `zuschnitt-ecken-fertig.jpg`, `zuschnitt-ecken-erklaert.jpg`, `zuschnitt-ecken-vergleich.jpg` | A + Verlauf + Pipette, 17.12. abends | ECKEN |
-| Editor › Zuschnitt › Hilfe (ohne Vorschau) | `zuschnitt-hilfe.jpg` | 17.12. abends | FEST |
-| Editor › Zuschnitt › Rundung / Kontur (Rahmen fest) | `zuschnitt-fest-rundung.jpg`, `zuschnitt-fest-kontur.jpg` | 17.12. abends | FEST |
-| Editor › Zuschnitt › Größen-Pille | `zuschnitt-pille.jpg` | A, 17.12. abends | PILLE |
+| Editor › Zuschnitt › Ecken füllen | `zuschnitt-ecken-erkannt.jpg`, `zuschnitt-ecken.jpg`, `zuschnitt-ecken-farbe.jpg`, `zuschnitt-ecken-vorher.jpg`, `zuschnitt-ecken-fertig.jpg`, `zuschnitt-ecken-erklaert.jpg`, `zuschnitt-ecken-vergleich.jpg` | A + Verlauf + Pipette, 17.12. abends | #316 (überholt #302) |
+| Editor › Zuschnitt › Hilfe (ohne Vorschau) | `zuschnitt-hilfe.jpg` | 17.12. abends | #314 |
+| Editor › Zuschnitt › Rundung / Kontur (Rahmen fest) | `zuschnitt-fest-rundung.jpg`, `zuschnitt-fest-kontur.jpg` | 17.12. abends | #314 |
+| Editor › Zuschnitt › Größen-Pille | `zuschnitt-pille.jpg` | A, 17.12. abends | #315 |
 | Editor › Zuschnitt › Lupe | `zuschnitt-lupe.jpg` | Doppeltipp und halten, 17.12. | #305 |
 | Editor › Zuschnitt › Drehen | `drehen.jpg` | DC + Auto + Umschalter, 17.12. | #303 |
 | Editor › Zuschnitt › Kontur | `kontur.jpg` | OA, 17.12. | #304 |
 | Editor › Stift | `stift.jpg` | S6, 16.12. | #278 |
-| Editor › Stift › glatte Linien | `stift-glatt.jpg` | A, 17.12. abends | GLATT |
-| Editor › Stift › Formen bleiben Formen | `stift-form.jpg` | A, 17.12. abends | FORM |
+| Editor › Stift › glatte Linien | `stift-glatt.jpg` | A, 17.12. abends | #317 |
+| Editor › Stift › Formen bleiben Formen | `stift-form.jpg` | A, 17.12. abends | #319 |
 | Editor › Sticker | `sticker.jpg` | K1, 16.12. | #279, #280 |
 | Editor › Look › Filter | `look-filter.jpg` | L1, 16.12. | #281 |
 | Editor › Look › Licht | `look-licht.jpg` | L4, 16.12. | #281 |
@@ -42,12 +42,12 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Video-Freistellen | `video-freistellen.jpg` | F1, 16.12. | #283 |
 | Editor › Trimmen › Tempo | `trimmen-tempo.jpg` | R2 + Längen-Leiste | #284 |
 | Editor › Trimmen › Frames | `trimmen-frames.jpg` | R2 + Frames in der Zeitleiste | #284 |
-| Editor › Trimmen › Abspielen | `trimmen-abspielen.jpg` | A (eine Reihe, Wort links), 17.12. abends | TRIM |
+| Editor › Trimmen › Abspielen | `trimmen-abspielen.jpg` | A (eine Reihe, Wort links), 17.12. abends | #320 (überholt #284) |
 | Packs › Liste | `packs-liste.jpg` | P1 (Umschalter-Fix) | #285 |
 | Packs › Alle Sticker › Doppelte | `bibliothek-doppelte.jpg` | C + Hinweis „orange bleibt“ | #286 |
 | Einstellungen › Editor | `export-qualitaet.jpg` | gebaut (main 42cf64a) | – |
-| Einstellungen › Start | `einstellungen.jpg` | A, 17.12. abends (Reihe „Töne“ erst später) | EINST |
-| Einstellungen › Schneller zum Sticker | `einstellungen-profi-tipps.jpg` | A, 17.12. abends | TIPPS |
-| Tablet hoch › Zuschnitt | `tablet-hoch-zuschnitt-1.jpg`, `tablet-hoch-zuschnitt-2.jpg` | 17.12. abends | TABLET |
-| Tablet hoch › Text / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | TABLET |
-| Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | TABLET |
+| Einstellungen › Start | `einstellungen.jpg` | A, 17.12. abends (Reihe „Töne“ erst später) | #323 |
+| Einstellungen › Schneller zum Sticker | `einstellungen-profi-tipps.jpg` | A, 17.12. abends | #324 |
+| Tablet hoch › Zuschnitt | `tablet-hoch-zuschnitt-1.jpg`, `tablet-hoch-zuschnitt-2.jpg` | 17.12. abends | #322 |
+| Tablet hoch › Text / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | #322 |
+| Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | #322 |
