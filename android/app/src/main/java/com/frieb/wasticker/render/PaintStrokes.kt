@@ -47,7 +47,15 @@ object PaintStrokes {
    * its rotation and mirrored, the width growing with the box (#310). [scale] and [alpha] come
    * from the text effect, as for picture layers.
    */
-  fun drawLineLayer(canvas: Canvas, rect: RectF, item: MemeTextItem, line: LineShape, scale: Float = 1f, rotation: Float = 0f, alpha: Float = 1f) {
+  fun drawLineLayer(
+    canvas: Canvas,
+    rect: RectF,
+    item: MemeTextItem,
+    line: LineShape,
+    scale: Float = 1f,
+    rotation: Float = 0f,
+    alpha: Float = 1f,
+  ) {
     if (line.points.size < 2 || alpha <= 0f) return
     val box = item.box.clamped()
     val cx = rect.left + rect.width() * box.x
