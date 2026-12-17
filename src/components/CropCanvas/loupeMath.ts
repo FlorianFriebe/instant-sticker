@@ -1,6 +1,6 @@
 /** Places a crop loupe away from the finger and inside the visible canvas. */
-import { LoupeLayout, Space } from '../../theme';
-import type { Box } from './cropMath';
+import { LoupeLayout, Motion, Space } from '../../theme';
+import type { Box, DragMode } from './cropMath';
 
 export interface LoupePoint { x: number; y: number }
 
@@ -27,4 +27,11 @@ export function placeLoupe(point: LoupePoint, viewport: Pick<Box, 'width' | 'hei
 export function magnifyBox(box: Box): Box {
   const zoom = LoupeLayout.cropScale;
   return { left: box.left * zoom, top: box.top * zoom, width: box.width * zoom, height: box.height * zoom };
+}
+
+export interface LoupeTap { mode: DragMode; point: LoupePoint; at: number }
+
+export function isLoupeDoubleTap(previous: LoupeTap | null, mode: DragMode, point: LoupePoint, now: number): boolean {
+  return previous !== null && previous.mode === mode && now - previous.at <= Motion.doubleTapMs
+    && Math.hypot(point.x - previous.point.x, point.y - previous.point.y) <= Motion.cropLoupeTapDistance;
 }

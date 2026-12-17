@@ -911,4 +911,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neue Hilfe-Reihe: Magnet, Raster, Zoom und Vorschau, Rand als Regler.',
     ],
   },
+  {
+    id: 127,
+    date: '2026-12-17',
+    items: ['Die Zuschnitt-Lupe erscheint sofort beim Doppeltipp und Halten.'],
+  },
+  {
+    id: 128,
+    date: '2026-12-17',
+    items: ['Fülle abgerundete Bildecken passend, ohne den Zuschnitt zu verkleinern.'],
+  },
+  {
+    id: 129,
+    date: '2026-12-17',
+    items: ['Fotos links oder rechts drehen, kippen und am Horizont gerade ausrichten.'],
+  },
+  {
+    id: 130,
+    date: '2026-12-17',
+    items: ['Konturen gibt es jetzt auch gestrichelt, gepunktet und als Kritzel.'],
+  },
 ];

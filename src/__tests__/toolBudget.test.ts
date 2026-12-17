@@ -43,6 +43,11 @@ describe('toolBudget', () => {
     expect(STICKER_EMPTY_STACK.rows[0]).toBeGreaterThan(LAYER_STACKS.sticker.rows[1]!);
   });
 
+  it('gives corner fill, rotation and outlines the exact grid height', () => {
+    for (const tab of ['Zuschnitt → Ecken füllen', 'Zuschnitt → Drehen', 'Zuschnitt → Kontur']) {
+      expect(GRID_TABS.find((t) => t.tab === tab)?.stack).toEqual(GRID_STACK);
+    }
+  });
   it('puts the Zuschnitt sub-tabs on the head row, like Look (#298)', () => {
     expect(CROP_TOOL_STACK.rows[0]).toBe(ToolGrid.headHeight);
     expect(panelHeight(CROP_TOOL_STACK)).toBeLessThan(EditorLayout.toolsHeight);

@@ -42,7 +42,8 @@ object StickerGeometry {
     cropHeight: Float,
     cornerRadiusRatio: Float,
     borderStyle: String,
-    borderWidthPx: Int
+    borderWidthPx: Int,
+    extraMargin: Float = 0f
   ): StickerLayout {
     val srcW = srcWidth.coerceAtLeast(1)
     val srcH = srcHeight.coerceAtLeast(1)
@@ -64,7 +65,7 @@ object StickerGeometry {
     val strokeW = if (hasBorder) borderWidthPx.toFloat().coerceIn(2f, 28f) else 0f
 
     // Leave margin for stroke so outer edge never gets clipped at 0 or 512
-    val margin = if (hasBorder) (strokeW / 2f + 2f) else 0f
+    val margin = if (hasBorder) (strokeW / 2f + 2f + extraMargin) else 0f
     val maxAvail = STICKER_SIZE - margin * 2f
 
     val scale = min(maxAvail / cropW, maxAvail / cropH)

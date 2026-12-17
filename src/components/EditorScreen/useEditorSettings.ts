@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   AspectLock,
+  CornerFill,
+  BorderKind,
   EditorDraftSettings,
   LoadedMedia,
   NormalizedCrop,
@@ -14,8 +17,10 @@ import { fitCropToAspectLock } from '../CropCanvas';
 import { useCutout } from './cutout/useCutout';
 import { BORDER_RULER, borderStyleFor, DEFAULT_CUSTOM_ASPECT, type EditorMode } from './editorOptions';
 import { useMemeTexts } from './text/useMemeTexts';
-import { mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './crop/orientMath';
+import { flipVertical, turnCounterClockwise, mirror, mirrorCrop, turnClockwise, turnCropClockwise, type Orientation } from './crop/orientMath';
 import { useEditorSource } from './useEditorSource';
+import { useCornerRepairPreview } from './crop/useCornerRepairPreview';
+import { useHorizon } from './crop/useHorizon';
 import { useTilt } from './crop/useTilt';
 import { useMyStyle } from './myStyle/useMyStyle';
 import { styleTextPatch } from './myStyle/myStyle';
@@ -71,6 +76,17 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const [cornerRadiusRatio, setCornerRadiusRatio] = useState<number>(restoredStyle?.cornerRadiusRatio ?? (textOnly ? 0 : 0.105));
   useStartCorner(textOnly || Boolean(restored), setCornerRadiusRatio);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
+  const [cornerFill, setCornerFill] = useState<CornerFill>(restoredStyle?.cornerFill ?? { mode: 'off', transitionPx: 3, color: '#FFFFFF', corners: 15 });
+  const [cornerFillOpen, setCornerFillOpen] = useState(false);
+  const [cornerFillAt, setCornerFillAt] = useState(0);
+  const [cornerFillNotice, setCornerFillNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!cornerFillNotice) return;
+    const timer = setTimeout(() => setCornerFillNotice(null), 2200);
+    return () => clearTimeout(timer);
+  }, [cornerFillNotice]);
+  const [borderKind, setBorderKind] = useState<BorderKind>(restoredStyle?.borderKind ?? 'smooth');
+  const [borderGapPx, setBorderGapPx] = useState(restoredStyle?.borderGapPx ?? 0);
   const [borderWidthPx, setBorderWidthPx] = useState(restoredStyle?.borderWidthPx ?? 0);
   const [borderColor, setBorderColor] = useState(restoredStyle?.borderColor ?? '#FFFFFF');
   /** Last own format ("Eigenes"), kept while the editor is open. */
@@ -97,6 +113,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   /** Playhead stopped by the user (pause or dragged); null while playing. */
   const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [playheadMs, setPlayheadMs] = useState(0);
+  const cornerRepairPreview = useCornerRepairPreview(source, crop, cornerFill, cornerFillOpen && mode === 'crop', cornerFillAt);
   const [timelineThumbs, setTimelineThumbs] = useState<string[]>([]);
   const frameCutout = useFrameCutoutPreview(source, art.frameCutout, trimStartMs, trimEndMs, mode === 'trim', art.frameCutoutOptions, crop);
 
@@ -179,7 +196,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setCrop(next);
     },
   });
-  const cropHelp = useCropHelp(mode === 'crop' && cropTool === 'format');
+  const cropHelp = useCropHelp(mode === 'crop' && cropTool === 'format' && !cornerFillOpen);
 
   /** Switch to free aspect and apply a fixed crop preset. */
   const applyCropPreset = (preset: NormalizedCrop, selected: UnlockedCropMode = 'auto') => {
@@ -203,6 +220,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   ) => {
     if (isAnimated) return;
     void pic.orient(next, (picture) => {
+      if (next.turns !== pic.orientation.turns && next.flipH === pic.orientation.flipH) haptic('snap');
       cutout.reset();
       art.setStrokes((prev) => prev.map(mapStroke));
       setCrop((prev) => {
@@ -221,6 +239,18 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       (s) => s
     )
   );
+
+  const horizon = useHorizon(source, pic.orientation, tilt);
+  const turnLeft = () => {
+    horizon.reset();
+    reorient(turnCounterClockwise(pic.orientation), (c) => turnCropClockwise(turnCropClockwise(turnCropClockwise(c))),
+      (s) => turnStrokeClockwise(turnStrokeClockwise(turnStrokeClockwise(s))));
+  };
+  const flip = () => {
+    horizon.reset();
+    reorient(flipVertical(pic.orientation), (c) => ({ ...c, y: 1 - c.y - c.height }),
+      (s) => ({ ...s, points: s.points.map((p, i) => i % 2 === 1 ? 1 - p : p) }));
+  };
 
   /** "Als Standbild": continue with the frame at `atMs` as a photo, in "Zuschnitt". */
   const makeStill = (atMs: number) => {
@@ -246,6 +276,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       aspectLock,
       cornerRadiusRatio,
       borderWidthPx,
+      borderKind,
+      borderGapPx,
       borderColor,
       textStyle: memeTexts.activeStyle,
       look: art.look,
@@ -256,6 +288,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       if (p.corner) setCornerRadiusRatio(st.cornerRadiusRatio);
       if (p.border) setBorderWidthPx(st.borderWidthPx);
       if (p.borderColor) setBorderColor(st.borderColor);
+      if (p.borderKind) setBorderKind(st.borderKind ?? 'smooth');
+      if (p.borderGap) setBorderGapPx(st.borderGapPx ?? 0);
       memeTexts.patchAllStyles((t) => styleTextPatch(t, st));
       if (p.look) art.setLook(st.look);
     },
@@ -267,7 +301,10 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       aspectLock,
       unlockedCropMode,
       cornerRadiusRatio,
+      cornerFill,
       borderWidthPx,
+      borderKind,
+      borderGapPx,
       borderColor,
       texts: memeTexts.texts,
       look: art.look,
@@ -285,7 +322,10 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setAspectLock(v.aspectLock);
       setUnlockedCropMode(v.unlockedCropMode);
       setCornerRadiusRatio(v.cornerRadiusRatio);
+      setCornerFill(v.cornerFill);
       setBorderWidthPx(v.borderWidthPx);
+      setBorderKind(v.borderKind);
+      setBorderGapPx(v.borderGapPx);
       setBorderColor(v.borderColor);
       memeTexts.replaceAll(v.texts);
       art.setLook(v.look);
@@ -318,6 +358,9 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const styleConfig: StickerStyleConfig = {
     crop,
     cornerRadiusRatio,
+    cornerFill,
+    borderKind,
+    borderGapPx,
     borderStyle: outline ? borderStyleFor(outline.px, outline.color) : borderStyle,
     borderWidthPx: outline ? outline.px : borderWidthPx,
     borderColor: outline ? outline.color : borderColor,
@@ -364,9 +407,16 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     source,
     orientation: pic.orientation,
     orienting: pic.busy,
-    turn: () => reorient(turnClockwise(pic.orientation), turnCropClockwise, turnStrokeClockwise),
-    mirror: () => reorient(mirror(pic.orientation), mirrorCrop, mirrorStroke),
+    turn: () => { horizon.reset(); reorient(turnClockwise(pic.orientation), turnCropClockwise, turnStrokeClockwise); },
+    mirror: () => { horizon.reset(); reorient(mirror(pic.orientation), mirrorCrop, mirrorStroke); },
     tilt,
+    horizon,
+    turnLeft,
+    flip,
+    setTiltCorners: (corners: NonNullable<Orientation['corners']>) => {
+      horizon.reset();
+      reorient({ ...pic.orientation, corners }, (c) => c, (s) => s);
+    },
     makeStill,
     canBackToVideo,
     backToVideo,
@@ -374,10 +424,11 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setMode: (next: EditorMode) => {
       // A paused playhead only belongs to "Trimmen"; other tools see the video play.
       if (next !== 'trim') setParkedMs(null);
+      if (next !== 'crop') { setCornerFillOpen(false); horizon.reset(); }
       setMode(next);
     },
     cropTool,
-    setCropTool,
+    setCropTool: (tool: CropTool) => { if (tool !== 'turn') horizon.reset(); setCropTool(tool); },
     textColorOpen,
     setTextColorOpen,
     aspectLock,
@@ -396,9 +447,21 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     applyCropPreset,
     cornerRadiusRatio,
     setCornerRadiusRatio,
+    cornerFill,
+    setCornerFill,
+    cornerFillOpen,
+    setCornerFillOpen,
+    cornerRepairPreview,
+    openCornerFill: () => { setCornerFillAt(parkedMs ?? playheadMs); setCornerFillOpen(true); },
+    cornerFillNotice,
+    setCornerFillNotice,
     borderStyle,
     borderWidthPx,
     setBorderWidthPx,
+    borderKind,
+    setBorderKind,
+    borderGapPx,
+    setBorderGapPx,
     borderColor,
     selectBorderColor,
     customAspect,

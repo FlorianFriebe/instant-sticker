@@ -29,6 +29,8 @@ export function previewValues(style: MyStyle, box: number) {
     radius: parts.corner ? shorter * Math.min(0.5, Math.max(0, style.cornerRadiusRatio)) : 0,
     borderWidth: parts.border ? style.borderWidthPx * scale : 0,
     borderColor: style.borderColor,
+    borderKind: parts.borderKind ? style.borderKind ?? 'smooth' : 'smooth' as const,
+    borderGap: parts.borderGap ? (style.borderGapPx ?? 0) * scale : 0,
     font: parts.font ? text.font : DEFAULT_TEXT_STYLE.font,
     textColor: parts.textColor ? text.color : DEFAULT_TEXT_STYLE.color,
     outlineColor: parts.textOutline ? text.outlineColor : DEFAULT_TEXT_STYLE.outlineColor,

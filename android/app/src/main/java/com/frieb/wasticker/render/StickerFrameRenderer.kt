@@ -36,7 +36,8 @@ object StickerFrameRenderer {
         cropHeight = spec.cropHeight,
         cornerRadiusRatio = 0f,
         borderStyle = if (outlineRadius > 0f) "outline" else "none",
-        borderWidthPx = (outlineRadius * 2f).roundToInt()
+        borderWidthPx = (outlineRadius * 2f).roundToInt(),
+        extraMargin = spec.borderGapPx + if (spec.borderKind == "scribble") outlineRadius / 2f else 0f
       ).copy(cornerRadius = 0f, hasBorder = false)
     } else {
       StickerGeometry.computeLayout(
@@ -48,7 +49,14 @@ object StickerFrameRenderer {
         cropHeight = spec.cropHeight,
         cornerRadiusRatio = spec.cornerRadiusRatio,
         borderStyle = spec.borderStyle,
-        borderWidthPx = spec.borderWidthPx
+        borderWidthPx = spec.borderWidthPx,
+        extraMargin = if (spec.borderGapPx > 0f ||
+          spec.borderKind != "smooth"
+        ) {
+          spec.borderGapPx + spec.borderWidthPx / 2f
+        } else {
+          0f
+        }
       )
     }
     val dstRect = RectF(
@@ -90,7 +98,16 @@ object StickerFrameRenderer {
         )
         canvas.clipRect(r[0], r[1], r[2], r[3])
       }
-      drawSubjectOutline(canvas, source, srcRect, dstRect, outlineRadius, stickerBorderColor(spec))
+      drawSubjectOutline(
+        canvas,
+        source,
+        srcRect,
+        dstRect,
+        outlineRadius,
+        stickerBorderColor(spec),
+        spec.borderKind,
+        spec.borderGapPx
+      )
       canvas.restoreToCount(save)
     }
 
@@ -102,22 +119,20 @@ object StickerFrameRenderer {
       canvas.clipPath(clipPath)
     }
     LookVignette.draw(canvas, dstRect, LookVignette.paint(dstRect, LookVignette.amount(spec.look))) {
-      canvas.drawBitmap(source, srcRect, dstRect, imgPaint)
+      CornerFill.draw(
+        canvas,
+        source,
+        srcRect,
+        dstRect,
+        imgPaint,
+        if (spec.cutout) CornerFill.Options() else spec.cornerFill
+      )
     }
     PaintStrokes.draw(canvas, spec.strokes, source.width, source.height, srcRect, dstRect)
     canvas.restoreToCount(clipSave)
 
     if (hasBorder) {
-      val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = strokeW
-        color = stickerBorderColor(spec)
-      }
-      if (radius > 0.5f) {
-        canvas.drawRoundRect(dstRect, radius, radius, borderPaint)
-      } else {
-        canvas.drawRect(dstRect, borderPaint)
-      }
+      FrameBorder.draw(canvas, dstRect, radius, strokeW, stickerBorderColor(spec), spec.borderKind, spec.borderGapPx)
     }
 
     // Meme texts and pictures, each in its own box with its own look.
@@ -155,12 +170,27 @@ object StickerFrameRenderer {
    * Draws a smooth outline of [radius] px around the visible pixels of [source] (as drawn
    * into [dst]): a distance field instead of stamped copies, so the edge is round and clean.
    */
-  private fun drawSubjectOutline(canvas: Canvas, source: Bitmap, src: Rect, dst: RectF, radius: Float, color: Int) {
+  private fun drawSubjectOutline(
+    canvas: Canvas,
+    source: Bitmap,
+    src: Rect,
+    dst: RectF,
+    radius: Float,
+    color: Int,
+    kind: String,
+    gap: Float
+  ) {
     val size = StickerGeometry.STICKER_SIZE
     val mask = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
     Canvas(mask).drawBitmap(source, src, dst, Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG))
     val px = IntArray(size * size)
     mask.getPixels(px, 0, size, 0, 0, size, size)
+    if (kind != "smooth" || gap > 0f) {
+      val coverage = OutlineField.coverage(px, size, size, gap + radius / 2f)
+      FrameBorder.drawPath(canvas, MaskBoundary.path(coverage, size, size), radius, color, kind)
+      mask.recycle()
+      return
+    }
     val alpha = OutlineField.alphaBytes(OutlineField.coverage(px, size, size, radius), Color.alpha(color))
     val rgb = color and 0xFFFFFF
     for (i in px.indices) px[i] = (alpha[i] shl 24) or rgb

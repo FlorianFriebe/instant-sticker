@@ -4,11 +4,12 @@ import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Control, ToolGrid } from '../../../theme';
-import type { AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
+import type { TiltCorners, BorderKind, AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useSidePanel, useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
-import { BORDER_RULER, RATIO_PILLS } from '../editorOptions';
+import { BORDER_GAP_RULER, BORDER_RULER, RATIO_PILLS } from '../editorOptions';
+import { BorderKindButtons } from './BorderKindButtons';
 import { CornerTools } from './CornerTools';
 import { formatNumber } from './editorFormat';
 import { FormatTiles } from './FormatTiles';
@@ -18,12 +19,15 @@ import type { CropHelp } from './useCropHelp';
 import { useRatioPills } from './useRatioPills';
 import { lockOrientation, pillLock } from './ratioMath';
 import { orientationLabel, withAngle, type Orientation } from './orientMath';
+import type { useHorizon } from './useHorizon';
 import { TurnTools, type TiltControl } from './TurnTools';
 
 export type CropTool = 'format' | 'turn' | 'corner' | 'border';
 
 interface CropToolsProps {
   tool: CropTool;
+  cornerFillActive: boolean;
+  onOpenCornerFill: () => void;
   onSelectTool: (tool: CropTool) => void;
   aspectLock: AspectLock;
   unlockedCropMode: UnlockedCropMode;
@@ -39,6 +43,10 @@ interface CropToolsProps {
   cornerOwn: number;
   onFollowCornerOwn: (percent: number) => void;
   onSaveCornerOwn: (percent: number) => void;
+  borderKind: BorderKind;
+  onChangeBorderKind: (kind: BorderKind) => void;
+  borderGapPx: number;
+  onChangeBorderGap: (px: number) => void;
   borderWidthPx: number;
   onChangeBorderWidth: (px: number) => void;
   borderColor: string;
@@ -50,6 +58,10 @@ interface CropToolsProps {
     orientation: Orientation;
     busy: boolean;
     onTurn: () => void;
+    onTurnLeft: () => void;
+    onFlip: () => void;
+    onCorners: (mode: TiltCorners) => void;
+    horizon: ReturnType<typeof useHorizon>;
     onMirror: () => void;
     tilt: TiltControl;
   } | null;
@@ -121,10 +133,12 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         onLandscape={setLandscape}
         inset={p.inset}
         help={p.help}
+        cornerFillActive={p.cornerFillActive}
+        onOpenCornerFill={p.onOpenCornerFill}
       />
     ),
     turn: p.turn ? (
-      <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onMirror={p.turn.onMirror} tilt={p.turn.tilt} />
+      <TurnTools busy={p.turn.busy} onTurn={p.turn.onTurn} onTurnLeft={p.turn.onTurnLeft} onMirror={p.turn.onMirror} onFlip={p.turn.onFlip} tilt={p.turn.tilt} horizon={p.turn.horizon} corners={p.turn.orientation.corners ?? 'zoom'} onCorners={p.turn.onCorners} />
     ) : null,
     corner: (
       <CornerTools
@@ -137,6 +151,12 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
     ),
     border: (
       <ToolRows>
+        <ToolRow label="Art">
+          <BorderKindButtons value={p.borderKind} onChange={(kind) => {
+            p.onChangeBorderKind(kind);
+            if (p.borderWidthPx <= 0) p.onChangeBorderWidth(BORDER_RULER.onDefault);
+          }} />
+        </ToolRow>
         <ToolRow label="Dicke">
           <ScrubRuler
             compact
@@ -165,6 +185,10 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
             recent={p.recentColors}
             onRemember={p.onRememberColor}
           />
+        </ToolRow>
+        <ToolRow label="Abstand">
+          <ScrubRuler compact {...BORDER_GAP_RULER} resetValue={BORDER_GAP_RULER.reset} value={p.borderGapPx}
+            onChange={p.onChangeBorderGap} format={(v) => `${v} px`} accessibilityLabel="Abstand der Kontur" />
         </ToolRow>
       </ToolRows>
     ),

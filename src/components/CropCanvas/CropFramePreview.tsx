@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Colors } from '../../theme';
-import type { BorderStyle } from '../../types';
+import { BorderPreview } from './BorderPreview';
+import type { BorderKind, BorderStyle } from '../../types';
 import type { Box } from './cropMath';
 
 interface CropFramePreviewProps {
@@ -9,6 +10,8 @@ interface CropFramePreviewProps {
   cornerRadiusRatio: number;
   borderStyle: BorderStyle;
   borderWidthPx: number;
+  borderKind?: BorderKind;
+  borderGapPx?: number;
   borderColor: string;
   showGrid?: boolean;
   /** "Vorschau": no orange frame line when the sticker has no border. */
@@ -21,6 +24,8 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
   cornerRadiusRatio,
   borderStyle,
   borderWidthPx,
+  borderKind = 'smooth',
+  borderGapPx = 0,
   borderColor,
   showGrid = true,
   bare = false,
@@ -43,7 +48,10 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
       : 'transparent';
 
 
+  const external = previewBorderWidth > 0 && (borderKind !== 'smooth' || borderGapPx > 0);
   return (
+    <>
+    {external && <BorderPreview box={cropPx} radius={previewRadius} width={previewBorderWidth} gap={borderGapPx * previewScaleFrom512} color={previewBorderColor} kind={borderKind} />}
     <View
       pointerEvents="none"
       style={[
@@ -54,7 +62,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
           width: cropPx.width,
           height: cropPx.height,
           borderRadius: previewRadius,
-          borderWidth: previewBorderWidth > 0 ? previewBorderWidth : 1.5,
+          borderWidth: external ? 0 : previewBorderWidth > 0 ? previewBorderWidth : 1.5,
           borderColor:
             previewBorderWidth > 0 ? previewBorderColor : bare ? 'transparent' : Colors.whatsapp,
         },
@@ -69,6 +77,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
         </>
       ) : null}
     </View>
+    </>
   );
 };
 

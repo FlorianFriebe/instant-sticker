@@ -22,6 +22,8 @@ import type {
   NormalizedCrop,
   SmartCropResult,
   CropEdgeLines,
+  CornerFill,
+  CornerFillPreview,
   StickerDuplicateGroup,
   StickerPackInfo,
   TrashItem,
@@ -142,7 +144,9 @@ export interface NativeWaStickerModuleType {
   queueInInbox(uris: string[]): Promise<boolean>;
   extractStillFrame(uri: string, kind: string, atMs: number): Promise<LoadedMedia>;
   sampleColor(uri: string, nx: number, ny: number): Promise<string>;
-  orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg: number): Promise<LoadedMedia>;
+  orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg: number, corners: string): Promise<LoadedMedia>;
+  detectStraightenAngle(uri: string): Promise<number | null>;
+  previewCornerFill(uri: string, kind: string, atMs: number, crop: NormalizedCrop, fill: CornerFill): Promise<CornerFillPreview | null>;
   cancelStickerExport(): Promise<boolean>;
   prepareSticker(options: NativeStickerJob): Promise<boolean>;
   discardPreparedSticker(): Promise<boolean>;

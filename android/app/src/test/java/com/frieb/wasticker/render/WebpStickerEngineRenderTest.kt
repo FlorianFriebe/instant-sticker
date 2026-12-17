@@ -64,6 +64,45 @@ class WebpStickerEngineRenderTest {
     Color.alpha(px) > 200 && Color.red(px) > 230 && Color.green(px) > 230 && Color.blue(px) > 230
 
   @Test
+  fun cornerFillRepairsOnlyTheSelectedRoundedCorner() {
+    val input = source(128, 128)
+    android.graphics.Canvas(input).apply {
+      val paint = android.graphics.Paint().apply { color = Color.BLACK }
+      for (y in 0 until 16) {
+        for (x in 0 until 16) {
+          if ((16 - x) * (16 - x) + (16 - y) * (16 - y) > 256) {
+            drawRect(x.toFloat(), y.toFloat(), x + 1f, y + 1f, paint)
+            drawRect(127f - x, y.toFloat(), 128f - x, y + 1f, paint)
+          }
+        }
+      }
+    }
+    val output = render(input, spec().copy(cornerFill = CornerFill.Options("edge", 3f, Color.WHITE, 1)))
+    assertTrue(isRed(output.getPixel(0, 0)))
+    assertEquals(Color.BLACK, output.getPixel(511, 0))
+    assertTrue(isRed(output.getPixel(256, 256)))
+    val colored = render(input, spec().copy(cornerFill = CornerFill.Options("color", 0f, Color.BLUE, 3)))
+    assertEquals(Color.BLUE, colored.getPixel(0, 0))
+    assertEquals(Color.BLUE, colored.getPixel(511, 0))
+    colored.recycle()
+    input.recycle()
+    output.recycle()
+  }
+
+  @Test
+  fun dashedBorderHasTransparentGapsAndIsStable() {
+    val image = source(128, 128)
+    val settings = spec(border = "white", borderPx = 10).copy(borderKind = "dash", borderGapPx = 8f)
+    val out = render(image, settings)
+    val again = render(image, settings)
+    assertTrue((20 until 490).any { isWhite(out.getPixel(it, 8)) })
+    assertTrue((20 until 490).any { isTransparent(out.getPixel(it, 8)) })
+    assertTrue(isTransparent(out.getPixel(256, 16)))
+    assertEquals(out.getPixel(100, 8), again.getPixel(100, 8))
+    listOf(image, out, again).forEach { it.recycle() }
+  }
+
+  @Test
   fun warmthAndVignetteAffectOnlyPicturePixels() {
     val input = source(128, 128).apply {
       eraseColor(Color.rgb(128, 128, 128))

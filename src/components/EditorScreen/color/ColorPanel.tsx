@@ -21,6 +21,8 @@ interface ColorPanelProps {
   onSelect: (hex: string | null) => void;
   /** How many of the user's own colour squares the row shows (they are shared by all rows). */
   slots?: number;
+  /** Optional image-derived colours before the editable palette slots. */
+  suggestions?: string[];
   /** Fixed squares instead of the user's own (e.g. video backgrounds); these cannot be changed. */
   swatches?: SwatchColor[];
   allowNone?: boolean;
@@ -52,6 +54,7 @@ export function ColorPanel({
   value,
   onSelect,
   slots,
+  suggestions = [],
   swatches,
   allowNone = false,
   none = 'off',
@@ -73,7 +76,7 @@ export function ColorPanel({
     ? palette.slice(0, slots ?? palette.length).map((hex, i) => ({ hex, label: paletteLabel(i, hex) }))
     : swatches;
   const same = (a: string | null, b: string | null) => (a ?? '').toUpperCase() === (b ?? '').toUpperCase();
-  const known = value === null || list.some((c) => same(c.hex, value));
+  const known = value === null || suggestions.some((hex) => same(hex, value)) || list.some((c) => same(c.hex, value));
 
   // The pipette belongs to this row: turn it off when the row goes away.
   useEffect(() => () => stopPipette(id), [id]);
@@ -128,6 +131,7 @@ export function ColorPanel({
               )
             ))
           : null}
+        {suggestions.map((hex) => square(`image-${hex}`, `Bildfarbe ${hex}`, same(hex, value), () => onSelect(hex), fill(hex)))}
         {list.map((c, i) =>
           square(
             `${i}-${c.hex}`,

@@ -1,6 +1,6 @@
 /** Verifies loupe placement near corners and its canvas-aligned threefold scale. */
 import { describe, expect, it } from '@jest/globals';
-import { magnifyBox, placeLoupe } from '../components/CropCanvas/loupeMath';
+import { isLoupeDoubleTap, magnifyBox, placeLoupe } from '../components/CropCanvas/loupeMath';
 
 describe('crop loupe', () => {
   const viewport = { width: 300, height: 380 };
@@ -18,5 +18,16 @@ describe('crop loupe', () => {
     expect(magnifyBox({ left: 4, top: 5, width: 40, height: 50 })).toEqual({
       left: 12, top: 15, width: 120, height: 150,
     });
+  });
+});
+
+
+describe('double tap and hold', () => {
+  const first = { mode: 'TL' as const, point: { x: 10, y: 10 }, at: 100 };
+  it('activates on the second touch only within the timing and distance thresholds', () => {
+    expect(isLoupeDoubleTap(first, first.mode, { x: 11, y: 11 }, 150)).toBe(true);
+    expect(isLoupeDoubleTap(null, first.mode, first.point, 150)).toBe(false);
+    expect(isLoupeDoubleTap(first, first.mode, { x: 100, y: 100 }, 150)).toBe(false);
+    expect(isLoupeDoubleTap(first, first.mode, first.point, 1000)).toBe(false);
   });
 });

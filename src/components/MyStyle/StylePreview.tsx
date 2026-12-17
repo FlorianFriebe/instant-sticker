@@ -5,6 +5,7 @@ import { useTheme } from '../../ThemeContext';
 import { FontSize, MemeFonts, Space } from '../../theme';
 import type { MyStyle } from '../EditorScreen/myStyle/myStyle';
 import { LookLayer } from '../ui/LookLayer';
+import { BorderPreview } from '../CropCanvas/BorderPreview';
 import { previewValues } from './stylePreviewMath';
 
 /** Largest side of the sample sticker (dp). */
@@ -24,8 +25,11 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
   const { colors } = useTheme();
   const v = previewValues(style, BOX);
   const fontSize = Math.round(Math.min(v.width, v.height) * 0.2);
+  const external = v.borderKind !== 'smooth' || v.borderGap > 0;
   return (
     <View style={[styles.area, { backgroundColor: colors.segment }]}>
+      <View>
+      {external && <BorderPreview box={{ left: 0, top: 0, width: v.width, height: v.height }} radius={v.radius} width={v.borderWidth} gap={v.borderGap} color={v.borderColor} kind={v.borderKind} />}
       <View
         accessibilityLabel="Vorschau deines Stils"
         style={[
@@ -34,7 +38,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
             width: v.width,
             height: v.height,
             borderRadius: v.radius,
-            borderWidth: v.borderWidth,
+            borderWidth: external ? 0 : v.borderWidth,
             borderColor: v.borderColor,
           },
         ]}
@@ -61,6 +65,7 @@ export const StylePreview: React.FC<StylePreviewProps> = ({ style }) => {
           {v.caps ? SAMPLE_TEXT.toUpperCase() : SAMPLE_TEXT}
         </Text>
         ) : null}
+      </View>
       </View>
     </View>
   );

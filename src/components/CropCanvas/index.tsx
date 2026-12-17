@@ -10,6 +10,7 @@ import type {
   MemeTextLayout,
   AspectLock,
   BorderStyle,
+  BorderKind,
   CropEdgeLines,
   LoadedMedia,
   LookSettings,
@@ -25,6 +26,8 @@ import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
 import { CropEdgeGuides } from './CropEdgeGuides';
 import { CropLoupe } from './CropLoupe';
+import { HorizonLayer } from './HorizonLayer';
+import type { HorizonPoint } from '../EditorScreen/crop/horizonMath';
 import { CropMasks } from './CropMasks';
 import { MemeTextLayer } from './MemeTextLayer';
 import { SubjectOutline } from './SubjectOutline';
@@ -44,6 +47,9 @@ interface CropCanvasProps {
   cornerRadiusRatio: number;
   borderStyle: BorderStyle;
   borderWidthPx: number;
+  borderKind?: BorderKind;
+  cornerRepairUri?: string;
+  borderGapPx?: number;
   /** Outside the crop tab: zoom so the crop fills the canvas. */
   fitToCrop?: boolean;
   /** Crop tab: a short tap on the picture ("Tippe aufs GIF"), x/y from 0 to 1. */
@@ -75,6 +81,8 @@ interface CropCanvasProps {
   pipette?: { sample: (nx: number, ny: number) => Promise<string>; onPick: (hex: string) => void } | null;
   /** "Winkel" ruler moved, tilted copy not made yet: turn the picture this much more (degrees). */
   tiltPreviewDeg?: number;
+  tiltZoom?: boolean;
+  horizon?: { points: HorizonPoint[]; onChange: (p: HorizonPoint[]) => void; onCommit: (p: HorizonPoint[]) => void; disabled: boolean } | null;
   /** Outline around the cut-out; radius is in 512-sticker pixels. */
   subjectOutline?: { color: string; radius512: number; clipAtEdge: boolean } | null;
   /**
@@ -126,6 +134,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   cornerRadiusRatio,
   borderStyle,
   borderWidthPx,
+  borderKind,
+  cornerRepairUri,
+  borderGapPx,
   fitToCrop = false,
   onTapPoint,
   cropEdges,
@@ -146,6 +157,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   cutoutUri = null,
   pipette = null,
   tiltPreviewDeg = 0,
+  tiltZoom = true,
+  horizon = null,
   subjectOutline = null,
   cutoutBackdrop = null,
   brush = null,
@@ -243,7 +256,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
                     ? {
                         transform: [
                           { rotate: `${tiltPreviewDeg}deg` },
-                          { scale: fillScale(imgBox.width, imgBox.height, tiltPreviewDeg) },
+                          { scale: tiltZoom ? fillScale(imgBox.width, imgBox.height, tiltPreviewDeg) : 1 },
                         ],
                       }
                     : null,
@@ -260,6 +273,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             </LookLayer>
           ) : null}
 
+          {cornerRepairUri && <LookLayer style={{ position: 'absolute', ...cropPx, borderRadius: Math.min(cropPx.width, cropPx.height) * cornerRadiusRatio, overflow: 'hidden' }} look={look}>
+            <Image source={{ uri: cornerRepairUri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
+          </LookLayer>}
           <PaintStrokesView imgBox={imgBox} strokes={strokes} highlight={highlightStroke} />
 
           <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} solid={preview} />
@@ -269,6 +285,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             cornerRadiusRatio={cornerRadiusRatio}
             borderStyle={borderStyle}
             borderWidthPx={borderWidthPx}
+            borderKind={borderKind}
+            borderGapPx={borderGapPx}
             borderColor={borderColor}
             showGrid={showGrid && !preview}
             bare={preview}
@@ -311,6 +329,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             />
           ) : null}
 
+          {horizon && <HorizonLayer box={imgBox} {...horizon} />}
           {pipette ? <PipetteLayer imgBox={imgBox} sample={pipette.sample} onPick={pipette.onPick} /> : null}
           {!pipette && !locked && loupe.session > 0 ? (
             <CropLoupe uri={loupeUri} visible={loupeVisible} viewport={containerSize} point={loupe.point}

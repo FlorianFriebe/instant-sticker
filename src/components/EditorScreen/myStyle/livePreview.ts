@@ -6,7 +6,7 @@
 import type { StyleValues } from './useMyStyle';
 import { DEFAULT_STYLE_PARTS, type MyStyle, type StylePart } from './myStyle';
 
-const LIVE_PARTS: StylePart[] = ['corner', 'border', 'borderColor', 'look'];
+const LIVE_PARTS: StylePart[] = ['corner', 'border', 'borderColor', 'borderKind', 'borderGap', 'look'];
 const ALL_PARTS = Object.keys(DEFAULT_STYLE_PARTS) as StylePart[];
 
 function onlyLive(parts: MyStyle['parts']): MyStyle['parts'] {

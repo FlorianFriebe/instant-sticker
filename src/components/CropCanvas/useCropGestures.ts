@@ -217,7 +217,7 @@ export function useCropGestures({
     const { locationX, locationY, pageX, pageY } = evt.nativeEvent;
     const mode = detectMode(locationX, locationY);
     loupe.begin(mode, { x: pageX, y: pageY }, { x: locationX, y: locationY });
-    // Handle taps arm the loupe and are routed separately from taps on the picture.
+    // Handle taps activate the loupe and are routed separately from taps on the picture.
     if (mode === 'PAN_VIEW') tap.cancel();
     else tap.start(locationX, locationY, pageX, pageY);
     dragRef.current = {

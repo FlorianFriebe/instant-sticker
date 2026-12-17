@@ -8,6 +8,7 @@ import { Eye, GridFour, Magnet, MagnifyingGlassPlus, Rectangle, Sparkle, UserFoc
 import { haptic } from '../../../motion';
 import type { AspectLock, UnlockedCropMode } from '../../../types';
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
+import { CornerIcon } from '../ToolIcons';
 import { CROP_INSET_RULER } from '../editorOptions';
 import { lockOrientation, pillLock, pillMatches, swapLock } from './ratioMath';
 import type { CropHelp, CropHelpKey } from './useCropHelp';
@@ -29,6 +30,8 @@ interface FormatTilesProps {
   onLandscape: (on: boolean) => void;
   inset: { pixels: number; min: number; max: number; set: (px: number) => void };
   help: CropHelp;
+  cornerFillActive: boolean;
+  onOpenCornerFill: () => void;
 }
 
 const ICON = 15;
@@ -126,6 +129,8 @@ export function FormatTiles(p: FormatTilesProps) {
             onPress={() => p.help.toggle(key)}
           />
         ))}
+        <EditorButton label="Ecken" marked={p.cornerFillActive} style={styles.wide}
+          icon={(c) => <CornerIcon size={ICON} color={c} />} onPress={p.onOpenCornerFill} />
       </ToolRow>
     </ToolRows>
   );

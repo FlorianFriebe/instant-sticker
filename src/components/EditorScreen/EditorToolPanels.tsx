@@ -1,4 +1,5 @@
 import type { LoadedMedia } from '../../types';
+import { CORNER_FILL_CHOICES, CornerFillTools } from './crop/CornerFillTools';
 import { CropTools } from './crop/CropTools';
 import { CutoutTools } from './cutout/CutoutTools';
 import { FrameCutoutPreviewPage, useCutoutPlayback } from './cutout/FrameCutoutPreviewPage';
@@ -27,10 +28,17 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
   const cutoutPlayback = useCutoutPlayback(media, s.styleConfig);
   return (
     <>
-      {s.mode === 'crop' && (
+      {s.mode === 'crop' && s.cornerFillOpen && <CornerFillTools value={s.cornerFill} onChange={(value) => {
+        if (value.mode !== s.cornerFill.mode) s.setCornerFillNotice(CORNER_FILL_CHOICES.find((c) => c.mode === value.mode)?.label ?? null);
+        s.setCornerFill(value);
+        if (value.mode !== 'off') s.setCornerRadiusRatio(0);
+      }} onDone={() => s.setCornerFillOpen(false)} suggestions={s.cornerRepairPreview?.colors ?? []} recentColors={s.recentColors} onRememberColor={s.rememberColor} />}
+      {s.mode === 'crop' && !s.cornerFillOpen && (
         <CropTools
           tool={s.cropTool}
           onSelectTool={s.setCropTool}
+          cornerFillActive={s.cornerFill.mode !== 'off'}
+          onOpenCornerFill={s.openCornerFill}
           aspectLock={s.aspectLock}
           unlockedCropMode={s.unlockedCropMode}
           onSelectAspect={s.selectAspect}
@@ -44,6 +52,10 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           cornerOwn={cornerOwn.own}
           onFollowCornerOwn={cornerOwn.follow}
           onSaveCornerOwn={cornerOwn.save}
+          borderKind={s.borderKind}
+          onChangeBorderKind={s.setBorderKind}
+          borderGapPx={s.borderGapPx}
+          onChangeBorderGap={s.setBorderGapPx}
           borderWidthPx={s.borderWidthPx}
           onChangeBorderWidth={s.setBorderWidthPx}
           borderColor={s.borderColor}
@@ -53,7 +65,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly }: EditorToolP
           turn={
             isAnimated || textOnly
               ? null
-              : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onMirror: s.mirror, tilt: s.tilt }
+              : { orientation: s.orientation, busy: s.orienting, onTurn: s.turn, onTurnLeft: s.turnLeft, onFlip: s.flip, onMirror: s.mirror, tilt: s.tilt, horizon: s.horizon, onCorners: s.setTiltCorners }
           }
         />
       )}

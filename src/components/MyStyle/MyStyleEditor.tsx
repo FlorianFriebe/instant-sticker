@@ -6,6 +6,7 @@ import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../ui';
 import { ColorPanel } from '../EditorScreen/color/ColorPanel';
 import { formatNumber } from '../EditorScreen/crop/editorFormat';
 import {
+  BORDER_GAP_RULER,
   BORDER_RULER,
   CORNER_RULER,
   TEXT_ANIMS,
@@ -13,6 +14,7 @@ import {
 } from '../EditorScreen/editorOptions';
 import { LookTools, type LookTab } from '../EditorScreen/look/LookTools';
 import { STYLE_FORMATS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
+import { BorderKindButtons } from '../EditorScreen/crop/BorderKindButtons';
 import { FontRows } from '../EditorScreen/text/FontRows';
 
 interface MyStyleEditorProps {
@@ -104,6 +106,11 @@ export const MyStyleEditor: React.FC<MyStyleEditorProps> = ({
           </ToolRow>
         </ToolRows>
       );
+    case 'borderKind':
+      return <ToolRow label="Art"><BorderKindButtons value={draft.borderKind ?? 'smooth'} onChange={(borderKind) => onPatch({ borderKind })} /></ToolRow>;
+    case 'borderGap':
+      return <ToolRow label="Abstand"><ScrubRuler compact {...BORDER_GAP_RULER} resetValue={0} value={draft.borderGapPx ?? 0}
+        onChange={(borderGapPx) => onPatch({ borderGapPx })} format={(v) => `${v} px`} accessibilityLabel="Abstand der Kontur" /></ToolRow>;
     case 'borderColor':
       return color('style-border', draft.borderColor, (hex) => onPatch({ borderColor: hex }));
     case 'font':

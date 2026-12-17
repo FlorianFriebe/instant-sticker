@@ -46,7 +46,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
     ? { px: s.cutout.outlinePx, color: s.cutout.outlineColor }
     : { px: s.art.frameOutlinePx, color: s.art.frameOutlineColor };
   const parkedGif = useGifTrimFrame(media, s.mode === 'trim', s.parkedMs, s.setPlayheadMs);
-  const shownMedia: LoadedMedia = frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
+  const repairStill = s.cornerFillOpen && !cutoutShown ? s.cornerRepairPreview?.sourceUri : null;
+  const shownMedia: LoadedMedia = repairStill ? { ...media, kind: 'static', uri: repairStill } : frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
   const working = s.cutout.status === 'loading' || s.frameCutout.working;
   const cutoutError = s.mode === 'cutout' ? s.cutout.error ?? s.frameCutout.error : null;
   const texts = s.memeTexts;
@@ -56,7 +57,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const art = s.art;
   const paintPen = s.mode === 'text' && art.layerTab === 'pen';
   const cropTab = s.mode === 'crop' && media.textOnly !== true;
-  const formatTab = cropTab && s.cropTool === 'format';
+  const formatTab = cropTab && s.cropTool === 'format' && !s.cornerFillOpen;
   const help = s.cropHelp;
   const cropEdges = useCropEdges(
     media,
@@ -79,8 +80,14 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           cornerRadiusRatio={cutoutShown ? 0 : s.cornerRadiusRatio}
           borderStyle={cutoutShown ? 'none' : s.borderStyle}
           borderWidthPx={s.borderWidthPx}
+          cornerRepairUri={!cutoutShown && s.cornerFill.mode !== 'off' ? s.cornerRepairPreview?.uri : undefined}
+          borderKind={s.borderKind}
+          borderGapPx={s.borderGapPx}
           cutoutUri={cutoutUri}
           tiltPreviewDeg={s.tilt.previewDeg}
+          tiltZoom={s.orientation.corners === undefined || s.orientation.corners === 'zoom'}
+          horizon={cropTab && s.horizon.active && !s.cornerFillOpen ? { points: s.horizon.points, onChange: s.horizon.changePoints,
+            onCommit: s.horizon.commitPoints, disabled: s.orienting } : null}
           pipette={pipetteOn ? { sample: pipetteSample, onPick: pickWithPipette } : null}
           subjectOutline={
             cutoutShown && outline.px > 0
@@ -126,7 +133,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           }
           fitToCrop={s.mode !== 'crop'}
           onTapPoint={
-            cropTab
+            formatTab && !s.horizon.active
               ? (x, y) => {
                   help.tapped();
                   tapFrame.onTapPoint(x, y);
@@ -158,7 +165,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                     speedMultiplier={s.speedMultiplier}
                     playback={s.playback}
                     reverse={s.reverse}
-                    paused={paused || loupeActive}
+                    paused={paused || loupeActive || s.cornerFillOpen}
                     scrubMs={s.scrubMs ?? s.parkedMs}
                     onProgressMs={s.setPlayheadMs}
                     box={box}
@@ -174,11 +181,15 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
         {formatTab && !help.hintSeen ? <TapHintChip /> : null}
-        {cropTab && (help.flash ?? s.subjectLabel) ? (
+        {cropTab && s.cornerFillOpen && s.cornerFillNotice ? (
+          <TrimBadge label={s.cornerFillNotice} announce />
+        ) : cropTab && s.horizon.notice && !s.cornerFillOpen ? (
+          <TrimBadge label={s.horizon.notice} announce />
+        ) : formatTab && (help.flash ?? s.subjectLabel) ? (
           <TrimBadge label={help.flash ?? s.subjectLabel ?? ''} aboveControls={s.canBackToVideo} announce />
         ) : cropTab && s.cropNotice ? (
           <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} aboveControls={s.canBackToVideo} announce />
-        ) : cropTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={s.canBackToVideo} /> : null}
+        ) : formatTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={s.canBackToVideo} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={
