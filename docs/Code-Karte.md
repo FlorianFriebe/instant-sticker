@@ -96,6 +96,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/CropCanvas/`
 
+- `BorderPreview.tsx` – Live outline drawn outside a rectangular picture, matching the native frame geometry.
 - `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image.
 - `CanvasLoupe.tsx` – Shared circular loupe frame for sampling colours and magnifying the crop.
 - `CropEdgeGuides.tsx` – Draws the nearby image-edge guides during a free-crop drag.
@@ -104,6 +105,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CropLoupe.tsx` – Shows the picture and its actual crop line at three times the current canvas scale.
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
 - `DraggableText.tsx` – Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke.
+- `HorizonLayer.tsx` – Interactive image-space line with two draggable endpoints for the horizon tool.
 - `LineDrawing.tsx` – Fills its (turned, mirrored) box; the drawing is a bit bigger than the box so the round ends never get cut when the box was squeezed.
 - `MemeTextLayer.tsx` – All meme texts over the crop.
 - `PaintLayer.tsx` – "Text → Stift" on the canvas: turns touches into new strokes (the lines themselves are layers, #307).
@@ -112,6 +114,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TextContent.tsx` – The drawn text, sticker, picture or line of one layer at its box (no touch handling).
 - `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
 - `ZoomHud.tsx` – Floating top-left badge with the crop size in pixels (zoom has no buttons: pinch, double tap resets).
+- `borderPreviewMath.ts` – Deterministic wobbly rounded-rectangle paths for the two strokes of a scribbled outline.
 - `boxGlideMath.ts` – The picture glides instead of jumping when the canvas gets taller or shorter (tool sheet folded or opened): from the old picture box to the new one as a tran…
 - `cropMagnetMath.ts` – Aligns the dragged free-crop edges with nearby image edges in screen coordinates.
 - `cropMath.ts` – Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits.
@@ -122,7 +125,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `textAnimMath.ts` – Moving text on the canvas: what a text looks like at each moment of its animation loop.
 - `useBoxGlide.ts` – Lets the picture glide from its old box to the new one (tool sheet folds or opens) instead of jumping.
 - `useCropGestures.ts` – Layout, viewport zoom/pan and touch handling of the crop canvas.
-- `useCropLoupeGesture.ts` – Arms the crop loupe after a handle double tap and tracks the next drag.
+- `useCropLoupeGesture.ts` – Shows the crop loupe on the second touch of a handle double tap.
 - `useLoupeFrame.ts` – Takes one animated source frame per loupe drag without touching the editor's still caches.
 - `useTapTracker.ts` – Tells a short tap from a drag: `start` on touch down, `move` on every move, `end` returns where the tap began (container coordinates) or null.
 - `useTextAnimClock.ts` – Loop position (0..1) for the effect preview of the texts.
@@ -165,22 +168,27 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/crop/`
 
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
+- `BorderKindButtons.tsx` – Outline kind and spacing choices shared by the crop editor and saved style controls.
+- `CornerFillTools.tsx` – Full-height corner repair tool shown in place of the crop controls.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
 - `CropTools.tsx` – "Zuschnitt": sub-tabs (Zuschnitt, Drehen for photos, Rundung, Kontur) with the active tool's rows below; on a tablet every tool in its own card.
 - `FormatTiles.tsx` – "Zuschnitt → Zuschnitt" (#299): four rows on the grid.
 - `RatioCard.tsx` – Card for an own ratio on one "Verhältnis" button (#299): opens with a long press, covers the sub-tabs and the first row, Breite and Höhe −/+ (applied right a…
 - `TapHintChip.tsx` – One-time hint at the top of the crop canvas (#299, HA): a tap into the picture finds the frame.
-- `TurnTools.tsx` – "Drehen" in "Zuschnitt": turn the photo 90° clockwise or mirror it left/right, and tilt it degree by degree with the "Winkel" ruler (zoomed in so no corners …
+- `TurnTools.tsx` – Photo rotation, manual/automatic alignment and the treatment of empty corners.
 - `cornerPresets.ts` – "Rundung" quick buttons (Eckig, TikTok, Eigene) and which one a value belongs to.
 - `cornerStart.ts` – "Neue Sticker starten mit": the rounding every new sticker opens with (Eckig, TikTok or the user's own), chosen in the settings and kept as an app value.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
+- `horizonMath.ts` – Math for aligning a line drawn on a photo to its nearest horizontal or vertical axis.
 - `insetMath.ts` – Centered source-pixel adjustments for free and fixed-aspect crop frames.
 - `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.
 - `ratioMath.ts` – Ratio buttons of "Zuschnitt → Verhältnis" (#299): own values per button, Hoch/Quer and the "Motiv" frame.
 - `useCornerOwn.ts` – The "Eigene" rounding (%): loaded once, follows the ruler while it moves away from Eckig/TikTok and is stored when the ruler settles.
+- `useCornerRepairPreview.ts` – Debounces native repair previews while an editor user adjusts corner settings or the crop.
 - `useCropEdges.ts` – Loads edge candidates once for the current picture when free crop is opened.
 - `useCropHelp.ts` – "Zuschnitt → Hilfe" (#299, #301): Kanten-Magnet, Raster, Zoom and Vorschau, the short name pill on the canvas, and the one-time hint "Tippen = Rahmen finden".
 - `useCropInset.ts` – Stores a crop and the source-pixel offset from its last manual or automatic placement.
+- `useHorizon.ts` – Holds the manual horizon line and runs native automatic straightening.
 - `useRatioPills.ts` – The four ratio buttons of "Zuschnitt → Verhältnis" with their own values, kept on the phone (#299).
 - `useStartCorner.ts` – Puts the rounding chosen under "Neue Sticker starten mit" on a newly opened sticker.
 - `useSubjectCrop.ts` – "Zuschnitt → Motiv" (#300): finds the subject (person, animal, thing) inside the current frame with the same on-device recognition as "Freistellen" and puts …
@@ -644,10 +652,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/render/`
 
+- `CornerFill.kt` – Repairs the small background wedges left by rounded source pictures inside a square crop.
+- `CornerFillPreview.kt` – Renders a corner-repair sample using the same pixels as sticker export and supplies image colours.
 - `EncodeBudget.kt` – Picks WebP qualities so a sticker fits WhatsApp's size limit with as few encodes as possible: a rough size model for animated presets (one probe encode, then…
 - `ExportCancel.kt` – One cancel switch for the running sticker export ("Abbrechen" in the app or in the notification).
 - `ExportProgress.kt` – Progress of an animated export, for the ring in "Sticker wird erstellt".
 - `ExportQuality.kt` – Chooses the order and size target of attempts to fit a sticker into WhatsApp's limits.
+- `FrameBorder.kt` – Draws the four frame border kinds with deterministic geometry for every animation frame.
 - `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
 - `FrameEdits.kt` – "Trimmen → Frames": single frames taken out or shown twice as long.
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
@@ -656,12 +667,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ImageOrientation.kt` – "Drehen" and "Spiegeln" in the editor: writes a turned, mirrored and/or slightly tilted copy of a photo, which the editor then uses like the original (crop, …
 - `LookColors.kt` – Colour matrices of the "Look" tab (filter presets, brightness, contrast, saturation).
 - `LookVignette.kt` – Draws crop-relative edge darkening while preserving the original image alpha.
+- `MaskBoundary.kt` – Converts the edge of a distance-field mask into closed paths for styled outlines.
 - `MemeTextStyle.kt` – Look of the meme text, independent of Android so it can be unit tested.
 - `OutlineField.kt` – Smooth outline around a cut-out subject ("Freistellen → Kontur"), free of Android types.
 - `PaintStrokes.kt` – Draws "Malen" lines onto the sticker the way the editor shows them.
 - `StickerFonts.kt` – Typefaces for meme text, loaded once from assets/fonts (the same files React Native uses for the live preview).
 - `StickerFrameRenderer.kt` – Draws one 512×512 sticker frame: crop, corners, frame or cut-out outline, and meme texts.
 - `StickerGeometry.kt` – Pure sticker math used by [WebpStickerEngine]: crop/layout geometry, meme text wrapping, frame subsampling and timing.
+- `StraightenAngle.kt` – Finds the strongest straight image edge using a bounded gradient-weighted Hough transform.
 - `TextAnimation.kt` – "Text → Effekt": how a meme text moves over one loop of the sticker.
 - `TextShapes.kt` – "Text → Form": a speech bubble or a banner behind a text.
 - `TrayIcons.kt` – Pack tray icons (96×96 PNG) and the numbered placeholder stickers a new pack starts with.

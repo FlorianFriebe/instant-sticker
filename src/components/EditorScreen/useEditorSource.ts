@@ -53,7 +53,7 @@ export function useEditorSource(media: LoadedMedia, restored?: EditorDraftSettin
     swap(
       () =>
         isOriented(next)
-          ? WaStickerBridge.orientImage(base.uri, next.turns, next.flipH, next.angle ?? 0)
+          ? WaStickerBridge.orientImage(base.uri, next.turns, next.flipH, next.angle ?? 0, next.corners ?? 'zoom')
           : Promise.resolve(base),
       (picture) => {
         setOrientation(next);

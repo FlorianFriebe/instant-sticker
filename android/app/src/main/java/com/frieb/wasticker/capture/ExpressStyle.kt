@@ -13,7 +13,9 @@ internal data class ExpressStyle(
   val cornerRadiusRatio: Float,
   val borderWidthPx: Int,
   val borderColor: Int,
-  val look: List<LookOp>
+  val look: List<LookOp>,
+  val borderKind: String = "smooth",
+  val borderGapPx: Float = 0f
 ) {
   /** Frame style name the renderer reads ("none" or "custom"). */
   val borderStyle: String get() = if (borderWidthPx > 0) "custom" else "none"
@@ -25,7 +27,14 @@ internal data class ExpressStyle(
     val DEFAULT = ExpressStyle(0.105f, 0, 0xFFFFFFFF.toInt(), emptyList())
 
     /** Parts that are on when a saved style does not say (same as DEFAULT_STYLE_PARTS in myStyle.ts). */
-    private val DEFAULT_PARTS = mapOf("corner" to true, "border" to true, "borderColor" to true, "look" to false)
+    private val DEFAULT_PARTS = mapOf(
+      "corner" to true,
+      "border" to true,
+      "borderColor" to true,
+      "borderKind" to false,
+      "borderGap" to false,
+      "look" to false
+    )
 
     /** The look from the saved "Mein Stil" JSON; [DEFAULT] when there is none or it is broken. */
     fun parse(raw: String?): ExpressStyle {
@@ -55,7 +64,9 @@ internal data class ExpressStyle(
         } else {
           emptyList()
         }
-        ExpressStyle(corner, border, color, look)
+        val kind = if (on("borderKind")) o.optString("borderKind", "smooth") else "smooth"
+        val gap = if (on("borderGap")) o.optDouble("borderGapPx", 0.0).toFloat().coerceIn(0f, 16f) else 0f
+        ExpressStyle(corner, border, color, look, kind, gap)
       } catch (_: Exception) {
         DEFAULT
       }

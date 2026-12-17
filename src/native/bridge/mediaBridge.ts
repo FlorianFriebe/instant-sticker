@@ -15,6 +15,8 @@ import type {
   NormalizedCrop,
   SmartCropResult,
   CropEdgeLines,
+  CornerFill,
+  CornerFillPreview,
   StickerStyleConfig,
   StripFrame,
   SubjectCutoutResult,
@@ -261,8 +263,16 @@ export const mediaBridge = {
    * then turned `quarterTurns` × 90° clockwise and tilted `angleDeg` clockwise (zoomed in to
    * fill). Always pass the original `uri`.
    */
-  async orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg = 0): Promise<LoadedMedia> {
-    return requireNative().orientImage(uri, quarterTurns, flipH, angleDeg);
+  async previewCornerFill(uri: string, kind: string, atMs: number, crop: NormalizedCrop, fill: CornerFill): Promise<CornerFillPreview | null> {
+    return requireNative().previewCornerFill(uri, kind, atMs, crop, fill);
+  },
+
+  async detectStraightenAngle(uri: string): Promise<number | null> {
+    return requireNative().detectStraightenAngle(uri);
+  },
+
+  async orientImage(uri: string, quarterTurns: number, flipH: boolean, angleDeg = 0, corners = 'zoom'): Promise<LoadedMedia> {
+    return requireNative().orientImage(uri, quarterTurns, flipH, angleDeg, corners);
   },
 
   /** Stops a running createAndAddSticker, which then rejects with code EXPORT_CANCELLED. */

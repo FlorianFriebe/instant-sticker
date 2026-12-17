@@ -1,5 +1,5 @@
 /** "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them. */
-import type { NormalizedCrop } from '../../../types';
+import type { NormalizedCrop, TiltCorners } from '../../../types';
 
 /**
  * How the photo is turned: mirrored left/right first (`flipH`), then `turns` × 90° clockwise,
@@ -9,6 +9,7 @@ export interface Orientation {
   turns: number;
   flipH: boolean;
   angle?: number;
+  corners?: TiltCorners;
 }
 
 export const NO_ORIENTATION: Orientation = { turns: 0, flipH: false };
@@ -23,7 +24,7 @@ export function withAngle(o: Orientation, angle: number): Orientation {
 
 /** One more quarter turn clockwise. */
 export function turnClockwise(o: Orientation): Orientation {
-  return withAngle({ turns: (o.turns + 1) % 4, flipH: o.flipH }, o.angle ?? 0);
+  return withAngle({ ...o, turns: (o.turns + 1) % 4 }, o.angle ?? 0);
 }
 
 /**
@@ -31,7 +32,15 @@ export function turnClockwise(o: Orientation): Orientation {
  * turning the other way, so the turns and the tilt are inverted.
  */
 export function mirror(o: Orientation): Orientation {
-  return withAngle({ turns: (4 - o.turns) % 4, flipH: !o.flipH }, -(o.angle ?? 0) || 0);
+  return withAngle({ ...o, turns: (4 - o.turns) % 4, flipH: !o.flipH }, -(o.angle ?? 0) || 0);
+}
+
+export function turnCounterClockwise(o: Orientation): Orientation {
+  return withAngle({ ...o, turns: (o.turns + 3) % 4 }, o.angle ?? 0);
+}
+
+export function flipVertical(o: Orientation): Orientation {
+  return turnClockwise(turnClockwise(mirror(o)));
 }
 
 /** The crop on the turned picture that covers the same part of the image. */

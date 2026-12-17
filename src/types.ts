@@ -236,7 +236,30 @@ export interface FrameCutoutOptions {
   area: 'crop' | 'full';
 }
 
+export type CornerFillMode = 'off' | 'edge' | 'extend' | 'color';
+
+export interface CornerFillPreview {
+  uri: string;
+  sourceUri: string | null;
+  colors: string[];
+}
+
+export interface CornerFill {
+  mode: CornerFillMode;
+  transitionPx: number;
+  color: string;
+  /** Bit mask in clockwise order, starting at top left. */
+  corners: number;
+}
+
+export type TiltCorners = 'zoom' | 'fill' | 'empty';
+
+export type BorderKind = 'smooth' | 'dash' | 'dot' | 'scribble';
+
 export interface StickerStyleConfig {
+  borderKind?: BorderKind;
+  borderGapPx?: number;
+  cornerFill?: CornerFill;
   crop: NormalizedCrop;
   cornerRadiusRatio: number;
   borderStyle: BorderStyle;
@@ -305,7 +328,7 @@ export interface EditorDraftSettings {
   picture: {
     base: LoadedMedia;
     source: LoadedMedia;
-    orientation: { turns: number; flipH: boolean; angle?: number };
+    orientation: { turns: number; flipH: boolean; angle?: number; corners?: TiltCorners };
   };
   aspectLock: AspectLock;
   unlockedCropMode?: UnlockedCropMode;

@@ -1,6 +1,8 @@
 /** Converts editor settings into the flat keys WaStickerModule.kt reads. */
 import { lookOps, type LookOp } from '../../look/lookMath';
 import type {
+  CornerFill,
+  BorderKind,
   MemeTextItem,
   FrameCutoutOptions,
   PaintStroke,
@@ -47,6 +49,9 @@ export interface NativeMemeText extends NativeTextStyleKeys {
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
 export interface NativeStyleOptions {
+  cornerFill?: CornerFill;
+  borderKind?: BorderKind;
+  borderGapPx?: number;
   borderColor: string;
   memeTexts: NativeMemeText[];
   cutout: boolean;
@@ -95,6 +100,9 @@ export function nativeMemeText(item: MemeTextItem): NativeMemeText {
 export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
   return {
     borderColor: cfg.borderColor,
+    borderKind: cfg.borderKind,
+    borderGapPx: cfg.borderGapPx,
+    ...(cfg.cornerFill && { cornerFill: cfg.cornerFill }),
     memeTexts: cfg.texts
       .filter((t) => !t.hidden && (t.image !== undefined || t.line !== undefined || t.text.trim().length > 0))
       .map(nativeMemeText),

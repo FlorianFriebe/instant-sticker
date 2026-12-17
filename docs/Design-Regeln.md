@@ -50,7 +50,8 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Lange drücken startet Auswahl / Ziehen | Element hebt sich an | `useDragToSelect`, `useStickerDrag` | `dragStart` |
 | Regler | Skala folgt, rastet auf Stufen ein (`Motion.snap`) | `ScrubRuler` | `tick` / `snap` |
 | Kante im freien Zuschnitt | Griff folgt dem Finger, Bildkante zeigt sich gestrichelt und leuchtet beim Einrasten orange | `CropEdgeGuides` | `snap` beim Einrasten |
-| Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | – |
+| Foto um 90° drehen | Bild rastet im neuen Winkel ein | `TurnTools` | `snap` |
+| Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | `dragStart` beim Erscheinen |
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 
@@ -232,8 +233,8 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - **Drehen:** Handys bleiben hochkant, ab 600 dp kleinster Breite dreht die App frei (`OrientationPolicy`).
 - **Editor** (`EditorScreen/wide/editorFrame.ts`): unter 600 dp das Sheet wie am Handy; ab 600 dp hochkant das
   breite Sheet mit zwei Spalten (`ControlSizeProvider columns={2} cards`, alle Tabs gleich hoch `WideEditor.sheetToolsHeight`
-  = 344 dp). Dort steht jeder Teil eines Tabs in einer eigenen grauen **Karte** (`ToolCard` in `ToolCardGrid`: orangenes
-  Icon, Name, Wert rechts), alle gleichzeitig statt Drehrad oder Unter-Tabs: Zuschnitt 4 Karten, Look Filter (3 × 2) und
+  = 544 dp). Dort steht jeder Teil eines Tabs in einer eigenen grauen **Karte** (`ToolCard` in `ToolCardGrid`: orangenes
+  Icon, Name, Wert rechts), alle gleichzeitig statt Unter-Tabs: Zuschnitt 4 Karten, Look Filter (3 × 2) und
   Licht (drei Regler + „Licht zurücksetzen“), Freistellen Auswahl und Rand, Trimmen Zeitstreifen oben, Tempo und
   Abspielen nebeneinander, Standbild darunter. Am Handy zeigt `ToolCard` nur ihren Inhalt. Text / Stift / Sticker
   (`LayerCards`): oben die Leiste „Auf dem Sticker“, darunter der offene Teil als große Karte, die anderen zwei als kleine

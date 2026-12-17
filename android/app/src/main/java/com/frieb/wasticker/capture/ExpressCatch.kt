@@ -46,6 +46,8 @@ internal object ExpressCatch {
       borderStyle = style.borderStyle,
       borderWidthPx = style.borderWidthPx,
       borderColor = style.borderColor,
+      borderKind = style.borderKind,
+      borderGapPx = style.borderGapPx,
       look = style.look
     )
     val quality = ExportQuality.fromSetting(OverlayPrefs.getAppValue(context, ExportQuality.KEY))

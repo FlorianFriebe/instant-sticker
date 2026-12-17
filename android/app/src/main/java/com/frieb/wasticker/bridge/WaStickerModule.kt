@@ -31,8 +31,10 @@ import com.frieb.wasticker.packs.StickerShare
 import com.frieb.wasticker.packs.deleteSticker
 import com.frieb.wasticker.packs.reorderStickers
 import com.frieb.wasticker.packs.setStickerEmojis
+import com.frieb.wasticker.render.CornerFillPreview
 import com.frieb.wasticker.render.ExportCancel
 import com.frieb.wasticker.render.ImageOrientation
+import com.frieb.wasticker.render.StraightenAngle
 import com.frieb.wasticker.system.BackGestureGuard
 import com.frieb.wasticker.system.EmojiGlyphs
 import com.frieb.wasticker.system.StickerHaptics
@@ -221,10 +223,55 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   /** "Drehen" / "Spiegeln": a turned and/or mirrored copy of a photo, inspected like any media. */
   @ReactMethod
-  fun orientImage(uriString: String, quarterTurns: Int, flipH: Boolean, angleDeg: Double, promise: Promise) =
+  fun orientImage(
+    uriString: String,
+    quarterTurns: Int,
+    flipH: Boolean,
+    angleDeg: Double,
+    corners: String,
+    promise: Promise
+  ) =
     async(promise, "ORIENT_ERR") {
-      val file = ImageOrientation.writeOriented(reactContext, Uri.parse(uriString), quarterTurns, flipH, angleDeg)
+      val file = ImageOrientation.writeOriented(
+        reactContext,
+        Uri.parse(uriString),
+        quarterTurns,
+        flipH,
+        angleDeg,
+        corners
+      )
       MediaInspector.inspect(reactContext, Uri.fromFile(file)).toWritableMap()
+    }
+
+  @ReactMethod
+  fun detectStraightenAngle(uriString: String, promise: Promise) =
+    analysis.runAsync(promise, "STRAIGHTEN_ERR") {
+      StraightenAngle.detect(reactContext, Uri.parse(uriString))
+    }
+
+  @ReactMethod
+  fun previewCornerFill(
+    uriString: String,
+    kind: String,
+    atMs: Double,
+    crop: ReadableMap,
+    fill: ReadableMap,
+    promise: Promise
+  ) =
+    analysis.runAsync(promise, "CORNER_PREVIEW_ERR") {
+      CornerFillPreview.render(
+        reactContext,
+        Uri.parse(uriString),
+        kind,
+        atMs.toLong(),
+        floatArrayOf(
+          crop.optFloat("x", 0f),
+          crop.optFloat("y", 0f),
+          crop.optFloat("width", 1f),
+          crop.optFloat("height", 1f)
+        ),
+        fill.cornerFillOptions()
+      )
     }
 
   // ---- Editor and export ----

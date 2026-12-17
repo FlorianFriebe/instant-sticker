@@ -56,7 +56,10 @@ object WebpStickerEngine {
     /** "Look": colour steps applied to the image (not to frame, lines or texts). */
     val look: List<LookOp> = emptyList(),
     /** "Malen": lines over the image, under the texts. */
-    val strokes: List<PaintStroke> = emptyList()
+    val strokes: List<PaintStroke> = emptyList(),
+    val cornerFill: CornerFill.Options = CornerFill.Options(),
+    val borderKind: String = "smooth",
+    val borderGapPx: Float = 0f
   ) {
     /** The crop as x, y, width, height: video frames are cut out only there ([SubjectCutout.cutFrames]). */
     fun cutoutCrop(): FloatArray? =

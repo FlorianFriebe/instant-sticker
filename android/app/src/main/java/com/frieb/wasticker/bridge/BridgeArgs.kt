@@ -7,6 +7,7 @@ import com.facebook.react.bridge.Promise
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
+import com.frieb.wasticker.render.CornerFill
 import com.frieb.wasticker.render.FrameEdits
 import com.frieb.wasticker.render.ImageLayers
 import com.frieb.wasticker.render.LineShape
@@ -124,6 +125,8 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
   StickerFonts.init(context)
   return copy(
     borderColor = StickerColors.parseHex(options.optString("borderColor"), borderColor),
+    borderKind = options.optString("borderKind") ?: "smooth",
+    borderGapPx = options.optFloat("borderGapPx", 0f).coerceIn(0f, 16f),
     texts = ImageLayers.withPictures(context, options.memeTexts()),
     cutout = options.optBool("cutout", false),
     cutoutFast = options.optString("cutoutAccuracy") == "fast",
@@ -134,9 +137,19 @@ internal fun WebpStickerEngine.CropStyleSpec.withStyleOptions(
       ?.takeIf { Color.alpha(it) > 0 },
     cutoutClip = options.optBool("cutoutClip", false),
     look = options.lookOps(),
-    strokes = options.paintStrokes()
+    strokes = options.paintStrokes(),
+    cornerFill = options.getMapOrNull("cornerFill")?.cornerFillOptions() ?: CornerFill.Options()
   )
 }
+
+private fun ReadableMap.getMapOrNull(key: String) = if (hasKey(key) && !isNull(key)) getMap(key) else null
+
+internal fun ReadableMap.cornerFillOptions() = CornerFill.Options(
+  mode = optString("mode") ?: "off",
+  transitionPx = optFloat("transitionPx", 3f).coerceIn(0f, 8f),
+  color = StickerColors.parseHex(optString("color"), Color.WHITE),
+  corners = optFloat("corners", 15f).toInt() and 15
+)
 
 /** "Look" steps from `look` (see src/look/lookMath.ts). */
 internal fun ReadableMap.lookOps(): List<LookOp> {

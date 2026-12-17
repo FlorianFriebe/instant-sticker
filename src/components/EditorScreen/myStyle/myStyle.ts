@@ -1,5 +1,5 @@
 /** "Mein Stil": which settings a saved style carries, and applying it to a new sticker. */
-import type { AspectLock, LookFilter, LookSettings, MemeTextStyle } from '../../../types';
+import type { BorderKind, AspectLock, LookFilter, LookSettings, MemeTextStyle } from '../../../types';
 import { lookOps, NEUTRAL_LOOK } from '../../../look/lookMath';
 import { colorName, DEFAULT_TEXT_STYLE, FONT_OPTIONS, LOOK_FILTERS, TEXT_ANIMS } from '../editorOptions';
 
@@ -9,6 +9,8 @@ export type StylePart =
   | 'corner'
   | 'border'
   | 'borderColor'
+  | 'borderKind'
+  | 'borderGap'
   | 'font'
   | 'textColor'
   | 'textOutline'
@@ -16,7 +18,7 @@ export type StylePart =
   | 'look';
 
 export const STYLE_GROUPS: { title: string; parts: StylePart[] }[] = [
-  { title: 'ZUSCHNITT', parts: ['format', 'corner', 'border', 'borderColor'] },
+  { title: 'ZUSCHNITT', parts: ['format', 'corner', 'border', 'borderColor', 'borderKind', 'borderGap'] },
   { title: 'TEXT', parts: ['font', 'textColor', 'textOutline', 'effect'] },
   { title: 'LOOK', parts: ['look'] },
 ];
@@ -26,6 +28,8 @@ export const STYLE_PART_LABELS: Record<StylePart, string> = {
   corner: 'Rundung',
   border: 'Kontur',
   borderColor: 'Konturfarbe',
+  borderKind: 'Konturart',
+  borderGap: 'Konturabstand',
   font: 'Schrift',
   textColor: 'Textfarbe',
   textOutline: 'Textkontur',
@@ -39,6 +43,8 @@ export interface MyStyle {
   cornerRadiusRatio: number;
   borderWidthPx: number;
   borderColor: string;
+  borderKind?: BorderKind;
+  borderGapPx?: number;
   textStyle: MemeTextStyle;
   look: LookSettings;
   /** Which settings "Anwenden" puts on the sticker; the rest stays as it is. */
@@ -51,6 +57,8 @@ export const DEFAULT_STYLE_PARTS: Record<StylePart, boolean> = {
   corner: true,
   border: true,
   borderColor: true,
+  borderKind: false,
+  borderGap: false,
   font: true,
   textColor: true,
   textOutline: true,
@@ -126,6 +134,8 @@ export function parseMyStyle(raw: string | null): MyStyle | null {
       cornerRadiusRatio: corner,
       borderWidthPx: Math.round(border),
       borderColor: color,
+      ...(o.borderKind !== undefined && { borderKind: o.borderKind === 'dash' || o.borderKind === 'dot' || o.borderKind === 'scribble' ? o.borderKind : 'smooth' }),
+      ...(o.borderGapPx !== undefined && { borderGapPx: num(o.borderGapPx, 0, 16) ?? 0 }),
       textStyle: { ...DEFAULT_TEXT_STYLE, ...t },
       look: parseLook(o.look),
       parts: parseParts(o.parts),
@@ -165,6 +175,10 @@ export function describePart(part: StylePart, s: MyStyle): string {
       return formatPct(s.cornerRadiusRatio);
     case 'border':
       return s.borderWidthPx === 0 ? 'Aus' : `${s.borderWidthPx} px`;
+    case 'borderKind':
+      return { smooth: 'Glatt', dash: 'Strich', dot: 'Punkte', scribble: 'Kritzel' }[s.borderKind ?? 'smooth'];
+    case 'borderGap':
+      return `${s.borderGapPx ?? 0} px`;
     case 'borderColor':
       return colorName(s.borderColor);
     case 'font': {
