@@ -2,7 +2,7 @@
  * Height budget of the editor tool tabs: which rows each tab stacks, so a test can check
  * that every tab fills the fixed `EditorLayout.toolsHeight` exactly on the `ToolGrid` (#272).
  */
-import { Control, LayerLayout, StickerGridLayout, ToolGrid } from '../../theme';
+import { Control, CropDial, LayerLayout, StickerGridLayout, ToolGrid } from '../../theme';
 
 /** One tab as it shows when opened: the heights of its rows from top to bottom. */
 export interface ToolStack {
@@ -61,6 +61,12 @@ export const STICKER_EMPTY_STACK: ToolStack = {
   gap: Control.gap,
 };
 
+/** Z2 (#273): "Zuschnitt" and its tools: the big dial, then the active tool's two rows. */
+export const CROP_STACK: ToolStack = {
+  rows: [CropDial.height, row, row],
+  gap: Control.rowGap,
+};
+
 /** Layer card (long press on a chip): room on top + header, two button rows, two rows of number fields. */
 export const LAYER_CARD_STACK: ToolStack = {
   rows: [LayerLayout.cardTop + Control.chipHeight, row, row, row, row],
@@ -76,7 +82,7 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Text', stack: LAYER_STACKS.text, issue: null },
   { tab: 'Stift', stack: LAYER_STACKS.pen, issue: null },
   { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: null },
-  { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: null, issue: 273 },
+  { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: CROP_STACK, issue: null },
   { tab: 'Look → Filter', stack: LOOK_FILTER_STACK, issue: null },
   { tab: 'Look → Licht', stack: GRID_STACK, issue: null },
   { tab: 'Freistellen → Auswahl', stack: GRID_STACK, issue: null },

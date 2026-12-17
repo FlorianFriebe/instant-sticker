@@ -1,3 +1,4 @@
+import type React from 'react';
 import { useState } from 'react';
 import { Check, Minus, Plus, Sparkle } from '../../../icons';
 import { haptic } from '../../../motion';
@@ -21,7 +22,8 @@ export const isCustomAspect = (lock: AspectLock) => lock !== 'free' && !FORMAT_P
 
 /**
  * "Zuschnitt → Format" as two rows of editor buttons: Auto (smart crop), Voll, Frei,
- * then 1:1, 4:5 and an own format whose width and height steps apply right away.
+ * then 1:1, 4:5 and an own format whose width and height steps apply right away. While the own
+ * format is edited, its Breite and Höhe steppers take the two rows, with ✓ to close.
  */
 export function FormatTiles({
   aspectLock,
@@ -46,7 +48,7 @@ export function FormatTiles({
     haptic('tick');
     applyCustom({ ...customAspect, [side]: v });
   };
-  const stepper = (side: 'w' | 'h', label: string) => (
+  const stepper = (side: 'w' | 'h', label: string, end?: React.ReactNode) => (
     <ToolRow label={label}>
       <EditorButton
         square
@@ -61,12 +63,36 @@ export function FormatTiles({
         icon={(c) => <Plus size={ICON} color={c} weight="bold" />}
         onPress={() => step(side, 1)}
       />
+      {end}
     </ToolRow>
   );
   const choose = (fn: () => void) => () => {
     setEditing(false);
     fn();
   };
+
+  const merken = (
+    <EditorButton
+      square
+      selected
+      accessibilityLabel="Eigenes Format merken"
+      icon={(c) => <Check size={ICON} color={c} weight="bold" />}
+      onPress={() => {
+        haptic('success');
+        setEditing(false);
+      }}
+    />
+  );
+
+  // Editing the own format: Breite and Höhe take the two rows (the grid has no room for more, #273).
+  if (custom && editing) {
+    return (
+      <ToolRows>
+        {stepper('w', 'Breite')}
+        {stepper('h', 'Höhe', merken)}
+      </ToolRows>
+    );
+  }
 
   return (
     <ToolRows>
@@ -102,7 +128,7 @@ export function FormatTiles({
           selected={custom}
           drop={custom}
           onPress={() => {
-            if (custom) setEditing((e) => !e);
+            if (custom) setEditing(true);
             else {
               setEditing(true);
               applyCustom(customAspect);
@@ -110,23 +136,6 @@ export function FormatTiles({
           }}
         />
       </ToolRow>
-      {custom && editing ? (
-        <>
-          {stepper('w', 'Breite')}
-          {stepper('h', 'Höhe')}
-          <ToolRow>
-            <EditorButton
-              label="Merken"
-              selected
-              icon={(c) => <Check size={ICON} color={c} weight="bold" />}
-              onPress={() => {
-                haptic('success');
-                setEditing(false);
-              }}
-            />
-          </ToolRow>
-        </>
-      ) : null}
     </ToolRows>
   );
 }

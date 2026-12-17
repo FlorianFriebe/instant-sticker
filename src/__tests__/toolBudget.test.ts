@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
-import { EditorLayout } from '../theme';
+import { CropDial, EditorLayout, ToolGrid } from '../theme';
 import {
+  CROP_STACK,
   GRID_STACK,
   GRID_TABS,
   LAYER_CARD_STACK,
@@ -40,6 +41,11 @@ describe('toolBudget', () => {
   it('fits four emoji rows into Sticker while the strip is hidden (#279)', () => {
     expect(panelHeight(STICKER_EMPTY_STACK)).toBeLessThanOrEqual(EditorLayout.toolsHeight);
     expect(STICKER_EMPTY_STACK.rows[0]).toBeGreaterThan(LAYER_STACKS.sticker.rows[1]!);
+  });
+
+  it('lets the Zuschnitt dial take the head row and two grid rows (#273)', () => {
+    expect(CropDial.height).toBe(GRID_STACK.rows[0]! + 2 * (GRID_STACK.rows[1]! + GRID_STACK.gap));
+    expect(CROP_STACK.rows).toHaveLength(ToolGrid.rows - 1);
   });
 
   it('puts the layer card on the grid too', () => {

@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
-import { Control, Space } from '../../../theme';
+import { Control, CropDial } from '../../../theme';
 import type { AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useSidePanel, useToolCards } from '../../ui/controlSize';
@@ -50,7 +50,8 @@ interface CropToolsProps {
 }
 
 const FULL_PRESET: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
-const ICON = 20;
+/** Icon in a tablet card's title. */
+const CARD_ICON = 20;
 
 const percent = (ratio: number) => `${formatNumber(ratio * 100)} %`;
 const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
@@ -65,21 +66,23 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
   // Upright the cards stand in two columns: room for fewer colour fields beside the pipette.
   const sidePanel = useSidePanel();
   const narrowCard = cards && !sidePanel;
+  // Upright phone (Z2, #273): the icons grow with the dial's circles.
+  const iconSize = cards ? CARD_ICON : CropDial.icon;
   const formatValue = p.aspectLock === 'free' ? { auto: 'Auto', full: 'Voll', free: 'Frei' }[p.unlockedCropMode] : p.aspectLock;
   const items: DialItem<CropTool>[] = [
-    { key: 'format', label: 'Zuschnitt', value: formatValue, icon: (c) => <Crop size={ICON} color={c} weight="bold" /> },
+    { key: 'format', label: 'Zuschnitt', value: formatValue, icon: (c) => <Crop size={iconSize} color={c} weight="bold" /> },
     ...(p.turn
       ? [
           {
             key: 'turn' as const,
             label: 'Drehen',
             value: orientationLabel(withAngle(p.turn.orientation, p.turn.tilt.angle)),
-            icon: (c: string) => <ArrowClockwise size={ICON} color={c} weight="bold" />,
+            icon: (c: string) => <ArrowClockwise size={iconSize} color={c} weight="bold" />,
           },
         ]
       : []),
-    { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={ICON} color={c} /> },
-    { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={ICON} color={c} /> },
+    { key: 'corner', label: 'Rundung', value: percent(p.cornerRadiusRatio), icon: (c) => <CornerIcon size={iconSize} color={c} /> },
+    { key: 'border', label: 'Kontur', value: px(p.borderWidthPx), icon: (c) => <RingIcon size={iconSize} color={c} /> },
   ];
 
   const parts: Record<CropTool, React.ReactNode> = {
@@ -156,12 +159,13 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
 
   return (
     <View style={styles.stack}>
-      <ToolDial items={items} active={p.tool} onSelect={p.onSelectTool} />
+      <ToolDial big items={items} active={p.tool} onSelect={p.onSelectTool} />
       {parts[p.tool]}
     </View>
   );
 };
 
+/** Dial (head row + two grid rows), then the active tool's two rows, on the `ToolGrid` (#273). */
 const styles = StyleSheet.create({
-  stack: { gap: Space.lg },
+  stack: { gap: Control.rowGap },
 });

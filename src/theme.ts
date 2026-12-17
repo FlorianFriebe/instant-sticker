@@ -238,6 +238,16 @@ export const ToolGrid = {
 } as const;
 
 /**
+ * "Zuschnitt" dial (Z2, #273): the round tool buttons fill the head row and two grid rows,
+ * so the active tool's two rows of controls sit on the last two grid rows.
+ */
+export const CropDial = {
+  circle: 64,
+  icon: 26,
+  height: ToolGrid.headHeight + 2 * (Control.height + Control.rowGap),
+} as const;
+
+/**
  * Editor controls on tablets: farther from the thumb, so every target is bigger
  * (44 dp instead of 34). Used through `useControl()` (src/components/ui/controlSize).
  */

@@ -892,4 +892,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Kreis und Rechteck: antippen, dann auf dem Bild aufziehen.',
     ],
   },
+  {
+    id: 124,
+    date: '2026-12-17',
+    items: ['Zuschnitt: größere Knöpfe, alles füllt den Werkzeugbereich genau aus.'],
+  },
 ];
