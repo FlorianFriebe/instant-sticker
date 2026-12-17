@@ -25,6 +25,22 @@ interface MemeTextLayerProps {
   onChangeBox: (id: string, box: MemeTextBox) => void;
   /** "Entzerren": the text fills its box again without distortion. */
   onToggleLock: (id: string) => void;
+  /**
+   * "Stift" tab (#309): draws nothing and only lets the selected layer be moved, so the pen
+   * keeps every other touch.
+   */
+  touchOnly?: boolean;
+}
+
+/** Neighbours with the same scissor setting, in draw order: each run is cut in its own frame. */
+function runs(list: MemeTextItem[]): MemeTextItem[][] {
+  const out: MemeTextItem[][] = [];
+  for (const item of list) {
+    const last = out[out.length - 1];
+    if (last && !!last[0]!.clip === !!item.clip) last.push(item);
+    else out.push([item]);
+  }
+  return out;
 }
 
 /** Position (dp) of a 1-dp help line at `at` (fraction), kept inside the picture at its edges. */
@@ -50,6 +66,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   onEdit,
   onChangeBox,
   onToggleLock,
+  touchOnly = false,
 }) => {
   const { colors } = useTheme();
   const [guides, setGuides] = useState<Guides | null>(null);
@@ -78,33 +95,37 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
         progress={progress}
       />
     ));
-  const whole = texts.filter((t) => !t.clip);
-  const clipped = texts.filter((t) => t.clip);
   return (
     <>
-      {editing ? (
+      {editing && !touchOnly ? (
         <View pointerEvents="none" style={[styles.layer, frame, { opacity: GHOST_OPACITY }]}>
           {content(texts)}
         </View>
       ) : null}
-      <View pointerEvents="none" style={[styles.layer, frame]}>
-        {/* Unclipped layers: frame of the whole sticker square, texts still placed in the picture. */}
-        {whole.length > 0 ? (
-          <View style={[styles.layer, styles.clip, square]}>
-            <View style={[styles.layer, { left: -square.left, top: -square.top, width: cropPx.width, height: cropPx.height }]}>
-              {content(whole)}
-            </View>
-          </View>
-        ) : null}
-        {clipped.length > 0 ? (
-          <View style={[styles.layer, styles.clip, styles.fill, { borderRadius: radius }]}>{content(clipped)}</View>
-        ) : null}
-      </View>
+      {touchOnly ? null : (
+        <View pointerEvents="none" style={[styles.layer, frame]}>
+          {/* Strip order = draw order (#307): unclipped runs are cut at the sticker square, clipped ones at the picture. */}
+          {runs(texts).map((run) =>
+            run[0]!.clip ? (
+              <View key={run[0]!.id} style={[styles.layer, styles.clip, styles.fill, { borderRadius: radius }]}>
+                {content(run)}
+              </View>
+            ) : (
+              <View key={run[0]!.id} style={[styles.layer, styles.clip, square]}>
+                <View style={[styles.layer, { left: -square.left, top: -square.top, width: cropPx.width, height: cropPx.height }]}>
+                  {content(run)}
+                </View>
+              </View>
+            )
+          )}
+        </View>
+      )}
       {editing ? (
         <View pointerEvents="box-none" style={[styles.layer, frame]}>
           {texts.map((item) => {
             const selected = item.id === selectedId;
             if ((!hasContent(item) || item.hidden) && !selected) return null;
+            if (touchOnly && !selected) return null;
             return (
               <DraggableText
                 key={item.id}

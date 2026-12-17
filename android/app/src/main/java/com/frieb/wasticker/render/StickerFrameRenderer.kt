@@ -233,6 +233,10 @@ object StickerFrameRenderer {
       drawImageLayer(canvas, rect, item, it, effect)
       return
     }
+    item.line?.let {
+      PaintStrokes.drawLineLayer(canvas, rect, item, it, effect.scale, effect.rotation, effect.alpha)
+      return
+    }
     if (item.text.isBlank() || effect.alpha <= 0f) return
     val box = item.box.clamped()
     val full = layoutMemeText(item, rect.width(), rect.height())

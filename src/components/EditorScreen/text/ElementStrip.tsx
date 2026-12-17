@@ -12,13 +12,13 @@ import { Control, Elevation, Fonts, FontSize, LayerLayout, MemeFonts, Motion, Ra
 import { Text } from '../../ui/Text';
 import type { CanvasElement } from './elementList';
 
-type Layer = Exclude<CanvasElement, { kind: 'line' }>;
+type Layer = CanvasElement;
 
 interface ElementStripProps {
   elements: CanvasElement[];
   selectedId: string | null;
-  selectedLine: number | null;
   onSelect: (el: CanvasElement) => void;
+  /** ✕ in the selected chip (#308): deletes at once (the editor offers "Rückgängig"). */
   onRemove: (el: CanvasElement) => void;
   onMenu: (el: Layer, anchor: WindowRect | null) => void;
   onReorder: (id: string, index: number) => void;
@@ -35,16 +35,28 @@ interface Drag {
 }
 
 const idle: Drag = { from: -1, to: -1, dx: 0 };
-const chipWidth = (layer: Layer) => layer.kind === 'text' ? LayerLayout.textChipWidth : Control.chipHeight;
+/** Every chip has the grip (#307); the selected one grows by the ✕ (#308). */
+const chipWidth = (layer: Layer, selected: boolean) =>
+  (layer.kind === 'text' ? LayerLayout.textChipWidth : LayerLayout.iconChipWidth) + (selected ? LayerLayout.deleteRoom : 0);
+
+/** Spoken name of a chip. */
+const layerName = (layer: Layer) =>
+  layer.kind === 'text'
+    ? `Text ${layer.num}: ${layer.label}`
+    : layer.kind === 'emoji'
+      ? `Sticker ${layer.label}`
+      : layer.kind === 'line'
+        ? `Linie ${layer.num}`
+        : 'Bild-Sticker';
 
 export function ElementStrip({
-  elements, selectedId, selectedLine, onSelect, onRemove, onMenu, onReorder, onAdd, addLabel, emptyHint,
+  elements, selectedId, onSelect, onRemove, onMenu, onReorder, onAdd, addLabel, emptyHint,
 }: ElementStripProps) {
   const { colors } = useTheme();
   const drag = useSharedValue<Drag>(idle);
   const scroll = useNativeGesture({});
-  const layers = elements.filter((el): el is Layer => el.kind !== 'line');
-  const widths = layers.map(chipWidth);
+  const layers = elements;
+  const widths = layers.map((l) => chipWidth(l, l.id === selectedId));
   return (
     <GestureDetector gesture={scroll}>
       <ScrollView
@@ -64,37 +76,11 @@ export function ElementStrip({
             scroll={scroll}
             selected={layer.id === selectedId}
             onSelect={onSelect}
+            onRemove={onRemove}
             onMenu={onMenu}
             onReorder={onReorder}
           />
         ))}
-        {elements.map((el) => {
-          if (el.kind !== 'line') return null;
-          const selected = el.index === selectedLine;
-          const label = `Linie ${el.index + 1}`;
-          return (
-            <PressableScale
-              key={el.index}
-              accessibilityLabel={label}
-              accessibilityRole="button"
-              accessibilityState={{ selected }}
-              onPress={() => onSelect(el)}
-              style={[styles.chip, styles.line, { backgroundColor: selected ? colors.card : colors.control, borderColor: selected ? colors.selection : 'transparent' }]}
-            >
-              <Scribble size={18} color={el.color} weight="bold" />
-              {selected ? (
-                <PressableScale
-                  onPress={() => onRemove(el)}
-                  accessibilityLabel={`${label} löschen`}
-                  accessibilityRole="button"
-                  style={[styles.deleteLine, { backgroundColor: colors.controlOn }]}
-                >
-                  <X size={11} color={colors.controlOnText} weight="bold" />
-                </PressableScale>
-              ) : null}
-            </PressableScale>
-          );
-        })}
         {onAdd ? (
           <PressableScale
             onPress={onAdd}
@@ -113,7 +99,7 @@ export function ElementStrip({
   );
 }
 
-interface LayerChipProps extends Pick<ElementStripProps, 'onSelect' | 'onMenu' | 'onReorder'> {
+interface LayerChipProps extends Pick<ElementStripProps, 'onSelect' | 'onRemove' | 'onMenu' | 'onReorder'> {
   layer: Layer;
   index: number;
   widths: number[];
@@ -122,7 +108,7 @@ interface LayerChipProps extends Pick<ElementStripProps, 'onSelect' | 'onMenu' |
   selected: boolean;
 }
 
-function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onMenu, onReorder }: LayerChipProps) {
+function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onRemove, onMenu, onReorder }: LayerChipProps) {
   const { colors } = useTheme();
   const anchor = useRef<ViewHandle>(null);
   const { id } = layer;
@@ -159,12 +145,14 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onM
       if (!canceled && to !== index) scheduleOnRN(onReorder, id, to);
     },
   });
+  const width = chipWidth(layer, selected);
   const dragStyle = useAnimatedStyle(() => {
     const { from, to, dx } = drag.get();
     const active = from === index;
     const shift = from < 0 ? 0 : widths[from]! + LayerLayout.gap;
     const offset = index > from && index <= to ? -shift : index < from && index >= to ? shift : 0;
     return {
+      width: glide(width),
       zIndex: active ? 2 : 0,
       boxShadow: active ? Elevation.layerLift : 'none',
       transform: [{ translateX: active ? dx : glide(offset) }, { scale: active ? LayerLayout.dragScale : 1 }],
@@ -172,11 +160,11 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onM
   });
 
   const text = layer.kind === 'text';
-  const label = text ? `Text ${layer.num}: ${layer.label}` : layer.kind === 'emoji' ? `Sticker ${layer.label}` : 'Bild-Sticker';
+  const label = layerName(layer);
   const surface = selected ? colors.card : colors.control;
   return (
     <GestureDetector gesture={dragGesture}>
-      <Animated.View ref={anchor} collapsable={false} style={[styles.layer, { width: chipWidth(layer) }, dragStyle]}>
+      <Animated.View ref={anchor} collapsable={false} style={[styles.layer, dragStyle]}>
         <PressableScale
           accessibilityLabel={label}
           accessibilityRole="button"
@@ -193,19 +181,32 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onM
           }}
           onPress={() => onSelect(layer)}
           onLongPress={openMenu}
-          style={[styles.chip, text && styles.textChip, { backgroundColor: surface, borderColor: selected ? colors.selection : 'transparent' }]}
+          style={[styles.chip, styles.layerChip, { backgroundColor: surface, borderColor: selected ? colors.selection : 'transparent' }]}
         >
+          <DotsSixVertical size={13} color={colors.textSecondary} weight="bold" />
           {text ? (
             <>
-              <DotsSixVertical size={13} color={colors.textSecondary} weight="bold" />
               <Text style={[styles.number, { color: colors.textSecondary }]}>{layer.num}</Text>
               <LayerLabel label={layer.label} font={MemeFonts[layer.font ?? 'meme']} surface={surface} />
             </>
           ) : layer.kind === 'emoji' ? (
             <Text style={styles.emoji}>{layer.label}</Text>
+          ) : layer.kind === 'line' ? (
+            <Scribble size={18} color={layer.color} weight="bold" />
           ) : (
             <Image source={{ uri: layer.uri }} style={styles.picture} resizeMode="contain" />
           )}
+          {selected ? (
+            <PressableScale
+              onPress={() => onRemove(layer)}
+              accessibilityLabel={`${label} löschen`}
+              accessibilityRole="button"
+              hitSlop={Space.xs}
+              style={[styles.delete, { backgroundColor: colors.controlOn }]}
+            >
+              <X size={11} color={colors.controlOnText} weight="bold" />
+            </PressableScale>
+          ) : null}
         </PressableScale>
       </Animated.View>
     </GestureDetector>
@@ -252,7 +253,7 @@ const styles = StyleSheet.create({
     borderWidth: 2, alignItems: 'center', justifyContent: 'center', flexDirection: 'row',
     borderColor: 'transparent',
   },
-  textChip: { justifyContent: 'flex-start', paddingLeft: Space.xxs, paddingRight: LayerLayout.gap, gap: LayerLayout.chipContentGap },
+  layerChip: { justifyContent: 'flex-start', paddingLeft: Space.xxs, paddingRight: Space.xs, gap: LayerLayout.chipContentGap },
   number: { fontFamily: Fonts.semibold, fontSize: FontSize.tiny },
   labelBox: { flex: 1, overflow: 'hidden' },
   label: { fontSize: FontSize.body },
@@ -260,8 +261,10 @@ const styles = StyleSheet.create({
   fade: { position: 'absolute', right: 0, top: 0 },
   emoji: { fontSize: FontSize.xl },
   picture: { width: Space.xl, height: Space.xl, borderRadius: Radii.swatch },
-  line: { paddingHorizontal: Space.sm, gap: Space.xs },
-  deleteLine: { width: 20, height: 20, borderRadius: Radii.xs, alignItems: 'center', justifyContent: 'center' },
+  delete: {
+    width: LayerLayout.deleteSize, height: LayerLayout.deleteSize, borderRadius: Radii.xs,
+    alignItems: 'center', justifyContent: 'center', marginLeft: 'auto',
+  },
   add: { borderStyle: 'dashed', borderWidth: 1.5 },
   hint: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
 });

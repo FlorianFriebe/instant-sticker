@@ -100,7 +100,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Auswahl, Schalter, Aufklapp-Knopf im Editor | `EditorButton` (eine Knopfform) | `src/components/ui` |
 | An/Aus in den Einstellungen | `SettingsSwitch` (Pille „An“ orange / „Aus“ weiß, kein kleiner Schalter); Seiten der Einstellungen über `SettingsHome` | `src/components/Settings` |
 | Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
-| Elemente auf dem Sticker | `ElementStrip` in Zeichenreihenfolge, Ebenenmenü durch langes Drücken, × für Linien | `EditorScreen/text` |
+| Elemente auf dem Sticker | `ElementStrip` in Zeichenreihenfolge, jeder Chip mit Griff zum Sortieren, Ebenenkarte durch langes Drücken, × im gewählten Chip löscht sofort (`RemovedChip`: „Gelöscht · Rückgängig“) | `EditorScreen/text` |
 | Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
 | Farbe wählen | `ColorPanel` (7 eigene Felder, Pipette; Farbrad per langem Druck) | `src/components/EditorScreen` |
 | Werkzeug wählen | `SegmentedTabs` mit Icon (Kopfreihe 40, auch Zuschnitt, #298) | `ui` |
@@ -115,7 +115,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Sticker-Magnet-Symbol (Magnet, `filled`/`outline`) | `StickerFangIcon` (Android: `ic_magnet`, `ic_magnet_outline`, Benachrichtigung `ic_stat_magnet`; Quellen in `assets/brand`) | `src/components/ui` |
 | Knopf | `Button`, `GlassButton`, `PressableScale` | `ui`, `motion` |
 | Farbwirkung aufs Bild („Look“) | `lookOps` / `previewFilter` (Kotlin `LookColors`: gleiche Formeln wie CSS-Filter) | `src/look` |
-| Gemalte Linien | `PaintStrokesView`, `PenLayer` (Punkte normiert aufs Bild) | `src/components/CropCanvas` |
+| Gemalte Linien | `PenLayer` malt; jede Linie ist danach eine Ebene (`lineMath.ts`, `LineDrawing`) wie Text und Sticker | `src/components/CropCanvas` |
 | Zurück-Taste / -Geste | `useBackLayer` | `src/navigation` |
 
 ### Editor-Knöpfe (ein Finish für alle Tabs)

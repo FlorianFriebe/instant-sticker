@@ -103,12 +103,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
 - `CropLoupe.tsx` – Shows the picture and its actual crop line at three times the current canvas scale.
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
-- `DraggableText.tsx` – Touch area, frame and handles of one text (the text itself is drawn by TextContent).
+- `DraggableText.tsx` – Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke.
+- `LineDrawing.tsx` – Fills its (turned, mirrored) box; the drawing is a bit bigger than the box so the round ends never get cut when the box was squeezed.
 - `MemeTextLayer.tsx` – All meme texts over the crop.
-- `PaintLayer.tsx` – "Text → Stift" on the canvas: shows the drawn lines and turns touches into new strokes.
+- `PaintLayer.tsx` – "Text → Stift" on the canvas: turns touches into new strokes (the lines themselves are layers, #307).
 - `PipetteLayer.tsx` – Covers the canvas while the pipette is on.
 - `SubjectOutline.tsx` – Preview of the sticker outline: the cut-out tinted in the outline colour and stamped around a circle, like WebpStickerEngine does on the 512 canvas.
-- `TextContent.tsx` – The drawn text of one meme text at its box (no touch handling).
+- `TextContent.tsx` – The drawn text, sticker, picture or line of one layer at its box (no touch handling).
 - `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
 - `ZoomHud.tsx` – Floating top-left badge with the crop size in pixels (zoom has no buttons: pinch, double tap resets).
 - `boxGlideMath.ts` – The picture glides instead of jumping when the canvas gets taller or shorter (tool sheet folded or opened): from the old picture box to the new one as a tran…
@@ -203,9 +204,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `LookTools.tsx` – Preset thumbnails, strength, vignette and four colour-adjustment rulers.
 - `eraseMath.ts` – "Stift → Radierer" on the drawn lines (pure, tested).
-- `paintMath.ts` – Pen strokes follow the photo when it is turned or mirrored.
+- `paintMath.ts` – Pen strokes from screen touches, normalized to the picture.
 - `penShapeMath.ts` – "Stift" brushes and shapes (#278 S6): marker look and the points of a circle or rectangle drawn by dragging.
-- `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, lines, pen, per-frame cut-out.
+- `useLookAndPaint.ts` – State of "Look", "Text → Stift" and "Freistellen" for videos: colour look, pen, per-frame cut-out (lines are layers, #307).
 
 ### `src/components/EditorScreen/myStyle/`
 
@@ -220,27 +221,30 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ElementStrip.tsx` – Draws the editor's layers in paint order and lets users select, reorder, and open them.
 - `FontRows.tsx` – "Schrift" and "Stil" rows of the text look (font, B I U S AA), shared by Text and Mein Stil.
-- `LayerCard.tsx` – Layer card (long press on a text or sticker chip): takes the place of the tools, in the same fixed height, with every setting of the layer in a strict 6-colu…
+- `LayerCard.tsx` – Layer card (long press on a text, sticker or line chip): takes the place of the tools, in the same fixed height, with every setting of the layer in a strict …
 - `LayerCards.tsx` – Tablet upright, "Text" tab (W1): the strip of everything on the sticker on top, below it the open part (Text, Stift or Sticker) as a big card and the other t…
 - `LayerMinis.tsx` – Small cards of Text / Stift / Sticker on the tablet (W1): a few live settings each, so the part that is not open can still be used.
 - `LayerPanel.tsx` – Wires the "Text" tab (Text / Stift / Sticker and the element strip) to the editor state.
 - `LayerTools.tsx` – "Text" tab: the strip of everything on the sticker (with "+"), then the tools of Text, Stift or Sticker (one fixed height for all three).
 - `PenTools.tsx` – Rows: "Dicke" (pen, or the eraser while it is on, shown as a ring), "Farbe" (greyed while erasing; a tap on a colour draws again) and "Radierer": Strich (who…
 - `PictureGrid.tsx` – Square tiles (picture shown whole); the grid fills the rest of the fixed tab height and scrolls inside it.
+- `RemovedChip.tsx` – Tapping it puts the layer back at its place in the order; it goes away on its own after a few seconds.
 - `StickerBar.tsx` – Hairline on top, then one row that never wraps.
 - `StickerSearch.tsx` – Search every emoji by German words ("katze", "herz rot") or browse the categories; a tap puts it on the sticker as a movable layer.
 - `StickerSources.tsx` – Emojis as before; "Galerie" and "Meine Sticker" place pictures the same way.
 - `TextEditBar.tsx` – Typing bar that sits right above the keyboard: the text (Enter = line break), "Fertig", and quick font and colour for the text being typed.
 - `TextGrid.tsx` – "Text" in the big tablet card (R1/F2): four rows with nothing folded away.
 - `TextTools.tsx` – "Text → Text": every setting of the selected text on one page, row by row (Schrift, Stil, Farbe, Effekt).
-- `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and pen lines are on the sticker, in the order they were added.
+- `elementList.ts` – The element strip above Text / Stift / Sticker: which texts, emoji stickers, pictures and drawn lines are on the sticker, in their drawing order (left = back).
 - `elementTransformMath.ts` – Computes precise layer alignment and rotation in crop-relative coordinates.
 - `emojiSearch.ts` – Emoji search for "Sticker": all emojis with German names and words, groups and the search itself.
 - `gridRows.ts` – Splits a list into rows for the emoji and picture grids, which scroll up and down inside the fixed tab height.
 - `layerCardMath.ts` – Pure helpers of the layer card: its 6-column grid and the align buttons that cycle on each tap.
 - `layerCycle.ts` – Order and names of Text / Stift / Sticker: tapping the open "Text" tab again moves on to the next one, and the tab shows the current one's icon and word with…
 - `layerOrder.ts` – Element menu: pure helpers to move a layer forward/back and to copy it.
+- `lineMath.ts` – Drawn lines as normal layers (#307, #310): a pen stroke becomes a layer whose box is the line's hull on the crop; its points are kept relative to that box, s…
 - `pictureSources.ts` – Pictures that can go on a sticker like an emoji: the list of the user's own stickers (no React).
+- `useLineLayers.ts` – "Stift" on line layers (#307): new lines, the eraser, "Letzte weg" and "Alles löschen".
 - `useMemeTextLayouts.ts` – Native rendering (picture, text size and line breaks) of every meme text, so the editor shows exactly what the export draws.
 - `useMemeTexts.ts` – The sticker's meme texts: a list where each text has its own look and box.
 - `useMissingEmojis.ts` – Empty until the answer is there (usually a few milliseconds), then the emojis to hide.

@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { buildElements, chipLabel, isEmojiText, strokeSelectionAfterRemove, tabOf } from '../components/EditorScreen/text/elementList';
+import { buildElements, chipLabel, isEmojiText, tabOf } from '../components/EditorScreen/text/elementList';
 import { DEFAULT_TEXT_STYLE } from '../components/EditorScreen/editorOptions';
 import type { MemeTextItem } from '../types';
 
@@ -28,22 +28,20 @@ describe('isEmojiText', () => {
 });
 
 describe('buildElements', () => {
-  it('numbers texts only, then emojis, then each line', () => {
-    const els = buildElements([item('a', 'Hallo'), item('b', '😺'), item('c', 'na?', true)], [
-      { color: '#FF0000', width: 0.01, points: [0, 0] },
-      { color: '#00FF00', width: 0.01, points: [0, 0] },
-    ]);
+  it('keeps the drawing order and numbers texts and lines among themselves (#307)', () => {
+    const line = (id: string, color: string): MemeTextItem => ({ ...item(id, ''), line: { color, width: 0.01, points: [0, 0] } });
+    const els = buildElements([line('l', '#FF0000'), item('a', 'Hallo'), item('b', '😺'), line('m', '#00FF00'), item('c', 'na?', true)]);
     expect(els).toEqual([
+      { kind: 'line', id: 'l', num: 1, color: '#FF0000' },
       { kind: 'text', id: 'a', label: 'Hallo', num: 1 },
       { kind: 'emoji', id: 'b', label: '😺' },
+      { kind: 'line', id: 'm', num: 2, color: '#00FF00' },
       { kind: 'text', id: 'c', label: 'NA?', num: 2 },
-      { kind: 'line', index: 0, color: '#FF0000' },
-      { kind: 'line', index: 1, color: '#00FF00' },
     ]);
-    expect(els.map(tabOf)).toEqual(['text', 'sticker', 'text', 'pen', 'pen']);
+    expect(els.map(tabOf)).toEqual(['pen', 'text', 'sticker', 'pen', 'text']);
   });
   it('lists pictures as sticker elements', () => {
-    const els = buildElements([{ ...item('p', ''), image: 'file:///a.webp' }, item('a', 'Hi')], []);
+    const els = buildElements([{ ...item('p', ''), image: 'file:///a.webp' }, item('a', 'Hi')]);
     expect(els).toEqual([
       { kind: 'image', id: 'p', uri: 'file:///a.webp' },
       { kind: 'text', id: 'a', label: 'Hi', num: 1 },
@@ -53,14 +51,5 @@ describe('buildElements', () => {
   it('shows an empty text as … and line breaks as spaces', () => {
     expect(chipLabel(item('a', ''))).toBe('…');
     expect(chipLabel(item('a', 'zwei\nZeilen'))).toBe('zwei Zeilen');
-  });
-});
-
-describe('strokeSelectionAfterRemove', () => {
-  it('moves the selection with the lines', () => {
-    expect(strokeSelectionAfterRemove(null, 0)).toBeNull();
-    expect(strokeSelectionAfterRemove(2, 2)).toBeNull();
-    expect(strokeSelectionAfterRemove(3, 1)).toBe(2);
-    expect(strokeSelectionAfterRemove(1, 3)).toBe(1);
   });
 });

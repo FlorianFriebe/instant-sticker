@@ -7,6 +7,8 @@ import type { MemeTextItem, MemeTextLayout, MemeTextStyle } from '../../types';
 import { hasContent, TEXT_LINE_HEIGHT, textStretchScale } from './memeTextMath';
 import { isTextAnimated } from './textAnimMath';
 import { TextMotion } from './TextMotion';
+import { LineDrawing } from './LineDrawing';
+import { isLine } from '../EditorScreen/text/lineMath';
 
 /** Outline thickness is given in px on a 512 px wide sticker. */
 const STICKER_PX = 512;
@@ -44,12 +46,14 @@ interface TextContentProps {
   progress?: SharedValue<number>;
 }
 
-/** The drawn text of one meme text at its box (no touch handling). */
+/** The drawn text, sticker, picture or line of one layer at its box (no touch handling). */
 export const TextContent: React.FC<TextContentProps> = ({ item, layout, cropW, cropH, progress }) => {
   const { box } = item;
   if (!hasContent(item) || item.hidden) return null;
   const { sx, sy } = textStretchScale(item);
-  const drawn = item.image ? (
+  const drawn = isLine(item) ? (
+    <LineDrawing item={item} cropW={cropW} cropH={cropH} />
+  ) : item.image ? (
     <Image source={{ uri: item.image }} fadeDuration={0} resizeMode="contain" style={StyleSheet.absoluteFill} />
   ) : layout.image ? (
     <TextPicture layout={layout} item={item} cropW={cropW} cropH={cropH} />

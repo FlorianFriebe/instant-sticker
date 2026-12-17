@@ -1,4 +1,4 @@
-/** "Text → Stift" on the canvas: shows the drawn lines and turns touches into new strokes. */
+/** "Text → Stift" on the canvas: turns touches into new strokes (the lines themselves are layers, #307). */
 import React, { useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
 import Svg, { Polyline } from 'react-native-svg';
@@ -13,12 +13,6 @@ const MIN_STEP = 2;
 /** A tap draws a dot: a line this long. */
 const DOT = 0.1;
 
-const toScreen = (imgBox: Box, s: PaintStroke) => {
-  const pts = s.points.map((v, i) => (i % 2 === 0 ? imgBox.left + v * imgBox.width : imgBox.top + v * imgBox.height));
-  if (pts.length === 2) pts.push(pts[0]! + DOT, pts[1]!);
-  return pts.join(',');
-};
-
 const line = (key: string, points: string, width: number, color: string, opacity = 1) => (
   <Polyline
     key={key}
@@ -31,29 +25,6 @@ const line = (key: string, points: string, width: number, color: string, opacity
     strokeLinejoin="round"
   />
 );
-
-/** Extra width of the orange halo around the line picked in the element strip (dp). */
-const HALO = 8;
-
-/** "Text → Stift" lines as the sticker will show them (under the crop masks). */
-export const PaintStrokesView: React.FC<{ imgBox: Box; strokes: PaintStroke[]; highlight?: number | null }> = ({
-  imgBox,
-  strokes,
-  highlight = null,
-}) => {
-  const { colors } = useTheme();
-  if (strokes.length === 0) return null;
-  const longSide = Math.max(1, imgBox.width, imgBox.height);
-  const picked = highlight !== null ? strokes[highlight] : undefined;
-  return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
-      <Svg style={StyleSheet.absoluteFill}>
-        {picked ? line('halo', toScreen(imgBox, picked), picked.width * longSide + HALO, colors.selection) : null}
-        {strokes.map((s, i) => line(`s${i}`, toScreen(imgBox, s), s.width * longSide, s.color, s.opacity ?? 1))}
-      </Svg>
-    </View>
-  );
-};
 
 interface PenLayerProps {
   imgBox: Box;

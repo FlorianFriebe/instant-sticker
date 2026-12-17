@@ -1,16 +1,5 @@
-/** Pen strokes follow the photo when it is turned or mirrored. */
+/** Pen strokes from screen touches, normalized to the picture. */
 import type { PaintStroke } from '../../../types';
-
-/** Points of a stroke after turning the photo clockwise: (x, y) → (1 − y, x). */
-export function turnStrokeClockwise(s: PaintStroke): PaintStroke {
-  const points = s.points.map((_, i) => (i % 2 === 0 ? 1 - s.points[i + 1]! : s.points[i - 1]!));
-  return { ...s, points };
-}
-
-/** Points of a stroke after mirroring the photo: (x, y) → (1 − x, y). */
-export function mirrorStroke(s: PaintStroke): PaintStroke {
-  return { ...s, points: s.points.map((v, i) => (i % 2 === 0 ? 1 - v : v)) };
-}
 
 /**
  * Stroke from screen points inside an image box: points normalized to the box,

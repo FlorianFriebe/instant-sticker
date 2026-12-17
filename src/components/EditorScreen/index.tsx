@@ -117,7 +117,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       return;
     }
     const next = nextLayerTab(art.layerTab);
-    if (next !== 'pen') art.setSelectedStroke(null);
     art.setLayerTab(next);
   };
   // Tablet (M1): "Mein Stil" opens in the settings card in place of the tools.

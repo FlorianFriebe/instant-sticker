@@ -41,6 +41,8 @@ export interface NativeMemeText extends NativeTextStyleKeys {
   opacity?: number;
   flipX?: boolean;
   flipY?: boolean;
+  /** Drawn line layer (#307): `LineShape` in Kotlin, points relative to the box. */
+  line?: { color: string; width: number; points: number[]; opacity?: number };
 }
 
 /** Style keys read by `withStyleOptions` in WaStickerModule.kt. */
@@ -84,14 +86,17 @@ export function nativeMemeText(item: MemeTextItem): NativeMemeText {
   const clip = item.clip ? { clip: true } : {};
   const opacity = item.opacity !== undefined && item.opacity < 1 ? { opacity: item.opacity } : {};
   const reflection = { ...(item.flipX ? { flipX: true } : {}), ...(item.flipY ? { flipY: true } : {}) };
-  return { text: item.text, ...item.box, ...stretch, ...image, ...clip, ...opacity, ...reflection, ...textStyleKeys(item.style) };
+  const line = item.line ? { line: item.line } : {};
+  return {
+    text: item.text, ...item.box, ...stretch, ...image, ...clip, ...opacity, ...reflection, ...line, ...textStyleKeys(item.style),
+  };
 }
 
 export function styleOptions(cfg: StickerStyleConfig): NativeStyleOptions {
   return {
     borderColor: cfg.borderColor,
     memeTexts: cfg.texts
-      .filter((t) => !t.hidden && (t.image !== undefined || t.text.trim().length > 0))
+      .filter((t) => !t.hidden && (t.image !== undefined || t.line !== undefined || t.text.trim().length > 0))
       .map(nativeMemeText),
     cutout: cfg.cutoutUri !== null || cfg.cutoutFrames,
     ...(cfg.cutoutFrames && cfg.frameCutoutOptions && {

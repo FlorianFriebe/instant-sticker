@@ -52,9 +52,9 @@ export function useMemeTextLayouts(
         });
     };
 
-    // Pictures need no text layout.
+    // Pictures and lines need no text layout.
     texts.forEach((t) => {
-      if (!t.image) request(t.id);
+      if (!t.image && !t.line) request(t.id);
     });
   }, [texts, aspect, pixelWidth]);
 

@@ -119,7 +119,9 @@ data class MemeTextItem(
   /** "Deckkraft" of the element menu: 0.1 … 1, the whole layer at once. */
   val opacity: Float = 1f,
   val flipX: Boolean = false,
-  val flipY: Boolean = false
+  val flipY: Boolean = false,
+  /** A drawn line as a layer (#307), drawn instead of [text]; see [PaintStrokes.drawLineLayer]. */
+  val line: LineShape? = null
 ) {
   /** Width and height the text is laid out in (fractions of the image). */
   fun layoutSize(): TextStretch {

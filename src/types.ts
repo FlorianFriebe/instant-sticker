@@ -86,6 +86,11 @@ export interface MemeTextItem {
   opacity?: number;
   flipX?: boolean;
   flipY?: boolean;
+  /**
+   * A drawn line as a layer (#307): `points` are x,y pairs relative to the box as it was drawn
+   * (`stretch`), `width` is a share of the crop's long side at that size. Drawn instead of `text`.
+   */
+  line?: { color: string; width: number; points: number[]; opacity?: number };
 }
 
 /**
