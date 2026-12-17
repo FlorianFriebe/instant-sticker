@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { ArrowClockwise, Crop } from '../../../icons';
-import { Control, Space } from '../../../theme';
+import { Control } from '../../../theme';
 import type { AspectLock, NormalizedCrop, UnlockedCropMode } from '../../../types';
 import { ScrubRuler, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
 import { useSidePanel, useToolCards } from '../../ui/controlSize';
@@ -50,7 +50,7 @@ interface CropToolsProps {
 }
 
 const FULL_PRESET: NormalizedCrop = { x: 0, y: 0, width: 1, height: 1 };
-const ICON = 20;
+const ICON = 24;
 
 const percent = (ratio: number) => `${formatNumber(ratio * 100)} %`;
 const px = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
@@ -163,5 +163,5 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Space.lg },
+  stack: { gap: Control.rowGap },
 });

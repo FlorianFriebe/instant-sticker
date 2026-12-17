@@ -32,6 +32,11 @@ const CUTOUT_BODY_STACK: ToolStack = {
   rows: [ToolGrid.headHeight, ToolGrid.bodyHeight],
   gap: Control.rowGap,
 };
+/** Zuschnitt and its pages Drehen, Rundung, Kontur (#273): dial circles over head + 2 rows, then 2 rows. */
+const CROP_STACK: ToolStack = {
+  rows: [ToolGrid.dialHeight, row, row],
+  gap: Control.rowGap,
+};
 const TRIM_STACK: ToolStack = {
   rows: [ToolGrid.threeRows, ToolGrid.headHeight, row],
   gap: Control.rowGap,
@@ -76,7 +81,7 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Text', stack: LAYER_STACKS.text, issue: null },
   { tab: 'Stift', stack: LAYER_STACKS.pen, issue: 278 },
   { tab: 'Sticker', stack: LAYER_STACKS.sticker, issue: null },
-  { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: null, issue: 273 },
+  { tab: 'Zuschnitt (Format, Drehen, Rundung, Kontur)', stack: CROP_STACK, issue: null },
   { tab: 'Look → Filter', stack: LOOK_FILTER_STACK, issue: null },
   { tab: 'Look → Licht', stack: GRID_STACK, issue: null },
   { tab: 'Freistellen → Auswahl', stack: GRID_STACK, issue: null },

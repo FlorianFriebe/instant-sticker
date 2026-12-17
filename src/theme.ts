@@ -223,6 +223,8 @@ export const Control = {
   chipHeight: 36,
   /** Stacked EditorButton: icon above a short word. */
   tallHeight: 48,
+  /** Round tool button of `ToolDial` (Zuschnitt, Drehen, Rundung, Kontur), 3 grid rows with its words (#273). */
+  dialButton: 64,
   /** Text / Stift / Sticker as three icons, in one row with the element strip. */
 } as const;
 
@@ -243,6 +245,8 @@ export const ToolGrid = {
   twoRows: 2 * Control.height + Control.rowGap,
   threeRows: 3 * Control.height + 2 * Control.rowGap,
   bodyHeight: 4 * Control.height + 3 * Control.rowGap,
+  /** Head row plus two rows: `ToolDial` circles with name and value (#273). */
+  dialHeight: LayerLayout.stripHeight + Control.rowGap + 2 * Control.height + Control.rowGap,
 } as const;
 
 /**

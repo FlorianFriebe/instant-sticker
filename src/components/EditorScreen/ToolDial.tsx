@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Control, Elevation, Fonts, FontSize, Radii, Space, ToolGrid } from '../../theme';
 
 export interface DialItem<K extends string> {
   key: K;
@@ -19,11 +19,10 @@ interface ToolDialProps<K extends string> {
   onSelect: (key: K) => void;
 }
 
-const BUTTON = 50;
-
 /**
  * Row of round tool buttons, each with its name and current value. The active
  * tool is orange with a soft orange glow; its controls show below the row.
+ * The row takes the head row plus two grid rows (`ToolGrid.dialHeight`, #273).
  */
 export function ToolDial<K extends string>({ items, active, onSelect }: ToolDialProps<K>) {
   const { colors } = useTheme();
@@ -64,11 +63,11 @@ export function ToolDial<K extends string>({ items, active, onSelect }: ToolDial
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row' },
-  item: { flex: 1, alignItems: 'center' },
+  row: { flexDirection: 'row', height: ToolGrid.dialHeight },
+  item: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   button: {
-    width: BUTTON,
-    height: BUTTON,
+    width: Control.dialButton,
+    height: Control.dialButton,
     borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
