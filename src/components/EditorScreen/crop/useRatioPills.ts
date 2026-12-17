@@ -1,4 +1,4 @@
-/** The four ratio buttons of "Zuschnitt → Verhältnis" with their own values, kept on the phone (#299). */
+/** The three ratio buttons of "Zuschnitt → Verhältnis" with their own values, kept on the phone (#299). */
 import { useCallback, useEffect, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { AspectLock } from '../../../types';

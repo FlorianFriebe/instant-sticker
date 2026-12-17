@@ -90,10 +90,10 @@ export const PEN_RULER = {
 };
 
 /**
- * "Zuschnitt → Verhältnis" (#299): the four ratio buttons, each written upright (W:H, W ≤ H).
+ * "Zuschnitt → Verhältnis" (#299): the three ratio buttons (#340: 9:16 dropped), each written upright (W:H, W ≤ H).
  * A long press gives a button its own ratio, kept on the phone (`useRatioPills`).
  */
-export const RATIO_PILLS: AspectLock[] = ['1:1', '4:5', '3:4', '9:16'];
+export const RATIO_PILLS: AspectLock[] = ['1:1', '4:5', '3:4'];
 
 /** "Zuschnitt → Rand": source pixels per edge; the range follows the room around the frame. */
 export const CROP_INSET_RULER = {

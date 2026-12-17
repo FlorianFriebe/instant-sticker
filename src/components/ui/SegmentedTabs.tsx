@@ -28,6 +28,8 @@ interface SegmentedTabsProps<T extends string> {
    * when every segment is a real choice to compare (fonts).
    */
   inactiveTone?: 'secondary' | 'primary';
+  /** `control`: corners like the editor buttons (`Radii.control`), for the editor's sub-tab bars (#339). */
+  shape?: 'pill' | 'control';
 }
 
 const TRACK_PADDING = 3;
@@ -43,7 +45,11 @@ export function SegmentedTabs<T extends string>({
   onChange,
   height = 44,
   inactiveTone = 'secondary',
+  shape = 'pill',
 }: SegmentedTabsProps<T>) {
+  // Inner corners follow the editor buttons; the track runs parallel around them.
+  const inner = shape === 'control' ? Radii.control : Radii.pill;
+  const outer = shape === 'control' ? Radii.control + TRACK_PADDING : Radii.pill;
   const { colors } = useTheme();
   const keys = options.map((o) => o.value);
   const thumb = useSlidingIndicator(keys, value);
@@ -55,12 +61,12 @@ export function SegmentedTabs<T extends string>({
   });
   return (
     <GestureDetector gesture={drag}>
-      <View style={[styles.track, { height, backgroundColor: colors.segment }]} accessibilityRole="tablist">
+      <View style={[styles.track, { height, borderRadius: outer, backgroundColor: colors.segment }]} accessibilityRole="tablist">
         <Animated.View
           pointerEvents="none"
           style={[
             styles.thumb,
-            { backgroundColor: colors.segmentOn },
+            { borderRadius: inner, backgroundColor: colors.segmentOn },
             colors.segmentShadow ? { boxShadow: colors.segmentShadow } : null,
             thumb.style,
           ]}
@@ -78,7 +84,7 @@ export function SegmentedTabs<T extends string>({
               accessibilityRole="tab"
               accessibilityLabel={opt.a11y}
               accessibilityState={{ selected: on }}
-              style={styles.cell}
+              style={[styles.cell, { borderRadius: inner }]}
             >
               {typeof opt.icon === 'function' ? opt.icon(on) : opt.icon}
               {opt.label ? (

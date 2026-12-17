@@ -91,6 +91,7 @@ export function LookTools({ look, onChange, tab, onSelectTab, thumbUri }: LookTo
   return (
     <View style={styles.stack}>
       <SegmentedTabs<LookTab>
+        shape="control"
         height={ToolGrid.headHeight}
         options={[
           { value: 'filter', label: 'Filter', icon: (on) => <Sliders size={ICON} color={on ? colors.accent : colors.textSecondary} /> },

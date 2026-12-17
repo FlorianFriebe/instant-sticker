@@ -25,8 +25,10 @@ describe('FormatTiles › Ecken', () => {
   it('is grey while no fill is chosen', async () => {
     expect((await show(null)).props.accessibilityState?.selected).toBe(false);
   });
-  it('is selected with its fill name while a fill is chosen', async () => {
+  it('is selected while a fill is chosen, still named Ecken', async () => {
     expect((await show('Verlauf')).props.accessibilityState?.selected).toBe(true);
-    expect(screen.getByText('Verlauf')).toBeTruthy();
+    // The word stays "Ecken" (#340); the fill shows only in the window.
+    expect(screen.getByText('Ecken')).toBeTruthy();
+    expect(screen.queryByText('Verlauf')).toBeNull();
   });
 });

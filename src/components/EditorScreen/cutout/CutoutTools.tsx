@@ -84,6 +84,7 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
   return (
     <View style={{ gap: Control.rowGap }}>
       <SegmentedTabs<CutoutTab>
+        shape="control"
         height={ToolGrid.headHeight}
         options={[
           {

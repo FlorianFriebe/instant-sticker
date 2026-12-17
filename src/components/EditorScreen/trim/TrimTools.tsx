@@ -115,6 +115,7 @@ export function TrimTools(p: TrimToolsProps) {
     <View style={[styles.stack, cards && styles.controls]} onLayout={cards ? (e) => setControlsHeight(e.nativeEvent.layout.height) : undefined}>
       <OneColumn rowHeight={cards ? rowHeight : undefined}>
       <SegmentedTabs<TrimTab>
+        shape="control"
         height={cards ? WideControl.height : ToolGrid.headHeight}
         options={[
           { value: 'speed', label: 'Tempo', icon: tabIcon(Gauge) },

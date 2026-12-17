@@ -19,7 +19,7 @@ interface FormatTilesProps {
   onAutoCrop: () => void;
   onFull: () => void;
   onSubject: () => void;
-  /** Values of the four ratio buttons (upright) and their start values. */
+  /** Values of the three ratio buttons (upright) and their start values. */
   pills: AspectLock[];
   defaults: AspectLock[];
   /** Long press on ratio button `index`: open its card. */
@@ -99,7 +99,6 @@ export function FormatTiles(p: FormatTilesProps) {
           icon={(c) => (
             <Rectangle size={ICON} color={c} weight="bold" style={landscape ? null : styles.upright} />
           )}
-          style={styles.wide}
           onPress={toggleOrientation}
         />
       </ToolRow>
@@ -128,8 +127,8 @@ export function FormatTiles(p: FormatTilesProps) {
             onPress={() => p.help.toggle(key)}
           />
         ))}
-        <EditorButton label={p.cornerFillName ?? 'Ecken'} accessibilityLabel={`Ecken füllen: ${p.cornerFillName ?? 'Aus'}`}
-          selected={p.cornerFillName !== null} style={styles.corners}
+        <EditorButton label="Ecken" accessibilityLabel={`Ecken füllen: ${p.cornerFillName ?? 'Aus'}`}
+          selected={p.cornerFillName !== null}
           icon={(c) => <PaintBucket size={ICON} color={c} weight="bold" />} onPress={p.onOpenCornerFill} />
       </ToolRow>
     </ToolRows>
@@ -137,9 +136,5 @@ export function FormatTiles(p: FormatTilesProps) {
 }
 
 const styles = StyleSheet.create({
-  /** Hoch/Quer takes the room of two ratio buttons. */
-  wide: { flex: 2 },
-  /** Hilfe row (#314): three icon buttons take 2 of 12 columns each, "Ecken" the other 6. */
-  corners: { flex: 3 },
   upright: { transform: [{ rotate: '90deg' }] },
 });

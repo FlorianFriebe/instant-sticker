@@ -159,6 +159,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   return (
     <View style={styles.stack}>
       <SegmentedTabs<FrameTab>
+        shape="control"
         height={ToolGrid.headHeight}
         options={[
           {

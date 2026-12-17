@@ -992,4 +992,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tablet: Ecken füllen als eigene Karte, nichts überlappt mehr.',
     ],
   },
+  {
+    id: 140,
+    date: '2026-12-17',
+    items: [
+      'Zuschnitt aufgeräumt: je vier gleich breite Knöpfe, 9:16 entfällt.',
+      'Untertab-Leisten im Editor haben dieselbe Form wie die Knöpfe.',
+    ],
+  },
 ];
