@@ -73,7 +73,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
 - `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos", "Animation" (2 to 10 photos) and "Weiter".
 - `GalleryTile.tsx` – One rounded square in the gallery grid.
-- `GalleryZoomLayer.tsx` – The photos while two fingers zoom: an opaque layer over the grid (below the header) in which every tile glides between its place in two grids.
+- `GalleryZoomLayer.tsx`
 - `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
@@ -122,10 +122,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `loupeMath.ts` – Places a crop loupe away from the finger and inside the visible canvas.
 - `memeTextMath.ts` – Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt.
 - `snapMath.ts` – Snapping of a moved text or sticker: its edges or middle catch on the middle and the edges of the picture and on the other elements.
+- `strokeCurveMath.ts` – Shared midpoint curve geometry for the live pen and saved line preview.
 - `textAnimMath.ts` – Moving text on the canvas: what a text looks like at each moment of its animation loop.
 - `useBoxGlide.ts` – Lets the picture glide from its old box to the new one (tool sheet folds or opens) instead of jumping.
 - `useCropGestures.ts` – Layout, viewport zoom/pan and touch handling of the crop canvas.
 - `useCropLoupeGesture.ts` – Shows the crop loupe on the second touch of a handle double tap.
+- `useLayerGesture.ts` – Continuous layer manipulation on the UI thread; editor state is committed on release.
 - `useLoupeFrame.ts` – Takes one animated source frame per loupe drag without touching the editor's still caches.
 - `useTapTracker.ts` – Tells a short tap from a drag: `start` on touch down, `move` on every move, `end` returns where the tap began (container coordinates) or null.
 - `useTextAnimClock.ts` – Loop position (0..1) for the effect preview of the texts.
@@ -285,6 +287,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/wide/`
 
+- `CardPager.tsx` – Tablet card pages with horizontal swipes and accessible page dots.
 - `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
 - `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
 - `SideRail.tsx` – Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, home, "Mein Stil", the editor tabs (icon over name), and undo / redo at th…
@@ -433,6 +436,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `QuickTiles.tsx` – Four big tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
 - `SettingsHome.tsx` – Start page of the settings (E1): four quick tiles, then three groups.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the „An“/„Aus“ pill.
+- `ShortcutTips.tsx` – Manufacturer-specific shortcuts for opening the app or starting the Sticker-Magnet.
 - `exportQuality.ts` – Shared export quality choice stored with the app's editor settings.
 - `index.tsx` – "Einstellungen" (E1): a start page with quick tiles and three groups (`SettingsHome`); each row opens a short page of its own.
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
@@ -475,7 +479,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
-- `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, its name and its value, all visible at…
+- `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, name and current value, two cards per …
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
 - `appDialog.ts` – App-wide dialogs in the app's own design, called like Alert.alert (shown by DialogHost).
 - `contentColumn.ts` – A page column (settings, success, onboarding): full width on phones, centred at most 640 dp on tablets.

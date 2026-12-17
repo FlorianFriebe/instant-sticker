@@ -945,4 +945,24 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-17',
     items: ['Die Rundung lässt sich jetzt für jede Ecke einzeln einstellen.'],
   },
+  {
+    id: 133,
+    date: '2026-12-17',
+    items: ['Der Stift zeichnet glatte Linien. Ein Tipp auf freie Fläche wählt ab.', 'Kreise und Rechtecke behalten beim Vergrößern ihre Strichstärke.'],
+  },
+  {
+    id: 134,
+    date: '2026-12-17',
+    items: ['Beim Trimmen sind Ablauf und Richtung jetzt in einer Reihe.'],
+  },
+  {
+    id: 135,
+    date: '2026-12-17',
+    items: ['Sticker lassen sich flüssiger verschieben.', 'Tablets zeigen zwei gleich hohe Werkzeugkarten mit Seitenwechsel.'],
+  },
+  {
+    id: 136,
+    date: '2026-12-17',
+    items: ['Packs und Sicherung sind an einem Ort. Tipps zeigen schnelle App-Starts.', 'Alle Sticker lassen sich wie die Galerie mit zwei Fingern zoomen.'],
+  },
 ];

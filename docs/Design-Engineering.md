@@ -1,10 +1,10 @@
 <!-- Dokumentiert Herkunft und Android-Anwendung der projektlokalen Design-Engineering-Skills. -->
 # Design Engineering
 
-Die sechs Skills stehen in `.agents/skills/` für Codex und spiegelgleich in `.claude/skills/`
+Die Design-Engineering-Skills stehen in `.agents/skills/` für Codex und spiegelgleich in `.claude/skills/`
 für Claude Code. Nach einem Neustart der jeweiligen Sitzung sind sie im Projekt auffindbar.
 Die Verzeichnisse enthalten die Upstream-Texte samt Begleitdateien und MIT-Lizenz.
-Ein Hinweis in jeder `SKILL.md` benennt den Vorrang der Android-Projektregeln.
+Ein Hinweis in jeder Upstream-`SKILL.md` benennt den Vorrang der Android-Projektregeln.
 
 Quelle ist [emilkowalski/skills am Commit 8660acef](https://github.com/emilkowalski/skills/tree/8660acef2380863cd8a6f40febd208e4f396d0d2/skills).
 Der vollständige Commit `8660acef2380863cd8a6f40febd208e4f396d0d2` ist der Versionsbezug.
@@ -27,3 +27,15 @@ Beispiele für Web, Routing, Haptik und Testoberflächen bedürfen der Übertrag
 
 Bei Updates den gewünschten Commit prüfen, die Android-Hinweise übernehmen und die beiden
 Skill-Verzeichnisse dateiweise vergleichen.
+
+## Weitere Skills (#326)
+
+Alle acht Upstream-Skills werden samt Begleitdateien und MIT-Lizenz in beiden Skill-Verzeichnissen geführt.
+
+| Quelle und Commit | Skills |
+| --- | --- |
+| [Expo c97d6a84](https://github.com/expo/skills/tree/c97d6a84c8aac50ce6ba7a61749bccdacfdbfe60/plugins/expo/skills) | expo-animation, expo-native-ui, expo-design-system, expo-upgrade, expo-module |
+| [Callstack 59e9d174](https://github.com/callstackincubator/agent-skills/tree/59e9d17446a248b21d86f078fcd0bd2d36db1ca4/skills) | react-native-best-practices |
+| [Callstack 86237e49](https://github.com/callstackincubator/agent-device/tree/86237e492cb7fcf933cd3e0966ac6e6840efc978/skills) | agent-device, dogfood |
+
+Die lokalen Skills design-runde, issue-schreiben, feinschliff-pruefen und tempo-messen beschreiben den Projektablauf von der Design-Entscheidung bis zur Messung und Qualitätsprüfung.
