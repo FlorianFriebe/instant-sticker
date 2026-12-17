@@ -3,8 +3,15 @@
  * favourites, recently opened and GIF / picture filters; long press selects for "Favorit" and
  * "In Pack kopieren" (copies stay independent of each other).
  */
-import React from 'react';
-import { FlatList, StyleSheet, View, useWindowDimensions } from 'react-native';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { FlatList, StyleSheet, View, useWindowDimensions, type ScrollViewProps } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
+import { useGalleryZoom } from '../CreateTab/useGalleryZoom';
+import { useLiveScroll } from '../CreateTab/useLiveScroll';
+import { GridZoomLayer } from '../CreateTab/GalleryZoomLayer';
+import { GalleryScrollRef, GalleryScrollView } from '../CreateTab/GalleryScrollView';
+import { tileSizeFor } from '../CreateTab/galleryLayout';
 import { Heart } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -20,10 +27,9 @@ import { LibraryFilters } from './LibraryFilters';
 import { CopyPickSheet } from './CopyPickSheet';
 import { useAllStickers } from './useAllStickers';
 
-/** Tiles per row on a phone; wider windows get more, never smaller than on a phone. */
-const MIN_COLUMNS = 4;
-const TILE_TARGET = 88;
 const HEART = 14;
+const renderLibraryScroll = (props: ScrollViewProps) => <GalleryScrollView {...props} />;
+const VIEWABILITY = { itemVisiblePercentThreshold: 1, minimumViewTime: 0 };
 
 interface AllStickersViewProps {
   packs: StickerPackInfo[];
@@ -36,11 +42,22 @@ interface AllStickersViewProps {
 
 export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwitch, onOpenSticker, onRefresh, showToast }) => {
   const { colors } = useTheme();
-  const { width } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const s = useAllStickers({ packs, onRefresh, showToast });
-  const inner = width - Space.lg * 2;
-  const columns = Math.max(MIN_COLUMNS, Math.floor(inner / TILE_TARGET));
-  const tile = Math.floor((inner - Space.sm * (columns - 1)) / columns);
+  const list = useRef<FlatList<StickerEntry | DuplicateStickerGroup>>(null);
+  const live = useLiveScroll();
+  const scrollTo = useCallback((offset: number) => list.current?.scrollToOffset({ offset, animated: false }), []);
+  const grid = useGalleryZoom({
+    count: s.shown.length, scrollY: live.scrollY, scrollTo,
+    enabled: s.filter !== 'duplicates' && !s.selecting, width, height, storagePrefix: 'allStickers.',
+  });
+  const shown = useRef(grid.onShown);
+  useEffect(() => { shown.current = grid.onShown; }, [grid.onShown]);
+  const onViewable = useCallback(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {
+    shown.current(viewableItems.reduce((last, item) => Math.max(last, item.index ?? -1), -1));
+  }, []);
+  const columns = grid.columns;
+  const tile = tileSizeFor(columns, width);
   const favorites = new Set(s.favorites);
   const grouped = s.filter === 'duplicates';
 
@@ -55,16 +72,26 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
 
   return (
     <View style={styles.root}>
+      <GalleryScrollRef.Provider value={live.ref as (view: never) => unknown}>
+      <GestureDetector gesture={grid.pinch}>
+      <Animated.View style={[styles.root, grid.listStyle]} onLayout={grid.onGridLayout}>
       <FlatList<StickerEntry | DuplicateStickerGroup>
+        ref={list}
+        renderScrollComponent={renderLibraryScroll}
+        onViewableItemsChanged={onViewable}
+        viewabilityConfig={VIEWABILITY}
+        onScroll={live.onScroll}
+        scrollEventThrottle={16}
+        scrollEnabled={!grid.pinching}
         key={grouped ? 'duplicates' : columns}
         data={grouped ? s.groups : s.shown}
         numColumns={grouped ? 1 : columns}
         keyExtractor={(e) => e.key}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={styles.content}
+        contentContainerStyle={[styles.content, grouped && styles.groups]}
         columnWrapperStyle={grouped ? undefined : styles.row}
         ListHeaderComponent={
-          <View style={styles.head}>
+          <View style={styles.head} onLayout={grid.onHeaderLayout}>
             {viewSwitch}
             <View style={[styles.field, { backgroundColor: colors.card }]}>
               <TextInput
@@ -79,10 +106,12 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
             <LibraryFilters filter={s.filter} hasDuplicates={s.hasDuplicates} onSelect={s.setFilter} />
           </View>
         }
+        ListFooterComponent={<View style={styles.footer} onLayout={grid.onFooterLayout} />}
         ListEmptyComponent={<Text style={[styles.empty, { color: colors.textSecondary }]}>{empty}</Text>}
         renderItem={({ item, index }) => 'members' in item ? (
           <DuplicateGroupCard group={item} busy={s.busy} hint={index === 0} onDelete={(group, keep) => void s.removeCopies(group, keep)} />
         ) : (
+          <View style={styles.cell}>
           <StickerTile
             uri={stickerStillUri(item.sticker)}
             size={tile}
@@ -97,8 +126,15 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
               </View>
             ) : null}
           </StickerTile>
+          </View>
         )}
       />
+      </Animated.View>
+      </GestureDetector>
+      <GridZoomLayer store={grid.morph} items={s.shown} itemKey={(item) => item.key}
+        renderTile={(item, size) => <StickerTile uri={stickerStillUri(item.sticker)} size={size} />}
+        view={grid.view} progress={grid.progress} active={grid.active} shown={grid.layerShown} />
+      </GalleryScrollRef.Provider>
       {s.selecting ? (
         <View style={styles.bar}>
           <AllStickersBar
@@ -123,8 +159,11 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
 };
 
 const styles = StyleSheet.create({
-  root: { flex: 1 },
-  content: { paddingHorizontal: Space.lg, paddingBottom: BOTTOM_NAV_SPACE + Space.xl, gap: Space.sm },
+  root: { flex: 1, overflow: "hidden" },
+  content: { paddingHorizontal: Space.lg },
+  groups: { gap: Space.sm },
+  cell: { marginBottom: Space.sm },
+  footer: { height: BOTTOM_NAV_SPACE + Space.xl },
   row: { gap: Space.sm },
   head: { gap: Space.md, paddingTop: Space.md, paddingBottom: Space.sm },
   field: { borderRadius: Radii.lg, paddingHorizontal: Space.md },

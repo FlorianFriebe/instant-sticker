@@ -9,10 +9,11 @@ import { tileSource, type ThumbStore } from './galleryThumbs';
 import type { MorphStore, ZoomView } from './useGalleryZoom';
 import { cellRect, mixRect } from './zoomMorph';
 
-interface GalleryZoomLayerProps {
+interface ZoomLayerProps<T> {
   store: MorphStore;
-  items: readonly GalleryMediaItem[];
-  thumbs: ThumbStore;
+  items: readonly T[];
+  itemKey: (item: T) => string;
+  renderTile: (item: T, size: number) => React.ReactNode;
   view: SharedValue<ZoomView>;
   progress: SharedValue<number>;
   active: SharedValue<boolean>;
@@ -30,7 +31,7 @@ function scrollNow(v: ZoomView, p: number): number {
  * The photos while two fingers zoom: an opaque layer over the grid (below the header) in which
  * every tile glides between its place in two grids. Draws nothing while no zoom is running.
  */
-export const GalleryZoomLayer: React.FC<GalleryZoomLayerProps> = ({ store, items, thumbs, view, progress, active, shown }) => {
+export function GridZoomLayer<T>({ store, items, itemKey, renderTile, view, progress, active, shown }: ZoomLayerProps<T>) {
   const morph = useSyncExternalStore(store.subscribe, store.get);
   const { colors } = useTheme();
   const mounted = morph !== null;
@@ -57,10 +58,9 @@ export const GalleryZoomLayer: React.FC<GalleryZoomLayerProps> = ({ store, items
         <Animated.View style={[StyleSheet.absoluteFill, contentStyle]}>
           {tiles.map((item, i) => (
             <ZoomTile
-              key={item.id}
+              key={itemKey(item)}
               index={morph.first + i}
-              item={item}
-              source={tileSource(item, thumbs.get(item.id))}
+              content={renderTile(item, morph.baseSize)}
               baseSize={morph.baseSize}
               view={view}
               progress={progress}
@@ -70,19 +70,29 @@ export const GalleryZoomLayer: React.FC<GalleryZoomLayerProps> = ({ store, items
       </Animated.View>
     </View>
   );
-};
+}
+
+interface GalleryZoomLayerProps extends Omit<ZoomLayerProps<GalleryMediaItem>, "itemKey" | "renderTile"> {
+  thumbs: ThumbStore;
+}
+
+export function GalleryZoomLayer({ thumbs, ...props }: GalleryZoomLayerProps) {
+  return <GridZoomLayer {...props} itemKey={(item) => item.id} renderTile={(item) => {
+    const source = tileSource(item, thumbs.get(item.id));
+    return source ? <TileImage item={item} source={source} fade={false} /> : null;
+  }} />;
+}
 
 interface ZoomTileProps {
   index: number;
-  item: GalleryMediaItem;
-  source: string | null;
+  content: React.ReactNode;
   baseSize: number;
   view: SharedValue<ZoomView>;
   progress: SharedValue<number>;
 }
 
 /** One photo of the zoom layer: laid out once at the start grid's size, then only scaled and moved. */
-const ZoomTile = React.memo<ZoomTileProps>(({ index, item, source, baseSize, view, progress }) => {
+const ZoomTile = React.memo<ZoomTileProps>(({ index, content, baseSize, view, progress }) => {
   const { colors } = useTheme();
   const tileStyle = useAnimatedStyle(() => {
     const v = view.get();
@@ -100,7 +110,7 @@ const ZoomTile = React.memo<ZoomTileProps>(({ index, item, source, baseSize, vie
       style={[styles.tile, { width: baseSize, height: baseSize, backgroundColor: colors.thumb }, tileStyle]}
     >
       {/* Only the photo: video lengths and other labels come back with the list once the zoom ends. */}
-      {source ? <TileImage item={item} source={source} fade={false} /> : null}
+      {content}
     </Animated.View>
   );
 });
