@@ -8,7 +8,6 @@ import type {
   EditorDraftSettings,
   LoadedMedia,
   NormalizedCrop,
-  PaintStroke,
   Playback,
   StickerStyleConfig,
   UnlockedCropMode,
@@ -27,7 +26,6 @@ import { styleTextPatch } from './myStyle/myStyle';
 import { useEditHistory } from './useEditHistory';
 import { useLookAndPaint } from './look/useLookAndPaint';
 import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
-import { mirrorStroke, turnStrokeClockwise } from './look/paintMath';
 import { hexWithAlpha } from './color/colorMath';
 import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
@@ -38,6 +36,9 @@ import { useStartCorner } from './crop/useStartCorner';
 import { useCropInset } from './crop/useCropInset';
 import { useCropHelp } from './crop/useCropHelp';
 import { useSubjectCrop } from './crop/useSubjectCrop';
+import { withLegacyLines } from './text/lineMath';
+import { LINE_STYLE } from './text/useMemeTexts';
+import { useLineLayers } from './text/useLineLayers';
 
 const MAX_RECENT_COLORS = 3;
 
@@ -94,7 +95,12 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   /** Own colours (hex field or picker) in this session, newest first. */
   const [recentColors, setRecentColors] = useState<string[]>([]);
 
-  const memeTexts = useMemeTexts(textOnly && !restored, restoredStyle?.texts);
+  const memeTexts = useMemeTexts(
+    textOnly && !restored,
+    restoredStyle
+      ? withLegacyLines(restoredStyle.texts, restoredStyle.strokes, restoredStyle.crop, restored?.picture?.source ?? media, LINE_STYLE)
+      : undefined
+  );
   const art = useLookAndPaint(restored);
 
   const [trimStartMs, setTrimStartMs] = useState(restoredStyle?.trimStartMs ?? 0);
@@ -196,6 +202,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setCrop(next);
     },
   });
+  const lines = useLineLayers(memeTexts, crop, source, art.eraser);
   const cropHelp = useCropHelp(mode === 'crop' && cropTool === 'format' && !cornerFillOpen);
 
   /** Switch to free aspect and apply a fixed crop preset. */
@@ -215,14 +222,12 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
    */
   const reorient = (
     next: Orientation,
-    mapCrop: (c: NormalizedCrop) => NormalizedCrop,
-    mapStroke: (s: PaintStroke) => PaintStroke
+    mapCrop: (c: NormalizedCrop) => NormalizedCrop
   ) => {
     if (isAnimated) return;
     void pic.orient(next, (picture) => {
       if (next.turns !== pic.orientation.turns && next.flipH === pic.orientation.flipH) haptic('snap');
       cutout.reset();
-      art.setStrokes((prev) => prev.map(mapStroke));
       setCrop((prev) => {
         const mapped = mapCrop(prev);
         return aspectLock === 'free'
@@ -233,23 +238,17 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   };
 
   const tilt = useTilt(pic.orientation, (next) =>
-    reorient(
-      next,
-      (c) => c,
-      (s) => s
-    )
+    reorient(next, (c) => c)
   );
 
   const horizon = useHorizon(source, pic.orientation, tilt);
   const turnLeft = () => {
     horizon.reset();
-    reorient(turnCounterClockwise(pic.orientation), (c) => turnCropClockwise(turnCropClockwise(turnCropClockwise(c))),
-      (s) => turnStrokeClockwise(turnStrokeClockwise(turnStrokeClockwise(s))));
+    reorient(turnCounterClockwise(pic.orientation), (c) => turnCropClockwise(turnCropClockwise(turnCropClockwise(c))));
   };
   const flip = () => {
     horizon.reset();
-    reorient(flipVertical(pic.orientation), (c) => ({ ...c, y: 1 - c.y - c.height }),
-      (s) => ({ ...s, points: s.points.map((p, i) => i % 2 === 1 ? 1 - p : p) }));
+    reorient(flipVertical(pic.orientation), (c) => ({ ...c, y: 1 - c.y - c.height }));
   };
 
   /** "Als Standbild": continue with the frame at `atMs` as a photo, in "Zuschnitt". */
@@ -308,7 +307,6 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       borderColor,
       texts: memeTexts.texts,
       look: art.look,
-      strokes: art.strokes,
       trimStartMs,
       trimEndMs,
       speedMultiplier,
@@ -329,7 +327,6 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setBorderColor(v.borderColor);
       memeTexts.replaceAll(v.texts);
       art.setLook(v.look);
-      art.setStrokes(v.strokes);
       setTrimStartMs(v.trimStartMs);
       setTrimEndMs(v.trimEndMs);
       setSpeedMultiplier(v.speedMultiplier);
@@ -376,7 +373,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
         : null,
     cutoutClip: frameCut || cutout.clipAtEdge,
     look: art.look,
-    strokes: art.strokes,
+    // Lines are layers in `texts` since #307.
+    strokes: [],
     trimStartMs,
     trimEndMs,
     speedMultiplier,
@@ -407,15 +405,15 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     source,
     orientation: pic.orientation,
     orienting: pic.busy,
-    turn: () => { horizon.reset(); reorient(turnClockwise(pic.orientation), turnCropClockwise, turnStrokeClockwise); },
-    mirror: () => { horizon.reset(); reorient(mirror(pic.orientation), mirrorCrop, mirrorStroke); },
+    turn: () => { horizon.reset(); reorient(turnClockwise(pic.orientation), turnCropClockwise); },
+    mirror: () => { horizon.reset(); reorient(mirror(pic.orientation), mirrorCrop); },
     tilt,
     horizon,
     turnLeft,
     flip,
     setTiltCorners: (corners: NonNullable<Orientation['corners']>) => {
       horizon.reset();
-      reorient({ ...pic.orientation, corners }, (c) => c, (s) => s);
+      reorient({ ...pic.orientation, corners }, (c) => c);
     },
     makeStill,
     canBackToVideo,
@@ -469,6 +467,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     recentColors,
     rememberColor,
     memeTexts,
+    lines,
     art,
     myStyle,
     history,

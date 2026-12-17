@@ -10,6 +10,7 @@ import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.render.CornerFill
 import com.frieb.wasticker.render.FrameEdits
 import com.frieb.wasticker.render.ImageLayers
+import com.frieb.wasticker.render.LineShape
 import com.frieb.wasticker.render.LookOp
 import com.frieb.wasticker.render.MemeTextBox
 import com.frieb.wasticker.render.MemeTextItem
@@ -78,8 +79,23 @@ internal fun ReadableMap.memeTextItem(): MemeTextItem = MemeTextItem(
   clip = optBool("clip", false),
   opacity = optFloat("opacity", 1f).coerceIn(0.1f, 1f),
   flipX = optBool("flipX", false),
-  flipY = optBool("flipY", false)
+  flipY = optBool("flipY", false),
+  line = lineShape()
 )
+
+/** `line` of a layer (#307): a drawn line instead of text; null when missing or empty. */
+internal fun ReadableMap.lineShape(): LineShape? {
+  if (!hasKey("line") || isNull("line")) return null
+  val m = getMap("line") ?: return null
+  val pts = m.getArray("points") ?: return null
+  if (pts.size() < 2) return null
+  return LineShape(
+    color = StickerColors.parseHex(m.optString("color"), Color.WHITE),
+    width = m.optFloat("width", 0.02f),
+    points = FloatArray(pts.size()) { pts.getDouble(it).toFloat() },
+    opacity = m.optFloat("opacity", 1f).coerceIn(0f, 1f)
+  )
+}
 
 /** The `memeTexts` array; texts without visible characters (and no picture) are left out. */
 internal fun ReadableMap.memeTexts(): List<MemeTextItem> {
@@ -87,7 +103,7 @@ internal fun ReadableMap.memeTexts(): List<MemeTextItem> {
   val arr = getArray("memeTexts") ?: return emptyList()
   return (0 until arr.size())
     .mapNotNull { arr.getMap(it)?.memeTextItem() }
-    .filter { it.text.isNotBlank() || it.imageUri != null }
+    .filter { it.text.isNotBlank() || it.imageUri != null || it.line != null }
 }
 
 /** Crop, corners and frame from `cropX` … `borderWidthPx` (preview and export use the same keys). */

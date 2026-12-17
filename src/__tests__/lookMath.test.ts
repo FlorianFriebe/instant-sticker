@@ -1,7 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { isNeutralLook, lookOps, NEUTRAL_LOOK, previewFilter, scaleOp } from '../look/lookMath';
 import { DEFAULT_TEXT_STYLE, hasMovingText } from '../components/EditorScreen/editorOptions';
-import { mirrorStroke, strokeFromScreen, turnStrokeClockwise } from '../components/EditorScreen/look/paintMath';
+import { strokeFromScreen } from '../components/EditorScreen/look/paintMath';
 
 it('sends warmth and vignette to the Android renderer in order', () => {
   const look = { ...NEUTRAL_LOOK, warmth: -25, vignette: 75 };
@@ -41,16 +41,6 @@ describe('lookOps', () => {
 });
 
 describe('paint strokes', () => {
-  const s = { color: '#FF0000', width: 0.02, points: [0.1, 0.2, 0.3, 0.4] };
-
-  it('turns points clockwise like the photo', () => {
-    expect(turnStrokeClockwise(s).points).toEqual([0.8, 0.1, 0.6, 0.3]);
-  });
-
-  it('mirrors x', () => {
-    expect(mirrorStroke(s).points).toEqual([0.9, 0.2, 0.7, 0.4]);
-  });
-
   it('normalizes screen points to the image box', () => {
     const st = strokeFromScreen([60, 70, 160, 120], { left: 10, top: 20, width: 200, height: 100 }, 10, '#000000');
     expect(st.points).toEqual([0.25, 0.5, 0.75, 1]);

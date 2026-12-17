@@ -111,8 +111,8 @@ export function isDistorted(item: Pick<MemeTextItem, 'box' | 'stretch'>): boolea
 
 /** Chain closed (the default): the text only grows or shrinks evenly and is never squashed. */
 /** True for a layer that shows something: text with visible characters, or a picture. */
-export function hasContent(item: Pick<MemeTextItem, 'text' | 'image'>): boolean {
-  return item.image !== undefined || item.text.trim().length > 0;
+export function hasContent(item: Pick<MemeTextItem, 'text' | 'image' | 'line'>): boolean {
+  return item.image !== undefined || item.line !== undefined || item.text.trim().length > 0;
 }
 
 export function isRatioLocked(item: Pick<MemeTextItem, 'locked'>): boolean {

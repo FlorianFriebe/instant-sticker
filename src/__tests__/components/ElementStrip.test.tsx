@@ -10,11 +10,11 @@ import { ThemeProvider } from '../../ThemeContext';
 const elements: CanvasElement[] = [
   { kind: 'text', id: 't1', label: 'HALLO', num: 1 },
   { kind: 'emoji', id: 't2', label: '😺' },
-  { kind: 'line', index: 0, color: '#FF0000' },
+  { kind: 'line', id: 'l1', num: 1, color: '#FF0000' },
 ];
 
 describe('ElementStrip', () => {
-  it('selects layers and keeps the delete button on the selected pen line', async () => {
+  it('selects layers and shows the delete button only in the selected chip', async () => {
     const onSelect = jest.fn();
     const onRemove = jest.fn();
     const onReorder = jest.fn();
@@ -22,8 +22,7 @@ describe('ElementStrip', () => {
       <GestureHandlerRootView><ThemeProvider>
         <ElementStrip
           elements={elements}
-          selectedId="t2"
-          selectedLine={0}
+          selectedId="l1"
           onSelect={onSelect}
           onRemove={onRemove}
           onMenu={() => {}}
@@ -41,6 +40,8 @@ describe('ElementStrip', () => {
     expect(onRemove).toHaveBeenCalledWith(elements[2]);
     await fireEvent(screen.getByLabelText('Sticker 😺'), 'accessibilityAction', { nativeEvent: { actionName: 'backward' } });
     expect(onReorder).toHaveBeenCalledWith('t2', 0);
+    await fireEvent(screen.getByLabelText('Linie 1'), 'accessibilityAction', { nativeEvent: { actionName: 'backward' } });
+    expect(onReorder).toHaveBeenCalledWith('l1', 1);
   });
 });
 

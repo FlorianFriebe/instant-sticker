@@ -1,5 +1,5 @@
 /**
- * Layer card (long press on a text or sticker chip): takes the place of the tools, in the same fixed
+ * Layer card (long press on a text, sticker or line chip): takes the place of the tools, in the same fixed
  * height, with every setting of the layer in a strict 6-column grid. No dialog, nothing is dimmed.
  */
 import React, { useState } from 'react';
@@ -7,7 +7,7 @@ import { Image, Pressable, StyleSheet, View } from 'react-native';
 import {
   AlignBottomSimple, AlignCenterHorizontalSimple, AlignCenterVerticalSimple, AlignLeftSimple, AlignRightSimple,
   AlignTopSimple, Angle, ArrowClockwise, CaretLeft, CaretRight, Check, Copy, Eye, EyeSlash, FlipHorizontal,
-  FlipVertical, Gauge, LinkSimple, LinkSimpleBreak, Lock, LockOpen, StackMinus, StackPlus, Trash, type Icon,
+  FlipVertical, Gauge, Scribble, LinkSimple, LinkSimpleBreak, Lock, LockOpen, StackMinus, StackPlus, Trash, type Icon,
 } from '../../../icons';
 import { haptic } from '../../../motion';
 import { useBackLayer } from '../../../navigation/useBackLayer';
@@ -119,6 +119,8 @@ export function LayerCard(props: LayerCardProps) {
           accessible accessibilityLabel={`Ebene ${index + 1} von ${count}`}>
           {item.image ? (
             <Image source={{ uri: item.image }} resizeMode="contain" style={styles.thumb} />
+          ) : item.line ? (
+            <Scribble size={ICON} color={item.line.color} weight="bold" />
           ) : (
             <Text numberOfLines={1} style={[styles.name, { color: colors.textPrimary, fontFamily: MemeFonts[item.style.font] }]}>
               {item.text.trim() || 'Text'}

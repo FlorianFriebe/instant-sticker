@@ -47,21 +47,12 @@ export function LayerPanel({ s }: LayerPanelProps) {
 
   const select = (el: CanvasElement) => {
     const target = tabOf(el);
-    if (el.kind === 'line') {
-      texts.select(null);
-      art.setSelectedStroke(el.index === art.selectedStroke ? null : el.index);
-    } else {
-      art.setSelectedStroke(null);
-      // A second tap on the selected text opens the keyboard, as on the canvas.
-      if (el.kind === 'text' && el.id === texts.selectedId && tab === 'text') texts.edit(el.id);
-      else texts.select(el.id);
-    }
+    // A second tap on the selected text opens the keyboard, as on the canvas.
+    if (el.kind === 'text' && el.id === texts.selectedId && tab === 'text') texts.edit(el.id);
+    else texts.select(el.id);
     if (target !== tab) art.setLayerTab(target);
   };
-  const remove = (el: CanvasElement) => {
-    if (el.kind === 'line') art.removeStroke(el.index);
-    else texts.remove(el.id);
-  };
+  const remove = (el: CanvasElement) => texts.remove(el.id);
 
   if (cardItem) {
     const goTo = (i: number) => {
@@ -96,7 +87,7 @@ export function LayerPanel({ s }: LayerPanelProps) {
     );
   }
 
-  const elements = buildElements(texts.texts, art.strokes);
+  const elements = buildElements(texts.texts);
   return (
     <LayerTools
       tab={tab}
@@ -105,8 +96,7 @@ export function LayerPanel({ s }: LayerPanelProps) {
         <>
           <ElementStrip
             elements={elements}
-            selectedId={tab === 'pen' ? null : texts.selectedId}
-            selectedLine={art.selectedStroke}
+            selectedId={texts.selectedId}
             onSelect={select}
             onRemove={remove}
             onReorder={(id, index) => {
@@ -116,7 +106,6 @@ export function LayerPanel({ s }: LayerPanelProps) {
             onMenu={(layer) => {
               texts.finishEditing();
               texts.select(layer.id);
-              art.setSelectedStroke(null);
               setCardOpen(true);
             }}
             onAdd={tab === 'text' && texts.canAdd ? texts.add : undefined}
@@ -149,9 +138,9 @@ export function LayerPanel({ s }: LayerPanelProps) {
           onSelectBrush={art.setPenBrush}
           shape={art.penShape}
           onToggleShape={art.togglePenShape}
-          strokeCount={art.strokes.length}
-          onRemoveLast={art.removeLastStroke}
-          onClear={art.clearStrokes}
+          strokeCount={s.lines.count}
+          onRemoveLast={s.lines.removeLast}
+          onClear={s.lines.clear}
           recentColors={s.recentColors}
           onRememberColor={s.rememberColor}
         />

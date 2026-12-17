@@ -62,6 +62,11 @@ export const LayerLayout = {
   stripHeight: 40,
   gap: 6,
   textChipWidth: 92,
+  /** Chip of a sticker, picture or line: grip + icon. */
+  iconChipWidth: 52,
+  /** Extra width of the selected chip for its delete button (#308). */
+  deleteRoom: 24,
+  deleteSize: 20,
   chipContentGap: 3,
   dragScale: 1.06,
   /** Layer card (long press on a chip): room above its header, so header + room = the grid's head row (40). */

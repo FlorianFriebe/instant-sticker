@@ -5,6 +5,7 @@ import type { LoadedMedia } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { BackToVideoChip } from './crop/BackToVideoChip';
+import { RemovedChip } from './text/RemovedChip';
 import { CanvasWorking } from './CanvasWorking';
 import { formatSeconds, formatTime, playbackLengthMs } from './crop/editorFormat';
 import { TrimBadge } from './trim/TrimBadge';
@@ -117,8 +118,6 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : null
           }
           look={art.look}
-          strokes={art.strokes}
-          highlightStroke={paintPen ? art.selectedStroke : null}
           pen={
             paintPen
               ? {
@@ -126,8 +125,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                   size: art.eraser ? art.eraserSize : brushLook(art.penBrush, art.penSize).width,
                   opacity: art.eraser ? 1 : brushLook(art.penBrush, art.penSize).opacity,
                   shape: art.eraser ? 'free' : art.penShape,
-                  onStroke: art.addStroke,
-                  onErase: art.eraser ? art.eraseWith : null,
+                  onStroke: s.lines.addStroke,
+                  onErase: art.eraser ? s.lines.eraseWith : null,
                 }
               : null
           }
@@ -181,6 +180,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
         {formatTab && !help.hintSeen ? <TapHintChip /> : null}
+        {s.mode === 'text' && texts.removed ? <RemovedChip onUndo={texts.undoRemove} /> : null}
         {cropTab && s.cornerFillOpen && s.cornerFillNotice ? (
           <TrimBadge label={s.cornerFillNotice} announce />
         ) : cropTab && s.horizon.notice && !s.cornerFillOpen ? (

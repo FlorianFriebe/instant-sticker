@@ -931,4 +931,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-17',
     items: ['Konturen gibt es jetzt auch gestrichelt, gepunktet und als Kritzel.'],
   },
+  {
+    id: 131,
+    date: '2026-12-17',
+    items: [
+      'Linien sind jetzt Ebenen: verschieben, drehen, größer ziehen, sortieren.',
+      'Das ✕ im gewählten Chip löscht sofort, „Rückgängig“ holt es zurück.',
+      'Im Stift-Tab lässt sich das gewählte Element einfach verschieben.',
+    ],
+  },
 ];

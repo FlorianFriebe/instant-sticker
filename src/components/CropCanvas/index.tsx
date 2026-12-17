@@ -18,7 +18,7 @@ import type {
   PaintStroke,
 } from '../../types';
 import { LookLayer } from '../ui/LookLayer';
-import { PaintStrokesView, PenLayer } from './PaintLayer';
+import { PenLayer } from './PaintLayer';
 import type { PenShape } from '../EditorScreen/look/penShapeMath';
 import { BrushLayer } from './BrushLayer';
 import { useBoxGlide } from './useBoxGlide';
@@ -102,10 +102,6 @@ interface CropCanvasProps {
   } | null;
   /** "Look": colour filter of the picture (React Native `filter`, Android 12+). */
   look?: LookSettings;
-  /** "Text → Stift" lines, shown in every tab. */
-  strokes?: PaintStroke[];
-  /** Line picked in the element strip: drawn with an orange halo. */
-  highlightStroke?: number | null;
   /** "Text → Stift": when set, touches draw instead of cropping. */
   pen?: {
     color: string;
@@ -163,8 +159,6 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   cutoutBackdrop = null,
   brush = null,
   look,
-  strokes = [],
-  highlightStroke = null,
   pen = null,
   videoRenderer,
 }) => {
@@ -276,8 +270,6 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {cornerRepairUri && <LookLayer style={{ position: 'absolute', ...cropPx, borderRadius: Math.min(cropPx.width, cropPx.height) * cornerRadiusRatio, overflow: 'hidden' }} look={look}>
             <Image source={{ uri: cornerRepairUri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
           </LookLayer>}
-          <PaintStrokesView imgBox={imgBox} strokes={strokes} highlight={highlightStroke} />
-
           <CropMasks imgBox={imgBox} cropPx={cropPx} cornerRadiusRatio={cornerRadiusRatio} solid={preview} />
 
           <CropFramePreview
@@ -316,6 +308,22 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {pen ? (
             <PenLayer imgBox={imgBox} color={pen.color} size={pen.size} opacity={pen.opacity} shape={pen.shape}
               onStroke={pen.onStroke} onErase={pen.onErase} />
+          ) : null}
+          {/* "Stift" (#309): the selected layer can still be moved; every other touch draws. */}
+          {pen && !pen.onErase && selectedTextId ? (
+            <MemeTextLayer
+              touchOnly
+              cropPx={cropPx}
+              cornerRadiusRatio={cutoutUri ? 0 : cornerRadiusRatio}
+              texts={texts}
+              layouts={textLayouts}
+              selectedId={selectedTextId}
+              editing
+              onSelect={onSelectText}
+              onEdit={onSelectText}
+              onChangeBox={onChangeTextBox}
+              onToggleLock={onToggleTextLock}
+            />
           ) : null}
 
           {brush ? (

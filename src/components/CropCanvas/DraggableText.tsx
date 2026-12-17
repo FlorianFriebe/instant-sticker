@@ -17,6 +17,7 @@ import {
   type TextBoxHandle,
 } from './memeTextMath';
 import { snapMove, type SnapLines } from './snapMath';
+import { isLine, lineGrabSpots, lineWidthPx } from '../EditorScreen/text/lineMath';
 
 const DOUBLE_TAP_MS = 300;
 /** Movement (dp) below which a touch counts as a tap. */
@@ -25,6 +26,9 @@ const CORNER = 26;
 const SIDE_LONG = 24;
 const SIDE_SHORT = 8;
 const CHAIN = 30;
+/** A line that is not selected is grabbed only near its stroke (#309): spots this big, this far apart. */
+const GRAB = 28;
+const GRAB_STEP = 14;
 
 export /** Help lines while a text is moved or turned: caught edges or middles, snapped angle (centre in crop fractions). */
 interface Guides extends SnapLines {
@@ -76,7 +80,7 @@ function twoFingers(e: GestureResponderEvent) {
   };
 }
 
-/** Touch area, frame and handles of one text (the text itself is drawn by TextContent). */
+/** Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke. */
 export const DraggableText: React.FC<DraggableTextProps> = ({
   item,
   cropW,
@@ -197,11 +201,16 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   );
 
   const empty = !hasContent(item);
+  const line = isLine(item) ? item : null;
+  // An unselected line leaves the empty parts of its box to the layers and picture below.
+  const grab = line && !selected ? Math.max(GRAB, lineWidthPx(line, cropW, cropH)) : 0;
+  const spots = line && !selected ? lineGrabSpots(line, box.w * cropW, box.h * cropH, GRAB_STEP) : null;
   const locked = isRatioLocked(item);
   const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
 
   return (
     <View
+      pointerEvents={spots ? 'box-none' : 'auto'}
       onStartShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(e) => {
@@ -232,6 +241,12 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
         },
       ]}
     >
+      {spots?.map((p, i) => (
+        <View
+          key={i}
+          style={[styles.spot, { left: p.x - grab / 2, top: p.y - grab / 2, width: grab, height: grab, borderRadius: grab / 2 }]}
+        />
+      ))}
       {empty ? (
         <View pointerEvents="none" style={styles.center}>
           <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
@@ -301,4 +316,5 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   chain: { position: 'absolute', left: -CHAIN / 2, top: -CHAIN / 2 },
+  spot: { position: 'absolute' },
 });
