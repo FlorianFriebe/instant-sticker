@@ -640,9 +640,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
 - `RestorePlan.kt` – "Packs wiederherstellen" with a preview: how each pack in a backup relates to the packs on the phone, and what happens to it unless the person chooses otherw…
 - `StickerDuplicates.kt` – Groups byte-identical sticker files using their size and SHA-256 digest.
+- `StickerPackSounds.kt` – Sticker sounds in the pack store: put a sound next to a sticker, take it away, and tell the ContentProvider which sounds WhatsApp may get (only ones that pas…
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
+- `StickerSoundRules.kt` – WhatsApp's limits for a sticker's sound (Ogg Opus or AAC in MP4), read from the file bytes alone.
 - `StickerStillCache.kt` – Caches static first-frame WebP stills for animated stickers under the app cache directory so pack overview cards, the sort tray, and paused animated packs ne…
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).

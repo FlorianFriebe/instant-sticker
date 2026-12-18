@@ -32,6 +32,7 @@ internal object PackIndexJson {
             isPlaceholder = s.optBoolean("isPlaceholder", false),
             sizeBytes = s.optLong("sizeBytes", 0L),
             createdAt = s.optLong("createdAt", 0L),
+            soundFile = s.optString("soundFile", "").ifBlank { null },
           ),
         )
       }
@@ -66,6 +67,7 @@ internal object PackIndexJson {
             put("isPlaceholder", s.isPlaceholder)
             put("sizeBytes", s.sizeBytes)
             put("createdAt", s.createdAt)
+            s.soundFile?.let { put("soundFile", it) }
           },
         )
       }

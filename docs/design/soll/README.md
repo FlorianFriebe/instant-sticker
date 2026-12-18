@@ -52,3 +52,13 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Tablet hoch › Text / Stift / Sticker / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-stift.jpg`, `tablet-hoch-sticker.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | #336, #337 |
 | Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | #336, #337 |
 | Tablet quer › Text / Stift / Sticker / Look / Freistellen | `tablet-quer-text.jpg`, `tablet-quer-stift.jpg`, `tablet-quer-sticker.jpg`, `tablet-quer-look.jpg`, `tablet-quer-freistellen.jpg` | 17.12. abends | #336, #337 |
+| Editor › Trimmen mit Ton (Video) | `trimmen-ton.jpg` | X1, Reihe Aus · Original · Datei · Aufnahme · ⋯, 17.12. spät | #344 |
+| Editor › Trimmen › Mikro halten / festgestellt | `trimmen-ton-halten.jpg`, `trimmen-ton-festgestellt.jpg` | X2, X3 (wie WhatsApp), 17.12. spät | #345 |
+| Editor › Trimmen › Aufnahme fertig | `trimmen-ton-aufnahme-fertig.jpg` | X4, Mini-Player A, 17.12. spät | #345 |
+| Editor › Ton (Standbild) | `standbild-ton.jpg`, `standbild-ton-aufnahme.jpg`, `standbild-ton-kuerzen.jpg`, `standbild-ton-geloescht.jpg` | U1–U4, 17.12. spät | #346 |
+| Editor › Ton › ⋯ Ton-Einstellungen | `ton-einstellungen-p1.jpg`, `ton-einstellungen-p2.jpg`, `ton-einstellungen-p3.jpg` | **noch offen** (P1/P2/P3 zur Wahl) | #347 |
+| Packs › Sticker mit Ton (Punkt) | `pack-ton-punkt.jpg` | A, 17.12. spät | #348 |
+| Packs › Großansicht › Ton abspielen | `grossansicht-ton.jpg` | A, 17.12. spät | #348 |
+| Teilen › Video mit Ton / Telegram ohne Ton | `teilen-video-mit-ton.jpg`, `teilen-telegram-ohne-ton.jpg` | A, 17.12. spät | #349 |
+| Einstellungen › Sticker-Magnet › Ton übernehmen | `magnet-ton.jpg` | A, Standard an, 17.12. spät | #350 |
+| Hinweis › WhatsApp zu alt für Töne | `hinweis-whatsapp-alt.jpg` | A, 17.12. spät | #351 |
