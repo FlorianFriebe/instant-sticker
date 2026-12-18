@@ -66,6 +66,12 @@ export const soundBridge = {
     await NativeWaSticker.cancelSoundRecording();
   },
 
+  /** Returns the app package for an unshown warning, or null. */
+  async claimStickerSoundWarning(packId: string): Promise<string | null> {
+    if (!NativeWaSticker) return null;
+    return NativeWaSticker.claimStickerSoundWarning(packId);
+  },
+
   /** Puts a built sound on a saved sticker, or removes it with null; false when it could not be added. */
   async setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean> {
     return requireNative().setStickerSound(packId, fileName, soundUri);

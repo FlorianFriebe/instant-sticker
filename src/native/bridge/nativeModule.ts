@@ -199,6 +199,7 @@ export interface NativeWaStickerModuleType {
   isQuickTileAdded(): Promise<boolean>;
   openWhatsApp(): Promise<boolean>;
   isWhatsAppInstalled(): Promise<boolean>;
+  claimStickerSoundWarning(packId: string): Promise<string | null>;
   shareStickers(
     packIdentifier: string,
     fileNames: string[],

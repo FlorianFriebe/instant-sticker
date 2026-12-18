@@ -1,7 +1,7 @@
 /** Draws the dialogs that showDialog / showError / showInfo ask for (mounted once in App). */
 import { useState, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CheckCircle, Info, Question, Warning } from '../../icons';
+import { CheckCircle, Info, Question, SpeakerHigh, Warning } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { Button } from './Button';
@@ -22,6 +22,7 @@ export function DialogHost() {
   const shown = dialog ?? last;
 
   const tones: Record<DialogTone, { surface: string; color: string; Icon: typeof Info }> = {
+    sound: { surface: colors.accentSurface, color: colors.accent, Icon: SpeakerHigh },
     info: { surface: colors.accentSurface, color: colors.accent, Icon: Info },
     question: { surface: colors.accentSurface, color: colors.accent, Icon: Question },
     success: { surface: colors.successSurface, color: colors.success, Icon: CheckCircle },

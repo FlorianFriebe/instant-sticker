@@ -30,6 +30,7 @@ import com.frieb.wasticker.packs.PackShare
 import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerShare
+import com.frieb.wasticker.packs.StickerSoundWarning
 import com.frieb.wasticker.packs.deleteSticker
 import com.frieb.wasticker.packs.reorderStickers
 import com.frieb.wasticker.packs.setStickerEmojis
@@ -605,6 +606,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   /** True when WhatsApp or WhatsApp Business is installed. */
   @ReactMethod
   fun isWhatsAppInstalled(promise: Promise) = promise.resolve(SystemCalls.isWhatsAppInstalled(reactContext))
+
+  @ReactMethod
+  fun claimStickerSoundWarning(packId: String, promise: Promise) =
+    async(promise, "SOUND_WARNING_ERR") { StickerSoundWarning.claim(reactContext, packId) }
 
   @ReactMethod
   fun openWhatsApp(promise: Promise) = promise.resolve(SystemCalls.openWhatsApp(reactContext))

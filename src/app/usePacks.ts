@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { StickerPackInfo } from '../types';
+import { warnAboutStickerSound } from './stickerSoundWarning';
 import { markPackSynced } from './waSynced';
 import { showError } from '../components/ui/appDialog';
 
@@ -65,7 +66,10 @@ export function usePacks() {
       const list = await loadPacks();
       // WhatsApp took the pack: its stickers now count as "drin" (pack view, "aktuell ✓").
       const pack = list?.find((p) => p.identifier === packId);
-      if (added && pack) markPackSynced(pack);
+      if (added && pack) {
+        markPackSynced(pack);
+        await warnAboutStickerSound(packId);
+      }
       return added;
     } catch (err: unknown) {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {

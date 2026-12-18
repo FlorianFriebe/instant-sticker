@@ -2,7 +2,7 @@
 import { errorMessage } from '../../errorMessage';
 
 /** Sets the round icon above the title. */
-export type DialogTone = 'info' | 'success' | 'error' | 'question';
+export type DialogTone = 'info' | 'success' | 'error' | 'question' | 'sound';
 
 export interface DialogButton {
   label: string;

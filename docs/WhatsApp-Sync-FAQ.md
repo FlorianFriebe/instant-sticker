@@ -38,3 +38,9 @@ lässt sich auf dieselbe Weise öffnen.
 | **Max. Dateigröße** | `≤ 100 KB` (Auto-Optimierung) | `≤ 500 KB` (Auto-FPS & Qualität) |
 | **Max. Dauer** | – | `≤ 10 Sekunden` |
 | **Pack-Tray-Icon** | `96 × 96 px` PNG (`≤ 50 KB`) | `96 × 96 px` PNG (`≤ 50 KB`) |
+
+## Warum höre ich meinen Sticker-Ton nicht?
+
+WhatsApp unterstützt Sticker-Töne ab Android-Version 2.26.48.10. Bei älteren Versionen
+zeigt Instant-Sticker einmal pro WhatsApp-Version einen Hinweis an. Der Sticker bleibt
+auch ohne Ton nutzbar.
