@@ -127,6 +127,11 @@ internal object StickerCalls {
       if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
     }
 
+    // "Ton": a sound built with buildStickerSound goes with the sticker; a failure keeps the sticker.
+    options.optString("soundUri")?.let {
+      SoundCalls.attachStickerSound(context, outcome.pack.identifier, outcome.entry.fileName, it)
+    }
+
     if (editorDraftId != null) {
       // A cleanup error must not report a successfully committed sticker as failed.
       runCatching { EditorDraftStore.retire(context, editorDraftId) }

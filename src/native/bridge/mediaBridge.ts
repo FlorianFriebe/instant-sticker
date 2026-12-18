@@ -27,7 +27,7 @@ import { styleOptions, nativeMemeText } from './nativeStyle';
 /** What a sticker looks like and which media it comes from (no pack, no emojis). */
 export type StickerJobInput = Omit<
   CreateStickerInput,
-  'emojis' | 'targetPackIdentifier' | 'replaceFileName' | 'editorDraftId' | 'projectJson'
+  'emojis' | 'targetPackIdentifier' | 'replaceFileName' | 'editorDraftId' | 'projectJson' | 'soundUri'
 >;
 
 /** The flat options native code reads for one sticker; the same for preparing and saving. */
@@ -302,6 +302,7 @@ export const mediaBridge = {
       replaceFileName: input.replaceFileName,
       editorDraftId: input.editorDraftId,
       projectJson: input.projectJson,
+      soundUri: input.soundUri,
     });
   },
 
