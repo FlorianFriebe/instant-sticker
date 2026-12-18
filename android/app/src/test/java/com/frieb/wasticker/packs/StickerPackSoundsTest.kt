@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import com.frieb.wasticker.bridge.SoundCalls
+import com.frieb.wasticker.capture.OverlayPrefs
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -48,6 +49,23 @@ class StickerPackSoundsTest {
     packId: String,
     fileName: String,
   ) = StickerPackStore.getPackById(context, packId)!!.stickers.first { it.fileName == fileName }
+
+  @Test
+  fun soundSupportUpgradeRefreshesOnlySoundPacksOnce() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(2.0))
+    val muted = StickerPackStore.createCustomPack(context, "Ohne Ton", false)
+    val version = StickerPackStore.getPackById(context, packId)!!.imageDataVersion
+    OverlayPrefs.setAppValue(context, "last_whatsapp_version", null)
+    WhatsAppSoundUpdate.refresh(context, "2.26.40")
+    assertEquals(version, StickerPackStore.getPackById(context, packId)!!.imageDataVersion)
+    WhatsAppSoundUpdate.refresh(context, "2.26.48.10")
+    assertEquals(version + 1, StickerPackStore.getPackById(context, packId)!!.imageDataVersion)
+    assertEquals(muted.imageDataVersion, StickerPackStore.getPackById(context, muted.identifier)!!.imageDataVersion)
+    WhatsAppSoundUpdate.refresh(context, "2.26.50")
+    assertEquals(version + 1, StickerPackStore.getPackById(context, packId)!!.imageDataVersion)
+  }
 
   @Test
   fun setsSwapsAndRemovesASound() {

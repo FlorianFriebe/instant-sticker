@@ -1034,4 +1034,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-18',
     items: ['Sticker mit Ton als Video teilen; Telegram-Sticker bleiben ohne Ton.'],
   },
+  {
+    id: 147,
+    date: '2026-12-18',
+    items: [
+      'Sticker-Packs funktionieren auch mit WhatsApp Business, dort ohne Ton.',
+      'Tondateien werden besser geprüft und nach WhatsApp-Updates neu gemeldet.',
+    ],
+  },
 ];

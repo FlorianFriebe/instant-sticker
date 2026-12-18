@@ -15,4 +15,12 @@ class StickerSoundWarningTest {
     assertFalse(StickerSoundWarning.shouldWarn(null, false))
     assertFalse(StickerSoundWarning.shouldWarn("", false))
   }
+
+  @Test
+  fun warnsOnlyForUnseenBusinessVersionWithoutConsumerApp() {
+    assertTrue(StickerSoundWarning.shouldWarnBusiness(false, "2.26.48.77", false))
+    assertFalse(StickerSoundWarning.shouldWarnBusiness(false, "2.26.48.77", true))
+    assertFalse(StickerSoundWarning.shouldWarnBusiness(true, "2.26.48.77", false))
+    assertFalse(StickerSoundWarning.shouldWarnBusiness(false, null, false))
+  }
 }

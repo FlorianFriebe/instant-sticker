@@ -12,6 +12,7 @@ import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.packs.PackPublisher
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerSoundRules
+import com.frieb.wasticker.packs.WhatsAppSoundUpdate
 import com.frieb.wasticker.packs.servableSoundName
 import java.io.File
 import java.io.FileNotFoundException
@@ -152,13 +153,20 @@ class StickerContentProvider : ContentProvider() {
     val cursor = MatrixCursor(columns)
     if (pack != null) {
       val dir = context?.let { StickerPackStore.packDir(it, pack.identifier) }
+      val caller = callingPackage
+      val version = if (caller == StickerSoundRules.BUSINESS_PACKAGE) {
+        context?.let { WhatsAppSoundUpdate.installedVersion(it, StickerSoundRules.BUSINESS_PACKAGE) }
+      } else {
+        null
+      }
+      val soundsAllowed = StickerSoundRules.soundsAllowedFor(caller, version)
       for (s in pack.stickers) {
         cursor.addRow(
           arrayOf<Any>(
             s.fileName,
             s.emojis.joinToString(","),
             "",
-            dir?.let { servableSoundName(context, it, s.soundFile) } ?: ""
+            if (soundsAllowed) dir?.let { servableSoundName(context, it, s.soundFile) } ?: "" else ""
           )
         )
       }

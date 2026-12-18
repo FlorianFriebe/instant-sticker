@@ -18,6 +18,7 @@ import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
 import com.frieb.wasticker.media.SharedBatch
 import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.WhatsAppSoundUpdate
 import java.util.concurrent.ExecutorService
 
 /**
@@ -202,6 +203,12 @@ internal class ActivityRequests(
   }
 
   fun activatePackInWhatsApp(packIdentifier: String, promise: Promise) {
+    try {
+      WhatsAppSoundUpdate.refresh(reactContext)
+    } catch (e: Exception) {
+      promise.reject("SOUND_UPDATE_ERR", e.message, e)
+      return
+    }
     val pack = StickerPackStore.getPackById(reactContext, packIdentifier)
     if (pack == null) {
       promise.reject("PACK_NOT_FOUND", "Sticker-Pack nicht gefunden.")
