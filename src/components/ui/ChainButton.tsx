@@ -10,13 +10,14 @@ interface ChainButtonProps {
   onToggle: () => void;
   size: number;
   style?: StyleProp<ViewStyle>;
+  accessibilityLabel?: string;
 }
 
 /**
  * Chain for the width/height ratio of a text or sticker layer: closed = orange
  * with a white chain, open = white with a broken orange chain.
  */
-export const ChainButton: React.FC<ChainButtonProps> = ({ locked, onToggle, size, style }) => {
+export const ChainButton: React.FC<ChainButtonProps> = ({ locked, onToggle, size, style, accessibilityLabel = 'Seitenverhältnis sperren' }) => {
   const { colors } = useTheme();
   const Glyph = locked ? LinkSimple : LinkSimpleBreak;
   return (
@@ -27,7 +28,7 @@ export const ChainButton: React.FC<ChainButtonProps> = ({ locked, onToggle, size
       }}
       hitSlop={10}
       accessibilityRole="switch"
-      accessibilityLabel="Seitenverhältnis sperren"
+      accessibilityLabel={accessibilityLabel}
       accessibilityState={{ checked: locked }}
       style={[
         styles.base,

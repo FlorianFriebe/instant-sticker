@@ -107,9 +107,16 @@ class SoundMathTest {
     val src = tone(30_000)
     val out = SoundRecipe(startMs = 0, endMs = 30_000).apply(src)
     assertEquals(StickerSoundRules.MAX_DURATION_MS * rate / 1000, out.size.toLong())
-    val slow = SoundRecipe(startMs = 0, endMs = 2_000, speed = 0.5, playback = "pingpong").apply(src)
+    val slow = SoundRecipe(startMs = 0, endMs = 2_000, speed = 0.5, bounce = true).apply(src)
     assertEquals(8L * rate, slow.size.toLong())
     assertEquals(0f, slow[0], 1e-3f)
+  }
+
+  @Test
+  fun recipePadsSilenceBeforeALaterSound() {
+    val out = SoundRecipe(startMs = 0, endMs = 1_000, padStartMs = 500, normalize = false).apply(tone(1_000))
+    assertEquals(rate * 3 / 2, out.size)
+    assertTrue(out.copyOfRange(0, rate / 2).all { it == 0f })
   }
 
   @Test

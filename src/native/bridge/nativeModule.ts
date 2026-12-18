@@ -165,6 +165,14 @@ export interface NativeWaStickerModuleType {
   getSoundInfo(uri: string, buckets: number): Promise<SoundInfo>;
   buildStickerSound(options: StickerSoundOptions): Promise<BuiltStickerSound | null>;
   setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean>;
+  pickAudioFile(): Promise<string | null>;
+  playSoundPreview(uri: string, loop: boolean, volume: number): Promise<boolean>;
+  stopSoundPreview(): Promise<boolean>;
+  requestMicPermission(): Promise<boolean>;
+  startSoundRecording(): Promise<boolean>;
+  getRecordingLevel(): Promise<{ level: number; elapsedMs: number }>;
+  stopSoundRecording(): Promise<string | null>;
+  cancelSoundRecording(): Promise<boolean>;
   getPacks(): Promise<StickerPackInfo[]>;
   isStickerDragMultiWindow(): Promise<boolean>;
   startStickerDrag(viewTag: number, packId: string, fileName: string, multiWindowOnly: boolean): Promise<boolean>;

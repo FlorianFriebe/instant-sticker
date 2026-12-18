@@ -233,6 +233,18 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `myStyle.ts` – "Mein Stil": which settings a saved style carries, and applying it to a new sticker.
 - `useMyStyle.ts` – "Mein Stil" (star in the editor's top bar): saves the look on the phone, applies the switched-on parts to a sticker, and backs the overview where parts and v…
 
+### `src/components/EditorScreen/sound/`
+
+- `SoundExtras.tsx` – "⋯ Ton-Einstellungen" (#347), the second page under the tracks: Ein- and Ausblenden side by side, then −0,1 / +0,1 (sound a little earlier or later), Angleic…
+- `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
+- `SoundRow.tsx` – The sound part of the button row (#344, #345): Aus · Original · Datei · Aufnahme · ⋯; while the mic is held the row turns into the red recording bar (timer, …
+- `SoundSources.tsx` – Where the sound comes from (#344): Aus · Original · Datei, small icon buttons side by side; a tap chooses at once.
+- `StillSoundTools.tsx` – "Ton" for a still image (#346): one sound track, hold the mic to record (up to 60 s), then pick the 10 s that play with handles or by dragging the middle; La…
+- `recordMath.ts` – Thresholds of the WhatsApp-like mic gesture (#345) and the timer text.
+- `soundTrackMath.ts` – Where the sound sits under the video in "Trimmen" (#344): which part of the sound plays for the trimmed range, how far it may slide, and how the waveform lin…
+- `useRecorder.ts` – "Aufnahme" like WhatsApp (#345): hold the mic to record, slide left to throw it away, slide up to lock (hands free, then trash or stop), let go to keep it.
+- `useStickerSound.ts` – State of the sticker's sound (#344): source (Aus / Original / Datei / Aufnahme), its waveform, where it sits under the video, volume and the finer settings, …
+
 ### `src/components/EditorScreen/text/`
 
 - `ElementStrip.tsx` – Draws the editor's layers in paint order and lets users select, reorder, and open them.
@@ -270,13 +282,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/trim/`
 
 - `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
-- `FramesPanel.tsx` – Selects, trims, and retimes individual animation frames within the editor's fixed tools area.
 - `SmoothnessBar.tsx` – Shows the length guide and warns when the current trim is likely to stutter.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – Filmstrip, range readout and the active trim controls on the editor grid.
+- `TrimTools.tsx` – "Trimmen" on one page (#344): picture and sound track with one pair of handles, the range readout with "Standbild", Tempo and Lautstärke side by side, and Ab…
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
@@ -285,7 +296,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim handles to…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
 - `useFrameEdits.ts` – State of removed frames, per-frame duration, and compatibility with older projects.
-- `useFrameStrip.ts` – Frames of [startMs, endMs] (null while loading); empty when they cannot be read.
 - `useGifTrimFrame.ts` – Tracks a looping GIF's source time and decodes the still chosen in the trim strip.
 
 ### `src/components/EditorScreen/wide/`
@@ -626,7 +636,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
 - `SoundCodec.kt` – Reads the sound of a video, recording or audio file into mono samples at [SoundMath.RATE], and writes samples as a WhatsApp sticker sound: Ogg Opus from Andr…
 - `SoundMath.kt` – Sound arithmetic for sticker sounds on mono float samples (-1..1): mixing, cutting, tempo, direction, volume, fades, loudness, noise and voice.
+- `SoundPreview.kt` – Plays a built sticker sound while the editor or a pack shows the sticker ("Ton" preview).
 - `SoundRecipe.kt` – How a sticker sound is made from its source, and the order the steps run in.
+- `SoundRecorder.kt` – "Aufnahme" (#345): records the microphone (AAC, mono) into the cache while the mic button is held, at most [MAX_MS]; one recording at a time.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
 - `VideoClip.kt` – Copies only a time range of a video's picture track into a new MP4, without re-encoding (sound is left out, stickers have none).

@@ -14,7 +14,7 @@ import type {
 } from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
-export type EditorMode = 'crop' | 'text' | 'look' | 'cutout' | 'trim';
+export type EditorMode = 'crop' | 'text' | 'look' | 'cutout' | 'trim' | 'sound';
 
 const MODE_LABELS: Record<EditorMode, string> = {
   crop: 'Zuschnitt',
@@ -22,19 +22,21 @@ const MODE_LABELS: Record<EditorMode, string> = {
   look: 'Look',
   cutout: 'Freistellen',
   trim: 'Trimmen',
+  sound: 'Ton',
 };
 
 export const modeLabel = (mode: EditorMode): string => MODE_LABELS[mode];
 
 /**
  * Editor tabs for a medium: animated ones also get "Trimmen" ("Freistellen" then works
- * frame by frame), a text-only sticker (empty canvas) neither.
+ * frame by frame, the sound sits under the frames), still images "Ton" (#346), a text-only
+ * sticker (empty canvas) neither.
  */
 export function editorModes(isAnimated: boolean, textOnly: boolean): EditorMode[] {
   if (textOnly) return ['crop', 'text'];
   return isAnimated
     ? ['crop', 'text', 'look', 'cutout', 'trim']
-    : ['crop', 'text', 'look', 'cutout'];
+    : ['crop', 'text', 'look', 'cutout', 'sound'];
 }
 
 /** "Look → Filter" tiles. */
@@ -280,6 +282,43 @@ export const SPEED_RULER = {
     { value: 2, label: '2×' },
   ],
 };
+
+/** "Trimmen → Lautst." (#344) in percent; double tap resets to 100 %. */
+export const VOLUME_RULER = {
+  min: 0,
+  max: 200,
+  step: 5,
+  reset: 100,
+  stops: [
+    { value: 0, label: '0 %' },
+    { value: 100, label: '100 %' },
+    { value: 200, label: '200 %' },
+  ],
+};
+
+/** "Ton-Einstellungen → Ein / Aus" (#347): fade in and out in ms. */
+export const FADE_RULER = {
+  min: 0,
+  max: 2000,
+  step: 100,
+  reset: 0,
+  stops: [
+    { value: 0, label: 'Aus' },
+    { value: 500, label: '0,5 s' },
+    { value: 1000, label: '1 s' },
+    { value: 2000, label: '2 s' },
+  ],
+};
+
+/** "Ton-Einstellungen → Stimme" (#347): normal, higher, lower (semitones). */
+export const VOICE_STEPS = [
+  { pitch: 0, label: 'Normal' },
+  { pitch: 4, label: 'Hoch' },
+  { pitch: -4, label: 'Tief' },
+] as const;
+
+/** "Ton-Einstellungen → −0,1 / +0,1": the sound moves this many ms. */
+export const SOUND_NUDGE_MS = 100;
 
 /** Element menu "Deckkraft" in percent. */
 export const OPACITY_RULER = {

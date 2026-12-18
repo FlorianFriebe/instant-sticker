@@ -2,7 +2,7 @@
  * Height budget of the editor tool tabs: which rows each tab stacks, so a test can check
  * that every tab fills the fixed `EditorLayout.toolsHeight` exactly on the `ToolGrid` (#272).
  */
-import { Control, LayerLayout, StickerGridLayout, ToolGrid, WideControl } from '../../theme';
+import { Control, LayerLayout, StickerGridLayout, ToolGrid, TrimLayout, WideControl } from '../../theme';
 
 /** One tab as it shows when opened: the heights of its rows from top to bottom. */
 export interface ToolStack {
@@ -45,8 +45,9 @@ export function tabletRowHeight(bodyHeight: number, rows: number = ToolGrid.rows
   return Math.min(Control.tabletMaxRow, Math.max(WideControl.height, available));
 }
 
+/** #344: tracks + readout as one block, then Tempo | Lautst. and the button row. */
 const TRIM_STACK: ToolStack = {
-  rows: [ToolGrid.threeRows, ToolGrid.headHeight, row],
+  rows: [TrimLayout.timelineHeight, row, row],
   gap: Control.rowGap,
 };
 
@@ -102,7 +103,6 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Video-Freistellen → Auswahl', stack: GRID_STACK, issue: null },
   { tab: 'Video-Freistellen → Rand (ohne Motiv)', stack: CUTOUT_BODY_STACK, issue: null },
   { tab: 'Video-Freistellen → Rand', stack: CUTOUT_BODY_STACK, issue: null },
-  { tab: 'Trimmen → Tempo', stack: TRIM_STACK, issue: null },
-  { tab: 'Trimmen → Frames', stack: TRIM_STACK, issue: null },
-  { tab: 'Trimmen → Abspielen', stack: TRIM_STACK, issue: null },
+  { tab: 'Trimmen (mit Ton)', stack: TRIM_STACK, issue: null },
+  { tab: 'Ton (Standbild)', stack: TRIM_STACK, issue: null },
 ];

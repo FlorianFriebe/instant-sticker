@@ -7,6 +7,7 @@ import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.media.SoundCodec
 import com.frieb.wasticker.media.SoundMath
+import com.frieb.wasticker.media.SoundPreview
 import com.frieb.wasticker.media.SoundRecipe
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.setStickerSound
@@ -52,13 +53,45 @@ internal object SoundCalls {
       endMs = options.optFloat("endMs", 10_000f).toLong(),
       volume = options.optFloat("volume", 100f).toInt(),
       speed = options.optFloat("speed", 1f).toDouble(),
-      playback = options.optString("playback") ?: "forward",
+      reverse = options.optBool("reverse", false),
+      bounce = options.optBool("bounce", false),
+      padStartMs = options.optFloat("padStartMs", 0f).toLong(),
       fadeInMs = options.optFloat("fadeInMs", 0f).toLong(),
       fadeOutMs = options.optFloat("fadeOutMs", 0f).toLong(),
       normalize = options.optBool("normalize", true),
       denoise = options.optBool("denoise", false),
       pitch = options.optFloat("pitch", 0f).toInt(),
     )
+
+  /** Copies a picked audio file into the cache (the picker's permission ends later); its file uri. */
+  fun copyPickedSound(
+    context: Context,
+    uri: Uri,
+  ): String {
+    val ext =
+      context.contentResolver.getType(uri)?.substringAfter('/')?.filter { it.isLetterOrDigit() }?.take(5) ?: "audio"
+    val file = File(workDir(context), "src_${System.currentTimeMillis()}.$ext")
+    val input = context.contentResolver.openInputStream(uri) ?: error("Datei nicht lesbar")
+    input.use { stream -> file.outputStream().use { stream.copyTo(it) } }
+    workDir(context)
+      .listFiles()
+      ?.filter { it.name.startsWith("src_") }
+      ?.sortedByDescending { it.lastModified() }
+      ?.drop(KEEP_BUILT)
+      ?.forEach { it.delete() }
+    return Uri.fromFile(file).toString()
+  }
+
+  /** Plays a sound (a built one, or any source) for the preview; stops the previous one. */
+  fun playPreview(
+    context: Context,
+    uriString: String,
+    loop: Boolean,
+    volume: Float,
+  ): Boolean {
+    SoundPreview.play(context, Uri.parse(uriString), loop, volume)
+    return true
+  }
 
   /** Builds the sound from options.uri; null when the source has no sound. */
   fun buildStickerSound(

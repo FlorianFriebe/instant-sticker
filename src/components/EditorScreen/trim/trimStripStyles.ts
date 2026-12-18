@@ -16,6 +16,8 @@ export const styles = StyleSheet.create({
   strip: { borderRadius: Radii.md, overflow: 'hidden' },
   thumbs: { position: 'absolute', top: 0, bottom: 0, flexDirection: 'row' },
   thumb: { flex: 1, height: '100%' },
+  /** The sound track inside the strip, under the pictures (#344). */
+  lane: { position: 'absolute', left: 0, right: 0, bottom: 0, overflow: 'hidden' },
   frameTick: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: Colors.white },
   frameNumber: {
     position: 'absolute',
