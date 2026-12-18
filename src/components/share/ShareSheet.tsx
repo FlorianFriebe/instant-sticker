@@ -1,7 +1,7 @@
 import React from 'react';
 import { Image, Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { FileZip, Package, Stack, TelegramLogo } from '../../icons';
+import { FileZip, Gif, ImageSquare, Package, SpeakerHigh, SpeakerSlash, Stack, Sticker, TelegramLogo } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { PackShareMode, ShareFormat, StickerPackInfo } from '../../types';
@@ -15,6 +15,7 @@ const FORMATS: { value: ShareFormat; label: string }[] = [
   { value: 'sticker', label: 'Sticker' },
   { value: 'gif', label: 'GIF' },
   { value: 'image', label: 'Bild' },
+  { value: 'soundVideo', label: 'Video mit Ton' },
 ];
 
 /** At most this many stickers are fanned out in the header. */
@@ -43,6 +44,8 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
   const previews = files.slice(0, PREVIEW_COUNT).map((f) => byName.get(f)).filter((s) => s != null);
 
   const icon = colors.textPrimary;
+  const formatIcons = { sticker: Sticker, gif: Gif, image: ImageSquare, soundVideo: SpeakerHigh };
+  const canSendVideo = state.formats.includes('soundVideo');
   const MODE_INFO: Record<PackShareMode, { title: string; icon: React.ReactNode }> = {
     packFile: { title: 'Pack-Datei', icon: <Package size={20} color={icon} /> },
     stickers: { title: 'Einzeln', icon: <Stack size={20} color={icon} /> },
@@ -68,7 +71,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
         <View style={styles.grow}>
           <Text style={[styles.title, { color: colors.textPrimary }]}>{sheetTitle(subject, count)}</Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={1}>
-            {isPack ? `${pack.name} · ${count} Sticker` : pack.name} · {pack.animated ? 'animiert' : 'statisch'}
+            {isPack ? `${pack.name} · ${count} Sticker` : pack.name} · {pack.animated ? 'animiert' : 'statisch'}{canSendVideo ? ' · mit Ton' : ''}
           </Text>
         </View>
       </View>
@@ -101,17 +104,42 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
           })}
         </View>
       )}
-      {single && <SegmentedTabs options={FORMATS} value={state.format} onChange={state.setFormat} height={36} />}
+      {single && (canSendVideo ? (
+        <View style={styles.modes}>
+          {FORMATS.map((f) => {
+            const on = f.value === state.format;
+            const Icon = formatIcons[f.value];
+            return (
+              <Pressable key={f.value} onPress={() => state.setFormat(f.value)}
+                accessibilityRole="radio" accessibilityState={{ selected: on }}
+                style={[styles.mode, { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' }]}>
+                <Icon size={20} color={f.value === 'soundVideo' ? colors.accent : icon} />
+                <Text style={[styles.formatText, { color: colors.textPrimary }]}>{f.label}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : <SegmentedTabs options={FORMATS.filter((f) => f.value !== 'soundVideo')} value={state.format} onChange={state.setFormat} height={36} />)}
       {isPack && mode === 'packFile' && (
         <View style={styles.toggleRow}>
           <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Tags und Icon mitgeben</Text>
           <SettingsSwitch value={state.withExtras} onChange={state.setWithExtras} />
         </View>
       )}
-      <Text style={[styles.hint, { color: colors.textSecondary }]}>
-        {shareHint(subject, state.packMode, state.format, dest, count)}
-      </Text>
+      {(dest !== 'telegram' || isPack) && (
+        <Text style={[styles.hint, { color: colors.textSecondary }]}>
+          {shareHint(subject, state.packMode, state.format, dest, count)}
+        </Text>
+      )}
 
+      {dest === 'telegram' && (
+        <View style={[styles.soundHint, { backgroundColor: colors.accentSurface }]}>
+          <SpeakerSlash size={20} color={colors.accent} />
+          <Text style={[styles.hint, styles.grow, { color: colors.textSecondary }]}>
+            Telegram-Sticker haben keinen Ton.{canSendVideo ? ' Mit Ton geht es als „Video mit Ton“.' : ''}
+          </Text>
+        </View>
+      )}
       <Button
         label={mainLabel(dest, count, isPack && mode === 'packFile', isPack && mode === 'telegram')}
         onPress={state.send}
@@ -149,6 +177,8 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     borderWidth: 2,
   },
+  soundHint: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, padding: Space.md, borderRadius: Radii.lg },
+  formatText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, textAlign: 'center' },
   modeText: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
   toggleRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.xs },
 });

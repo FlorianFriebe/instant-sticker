@@ -1,5 +1,5 @@
 /** Pure rules for "Teilen": which files a choice shares, the sheet title and the ways a pack goes to each app. */
-import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject } from '../../types';
+import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject, StickerItemInfo } from '../../types';
 
 /** File names a subject shares, given all real stickers of the pack. */
 export function subjectFiles(subject: ShareSubject, packFiles: string[]): string[] {
@@ -49,10 +49,18 @@ export function sendsSingleFiles(subject: ShareSubject, mode: PackShareMode, des
   return subject.kind !== 'pack' || effectivePackMode(mode, dest) === 'stickers';
 }
 
+/** Every selected sticker must have a validated sound before we offer the audio-video format. */
+export function formatsFor(files: string[], stickers: StickerItemInfo[]): ShareFormat[] {
+  const withSound = new Set(stickers.filter((s) => !s.isPlaceholder && s.hasSound).map((s) => s.fileName));
+  return files.length > 0 && files.every((name) => withSound.has(name))
+    ? ['sticker', 'gif', 'image', 'soundVideo'] : ['sticker', 'gif', 'image'];
+}
+
 const FORMAT_NAME: Record<ShareFormat, [string, string]> = {
   sticker: ['Sticker', 'Sticker'],
   gif: ['GIF', 'GIFs'],
   image: ['Bild', 'Bilder'],
+  soundVideo: ['Video mit Ton', 'Videos mit Ton'],
 };
 
 /** Label of the one main button at the bottom of the sheet. */
@@ -87,6 +95,7 @@ export function shareHint(
   const name = FORMAT_NAME[format][count === 1 ? 0 : 1];
   if (dest === 'gallery') return `Als ${name} im Ordner „Instant-Sticker“ in deiner Galerie.`;
   if (format === 'gif') return 'Als GIF-Datei. Die Ziel-App entscheidet, ob sie animiert abspielt.';
+  if (format === 'soundVideo') return 'Als kurzes Video (MP4) mit Ton. Es kommt als Video an, nicht als Sticker.';
   if (format === 'image') return count === 1 ? 'Das erste Bild als PNG.' : 'Jeweils das erste Bild als PNG.';
   if (dest === 'whatsapp') return 'Als WebP-Datei. Für den Sticker-Import das Pack in WhatsApp hinzufügen.';
   return count === 1 ? 'Als WebP-Datei.' : 'Als einzelne WebP-Dateien.';

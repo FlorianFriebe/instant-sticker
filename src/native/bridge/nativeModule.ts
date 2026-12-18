@@ -208,9 +208,10 @@ export interface NativeWaStickerModuleType {
     packIdentifier: string,
     fileNames: string[],
     format: ShareFormat,
-    target: ShareTarget
+    target: ShareTarget,
+    background: string
   ): Promise<boolean>;
-  saveStickersToGallery(packIdentifier: string, fileNames: string[], format: ShareFormat): Promise<number>;
+  saveStickersToGallery(packIdentifier: string, fileNames: string[], format: ShareFormat, background: string): Promise<number>;
   copyStickerToPack(
     packIdentifier: string,
     fileName: string,

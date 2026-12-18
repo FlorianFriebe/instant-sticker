@@ -105,18 +105,20 @@ export const packsBridge = {
     packIdentifier: string,
     fileNames: string[],
     format: ShareFormat,
-    target: ShareTarget
+    target: ShareTarget,
+    background: string
   ): Promise<boolean> {
-    return requireNative().shareStickers(packIdentifier, fileNames, format, target);
+    return requireNative().shareStickers(packIdentifier, fileNames, format, target, background);
   },
 
   /** Saves the stickers to Pictures/Instant-Sticker; returns how many were saved. */
   async saveStickersToGallery(
     packIdentifier: string,
     fileNames: string[],
-    format: ShareFormat
+    format: ShareFormat,
+    background: string
   ): Promise<number> {
-    return requireNative().saveStickersToGallery(packIdentifier, fileNames, format);
+    return requireNative().saveStickersToGallery(packIdentifier, fileNames, format, background);
   },
 
   /** Copies a sticker into another pack; the original stays. Returns all packs. */

@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
@@ -23,12 +24,14 @@ object StickerShare {
   enum class Format(val ext: String, val mime: String) {
     STICKER("webp", "image/webp"),
     GIF("gif", "image/gif"),
-    IMAGE("png", "image/png");
+    IMAGE("png", "image/png"),
+    SOUND_VIDEO("mp4", "video/mp4");
 
     companion object {
       fun from(value: String?): Format = when (value) {
         "gif" -> GIF
         "image" -> IMAGE
+        "soundVideo" -> SOUND_VIDEO
         else -> STICKER
       }
     }
@@ -43,18 +46,34 @@ object StickerShare {
   fun authority(context: Context) = "${context.packageName}.share"
 
   /** Writes each sticker in [format] to a fresh share cache folder, in order. Blocking. */
-  fun exportAll(context: Context, packId: String, fileNames: List<String>, format: Format): List<File> {
+  fun exportAll(
+    context: Context,
+    packId: String,
+    fileNames: List<String>,
+    format: Format,
+    background: Int = Color.DKGRAY,
+  ): List<File> {
     require(fileNames.isNotEmpty()) { "Keine Sticker ausgewählt." }
     val dir = freshShareDir(context)
     val stamp = System.currentTimeMillis()
     try {
       return fileNames.mapIndexed { i, name ->
         val suffix = if (fileNames.size == 1) "" else "_${i + 1}"
-        exportTo(
-          File(StickerPackStore.packDir(context, packId), name),
-          File(dir, "sticker_$stamp$suffix.${format.ext}"),
-          format
-        )
+        val sourceDir = StickerPackStore.packDir(context, packId)
+        val source = File(sourceDir, name)
+        val out = File(dir, "sticker_$stamp$suffix.${format.ext}")
+        if (format == Format.SOUND_VIDEO) {
+          val pack = StickerPackStore.loadPacks(context).firstOrNull { it.identifier == packId }
+          val soundName = pack?.stickers?.firstOrNull { it.fileName == name && !it.isPlaceholder }?.soundFile
+          require(soundName != null && StickerSoundRules.isValidName(soundName)) { "Sticker hat keinen Ton." }
+          val soundFile = File(sourceDir, soundName)
+          val check = SoundCheckCache.check(soundFile) as? StickerSoundRules.Check.Ok
+            ?: error("Sticker hat keinen gültigen Ton.")
+          StickerVideoShare.export(context, source, soundFile, check.durationMs, background, out)
+          out
+        } else {
+          exportTo(source, out, format)
+        }
       }
     } catch (e: Exception) {
       dir.deleteRecursively()
@@ -78,6 +97,7 @@ object StickerShare {
         }
       }
       Format.GIF -> out.writeBytes(toGif(src.readBytes()))
+      Format.SOUND_VIDEO -> error("Tondatei erforderlich.")
     }
     return out
   }
@@ -151,16 +171,23 @@ object StickerShare {
 
   /** Copies [file] into Pictures/Instant-Sticker and returns its gallery URI. */
   fun saveToGallery(context: Context, file: File, format: Format): Uri {
+    val video = format == Format.SOUND_VIDEO
     val values = ContentValues().apply {
       put(MediaStore.Images.Media.DISPLAY_NAME, file.name)
       put(MediaStore.Images.Media.MIME_TYPE, format.mime)
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        put(MediaStore.Images.Media.RELATIVE_PATH, "${Environment.DIRECTORY_PICTURES}/Instant-Sticker")
+        val directory = if (video) Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
+        put(MediaStore.Images.Media.RELATIVE_PATH, "$directory/Instant-Sticker")
         put(MediaStore.Images.Media.IS_PENDING, 1)
       }
     }
     val resolver = context.contentResolver
-    val uri = resolver.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values)
+    val collection = if (video) {
+      MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+    } else {
+      MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    }
+    val uri = resolver.insert(collection, values)
       ?: throw IllegalStateException("Galerie nicht erreichbar.")
     try {
       resolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }

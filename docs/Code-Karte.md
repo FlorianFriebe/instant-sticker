@@ -666,6 +666,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerSoundRules.kt` – WhatsApp's limits for a sticker's sound (Ogg Opus or AAC in MP4), read from the file bytes alone.
 - `StickerSoundWarning.kt` – Claims the first warning for an installed WhatsApp version when a pack has valid sticker sound.
 - `StickerStillCache.kt` – Caches static first-frame WebP stills for animated stickers under the app cache directory so pack overview cards, the sort tray, and paused animated packs ne…
+- `StickerVideoShare.kt` – Turns a sticker and its validated sound into a normal 512×512 H.264/AAC video.
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).
 - `WhatsAppStickerRules.kt` – WhatsApp's limits for one sticker and a pack's tray icon, read from the file bytes alone.

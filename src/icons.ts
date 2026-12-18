@@ -51,6 +51,7 @@ export { DownloadSimple } from 'phosphor-react-native/src/icons/DownloadSimple';
 export { Eraser } from 'phosphor-react-native/src/icons/Eraser';
 export { Eye } from 'phosphor-react-native/src/icons/Eye';
 export { Eyedropper } from 'phosphor-react-native/src/icons/Eyedropper';
+export { Gif } from 'phosphor-react-native/src/icons/Gif';
 export { FileZip } from 'phosphor-react-native/src/icons/FileZip';
 export { FilmStrip } from 'phosphor-react-native/src/icons/FilmStrip';
 export { Flag } from 'phosphor-react-native/src/icons/Flag';

@@ -452,7 +452,7 @@ export interface StickerItemInfo {
 }
 
 /** "Sticker teilen": sticker (WebP), GIF (animated everywhere) or image (PNG, first frame). */
-export type ShareFormat = 'sticker' | 'gif' | 'image';
+export type ShareFormat = 'sticker' | 'gif' | 'image' | 'soundVideo';
 
 /** Direct share targets; 'more' opens the Android share sheet. */
 export type ShareTarget = 'whatsapp' | 'telegram' | 'more';

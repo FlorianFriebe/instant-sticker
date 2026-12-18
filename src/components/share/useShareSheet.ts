@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
+import { useTheme } from '../../ThemeContext';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject, StickerPackInfo } from '../../types';
-import { effectivePackMode, gallerySavedText, packModeAfterDest, subjectFiles } from './shareLogic';
+import { effectivePackMode, formatsFor, gallerySavedText, packModeAfterDest, subjectFiles } from './shareLogic';
 
 const TOAST_MS = 2200;
 
@@ -11,8 +12,9 @@ const TOAST_MS = 2200;
  * `pack` is the pack the subject belongs to.
  */
 export function useShareSheet(pack: StickerPackInfo | null) {
+  const { colors } = useTheme();
   const [subject, setSubject] = useState<ShareSubject | null>(null);
-  const [format, setFormat] = useState<ShareFormat>('sticker');
+  const [chosenFormat, setFormat] = useState<ShareFormat>('sticker');
   const [packMode, setPackMode] = useState<PackShareMode>('packFile');
   const [withExtras, setWithExtras] = useState(true);
   const [dest, setDest] = useState<ShareDestination>('whatsapp');
@@ -61,17 +63,20 @@ export function useShareSheet(pack: StickerPackInfo | null) {
   const packFiles = pack?.stickers.filter((s) => !s.isPlaceholder).map((s) => s.fileName) ?? [];
   const files = subject ? subjectFiles(subject, packFiles) : [];
 
+  const formats = formatsFor(files, pack?.stickers ?? []);
+  const format = formats.includes(chosenFormat) ? chosenFormat : 'sticker';
+
   const send = async () => {
     if (!pack || !subject || busy || files.length === 0) return;
     const mode = subject.kind === 'pack' ? effectivePackMode(packMode, dest) : 'stickers';
     setBusy(true);
     try {
       if (dest === 'gallery') {
-        const saved = await WaStickerBridge.saveStickersToGallery(pack.identifier, files, format);
+        const saved = await WaStickerBridge.saveStickersToGallery(pack.identifier, files, format, colors.thumb);
         haptic('success');
         toast(gallerySavedText(saved));
       } else if (mode === 'stickers') {
-        await WaStickerBridge.shareStickers(pack.identifier, files, format, dest);
+        await WaStickerBridge.shareStickers(pack.identifier, files, format, dest, colors.thumb);
       } else {
         await WaStickerBridge.sharePack(pack.identifier, mode, withExtras, dest);
       }
@@ -87,6 +92,7 @@ export function useShareSheet(pack: StickerPackInfo | null) {
     subject,
     files,
     format,
+    formats,
     setFormat,
     packMode,
     setPackMode,
