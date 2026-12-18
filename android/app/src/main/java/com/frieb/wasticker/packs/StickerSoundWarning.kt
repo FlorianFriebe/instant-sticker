@@ -10,7 +10,9 @@ internal object StickerSoundWarning {
     !version.isNullOrBlank() && version.first().isDigit() && !seen && !StickerSoundRules.supportsStickerSounds(version)
 
   internal fun shouldWarnBusiness(consumerInstalled: Boolean, version: String?, seen: Boolean): Boolean =
-    !consumerInstalled && !version.isNullOrBlank() && !seen &&
+    !consumerInstalled &&
+      !version.isNullOrBlank() &&
+      !seen &&
       !StickerSoundRules.soundsAllowedFor(StickerSoundRules.BUSINESS_PACKAGE, version)
 
   @Synchronized
