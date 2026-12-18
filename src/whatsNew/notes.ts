@@ -1009,4 +1009,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tempo und Lautstärke nebeneinander, Standbild per Stern an der Linie.',
     ],
   },
+  {
+    id: 142,
+    date: '2026-12-18',
+    items: ['Ein Hinweis hilft, wenn WhatsApp Sticker-Töne noch nicht abspielen kann.'],
+  },
 ];

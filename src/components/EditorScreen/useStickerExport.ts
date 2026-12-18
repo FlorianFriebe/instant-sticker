@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Linking } from 'react-native';
+import { warnAboutStickerSound } from '../../app/stickerSoundWarning';
 import { haptic } from '../../motion';
 import { Motion } from '../../theme';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -178,6 +179,7 @@ export function useStickerExport({
       haptic('success');
       setSelectedPackId(res.packIdentifier);
       await onPacksUpdated();
+      if (soundUri) await warnAboutStickerSound(res.packIdentifier);
       if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);
     } catch (err: unknown) {
       const tooLarge = tooLargeSizeKb(err);

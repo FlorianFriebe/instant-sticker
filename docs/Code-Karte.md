@@ -22,6 +22,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `driveSyncLogic.ts` – Google-Drive-Sync without React: when packs changed, and the texts under the switch.
 - `editorDraft.ts` – Serializes native editor checkpoint operations and validates the stored envelope.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
+- `stickerSoundWarning.ts` – Warns once per installed WhatsApp version when sticker sounds are not supported yet.
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Magnet state and refreshes when the app come…
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
@@ -662,6 +663,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerPackStore.kt` – Manages WhatsApp-compliant rolling sticker packs (3..30 stickers per pack, strictly separating static vs.
 - `StickerShare.kt` – "Sticker teilen": export one pack sticker as sticker (WebP), GIF or image (PNG).
 - `StickerSoundRules.kt` – WhatsApp's limits for a sticker's sound (Ogg Opus or AAC in MP4), read from the file bytes alone.
+- `StickerSoundWarning.kt` – Claims the first warning for an installed WhatsApp version when a pack has valid sticker sound.
 - `StickerStillCache.kt` – Caches static first-frame WebP stills for animated stickers under the app cache directory so pack overview cards, the sort tray, and paused animated packs ne…
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).
