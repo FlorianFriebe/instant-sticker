@@ -28,6 +28,7 @@ export const PackDetailOverlays: React.FC<PackDetailOverlaysProps> = ({ pack, pa
       onShare={(s) => actions.shareStickers([s.fileName])}
       onCopy={(s) => actions.startCopy([s.fileName])}
       onEdit={actions.adjust}
+      onSound={actions.soundMenu}
       onEditTags={actions.startEdit}
       onMakeTrayIcon={actions.makeTrayIconFor}
       onDelete={(s) => state.deleteStickers(pack.identifier, [s.fileName])}

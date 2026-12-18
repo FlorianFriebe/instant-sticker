@@ -427,6 +427,8 @@ export interface EditorDraft {
 }
 
 export interface StickerItemInfo {
+  /** Native validation passed for the stored sound. */
+  hasSound?: boolean;
   fileName: string;
   fileUri: string;
   /** Static first-frame WebP of an animated sticker (for calm overview previews and paused mode). */

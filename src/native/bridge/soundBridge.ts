@@ -72,6 +72,22 @@ export const soundBridge = {
     return NativeWaSticker.claimStickerSoundWarning(packId);
   },
 
+  async stickerSound(packId: string, fileName: string) {
+    return NativeWaSticker?.stickerSound(packId, fileName) ?? null;
+  },
+
+  async stageStickerSound(packId: string, fileName: string): Promise<string | null> {
+    return requireNative().stageStickerSound(packId, fileName);
+  },
+
+  async removeStickerSound(packId: string, fileName: string): Promise<string | null> {
+    return requireNative().removeStickerSound(packId, fileName);
+  },
+
+  async restoreRemovedStickerSound(packId: string, fileName: string, uri: string): Promise<boolean> {
+    return requireNative().restoreRemovedStickerSound(packId, fileName, uri);
+  },
+
   /** Puts a built sound on a saved sticker, or removes it with null; false when it could not be added. */
   async setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean> {
     return requireNative().setStickerSound(packId, fileName, soundUri);

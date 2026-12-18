@@ -103,6 +103,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
             >
               <StickerTile
                 uri={stickerDisplayUri(st, playAnimated)}
+                hasSound={st.hasSound}
                 size={tileSize}
                 selected={isSel}
                 onPress={() => press(st)}

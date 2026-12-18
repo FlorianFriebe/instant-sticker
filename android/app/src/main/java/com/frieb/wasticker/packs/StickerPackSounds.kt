@@ -73,7 +73,7 @@ internal fun servableSoundName(
   dir: File,
   soundFile: String?,
 ): String {
-  if (soundFile.isNullOrBlank()) return ""
+  if (soundFile.isNullOrBlank() || !StickerSoundRules.isValidName(soundFile)) return ""
   val result =
     SoundCheckCache.check(File(dir, soundFile)) { bad ->
       context?.let {

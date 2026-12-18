@@ -2,9 +2,12 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Motion, Radii, TileLayout } from '../../theme';
+import { Brand, DarkColors, Motion, Radii, Space, TileLayout } from '../../theme';
+
+import { SpeakerHigh } from '../../icons';
 
 interface StickerTileProps {
+  hasSound?: boolean;
   uri: string;
   size: number;
   selected?: boolean;
@@ -25,6 +28,7 @@ export const StickerTile = React.memo(function StickerTile({
   uri,
   size,
   selected = false,
+  hasSound = false,
   onPress,
   onLongPress,
   accessibilityLabel = 'Sticker',
@@ -47,6 +51,11 @@ export const StickerTile = React.memo(function StickerTile({
       <Image source={{ uri }} style={styles.img} resizeMode="cover" />
       {ring}
       {children}
+      {hasSound && (
+        <View pointerEvents="none" style={styles.sound}>
+          <SpeakerHigh size={12} color={Brand.white} weight="fill" />
+        </View>
+      )}
     </>
   );
   const tileStyle = [styles.tile, { width: size, height: size, backgroundColor: colors.thumb }];
@@ -57,7 +66,7 @@ export const StickerTile = React.memo(function StickerTile({
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={hasSound ? 'Sticker mit Ton' : accessibilityLabel}
       pressedScale={Motion.pressScaleDeep}
       style={tileStyle}
     >
@@ -68,6 +77,8 @@ export const StickerTile = React.memo(function StickerTile({
 
 const styles = StyleSheet.create({
   tile: { borderRadius: Radii.lg, overflow: 'hidden' },
+  sound: { position: 'absolute', top: Space.xs, right: Space.xs, width: 20, height: 20,
+    borderRadius: Radii.pill, backgroundColor: DarkColors.glass, alignItems: 'center', justifyContent: 'center' },
   img: { width: '100%', height: '100%' },
   ring: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: Radii.lg },
 });

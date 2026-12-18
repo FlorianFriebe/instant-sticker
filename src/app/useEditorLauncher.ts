@@ -14,6 +14,8 @@ export function useEditorLauncher(onClosed: () => void) {
   const [restoredDraft, setRestoredDraft] = useState<EditorDraft | null>(null);
   /** "Bearbeiten" of a pack sticker with a kept project: saving replaces this file. */
   const [replaceFileName, setReplaceFileName] = useState<string | null>(null);
+  const [soundEdit, setSoundEdit] = useState(false);
+  const [savedSoundUri, setSavedSoundUri] = useState<string | null | undefined>();
   const [editorId, setEditorId] = useState('');
   const activeId = useRef('');
   const opened = useRef(false);
@@ -28,6 +30,8 @@ export function useEditorLauncher(onClosed: () => void) {
     activeId.current = id;
     setEditorId(id);
     setRestoredDraft(null);
+    setSoundEdit(false);
+    setSavedSoundUri(undefined);
     setReplaceFileName(null);
     setEditorPackId(packId);
     setEditorMedia(media);
@@ -101,12 +105,19 @@ export function useEditorLauncher(onClosed: () => void) {
    * "Bearbeiten": a sticker saved with its project opens as it was made (saving replaces it);
    * older stickers open as a picture, and saving adds the new version to the pack.
    */
-  const adjustSticker = async (packId: string, sticker: StickerItemInfo) => {
+  const adjustSticker = async (packId: string, sticker: StickerItemInfo, sound = false) => {
     try {
+      const previous = sticker.hasSound ? await WaStickerBridge.stageStickerSound(packId, sticker.fileName) : null;
+      if (sticker.hasSound && !previous) throw new Error('Der gespeicherte Ton konnte nicht geöffnet werden.');
+      const configureSound = () => {
+        setSoundEdit(sound);
+        setSavedSoundUri(previous);
+      };
       const raw = await WaStickerBridge.loadStickerProject(packId, sticker.fileName).catch(() => null);
       if (raw) {
         try {
           openProject(parseEditorDraft(raw), packId, sticker.fileName);
+          configureSound();
           return;
         } catch (e: unknown) {
           logHandledError('Projekt öffnen', e);
@@ -114,6 +125,8 @@ export function useEditorLauncher(onClosed: () => void) {
       }
       const media = await WaStickerBridge.inspectMedia(sticker.fileUri);
       openEditor(media, packId);
+      configureSound();
+      if (sound) setReplaceFileName(sticker.fileName);
     } catch (err: unknown) {
       showError('Öffnen fehlgeschlagen', err);
     }
@@ -132,6 +145,8 @@ export function useEditorLauncher(onClosed: () => void) {
     setEditorMedia(null);
     setEditorPackId(null);
     setRestoredDraft(null);
+    setSoundEdit(false);
+    setSavedSoundUri(undefined);
     setReplaceFileName(null);
     onClosed();
   };
@@ -141,6 +156,8 @@ export function useEditorLauncher(onClosed: () => void) {
     editorPackId,
     editorId,
     restoredDraft,
+    soundEdit,
+    savedSoundUri,
     replaceFileName,
     restoreEditor,
     openEditor,

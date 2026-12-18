@@ -48,7 +48,7 @@ interface PackDetailViewProps {
   /** Opens the editor with media from the in-app gallery, this pack as the target. */
   onStartSticker: (packIdentifier: string, media: LoadedMedia) => void;
   /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
-  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
+  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo, sound?: boolean) => void;
   /** Tablet across (P2): info column on the left, the grid on the right. */
   infoColumn?: boolean;
 }
@@ -367,7 +367,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           onUndo={state.undoDelete}
         />
       )}
-      {actions.share.message && !pending && (
+      {actions.soundUndo && !pending && (
+        <UndoBar key={actions.soundUndo.startedAt} message="Ton entfernt"
+          startedAt={actions.soundUndo.startedAt} durationMs={UNDO_MS} onUndo={() => void actions.undoSound()} />
+      )}
+      {actions.share.message && !pending && !actions.soundUndo && (
         <View style={styles.toast} pointerEvents="none">
           <Toast message={actions.share.message} />
         </View>

@@ -50,6 +50,7 @@ interface StickerSoundInput {
   /** Video whose own sound "Original" offers (the video itself, or the one a still frame came from). */
   ownSoundUri: string | null;
   defaultSoundEnabled?: boolean;
+  savedSoundUri?: string | null;
 }
 
 /** Recipe for the native sound builder, or null when nothing should sound. */
@@ -93,7 +94,34 @@ export function useStickerSound(input: StickerSoundInput) {
   const [muted, setMuted] = useState(false);
   const [built, setBuilt] = useState<{ key: string; uri: string } | null>(null);
   const [failed, setFailed] = useState(false);
-  const touched = useRef(false);
+  const touched = useRef(input.savedSoundUri !== undefined);
+  const [initialSound] = useState(input.savedSoundUri);
+  const userChose = useRef(false);
+  const [initialKey, setInitialKey] = useState<string | null>(null);
+  const [chosen, setChosen] = useState(false);
+  const bakedExtras = { ...DEFAULT_SOUND_EXTRAS, normalize: false };
+  const [readingSaved, setReadingSaved] = useState(Boolean(initialSound));
+  useEffect(() => {
+    const saved = initialSound;
+    if (!saved) return;
+    let live = true;
+    void WaStickerBridge.getSoundInfo(saved, WAVE_BUCKETS).then((found) => {
+      if (!live) return;
+      setReadingSaved(false);
+      if (!found.hasSound || userChose.current) return;
+      setSource('file');
+      setUri(saved);
+      setInfo(found);
+      const initialPlacement = animated ? startPlacement(false, trimStartMs, trimEndMs) : stillWindow(found.durationMs);
+      setPlacement(initialPlacement);
+      setExtras(bakedExtras);
+      const recipe = soundOptions(saved, found, initialPlacement, { ...input, speed: 1, reverse: false, playback: 'loop' }, 100, bakedExtras);
+      setInitialKey(recipe ? JSON.stringify(recipe) : null);
+    });
+    return () => { live = false; };
+    // Read the saved sound only on opening this editor.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // "Original" is on by default when the video has sound (not for a still frame taken from it).
   useEffect(() => {
@@ -111,12 +139,14 @@ export function useStickerSound(input: StickerSoundInput) {
     return () => { live = false; };
   }, [ownSoundUri, animated, defaultSoundEnabled]);
 
-  const options = source === 'off' ? null : soundOptions(uri, info, placement, input, volume, extras);
+  const baked = uri !== null && uri === initialSound;
+  const recipeInput = baked ? { ...input, speed: 1, reverse: false, playback: 'loop' as const } : input;
+  const options = source === 'off' ? null : soundOptions(uri, info, placement, recipeInput, volume, extras);
   const key = options ? JSON.stringify(options) : null;
 
   // Build the sound a moment after the last change, for the preview and a quick save.
   useEffect(() => {
-    if (!options || !key) return;
+    if (!options || !key || (!chosen && key === initialKey)) return;
     let live = true;
     const t = setTimeout(() => {
       WaStickerBridge.buildStickerSound(options)
@@ -130,9 +160,10 @@ export function useStickerSound(input: StickerSoundInput) {
     return () => { live = false; clearTimeout(t); };
     // options is derived from key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key]);
+  }, [key, chosen, initialKey]);
 
-  const ready = built && built.key === key ? built.uri : null;
+  const keepExact = !chosen && key !== null && key === initialKey;
+  const ready = keepExact ? initialSound ?? null : built && built.key === key ? built.uri : null;
   const audible = input.playing && !muted && ready !== null;
   useEffect(() => {
     if (audible && ready) void WaStickerBridge.playSoundPreview(ready, true, 1).catch(() => {});
@@ -143,11 +174,15 @@ export function useStickerSound(input: StickerSoundInput) {
   const choose = async (next: SoundSource, nextUri?: string) => {
     touched.current = true;
     if (next === 'off') {
+      userChose.current = true;
+      setChosen(true);
       setSource('off');
       return;
     }
     if (next === 'original') {
       if (!ownSoundUri || !ownInfo?.hasSound) return;
+      userChose.current = true;
+      setChosen(true);
       setSource('original');
       setUri(ownSoundUri);
       setInfo(ownInfo);
@@ -161,6 +196,8 @@ export function useStickerSound(input: StickerSoundInput) {
       setFailed(true);
       return;
     }
+    userChose.current = true;
+    setChosen(true);
     setSource(next);
     setUri(picked);
     setInfo(found);
@@ -205,6 +242,9 @@ export function useStickerSound(input: StickerSoundInput) {
     moveWindow: (fromMs: number) => setPlacement((p) => moveWindow(p, fromMs, info?.durationMs ?? 0)),
     /** The sound for "Speichern": built now if the preview has not finished; null = none. */
     async forSave(): Promise<string | null> {
+      if (!userChose.current && (readingSaved || (source === 'off' && initialSound))) {
+        return initialSound ?? null;
+      }
       if (!options) return null;
       if (ready) return ready;
       const res = await WaStickerBridge.buildStickerSound(options).catch(() => null);

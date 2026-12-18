@@ -60,6 +60,7 @@ function SearchBody({ packs, onOpenSticker, onClose }: Omit<StickerSearchSheetPr
               key={`${h.pack.identifier}/${h.sticker.fileName}`}
               uri={`${h.sticker.fileUri}?v=${h.sticker.createdAt}`}
               size={tile}
+              hasSound={h.sticker.hasSound}
               accessibilityLabel={`Sticker aus ${h.pack.name}`}
               onPress={() => {
                 onClose();

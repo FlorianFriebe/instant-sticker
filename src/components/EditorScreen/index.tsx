@@ -36,6 +36,8 @@ interface EditorScreenProps {
   media: LoadedMedia;
   editorId: string;
   restoredDraft: EditorDraft | null;
+  soundEdit?: boolean;
+  savedSoundUri?: string | null;
   /** "Bearbeiten" of a pack sticker: saving into `preferredPackId` replaces this file. */
   replaceFileName?: string | null;
   packs: StickerPackInfo[];
@@ -58,6 +60,8 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   media: original,
   editorId,
   restoredDraft,
+  soundEdit,
+  savedSoundUri,
   replaceFileName,
   packs,
   onBack,
@@ -70,16 +74,17 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onActivatePack,
 }) => {
   const { colors } = useTheme();
-  const s = useEditorSettings(original, restoredDraft?.settings);
+  const s = useEditorSettings(original, restoredDraft?.settings, soundEdit);
   // The photo as edited: after "Drehen" a turned copy of the original.
   const media = s.source;
   // A moving text ("Text → Effekt") makes even a photo an animated sticker.
   const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
-  const autoLoop = useAutoLoop(s, original, restoredDraft !== null);
+  const autoLoop = useAutoLoop(s, original, restoredDraft !== null || soundEdit === true);
   // The sticker's sound (#344): plays along with the preview, goes with the sticker when saved.
   const sound = useStickerSound({
     videoDurationMs: media.durationMs,
+    savedSoundUri,
     ownSoundUri: original.kind === 'video' ? original.uri : null,
     defaultSoundEnabled: original.defaultStickerSound !== false,
     animated: isAnimated,

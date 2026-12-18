@@ -189,6 +189,8 @@ function AppContent() {
           media={editorMedia}
           editorId={editor.editorId}
           restoredDraft={editor.restoredDraft}
+          soundEdit={editor.soundEdit}
+          savedSoundUri={editor.savedSoundUri}
           replaceFileName={editor.replaceFileName}
           packs={packs.packs}
           preferredPackId={editor.editorPackId}

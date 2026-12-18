@@ -9,7 +9,9 @@ import com.frieb.wasticker.media.SoundCodec
 import com.frieb.wasticker.media.SoundMath
 import com.frieb.wasticker.media.SoundPreview
 import com.frieb.wasticker.media.SoundRecipe
+import com.frieb.wasticker.packs.SoundCheckCache
 import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.packs.StickerSoundRules
 import com.frieb.wasticker.packs.setStickerSound
 import com.frieb.wasticker.system.CrashLog
 import java.io.File
@@ -118,6 +120,80 @@ internal object SoundCalls {
       putDouble("sizeBytes", encoded.bytes.size.toDouble())
     }
   }
+
+  /** The still-valid saved sound, never an arbitrary file path. */
+  private fun savedSound(context: Context, packId: String, fileName: String): Pair<File, Long>? {
+    val pack = StickerPackStore.loadPacks(context).firstOrNull { it.identifier == packId } ?: return null
+    val name = pack.stickers.firstOrNull { it.fileName == fileName && !it.isPlaceholder }?.soundFile
+      ?: return null
+    if (!StickerSoundRules.isValidName(name)) return null
+    val file = File(StickerPackStore.packDir(context, packId), name)
+    val check = SoundCheckCache.check(file) as? StickerSoundRules.Check.Ok ?: return null
+    return file to check.durationMs
+  }
+
+  fun stickerSound(context: Context, packId: String, fileName: String): WritableMap? {
+    val (file, duration) = savedSound(context, packId, fileName) ?: return null
+    return Arguments.createMap().apply {
+      putString("uri", Uri.fromFile(file).toString())
+      putDouble("durationMs", duration.toDouble())
+    }
+  }
+
+  /** Stages the exact existing bytes before the editor may replace the old pack file. */
+  fun stageStickerSound(context: Context, packId: String, fileName: String): String? =
+    synchronized(StickerPackStore) {
+      val (file, _) = savedSound(context, packId, fileName) ?: return@synchronized null
+      val copy = File.createTempFile("keep_", ".${file.extension}", workDir(context))
+      try {
+        file.copyTo(copy, overwrite = true)
+        workDir(context).listFiles()
+          ?.filter { it.name.startsWith("keep_") && it != copy }
+          ?.sortedByDescending { it.lastModified() }
+          ?.drop(KEEP_BUILT)
+          ?.forEach { it.delete() }
+        Uri.fromFile(copy).toString()
+      } catch (e: Exception) {
+        copy.delete()
+        throw e
+      }
+    }
+
+  /** Keep a byte-identical copy in the app cache for Undo before deleting the pack's file. */
+  fun removeWithUndo(context: Context, packId: String, fileName: String): String? =
+    synchronized(StickerPackStore) {
+      val (file, _) = savedSound(context, packId, fileName) ?: return@synchronized null
+      val copy = File.createTempFile("undo_", ".${file.extension}", workDir(context))
+      try {
+        file.copyTo(copy, overwrite = true)
+        StickerPackStore.setStickerSound(context, packId, fileName, null)
+        workDir(context).listFiles()
+          ?.filter { it.name.startsWith("undo_") && it != copy }
+          ?.sortedByDescending { it.lastModified() }
+          ?.drop(KEEP_BUILT)
+          ?.forEach { it.delete() }
+        Uri.fromFile(copy).toString()
+      } catch (e: Exception) {
+        copy.delete()
+        throw e
+      }
+    }
+
+  /** Undo only if the sticker still exists and has not acquired a new sound in the meantime. */
+  fun restoreRemovedSound(context: Context, packId: String, fileName: String, uri: String): Boolean =
+    synchronized(StickerPackStore) {
+      val pack = StickerPackStore.loadPacks(context).firstOrNull { it.identifier == packId }
+        ?: return@synchronized false
+      val entry = pack.stickers.firstOrNull { it.fileName == fileName && !it.isPlaceholder }
+        ?: return@synchronized false
+      if (entry.soundFile != null) return@synchronized false
+      val path = Uri.parse(uri).path ?: return@synchronized false
+      val file = File(path)
+      if (!file.name.startsWith("undo_")) return@synchronized false
+      val restored = attachStickerSound(context, packId, fileName, uri)
+      if (restored) file.delete()
+      restored
+    }
 
   /**
    * Puts a built sound ([soundUri], a file from [buildStickerSound]) on a saved sticker, or removes it

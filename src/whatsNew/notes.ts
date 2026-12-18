@@ -1019,4 +1019,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-18',
     items: ['Der Sticker-Magnet übernimmt auf Wunsch den Ton von Bildschirmaufnahmen.'],
   },
+  {
+    id: 144,
+    date: '2026-12-18',
+    items: ['Sticker mit Ton erkennen, abspielen, ändern oder entfernen.'],
+  },
 ];

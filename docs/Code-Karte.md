@@ -372,6 +372,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerDragGap.tsx` – Leaves a dashed placeholder in the grid and glides the sticker back when a drag ends.
 - `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects.
 - `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
+- `StickerSoundPlayer.tsx` – Foreground playback of the selected sticker’s validated sound in the full-screen viewer.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
 - `TrashPage.tsx` – "Mülleimer": full page with every deleted pack and sticker of the last 30 days.
 - `TrashRow.tsx` – "Mülleimer (3)" under the pack overview; only there while something is in the trash.
