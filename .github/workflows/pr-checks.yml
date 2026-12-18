@@ -133,7 +133,8 @@ jobs:
           NODE_ENV: production
         working-directory: android
         run: |
-          ./gradlew :app:assembleRelease -PreactNativeArchitectures=x86_64 \
+          ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest \
+            -PinstrumentedBuildType=release -PreactNativeArchitectures=x86_64 \
             -Pandroid.enableMinifyInReleaseBuilds=false \
             -Pandroid.enableShrinkResourcesInReleaseBuilds=false --max-workers=2
           ./gradlew --stop
@@ -170,6 +171,14 @@ jobs:
         run: |
           adb install -g android/app/build/outputs/apk/release/app-release.apk
           python3 -u .github/emulator.py
+
+      - name: Verify native sticker video picture and sound
+        timeout-minutes: 5
+        run: |
+          adb install -g android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
+          adb shell am instrument -w -e class com.frieb.wasticker.packs.StickerVideoShareDeviceTest \
+            com.frieb.wasticker.test/androidx.test.runner.AndroidJUnitRunner | tee diagnostics/media-tests.txt
+          grep -F 'OK (2 tests)' diagnostics/media-tests.txt
 
       - name: Capture emulator failure
         if: failure()

@@ -1029,4 +1029,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-18',
     items: ['Sticker-Töne bleiben beim Kopieren, Sichern und erneuten Bearbeiten erhalten.'],
   },
+  {
+    id: 146,
+    date: '2026-12-18',
+    items: ['Sticker mit Ton als Video teilen; Telegram-Sticker bleiben ohne Ton.'],
+  },
 ];

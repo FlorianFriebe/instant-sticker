@@ -583,21 +583,40 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     fileNames: ReadableArray,
     format: String,
     target: String,
+    background: String,
     promise: Promise
   ) =
     async(promise, "SHARE_ERR") {
       val fmt = StickerShare.Format.from(format)
-      val files = StickerShare.exportAll(reactContext, packIdentifier, fileNames.toStringList(), fmt)
+      val files = StickerShare.exportAll(
+        reactContext,
+        packIdentifier,
+        fileNames.toStringList(),
+        fmt,
+        android.graphics.Color.parseColor(background)
+      )
       startShareIntent(StickerShare.share(reactContext, files, fmt, target))
       true
     }
 
   /** Saves the stickers in [format] to Pictures/Instant-Sticker; resolves the number saved. */
   @ReactMethod
-  fun saveStickersToGallery(packIdentifier: String, fileNames: ReadableArray, format: String, promise: Promise) =
+  fun saveStickersToGallery(
+    packIdentifier: String,
+    fileNames: ReadableArray,
+    format: String,
+    background: String,
+    promise: Promise,
+  ) =
     async(promise, "GALLERY_SAVE_ERR") {
       val fmt = StickerShare.Format.from(format)
-      val files = StickerShare.exportAll(reactContext, packIdentifier, fileNames.toStringList(), fmt)
+      val files = StickerShare.exportAll(
+        reactContext,
+        packIdentifier,
+        fileNames.toStringList(),
+        fmt,
+        android.graphics.Color.parseColor(background)
+      )
       files.forEach { StickerShare.saveToGallery(reactContext, it, fmt) }
       files.size
     }

@@ -182,6 +182,10 @@ object SoundCodec {
     return Encoded(bytes, "opus", SoundMath.durationMs(pcm.size, SoundMath.RATE))
   }
 
+  /** AAC-LC for the normal MP4 export, not constrained by WhatsApp's Opus preference. */
+  fun encodeAacForShare(samples: FloatArray, workDir: File): ByteArray =
+    encodeAac(SoundMath.toPcm16(samples), 96_000, workDir).bytes
+
   private fun encodeAac(
     pcm: ShortArray,
     bitrate: Int,

@@ -2,6 +2,7 @@
 import { describe, expect, it } from '@jest/globals';
 import {
   effectivePackMode,
+  formatsFor,
   gallerySavedText,
   mainLabel,
   sendsSingleFiles,
@@ -23,6 +24,16 @@ describe('shareLogic', () => {
     expect(subjectFiles(one, all)).toEqual(['a.webp']);
     expect(subjectFiles(some, all)).toEqual(['a.webp', 'b.webp']);
     expect(subjectFiles(pack, all)).toEqual(all);
+  });
+
+  it('offers audio video only when every selected sticker has a valid sound', () => {
+    const stickers = ['a.webp', 'b.webp'].map((fileName, index) => ({
+      fileName, fileUri: '', emojis: [], sizeBytes: 0, createdAt: 0, isPlaceholder: false, hasSound: index === 0,
+    }));
+    expect(formatsFor(['a.webp'], stickers)).toContain('soundVideo');
+    expect(formatsFor(['b.webp'], stickers)).not.toContain('soundVideo');
+    expect(formatsFor(['a.webp', 'b.webp'], stickers)).not.toContain('soundVideo');
+    expect(formatsFor([], stickers)).not.toContain('soundVideo');
   });
 
   it('titles the sheet by what is shared', () => {

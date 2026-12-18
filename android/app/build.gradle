@@ -110,8 +110,11 @@ android {
     compileSdk rootProject.ext.compileSdkVersion
 
     namespace 'com.frieb.wasticker'
+    // CI exercises the same standalone release APK as the UI smoke test.
+    testBuildType(findProperty('instrumentedBuildType') ?: 'debug')
     defaultConfig {
         applicationId 'com.frieb.wasticker'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         // CI passes -PappVersionCode / -PappVersionName (release run number + tag) so every
@@ -209,6 +212,8 @@ dependencies {
     // Google-Drive-Sync: authorization for the hidden Drive app folder (packs/sync/DriveAuth.kt)
     implementation("com.google.android.gms:play-services-auth:22.0.0")
     testImplementation("junit:junit:4.13.2")
+    androidTestImplementation("androidx.test:runner:1.7.0")
+    androidTestImplementation("junit:junit:4.13.2")
     // Real org.json for JVM tests (android.jar only ships stubs).
     testImplementation("org.json:json:20240303")
     // Real Bitmap/Canvas in JVM tests (WebpStickerEngineRenderTest).
