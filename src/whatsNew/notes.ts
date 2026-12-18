@@ -1042,4 +1042,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tondateien werden besser geprüft und nach WhatsApp-Updates neu gemeldet.',
     ],
   },
+  {
+    id: 148,
+    date: '2026-12-18',
+    items: ['Sticker-Töne werden kompatibler gespeichert; vorhandene Töne werden repariert.'],
+  },
 ];

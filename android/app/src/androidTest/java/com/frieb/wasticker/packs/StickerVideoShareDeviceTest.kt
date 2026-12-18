@@ -10,6 +10,7 @@ import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import com.frieb.wasticker.media.SoundCodec
 import com.frieb.wasticker.media.SoundMath
+import com.frieb.wasticker.media.StickerAacRemux
 import com.frieb.wasticker.render.WebpAnimMuxer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -58,6 +59,18 @@ class StickerVideoShareDeviceTest {
         (0.25 * sin(2 * PI * 440 * i / SoundMath.RATE)).toFloat()
       }
       val sound = File(dir, "sound.m4a").apply { writeBytes(SoundCodec.encodeAacForShare(pcm, dir)) }
+      val normalized = checkNotNull(StickerAacRemux.normalize(sound.readBytes()))
+      val fixed = File(dir, "normalized.m4a").apply { writeBytes(normalized) }
+      assertTrue(StickerSoundRules.check("normalized.m4a", normalized) is StickerSoundRules.Check.Ok)
+      val fixedPcm = checkNotNull(SoundCodec.decode(context, Uri.fromFile(fixed)))
+      assertTrue(SoundMath.durationMs(fixedPcm.size, SoundMath.RATE) in 1900..2100)
+      assertTrue(SoundMath.rmsDb(fixedPcm) > -25)
+      val testSeconds = if (animated) 10 else 6
+      val longPcm = FloatArray(SoundMath.RATE * testSeconds) { pcm[it % pcm.size] }
+      val stickerTone = SoundCodec.encodeForSticker(longPcm, dir)
+      assertEquals("m4a", stickerTone.extension)
+      assertTrue(StickerSoundRules.check("tone.m4a", stickerTone.bytes) is StickerSoundRules.Check.Ok)
+      assertTrue(stickerTone.durationMs in (testSeconds * 1000L - 150)..testSeconds * 1000L)
       val video = File(dir, "sticker.mp4")
       StickerVideoShare.export(context, sticker, sound, 2000, Color.WHITE, video)
       val extractor = MediaExtractor()

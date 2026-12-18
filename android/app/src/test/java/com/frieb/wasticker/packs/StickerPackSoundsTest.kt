@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.net.Uri
 import com.frieb.wasticker.bridge.SoundCalls
 import com.frieb.wasticker.capture.OverlayPrefs
+import com.frieb.wasticker.media.StickerAacRemux
+import com.frieb.wasticker.media.StickerAacRemuxTest
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -49,6 +51,27 @@ class StickerPackSoundsTest {
     packId: String,
     fileName: String,
   ) = StickerPackStore.getPackById(context, packId)!!.stickers.first { it.fileName == fileName }
+
+  @Test
+  fun existingAacContainerIsRepairedOnceWithoutChangingPackIdentity() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    val name = added.entry.fileName
+    val original = StickerAacRemuxTest().fixture(withEditList = false)
+    StickerPackStore.setStickerSound(context, packId, name, original, "m4a")
+    val before = StickerPackStore.getPackById(context, packId)!!.imageDataVersion
+    val old = entry(packId, name).soundFile!!
+    val directory = StickerPackStore.packDir(context, packId)
+    StickerAacRepair.repairPack(context, packId)
+    val repaired = entry(packId, name).soundFile!!
+    assertTrue(repaired != old)
+    assertFalse(File(directory, old).exists())
+    assertArrayEquals(StickerAacRemux.normalize(original)!!, File(directory, repaired).readBytes())
+    assertEquals(before + 1, StickerPackStore.getPackById(context, packId)!!.imageDataVersion)
+    StickerAacRepair.repairPack(context, packId)
+    assertEquals(repaired, entry(packId, name).soundFile)
+    assertEquals(before + 1, StickerPackStore.getPackById(context, packId)!!.imageDataVersion)
+  }
 
   @Test
   fun soundSupportUpgradeRefreshesOnlySoundPacksOnce() {

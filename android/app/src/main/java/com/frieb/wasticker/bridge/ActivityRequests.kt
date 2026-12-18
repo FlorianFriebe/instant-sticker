@@ -17,6 +17,7 @@ import com.frieb.wasticker.StickerCaptureWatcherService
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
 import com.frieb.wasticker.media.SharedBatch
+import com.frieb.wasticker.packs.StickerAacRepair
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppSoundUpdate
 import java.util.concurrent.ExecutorService
@@ -204,6 +205,7 @@ internal class ActivityRequests(
 
   fun activatePackInWhatsApp(packIdentifier: String, promise: Promise) {
     try {
+      StickerAacRepair.repairPack(reactContext, packIdentifier)
       WhatsAppSoundUpdate.refresh(reactContext)
     } catch (e: Exception) {
       promise.reject("SOUND_UPDATE_ERR", e.message, e)
