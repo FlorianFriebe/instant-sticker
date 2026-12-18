@@ -245,6 +245,7 @@ export function useStickerSound(input: StickerSoundInput) {
     } satisfies EditorSoundDraft,
     /** Has the video a sound of its own ("Original" possible). */
     hasOwnSound: ownInfo?.hasSound === true,
+    checkingOwnSound: ownSoundUri !== null && ownInfo === null,
     info: source === 'off' ? null : info,
     placement,
     volume,

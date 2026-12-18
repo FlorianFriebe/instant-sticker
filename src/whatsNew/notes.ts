@@ -1047,4 +1047,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-18',
     items: ['Sticker-Töne werden kompatibler gespeichert; vorhandene Töne werden repariert.'],
   },
+  {
+    id: 149,
+    date: '2026-12-18',
+    items: ['Stumme Videos und GIFs zeigen beim Trimmen nur die Bildspur.'],
+  },
 ];

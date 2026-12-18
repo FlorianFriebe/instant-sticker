@@ -288,7 +288,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen" on one page (#344): picture and sound track with one pair of handles, the range readout with "Standbild", Tempo and Lautstärke side by side, and Ab…
+- `TrimTools.tsx` – Video trimming with a full-width speed ruler and one track for silent clips, or separate video and sound controls when audio is available.
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).

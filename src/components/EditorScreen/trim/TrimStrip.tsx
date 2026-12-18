@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, type LayoutChangeEvent, View } from 'react-native';
+import type { SharedValue } from 'react-native-reanimated';
 import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Motion, Space, TrimLayout } from '../../../theme';
@@ -43,7 +44,8 @@ interface TrimStripProps {
   /** "Anfang" / "Ende" at the stopped playhead. */
   onCut: (edge: Edge) => void;
   /** Sound track in the lower part of the strip (#344). */
-  lane?: { height: number; linked: boolean; node?: React.ReactNode };
+  lane?: { linked: boolean; node?: React.ReactNode };
+  soundTrackProgress: SharedValue<number>;
 }
 
 const MOVE_SLOP = 6;
@@ -70,6 +72,7 @@ export function TrimStrip({
   onPark,
   onCut,
   lane,
+  soundTrackProgress,
 }: TrimStripProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
@@ -275,7 +278,7 @@ export function TrimStrip({
   } else if (width > 0) {
     content = <RangeFrames thumbnails={thumbnails} width={width} durationMs={dur}
       startMs={startMs} endMs={endMs} playheadMs={dragMs ?? parkedMs ?? playheadMs}
-      stopped={dragMs !== null || parkedMs !== null} held={held} lane={lane} />;
+      stopped={dragMs !== null || parkedMs !== null} held={held} lane={lane} soundTrackProgress={soundTrackProgress} />;
   }
 
   const stripHeight = fine || playFine ? height - TrimLayout.readoutHeight - Space.xxs : height;

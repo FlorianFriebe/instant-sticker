@@ -1,6 +1,7 @@
 /** Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons. */
 import type React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, type ViewStyle, View } from 'react-native';
+import Animated, { type AnimatedStyle, type SharedValue, useAnimatedStyle } from 'react-native-reanimated';
 import { Text } from '../../ui/Text';
 import { CaretLeft, CaretRight } from '../../../icons';
 import { PressableScale } from '../../../motion';
@@ -15,14 +16,14 @@ interface StripThumbsProps {
   width: number;
   left: number;
   /** Room kept free under the pictures (the sound track, #344). */
-  bottom?: number;
+  trackInset?: AnimatedStyle<ViewStyle>;
 }
 
 /** The video thumbnails side by side, or one grey block while they load. */
-function StripThumbs({ thumbnails, width, left, bottom = 0 }: StripThumbsProps) {
+function StripThumbs({ thumbnails, width, left, trackInset }: StripThumbsProps) {
   const { colors } = useTheme();
   return (
-    <View pointerEvents="none" style={[styles.thumbs, { width, left, bottom }]}>
+    <Animated.View pointerEvents="none" style={[styles.thumbs, { width, left }, trackInset]}>
       {thumbnails.length > 0 ? (
         thumbnails.map((uri, i) => (
           <Image key={`${uri}_${i}`} source={{ uri }} style={styles.thumb} resizeMode="cover" />
@@ -30,7 +31,7 @@ function StripThumbs({ thumbnails, width, left, bottom = 0 }: StripThumbsProps) 
       ) : (
         <View style={[styles.thumb, { backgroundColor: colors.thumb }]} />
       )}
-    </View>
+    </Animated.View>
   );
 }
 
@@ -43,27 +44,31 @@ interface RangeFramesProps {
   playheadMs: number;
   stopped: boolean;
   held: Edge | null;
-  /** Sound track under the pictures (#344): its height, and whether the orange frame takes it in. */
-  lane?: { height: number; linked: boolean; node?: React.ReactNode };
+  /** Sound track under the pictures and whether the orange frame takes it in. */
+  lane?: { linked: boolean; node?: React.ReactNode };
+  soundTrackProgress: SharedValue<number>;
 }
 
+const SOUND_TRACK_INSET = TrimLayout.trackHeight + TrimLayout.trackGap;
+
 /** Normal timeline with the shaded unselected area, grips and playhead. */
-export function RangeFrames({ thumbnails, width, durationMs, startMs, endMs, playheadMs, stopped, held, lane }: RangeFramesProps) {
+export function RangeFrames({ thumbnails, width, durationMs, startMs, endMs, playheadMs, stopped, held, lane, soundTrackProgress }: RangeFramesProps) {
   const { colors } = useTheme();
   const start = (startMs / durationMs) * width;
   const end = (endMs / durationMs) * width;
   const time = stopped ? playheadMs : Math.min(Math.max(playheadMs, startMs), endMs);
   const x = (time / durationMs) * width;
-  const below = lane ? lane.height + TrimLayout.trackGap : 0;
+  const trackInset = useAnimatedStyle(() => ({ bottom: SOUND_TRACK_INSET * soundTrackProgress.get() }));
+  const laneStyle = useAnimatedStyle(() => ({ opacity: soundTrackProgress.get() }));
   // Linked: one orange frame around pictures and sound; unlinked: only around the pictures.
-  const framed = lane && !lane.linked ? { bottom: below } : null;
+  const framed = lane && !lane.linked ? { bottom: SOUND_TRACK_INSET } : null;
   return (
     <>
-      <StripThumbs thumbnails={thumbnails} width={width} left={0} bottom={below} />
+      <StripThumbs thumbnails={thumbnails} width={width} left={0} trackInset={trackInset} />
       {lane ? (
-        <View pointerEvents="none" style={[styles.lane, { height: lane.height, backgroundColor: colors.control }]}>
+        <Animated.View pointerEvents="none" style={[styles.lane, { height: TrimLayout.trackHeight, backgroundColor: colors.control }, laneStyle]}>
           {lane.node}
-        </View>
+        </Animated.View>
       ) : null}
       <View pointerEvents="none" style={[styles.dim, { left: 0, width: start }, framed]} />
       <View pointerEvents="none" style={[styles.dim, { left: end, right: 0 }, framed]} />
