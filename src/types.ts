@@ -128,6 +128,8 @@ export interface LoadedMedia {
   mimeType: string;
   displayName?: string;
   fromShareIntent?: boolean;
+  /** Magnet recordings can start with Original sound switched off. */
+  defaultStickerSound?: boolean;
   /** "Nur Text": an empty canvas; the editor starts with a text at 1:1. */
   textOnly?: boolean;
 }

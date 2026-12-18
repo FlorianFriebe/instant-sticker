@@ -8,9 +8,9 @@ import {
 
 describe('settings summaries', () => {
   it('sums up the Sticker-Magnet', () => {
-    expect(magnetSummary(true, { express: false, onlyApps: true, apps: ['a', 'b', 'c'] })).toBe('An · Express aus · 3 Apps');
-    expect(magnetSummary(false, { express: true, onlyApps: false, apps: ['a'] })).toBe('Aus · Express an');
-    expect(magnetSummary(true, { express: false, onlyApps: true, apps: ['a'] })).toBe('An · Express aus · 1 App');
+    expect(magnetSummary(true, { express: false, takeSound: true, onlyApps: true, apps: ['a', 'b', 'c'] })).toBe('An · Express aus · 3 Apps');
+    expect(magnetSummary(false, { express: true, takeSound: true, onlyApps: false, apps: ['a'] })).toBe('Aus · Express an');
+    expect(magnetSummary(true, { express: false, takeSound: true, onlyApps: true, apps: ['a'] })).toBe('An · Express aus · 1 App');
   });
 
   it('sums up the editor', () => {

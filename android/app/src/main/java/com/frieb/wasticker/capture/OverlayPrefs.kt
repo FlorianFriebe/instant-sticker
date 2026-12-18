@@ -28,7 +28,8 @@ object OverlayPrefs {
   data class CapturedItem(
     val uriString: String,
     val mimeType: String,
-    val createdAt: Long
+    val createdAt: Long,
+    val fromMagnet: Boolean = false
   )
 
   private fun prefs(context: Context) =
@@ -83,9 +84,9 @@ object OverlayPrefs {
     if (mode != null && mode in APPEARANCE_MODES) mode else "system"
 
   @Synchronized
-  fun addToInbox(context: Context, uriString: String, mimeType: String): Int {
+  fun addToInbox(context: Context, uriString: String, mimeType: String, fromMagnet: Boolean = false): Int {
     val list = getInbox(context).filterNot { it.uriString == uriString }.toMutableList()
-    list.add(0, CapturedItem(uriString, mimeType, System.currentTimeMillis()))
+    list.add(0, CapturedItem(uriString, mimeType, System.currentTimeMillis(), fromMagnet))
     val trimmed = list.take(INBOX_MAX)
     saveInbox(context, trimmed)
     return trimmed.size
@@ -106,7 +107,8 @@ object OverlayPrefs {
             CapturedItem(
               uriString = uriStr,
               mimeType = obj.optString("mimeType", "image/png"),
-              createdAt = obj.optLong("createdAt", 0L)
+              createdAt = obj.optLong("createdAt", 0L),
+              fromMagnet = obj.optBoolean("fromMagnet", true)
             )
           )
         } else {
@@ -116,7 +118,8 @@ object OverlayPrefs {
               CapturedItem(
                 uriString = "file://$cleanPath",
                 mimeType = obj.optString("mimeType", "image/png"),
-                createdAt = obj.optLong("createdAt", 0L)
+                createdAt = obj.optLong("createdAt", 0L),
+                fromMagnet = obj.optBoolean("fromMagnet", false)
               )
             )
           }
@@ -162,6 +165,7 @@ object OverlayPrefs {
           put("uriString", item.uriString)
           put("mimeType", item.mimeType)
           put("createdAt", item.createdAt)
+          put("fromMagnet", item.fromMagnet)
         }
       )
     }

@@ -7,6 +7,7 @@ import android.provider.MediaStore
 import com.facebook.react.bridge.Arguments
 import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
+import com.frieb.wasticker.capture.CaptureRules
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
 import java.io.File
@@ -73,7 +74,8 @@ internal object MediaCalls {
           if (!exists) continue
         }
         val info = MediaInspector.inspect(context, uri, mimeOverride = item.mimeType)
-        arr.pushMap(info.toWritableMap())
+        val media = if (item.fromMagnet) CaptureRules.mediaForEditor(context, info) else info
+        arr.pushMap(media.toWritableMap())
       } catch (_: Exception) {
         // Skip deleted or unreadable items cleanly
       }

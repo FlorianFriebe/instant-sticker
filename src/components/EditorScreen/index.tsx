@@ -81,6 +81,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const sound = useStickerSound({
     videoDurationMs: media.durationMs,
     ownSoundUri: original.kind === 'video' ? original.uri : null,
+    defaultSoundEnabled: original.defaultStickerSound !== false,
     animated: isAnimated,
     trimStartMs: s.trimStartMs,
     trimEndMs: s.trimEndMs,

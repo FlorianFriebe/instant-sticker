@@ -1014,4 +1014,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-18',
     items: ['Ein Hinweis hilft, wenn WhatsApp Sticker-Töne noch nicht abspielen kann.'],
   },
+  {
+    id: 143,
+    date: '2026-12-18',
+    items: ['Der Sticker-Magnet übernimmt auf Wunsch den Ton von Bildschirmaufnahmen.'],
+  },
 ];

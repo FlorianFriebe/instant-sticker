@@ -11,17 +11,18 @@ import { SettingsSwitch } from '../Settings/SettingsSection';
 import { AppSearchSheet, useInstalledApps } from './AppSearchSheet';
 import { iconFor, suggestedApps } from './appPickerMath';
 import { toggleApp } from './fangRules';
-import { useFangRules } from './useFangRules';
+import type { useFangRules } from './useFangRules';
 
 interface FangRulesRowsProps {
   /** Settings are open: reload the rules and the seen apps. */
   visible: boolean;
+  state: ReturnType<typeof useFangRules>;
 }
 
 /** Sticker-Magnet: "Express-Magnet" and "Nur bestimmte Apps" (with app chips), for the settings card. */
-export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
+export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible, state }) => {
   const { colors } = useTheme();
-  const { rules, seen, update } = useFangRules(visible);
+  const { rules, seen, update } = state;
   const iconColor = colors.textPrimary;
   const [searching, setSearching] = useState(false);
   const installed = useInstalledApps(visible && rules.onlyApps);
@@ -38,7 +39,7 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible }) => {
       <SettingsRow
         icon={<Lightning size={18} color={iconColor} weight="fill" />}
         title="Express-Magnet"
-        subtitle="Screenshots werden sofort Sticker im Pack „Sticker-Magnet“. Mitteilung mit Bearbeiten und Rückgängig."
+        subtitle="Screenshots und Bildschirmaufnahmen werden sofort Sticker im Pack „Sticker-Magnet“."
         right={toggle(rules.express, (express) => update({ express }))}
       />
       {divider}
