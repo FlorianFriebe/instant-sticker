@@ -274,9 +274,8 @@ class StickerCaptureWatcherService : Service() {
             ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
           }
           val finalMime = mime.ifBlank { if (isVideo) "video/mp4" else "image/png" }
-          if (rules.express && (!isVideo || rules.takeSound) &&
-            ExpressCatch.save(applicationContext, contentUri, isVideo, rules.takeSound)
-          ) break
+          val express = rules.express && (!isVideo || rules.takeSound)
+          if (express && ExpressCatch.save(applicationContext, contentUri, isVideo, rules.takeSound)) break
           handleCaughtMedia(contentUri, finalMime, isVideo)
           break
         }

@@ -109,7 +109,11 @@ internal object ExpressCatch {
       val dir = File(context.cacheDir, "sticker_sounds").apply { mkdirs() }
       val encoded = SoundCodec.encodeForSticker(clipped, dir)
       StickerPackStore.setStickerSound(
-        context, outcome.pack.identifier, outcome.entry.fileName, encoded.bytes, encoded.extension
+        context,
+        outcome.pack.identifier,
+        outcome.entry.fileName,
+        encoded.bytes,
+        encoded.extension
       )
     } catch (e: Exception) {
       CrashLog.record(context, "sounds", "Magnet-Ton nicht gespeichert: ${e.message}", null, markUnseen = false)
