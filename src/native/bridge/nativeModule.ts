@@ -3,6 +3,9 @@ import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import type {
   AppVersion,
   AppearanceMode,
+  BuiltStickerSound,
+  SoundInfo,
+  StickerSoundOptions,
   BrushStroke,
   FrameCutoutOptions,
   CreateStickerResult,
@@ -157,7 +160,11 @@ export interface NativeWaStickerModuleType {
     replaceFileName?: string;
     editorDraftId?: string;
     projectJson?: string;
+    soundUri?: string;
   }): Promise<CreateStickerResult>;
+  getSoundInfo(uri: string, buckets: number): Promise<SoundInfo>;
+  buildStickerSound(options: StickerSoundOptions): Promise<BuiltStickerSound | null>;
+  setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean>;
   getPacks(): Promise<StickerPackInfo[]>;
   isStickerDragMultiWindow(): Promise<boolean>;
   startStickerDrag(viewTag: number, packId: string, fileName: string, multiWindowOnly: boolean): Promise<boolean>;

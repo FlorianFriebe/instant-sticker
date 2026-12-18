@@ -335,6 +335,45 @@ export interface CreateStickerInput extends StickerStyleConfig {
   /** Editor session retired only after the pack commit succeeds. */
   editorDraftId?: string;
   projectJson?: string;
+  /** "Ton": a sound from buildStickerSound that goes with the sticker. */
+  soundUri?: string;
+}
+
+/** How a sticker sound is made (keys of SoundCalls.recipeOf in Kotlin). */
+export interface StickerSoundOptions {
+  /** Video, recording or audio file the sound is taken from. */
+  uri: string;
+  /** Part of the source, in ms of the source. */
+  startMs: number;
+  endMs: number;
+  /** Volume in percent, 0..200 (100 = unchanged). */
+  volume?: number;
+  /** Same tempo as the sticker. */
+  speed?: number;
+  playback?: 'forward' | 'reverse' | 'pingpong';
+  fadeInMs?: number;
+  fadeOutMs?: number;
+  /** "Angleichen": even loudness (default on). */
+  normalize?: boolean;
+  /** "Rauschen weg". */
+  denoise?: boolean;
+  /** "Stimme": semitones, -12..12. */
+  pitch?: number;
+}
+
+/** A built sticker sound in the app cache (Ogg Opus, or m4a before Android 10). */
+export interface BuiltStickerSound {
+  uri: string;
+  extension: 'opus' | 'm4a';
+  durationMs: number;
+  sizeBytes: number;
+}
+
+/** What a source holds: sound or not, its length and waveform peaks (0..1) for the sound track. */
+export interface SoundInfo {
+  hasSound: boolean;
+  durationMs: number;
+  peaks: number[];
 }
 
 /** Source geometry and editable settings preserved across process restarts. */

@@ -347,6 +347,22 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     }
   }
 
+  /** "Ton": whether a source has sound, its length and waveform peaks for the sound track. */
+  @ReactMethod
+  fun getSoundInfo(uriString: String, buckets: Int, promise: Promise) {
+    analysis.runAsync(promise, "SOUND_ERR") { SoundCalls.soundInfo(reactContext, uriString, buckets) }
+  }
+
+  /** "Ton": builds a WhatsApp sticker sound (Opus/m4a) from a source and the recipe; null without sound. */
+  @ReactMethod
+  fun buildStickerSound(options: ReadableMap, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.buildStickerSound(reactContext, options) }
+
+  /** "Ton": puts a built sound on a saved sticker, or removes it (null). */
+  @ReactMethod
+  fun setStickerSound(packId: String, fileName: String, soundUri: String?, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.attachStickerSound(reactContext, packId, fileName, soundUri) }
+
   @ReactMethod
   fun createAndAddSticker(options: ReadableMap, promise: Promise) {
     ExportCancel.current.reset()

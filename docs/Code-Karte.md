@@ -524,6 +524,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `nativeStyle.ts` – Converts editor settings into the flat keys WaStickerModule.kt reads.
 - `packsBridge.ts` – Sticker packs: create/edit/delete, WhatsApp, sharing, received packs.
 - `settingsBridge.ts` – Saved settings and system hooks: appearance, vibration, onboarding, Sticker-Magnet, quick tile, widgets.
+- `soundBridge.ts` – Sticker sounds (#343): look at a source's sound, build a WhatsApp sticker sound, put it on a sticker.
 
 ### `src/native/`
 
@@ -581,6 +582,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
 - `ProjectTimes.kt` – "Wieder bearbeiten" of videos: a project keeps only the trimmed part of the video ([com.frieb.wasticker.media.VideoClip]).
 - `SharedMediaFailure.kt` – Media shared, dragged or caught into the app: copies it without leaving half-written files and names, in words for the person, why it could not be opened (in…
+- `SoundCalls.kt` – Sticker sounds for JS: look at a source (waveform), build a finished sound, attach it to a saved sticker.
 - `StickerCalls.kt` – Editor and export work behind WaStickerModule: meme-text layout, previews, cut-outs, smart crop and the final sticker.
 - `StickerDragOut.kt` – Starts an Android global drag with a read-only copy of the exact sticker WebP.
 - `StickerExportCall.kt` – createAndAddSticker on the worker thread: result, "Sticker fertig" notice and the error codes JS knows.
@@ -622,6 +624,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SharedBatch.kt` – Rules for several media shared to the app at once.
 - `Slideshow.kt` – "Als Animation": several photos become one animated WebP (a flip book), which the editor then opens like a GIF (crop, text, tempo in "Trimmen").
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
+- `SoundCodec.kt` – Reads the sound of a video, recording or audio file into mono samples at [SoundMath.RATE], and writes samples as a WhatsApp sticker sound: Ogg Opus from Andr…
+- `SoundMath.kt` – Sound arithmetic for sticker sounds on mono float samples (-1..1): mixing, cutting, tempo, direction, volume, fades, loudness, noise and voice.
+- `SoundRecipe.kt` – How a sticker sound is made from its source, and the order the steps run in.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
 - `VideoClip.kt` – Copies only a time range of a video's picture track into a new MP4, without re-encoding (sound is left out, stickers have none).
