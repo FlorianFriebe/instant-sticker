@@ -47,7 +47,9 @@ auch ohne Ton nutzbar. Beim Wechsel auf eine Version mit Tonunterstützung werde
 Packs mit gültigem Ton einmal neu gemeldet. WhatsApp Business erhält bis zur
 Behebung seines Ton-Problems Packs ohne Ton; die Tondateien bleiben in Instant-Sticker.
 Ist nur WhatsApp Business installiert, erscheint beim Hinzufügen einmal pro Version
-ein Hinweis. Neue Opus-Töne mit Zeitstempel-Lücken werden stattdessen als M4A erstellt.
+ein Hinweis. Neue Sticker-Töne werden als kompatible M4A-Dateien erstellt. Bestehende Android-M4A-Töne
+werden vor der WhatsApp-Aktualisierung ohne erneute Audio-Kodierung neu verpackt.
+Das ursprüngliche Tonformat wird bei nicht unterstützten Dateien unverändert gelassen.
 
 ### Sticker mit Ton sichern und weitergeben
 

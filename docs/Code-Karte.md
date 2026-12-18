@@ -636,11 +636,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SharedBatch.kt` – Rules for several media shared to the app at once.
 - `Slideshow.kt` – "Als Animation": several photos become one animated WebP (a flip book), which the editor then opens like a GIF (crop, text, tempo in "Trimmen").
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
-- `SoundCodec.kt` – Reads the sound of a video, recording or audio file into mono samples at [SoundMath.RATE], and writes samples as a WhatsApp sticker sound: Ogg Opus from Andr…
+- `SoundCodec.kt` – Reads the sound of a video, recording or audio file into mono samples at [SoundMath.RATE], and writes samples as a WhatsApp sticker sound: AAC in a normalize…
 - `SoundMath.kt` – Sound arithmetic for sticker sounds on mono float samples (-1..1): mixing, cutting, tempo, direction, volume, fades, loudness, noise and voice.
 - `SoundPreview.kt` – Plays a built sticker sound while the editor or a pack shows the sticker ("Ton" preview).
 - `SoundRecipe.kt` – How a sticker sound is made from its source, and the order the steps run in.
 - `SoundRecorder.kt` – "Aufnahme" (#345): records the microphone (AAC, mono) into the cache while the mic button is held, at most [MAX_MS]; one recording at a time.
+- `StickerAacRemux.kt` – Repackages the Android AAC MP4 into a small conventional M4A without changing its audio samples.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
 - `VideoClip.kt` – Copies only a time range of a video's picture and original audio tracks into a new MP4, without re-encoding.
@@ -659,6 +660,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
 - `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
 - `RestorePlan.kt` – "Packs wiederherstellen" with a preview: how each pack in a backup relates to the packs on the phone, and what happens to it unless the person chooses otherw…
+- `StickerAacRepair.kt` – Repairs existing Android-generated sound containers without decoding or losing audio.
 - `StickerDuplicates.kt` – Groups byte-identical sticker files using their size and SHA-256 digest.
 - `StickerPackSounds.kt` – Sticker sounds in the pack store: put a sound next to a sticker, take it away, and tell the ContentProvider which sounds WhatsApp may get (only ones that pas…
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).

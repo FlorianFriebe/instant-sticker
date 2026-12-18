@@ -9,14 +9,13 @@ import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
 import android.os.Build
-import androidx.annotation.RequiresApi
 import com.frieb.wasticker.packs.StickerSoundRules
 import java.io.File
 import java.nio.ByteOrder
 
 /**
  * Reads the sound of a video, recording or audio file into mono samples at [SoundMath.RATE],
- * and writes samples as a WhatsApp sticker sound: Ogg Opus from Android 10, else AAC in .m4a.
+ * and writes samples as a WhatsApp sticker sound: AAC in a normalized .m4a container.
  */
 object SoundCodec {
   private const val TIMEOUT_US = 10_000L
@@ -148,42 +147,29 @@ object SoundCodec {
     workDir: File,
   ): Encoded {
     val durationMs = SoundMath.durationMs(samples.size, SoundMath.RATE)
-    val pcm = SoundMath.toPcm16(samples)
+    var pcm = SoundMath.toPcm16(samples)
     var lastReason = "Unbekannt"
-    var tryOpus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     for (bitrate in SoundMath.bitratesFor(durationMs, StickerSoundRules.MAX_BYTES)) {
-      if (tryOpus) {
-        val opus = runCatching { encodeOpus(pcm, bitrate, workDir) }.getOrNull()
-        if (opus != null) {
-          when (val check = StickerSoundRules.check("probe.opus", opus.bytes)) {
-            is StickerSoundRules.Check.Ok -> return opus.copy(durationMs = check.durationMs)
-            is StickerSoundRules.Check.Bad -> {
-              lastReason = check.reason
-              if (check.reason != StickerSoundRules.OPUS_TIMESTAMP_GAP) continue
+      // The Samsung Android muxer creates AAC files WhatsApp may reject even when they decode.
+      // Prefer the conventional M4A layout proven to work on the affected device.
+      for (attempt in 0..1) {
+        val aac = encodeAac(pcm, bitrate, workDir)
+        val normalized = StickerAacRemux.normalize(aac.bytes) ?: error("Ton-Container konnte nicht erstellt werden")
+        when (val check = StickerSoundRules.check("probe.m4a", normalized)) {
+          is StickerSoundRules.Check.Ok -> return Encoded(normalized, "m4a", check.durationMs)
+          is StickerSoundRules.Check.Bad -> {
+            lastReason = check.reason
+            if (attempt == 0 && check.reason == "Zu lang" && pcm.size > 2048) {
+              // Reserve two AAC frames for encoder delay/padding at the 10-second limit.
+              pcm = pcm.copyOf(pcm.size - 2048)
+            } else {
+              break
             }
           }
         }
-        tryOpus = false
-      }
-      val encoded = encodeAac(pcm, bitrate, workDir)
-      when (val check = StickerSoundRules.check("probe.m4a", encoded.bytes)) {
-        is StickerSoundRules.Check.Ok -> return encoded.copy(durationMs = check.durationMs)
-        is StickerSoundRules.Check.Bad -> lastReason = check.reason
       }
     }
     throw IllegalStateException("Ton passt nicht zu WhatsApp: $lastReason")
-  }
-
-  @RequiresApi(Build.VERSION_CODES.Q)
-  private fun encodeOpus(
-    pcm: ShortArray,
-    bitrate: Int,
-    workDir: File,
-  ): Encoded {
-    val format = MediaFormat.createAudioFormat(MediaFormat.MIMETYPE_AUDIO_OPUS, SoundMath.RATE, 1)
-    format.setInteger(MediaFormat.KEY_BIT_RATE, bitrate)
-    val bytes = encode(pcm, format, workDir, "opus", MediaMuxer.OutputFormat.MUXER_OUTPUT_OGG)
-    return Encoded(bytes, "opus", SoundMath.durationMs(pcm.size, SoundMath.RATE))
   }
 
   /** AAC-LC for the normal MP4 export, not constrained by WhatsApp's Opus preference. */
