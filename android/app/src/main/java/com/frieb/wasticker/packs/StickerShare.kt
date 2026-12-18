@@ -212,6 +212,9 @@ object StickerShare {
         animated = from.animated,
         emojis = entry.emojis,
         preferredPackId = toPackId,
+        sourceSound = StickerPackStore.packDir(context, fromPackId).let { dir ->
+          servableSoundName(context, dir, entry.soundFile).ifEmpty { null }?.let { File(dir, it) }
+        },
         stageCompanion = { packId, name ->
           StickerProjectStore.copyForSticker(context, fromPackId, fileName, packId, name)
         }

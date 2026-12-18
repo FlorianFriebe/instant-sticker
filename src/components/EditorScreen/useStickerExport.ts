@@ -159,8 +159,8 @@ export function useStickerExport({
         opts.targetId ??
         selectedPackId ??
         packs.find((p) => p.animated === isAnimated)?.identifier;
-      // A sound that cannot be made leaves the sticker without sound, it still saves.
-      const soundUri = (await soundForSave?.().catch(() => null)) ?? undefined;
+      // Do not replace a saved sticker with a silent one if making its selected sound fails.
+      const soundUri = (await soundForSave?.()) ?? undefined;
       const res = await WaStickerBridge.createAndAddSticker({
         uri: media.uri,
         kind: media.kind,

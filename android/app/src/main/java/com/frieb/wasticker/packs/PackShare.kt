@@ -40,7 +40,13 @@ object PackShare {
     val manifest = PackArchive.Manifest(
       name = pack.name,
       animated = pack.animated,
-      stickers = stickers.map { PackArchive.Entry(it.fileName, if (withExtras) it.emojis else emptyList()) },
+      stickers = stickers.map {
+        PackArchive.Entry(
+          it.fileName,
+          if (withExtras) it.emojis else emptyList(),
+          servableSoundName(context, srcDir, it.soundFile).ifEmpty { null },
+        )
+      },
       tray = tray?.let { "tray.png" }
     )
     PackArchive.write(out, manifest) { name ->

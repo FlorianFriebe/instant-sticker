@@ -27,6 +27,14 @@ internal object ProjectTimes {
     val start = style.optLong("trimStartMs", -1)
     val end = style.optLong("trimEndMs", -1)
     if (duration <= 0 || start < 0 || end <= start) return null
+    val sound = project.optJSONObject("sound")
+    val placement = sound?.optJSONObject("placement")
+    // A shifted original sound can require media outside the image's trim. Preserve the full source.
+    val sourceNeedsFullVideo = sound?.optString("source") != "original" ||
+      placement?.optBoolean("linked") != true ||
+      placement?.optLong("shiftMs") != 0L ||
+      project.optJSONObject("settings")?.has("stillFrameMs") == true
+    if (sound != null && sound.optString("source") != "off" && sourceNeedsFullVideo) return null
     // Every media entry must be this video, or a shift would move a different file's times.
     var other = false
     visitMedia(project) { if (it.optString("uri") != uri) other = true }
@@ -54,6 +62,10 @@ internal object ProjectTimes {
     }
     if (settings.has("stillFrameMs") && !settings.isNull("stillFrameMs")) {
       settings.put("stillFrameMs", (settings.optLong("stillFrameMs") - offsetMs).coerceIn(0, durationMs))
+    }
+    project.optJSONObject("sound")?.optJSONObject("placement")?.let { placement ->
+      placement.put("fromMs", (placement.optLong("fromMs") - offsetMs).coerceIn(0, durationMs))
+      placement.put("toMs", (placement.optLong("toMs") - offsetMs).coerceIn(0, durationMs))
     }
     val factors = style.optJSONArray("frameFactors") ?: return
     for (i in 0 until factors.length()) {

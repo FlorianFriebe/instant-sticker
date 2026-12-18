@@ -42,7 +42,8 @@ object PackBackup {
   internal const val MAX_PROJECT_JSON_BYTES = 4L * 1024L * 1024L
 
   /** One pack file: 30 stickers of up to 1 MB plus tray and manifest. */
-  private const val MAX_PACK_BYTES = (PackArchive.MAX_STICKERS + 2) * PackArchive.MAX_FILE_BYTES
+  private const val MAX_PACK_BYTES = (PackArchive.MAX_STICKERS + 2) * PackArchive.MAX_FILE_BYTES +
+    PackArchive.MAX_STICKERS * StickerSoundRules.MAX_BYTES
   private const val MAX_INDEX_BYTES = 64_000
   private const val MAX_CHECKSUM_BYTES = 4_000_000
 
@@ -124,7 +125,7 @@ object PackBackup {
       var entry = zip.nextEntry
       var count = 0
       while (entry != null) {
-        if (!entry.name.startsWith(PROJECTS) && ++count > MAX_PACKS + PackArchive.MAX_STICKERS + 10) {
+        if (!entry.name.startsWith(PROJECTS) && ++count > MAX_PACKS + PackArchive.MAX_STICKERS * 2 + 10) {
           throw InvalidBackupException("Sicherung enthält zu viele Dateien.")
         }
         if (!entry.isDirectory) {

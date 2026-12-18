@@ -121,15 +121,11 @@ internal object StickerCalls {
             StickerProjectStore.stageForExport(context, packId, fileName, it, editorDraftId)
           }
         },
-        beforeWrite = cancel::check
+        beforeWrite = cancel::check,
+        sourceSound = options.optString("soundUri")?.let { SoundCalls.builtSoundFile(context, it) }
       )
     } finally {
       if (!encoded.previewBitmap.isRecycled) encoded.previewBitmap.recycle()
-    }
-
-    // "Ton": a sound built with buildStickerSound goes with the sticker; a failure keeps the sticker.
-    options.optString("soundUri")?.let {
-      SoundCalls.attachStickerSound(context, outcome.pack.identifier, outcome.entry.fileName, it)
     }
 
     if (editorDraftId != null) {

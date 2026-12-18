@@ -26,6 +26,8 @@ fun StickerPackStore.addEncodedSticker(
   stageCompanion: (packId: String, fileName: String) -> (() -> Unit)? = { _, _ -> null },
   /** Last cancellation check, after taking the index lock and before making changes. */
   beforeWrite: () -> Unit = {},
+  /** Optional validated sound copied in the same transaction as the sticker. */
+  sourceSound: File? = null,
 ): AddedStickerOutcome = synchronized(this) {
   beforeWrite()
   val packs = loadPacks(context)
@@ -76,10 +78,14 @@ fun StickerPackStore.addEncodedSticker(
   var obsolete: File? = null
   var obsoleteSound: File? = null
   var discardCompanion: (() -> Unit)? = null
+  var newSound: String? = null
   val newEntry: StickerEntry
   try {
     stickerFile.writeBytes(stickerBytes)
     discardCompanion = stageCompanion(targetPack.identifier, fileName)
+    newSound = sourceSound?.let {
+      requireNotNull(copyStickerSound(it.parentFile!!, it.name, dir, fileName)) { "Ton-Datei ungültig oder fehlt." }
+    }
 
     val cleanEmojis = emojis.filter { it.isNotBlank() }.take(3).ifEmpty { listOf("😂") }
     newEntry = StickerEntry(
@@ -87,7 +93,8 @@ fun StickerPackStore.addEncodedSticker(
       emojis = cleanEmojis,
       isPlaceholder = false,
       sizeBytes = stickerBytes.size.toLong(),
-      createdAt = now
+      createdAt = now,
+      soundFile = newSound,
     )
 
     val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }
@@ -123,6 +130,7 @@ fun StickerPackStore.addEncodedSticker(
     savePacks(context, packs)
   } catch (e: Throwable) {
     stickerFile.delete()
+    newSound?.let { File(dir, it).delete() }
     discardCompanion?.invoke()
     throw e
   }
@@ -217,7 +225,6 @@ fun StickerPackStore.deleteSticker(
       savePacks(context, packs)
     }
     file.delete()
-    // The trash keeps the picture only; restoring with sound comes with #352.
     removed.soundFile?.let { File(dir, it).delete() }
     notifyProviderChanged(context, pack.identifier)
   }

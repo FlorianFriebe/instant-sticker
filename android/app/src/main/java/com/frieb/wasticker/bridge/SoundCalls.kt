@@ -195,6 +195,15 @@ internal object SoundCalls {
       restored
     }
 
+  /** Validates a staged or built sound before the pack transaction starts. */
+  fun builtSoundFile(context: Context, uri: String): File {
+    val path = requireNotNull(Uri.parse(uri).path) { "Ton-Datei fehlt." }
+    val file = File(path).canonicalFile
+    require(file.parentFile == workDir(context).canonicalFile) { "Ungültige Ton-Datei." }
+    require(SoundCheckCache.check(file) is StickerSoundRules.Check.Ok) { "Ton-Datei ungültig oder fehlt." }
+    return file
+  }
+
   /**
    * Puts a built sound ([soundUri], a file from [buildStickerSound]) on a saved sticker, or removes it
    * (null). Returns false when the sound could not be added; the sticker itself stays as it is.
@@ -210,10 +219,7 @@ internal object SoundCalls {
       return true
     }
     return try {
-      val path = Uri.parse(soundUri).path ?: return false
-      val file = File(path)
-      // Only sounds this app built; never another file the uri might point at.
-      if (!file.canonicalPath.startsWith(workDir(context).canonicalPath + File.separator)) return false
+      val file = builtSoundFile(context, soundUri)
       val extension = file.extension.lowercase()
       StickerPackStore.setStickerSound(context, packId, fileName, file.readBytes(), extension)
       true

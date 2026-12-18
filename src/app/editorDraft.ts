@@ -1,6 +1,6 @@
 /** Serializes native editor checkpoint operations and validates the stored envelope. */
 import { WaStickerBridge } from '../native/waSticker';
-import type { EditorDraft } from '../types';
+import type { EditorDraft, EditorSoundDraft } from '../types';
 
 let pending: Promise<void> = Promise.resolve();
 
@@ -24,6 +24,20 @@ function isMedia(value: unknown): boolean {
     typeof media.height === 'number' && ['static', 'gif', 'video'].includes(String(media.kind)));
 }
 
+function isSoundDraft(value: unknown): value is EditorSoundDraft {
+  const sound = object(value);
+  const placement = object(sound?.placement);
+  const extras = object(sound?.extras);
+  const finite = (n: unknown) => typeof n === 'number' && Number.isFinite(n);
+  return Boolean(sound && ['off', 'original', 'file', 'recording'].includes(String(sound.source)) &&
+    (sound.uri === null || typeof sound.uri === 'string') &&
+    (sound.baked === undefined || typeof sound.baked === 'boolean') &&
+    finite(sound.volume) && placement && typeof placement.linked === 'boolean' &&
+    finite(placement.shiftMs) && finite(placement.fromMs) && finite(placement.toMs) &&
+    extras && finite(extras.fadeInMs) && finite(extras.fadeOutMs) && finite(extras.pitch) &&
+    typeof extras.normalize === 'boolean' && typeof extras.denoise === 'boolean');
+}
+
 export function parseEditorDraft(raw: string): EditorDraft {
   const value: unknown = JSON.parse(raw);
   const draft = object(value);
@@ -37,5 +51,8 @@ export function parseEditorDraft(raw: string): EditorDraft {
     !object(style.crop) || !object(style.look) || !Array.isArray(style.texts) || !Array.isArray(style.strokes)) {
     throw new Error('Die gespeicherte Bearbeitung ist unvollständig.');
   }
-  return value as EditorDraft;
+  const parsed = value as EditorDraft;
+  // A corrupt optional sound setting must not prevent the original picture project from opening.
+  if (parsed.sound !== undefined && !isSoundDraft(parsed.sound)) delete parsed.sound;
+  return parsed;
 }

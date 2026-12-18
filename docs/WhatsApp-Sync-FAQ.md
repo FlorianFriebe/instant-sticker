@@ -44,3 +44,10 @@ lässt sich auf dieselbe Weise öffnen.
 WhatsApp unterstützt Sticker-Töne ab Android-Version 2.26.48.10. Bei älteren Versionen
 zeigt Instant-Sticker einmal pro WhatsApp-Version einen Hinweis an. Der Sticker bleibt
 auch ohne Ton nutzbar.
+
+### Sticker mit Ton sichern und weitergeben
+
+Pack-Dateien, Sicherungen und Drive-Sync enthalten auch die Tondateien. Ältere Sicherungen
+ohne Ton können weiterhin eingelesen werden. Beim Kopieren und Wiederherstellen wird
+der Ton übernommen. Neu gespeicherte Editor-Projekte behalten zusätzlich die Tonquelle
+und die gewählten Einstellungen.
