@@ -13,7 +13,10 @@ object StickerSoundRules {
   /** First WhatsApp version (Android) that plays sticker sounds; older ones ignore them. */
   const val MIN_WHATSAPP_VERSION = "2.26.48.10"
 
-  private const val OPUS_RATE = 48_000L
+  const val BUSINESS_PACKAGE = "com.whatsapp.w4b"
+  const val WHATSAPP_PACKAGE = "com.whatsapp"
+  val MIN_BUSINESS_VERSION: String? = null
+  const val OPUS_TIMESTAMP_GAP = "Lücke in den Zeitstempeln"
 
   /** Why a sound is refused, or [Ok] with its length. */
   sealed class Check {
@@ -54,7 +57,10 @@ object StickerSoundRules {
     if (bytes.size > MAX_BYTES) return Check.Bad("Zu groß")
     val durationMs =
       if (name.lowercase().endsWith(".opus")) {
-        opusDurationMs(bytes) ?: return Check.Bad("Kein Ogg Opus")
+        when (val info = OggOpusTimeline.check(bytes)) {
+          is Check.Ok -> info.durationMs
+          is Check.Bad -> return info
+        }
       } else {
         val info = mp4Info(bytes) ?: return Check.Bad("Kein MP4-Ton")
         if (info.hasEditList) return Check.Bad("Edit-Liste")
@@ -66,9 +72,18 @@ object StickerSoundRules {
   }
 
   /** True when [versionName] (e.g. "2.26.50.3") is at least [MIN_WHATSAPP_VERSION]; false when unknown. */
-  fun supportsStickerSounds(versionName: String?): Boolean {
-    val have = versionParts(versionName ?: return false) ?: return false
-    val need = versionParts(MIN_WHATSAPP_VERSION)!!
+  fun supportsStickerSounds(versionName: String?): Boolean =
+    atLeast(versionName, MIN_WHATSAPP_VERSION)
+
+  fun soundsAllowedFor(callerPackage: String?, callerVersion: String?): Boolean =
+    callerPackage != BUSINESS_PACKAGE || atLeast(callerVersion, MIN_BUSINESS_VERSION)
+
+  fun crossedSoundSupport(old: String?, new: String?): Boolean =
+    old != null && versionParts(old) != null && !supportsStickerSounds(old) && supportsStickerSounds(new)
+
+  private fun atLeast(version: String?, minimum: String?): Boolean {
+    val have = versionParts(version ?: return false) ?: return false
+    val need = versionParts(minimum ?: return false) ?: return false
     for (i in 0 until maxOf(have.size, need.size)) {
       val a = have.getOrElse(i) { 0 }
       val b = need.getOrElse(i) { 0 }
@@ -83,31 +98,8 @@ object StickerSoundRules {
     return parts.map { it.toIntOrNull() ?: 0 }
   }
 
-  /**
-   * Length of an Ogg Opus stream: last page's granule position minus the pre-skip, at 48 kHz.
-   * Null when the first page is no Ogg page or does not carry an OpusHead.
-   */
-  internal fun opusDurationMs(bytes: ByteArray): Long? {
-    if (!startsWith(bytes, 0, "OggS")) return null
-    val headAt = indexOf(bytes, "OpusHead", 0, minOf(bytes.size, 200))
-    if (headAt < 0 || headAt + 12 > bytes.size) return null
-    val preSkip = le(bytes, headAt + 10, 2)
-    var granule = -1L
-    var at = 0
-    while (at < bytes.size) {
-      if (at + 27 > bytes.size || !startsWith(bytes, at, "OggS")) return null
-      val g = le(bytes, at + 6, 8)
-      val segments = bytes[at + 26].toInt() and 0xFF
-      if (at + 27 + segments > bytes.size) return null
-      var body = 0
-      for (i in 0 until segments) body += bytes[at + 27 + i].toInt() and 0xFF
-      if (at + 27 + segments + body > bytes.size) return null
-      if (g >= 0) granule = maxOf(granule, g)
-      at += 27 + segments + body
-    }
-    if (granule < 0) return null
-    return (granule - preSkip).coerceAtLeast(0L) * 1000L / OPUS_RATE
-  }
+  internal fun opusDurationMs(bytes: ByteArray): Long? =
+    (OggOpusTimeline.check(bytes) as? Check.Ok)?.durationMs
 
   /** What an MP4 file says about itself: movie length and whether any track has an edit list. */
   internal data class Mp4Info(
@@ -180,26 +172,6 @@ object StickerSoundRules {
     if (at < 0 || at + tag.length > bytes.size) return false
     for (i in tag.indices) if (bytes[at + i] != tag[i].code.toByte()) return false
     return true
-  }
-
-  private fun indexOf(
-    bytes: ByteArray,
-    tag: String,
-    from: Int,
-    to: Int,
-  ): Int {
-    for (i in from..to - tag.length) if (startsWith(bytes, i, tag)) return i
-    return -1
-  }
-
-  private fun le(
-    bytes: ByteArray,
-    at: Int,
-    len: Int,
-  ): Long {
-    var v = 0L
-    for (i in len - 1 downTo 0) v = (v shl 8) or (bytes[at + i].toLong() and 0xFF)
-    return v
   }
 
   private fun be(

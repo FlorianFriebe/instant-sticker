@@ -43,7 +43,11 @@ lässt sich auf dieselbe Weise öffnen.
 
 WhatsApp unterstützt Sticker-Töne ab Android-Version 2.26.48.10. Bei älteren Versionen
 zeigt Instant-Sticker einmal pro WhatsApp-Version einen Hinweis an. Der Sticker bleibt
-auch ohne Ton nutzbar.
+auch ohne Ton nutzbar. Beim Wechsel auf eine Version mit Tonunterstützung werden
+Packs mit gültigem Ton einmal neu gemeldet. WhatsApp Business erhält bis zur
+Behebung seines Ton-Problems Packs ohne Ton; die Tondateien bleiben in Instant-Sticker.
+Ist nur WhatsApp Business installiert, erscheint beim Hinzufügen einmal pro Version
+ein Hinweis. Neue Opus-Töne mit Zeitstempel-Lücken werden stattdessen als M4A erstellt.
 
 ### Sticker mit Ton sichern und weitergeben
 

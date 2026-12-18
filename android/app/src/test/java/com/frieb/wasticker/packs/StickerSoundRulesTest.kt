@@ -20,9 +20,10 @@ class StickerSoundRulesTest {
   private fun oggPage(
     granule: Long,
     body: ByteArray,
+    flags: Int = 0,
   ): ByteArray {
     require(body.size < 255)
-    return "OggS".toByteArray() + byteArrayOf(0, 0) + le(granule, 8) + ByteArray(12) +
+    return "OggS".toByteArray() + byteArrayOf(0, flags.toByte()) + le(granule, 8) + ByteArray(12) +
       byteArrayOf(1, body.size.toByte()) + body
   }
 
@@ -35,14 +36,66 @@ class StickerSoundRulesTest {
     val head = "OpusHead".toByteArray() + byteArrayOf(1, 1) + le(preSkip.toLong(), 2) + le(48_000, 4) + ByteArray(3)
     val tags = "OpusTags".toByteArray() + ByteArray(8)
     val samples = preSkip + (seconds * 48_000).toLong()
-    var out = oggPage(0, head) + oggPage(0, tags)
+    val out = java.io.ByteArrayOutputStream()
+    out.write(oggPage(0, head, flags = 2))
+    out.write(oggPage(0, tags))
     var left = padding
     while (left > 0) {
       val n = minOf(left, 200)
-      out += oggPage(-1, ByteArray(n))
+      out.write(oggPage(-1, ByteArray(n)))
       left -= n
     }
-    return out + oggPage(samples, ByteArray(10))
+    // One 20 ms packet per page. The final granule trims the encoder padding.
+    var position = 0L
+    while (position < samples) {
+      position += 960
+      val last = position >= samples
+      out.write(oggPage(minOf(position, samples), byteArrayOf(0xF8.toByte(), 0, 0), if (last) 4 else 0))
+    }
+    return out.toByteArray()
+  }
+
+  private fun timeline(secondGranule: Long, finalGranule: Long = 2880): ByteArray =
+    oggPage(0, "OpusHead".toByteArray() + byteArrayOf(1, 1) + ByteArray(9), flags = 2) +
+      oggPage(0, "OpusTags".toByteArray() + ByteArray(8)) +
+      oggPage(960, byteArrayOf(0xF8.toByte(), 0)) +
+      oggPage(secondGranule, byteArrayOf(0xF8.toByte(), 0)) +
+      oggPage(finalGranule, byteArrayOf(0xF8.toByte(), 0), flags = 4)
+
+  @Test
+  fun validatesPageGranulesAndAllowsEndTrim() {
+    assertEquals(StickerSoundRules.Check.Ok(60), StickerSoundRules.check("a.opus", timeline(1920)))
+    assertEquals(
+      StickerSoundRules.Check.Bad(StickerSoundRules.OPUS_TIMESTAMP_GAP),
+      StickerSoundRules.check("a.opus", timeline(1920 + 1008))
+    )
+    assertEquals(StickerSoundRules.Check.Ok(50), StickerSoundRules.check("a.opus", timeline(1920, 2400)))
+    assertEquals(
+      StickerSoundRules.Check.Bad(StickerSoundRules.OPUS_TIMESTAMP_GAP),
+      StickerSoundRules.check("a.opus", timeline(1920, 2881))
+    )
+  }
+
+  @Test
+  fun countsOpusFramesFromAllTocModes() {
+    assertEquals(480, OggOpusTimeline.packetSamples(byteArrayOf(0)) ?: -1)
+    assertEquals(5760, OggOpusTimeline.packetSamples(byteArrayOf(25)) ?: -1)
+    assertEquals(120, OggOpusTimeline.packetSamples(byteArrayOf(0x80.toByte())) ?: -1)
+    assertEquals(1920, OggOpusTimeline.packetSamples(byteArrayOf(0xFA.toByte())) ?: -1)
+    assertEquals(2880, OggOpusTimeline.packetSamples(byteArrayOf(0xFB.toByte(), 3)) ?: -1)
+    assertNull(OggOpusTimeline.packetSamples(byteArrayOf(0xFB.toByte(), 7)))
+  }
+
+  @Test
+  fun identifiesBusinessAndSoundSupportUpgrade() {
+    assertFalse(StickerSoundRules.soundsAllowedFor("com.whatsapp.w4b", "2.26.48.77"))
+    assertTrue(StickerSoundRules.soundsAllowedFor("com.whatsapp", "2.26.40"))
+    assertTrue(StickerSoundRules.soundsAllowedFor(null, null))
+    assertTrue(StickerSoundRules.soundsAllowedFor("other", null))
+    assertTrue(StickerSoundRules.crossedSoundSupport("2.26.40", "2.26.48.10"))
+    assertFalse(StickerSoundRules.crossedSoundSupport("2.26.48.10", "2.26.50"))
+    assertFalse(StickerSoundRules.crossedSoundSupport(null, "2.26.50"))
+    assertFalse(StickerSoundRules.crossedSoundSupport("2.26.50", null))
   }
 
   private fun box(

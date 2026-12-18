@@ -31,6 +31,7 @@ import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerShare
 import com.frieb.wasticker.packs.StickerSoundWarning
+import com.frieb.wasticker.packs.WhatsAppSoundUpdate
 import com.frieb.wasticker.packs.deleteSticker
 import com.frieb.wasticker.packs.reorderStickers
 import com.frieb.wasticker.packs.setStickerEmojis
@@ -643,8 +644,15 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun isWhatsAppInstalled(promise: Promise) = promise.resolve(SystemCalls.isWhatsAppInstalled(reactContext))
 
   @ReactMethod
-  fun claimStickerSoundWarning(packId: String, promise: Promise) =
-    async(promise, "SOUND_WARNING_ERR") { StickerSoundWarning.claim(reactContext, packId) }
+  fun refreshWhatsAppSoundSupport(promise: Promise) =
+    async(promise, "SOUND_UPDATE_ERR") {
+      WhatsAppSoundUpdate.refresh(reactContext)
+      null
+    }
+
+  @ReactMethod
+  fun claimStickerSoundWarning(packId: String, activating: Boolean, promise: Promise) =
+    async(promise, "SOUND_WARNING_ERR") { StickerSoundWarning.claim(reactContext, packId, activating) }
 
   @ReactMethod
   fun openWhatsApp(promise: Promise) = promise.resolve(SystemCalls.openWhatsApp(reactContext))

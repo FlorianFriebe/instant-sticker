@@ -46,6 +46,7 @@ export function useAppBootstrap({
       WaStickerBridge.isOnboardingDone()
         .then((done) => mounted && setShowOnboarding(!done))
         .catch(() => mounted && setShowOnboarding(false));
+      await WaStickerBridge.refreshWhatsAppSoundSupport().catch((e) => logHandledError('WhatsApp-Ton aktualisieren', e));
       await Promise.all([refreshPacks(), refreshInboxAndSettings()]);
       try {
         const shared = await WaStickerBridge.getInitialSharedMedia();

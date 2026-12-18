@@ -150,19 +150,23 @@ object SoundCodec {
     val durationMs = SoundMath.durationMs(samples.size, SoundMath.RATE)
     val pcm = SoundMath.toPcm16(samples)
     var lastReason = "Unbekannt"
+    var tryOpus = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     for (bitrate in SoundMath.bitratesFor(durationMs, StickerSoundRules.MAX_BYTES)) {
-      val encoded =
-        (
-          if (Build.VERSION.SDK_INT >=
-            Build.VERSION_CODES.Q
-          ) {
-            runCatching { encodeOpus(pcm, bitrate, workDir) }.getOrNull()
-          } else {
-            null
+      if (tryOpus) {
+        val opus = runCatching { encodeOpus(pcm, bitrate, workDir) }.getOrNull()
+        if (opus != null) {
+          when (val check = StickerSoundRules.check("probe.opus", opus.bytes)) {
+            is StickerSoundRules.Check.Ok -> return opus.copy(durationMs = check.durationMs)
+            is StickerSoundRules.Check.Bad -> {
+              lastReason = check.reason
+              if (check.reason != StickerSoundRules.OPUS_TIMESTAMP_GAP) continue
+            }
           }
-          )
-          ?: encodeAac(pcm, bitrate, workDir)
-      when (val check = StickerSoundRules.check("probe.${encoded.extension}", encoded.bytes)) {
+        }
+        tryOpus = false
+      }
+      val encoded = encodeAac(pcm, bitrate, workDir)
+      when (val check = StickerSoundRules.check("probe.m4a", encoded.bytes)) {
         is StickerSoundRules.Check.Ok -> return encoded.copy(durationMs = check.durationMs)
         is StickerSoundRules.Check.Bad -> lastReason = check.reason
       }

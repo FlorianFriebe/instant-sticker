@@ -651,6 +651,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `BackupSettings.kt` – The settings a backup carries next to the packs ("Mein Stil", colour slots, "Dein Name", Sticker-Magnet rules, appearance …).
 - `IncomingPack.kt` – "Pack empfangen": a received pack file, validated and unpacked into the cache until the user decides.
+- `OggOpusTimeline.kt` – Checks Ogg Opus page granules against the decoded sample counts of completed packets.
 - `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest, sticker WebPs, optional sounds and the tray icon.
 - `PackBackup.kt` – "Alle Packs sichern": one ZIP that holds every pack as its own pack file ([PackArchive]) plus a small index.
 - `PackIndexJson.kt` – The JSON format of packs_index.json (all packs and their sticker entries).
@@ -669,6 +670,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerVideoShare.kt` – Turns a sticker and its validated sound into a normal 512×512 H.264/AAC video.
 - `TelegramImport.kt` – "In Telegram übernehmen": Telegram's sticker import (core.telegram.org/import-stickers).
 - `TrashEntry.kt` – "Mülleimer": one deleted pack or sticker as stored in its trash folder (entry.json).
+- `WhatsAppSoundUpdate.kt` – Refreshes sound packs once when the installed consumer WhatsApp gains sound support.
 - `WhatsAppStickerRules.kt` – WhatsApp's limits for one sticker and a pack's tray icon, read from the file bytes alone.
 - `WhatsAppWhitelistCheck.kt` – Asks WhatsApp (and WhatsApp Business) whether a pack is already added.
 

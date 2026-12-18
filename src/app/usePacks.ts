@@ -68,7 +68,7 @@ export function usePacks() {
       const pack = list?.find((p) => p.identifier === packId);
       if (added && pack) {
         markPackSynced(pack);
-        await warnAboutStickerSound(packId);
+        await warnAboutStickerSound(packId, true);
       }
       return added;
     } catch (err: unknown) {

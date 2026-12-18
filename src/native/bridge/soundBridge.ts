@@ -66,10 +66,14 @@ export const soundBridge = {
     await NativeWaSticker.cancelSoundRecording();
   },
 
+  async refreshWhatsAppSoundSupport(): Promise<void> {
+    await NativeWaSticker?.refreshWhatsAppSoundSupport();
+  },
+
   /** Returns the app package for an unshown warning, or null. */
-  async claimStickerSoundWarning(packId: string): Promise<string | null> {
+  async claimStickerSoundWarning(packId: string, activating: boolean): Promise<string | null> {
     if (!NativeWaSticker) return null;
-    return NativeWaSticker.claimStickerSoundWarning(packId);
+    return NativeWaSticker.claimStickerSoundWarning(packId, activating);
   },
 
   async stickerSound(packId: string, fileName: string) {
