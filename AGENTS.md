@@ -195,6 +195,11 @@ Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
   (nächste `id`, 1 bis 3 kurze deutsche Stichpunkte, je max. 80 Zeichen, ohne Fachbegriffe). Die App zeigt
   nach einem Update einmal alle neuen Einträge. Rein interne PRs (CI, Refactoring, Tests) bekommen keinen.
 
+## UI und UX mit mehreren KI-Anbietern
+
+Für Produktentscheidungen und UI-Feinschliff in T3 stehen Rollen, kurze Übergaben und der erste Prüfweg im
+[UI-/UX-Arbeitsablauf](docs/design/Arbeitsablauf-UI-UX.md). Bestehende Funktionen bleiben erreichbar.
+
 ## Expo-APIs
 Expo ändert APIs mit jeder SDK-Version. Vor Code, der Expo-/RN-APIs nutzt, die passende Doku lesen:
 `https://docs.expo.dev/versions/v58.0.0/` und `https://docs.expo.dev/llms.txt`. Nicht aus dem Gedächtnis antworten.
