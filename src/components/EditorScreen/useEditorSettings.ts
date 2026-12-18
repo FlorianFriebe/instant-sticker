@@ -28,7 +28,6 @@ import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
 import { hexWithAlpha } from './color/colorMath';
 import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
-import type { TrimTab } from './trim/TrimTools';
 import type { TrimEdge } from './trim/TrimStrip';
 import { useFrameEdits } from './trim/useFrameEdits';
 import { useCornerRounding } from './crop/useCornerRounding';
@@ -105,7 +104,6 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const frameEdits = useFrameEdits(restoredStyle);
   const [stillFrameMs, setStillFrameMs] = useState<number | undefined>(restored?.stillFrameMs);
   /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
-  const [trimTab, setTrimTab] = useState<TrimTab>('speed');
   const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
   const [scrubMs, setScrubMs] = useState<number | null>(null);
   /** Playhead stopped by the user (pause or dragged); null while playing. */
@@ -478,8 +476,6 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     setReverse,
     frameEdits,
     stillFrameMs,
-    trimTab,
-    setTrimTab,
     trimFine,
     setTrimFine,
     scrubMs,

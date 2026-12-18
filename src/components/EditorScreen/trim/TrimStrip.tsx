@@ -19,7 +19,6 @@ import {
 import { FrameHead, TrimTimeBubble } from './TrimReadout';
 import { CutButtons } from './CutButtons';
 import { Grip, PlayheadZoom, RangeFrames, StepButton, ZoomedFrames } from './StripFrames';
-import { FrameTimeline, type FrameSelection } from './FramesPanel';
 import { useBackGestureGuard } from './useBackGestureGuard';
 
 export type TrimEdge = Edge;
@@ -27,7 +26,6 @@ export type TrimEdge = Edge;
 interface TrimStripProps {
   durationMs: number;
   height: number;
-  frameSelection?: FrameSelection;
   startMs: number;
   endMs: number;
   playheadMs: number;
@@ -44,6 +42,8 @@ interface TrimStripProps {
   onPark: (ms: number) => void;
   /** "Anfang" / "Ende" at the stopped playhead. */
   onCut: (edge: Edge) => void;
+  /** Sound track in the lower part of the strip (#344). */
+  lane?: { height: number; linked: boolean; node?: React.ReactNode };
 }
 
 const MOVE_SLOP = 6;
@@ -58,7 +58,6 @@ const LONG_PRESS_MS = 350;
 export function TrimStrip({
   durationMs,
   height,
-  frameSelection,
   startMs,
   endMs,
   playheadMs,
@@ -70,6 +69,7 @@ export function TrimStrip({
   parkedMs,
   onPark,
   onCut,
+  lane,
 }: TrimStripProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
@@ -275,18 +275,11 @@ export function TrimStrip({
   } else if (width > 0) {
     content = <RangeFrames thumbnails={thumbnails} width={width} durationMs={dur}
       startMs={startMs} endMs={endMs} playheadMs={dragMs ?? parkedMs ?? playheadMs}
-      stopped={dragMs !== null || parkedMs !== null} held={held} />;
+      stopped={dragMs !== null || parkedMs !== null} held={held} lane={lane} />;
   }
 
   const stripHeight = fine || playFine ? height - TrimLayout.readoutHeight - Space.xxs : height;
-  const startX = handleX(startMs);
-  const endX = handleX(endMs);
-  const innerWidth = endX - startX - HANDLE;
-  const frameWindow = innerWidth >= TrimLayout.frameWidth
-    ? { left: startX + HANDLE / 2, width: innerWidth }
-    : { left: 0, width };
-  const showFrames = frameSelection && !fine && !playFine && held === null && width > 0;
-  const showCut = canTrim && !frameSelection && !fine && held === null && dragMs === null && parkedMs !== null && width > 0;
+  const showCut = canTrim && !fine && held === null && dragMs === null && parkedMs !== null && width > 0;
 
   return (
     <View style={styles.stack}>
@@ -316,11 +309,6 @@ export function TrimStrip({
           >
             {content}
           </View>
-          {showFrames ? (
-            <View style={[styles.frameWindow, frameWindow]}>
-              <FrameTimeline selection={frameSelection} />
-            </View>
-          ) : null}
           {!fine && held && width > 0 ? (
             <TrimTimeBubble ms={shownMs(held)} x={handleX(shownMs(held))} width={width} />
           ) : null}

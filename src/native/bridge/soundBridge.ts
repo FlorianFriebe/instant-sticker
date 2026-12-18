@@ -24,6 +24,48 @@ export const soundBridge = {
     });
   },
 
+  /** "Ton → Datei": one audio file from the system picker (a cached copy), or null when cancelled. */
+  async pickAudioFile(): Promise<string | null> {
+    return requireNative().pickAudioFile();
+  },
+
+  /** Plays a sound for the preview (one at a time); quiet outside Android. */
+  async playSoundPreview(uri: string, loop: boolean, volume = 1): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.playSoundPreview(uri, loop, Math.max(0, Math.min(1, volume)));
+  },
+
+  async stopSoundPreview(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.stopSoundPreview();
+  },
+
+  /** "Aufnahme" (#345): asks for the microphone once; false outside Android or when refused. */
+  async requestMicPermission(): Promise<boolean> {
+    if (!NativeWaSticker) return false;
+    return NativeWaSticker.requestMicPermission();
+  },
+
+  async startSoundRecording(): Promise<void> {
+    await requireNative().startSoundRecording();
+  },
+
+  /** Level 0..1 and time since the start, for the bouncing wave and the timer. */
+  async getRecordingLevel(): Promise<{ level: number; elapsedMs: number }> {
+    if (!NativeWaSticker) return { level: 0, elapsedMs: 0 };
+    return NativeWaSticker.getRecordingLevel();
+  },
+
+  /** Ends the recording: its file uri, or null when it could not be kept. */
+  async stopSoundRecording(): Promise<string | null> {
+    return requireNative().stopSoundRecording();
+  },
+
+  async cancelSoundRecording(): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.cancelSoundRecording();
+  },
+
   /** Puts a built sound on a saved sticker, or removes it with null; false when it could not be added. */
   async setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean> {
     return requireNative().setStickerSound(packId, fileName, soundUri);

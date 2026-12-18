@@ -1,10 +1,11 @@
 /** Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons. */
+import type React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { CaretLeft, CaretRight } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Space } from '../../../theme';
+import { Space, TrimLayout } from '../../../theme';
 import { HANDLE, styles } from './trimStripStyles';
 import { FRAME_MS, type Edge } from './trimMath';
 
@@ -13,13 +14,15 @@ interface StripThumbsProps {
   /** Width of the whole row (wider than the strip when zoomed). */
   width: number;
   left: number;
+  /** Room kept free under the pictures (the sound track, #344). */
+  bottom?: number;
 }
 
 /** The video thumbnails side by side, or one grey block while they load. */
-function StripThumbs({ thumbnails, width, left }: StripThumbsProps) {
+function StripThumbs({ thumbnails, width, left, bottom = 0 }: StripThumbsProps) {
   const { colors } = useTheme();
   return (
-    <View pointerEvents="none" style={[styles.thumbs, { width, left }]}>
+    <View pointerEvents="none" style={[styles.thumbs, { width, left, bottom }]}>
       {thumbnails.length > 0 ? (
         thumbnails.map((uri, i) => (
           <Image key={`${uri}_${i}`} source={{ uri }} style={styles.thumb} resizeMode="cover" />
@@ -40,26 +43,36 @@ interface RangeFramesProps {
   playheadMs: number;
   stopped: boolean;
   held: Edge | null;
+  /** Sound track under the pictures (#344): its height, and whether the orange frame takes it in. */
+  lane?: { height: number; linked: boolean; node?: React.ReactNode };
 }
 
 /** Normal timeline with the shaded unselected area, grips and playhead. */
-export function RangeFrames({ thumbnails, width, durationMs, startMs, endMs, playheadMs, stopped, held }: RangeFramesProps) {
+export function RangeFrames({ thumbnails, width, durationMs, startMs, endMs, playheadMs, stopped, held, lane }: RangeFramesProps) {
   const { colors } = useTheme();
   const start = (startMs / durationMs) * width;
   const end = (endMs / durationMs) * width;
   const time = stopped ? playheadMs : Math.min(Math.max(playheadMs, startMs), endMs);
   const x = (time / durationMs) * width;
+  const below = lane ? lane.height + TrimLayout.trackGap : 0;
+  // Linked: one orange frame around pictures and sound; unlinked: only around the pictures.
+  const framed = lane && !lane.linked ? { bottom: below } : null;
   return (
     <>
-      <StripThumbs thumbnails={thumbnails} width={width} left={0} />
-      <View pointerEvents="none" style={[styles.dim, { left: 0, width: start }]} />
-      <View pointerEvents="none" style={[styles.dim, { left: end, right: 0 }]} />
-      <View pointerEvents="none" style={[styles.selection, { left: start, width: end - start, borderColor: colors.accent }]} />
+      <StripThumbs thumbnails={thumbnails} width={width} left={0} bottom={below} />
+      {lane ? (
+        <View pointerEvents="none" style={[styles.lane, { height: lane.height, backgroundColor: colors.control }]}>
+          {lane.node}
+        </View>
+      ) : null}
+      <View pointerEvents="none" style={[styles.dim, { left: 0, width: start }, framed]} />
+      <View pointerEvents="none" style={[styles.dim, { left: end, right: 0 }, framed]} />
+      <View pointerEvents="none" style={[styles.selection, { left: start, width: end - start, borderColor: colors.accent }, framed]} />
       <View pointerEvents="none" style={[styles.playhead, { left: x - 1.5 }]}>
         {stopped ? <View style={styles.playheadKnob} /> : null}
       </View>
-      <Grip held={held === 'start'} left={Math.max(0, start - HANDLE / 2)} />
-      <Grip held={held === 'end'} left={Math.min(width - HANDLE, end - HANDLE / 2)} />
+      <Grip held={held === 'start'} left={Math.max(0, start - HANDLE / 2)} bottom={framed?.bottom} />
+      <Grip held={held === 'end'} left={Math.min(width - HANDLE, end - HANDLE / 2)} bottom={framed?.bottom} />
     </>
   );
 }
@@ -126,10 +139,12 @@ interface GripProps {
   left: number;
   /** Ring around the handle in "Bild für Bild". */
   ring?: boolean;
+  /** Ends this far above the strip's bottom (unlinked sound track below). */
+  bottom?: number;
 }
 
 /** Orange start or end handle with two grip lines. */
-export function Grip({ held, left, ring = false }: GripProps) {
+export function Grip({ held, left, ring = false, bottom }: GripProps) {
   const { colors } = useTheme();
   return (
     <View
@@ -137,6 +152,7 @@ export function Grip({ held, left, ring = false }: GripProps) {
       style={[
         styles.handle,
         { backgroundColor: colors.accent, left, width: HANDLE },
+        bottom !== undefined ? { bottom } : null,
         held ? styles.handleHeld : null,
         ring ? styles.handleRing : null,
       ]}

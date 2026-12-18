@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
-import { Crop, FilmStrip, MagicWand, PencilSimple, Smiley, TextT, UserFocus, type Icon } from '../../icons';
+import { Crop, FilmStrip, MagicWand, PencilSimple, Smiley, TextT, UserFocus, type Icon, SpeakerHigh } from '../../icons';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -60,6 +60,7 @@ export const MODE_ICONS: Record<EditorMode, Icon> = {
   look: MagicWand,
   cutout: UserFocus,
   trim: FilmStrip,
+  sound: SpeakerHigh,
 };
 
 const ICON = 20;

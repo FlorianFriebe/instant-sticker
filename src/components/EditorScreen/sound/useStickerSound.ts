@@ -1,0 +1,215 @@
+/**
+ * State of the sticker's sound (#344): source (Aus / Original / Datei / Aufnahme), its waveform,
+ * where it sits under the video, volume and the finer settings, the built sound for the preview,
+ * and the sound file that goes with the sticker when it is saved.
+ */
+import { useEffect, useRef, useState } from 'react';
+import { haptic } from '../../../motion';
+import { WaStickerBridge } from '../../../native/waSticker';
+import type { Playback, SoundInfo, StickerSoundOptions } from '../../../types';
+import {
+  clampShift,
+  MAX_SOUND_MS,
+  moveSoundEdge,
+  moveWindow,
+  stillWindow,
+  soundSegment,
+  startPlacement,
+  unlink,
+  type SoundPlacement,
+} from './soundTrackMath';
+
+export type SoundSource = 'off' | 'original' | 'file' | 'recording';
+
+/** "⋯ Ton-Einstellungen" (#347). */
+export interface SoundExtras {
+  fadeInMs: number;
+  fadeOutMs: number;
+  normalize: boolean;
+  denoise: boolean;
+  pitch: number;
+}
+
+export const DEFAULT_SOUND_EXTRAS: SoundExtras = { fadeInMs: 0, fadeOutMs: 0, normalize: true, denoise: false, pitch: 0 };
+
+const WAVE_BUCKETS = 96;
+const BUILD_DELAY_MS = 350;
+
+interface StickerSoundInput {
+  /** Length of the video (ms); unused for a still image. */
+  videoDurationMs: number;
+  /** Video, GIF or screen recording: the sound sits under the frames. */
+  animated: boolean;
+  trimStartMs: number;
+  trimEndMs: number;
+  speed: number;
+  playback: Playback;
+  reverse: boolean;
+  /** The preview runs (not parked, editor visible): the sound plays along. */
+  playing: boolean;
+  /** Video whose own sound "Original" offers (the video itself, or the one a still frame came from). */
+  ownSoundUri: string | null;
+}
+
+/** Recipe for the native sound builder, or null when nothing should sound. */
+export function soundOptions(
+  uri: string | null,
+  info: SoundInfo | null,
+  placement: SoundPlacement,
+  input: Pick<StickerSoundInput, 'trimStartMs' | 'trimEndMs' | 'speed' | 'playback' | 'reverse' | 'animated'>,
+  volume: number,
+  extras: SoundExtras
+): StickerSoundOptions | null {
+  if (!uri || !info?.hasSound) return null;
+  const seg = input.animated
+    ? soundSegment(placement, input.trimStartMs, input.trimEndMs, info.durationMs)
+    : { startMs: placement.fromMs, endMs: Math.min(placement.toMs, placement.fromMs + MAX_SOUND_MS), padMs: 0 };
+  if (!seg) return null;
+  return {
+    uri,
+    startMs: seg.startMs,
+    endMs: seg.endMs,
+    padStartMs: seg.padMs,
+    volume,
+    speed: input.animated ? input.speed : 1,
+    reverse: input.animated && input.reverse,
+    bounce: input.animated && input.playback === 'bounce',
+    ...extras,
+  };
+}
+
+export function useStickerSound(input: StickerSoundInput) {
+  const { animated, trimStartMs, trimEndMs, ownSoundUri } = input;
+  const [source, setSource] = useState<SoundSource>('off');
+  const [uri, setUri] = useState<string | null>(null);
+  const [info, setInfo] = useState<SoundInfo | null>(null);
+  /** The video's own sound, looked at once when the editor opens. */
+  const [ownInfo, setOwnInfo] = useState<SoundInfo | null>(null);
+  const [placement, setPlacement] = useState<SoundPlacement>(() => startPlacement(true, trimStartMs, trimEndMs));
+  const [volume, setVolume] = useState(100);
+  const [extras, setExtras] = useState<SoundExtras>(DEFAULT_SOUND_EXTRAS);
+  /** Preview stays quiet (speaker button); the sticker still gets its sound. */
+  const [muted, setMuted] = useState(false);
+  const [built, setBuilt] = useState<{ key: string; uri: string } | null>(null);
+  const [failed, setFailed] = useState(false);
+  const touched = useRef(false);
+
+  // "Original" is on by default when the video has sound (not for a still frame taken from it).
+  useEffect(() => {
+    if (!ownSoundUri) return;
+    let live = true;
+    void WaStickerBridge.getSoundInfo(ownSoundUri, WAVE_BUCKETS).then((found) => {
+      if (!live) return;
+      setOwnInfo(found);
+      if (found.hasSound && !touched.current && animated) {
+        setSource('original');
+        setUri(ownSoundUri);
+        setInfo(found);
+      }
+    });
+    return () => { live = false; };
+  }, [ownSoundUri, animated]);
+
+  const options = source === 'off' ? null : soundOptions(uri, info, placement, input, volume, extras);
+  const key = options ? JSON.stringify(options) : null;
+
+  // Build the sound a moment after the last change, for the preview and a quick save.
+  useEffect(() => {
+    if (!options || !key) return;
+    let live = true;
+    const t = setTimeout(() => {
+      WaStickerBridge.buildStickerSound(options)
+        .then((res) => {
+          if (!live) return;
+          setFailed(false);
+          setBuilt(res ? { key, uri: res.uri } : null);
+        })
+        .catch(() => { if (live) setFailed(true); });
+    }, BUILD_DELAY_MS);
+    return () => { live = false; clearTimeout(t); };
+    // options is derived from key.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
+  const ready = built && built.key === key ? built.uri : null;
+  const audible = input.playing && !muted && ready !== null;
+  useEffect(() => {
+    if (audible && ready) void WaStickerBridge.playSoundPreview(ready, true, 1).catch(() => {});
+    else void WaStickerBridge.stopSoundPreview().catch(() => {});
+  }, [audible, ready]);
+  useEffect(() => () => { void WaStickerBridge.stopSoundPreview().catch(() => {}); }, []);
+
+  const choose = async (next: SoundSource, nextUri?: string) => {
+    touched.current = true;
+    if (next === 'off') {
+      setSource('off');
+      return;
+    }
+    if (next === 'original') {
+      if (!ownSoundUri || !ownInfo?.hasSound) return;
+      setSource('original');
+      setUri(ownSoundUri);
+      setInfo(ownInfo);
+      setPlacement(animated ? startPlacement(true, trimStartMs, trimEndMs) : stillWindow(ownInfo.durationMs));
+      return;
+    }
+    const picked = nextUri ?? (next === 'file' ? await WaStickerBridge.pickAudioFile().catch(() => null) : null);
+    if (!picked) return;
+    const found = await WaStickerBridge.getSoundInfo(picked, WAVE_BUCKETS);
+    if (!found.hasSound) {
+      setFailed(true);
+      return;
+    }
+    setSource(next);
+    setUri(picked);
+    setInfo(found);
+    setPlacement(animated ? startPlacement(false, trimStartMs, trimEndMs) : stillWindow(found.durationMs));
+  };
+
+  return {
+    source,
+    /** Has the video a sound of its own ("Original" possible). */
+    hasOwnSound: ownInfo?.hasSound === true,
+    info: source === 'off' ? null : info,
+    placement,
+    volume,
+    extras,
+    muted,
+    failed,
+    /** Built sound for the current settings, or null while it is made. */
+    builtUri: ready,
+    choose,
+    setVolume: (v: number) => { touched.current = true; setVolume(v); },
+    setExtras: (patch: Partial<SoundExtras>) => setExtras((e) => ({ ...e, ...patch })),
+    toggleMuted: () => setMuted((m) => !m),
+    toggleLinked: () => {
+      haptic('snap');
+      setPlacement((p) => (p.linked ? unlink(p, trimStartMs, trimEndMs) : { ...p, linked: true }));
+    },
+    /** Slides the unlinked sound so its time 0 sits at video time [shiftMs]. */
+    slide: (shiftMs: number) =>
+      setPlacement((p) => ({ ...p, shiftMs: clampShift(shiftMs, info?.durationMs ?? 0, input.videoDurationMs) })),
+    moveEdge: (edge: 'start' | 'end', ms: number) =>
+      setPlacement((p) => animated
+        ? moveSoundEdge(p, edge, ms, input.videoDurationMs)
+        : moveSoundEdge(p, edge, ms, info?.durationMs ?? 0, MAX_SOUND_MS)),
+    /** "Genau ±0,1 s" (#347): the sound a little earlier or later (still image: the window). */
+    nudge: (deltaMs: number) => {
+      haptic('tick');
+      setPlacement((p) => animated
+        ? { ...p, shiftMs: clampShift(p.shiftMs + deltaMs, info?.durationMs ?? 0, input.videoDurationMs) }
+        : moveWindow(p, p.fromMs - deltaMs, info?.durationMs ?? 0));
+    },
+    /** Still image (#346): drags the 10-s window inside a longer recording to start at [fromMs]. */
+    moveWindow: (fromMs: number) => setPlacement((p) => moveWindow(p, fromMs, info?.durationMs ?? 0)),
+    /** The sound for "Speichern": built now if the preview has not finished; null = none. */
+    async forSave(): Promise<string | null> {
+      if (!options) return null;
+      if (ready) return ready;
+      const res = await WaStickerBridge.buildStickerSound(options).catch(() => null);
+      return res?.uri ?? null;
+    },
+  };
+}
+
+export type StickerSound = ReturnType<typeof useStickerSound>;

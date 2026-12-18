@@ -119,6 +119,9 @@ export const Motion = {
   progressStepMs: 150,
   /** A trim handle closer than this to the parked playhead jumps onto it. */
   trimSnapMs: 150,
+  /** "Aufnahme" (#345): slide this far left to throw the recording away, this far up to lock it. */
+  recordCancelPx: 90,
+  recordLockPx: 70,
   /** Measure the trim strip again after the tool sheet has settled, for the back-gesture guard. */
   gestureGuardSettleMs: 450,
   /** "Einmal" in the preview: how long the last frame stays before it starts again. */

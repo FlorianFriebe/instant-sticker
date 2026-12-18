@@ -36,9 +36,12 @@ internal class ActivityRequests(
     private const val REQ_PERMS = 49103
     private const val REQ_DELETE_MEDIA = 49104
     private const val REQ_NOTIF_PERM = 49105
+    private const val REQ_PICK_AUDIO = 49106
+    private const val REQ_MIC_PERM = 49107
   }
 
   private var pickPromise: Promise? = null
+  private var pickAudioPromise: Promise? = null
   private var pendingActivationPackId: String? = null
   private var activatePromise: Promise? = null
   private var deleteMediaPromise: Promise? = null
@@ -109,6 +112,52 @@ internal class ActivityRequests(
       act.startActivityForResult(Intent.createChooser(intent, "Bild, GIF oder Video wählen"), REQ_PICK_MEDIA)
     } catch (e: Exception) {
       pickPromise = null
+      promise.reject("PICK_ERR", e.message, e)
+    }
+  }
+
+  /** "Aufnahme" (#345): true when the microphone may be used, asking once if needed. */
+  fun requestMicPermission(promise: Promise) {
+    val perm = Manifest.permission.RECORD_AUDIO
+    if (ContextCompat.checkSelfPermission(reactContext, perm) == PackageManager.PERMISSION_GRANTED) {
+      promise.resolve(true)
+      return
+    }
+    val act = reactContext.currentActivity as? PermissionAwareActivity
+    if (act == null) {
+      promise.resolve(false)
+      return
+    }
+    act.requestPermissions(
+      arrayOf(perm),
+      REQ_MIC_PERM,
+      PermissionListener { requestCode, _, grantResults ->
+        if (requestCode == REQ_MIC_PERM) {
+          promise.resolve(grantResults.any { it == PackageManager.PERMISSION_GRANTED })
+          true
+        } else {
+          false
+        }
+      },
+    )
+  }
+
+  /** "Ton → Datei": the system picker for one audio file; resolves a copy in the cache, or null. */
+  fun pickAudioFile(promise: Promise) {
+    val act = reactContext.currentActivity
+    if (act == null) {
+      promise.reject("NO_ACTIVITY", "Kein aktives App-Fenster verfügbar.")
+      return
+    }
+    pickAudioPromise = promise
+    try {
+      val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+        type = "audio/*"
+        addCategory(Intent.CATEGORY_OPENABLE)
+      }
+      act.startActivityForResult(Intent.createChooser(intent, "Ton wählen"), REQ_PICK_AUDIO)
+    } catch (e: Exception) {
+      pickAudioPromise = null
       promise.reject("PICK_ERR", e.message, e)
     }
   }
@@ -247,6 +296,15 @@ internal class ActivityRequests(
         }
         MediaInspector.inspect(reactContext, pickedUri).toWritableMap()
       }
+    } else if (requestCode == REQ_PICK_AUDIO) {
+      val prom = pickAudioPromise ?: return
+      pickAudioPromise = null
+      val picked = if (resultCode == Activity.RESULT_OK) data?.data else null
+      if (picked == null) {
+        prom.resolve(null)
+        return
+      }
+      worker.runAsync(prom, "PICK_ERR") { SoundCalls.copyPickedSound(reactContext, picked) }
     } else if (requestCode == REQ_ENABLE_PACK) {
       val packId = pendingActivationPackId
       pendingActivationPackId = null

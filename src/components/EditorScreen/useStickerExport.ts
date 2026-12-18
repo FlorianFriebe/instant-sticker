@@ -73,6 +73,8 @@ interface UseStickerExportArgs {
   project: EditorDraft;
   /** "Bearbeiten" of a pack sticker: saving into `preferredPackId` replaces this sticker. */
   replaceFileName?: string | null;
+  /** "Ton" (#344): the built sound for the sticker, or null for none. */
+  soundForSave?: () => Promise<string | null>;
 }
 
 /** State of the 512×512 preview sheet: rendering, target pack, emoji, saving. */
@@ -87,6 +89,7 @@ export function useStickerExport({
   preferredPackId,
   project,
   replaceFileName,
+  soundForSave,
 }: UseStickerExportArgs) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
@@ -155,6 +158,8 @@ export function useStickerExport({
         opts.targetId ??
         selectedPackId ??
         packs.find((p) => p.animated === isAnimated)?.identifier;
+      // A sound that cannot be made leaves the sticker without sound, it still saves.
+      const soundUri = (await soundForSave?.().catch(() => null)) ?? undefined;
       const res = await WaStickerBridge.createAndAddSticker({
         uri: media.uri,
         kind: media.kind,
@@ -164,6 +169,7 @@ export function useStickerExport({
         replaceFileName: opts.replaceFileName,
         editorDraftId: editorId,
         projectJson: JSON.stringify(project),
+        soundUri,
       });
       // Let the progress ring finish where people can see it.
       const left = Motion.minProgressMs - (Date.now() - startedAt);

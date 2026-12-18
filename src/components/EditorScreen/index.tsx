@@ -22,6 +22,7 @@ import { useAutoLoop } from './trim/useAutoLoop';
 import { useEditorSettings } from './useEditorSettings';
 import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
+import { useStickerSound } from './sound/useStickerSound';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection } from '../../motion';
 import { SheetActions } from './wide/SheetActions';
@@ -29,7 +30,7 @@ import { SidePanel } from './wide/SidePanel';
 import { useWideEditor } from './wide/useWideEditor';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
-const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'cutout', 'trim'];
+const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'cutout', 'trim', 'sound'];
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -76,6 +77,19 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
   const autoLoop = useAutoLoop(s, original, restoredDraft !== null);
+  // The sticker's sound (#344): plays along with the preview, goes with the sticker when saved.
+  const sound = useStickerSound({
+    videoDurationMs: media.durationMs,
+    ownSoundUri: original.kind === 'video' ? original.uri : null,
+    animated: isAnimated,
+    trimStartMs: s.trimStartMs,
+    trimEndMs: s.trimEndMs,
+    speed: s.speedMultiplier,
+    playback: s.playback,
+    reverse: s.reverse,
+    // A still image plays its sound only while "Ton" is open.
+    playing: isAnimated ? s.parkedMs === null && s.scrubMs === null : s.mode === 'sound',
+  });
   // The whole editor state: checkpoint against crashes, and kept with the saved sticker ("Bearbeiten").
   const project: EditorDraft = {
     version: 1,
@@ -96,6 +110,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     preferredPackId,
     project,
     replaceFileName,
+    soundForSave: sound.forSave,
   });
   useEditorCheckpoint({ ...project, packId: ex.selectedPackId }, s.autoCropDone && !ex.saveResult);
 
@@ -129,7 +144,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const tools = styleInCard ? (
     <MyStylePanel state={s.myStyle} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
   ) : (
-    <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} />
+    <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} sound={sound} />
   );
   const side = wide.frame === 'side';
   const canvas = (

@@ -1000,4 +1000,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Untertab-Leisten im Editor haben dieselbe Form wie die Knöpfe.',
     ],
   },
+  {
+    id: 141,
+    date: '2026-12-18',
+    items: [
+      'Sticker mit Ton: Videoton, Datei oder Aufnahme spielt WhatsApp mit ab.',
+      'Trimmen auf einer Seite: Bild- und Tonspur übereinander, Kette löst den Ton.',
+      'Tempo und Lautstärke nebeneinander, Standbild per Stern an der Linie.',
+    ],
+  },
 ];

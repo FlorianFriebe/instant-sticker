@@ -14,8 +14,12 @@ data class SoundRecipe(
   val volume: Int = 100,
   /** Same tempo as the sticker (Trimmen → Tempo). */
   val speed: Double = 1.0,
-  /** "forward", "reverse" or "pingpong", like the sticker. */
-  val playback: String = "forward",
+  /** "Rückwärts": the sound runs backwards, like the frames. */
+  val reverse: Boolean = false,
+  /** "Hin und her": the sound runs forth, then back. */
+  val bounce: Boolean = false,
+  /** Silence before the sound (unlinked sound starting later than the range), in source time. */
+  val padStartMs: Long = 0,
   val fadeInMs: Long = 0,
   val fadeOutMs: Long = 0,
   /** "Angleichen": even loudness (on by default). */
@@ -32,8 +36,10 @@ data class SoundRecipe(
     if (denoise) s = SoundMath.denoise(s, rate)
     if (normalize) s = SoundMath.normalize(s)
     if (pitch != 0) s = SoundMath.shiftPitch(s, rate, pitch)
+    if (padStartMs > 0) s = FloatArray((padStartMs * rate / 1000).toInt()) + s
     s = SoundMath.changeTempo(s, speed)
-    s = SoundMath.direction(s, playback)
+    if (reverse) s = SoundMath.direction(s, "reverse")
+    if (bounce) s = SoundMath.direction(s, "pingpong")
     if (volume != 100) s = SoundMath.gain(s, volume)
     s = SoundMath.limit(s)
     val maxSamples = (StickerSoundRules.MAX_DURATION_MS * rate / 1000).toInt()

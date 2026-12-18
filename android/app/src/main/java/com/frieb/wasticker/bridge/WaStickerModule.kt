@@ -21,6 +21,8 @@ import com.frieb.wasticker.media.GalleryThumbnails
 import com.frieb.wasticker.media.MediaInspector
 import com.frieb.wasticker.media.NewStickerSources
 import com.frieb.wasticker.media.Slideshow
+import com.frieb.wasticker.media.SoundPreview
+import com.frieb.wasticker.media.SoundRecorder
 import com.frieb.wasticker.media.StillFrame
 import com.frieb.wasticker.media.SubjectCutout
 import com.frieb.wasticker.packs.IncomingPack
@@ -357,6 +359,47 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun buildStickerSound(options: ReadableMap, promise: Promise) =
     async(promise, "SOUND_ERR") { SoundCalls.buildStickerSound(reactContext, options) }
+
+  /** "Ton → Datei": picks one audio file; a cached copy's uri, or null when cancelled. */
+  @ReactMethod
+  fun pickAudioFile(promise: Promise) = requests.pickAudioFile(promise)
+
+  /** "Ton": plays a sound for the preview (one at a time). */
+  @ReactMethod
+  fun playSoundPreview(uriString: String, loop: Boolean, volume: Double, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.playPreview(reactContext, uriString, loop, volume.toFloat()) }
+
+  @ReactMethod
+  fun stopSoundPreview(promise: Promise) = resolveTrue(promise) { SoundPreview.stop() }
+
+  /** "Aufnahme" (#345): asks for the microphone once; true when it may be used. */
+  @ReactMethod
+  fun requestMicPermission(promise: Promise) = requests.requestMicPermission(promise)
+
+  @ReactMethod
+  fun startSoundRecording(promise: Promise) =
+    async(promise, "RECORD_ERR") {
+      SoundPreview.stop()
+      SoundRecorder.start(reactContext)
+      true
+    }
+
+  /** Level 0..1 and ms since the start, polled for the bouncing wave and the timer. */
+  @ReactMethod
+  fun getRecordingLevel(promise: Promise) =
+    promise.resolve(
+      Arguments.createMap().apply {
+        putDouble("level", SoundRecorder.level())
+        putDouble("elapsedMs", SoundRecorder.elapsedMs().toDouble())
+      },
+    )
+
+  /** Ends the recording: its file uri, or null when it could not be kept. */
+  @ReactMethod
+  fun stopSoundRecording(promise: Promise) = async(promise, "RECORD_ERR") { SoundRecorder.stop() }
+
+  @ReactMethod
+  fun cancelSoundRecording(promise: Promise) = resolveTrue(promise) { SoundRecorder.cancel() }
 
   /** "Ton": puts a built sound on a saved sticker, or removes it (null). */
   @ReactMethod

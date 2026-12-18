@@ -350,7 +350,11 @@ export interface StickerSoundOptions {
   volume?: number;
   /** Same tempo as the sticker. */
   speed?: number;
-  playback?: 'forward' | 'reverse' | 'pingpong';
+  /** "Rückwärts" and "Hin und her", like the frames. */
+  reverse?: boolean;
+  bounce?: boolean;
+  /** Silence before the sound (ms of source time). */
+  padStartMs?: number;
   fadeInMs?: number;
   fadeOutMs?: number;
   /** "Angleichen": even loudness (default on). */
@@ -378,7 +382,7 @@ export interface SoundInfo {
 
 /** Source geometry and editable settings preserved across process restarts. */
 export interface EditorDraftSettings {
-  mode: 'crop' | 'text' | 'look' | 'cutout' | 'trim';
+  mode: 'crop' | 'text' | 'look' | 'cutout' | 'trim' | 'sound';
   stillFrameMs?: number;
   picture: {
     base: LoadedMedia;

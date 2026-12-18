@@ -121,6 +121,29 @@ export const TrimLayout = {
   handleWidth: 20,
   handleGrabInner: 32,
   handleGrabOuter: 8,
+  /**
+   * Whole timeline block of "Trimmen" (#344): tracks, length line and readout, so the tab fills the
+   * grid with two rows under it (= ToolGrid.threeRows + headHeight − one row; toolBudget test).
+   */
+  timelineHeight: 128,
+  /** Picture track and sound track, each this high (#344). */
+  trackHeight: 36,
+  trackGap: 2,
+  /** Chain between picture and sound track. */
+  chain: 22,
+  /** Grey word in a half-width row ("Tempo", "Lautst."). */
+  halfLabel: 46,
+} as const;
+
+/** "Ton" (#344, #345): recording bar, big mic while held, mini-player. */
+export const SoundLayout = {
+  bigMic: 64,
+  lockWidth: 30,
+  lockLift: 34,
+  waveHeight: 18,
+  waveBar: 3,
+  waveGap: 2,
+  play: 22,
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */
