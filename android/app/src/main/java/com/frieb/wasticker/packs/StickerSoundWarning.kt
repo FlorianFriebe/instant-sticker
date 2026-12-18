@@ -21,6 +21,7 @@ internal object StickerSoundWarning {
     val pm = context.packageManager
     // Same preference as opening WhatsApp: consumer first, then Business.
     val packageName = packages.firstOrNull { pm.getLaunchIntentForPackage(it) != null } ?: return null
+
     @Suppress("DEPRECATION")
     val version = runCatching { pm.getPackageInfo(packageName, 0).versionName }.getOrNull()
     val key = "sound_warning_${packageName}_$version"
