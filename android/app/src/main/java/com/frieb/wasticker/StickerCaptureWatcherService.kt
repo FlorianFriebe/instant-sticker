@@ -274,7 +274,9 @@ class StickerCaptureWatcherService : Service() {
             ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
           }
           val finalMime = mime.ifBlank { if (isVideo) "video/mp4" else "image/png" }
-          if (rules.express && !isVideo && ExpressCatch.save(applicationContext, contentUri)) break
+          if (rules.express && (!isVideo || rules.takeSound) &&
+            ExpressCatch.save(applicationContext, contentUri, isVideo, rules.takeSound)
+          ) break
           handleCaughtMedia(contentUri, finalMime, isVideo)
           break
         }
@@ -297,7 +299,7 @@ class StickerCaptureWatcherService : Service() {
   }
 
   private fun handleCaughtMedia(uri: Uri, mimeType: String, isVideo: Boolean) {
-    OverlayPrefs.addToInbox(applicationContext, uri.toString(), mimeType)
+    OverlayPrefs.addToInbox(applicationContext, uri.toString(), mimeType, fromMagnet = true)
     WaStickerShareHolder.activeModule?.emitWatcherStateChanged(true)
 
     val autoOpen = OverlayPrefs.isAutoOpenEnabled(applicationContext)

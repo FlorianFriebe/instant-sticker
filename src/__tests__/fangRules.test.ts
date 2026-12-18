@@ -20,7 +20,13 @@ describe('fang rules', () => {
       onlyApps: true,
       apps: ['TikTok'],
       express: true,
+      takeSound: true,
     });
+  });
+
+  it('keeps sound on for old rules and persists an explicit opt-out', () => {
+    expect(parseFangRules(null).takeSound).toBe(true);
+    expect(parseFangRules(JSON.stringify({ ...DEFAULT_FANG_RULES, takeSound: false })).takeSound).toBe(false);
   });
 
   it('shows seen apps plus chosen ones not seen lately', () => {

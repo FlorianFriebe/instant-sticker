@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import com.frieb.wasticker.StickerCaptureWatcherService
 import com.frieb.wasticker.StickerWidgets
+import com.frieb.wasticker.capture.CaptureRules
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
 import com.frieb.wasticker.media.NewStickerSources
@@ -46,7 +47,10 @@ object WaStickerShareHolder {
     val appCtx = context.applicationContext
     ioExecutor.execute {
       try {
-        val info = MediaInspector.inspect(appCtx, uri, mimeOverride = mimeType, fromShare = true)
+        val info = CaptureRules.mediaForEditor(
+          appCtx,
+          MediaInspector.inspect(appCtx, uri, mimeOverride = mimeType, fromShare = true)
+        )
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
       } catch (e: Exception) {
@@ -95,7 +99,8 @@ object WaStickerShareHolder {
         } else {
           Uri.fromFile(copyUriToSharedCache(appCtx, streamUri, mime))
         }
-        val info = MediaInspector.inspect(appCtx, targetUri, mimeOverride = mime, fromShare = true)
+        val inspected = MediaInspector.inspect(appCtx, targetUri, mimeOverride = mime, fromShare = true)
+        val info = if (fromWatcher) CaptureRules.mediaForEditor(appCtx, inspected) else inspected
         pendingMedia = info
         activeModule?.emitSharedMedia(info)
       } catch (e: Exception) {

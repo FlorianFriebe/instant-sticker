@@ -49,6 +49,7 @@ interface StickerSoundInput {
   playing: boolean;
   /** Video whose own sound "Original" offers (the video itself, or the one a still frame came from). */
   ownSoundUri: string | null;
+  defaultSoundEnabled?: boolean;
 }
 
 /** Recipe for the native sound builder, or null when nothing should sound. */
@@ -79,7 +80,7 @@ export function soundOptions(
 }
 
 export function useStickerSound(input: StickerSoundInput) {
-  const { animated, trimStartMs, trimEndMs, ownSoundUri } = input;
+  const { animated, trimStartMs, trimEndMs, ownSoundUri, defaultSoundEnabled = true } = input;
   const [source, setSource] = useState<SoundSource>('off');
   const [uri, setUri] = useState<string | null>(null);
   const [info, setInfo] = useState<SoundInfo | null>(null);
@@ -101,14 +102,14 @@ export function useStickerSound(input: StickerSoundInput) {
     void WaStickerBridge.getSoundInfo(ownSoundUri, WAVE_BUCKETS).then((found) => {
       if (!live) return;
       setOwnInfo(found);
-      if (found.hasSound && !touched.current && animated) {
+      if (found.hasSound && !touched.current && animated && defaultSoundEnabled) {
         setSource('original');
         setUri(ownSoundUri);
         setInfo(found);
       }
     });
     return () => { live = false; };
-  }, [ownSoundUri, animated]);
+  }, [ownSoundUri, animated, defaultSoundEnabled]);
 
   const options = source === 'off' ? null : soundOptions(uri, info, placement, input, volume, extras);
   const key = options ? JSON.stringify(options) : null;

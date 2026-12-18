@@ -1,5 +1,6 @@
 package com.frieb.wasticker.capture
 
+import android.content.Context
 import com.frieb.wasticker.bridge.optString
 import org.json.JSONArray
 import org.json.JSONObject
@@ -14,7 +15,12 @@ object CaptureRules {
   const val SEEN_KEY = "fangSeenApps"
   private const val MAX_SEEN = 12
 
-  data class Rules(val onlyApps: Boolean = false, val apps: Set<String> = emptySet(), val express: Boolean = false)
+  data class Rules(
+    val onlyApps: Boolean = false,
+    val apps: Set<String> = emptySet(),
+    val express: Boolean = false,
+    val takeSound: Boolean = true,
+  )
 
   private val KNOWN_PACKAGES = mapOf(
     "com.instagram.android" to "Instagram",
@@ -38,12 +44,21 @@ object CaptureRules {
       Rules(
         onlyApps = o.optBoolean("onlyApps", false),
         apps = (0 until arr.length()).map { arr.optString(it) }.filter { it.isNotBlank() }.toSet(),
-        express = o.optBoolean("express", false)
+        express = o.optBoolean("express", false),
+        takeSound = o.optBoolean("takeSound", true)
       )
     } catch (_: Exception) {
       Rules()
     }
   }
+
+  /** Keep original audio by default for a video opened through the Magnet, not for other media. */
+  fun mediaForEditor(context: Context, media: Map<String, Any>): Map<String, Any> =
+    if (media["kind"] == "video") {
+      media + ("defaultStickerSound" to parse(OverlayPrefs.getAppValue(context, RULES_KEY)).takeSound)
+    } else {
+      media
+    }
 
   /** App name in a screenshot or recording file name, or null when the phone writes none. */
   fun appFromName(displayName: String): String? {

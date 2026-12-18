@@ -3,15 +3,17 @@ export interface FangRules {
   /** Catch only screenshots of `apps` (app taken from the file name). */
   onlyApps: boolean;
   apps: string[];
-  /** "Express-Magnet": save screenshots straight into the pack "Sticker-Magnet". */
+  /** "Express-Magnet": save screenshots and screen recordings straight into the pack "Sticker-Magnet". */
   express: boolean;
+  /** Keep the original sound for screen recordings caught by the Magnet. */
+  takeSound: boolean;
 }
 
 export const FANG_RULES_KEY = 'fangRules';
 /** Apps seen in screenshot names, newest first; written by the Sticker-Magnet service. */
 export const FANG_SEEN_KEY = 'fangSeenApps';
 
-export const DEFAULT_FANG_RULES: FangRules = { onlyApps: false, apps: [], express: false };
+export const DEFAULT_FANG_RULES: FangRules = { onlyApps: false, apps: [], express: false, takeSound: true };
 
 export function parseFangRules(raw: string | null): FangRules {
   if (!raw) return DEFAULT_FANG_RULES;
@@ -21,6 +23,7 @@ export function parseFangRules(raw: string | null): FangRules {
       onlyApps: o.onlyApps === true,
       apps: Array.isArray(o.apps) ? o.apps.filter((a): a is string => typeof a === 'string') : [],
       express: o.express === true,
+      takeSound: o.takeSound !== false,
     };
   } catch {
     return DEFAULT_FANG_RULES;

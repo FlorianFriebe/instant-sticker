@@ -7,6 +7,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -39,6 +40,31 @@ class CaptureRulesTest {
     assertFalse(CaptureRules.allows(rules, "WhatsApp"))
     assertFalse(CaptureRules.allows(rules, null))
     assertTrue(CaptureRules.allows(CaptureRules.Rules(), null))
+  }
+
+  @Test
+  fun readsSoundPreferenceAndDefaultsToOn() {
+    assertTrue(CaptureRules.parse(null).takeSound)
+    assertTrue(CaptureRules.parse("{}").takeSound)
+    assertTrue(CaptureRules.parse("""{"takeSound":true}""").takeSound)
+    assertFalse(CaptureRules.parse("""{"takeSound":false}""").takeSound)
+  }
+
+  @Test
+  fun storesSoundPreferenceAndOnlyAppliesItToMagnetVideo() {
+    val context = RuntimeEnvironment.getApplication()
+    val video = mapOf<String, Any>("kind" to "video")
+    val image = mapOf<String, Any>("kind" to "static")
+    try {
+      OverlayPrefs.setAppValue(context, CaptureRules.RULES_KEY, """{"takeSound":false}""")
+      assertFalse(CaptureRules.parse(OverlayPrefs.getAppValue(context, CaptureRules.RULES_KEY)).takeSound)
+      assertEquals(false, CaptureRules.mediaForEditor(context, video)["defaultStickerSound"])
+      assertEquals(image, CaptureRules.mediaForEditor(context, image))
+      OverlayPrefs.setAppValue(context, CaptureRules.RULES_KEY, """{"takeSound":true}""")
+      assertEquals(true, CaptureRules.mediaForEditor(context, video)["defaultStickerSound"])
+    } finally {
+      OverlayPrefs.setAppValue(context, CaptureRules.RULES_KEY, null)
+    }
   }
 
   @Test
