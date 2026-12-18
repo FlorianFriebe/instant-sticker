@@ -37,6 +37,14 @@ class SyncIndexTest {
   }
 
   @Test
+  fun fingerprintChangesWhenSoundChanges() {
+    val picture = byteArrayOf(1, 2)
+    val quiet = SyncIndex.fingerprint("Pack", false, listOf(SyncIndex.Sticker(picture, emptyList())))
+    val loud = SyncIndex.fingerprint("Pack", false, listOf(SyncIndex.Sticker(picture, emptyList(), byteArrayOf(3))))
+    assertNotEquals(quiet, loud)
+  }
+
+  @Test
   fun fingerprintFollowsContent() {
     val s1 = SyncIndex.Sticker(byteArrayOf(1, 2), listOf("😂"))
     val s2 = SyncIndex.Sticker(byteArrayOf(3), listOf("🔥"))

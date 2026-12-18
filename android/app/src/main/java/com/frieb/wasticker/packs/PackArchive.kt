@@ -11,7 +11,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * "Pack-Datei": a ZIP with a manifest plus the sticker WebPs (and optionally the tray icon).
+ * "Pack-Datei": a ZIP with a manifest, sticker WebPs, optional sounds and the tray icon.
  * Pure JVM so it can be unit tested; reading validates everything because the file comes from outside.
  */
 object PackArchive {
@@ -23,7 +23,7 @@ object PackArchive {
   private const val MAX_MANIFEST_BYTES = 64_000
   private const val MAX_NAME = 32
 
-  data class Entry(val fileName: String, val emojis: List<String>)
+  data class Entry(val fileName: String, val emojis: List<String>, val soundFile: String? = null)
 
   data class Manifest(
     val name: String,
@@ -51,6 +51,7 @@ object PackArchive {
       m.stickers.forEach { s ->
         put(JSONObject().apply {
           put("file", s.fileName)
+          s.soundFile?.let { put("soundFile", it) }
           put("emojis", JSONArray().apply { s.emojis.forEach { put(it) } })
         })
       }
@@ -68,7 +69,8 @@ object PackArchive {
       if (!isSafeName(file, "webp")) throw InvalidPackException("Pack-Datei ist beschädigt.")
       val em = o.optJSONArray("emojis")
       val emojis = if (em == null) emptyList() else (0 until minOf(em.length(), 3)).map { em.optString(it) }.filter { it.isNotBlank() }
-      Entry(file, emojis)
+      val sound = o.optString("soundFile", "").takeIf { StickerSoundRules.isValidName(it) }
+      Entry(file, emojis, sound)
     }
     if (stickers.isEmpty()) throw InvalidPackException("Pack-Datei enthält keine Sticker.")
     if (stickers.distinctBy { it.fileName }.size != stickers.size) {
@@ -84,7 +86,7 @@ object PackArchive {
       zip.putNextEntry(ZipEntry(MANIFEST))
       zip.write(manifestJson(m).toByteArray(Charsets.UTF_8))
       zip.closeEntry()
-      val names = m.stickers.map { it.fileName } + listOfNotNull(m.tray)
+      val names = m.stickers.flatMap { listOfNotNull(it.fileName, it.soundFile) } + listOfNotNull(m.tray)
       names.distinct().forEach { name ->
         zip.putNextEntry(ZipEntry(name))
         zip.write(read(name))
@@ -102,10 +104,14 @@ object PackArchive {
       var entry = zip.nextEntry
       var count = 0
       while (entry != null) {
-        if (++count > MAX_STICKERS + 10) throw InvalidPackException("Pack-Datei enthält zu viele Dateien.")
+        if (++count > MAX_STICKERS * 2 + 10) throw InvalidPackException("Pack-Datei enthält zu viele Dateien.")
         if (!entry.isDirectory) {
           if (!seen.add(entry.name)) throw InvalidPackException("Pack-Datei enthält doppelte Dateien.")
-          val limit = if (entry.name == MANIFEST) MAX_MANIFEST_BYTES else MAX_FILE_BYTES
+          val limit = when {
+            entry.name == MANIFEST -> MAX_MANIFEST_BYTES
+            StickerSoundRules.isValidName(entry.name) -> StickerSoundRules.MAX_BYTES
+            else -> MAX_FILE_BYTES
+          }
           val bytes = readLimited(zip, limit)
           if (entry.name == MANIFEST) manifestText = String(bytes, Charsets.UTF_8) else raw[entry.name] = bytes
         }
@@ -115,14 +121,19 @@ object PackArchive {
     val manifest =
       parseManifest(manifestText ?: throw InvalidPackException("Das ist keine Instant-Sticker-Pack-Datei."))
     val files = HashMap<String, ByteArray>()
-    manifest.stickers.forEach { s ->
+    val stickers = manifest.stickers.map { s ->
       val bytes = raw[s.fileName] ?: throw InvalidPackException("Pack-Datei ist unvollständig.")
       if (!isWebp(bytes)) throw InvalidPackException("Pack-Datei enthält ungültige Sticker.")
       files[s.fileName] = bytes
+      val sound = s.soundFile?.takeIf { name ->
+        raw[name]?.let { StickerSoundRules.check(name, it) is StickerSoundRules.Check.Ok } == true
+      }
+      sound?.let { files[it] = raw.getValue(it) }
+      s.copy(soundFile = sound)
     }
     val tray = manifest.tray?.let { raw[it] }
     if (tray != null) files[manifest.tray!!] = tray
-    return Contents(manifest.copy(tray = if (tray != null) manifest.tray else null), files)
+    return Contents(manifest.copy(stickers = stickers, tray = if (tray != null) manifest.tray else null), files)
   }
 
   private fun isWebp(b: ByteArray): Boolean =

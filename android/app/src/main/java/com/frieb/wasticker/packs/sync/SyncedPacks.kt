@@ -7,6 +7,7 @@ import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerPackStore.PackRecord
 import com.frieb.wasticker.packs.StickerPackStore.StickerEntry
+import com.frieb.wasticker.packs.servableSoundName
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -24,7 +25,11 @@ internal object SyncedPacks {
   fun fingerprint(context: Context, pack: PackRecord): String {
     val dir = StickerPackStore.packDir(context, pack.identifier)
     val stickers = pack.stickers.filter { !it.isPlaceholder }.map { s ->
-      SyncIndex.Sticker(File(dir, s.fileName).let { if (it.exists()) it.readBytes() else ByteArray(0) }, s.emojis)
+      SyncIndex.Sticker(
+        File(dir, s.fileName).let { if (it.exists()) it.readBytes() else ByteArray(0) },
+        s.emojis,
+        servableSoundName(context, dir, s.soundFile).ifEmpty { null }?.let { File(dir, it).readBytes() },
+      )
     }
     return SyncIndex.fingerprint(pack.name, pack.animated, stickers)
   }
@@ -33,7 +38,11 @@ internal object SyncedPacks {
     SyncIndex.fingerprint(
       contents.manifest.name,
       contents.manifest.animated,
-      contents.manifest.stickers.map { SyncIndex.Sticker(contents.files[it.fileName] ?: ByteArray(0), it.emojis) },
+      contents.manifest.stickers.map {
+        SyncIndex.Sticker(
+          contents.files[it.fileName] ?: ByteArray(0), it.emojis, it.soundFile?.let(contents.files::get)
+        )
+      },
     )
 
   fun packFile(context: Context, pack: PackRecord): ByteArray =
@@ -63,7 +72,8 @@ internal object SyncedPacks {
     val installed = mutableListOf<File>()
     val trash = mutableListOf<File>()
     val names = mutableMapOf<String, String>()
-    val oldNames = old?.stickers.orEmpty().map { it.fileName } + listOfNotNull(old?.trayImageFile)
+    val oldNames = old?.stickers.orEmpty().flatMap { listOfNotNull(it.fileName, it.soundFile) } +
+      listOfNotNull(old?.trayImageFile)
     val now = System.currentTimeMillis()
 
     fun install(name: String, bytes: ByteArray): File {
@@ -82,10 +92,22 @@ internal object SyncedPacks {
 
     try {
       if (!staging.mkdirs()) throw IOException("Sync-Ordner nicht anlegbar.")
+      val usedSounds = mutableSetOf<String>()
       val entries = contents.manifest.stickers.mapIndexed { i, sticker ->
         val file = install(sticker.fileName, contents.files.getValue(sticker.fileName))
         names[sticker.fileName] = file.name
-        StickerEntry(file.name, sticker.emojis.ifEmpty { listOf("😂") }, false, file.length(), now + i)
+        val sound = sticker.soundFile?.let {
+          val bytes = contents.files.getValue(it)
+          val installedName = install(it, bytes).name
+          val unique = if (installedName in usedSounds) {
+            install("sync_${UUID.randomUUID()}.${File(it).extension}", bytes).name
+          } else {
+            installedName
+          }
+          usedSounds += unique
+          unique
+        }
+        StickerEntry(file.name, sticker.emojis.ifEmpty { listOf("😂") }, false, file.length(), now + i, sound)
       }
       val trayName = if (tray != null) install("tray.png", tray).name else old?.trayImageFile ?: "tray.png"
       val record = PackRecord(
@@ -111,7 +133,7 @@ internal object SyncedPacks {
       val idx = packs.indexOfFirst { it.identifier == id }
       if (idx >= 0) packs[idx] = record else packs.add(record)
       StickerPackStore.savePacks(context, packs)
-      val keep = record.stickers.map { it.fileName }.toSet() + trayName
+      val keep = record.stickers.flatMap { listOfNotNull(it.fileName, it.soundFile) }.toSet() + trayName
       (oldNames.toSet() - keep).forEach { File(dir, it).delete() }
     } catch (e: Exception) {
       installed.forEach { it.delete() }

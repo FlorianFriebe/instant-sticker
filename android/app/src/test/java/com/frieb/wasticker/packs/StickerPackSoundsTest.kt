@@ -17,6 +17,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.io.ByteArrayOutputStream
 import java.io.File
 
 /** A sticker's sound is stored, swapped, removed and deleted with it; WhatsApp only gets valid sounds. */
@@ -31,6 +32,7 @@ class StickerPackSoundsTest {
   fun setUp() {
     context = RuntimeEnvironment.getApplication()
     File(context.filesDir, "sticker_packs").deleteRecursively()
+    PackTrash.empty(context)
   }
 
   private fun addSticker(): StickerPackStore.AddedStickerOutcome {
@@ -113,6 +115,82 @@ class StickerPackSoundsTest {
     val sound = entry(packId, added.entry.fileName).soundFile!!
     StickerPackStore.deleteSticker(context, packId, added.entry.fileName, toTrash = false)
     assertFalse(File(StickerPackStore.packDir(context, packId), sound).exists())
+  }
+
+  @Test
+  fun soundSurvivesStickerTrashAndRestore() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    val sound = sounds.opus(2.0)
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sound)
+    StickerPackStore.deleteSticker(context, packId, added.entry.fileName)
+    val trash = PackTrash.list(context).first { it.packId == packId && it.fileName == added.entry.fileName }
+    val restoredPack = PackTrash.restore(context, trash.id)
+    val restored = StickerPackStore.getPackById(context, restoredPack)!!.stickers.single { !it.isPlaceholder }
+    val file = File(StickerPackStore.packDir(context, restoredPack), restored.soundFile!!)
+    assertTrue(file.readBytes().contentEquals(sound))
+  }
+
+  @Test
+  fun soundSurvivesPackTrashAndRestore() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    val sound = sounds.opus(2.0)
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sound)
+    StickerPackStore.deletePack(context, packId)
+    val trash = PackTrash.list(context).single { it.packId == packId }
+    val restoredPack = PackTrash.restore(context, trash.id)
+    val restored = StickerPackStore.getPackById(context, restoredPack)!!.stickers.single { !it.isPlaceholder }
+    assertArrayEquals(sound, File(StickerPackStore.packDir(context, restoredPack), restored.soundFile!!).readBytes())
+  }
+
+  @Test
+  fun soundSurvivesCopyAndMoveWithoutSharingFiles() {
+    val added = addSticker()
+    val sourcePack = added.pack.identifier
+    val stickerName = added.entry.fileName
+    val bitmap = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      val bytes = ByteArrayOutputStream()
+      bitmap.compress(Bitmap.CompressFormat.PNG, 100, bytes)
+      added.stickerFile.writeBytes(bytes.toByteArray())
+    } finally {
+      bitmap.recycle()
+    }
+    val sound = sounds.opus(2.0)
+    StickerPackStore.setStickerSound(context, sourcePack, stickerName, sound)
+    val target = StickerPackStore.createCustomPack(context, "Target", false).identifier
+    assertEquals(target, StickerShare.copyToPack(context, sourcePack, stickerName, target))
+    assertEquals(target, StickerShare.copyToPack(context, sourcePack, stickerName, target))
+    StickerPackStore.deleteSticker(context, sourcePack, stickerName, toTrash = false)
+    val entries = StickerPackStore.getPackById(context, target)!!.stickers.filterNot { it.isPlaceholder }
+    assertEquals(2, entries.size)
+    assertEquals(2, entries.map { it.soundFile }.distinct().size)
+    for (entry in entries) {
+      assertArrayEquals(sound, File(StickerPackStore.packDir(context, target), entry.soundFile!!).readBytes())
+    }
+  }
+
+  @Test
+  fun failedSoundCopyDoesNotReplaceExistingSticker() {
+    val added = addSticker()
+    val sound = sounds.opus(2.0)
+    StickerPackStore.setStickerSound(context, added.pack.identifier, added.entry.fileName, sound)
+    val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
+    try {
+      assertThrows(IllegalArgumentException::class.java) {
+        StickerPackStore.addEncodedSticker(
+          context, byteArrayOf(2, 3), preview, false, emptyList(),
+          preferredPackId = added.pack.identifier,
+          replaceFileName = added.entry.fileName,
+          sourceSound = File(context.cacheDir, "missing.opus"),
+        )
+      }
+    } finally {
+      preview.recycle()
+    }
+    val original = entry(added.pack.identifier, added.entry.fileName)
+    assertArrayEquals(sound, File(added.stickerFile.parentFile!!, original.soundFile!!).readBytes())
   }
 
   @Test

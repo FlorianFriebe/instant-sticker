@@ -121,6 +121,7 @@ internal object StickerProjectStore {
     val out = File(folder, "clip-${hash.take(40)}.mp4")
     return try {
       val clip = VideoClip.cut(context, Uri.parse(range.uri), range.fromMs, range.toMs, out)
+      if (!out.isFile || out.length() == 0L) throw IOException("Video-Ausschnitt fehlt.")
       if (out.length() > MAX_BYTES) throw ProjectTooLarge()
       ProjectTimes.shift(project, clip.offsetMs, clip.durationMs)
       range.uri to out

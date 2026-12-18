@@ -83,6 +83,21 @@ internal fun servableSoundName(
   return if (result is StickerSoundRules.Check.Ok) soundFile else ""
 }
 
+/** Copies a validated sound alongside a newly named sticker. */
+internal fun copyStickerSound(srcDir: File, soundFile: String?, destDir: File, stickerName: String): String? {
+  val sourceName = servableSoundName(null, srcDir, soundFile).ifEmpty { return null }
+  val source = File(srcDir, sourceName)
+  val prefix = stickerName.substringBeforeLast('.').take(50) + "_s_"
+  val target = File.createTempFile(prefix, "." + source.extension, destDir)
+  try {
+    source.copyTo(target, overwrite = true)
+    return target.name
+  } catch (e: Exception) {
+    target.delete()
+    throw e
+  }
+}
+
 /** Remembers checks by path, size and time, so WhatsApp's frequent queries don't re-read every sound. */
 internal object SoundCheckCache {
   private const val MAX_ENTRIES = 256

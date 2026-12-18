@@ -29,7 +29,7 @@ object StickerSoundRules {
   /** True for a plain file name WhatsApp accepts as sound: .opus or .m4a, no path parts, at most 128 characters. */
   fun isValidName(name: String): Boolean {
     if (name.isBlank() || name.length > MAX_NAME_LENGTH) return false
-    if (name.contains('/') || name.contains('\\') || name.contains("..")) return false
+    if (name.contains('/') || name.contains('\\') || name.contains("..") || name.any { it.code < 32 }) return false
     val lower = name.lowercase()
     return lower.endsWith(".opus") || lower.endsWith(".m4a")
   }

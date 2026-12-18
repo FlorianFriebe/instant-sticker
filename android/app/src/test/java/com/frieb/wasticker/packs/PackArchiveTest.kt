@@ -34,6 +34,35 @@ class PackArchiveTest {
   }
 
   @Test
+  fun soundSurvivesArchiveAndBackup() {
+    val sound = StickerSoundRulesTest().opus(2.0)
+    val m = PackArchive.Manifest(
+      "X", false,
+      listOf(PackArchive.Entry("a.webp", listOf("😂"), "a.opus"), PackArchive.Entry("b.webp", emptyList())),
+      null,
+    )
+    val files = mapOf("a.webp" to webp(1), "b.webp" to webp(2), "a.opus" to sound)
+    val archive = ByteArrayOutputStream()
+    PackArchive.write(archive, m) { files.getValue(it) }
+    val backup = ByteArrayOutputStream()
+    PackBackup.write(backup, listOf("X" to archive.toByteArray()))
+    val restored = PackBackup.read(ByteArrayInputStream(backup.toByteArray())).packs.single()
+    assertEquals(m, restored.manifest)
+    assertArrayEquals(sound, restored.files["a.opus"])
+    assertNull(restored.manifest.stickers[1].soundFile)
+  }
+
+  @Test
+  fun invalidSoundIsNotImported() {
+    val m = PackArchive.Manifest("X", false, listOf(PackArchive.Entry("a.webp", emptyList(), "a.opus")), null)
+    val archive = ByteArrayOutputStream()
+    PackArchive.write(archive, m) { if (it == "a.webp") webp(1) else byteArrayOf(1) }
+    val restored = PackArchive.read(ByteArrayInputStream(archive.toByteArray()))
+    assertNull(restored.manifest.stickers.single().soundFile)
+    assertFalse(restored.files.containsKey("a.opus"))
+  }
+
+  @Test
   fun missingTrayIsDropped() {
     val m = PackArchive.Manifest("X", false, listOf(PackArchive.Entry("a.webp", emptyList())), "tray.png")
     val zip = ByteArrayOutputStream()

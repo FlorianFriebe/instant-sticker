@@ -87,6 +87,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     savedSoundUri,
     ownSoundUri: original.kind === 'video' ? original.uri : null,
     defaultSoundEnabled: original.defaultStickerSound !== false,
+    restored: restoredDraft?.sound,
     animated: isAnimated,
     trimStartMs: s.trimStartMs,
     trimEndMs: s.trimEndMs,
@@ -104,6 +105,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     galleryUri: restoredDraft?.galleryUri ?? original.uri,
     packId: null,
     settings: s.draft,
+    sound: sound.draft,
   };
   const ex = useStickerExport({
     media,

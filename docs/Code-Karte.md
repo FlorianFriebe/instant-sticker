@@ -643,7 +643,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SoundRecorder.kt` – "Aufnahme" (#345): records the microphone (AAC, mono) into the cache while the mic button is held, at most [MAX_MS]; one recording at a time.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
-- `VideoClip.kt` – Copies only a time range of a video's picture track into a new MP4, without re-encoding (sound is left out, stickers have none).
+- `VideoClip.kt` – Copies only a time range of a video's picture and original audio tracks into a new MP4, without re-encoding.
 - `VideoFramePicker.kt` – Picks which decoded video frames become sticker frames while the video plays through once ([SequentialVideoFrames]): one frame per target time, the frame sho…
 - `YuvToArgb.kt` – Turns one YUV 4:2:0 video frame (the planes a hardware decoder hands out) into ARGB pixels, optionally keeping only every [step]-th pixel to shrink large fra…
 
@@ -651,7 +651,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `BackupSettings.kt` – The settings a backup carries next to the packs ("Mein Stil", colour slots, "Dein Name", Sticker-Magnet rules, appearance …).
 - `IncomingPack.kt` – "Pack empfangen": a received pack file, validated and unpacked into the cache until the user decides.
-- `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest plus the sticker WebPs (and optionally the tray icon).
+- `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest, sticker WebPs, optional sounds and the tray icon.
 - `PackBackup.kt` – "Alle Packs sichern": one ZIP that holds every pack as its own pack file ([PackArchive]) plus a small index.
 - `PackIndexJson.kt` – The JSON format of packs_index.json (all packs and their sticker entries).
 - `PackPublisher.kt` – "Dein Name" from the settings: the creator name WhatsApp shows under every pack.

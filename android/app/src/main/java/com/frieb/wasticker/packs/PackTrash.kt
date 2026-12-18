@@ -51,6 +51,7 @@ object PackTrash {
     if (entry.isPlaceholder || !file.exists()) return null
     return stage(context, "sticker") { folder ->
       file.copyTo(File(folder, entry.fileName))
+      val sound = copyStickerSound(file.parentFile!!, entry.soundFile, folder, entry.fileName)
       TrashEntry(
         folder.name,
         TrashEntry.Kind.STICKER,
@@ -59,7 +60,8 @@ object PackTrash {
         pack.animated,
         System.currentTimeMillis(),
         entry.fileName,
-        entry.emojis
+        entry.emojis,
+        soundFile = sound,
       )
     }
   }
@@ -163,7 +165,7 @@ object PackTrash {
     if (packs.none { it.identifier == record.identifier }) {
       val dir = StickerPackStore.packDir(context, record.identifier)
       folder.listFiles()?.filter {
-        it.name != META && it.name != RECORD
+        it.name != META && it.name != RECORD && it.name != PENDING
       }?.forEach { it.copyTo(File(dir, it.name), true) }
       record.imageDataVersion += 1L
       StickerPackStore.ensurePackIntegrity(context, record)
@@ -176,7 +178,7 @@ object PackTrash {
     val manifest = PackArchive.Manifest(
       e.packName,
       e.animated,
-      record.stickers.filter { !it.isPlaceholder }.map { PackArchive.Entry(it.fileName, it.emojis) },
+      record.stickers.filter { !it.isPlaceholder }.map { PackArchive.Entry(it.fileName, it.emojis, it.soundFile) },
       "tray.png".takeIf { File(folder, it).exists() },
     )
     return StickerPackStore.importPack(context, manifest, folder)
@@ -206,7 +208,8 @@ object PackTrash {
           },
           false,
           File(dir, name).length(),
-          System.currentTimeMillis()
+          System.currentTimeMillis(),
+          soundFile = copyStickerSound(folder, e.soundFile, dir, name),
         )
       )
       pack.imageDataVersion += 1L
@@ -216,7 +219,9 @@ object PackTrash {
       return pack.identifier
     }
     // Pack gone or full: the sticker comes back in a pack of its own.
-    val manifest = PackArchive.Manifest(e.packName, e.animated, listOf(PackArchive.Entry(e.fileName, e.emojis)), null)
+    val manifest = PackArchive.Manifest(
+      e.packName, e.animated, listOf(PackArchive.Entry(e.fileName, e.emojis, e.soundFile)), null
+    )
     return StickerPackStore.importPack(context, manifest, folder)
   }
 }

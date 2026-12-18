@@ -21,12 +21,24 @@ object SyncMerge {
     fun add(source: PackArchive.Contents) {
       source.manifest.stickers.forEach { s ->
         val bytes = source.files[s.fileName] ?: return@forEach
-        if (!seen.add(hash(bytes))) return@forEach
+        val sound = s.soundFile?.let(source.files::get)
+        if (!seen.add(hash(bytes) + (sound?.let(::hash) ?: ""))) return@forEach
         var name = s.fileName
         var n = 2
         while (name in names) name = "${n++}_${s.fileName}"
         names += name
-        entries += PackArchive.Entry(name, s.emojis)
+        val soundName = sound?.let {
+          val original = requireNotNull(s.soundFile)
+          var candidate = original
+          var suffix = 2
+          while (candidate in names) {
+            candidate = "sound_${suffix++}_${original.takeLast(112)}"
+          }
+          names += candidate
+          files[candidate] = it
+          candidate
+        }
+        entries += PackArchive.Entry(name, s.emojis, soundName)
         files[name] = bytes
       }
     }
@@ -35,7 +47,8 @@ object SyncMerge {
 
     val tray = local.manifest.tray?.let { t -> local.files[t]?.let { t to it } }
     fun contents(part: List<PackArchive.Entry>, withTray: Boolean): PackArchive.Contents {
-      val f = part.associate { it.fileName to files.getValue(it.fileName) }.toMutableMap()
+      val f = part.flatMap { listOfNotNull(it.fileName, it.soundFile) }
+        .associateWith { files.getValue(it) }.toMutableMap()
       val trayName = if (withTray && tray != null && tray.first !in f) tray.first.also { f[it] = tray.second } else null
       return PackArchive.Contents(local.manifest.copy(stickers = part, tray = trayName), f)
     }

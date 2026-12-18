@@ -62,6 +62,18 @@ class ProjectTimesTest {
   }
 
   @Test
+  fun shiftedOriginalSoundKeepsFullVideo() {
+    val p = project(20_000, 23_000).put(
+      "sound",
+      JSONObject().put("source", "original").put(
+        "placement",
+        JSONObject().put("linked", false).put("shiftMs", 10_000)
+      )
+    )
+    assertNull(ProjectTimes.rangeOf(p))
+  }
+
+  @Test
   fun shiftMovesEveryTime() {
     val p = project(20_000, 23_000)
     ProjectTimes.shift(p, 18_500, 5_500)

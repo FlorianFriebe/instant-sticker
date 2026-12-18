@@ -35,6 +35,19 @@ class SyncMergeTest {
   }
 
   @Test
+  fun samePictureWithDifferentSoundKeepsBoth() {
+    fun withSound(seed: Int): PackArchive.Contents =
+      PackArchive.Contents(
+        PackArchive.Manifest("P", false, listOf(PackArchive.Entry("a.webp", emptyList(), "a.opus")), null),
+        mapOf("a.webp" to webp(1), "a.opus" to byteArrayOf(seed.toByte())),
+      )
+    val merged = SyncMerge.merge(withSound(1), withSound(2)).merged
+    assertEquals(2, merged.manifest.stickers.size)
+    val sounds = merged.manifest.stickers.map { merged.files.getValue(it.soundFile!!).single() }
+    assertEquals(listOf(1.toByte(), 2.toByte()), sounds)
+  }
+
+  @Test
   fun moreThanFitsGoesToOverflow() {
     val local = pack("P", "a.webp" to 1, "b.webp" to 2)
     val remote = pack("P", "c.webp" to 3, "d.webp" to 4)

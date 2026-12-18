@@ -46,6 +46,19 @@ it('rejects a partial or unsupported snapshot', () => {
   expect(() => parseEditorDraft(raw.replace('"version":1', '"version":2'))).toThrow();
 });
 
+it('preserves editable sound settings and ignores a malformed optional sound', () => {
+  const sound = {
+    source: 'recording',
+    uri: 'file:///draft/rec.m4a',
+    placement: { shiftMs: -500, linked: false, fromMs: 1200, toMs: 3400 },
+    volume: 130,
+    extras: { fadeInMs: 200, fadeOutMs: 0, normalize: true, denoise: false, pitch: 0 },
+  };
+  expect(parseEditorDraft(JSON.stringify({ ...JSON.parse(raw), sound })).sound).toEqual(sound);
+  expect(parseEditorDraft(JSON.stringify({ ...JSON.parse(raw), sound: { source: 'bad' } })).sound).toBeUndefined();
+  expect(parseEditorDraft(raw).sound).toBeUndefined();
+});
+
 it('restores a session and acknowledges discard before leaving it', async () => {
   jest.mocked(WaStickerBridge.loadEditorDraft).mockResolvedValue(raw);
   const { result } = await renderHook(() => useEditorLauncher(jest.fn()));

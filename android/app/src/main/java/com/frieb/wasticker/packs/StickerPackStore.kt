@@ -227,7 +227,8 @@ object StickerPackStore {
         emojis = s.emojis.ifEmpty { listOf("😂") },
         isPlaceholder = false,
         sizeBytes = out.length(),
-        createdAt = now + i
+        createdAt = now + i,
+        soundFile = copyStickerSound(srcDir, s.soundFile, dir, fn),
       )
     }
     val trayFile = File(dir, "tray.png")

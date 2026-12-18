@@ -80,7 +80,7 @@ object SyncIndex {
   }
 
   /** One sticker for [fingerprint]: its file bytes and emojis, in pack order. */
-  class Sticker(val bytes: ByteArray, val emojis: List<String>)
+  class Sticker(val bytes: ByteArray, val emojis: List<String>, val sound: ByteArray? = null)
 
   /** Same pack content gives the same value on every device (name, kind, stickers with emojis, order). */
   fun fingerprint(name: String, animated: Boolean, stickers: List<Sticker>): String {
@@ -94,6 +94,7 @@ object SyncIndex {
     stickers.forEach { s ->
       add(hex(MessageDigest.getInstance("SHA-256").digest(s.bytes)))
       add(s.emojis.joinToString(","))
+      s.sound?.let { add("sound:" + hex(MessageDigest.getInstance("SHA-256").digest(it))) }
     }
     return hex(md.digest()).take(32)
   }

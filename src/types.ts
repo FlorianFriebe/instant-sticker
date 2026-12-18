@@ -416,6 +416,17 @@ export interface EditorDraftSettings {
   };
 }
 
+/** Persistent sound source and unprocessed settings for re-editing; URI only for file/recording. */
+export interface EditorSoundDraft {
+  source: 'off' | 'original' | 'file' | 'recording';
+  /** The source already contains rendered speed/direction effects (legacy project fallback). */
+  baked?: boolean;
+  uri: string | null;
+  placement: { shiftMs: number; linked: boolean; fromMs: number; toMs: number };
+  volume: number;
+  extras: { fadeInMs: number; fadeOutMs: number; normalize: boolean; denoise: boolean; pitch: number };
+}
+
 /** A single temporary session. Preview sheets and undo history are transient. */
 export interface EditorDraft {
   version: 1;
@@ -424,6 +435,7 @@ export interface EditorDraft {
   galleryUri: string;
   packId: string | null;
   settings: EditorDraftSettings;
+  sound?: EditorSoundDraft;
 }
 
 export interface StickerItemInfo {

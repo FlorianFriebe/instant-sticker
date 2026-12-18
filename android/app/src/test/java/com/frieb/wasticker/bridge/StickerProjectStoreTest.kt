@@ -64,6 +64,21 @@ class StickerProjectStoreTest {
   }
 
   @Test
+  fun soundSourceIsKeptWithEditableProject() {
+    val audio = File(context.cacheDir, "recording.m4a").apply { writeBytes(byteArrayOf(5, 6, 7)) }
+    val json = JSONObject(draft(Uri.fromFile(source).toString())).put(
+      "sound",
+      JSONObject().put("source", "recording").put("uri", Uri.fromFile(audio).toString()).put("volume", 80)
+    )
+    assertTrue(StickerProjectStore.save(context, "pack1", "s1.webp", json.toString()))
+    audio.delete()
+    val sound = JSONObject(StickerProjectStore.load(context, "pack1", "s1.webp")!!).getJSONObject("sound")
+    assertEquals("recording", sound.getString("source"))
+    assertEquals(80, sound.getInt("volume"))
+    assertTrue(File(Uri.parse(sound.getString("uri")).path!!).readBytes().contentEquals(byteArrayOf(5, 6, 7)))
+  }
+
+  @Test
   fun noProjectForOlderStickers() {
     assertNull(StickerProjectStore.load(context, "pack1", "s1.webp"))
   }
