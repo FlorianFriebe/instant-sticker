@@ -47,20 +47,26 @@ object PackArchive {
     put("name", m.name)
     put("animated", m.animated)
     if (m.tray != null) put("tray", m.tray)
-    put("stickers", JSONArray().apply {
-      m.stickers.forEach { s ->
-        put(JSONObject().apply {
-          put("file", s.fileName)
-          s.soundFile?.let { put("soundFile", it) }
-          put("emojis", JSONArray().apply { s.emojis.forEach { put(it) } })
-        })
-      }
-    })
+    val stickers = JSONArray()
+    m.stickers.forEach { s ->
+      val sticker = JSONObject()
+      sticker.put("file", s.fileName)
+      s.soundFile?.let { sticker.put("soundFile", it) }
+      sticker.put("emojis", JSONArray(s.emojis))
+      stickers.put(sticker)
+    }
+    put("stickers", stickers)
   }.toString()
 
   fun parseManifest(json: String): Manifest {
-    val root = try { JSONObject(json) } catch (e: Exception) { throw InvalidPackException("Pack-Datei ist beschädigt.") }
-    if (root.optInt("format", 0) != FORMAT_VERSION) throw InvalidPackException("Diese Pack-Datei ist zu neu für deine App-Version.")
+    val root = try {
+      JSONObject(json)
+    } catch (e: Exception) {
+      throw InvalidPackException("Pack-Datei ist beschädigt.")
+    }
+    if (root.optInt("format", 0) != FORMAT_VERSION) {
+      throw InvalidPackException("Diese Pack-Datei ist zu neu für deine App-Version.")
+    }
     val name = root.optString("name", "").trim().take(MAX_NAME).ifBlank { "Geteiltes Pack" }
     val arr = root.optJSONArray("stickers") ?: throw InvalidPackException("Pack-Datei enthält keine Sticker.")
     val stickers = (0 until minOf(arr.length(), MAX_STICKERS)).map { i ->
@@ -68,7 +74,11 @@ object PackArchive {
       val file = o.optString("file", "")
       if (!isSafeName(file, "webp")) throw InvalidPackException("Pack-Datei ist beschädigt.")
       val em = o.optJSONArray("emojis")
-      val emojis = if (em == null) emptyList() else (0 until minOf(em.length(), 3)).map { em.optString(it) }.filter { it.isNotBlank() }
+      val emojis = if (em == null) {
+        emptyList()
+      } else {
+        (0 until minOf(em.length(), 3)).map { em.optString(it) }.filter { it.isNotBlank() }
+      }
       val sound = o.optString("soundFile", "").takeIf { StickerSoundRules.isValidName(it) }
       Entry(file, emojis, sound)
     }

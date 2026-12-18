@@ -220,7 +220,10 @@ object PackTrash {
     }
     // Pack gone or full: the sticker comes back in a pack of its own.
     val manifest = PackArchive.Manifest(
-      e.packName, e.animated, listOf(PackArchive.Entry(e.fileName, e.emojis, e.soundFile)), null
+      e.packName,
+      e.animated,
+      listOf(PackArchive.Entry(e.fileName, e.emojis, e.soundFile)),
+      null
     )
     return StickerPackStore.importPack(context, manifest, folder)
   }

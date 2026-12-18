@@ -180,7 +180,11 @@ class StickerPackSoundsTest {
     try {
       assertThrows(IllegalArgumentException::class.java) {
         StickerPackStore.addEncodedSticker(
-          context, byteArrayOf(2, 3), preview, false, emptyList(),
+          context,
+          byteArrayOf(2, 3),
+          preview,
+          false,
+          emptyList(),
           preferredPackId = added.pack.identifier,
           replaceFileName = added.entry.fileName,
           sourceSound = File(context.cacheDir, "missing.opus"),

@@ -30,12 +30,11 @@ internal object ProjectTimes {
     val sound = project.optJSONObject("sound")
     val placement = sound?.optJSONObject("placement")
     // A shifted original sound can require media outside the image's trim. Preserve the full source.
-    if (sound != null && sound.optString("source") != "off" &&
-      (sound.optString("source") != "original" || placement?.optBoolean("linked") != true ||
-        placement?.optLong("shiftMs") != 0L || project.optJSONObject("settings")?.has("stillFrameMs") == true)
-    ) {
-      return null
-    }
+    val sourceNeedsFullVideo = sound?.optString("source") != "original" ||
+      placement?.optBoolean("linked") != true ||
+      placement?.optLong("shiftMs") != 0L ||
+      project.optJSONObject("settings")?.has("stillFrameMs") == true
+    if (sound != null && sound.optString("source") != "off" && sourceNeedsFullVideo) return null
     // Every media entry must be this video, or a shift would move a different file's times.
     var other = false
     visitMedia(project) { if (it.optString("uri") != uri) other = true }

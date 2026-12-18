@@ -40,7 +40,9 @@ internal object SyncedPacks {
       contents.manifest.animated,
       contents.manifest.stickers.map {
         SyncIndex.Sticker(
-          contents.files[it.fileName] ?: ByteArray(0), it.emojis, it.soundFile?.let(contents.files::get)
+          contents.files[it.fileName] ?: ByteArray(0),
+          it.emojis,
+          it.soundFile?.let(contents.files::get)
         )
       },
     )

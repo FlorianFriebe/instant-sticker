@@ -37,7 +37,8 @@ class PackArchiveTest {
   fun soundSurvivesArchiveAndBackup() {
     val sound = StickerSoundRulesTest().opus(2.0)
     val m = PackArchive.Manifest(
-      "X", false,
+      "X",
+      false,
       listOf(PackArchive.Entry("a.webp", listOf("😂"), "a.opus"), PackArchive.Entry("b.webp", emptyList())),
       null,
     )
@@ -67,8 +68,12 @@ class PackArchiveTest {
     val m = PackArchive.Manifest("X", false, listOf(PackArchive.Entry("a.webp", emptyList())), "tray.png")
     val zip = ByteArrayOutputStream()
     ZipOutputStream(zip).use { z ->
-      z.putNextEntry(ZipEntry(PackArchive.MANIFEST)); z.write(PackArchive.manifestJson(m).toByteArray()); z.closeEntry()
-      z.putNextEntry(ZipEntry("a.webp")); z.write(webp(0)); z.closeEntry()
+      z.putNextEntry(ZipEntry(PackArchive.MANIFEST))
+      z.write(PackArchive.manifestJson(m).toByteArray())
+      z.closeEntry()
+      z.putNextEntry(ZipEntry("a.webp"))
+      z.write(webp(0))
+      z.closeEntry()
     }
     assertNull(PackArchive.read(ByteArrayInputStream(zip.toByteArray())).manifest.tray)
   }
@@ -76,7 +81,11 @@ class PackArchiveTest {
   @Test(expected = PackArchive.InvalidPackException::class)
   fun rejectsArchiveWithoutManifest() {
     val zip = ByteArrayOutputStream()
-    ZipOutputStream(zip).use { z -> z.putNextEntry(ZipEntry("a.webp")); z.write(webp(0)); z.closeEntry() }
+    ZipOutputStream(zip).use { z ->
+      z.putNextEntry(ZipEntry("a.webp"))
+      z.write(webp(0))
+      z.closeEntry()
+    }
     PackArchive.read(ByteArrayInputStream(zip.toByteArray()))
   }
 
