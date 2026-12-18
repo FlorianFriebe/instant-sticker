@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../ui/Text';
-import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, Trash } from '../../icons';
+import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, SpeakerHigh, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
 import { PressableScale, barIn, barOut } from '../../motion';
@@ -15,6 +15,7 @@ interface StickerActionBarProps {
   /** Only for one sticker: open it in the editor again. */
   onEdit?: () => void;
   onDelete: () => void;
+  onSound?: () => void;
   /** "Sortieren": opens the "Auf ein Pack ziehen" tray in the bar's place. */
   onSort?: () => void;
   style?: StyleProp<ViewStyle>;
@@ -31,6 +32,7 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   onCopy,
   onEdit,
   onDelete,
+  onSound,
   onSort,
   style,
 }) => {
@@ -50,6 +52,9 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
       icon: <SlidersHorizontal size={22} color={Brand.white} />,
       onPress: onEdit,
     });
+  }
+  if (single && onSound) {
+    actions.push({ key: 'sound', label: 'Ton', icon: <SpeakerHigh size={22} color={Brand.white} />, onPress: onSound });
   }
   actions.push({
     key: 'delete',

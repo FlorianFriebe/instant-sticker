@@ -2,6 +2,9 @@ package com.frieb.wasticker.packs
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.net.Uri
+import com.frieb.wasticker.bridge.SoundCalls
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -67,6 +70,27 @@ class StickerPackSoundsTest {
     StickerPackStore.setStickerSound(context, packId, added.entry.fileName, null)
     assertNull(entry(packId, added.entry.fileName).soundFile)
     assertFalse(File(dir, second).exists())
+  }
+
+  @Test
+  fun removesAndRestoresWithoutChangingBytesAndBumpsVersion() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    val name = added.entry.fileName
+    val bytes = sounds.opus(2.0)
+    StickerPackStore.setStickerSound(context, packId, name, bytes)
+    val version = StickerPackStore.getPackById(context, packId)!!.imageDataVersion
+    val staged = SoundCalls.stageStickerSound(context, packId, name)!!
+    assertArrayEquals(bytes, File(Uri.parse(staged).path!!).readBytes())
+    val undo = SoundCalls.removeWithUndo(context, packId, name)!!
+    assertNull(entry(packId, name).soundFile)
+    val removedVersion = StickerPackStore.getPackById(context, packId)!!.imageDataVersion
+    assertTrue(removedVersion > version)
+    assertTrue(SoundCalls.restoreRemovedSound(context, packId, name, undo))
+    val restored = entry(packId, name).soundFile!!
+    assertArrayEquals(bytes, File(StickerPackStore.packDir(context, packId), restored).readBytes())
+    assertTrue(StickerPackStore.getPackById(context, packId)!!.imageDataVersion > removedVersion)
+    assertFalse(SoundCalls.restoreRemovedSound(context, packId, name, undo))
   }
 
   @Test

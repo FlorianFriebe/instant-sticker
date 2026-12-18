@@ -99,6 +99,25 @@ describe('Packs tab', () => {
     }
   });
 
+  it('marks only stickers with native-validated sound and offers playback in the viewer', async () => {
+    const withSound = pack('a', 'Katzen', 2);
+    withSound.stickers = withSound.stickers.map((sticker, index) => ({ ...sticker, hasSound: index === 0 }));
+    const sound = jest.spyOn(WaStickerBridge, 'stickerSound').mockResolvedValue({
+      uri: 'file:///packs/a/sound.opus', durationMs: 2000,
+    });
+    try {
+      await renderTab([withSound]);
+      await fireEvent.press(await screen.findByLabelText('Pack Katzen öffnen'));
+      expect(await screen.findAllByLabelText('Sticker mit Ton')).toHaveLength(1);
+      await fireEvent.press(screen.getByLabelText('Sticker mit Ton'));
+      expect(await screen.findByText('Ton abspielen')).toBeTruthy();
+      expect(screen.getByLabelText('Ton')).toBeTruthy();
+      expect(sound).toHaveBeenCalledWith('a', 'a_0.webp');
+    } finally {
+      sound.mockRestore();
+    }
+  });
+
   it('lists every pack by name', async () => {
     await renderTab([pack('a', 'Katzen', 5), pack('b', 'Memes', 12)]);
     expect(await screen.findByText('Katzen')).toBeTruthy();

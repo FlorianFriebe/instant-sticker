@@ -10,6 +10,7 @@ import com.frieb.wasticker.packs.StickerDuplicates
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerStillCache
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
+import com.frieb.wasticker.packs.servableSoundName
 import java.io.File
 
 /** Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary. */
@@ -35,6 +36,7 @@ internal object PackCalls {
             if (still != null) putString("stillUri", Uri.fromFile(still).toString())
             putArray("emojis", emArr)
             putBoolean("isPlaceholder", s.isPlaceholder)
+            putBoolean("hasSound", !s.isPlaceholder && servableSoundName(context, dir, s.soundFile).isNotEmpty())
             putInt("sizeBytes", s.sizeBytes.toInt())
             putDouble("createdAt", s.createdAt.toDouble())
           }

@@ -44,7 +44,7 @@ const MAX_RECENT_COLORS = 3;
  * Everything the user edits on a sticker (crop, style, text, trim, speed),
  * plus smart auto-crop and timeline thumbnails loaded when the media opens.
  */
-export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSettings) {
+export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSettings, soundEdit = false) {
   const restoredStyle = restored?.style;
   /** Picture being edited: turned copy, still frame, or `media` itself. */
   const pic = useEditorSource(media, restored?.picture);
@@ -53,7 +53,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const openedAnimated = media.kind === 'gif' || media.kind === 'video';
 
   const textOnly = media.textOnly === true;
-  const [mode, setMode] = useState<EditorMode>(restored?.mode ?? (textOnly ? 'text' : 'crop'));
+  const keepPicture = soundEdit && !restored;
+  const [mode, setMode] = useState<EditorMode>(soundEdit && !textOnly ? (isAnimated ? 'trim' : 'sound') : restored?.mode ?? (textOnly ? 'text' : 'crop'));
   /** Open tool of "Zuschnitt" and sub-tab of "Text", kept when switching tabs. */
   const [cropTool, setCropTool] = useState<CropTool>('format');
   /** "Text": which colour drop button (Text / Kontur) is open. */
@@ -62,7 +63,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const [unlockedCropMode, setUnlockedCropMode] = useState<UnlockedCropMode>(restored?.unlockedCropMode ?? 'auto');
   const cropRequest = useRef(0);
   const { crop, setCrop, inset: cropInset } = useCropInset(
-    restoredStyle?.crop ?? (textOnly ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }),
+    restoredStyle?.crop ?? ((textOnly || keepPicture) ? { x: 0, y: 0, width: 1, height: 1 } : { x: 0.03, y: 0.09, width: 0.94, height: 0.79 }),
     source.width,
     source.height,
     aspectLock !== 'free'
@@ -70,12 +71,12 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
   const [cropNotice, setCropNotice] = useState<number | null>(null);
   /** Undo history starts once the first auto crop has landed. */
-  const [autoCropDone, setAutoCropDone] = useState(textOnly || Boolean(restored));
+  const [autoCropDone, setAutoCropDone] = useState(textOnly || keepPicture || Boolean(restored));
 
-  const rounding = useCornerRounding(restoredStyle?.cornerRadiusRatio ?? (textOnly ? 0 : 0.105), restoredStyle?.cornerRadii);
+  const rounding = useCornerRounding(restoredStyle?.cornerRadiusRatio ?? (textOnly || keepPicture ? 0 : 0.105), restoredStyle?.cornerRadii);
   const cornerRadiusRatio = rounding.ratio;
   const setCornerRadiusRatio = rounding.setUniform;
-  useStartCorner(textOnly || Boolean(restored), setCornerRadiusRatio);
+  useStartCorner(textOnly || keepPicture || Boolean(restored), setCornerRadiusRatio);
   /** Frame thickness in px on the 512 sticker; 0 = no frame. */
   const [borderKind, setBorderKind] = useState<BorderKind>(restoredStyle?.borderKind ?? 'smooth');
   const [borderGapPx, setBorderGapPx] = useState(restoredStyle?.borderGapPx ?? 0);
@@ -96,7 +97,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
 
   const [trimStartMs, setTrimStartMs] = useState(restoredStyle?.trimStartMs ?? 0);
   const [trimEndMs, setTrimEndMs] = useState(() =>
-    restoredStyle?.trimEndMs ?? (media.durationMs > 0 ? Math.min(media.durationMs, 6500) : 4000)
+    restoredStyle?.trimEndMs ?? (media.durationMs > 0 ? Math.min(media.durationMs, keepPicture ? 10000 : 6500) : 4000)
   );
   const [speedMultiplier, setSpeedMultiplier] = useState(restoredStyle?.speedMultiplier ?? 1);
   const [playback, setPlayback] = useState<Playback>(restoredStyle?.playback ?? 'loop');
@@ -119,7 +120,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
 
   // Run Smart Auto-Crop once when media opens (detects TikTok sticker preview sheets!)
   useEffect(() => {
-    if (textOnly || restored) return;
+    if (textOnly || restored || keepPicture) return;
     let active = true;
     const request = ++cropRequest.current;
     WaStickerBridge.detectSmartCrop(media.uri, media.kind)
@@ -136,7 +137,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     return () => {
       active = false;
     };
-  }, [media.uri, media.kind, media.width, media.height, textOnly, restored, setCrop]);
+  }, [media.uri, media.kind, media.width, media.height, textOnly, restored, keepPicture, setCrop]);
 
   useEffect(() => {
     if (!cropNotice) return;

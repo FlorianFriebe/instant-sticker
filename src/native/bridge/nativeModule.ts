@@ -164,6 +164,10 @@ export interface NativeWaStickerModuleType {
   }): Promise<CreateStickerResult>;
   getSoundInfo(uri: string, buckets: number): Promise<SoundInfo>;
   buildStickerSound(options: StickerSoundOptions): Promise<BuiltStickerSound | null>;
+  stickerSound(packId: string, fileName: string): Promise<{ uri: string; durationMs: number } | null>;
+  restoreRemovedStickerSound(packId: string, fileName: string, uri: string): Promise<boolean>;
+  stageStickerSound(packId: string, fileName: string): Promise<string | null>;
+  removeStickerSound(packId: string, fileName: string): Promise<string | null>;
   setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean>;
   pickAudioFile(): Promise<string | null>;
   playSoundPreview(uri: string, loop: boolean, volume: number): Promise<boolean>;

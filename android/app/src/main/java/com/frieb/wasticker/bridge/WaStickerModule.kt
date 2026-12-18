@@ -402,6 +402,22 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun cancelSoundRecording(promise: Promise) = resolveTrue(promise) { SoundRecorder.cancel() }
 
+  @ReactMethod
+  fun stickerSound(packId: String, fileName: String, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.stickerSound(reactContext, packId, fileName) }
+
+  @ReactMethod
+  fun stageStickerSound(packId: String, fileName: String, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.stageStickerSound(reactContext, packId, fileName) }
+
+  @ReactMethod
+  fun removeStickerSound(packId: String, fileName: String, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.removeWithUndo(reactContext, packId, fileName) }
+
+  @ReactMethod
+  fun restoreRemovedStickerSound(packId: String, fileName: String, uri: String, promise: Promise) =
+    async(promise, "SOUND_ERR") { SoundCalls.restoreRemovedSound(reactContext, packId, fileName, uri) }
+
   /** "Ton": puts a built sound on a saved sticker, or removes it (null). */
   @ReactMethod
   fun setStickerSound(packId: String, fileName: String, soundUri: String?, promise: Promise) =

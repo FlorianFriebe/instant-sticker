@@ -113,7 +113,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
         ) : (
           <View style={styles.cell}>
           <StickerTile
-            uri={stickerStillUri(item.sticker)}
+            uri={stickerStillUri(item.sticker)} hasSound={item.sticker.hasSound}
             size={tile}
             selected={s.selecting ? s.selected.includes(item.key) : undefined}
             accessibilityLabel={`Sticker aus ${item.pack.name}`}
@@ -132,7 +132,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
       </Animated.View>
       </GestureDetector>
       <GridZoomLayer store={grid.morph} items={s.shown} itemKey={(item) => item.key}
-        renderTile={(item, size) => <StickerTile uri={stickerStillUri(item.sticker)} size={size} />}
+        renderTile={(item, size) => <StickerTile uri={stickerStillUri(item.sticker)} hasSound={item.sticker.hasSound} size={size} />}
         view={grid.view} progress={grid.progress} active={grid.active} shown={grid.layerShown} />
       </GalleryScrollRef.Provider>
       {s.selecting ? (

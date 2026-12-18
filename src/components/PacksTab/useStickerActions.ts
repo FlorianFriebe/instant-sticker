@@ -1,9 +1,11 @@
 /** Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { useShareSheet } from '../share';
+import { showDialog } from '../ui/appDialog';
+import { UNDO_MS } from './usePendingDelete';
 import { findNewPack } from './packSelection';
 
 interface UseStickerActionsArgs {
@@ -11,7 +13,7 @@ interface UseStickerActionsArgs {
   onRefresh: () => Promise<void> | void;
   onSetTrayIcon: (packIdentifier: string, fileName: string) => void;
   /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
-  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo) => void;
+  onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo, sound?: boolean) => void;
   /** Leaves the action mode and the full-screen view. */
   onDone: () => void;
 }
@@ -31,6 +33,12 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
   const [copying, setCopying] = useState<string[] | null>(null);
   const [editing, setEditing] = useState<StickerItemInfo | null>(null);
   const [busy, setBusy] = useState(false);
+  const [soundUndo, setSoundUndo] = useState<{ uri: string; fileName: string; startedAt: number } | null>(null);
+  useEffect(() => {
+    if (!soundUndo) return;
+    const id = setTimeout(() => setSoundUndo(null), UNDO_MS);
+    return () => clearTimeout(id);
+  }, [soundUndo]);
 
   const fail = (e: unknown) => share.toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.');
 
@@ -108,9 +116,41 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     onDone();
   };
 
-  const adjust = (sticker: StickerItemInfo) => {
+  const adjust = (sticker: StickerItemInfo, sound = false) => {
     onDone();
-    onAdjustSticker(pack.identifier, sticker);
+    onAdjustSticker(pack.identifier, sticker, sound);
+  };
+
+  const removeSound = async (sticker: StickerItemInfo) => {
+    try {
+      const uri = await WaStickerBridge.removeStickerSound(pack.identifier, sticker.fileName);
+      if (!uri) throw new Error('Ton konnte nicht entfernt werden.');
+      setSoundUndo({ uri, fileName: sticker.fileName, startedAt: Date.now() });
+      await onRefresh();
+    } catch (e) { fail(e); }
+  };
+
+  const undoSound = async () => {
+    if (!soundUndo) return;
+    setSoundUndo(null);
+    try {
+      if (!await WaStickerBridge.restoreRemovedStickerSound(pack.identifier, soundUndo.fileName, soundUndo.uri)) {
+        throw new Error('Ton konnte nicht wiederhergestellt werden.');
+      }
+      await onRefresh();
+    } catch (e) { fail(e); }
+  };
+
+  const soundMenu = (sticker: StickerItemInfo) => {
+    onDone();
+    showDialog({
+      title: 'Ton',
+      buttons: [
+        { label: sticker.hasSound ? 'Ändern' : 'Hinzufügen', onPress: () => adjust(sticker, true) },
+        ...(sticker.hasSound ? [{ label: 'Entfernen', kind: 'danger' as const, onPress: () => void removeSound(sticker) }] : []),
+        { label: 'Abbrechen', kind: 'secondary' },
+      ],
+    });
   };
 
   return {
@@ -130,6 +170,9 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     makeTrayIcon,
     makeTrayIconFor,
     adjust,
+    soundMenu,
+    soundUndo,
+    undoSound,
     busy,
   };
 }

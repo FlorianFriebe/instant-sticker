@@ -20,6 +20,7 @@ import { Brand, DarkColors, Fonts, FontSize, Motion, Radii, Space } from '../../
 import type { StickerItemInfo } from '../../types';
 import { GlassButton } from '../ui';
 import { sheetRelease } from '../ui/sheetMath';
+import { StickerSoundPlayer } from './StickerSoundPlayer';
 import { StickerActionBar } from './StickerActionBar';
 import { DraggableSticker } from './DraggableSticker';
 
@@ -38,6 +39,7 @@ interface StickerViewerProps {
   onCopy: (s: StickerItemInfo) => void;
   /** Opens the sticker in the editor. */
   onEdit: (s: StickerItemInfo) => void;
+  onSound?: (s: StickerItemInfo) => void;
   /** Emoji tags for WhatsApp search. */
   onEditTags: (s: StickerItemInfo) => void;
   onMakeTrayIcon: (s: StickerItemInfo) => void;
@@ -65,6 +67,7 @@ function ViewerBody({
   onShare,
   onCopy,
   onEdit,
+  onSound,
   onEditTags,
   onMakeTrayIcon,
   onDelete,
@@ -77,7 +80,7 @@ function ViewerBody({
   const index = position < 0 ? start : position;
   const offset = useSharedValue(0);
   const current = stickers[index];
-  const size = Math.min(width - Space.xl * 2, MAX_STICKER);
+  const size = Math.max(100, Math.min(width - Space.xl * 2, height - 250, MAX_STICKER));
   // U2: 0 = still in the tile, 1 = open. Closing runs it back to 0.
   const intro = useSharedValue(0);
   // Fly back into the tile on close only while the first sticker is shown.
@@ -198,6 +201,7 @@ function ViewerBody({
                 key={width}
                 testID="sticker-pager"
                 data={stickers}
+                extraData={current.fileName}
                 horizontal
                 pagingEnabled
                 showsHorizontalScrollIndicator={false}
@@ -214,6 +218,11 @@ function ViewerBody({
                 renderItem={({ item }) => (
                   <View style={[styles.page, { width }]}>
                     <DraggableSticker packId={packId} item={item} size={size} />
+                    {packId && item.fileName === current.fileName && item.hasSound && (
+                      <View style={[styles.soundAction, { top: '50%', marginTop: size / 2 }]}>
+                        <StickerSoundPlayer key={item.fileName} packId={packId} fileName={item.fileName} />
+                      </View>
+                    )}
                   </View>
                 )}
               />
@@ -254,6 +263,7 @@ function ViewerBody({
               onShare={() => onShare(current)}
               onCopy={() => onCopy(current)}
               onEdit={() => onEdit(current)}
+              onSound={onSound && current.hasSound ? () => onSound(current) : undefined}
               onDelete={() => onDelete(current)}
               style={[styles.bar, { marginBottom: insets.bottom + Space.lg }]}
             />
@@ -276,6 +286,7 @@ const styles = StyleSheet.create({
   emojis: { fontSize: FontSize.title },
   pager: { flex: 1 },
   page: { flex: 1, alignItems: 'center', justifyContent: 'center' },
+  soundAction: { position: 'absolute', alignSelf: 'center' },
   bar: { marginHorizontal: Space.lg },
   chips: {
     flexDirection: 'row',
