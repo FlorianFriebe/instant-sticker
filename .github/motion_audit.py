@@ -55,15 +55,18 @@ def measure(name, action, verify):
 
 
 def audit_tabs(width, height):
-    create = center(find("Erstellen"))
-    packs = center(find("Packs"))
     y = int(height * 0.36)
     right, left = int(width * 0.84), int(width * 0.16)
-    # First warm up the same route; taps are also the fallback before each sample.
-    at(create)
+    # UIAutomator exposes the newly selected page even while it is still
+    # moving. Warm up on settled pages and remeasure the live nav buttons.
+    tap("Erstellen")
     verify_create()
-    at(packs)
+    wait()
+    tap("Packs")
     verify_pack()
+    wait()
+    create = center(find("Erstellen"))
+    packs = center(find("Packs"))
     for i in range(REPEATS):
         measure(f"tabs-right-{i}", lambda: shell("input", "swipe", left, y, right, y, 250), verify_create)
         measure(f"tabs-left-{i}", lambda: shell("input", "swipe", right, y, left, y, 250), verify_pack)
@@ -72,25 +75,25 @@ def audit_tabs(width, height):
         def rapid():
             shell(f"input tap {create[0]} {create[1]}; input tap {packs[0]} {packs[1]}; input tap {create[0]} {create[1]}")
         measure(f"tabs-reverse-{i}", rapid, verify_create)
-        at(packs)
+        tap("Packs")
         verify_pack()
+        wait()
     screenshot("packs")
 
 
 def record_tabs():
     # Record independently of measurements to avoid encoder load in frame stats.
-    create, packs = center(find("Erstellen")), center(find("Packs"))
     remote = "/data/local/tmp/motion-tabs.mp4"
     process = subprocess.Popen(
-        ["adb", "shell", "screenrecord", "--time-limit", "8", remote],
+        ["adb", "shell", "screenrecord", "--time-limit", "15", remote],
         stdout=subprocess.DEVNULL, stderr=subprocess.PIPE,
     )
     try:
         time.sleep(1)
-        for point in (create, packs, create, packs):
-            at(point)
+        for label in ("Erstellen", "Packs", "Erstellen", "Packs"):
+            tap(label)
             wait()
-        _, error = process.communicate(timeout=15)
+        _, error = process.communicate(timeout=25)
         if process.returncode:
             print("MOTION video unavailable", error.decode(errors="replace"), flush=True)
             return
