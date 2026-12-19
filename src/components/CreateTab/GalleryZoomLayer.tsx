@@ -2,7 +2,7 @@ import React, { useEffect, useSyncExternalStore } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { Radii } from '../../theme';
+import { GridLayout } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { GALLERY_TILE_RADIUS } from './galleryLayout';
 import { TileImage } from './GalleryTile';
@@ -20,7 +20,7 @@ interface ZoomLayerProps<T> {
   active: SharedValue<boolean>;
   /** Set once the tiles are drawn, so the list only starts moving behind a covering layer. */
   shown: SharedValue<boolean>;
-  /** Visual corner radius of each tile (defaults to StickerTile's Radii.lg). */
+  /** Visual corner radius of each tile (defaults to GridLayout.radius). */
   tileRadius?: number;
 }
 
@@ -43,7 +43,7 @@ export function GridZoomLayer<T>({
   progress,
   active,
   shown,
-  tileRadius = Radii.lg,
+  tileRadius = GridLayout.radius,
 }: ZoomLayerProps<T>) {
   const morph = useSyncExternalStore(store.subscribe, store.get);
   const { colors } = useTheme();

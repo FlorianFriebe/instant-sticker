@@ -21,6 +21,8 @@ interface GalleryTileProps {
   pickedNumber?: number | null;
   /** Side of the tile (pinch changes it). */
   size: number;
+  /** Corner radius from `gridTileRadius(columns)` (defaults to GridLayout.radius). */
+  radius?: number;
   /** Native image crossfade duration (ms); 0 for reduced motion or instant display. */
   fadeMs?: number;
 }
@@ -35,6 +37,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = memo(function GalleryTile
   onLongPress,
   pickedNumber = null,
   size,
+  radius = GALLERY_TILE_RADIUS,
   fadeMs = Motion.fadeMs,
 }) {
   const { colors } = useTheme();
@@ -49,7 +52,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = memo(function GalleryTile
       accessibilityState={{ selected: pickedNumber != null }}
       style={[
         styles.tile,
-        { width: size, height: size, backgroundColor: colors.thumb },
+        { width: size, height: size, borderRadius: radius, backgroundColor: colors.thumb },
         pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
       ]}
     >

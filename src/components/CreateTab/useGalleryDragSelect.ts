@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent } from 'react-native';
 import { usePanGesture } from 'react-native-gesture-handler';
 import { haptic } from '../../motion';
-import { Motion, Space } from '../../theme';
+import { Motion } from '../../theme';
 import { dragSelection, edgeStrength, gridIndexAt, type GridGeometry } from './gallerySelection';
-import { TILE_GAP, tileSizeFor } from './galleryLayout';
+import { GRID_EDGE_INSET, TILE_GAP, tileSizeFor } from './galleryLayout';
 
 interface DragSelectOptions {
   /** Ids of the grid in display order. */
@@ -51,7 +51,7 @@ export function useGalleryDragSelect({ ids, picked, onChange, listRef, columns, 
 
   const geometry = (): GridGeometry => ({
     top: gridTop.current,
-    left: Space.lg,
+    left: GRID_EDGE_INSET,
     pitch: tileSizeFor(latest.current.columns, latest.current.width) + TILE_GAP,
     tileSize: tileSizeFor(latest.current.columns, latest.current.width),
     columns: latest.current.columns,

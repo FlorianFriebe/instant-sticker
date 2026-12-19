@@ -184,8 +184,9 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
-### StickerTile
+### StickerTile und Kachel-Raster
 
+- Alle Kachel-Raster (Galerie, „Alle Sticker“, Pack-Detail, Galerie-Auswahl, Suche, Pack-Vorschau) teilen denselben Raster-Standard `GridLayout` (`src/theme.ts`, gespiegelt in `GalleryLayoutMath.kt`): `6 dp` Abstand, `12 dp` Seitenrand und spaltenabhängige Ecken (`gridTileRadius`: `12 dp` bis 3 Spalten, `10 dp` bei 4, `8 dp` ab 5 Spalten).
 - Der Sticker füllt die Kachel ganz aus.
 - Der Rand liegt innen über dem Sticker-Rand, nie außen: nicht gewählt dünn in Kachel-Rahmenfarbe,
   gewählt breiter in Orange. Das Raster springt beim Wählen nicht.
@@ -233,6 +234,9 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 - Tippen auf den Tab, der schon offen ist: „Erstellen“ scrollt die Galerie ganz nach oben, „Packs“ geht
   zurück zur Übersicht aller Packs (`BottomNav` → `onReselect`).
+- Die schwebende Navigations-Pille (`BottomNav`) liegt über einem weichen Boden-Verlauf in Hintergrundfarbe
+  (`colors.bg`) und trägt Schatten (`Elevation.navPill`) samt feiner Kante (`colors.navBorder`), damit sie sich
+  ruhig von durchscrollenden Fotos und Stickern abhebt.
 - Die Filter-Pillen der Galerie laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
   nie mit harter Kante.
 

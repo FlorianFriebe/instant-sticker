@@ -3,7 +3,7 @@ import { useWindowDimensions } from 'react-native';
 import { createAppChoice } from '../../app/appChoice';
 import { WaStickerBridge } from '../../native/waSticker';
 import { haptic } from '../../motion';
-import { Space } from '../../theme';
+import { GridLayout, Space } from '../../theme';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { phoneTile } from './packGridMath';
@@ -38,7 +38,7 @@ export function usePackMove(a: UsePackMoveArgs) {
   const [rowsChoice, setRows] = useTrayRows();
   const rows = Number(rowsChoice);
   const columns = a.fit?.columns ?? a.columns;
-  const tile = a.fit?.tile ?? phoneTile(width, columns, Space.lg, Space.sm);
+  const tile = a.fit?.tile ?? phoneTile(width, columns, GridLayout.edgeInset, GridLayout.gap);
   const mover = useMoveStickers({ pack: a.pack, packs: a.packs, onRefresh: a.onRefresh, toast: a.toast, onDone: a.onDone });
   const lifted = a.selected.length || 1;
   const targets = moveTargets(a.packs, a.pack, lifted);
@@ -80,7 +80,7 @@ export function usePackMove(a: UsePackMoveArgs) {
     stickers: a.stickers,
     columns,
     tile,
-    gap: Space.sm,
+    gap: GridLayout.gap,
     leading: a.leading,
     selected: a.selected,
     onLift: a.onLift,

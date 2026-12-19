@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import { type LayoutChangeEvent, useWindowDimensions } from 'react-native';
-import { Space } from '../../theme';
+import { GridLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { fitGrid } from './packGridMath';
@@ -17,9 +17,9 @@ export function usePackGridFit() {
   const fit =
     wide && viewport.height > 0
       ? fitGrid(
-          viewport.width - Space.lg * 2,
+          viewport.width - GridLayout.edgeInset * 2,
           viewport.height - gridTop - BOTTOM_NAV_SPACE - Space.md,
-          Space.sm
+          GridLayout.gap
         )
       : null;
   return {

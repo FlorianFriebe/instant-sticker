@@ -9,18 +9,33 @@ import java.util.Calendar
 
 class GalleryLayoutMathTest {
   @Test
-  fun cornerRadiusIsCrisperAtHigherDensity() {
-    assertEquals(3f, GalleryLayoutMath.cornerRadiusDp(6), 0.001f)
-    assertEquals(3f, GalleryLayoutMath.cornerRadiusDp(5), 0.001f)
-    assertEquals(4f, GalleryLayoutMath.cornerRadiusDp(4), 0.001f)
-    assertEquals(6f, GalleryLayoutMath.cornerRadiusDp(3), 0.001f)
-    assertEquals(6f, GalleryLayoutMath.cornerRadiusDp(2), 0.001f)
+  fun cornerRadiusMatchesUnifiedGridStandard() {
+    assertEquals(6f, GalleryLayoutMath.TILE_GAP_DP, 0.001f)
+    assertEquals(12f, GalleryLayoutMath.EDGE_INSET_DP, 0.001f)
+    assertEquals(8f, GalleryLayoutMath.cornerRadiusDp(6), 0.001f)
+    assertEquals(8f, GalleryLayoutMath.cornerRadiusDp(5), 0.001f)
+    assertEquals(10f, GalleryLayoutMath.cornerRadiusDp(4), 0.001f)
+    assertEquals(12f, GalleryLayoutMath.cornerRadiusDp(3), 0.001f)
+    assertEquals(12f, GalleryLayoutMath.cornerRadiusDp(2), 0.001f)
+  }
+
+  @Test
+  fun columnHorizontalInsetsKeepExactGapsAcrossAllColumns() {
+    val gapPx = 18
+    for (cols in listOf(2, 3, 4, 5, 6, 7)) {
+      val insets = (0 until cols).map { GalleryLayoutMath.columnHorizontalInsets(it, cols, gapPx) }
+      assertEquals(0, insets.first().first)
+      assertEquals(0, insets.last().second)
+      for (c in 0 until cols - 1) {
+        assertEquals(gapPx, insets[c].second + insets[c + 1].first)
+      }
+    }
   }
 
   @Test
   fun tileSizeAndBucketScaleCleanly() {
-    val sixCol = GalleryLayoutMath.tileSizePx(1080, 6, 12, 9)
-    assertTrue(sixCol in 160..180)
+    val sixCol = GalleryLayoutMath.tileSizePx(1080, 6, 36, 18)
+    assertTrue(sixCol in 145..165)
     assertEquals(224, GalleryLayoutMath.thumbBucketPx(sixCol))
     assertEquals(160, GalleryLayoutMath.thumbBucketPx(120))
     assertEquals(320, GalleryLayoutMath.thumbBucketPx(360))

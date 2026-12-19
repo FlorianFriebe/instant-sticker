@@ -54,6 +54,8 @@ export const Elevation = {
   /** Small round buttons floating over other controls (Trimmen: Anfang / Ende). */
   floating: '0px 2px 6px rgba(0, 0, 0, 0.25)',
   layerLift: '0px 6px 14px rgba(0, 0, 0, 0.2)',
+  /** Deep ambient shadow under the floating bottom navigation pill so it lifts cleanly off photos and stickers. */
+  navPill: '0px 10px 28px rgba(0, 0, 0, 0.34)',
 } as const;
 
 /** Dimensions of the editor's layer strip and anchored layer menu. */
@@ -204,6 +206,31 @@ export const TileLayout = {
   /** Ring inside the tile edge, selected (orange). */
   ringSelected: 3,
 } as const;
+
+/**
+ * Shared visual standard for every square media/sticker grid (Gallery, All Stickers, Pack Detail,
+ * Gallery Picker, Search, Pack Receive). Mirrored in Android `GalleryLayoutMath.kt`.
+ */
+export const GridLayout = {
+  /** Uniform gap between tiles (dp). */
+  gap: 6,
+  /** Side inset of full-width grids (dp). */
+  edgeInset: Space.md,
+  /** Corner radius for <= 3 columns (dp). */
+  radius: Radii.md,
+  /** Corner radius for 4 columns (dp). */
+  radiusMedium: Radii.control,
+  /** Corner radius for >= 5 columns (dp). */
+  radiusDense: Radii.sm,
+} as const;
+
+/** Responsive tile corner radius matching `GalleryLayoutMath.cornerRadiusDp` in Kotlin. */
+export function gridTileRadius(columns: number): number {
+  'worklet';
+  if (columns >= 5) return GridLayout.radiusDense;
+  if (columns === 4) return GridLayout.radiusMedium;
+  return GridLayout.radius;
+}
 
 /** Editor layout. */
 /** "Text → Sticker" in keyboard style: emoji grid on top, source / lens / categories bar below. */

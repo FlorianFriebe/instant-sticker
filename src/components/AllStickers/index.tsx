@@ -14,7 +14,7 @@ import { GalleryScrollRef, GalleryScrollView } from '../CreateTab/GalleryScrollV
 import { tileSizeFor } from '../CreateTab/galleryLayout';
 import { Heart } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { stickerStillUri } from '../PacksTab/stickerUri';
@@ -58,6 +58,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
   }, []);
   const columns = grid.columns;
   const tile = tileSizeFor(columns, width);
+  const tileRadius = gridTileRadius(columns);
   const favorites = new Set(s.favorites);
   const grouped = s.filter === 'duplicates';
 
@@ -115,6 +116,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
           <StickerTile
             uri={stickerStillUri(item.sticker)} hasSound={item.sticker.hasSound}
             size={tile}
+            radius={tileRadius}
             selected={s.selecting ? s.selected.includes(item.key) : undefined}
             accessibilityLabel={`Sticker aus ${item.pack.name}`}
             onPress={() => (s.selecting ? s.toggle(item.key) : onOpenSticker(item.pack.identifier, item.sticker.fileName))}
@@ -132,7 +134,8 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
       </Animated.View>
       </GestureDetector>
       <GridZoomLayer store={grid.morph} items={s.shown} itemKey={(item) => item.key}
-        renderTile={(item, size) => <StickerTile uri={stickerStillUri(item.sticker)} hasSound={item.sticker.hasSound} size={size} />}
+        tileRadius={tileRadius}
+        renderTile={(item, size) => <StickerTile uri={stickerStillUri(item.sticker)} hasSound={item.sticker.hasSound} size={size} radius={tileRadius} />}
         view={grid.view} progress={grid.progress} active={grid.active} shown={grid.layerShown} />
       </GalleryScrollRef.Provider>
       {s.selecting ? (
@@ -160,11 +163,11 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
 
 const styles = StyleSheet.create({
   root: { flex: 1, overflow: "hidden" },
-  content: { paddingHorizontal: Space.lg },
+  content: { paddingHorizontal: GridLayout.edgeInset },
   groups: { gap: Space.sm },
-  cell: { marginBottom: Space.sm },
+  cell: { marginBottom: GridLayout.gap },
   footer: { height: BOTTOM_NAV_SPACE + Space.xl },
-  row: { gap: Space.sm },
+  row: { gap: GridLayout.gap },
   head: { gap: Space.md, paddingTop: Space.md, paddingBottom: Space.sm },
   field: { borderRadius: Radii.lg, paddingHorizontal: Space.md },
   input: { fontFamily: Fonts.medium, fontSize: FontSize.md, paddingVertical: Space.sm },

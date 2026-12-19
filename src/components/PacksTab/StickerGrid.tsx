@@ -5,7 +5,7 @@ import { Check, Plus } from '../../icons';
 import Animated from 'react-native-reanimated';
 import { PressableScale, listLayout, measureRect, type ViewHandle, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Brand, Fonts, FontSize, GridLayout, gridTileRadius, Motion, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
 import { StickerTile } from '../ui';
 
@@ -55,8 +55,9 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
   const columns = fit?.columns ?? phoneColumns;
-  // Grid sits inside the screen's horizontal padding (Space.lg on both sides).
-  const tileSize = fit?.tile ?? phoneTile(width, columns, Space.lg, Space.sm);
+  // Grid sits inside the screen's horizontal padding (GridLayout.edgeInset on both sides).
+  const tileSize = fit?.tile ?? phoneTile(width, columns, GridLayout.edgeInset, GridLayout.gap);
+  const tileRadius = gridTileRadius(columns);
   const tiles = useRef(new Map<string, ViewHandle>());
   const external = useStickerDragOut(dragPackId);
   const press = (st: StickerItemInfo) => {
@@ -64,7 +65,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
     else measureRect(tiles.current.get(st.fileName) ?? null, (rect) => onPressSticker(st, rect));
   };
   return (
-    <View style={[styles.grid, fit && { width: columns * tileSize + (columns - 1) * Space.sm, alignSelf: 'center' }]}>
+    <View style={[styles.grid, fit && { width: columns * tileSize + (columns - 1) * GridLayout.gap, alignSelf: 'center' }]}>
       {onAddNew && (
         <PressableScale
           onPress={onAddNew}
@@ -72,9 +73,8 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
           accessibilityRole="button"
           accessibilityLabel="Neuen Sticker für dieses Pack erstellen"
           style={[
-            styles.tile,
             styles.addTile,
-            { width: tileSize, height: tileSize },
+            { width: tileSize, height: tileSize, borderRadius: tileRadius },
             { borderColor: colors.accent, backgroundColor: colors.accentSurface },
           ]}
         >
@@ -105,6 +105,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
                 uri={stickerDisplayUri(st, playAnimated)}
                 hasSound={st.hasSound}
                 size={tileSize}
+                radius={tileRadius}
                 selected={isSel}
                 onPress={() => press(st)}
                 onLongPress={() => {
@@ -131,10 +132,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Space.sm,
-  },
-  tile: {
-    borderRadius: Radii.lg,
+    gap: GridLayout.gap,
   },
   shown: { opacity: 1 },
   lifted: { opacity: 0 },

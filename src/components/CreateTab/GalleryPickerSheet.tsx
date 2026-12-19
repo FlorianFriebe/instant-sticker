@@ -10,7 +10,7 @@ import { SkeletonGrid } from '../ui/Skeleton';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryTile } from './GalleryTile';
 import { NoAccessCard } from './NoAccessCard';
-import { GALLERY_COLUMNS, TILE_GAP, tileSizeFor } from './galleryLayout';
+import { GALLERY_COLUMNS, TILE_GAP } from './galleryLayout';
 import { tileSource, type ThumbStore } from './galleryThumbs';
 import { useGallery } from './useGallery';
 import { useGalleryThumbs, useThumb } from './useGalleryThumbs';
@@ -40,8 +40,9 @@ export const GalleryPickerSheet: React.FC<GalleryPickerSheetProps> = ({ visible,
 function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPickerSheetProps, 'visible'>) {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
-  // The sheet is at most SheetLayout.maxWidth wide (tablets), so are its tiles' rows.
-  const tileSize = tileSizeFor(GALLERY_COLUMNS, Math.min(width, SheetLayout.maxWidth));
+  // BottomSheet pads Space.lg on both sides and caps width at SheetLayout.maxWidth.
+  const innerWidth = Math.min(width, SheetLayout.maxWidth) - Space.lg * 2;
+  const tileSize = Math.floor((innerWidth - TILE_GAP * (GALLERY_COLUMNS - 1)) / GALLERY_COLUMNS);
   const g = useGallery({
     onSelectMedia: (media) => {
       onClose();

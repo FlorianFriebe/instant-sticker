@@ -13,7 +13,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { Motion, Space } from '../../theme';
+import { gridTileRadius, Motion, Space } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { GalleryCell } from './GalleryCell';
@@ -133,18 +133,20 @@ export function GalleryGridFallback({
     scrollHandlers.current.shown(last);
     scrollHandlers.current.visible(first, last);
   }, []);
+  const tileRadius = gridTileRadius(grid.columns);
   const renderCell = useCallback(
     ({ item }: { item: GalleryMediaItem }) => (
       <GalleryCell
         item={item}
         thumbs={thumbs}
         size={tileSize}
+        radius={tileRadius}
         fadeMs={tileFadeMs}
         pickedNumber={pickedIndex?.get(item.id) ?? null}
         onTap={onTap}
       />
     ),
-    [thumbs, tileSize, tileFadeMs, pickedIndex, onTap]
+    [thumbs, tileSize, tileRadius, tileFadeMs, pickedIndex, onTap]
   );
 
   const wrappedHeader = (

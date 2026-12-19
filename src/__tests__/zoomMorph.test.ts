@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { tileSizeFor, TILE_GAP } from '../components/CreateTab/galleryLayout';
+import { GRID_EDGE_INSET, tileSizeFor, TILE_GAP } from '../components/CreateTab/galleryLayout';
 import {
   anchorAt,
   cellRect,
@@ -21,7 +21,7 @@ describe('zoom geometry', () => {
   it('places tiles like the list does', () => {
     const r = cellRect(4, 3, 50, 100, W);
     expect(r.size).toBe(tileSizeFor(3, W));
-    expect(r.x).toBe(16 + pitchFor(3, W));
+    expect(r.x).toBe(GRID_EDGE_INSET + pitchFor(3, W));
     expect(r.y).toBe(100 + pitchFor(3, W) - 50);
     expect(pitchFor(3, W)).toBe(tileSizeFor(3, W) + TILE_GAP);
   });
@@ -29,7 +29,7 @@ describe('zoom geometry', () => {
   it('keeps the photo under the fingers at their height in the next grid', () => {
     const scroll = 100 + pitchFor(3, W) * 10;
     // Middle of the 2nd tile in the row at the top of the view: index 31.
-    const anchor = anchorAt(16 + pitchFor(3, W) * 1.5, pitchFor(3, W) / 2, 3, scroll, frame);
+    const anchor = anchorAt(GRID_EDGE_INSET + pitchFor(3, W) * 1.5, pitchFor(3, W) / 2, 3, scroll, frame);
     expect(anchor?.index).toBe(31);
     const s4 = scrollFor(anchor, 4, scroll, frame);
     const r = cellRect(31, 4, s4, frame.gridTop, W);

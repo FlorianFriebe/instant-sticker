@@ -1,5 +1,5 @@
 /** Gallery grid constants: filters, page size, gaps, columns and tile size. */
-import { Radii, Space } from '../../theme';
+import { GridLayout, Space } from '../../theme';
 import type { GalleryFilter } from '../../types';
 
 export const FILTERS: { id: GalleryFilter; label: string }[] = [
@@ -11,9 +11,11 @@ export const FILTERS: { id: GalleryFilter; label: string }[] = [
 
 /** Items per gallery page: the most the native query returns, so a fast fling rarely waits for the next page. */
 export const PAGE_SIZE = 120;
-export const TILE_GAP = Space.sm;
-/** Corner radius of gallery grid tiles, skeletons and zoom morph (crisp even at 6 columns). */
-export const GALLERY_TILE_RADIUS = Radii.sm;
+export const TILE_GAP = GridLayout.gap;
+/** Horizontal side inset of full-width grids, shared with Android `GalleryLayoutMath.EDGE_INSET_DP`. */
+export const GRID_EDGE_INSET = GridLayout.edgeInset;
+/** Base corner radius of gallery grid tiles, skeletons and zoom morph. */
+export const GALLERY_TILE_RADIUS = GridLayout.radius;
 /** Columns of the gallery grid on a phone; a pinch changes them between MIN and MAX. */
 export const GALLERY_COLUMNS = 3;
 /** App value that keeps the chosen number of columns (phone). */
@@ -47,21 +49,21 @@ export function galleryGridFor(width: number, height: number): GalleryGrid {
 /** Side of one tile when a grid `width` wide has `columns` columns. */
 export function tileSizeFor(columns: number, width: number): number {
   'worklet';
-  return Math.floor((width - Space.lg * 2 - TILE_GAP * (columns - 1)) / columns);
+  return Math.floor((width - GRID_EDGE_INSET * 2 - TILE_GAP * (columns - 1)) / columns);
 }
 
 /** Columns of a grid `width` wide whose tiles come closest to `tile` (within min..max). */
 export function columnsForTile(tile: number, width: number, min: number, max: number): number {
-  const n = Math.round((width - Space.lg * 2 + TILE_GAP) / (tile + TILE_GAP));
+  const n = Math.round((width - GRID_EDGE_INSET * 2 + TILE_GAP) / (tile + TILE_GAP));
   return Math.min(max, Math.max(min, n));
 }
 
 /**
  * The list gives each column an equal cell. With the list inset by GRID_INSET on both sides and
  * CELL_PAD inside each cell, every tile is tileSizeFor(columns) wide and starts at
- * Space.lg + col × (tile + gap), the same as a grid with gaps.
+ * GRID_EDGE_INSET + col × (tile + gap), the same as a grid with gaps.
  */
-export const GRID_INSET = Space.lg - TILE_GAP / 2;
+export const GRID_INSET = GRID_EDGE_INSET - TILE_GAP / 2;
 export const CELL_PAD = TILE_GAP / 2;
 
 /** Saved column count, or the grid's start value for anything unreadable. */

@@ -14,7 +14,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { Motion, Radii, Space } from '../../theme';
+import { gridTileRadius, Motion, Radii, Space } from '../../theme';
 
 /** Opacity that breathes while mounted; Reanimated stops it when Android's "remove animations" is on. */
 function usePulse() {
@@ -49,7 +49,7 @@ interface SkeletonGridProps {
 export function SkeletonGrid({ columns, rows, tileSize, gap, cellPadding, style }: SkeletonGridProps) {
   const { colors } = useTheme();
   const pulse = usePulse();
-  const tile = { width: tileSize, height: tileSize, backgroundColor: colors.thumb };
+  const tile = { width: tileSize, height: tileSize, borderRadius: gridTileRadius(columns), backgroundColor: colors.thumb };
   if (cellPadding !== undefined) {
     const cellStyle = { flex: 1, paddingHorizontal: cellPadding, height: tileSize + gap };
     return (
@@ -62,7 +62,7 @@ export function SkeletonGrid({ columns, rows, tileSize, gap, cellPadding, style 
           <View key={r} style={styles.row}>
             {Array.from({ length: columns }, (_, c) => (
               <View key={c} style={cellStyle}>
-                <View style={[styles.tile, tile]} />
+                <View style={tile} />
               </View>
             ))}
           </View>
@@ -77,7 +77,7 @@ export function SkeletonGrid({ columns, rows, tileSize, gap, cellPadding, style 
       accessibilityRole="progressbar"
     >
       {Array.from({ length: rows * columns }, (_, i) => (
-        <View key={i} style={[styles.tile, tile]} />
+        <View key={i} style={tile} />
       ))}
     </Animated.View>
   );
@@ -108,7 +108,6 @@ export function SkeletonPackCards({ count }: { count: number }) {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   row: { flexDirection: 'row' },
-  tile: { borderRadius: Radii.sm },
   cards: { gap: Space.md },
   card: {
     flexDirection: 'row',

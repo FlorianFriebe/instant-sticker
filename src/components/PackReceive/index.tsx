@@ -3,7 +3,7 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { DownloadSimple, X } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Colors, Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { IncomingPackInfo } from '../../types';
 import { formatMb } from '../PacksTab/format';
@@ -28,7 +28,8 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
   const [addToWhatsApp, setAddToWhatsApp] = useState(true);
   const [showAll, setShowAll] = useState(false);
   const [gridW, setGridW] = useState(0);
-  const tile = gridW > 0 ? (gridW - Space.sm * (COLS - 1)) / COLS : 0;
+  const tile = gridW > 0 ? (gridW - GridLayout.gap * (COLS - 1)) / COLS : 0;
+  const tileRadius = gridTileRadius(COLS);
   const shown = showAll ? pack.previewUris : pack.previewUris.slice(0, PREVIEW_COUNT);
   const more = pack.previewUris.length - shown.length;
 
@@ -62,7 +63,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
               onLayout={(e) => setGridW(e.nativeEvent.layout.width - Space.md * 2)}
             >
               {shown.map((uri) => (
-                <StickerTile key={uri} uri={uri} size={tile} />
+                <StickerTile key={uri} uri={uri} size={tile} radius={tileRadius} />
               ))}
             </View>
             {more > 0 && (
@@ -133,7 +134,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.card,
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: Space.sm,
+    gap: GridLayout.gap,
   },
   more: { marginTop: Space.sm + 2, textAlign: 'center', fontFamily: Fonts.regular, fontSize: FontSize.body },
   footer: { ...buttonsColumn, paddingHorizontal: Space.lg, paddingBottom: Space.xl + 4, gap: Space.sm + 2 },

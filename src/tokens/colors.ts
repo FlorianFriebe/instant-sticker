@@ -48,9 +48,10 @@ export interface ThemeColors {
   inverse: string;
   inverseText: string;
   backdrop: string;
-  /** Floating bottom navigation pill and its inactive labels. */
+  /** Floating bottom navigation pill, its inactive labels and crisp rim border. */
   nav: string;
   navText: string;
+  navBorder: string;
   /** Placeholder behind thumbnails while they load. */
   thumb: string;
   /** Small badges (duration, GIF) drawn on top of thumbnails. */
@@ -111,6 +112,7 @@ export const LightColors: ThemeColors = {
   backdrop: 'rgba(0, 0, 0, 0.45)',
   nav: Brand.anthracite,
   navText: '#BDBDBD',
+  navBorder: 'rgba(255, 255, 255, 0.14)',
   thumb: '#D6D6D6',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
   mediaBadgeText: Brand.white,
@@ -158,6 +160,7 @@ export const DarkColors: ThemeColors = {
   backdrop: 'rgba(0, 0, 0, 0.6)',
   nav: '#2E2E2E',
   navText: '#BDBDBD',
+  navBorder: 'rgba(255, 255, 255, 0.12)',
   thumb: '#2E2E2E',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
   mediaBadgeText: Brand.white,

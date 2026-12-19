@@ -11,19 +11,34 @@ import kotlin.math.roundToInt
 
 /** Pure geometry, pinch-zoom, drag-select and formatting rules for [GalleryGridView]. */
 object GalleryLayoutMath {
-  /** Tight system-gallery spacing between tiles (dp). */
-  const val TILE_GAP_DP = 3f
+  /** Shared grid gap between tiles (dp), mirrored from `GridLayout.gap` in src/theme.ts. */
+  const val TILE_GAP_DP = 6f
 
-  /** Minimal side margin so dense grids feel clean and full-bleed (dp). */
-  const val EDGE_INSET_DP = 4f
+  /** Shared horizontal margin of full-width grids (dp), mirrored from `GridLayout.edgeInset`. */
+  const val EDGE_INSET_DP = 12f
 
-  /** Subtle responsive corner radius (dp): crisp in dense grids, gently rounded in coarse grids. */
+  /** Responsive corner radius (dp), mirrored from `gridTileRadius` in src/theme.ts. */
   fun cornerRadiusDp(columns: Int): Float =
     when {
-      columns >= 5 -> 3f
-      columns == 4 -> 4f
-      else -> 6f
+      columns >= 5 -> 8f
+      columns == 4 -> 10f
+      else -> 12f
     }
+
+  /**
+   * Exact left/right ItemDecoration insets for column [col] of a [columns]-wide grid so every
+   * column gets the identical content width and every adjacent pair shares exactly [gapPx].
+   */
+  fun columnHorizontalInsets(
+    col: Int,
+    columns: Int,
+    gapPx: Int,
+  ): Pair<Int, Int> {
+    if (columns <= 1 || gapPx <= 0) return 0 to 0
+    val left = col * gapPx / columns
+    val right = gapPx - (col + 1) * gapPx / columns
+    return left to right
+  }
 
   /** Square tile side in pixels for a grid [widthPx] wide with [columns] columns. */
   fun tileSizePx(

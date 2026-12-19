@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Text, TextInput } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { BottomSheet, SheetModal, StickerTile } from '../ui';
 import { searchStickers } from './stickerSearch';
@@ -30,7 +30,8 @@ function SearchBody({ packs, onOpenSticker, onClose }: Omit<StickerSearchSheetPr
   const { width } = useWindowDimensions();
   const [query, setQuery] = useState('');
   const hits = searchStickers(packs, query);
-  const tile = Math.floor((width - Space.lg * 2 - Space.sm * (COLUMNS - 1)) / COLUMNS);
+  const tile = Math.floor((width - Space.lg * 2 - GridLayout.gap * (COLUMNS - 1)) / COLUMNS);
+  const tileRadius = gridTileRadius(COLUMNS);
   const shown = hits.slice(0, MAX_HITS);
 
   return (
@@ -60,6 +61,7 @@ function SearchBody({ packs, onOpenSticker, onClose }: Omit<StickerSearchSheetPr
               key={`${h.pack.identifier}/${h.sticker.fileName}`}
               uri={`${h.sticker.fileUri}?v=${h.sticker.createdAt}`}
               size={tile}
+              radius={tileRadius}
               hasSound={h.sticker.hasSound}
               accessibilityLabel={`Sticker aus ${h.pack.name}`}
               onPress={() => {
@@ -79,5 +81,5 @@ const styles = StyleSheet.create({
   field: { borderWidth: 2, borderRadius: Radii.lg, paddingHorizontal: Space.md },
   input: { fontFamily: Fonts.medium, fontSize: FontSize.lg, paddingVertical: Space.sm },
   count: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.sm },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GridLayout.gap },
 });

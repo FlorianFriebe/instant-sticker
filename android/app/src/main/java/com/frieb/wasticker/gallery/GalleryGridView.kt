@@ -786,9 +786,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       val pos = parent.getChildAdapterPosition(view)
       if (pos == RecyclerView.NO_POSITION) return
       val col = pos % columns
-      val half = gapPx / 2
-      outRect.left = if (col == 0) 0 else half
-      outRect.right = if (col == columns - 1) 0 else gapPx - half
+      val (leftInset, rightInset) = GalleryLayoutMath.columnHorizontalInsets(col, columns, gapPx)
+      outRect.left = leftInset
+      outRect.right = rightInset
       outRect.bottom = gapPx
     }
   }

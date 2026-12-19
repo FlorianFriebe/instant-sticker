@@ -7,7 +7,7 @@ import { Text } from '../ui/Text';
 import { CaretLeft, Check, CheckSquare, Pause, PencilSimple, Play, ShareNetwork, Stack } from '../../icons';
 import { measureRect, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { Fonts, FontSize, GridLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { LoadedMedia, StickerItemInfo, StickerPackInfo } from '../../types';
 import { GalleryPickerSheet } from '../CreateTab/GalleryPickerSheet';
@@ -135,7 +135,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     onChange: state.setSelection,
     columns: gridFit.fit?.columns ?? zoom.columns,
     tile: move.tile,
-    gap: Space.sm,
+    gap: GridLayout.gap,
     leading: canAddSticker ? 1 : 0,
     listRef: scrollRef,
   });
@@ -149,7 +149,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const userPlays = playChoice === 'on';
   const playAnimated = pack.animated && userPlays && !showTray && move.drag.drag == null;
   const gridWidth = gridFit.fit
-    ? gridFit.fit.columns * gridFit.fit.tile + (gridFit.fit.columns - 1) * Space.sm
+    ? gridFit.fit.columns * gridFit.fit.tile + (gridFit.fit.columns - 1) * GridLayout.gap
     : null;
   const barBoxStyle = gridWidth != null ? { width: gridWidth } : styles.barFull;
 
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     bottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE + Space.md,
   },
   content: {
-    paddingHorizontal: Space.lg,
+    paddingHorizontal: GridLayout.edgeInset,
     paddingBottom: BOTTOM_NAV_SPACE + Space.md,
     gap: Space.md,
   },

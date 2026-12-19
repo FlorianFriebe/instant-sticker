@@ -16,6 +16,7 @@ import {
   preloadGalleryColumns,
   setCachedColumns,
 } from '../components/CreateTab/galleryColumnsStore';
+import { GridLayout, gridTileRadius } from '../theme';
 import { WaStickerBridge } from '../native/waSticker';
 
 afterEach(() => {
@@ -33,7 +34,10 @@ describe('gallery columns', () => {
         expect(cell - 2 * CELL_PAD - tile).toBeLessThan(1);
       }
     }
-    expect(GRID_INSET + CELL_PAD).toBe(16);
+    expect(GRID_INSET + CELL_PAD).toBe(GridLayout.edgeInset);
+    expect([gridTileRadius(2), gridTileRadius(3), gridTileRadius(4), gridTileRadius(5), gridTileRadius(6)]).toEqual([
+      12, 12, 10, 8, 8,
+    ]);
   });
 
   it('reads the saved value within the grid range', () => {
@@ -71,7 +75,7 @@ describe('gallery columns', () => {
   });
 
   it('sizes skeleton rows to cover the visible viewport for dense and coarse grids', () => {
-    // 6-column phone tiles (~53 dp + 8 dp gap) need ~12 rows to fill ~700 dp, not 5.
+    // 6-column phone tiles (~56 dp + 6 dp gap) need ~12 rows to fill ~700 dp, not 5.
     expect(skeletonRowsFor(tileSizeFor(6, 390), 700)).toBe(12);
     expect(skeletonRowsFor(tileSizeFor(3, 390), 700)).toBe(6);
     expect(skeletonRowsFor(tileSizeFor(7, 1280), 600)).toBe(4);

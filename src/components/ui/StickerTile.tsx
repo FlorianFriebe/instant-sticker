@@ -2,7 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, DarkColors, Motion, Radii, Space, TileLayout } from '../../theme';
+import { Brand, DarkColors, GridLayout, Motion, Radii, Space, TileLayout } from '../../theme';
 
 import { SpeakerHigh } from '../../icons';
 
@@ -10,6 +10,8 @@ interface StickerTileProps {
   hasSound?: boolean;
   uri: string;
   size: number;
+  /** Corner radius from `gridTileRadius(columns)` (defaults to GridLayout.radius). */
+  radius?: number;
   selected?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
@@ -27,6 +29,7 @@ interface StickerTileProps {
 export const StickerTile = React.memo(function StickerTile({
   uri,
   size,
+  radius = GridLayout.radius,
   selected = false,
   hasSound = false,
   onPress,
@@ -40,6 +43,7 @@ export const StickerTile = React.memo(function StickerTile({
       pointerEvents="none"
       style={[
         styles.ring,
+        { borderRadius: radius },
         selected
           ? { borderColor: colors.accent, borderWidth: TileLayout.ringSelected }
           : { borderColor: colors.card, borderWidth: TileLayout.ring },
@@ -58,7 +62,7 @@ export const StickerTile = React.memo(function StickerTile({
       )}
     </>
   );
-  const tileStyle = [styles.tile, { width: size, height: size, backgroundColor: colors.thumb }];
+  const tileStyle = [styles.tile, { width: size, height: size, borderRadius: radius, backgroundColor: colors.thumb }];
   if (!onPress && !onLongPress) return <View style={tileStyle}>{body}</View>;
   return (
     <PressableScale
@@ -76,9 +80,9 @@ export const StickerTile = React.memo(function StickerTile({
 });
 
 const styles = StyleSheet.create({
-  tile: { borderRadius: Radii.lg, overflow: 'hidden' },
+  tile: { borderRadius: GridLayout.radius, overflow: 'hidden' },
   sound: { position: 'absolute', top: Space.xs, right: Space.xs, width: 20, height: 20,
     borderRadius: Radii.pill, backgroundColor: DarkColors.glass, alignItems: 'center', justifyContent: 'center' },
   img: { width: '100%', height: '100%' },
-  ring: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: Radii.lg },
+  ring: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, borderRadius: GridLayout.radius },
 });

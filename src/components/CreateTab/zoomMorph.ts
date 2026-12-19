@@ -1,6 +1,5 @@
 /** Math of the gallery pinch zoom: keeps the photo under the fingers in place when the columns change. */
-import { Space } from '../../theme';
-import { TILE_GAP, tileSizeFor } from './galleryLayout';
+import { GRID_EDGE_INSET, TILE_GAP, tileSizeFor } from './galleryLayout';
 
 /**
  * Geometry of the gallery zoom, like the system galleries: every photo glides from its place in
@@ -65,7 +64,7 @@ export function cellRect(index: number, cols: number, scroll: number, gridTop: n
   const pitch = pitchFor(cols, width);
   const row = Math.floor(index / cols);
   const col = index % cols;
-  return { x: Space.lg + col * pitch, y: gridTop + row * pitch - scroll, size: tileSizeFor(cols, width) };
+  return { x: GRID_EDGE_INSET + col * pitch, y: gridTop + row * pitch - scroll, size: tileSizeFor(cols, width) };
 }
 
 /** Furthest the list can scroll with `cols` columns. */
@@ -81,7 +80,7 @@ export function anchorAt(fx: number, fy: number, cols: number, scroll: number, f
   const pitch = pitchFor(cols, f.width);
   const contentY = fy + scroll - f.gridTop;
   if (contentY < 0 || f.count <= 0) return null;
-  const col = Math.min(cols - 1, Math.max(0, Math.floor((fx - Space.lg) / pitch)));
+  const col = Math.min(cols - 1, Math.max(0, Math.floor((fx - GRID_EDGE_INSET) / pitch)));
   const index = Math.min(f.count - 1, Math.floor(contentY / pitch) * cols + col);
   const v = Math.min(1, Math.max(0, (contentY - Math.floor(index / cols) * pitch) / pitch));
   return { index, v, fy };

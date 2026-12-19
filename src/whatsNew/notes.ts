@@ -1074,4 +1074,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ruhiger Fokus-Zoom und schärfere Kacheln mit dezenten Ecken.',
     ],
   },
+  {
+    id: 153,
+    date: '2026-12-19',
+    items: [
+      'Galerie, Alle Sticker und Packs teilen jetzt einheitliche Abstände und Ecken.',
+      'Die untere Navigationsleiste hebt sich mit sanftem Verlauf und Schatten ab.',
+    ],
+  },
 ];
