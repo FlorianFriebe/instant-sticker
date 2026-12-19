@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
@@ -30,11 +30,14 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
+  /** Increments on every filter/sort/date change or manual refresh so stale pages are ignored. */
+  const requestGen = useRef(0);
 
   const loadPage = useCallback(
-    async (nextFilter: GalleryFilter, nextSortAsc: boolean, offset: number, choice: DateChoice) => {
+    async (nextFilter: GalleryFilter, nextSortAsc: boolean, offset: number, choice: DateChoice, gen: number) => {
       try {
         const granted = await WaStickerBridge.requestMediaPermissions();
+        if (gen !== requestGen.current) return;
         if (!granted) {
           setPermissionDenied(true);
           setLoading(false);
@@ -48,6 +51,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
           offset,
           rangeOf(choice, new Date())
         );
+        if (gen !== requestGen.current) return;
         if (offset === 0) {
           setItems(page.items);
         } else {
@@ -62,22 +66,26 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
         }
         setHasMore(page.hasMore);
       } catch (e) {
+        if (gen !== requestGen.current) return;
         // Transient query issues: keep what is shown, but note it for the report.
         logHandledError('Galerie laden', e);
       } finally {
-        setLoading(false);
-        setLoadingMore(false);
+        if (gen === requestGen.current) {
+          setLoading(false);
+          setLoadingMore(false);
+        }
       }
     },
     []
   );
 
   useEffect(() => {
+    const gen = ++requestGen.current;
     let cancelled = false;
     (async () => {
       try {
         const granted = await WaStickerBridge.requestMediaPermissions();
-        if (cancelled) return;
+        if (cancelled || gen !== requestGen.current) return;
         if (!granted) {
           setPermissionDenied(true);
           setLoading(false);
@@ -91,14 +99,15 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
           0,
           rangeOf(dateChoice, new Date())
         );
-        if (cancelled) return;
+        if (cancelled || gen !== requestGen.current) return;
         setItems(page.items);
         setHasMore(page.hasMore);
       } catch (e) {
+        if (cancelled || gen !== requestGen.current) return;
         // Transient query issues: keep what is shown, but note it for the report.
         logHandledError('Galerie laden', e);
       } finally {
-        if (!cancelled) {
+        if (!cancelled && gen === requestGen.current) {
           setLoading(false);
           setLoadingMore(false);
         }
@@ -117,8 +126,9 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     const asked = Date.now();
     const granted = await WaStickerBridge.requestMediaPermissions().catch(() => false);
     if (granted) {
+      const gen = ++requestGen.current;
       setLoading(true);
-      await loadPage(filter, sortAsc, 0, dateChoice);
+      await loadPage(filter, sortAsc, 0, dateChoice, gen);
     } else if (Date.now() - asked < NO_DIALOG_MS) {
       Linking.openSettings().catch(() => {});
     }
@@ -126,10 +136,11 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
 
   const handleManualRefresh = async () => {
     if (refreshing) return;
+    const gen = ++requestGen.current;
     setRefreshing(true);
     try {
       // The pull-down spinner is the only feedback: no text when it is done.
-      await Promise.all([loadPage(filter, sortAsc, 0, dateChoice), onRefreshInbox()]);
+      await Promise.all([loadPage(filter, sortAsc, 0, dateChoice, gen), onRefreshInbox()]);
     } finally {
       setRefreshing(false);
     }
@@ -137,8 +148,9 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
 
   const handleEndReached = () => {
     if (!hasMore || loading || loadingMore) return;
+    const gen = requestGen.current;
     setLoadingMore(true);
-    loadPage(filter, sortAsc, items.length, dateChoice);
+    void loadPage(filter, sortAsc, items.length, dateChoice, gen);
   };
 
   const handleTapGalleryItem = async (item: GalleryMediaItem) => {
@@ -159,18 +171,22 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   };
 
   const selectFilter = (next: GalleryFilter) => {
+    if (next === filter) return;
     setLoading(true);
+    setLoadingMore(false);
     setFilter(next);
   };
 
   const selectDate = (next: DateChoice) => {
     if (sameChoice(next, dateChoice)) return;
     setLoading(true);
+    setLoadingMore(false);
     setDateChoice(next);
   };
 
   const toggleSort = () => {
     setLoading(true);
+    setLoadingMore(false);
     setSortAsc((prev) => !prev);
   };
 

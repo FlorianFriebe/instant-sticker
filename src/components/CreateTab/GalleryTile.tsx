@@ -1,15 +1,15 @@
-import React from 'react';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { Heart } from '../../icons';
-import Animated from 'react-native-reanimated';
-import { diagonalIn, PressableScale } from '../../motion';
+import Animated, { Easing, cancelAnimation, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { PressableScale } from '../../motion';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
 import type { GalleryMediaItem } from '../../types';
 import { formatDuration } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
-import { tileDecode } from './galleryThumbs';
+import { isThumbDecoded, markThumbDecoded, tileDecode } from './galleryThumbs';
 
 interface GalleryTileProps {
   item: GalleryMediaItem;
@@ -20,79 +20,113 @@ interface GalleryTileProps {
   onLongPress?: () => void;
   /** Place in a multi-select (1, 2 …), or null when not picked. */
   pickedNumber?: number | null;
-  /** Position while the gallery builds up for the first time (C3); -1 = no intro. */
-  introIndex?: number;
-  /** Side of the tile and columns of the grid (pinch changes both). */
+  /** Side of the tile (pinch changes it). */
   size: number;
-  columns: number;
 }
 
 const FAV_SIZE = 22;
 
-/** One rounded square in the gallery grid. */
+/** One rounded square in the gallery grid: steady placeholder underneath, soft crossfade once decoded. */
 export const GalleryTile: React.FC<GalleryTileProps> = ({
   item,
   source,
   onPress,
   onLongPress,
   pickedNumber = null,
-  introIndex = -1,
   size,
-  columns,
 }) => {
   const { colors } = useTheme();
+  const cached = source !== null && isThumbDecoded(source);
+  const opacity = useSharedValue(cached ? 1 : 0);
+  const sourceRef = useRef(source);
+
+  useLayoutEffect(() => {
+    sourceRef.current = source;
+    cancelAnimation(opacity);
+    if (source === null) {
+      opacity.set(0);
+      return;
+    }
+    opacity.set(isThumbDecoded(source) ? 1 : 0);
+  }, [source, opacity]);
+
+  const reveal = useCallback(
+    (uri: string, markCache: boolean) => {
+      if (sourceRef.current !== uri) return;
+      if (markCache) markThumbDecoded(uri);
+      if (opacity.get() >= 1) return;
+      opacity.set(withTiming(1, { duration: Motion.fadeMs, easing: Easing.out(Easing.quad) }));
+    },
+    [opacity]
+  );
+
+  const mediaStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
+
   return (
-    <Animated.View entering={diagonalIn(introIndex, columns)}>
-      <PressableScale
-        onPress={onPress}
-        onLongPress={onLongPress}
-        pressedScale={Motion.pressScaleDeep}
-        accessibilityRole="button"
-        accessibilityLabel={mediaLabel(item)}
-        accessibilityHint={pickedNumber != null ? 'Ausgewählt, tippen hebt die Auswahl auf' : 'Öffnet den Editor'}
-        accessibilityState={{ selected: pickedNumber != null }}
-        style={[
-          styles.tile,
-          { width: size, height: size, backgroundColor: colors.thumb },
-          pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
-        ]}
-      >
-        {source ? <TileImage item={item} source={source} /> : null}
-        {item.isFavorite && (
-          <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
-            <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
-          </View>
-        )}
-        {pickedNumber != null && (
-          <View style={[styles.pick, { backgroundColor: colors.accent }]}>
-            <Text style={[styles.pickText, { color: colors.accentOn }]}>{pickedNumber}</Text>
-          </View>
-        )}
-        {item.kind !== 'static' && (
-          <View style={styles.badgeAt}>
-            <MediaBadge item={item} />
-          </View>
-        )}
-      </PressableScale>
-    </Animated.View>
+    <PressableScale
+      onPress={onPress}
+      onLongPress={onLongPress}
+      pressedScale={Motion.pressScaleDeep}
+      accessibilityRole="button"
+      accessibilityLabel={mediaLabel(item)}
+      accessibilityHint={pickedNumber != null ? 'Ausgewählt, tippen hebt die Auswahl auf' : 'Öffnet den Editor'}
+      accessibilityState={{ selected: pickedNumber != null }}
+      style={[
+        styles.tile,
+        { width: size, height: size, backgroundColor: colors.thumb },
+        pickedNumber != null ? [styles.picked, { borderColor: colors.accent }] : null,
+      ]}
+    >
+      {source ? (
+        <Animated.View style={[styles.img, mediaStyle]}>
+          <TileImage
+            item={item}
+            source={source}
+            fade={false}
+            onLoad={() => reveal(source, true)}
+            onError={() => reveal(source, false)}
+          />
+          {item.isFavorite && (
+            <View style={[styles.fav, { backgroundColor: colors.mediaBadge }]}>
+              <Heart size={11} color={colors.mediaBadgeText} weight="fill" />
+            </View>
+          )}
+          {item.kind !== 'static' && (
+            <View style={styles.badgeAt}>
+              <MediaBadge item={item} />
+            </View>
+          )}
+        </Animated.View>
+      ) : null}
+      {pickedNumber != null && (
+        <View style={[styles.pick, { backgroundColor: colors.accent }]}>
+          <Text style={[styles.pickText, { color: colors.accentOn }]}>{pickedNumber}</Text>
+        </View>
+      )}
+    </PressableScale>
   );
 };
 
 /**
  * The photo of a tile. A thumbnail is decoded once at its own size (shared by every grid size and
- * the zoom layer); a full photo only at tile size. `fade` = fade in once loaded (off on the zoom layer).
+ * the zoom layer); a full photo only at tile size. `fade` = native fade (off when GalleryTile or
+ * the zoom layer handles visibility itself).
  */
-export const TileImage: React.FC<{ item: GalleryMediaItem; source: string; fade?: boolean }> = ({
-  item,
-  source,
-  fade = true,
-}) => (
+export const TileImage: React.FC<{
+  item: GalleryMediaItem;
+  source: string;
+  fade?: boolean;
+  onLoad?: () => void;
+  onError?: () => void;
+}> = ({ item, source, fade = true, onLoad, onError }) => (
   <Image
     source={{ uri: source }}
     style={styles.img}
     resizeMode="cover"
     resizeMethod={tileDecode(item, source)}
     fadeDuration={fade ? undefined : 0}
+    onLoad={onLoad}
+    onError={onError}
   />
 );
 

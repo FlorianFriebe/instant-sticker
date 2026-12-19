@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { AppState } from 'react-native';
+import { AppState, Dimensions } from 'react-native';
+import { preloadGalleryColumns } from '../components/CreateTab/galleryColumnsStore';
 import { loadHapticsSetting } from '../motion';
 import { showDialog } from '../components/ui/appDialog';
 import { logHandledError } from '../native/crashLog';
@@ -43,11 +44,20 @@ export function useAppBootstrap({
 
     const bootstrap = async () => {
       loadHapticsSetting();
-      WaStickerBridge.isOnboardingDone()
-        .then((done) => mounted && setShowOnboarding(!done))
-        .catch(() => mounted && setShowOnboarding(false));
-      await WaStickerBridge.refreshWhatsAppSoundSupport().catch((e) => logHandledError('WhatsApp-Ton aktualisieren', e));
-      await Promise.all([refreshPacks(), refreshInboxAndSettings()]);
+      const win = Dimensions.get('window');
+      // Resolve onboarding, saved gallery columns, and inbox/magnet state together so the first
+      // visible frame of CreateTab already has its final column count, header state and filter Y.
+      const soundSupport = WaStickerBridge.refreshWhatsAppSoundSupport().catch((e) =>
+        logHandledError('WhatsApp-Ton aktualisieren', e)
+      );
+      const packsReady = refreshPacks();
+      const [onboardingDone] = await Promise.all([
+        WaStickerBridge.isOnboardingDone().catch(() => true),
+        preloadGalleryColumns(win.width, win.height),
+        refreshInboxAndSettings(),
+      ]);
+      if (mounted) setShowOnboarding(!onboardingDone);
+      await Promise.all([soundSupport, packsReady]);
       try {
         const shared = await WaStickerBridge.getInitialSharedMedia();
         if (shared && mounted) {

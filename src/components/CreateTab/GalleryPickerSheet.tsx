@@ -126,7 +126,7 @@ interface PickerTileProps {
 function PickerTile({ item, thumbs, size, onPress }: PickerTileProps) {
   const thumb = useThumb(thumbs, item.id);
   return (
-    <GalleryTile item={item} source={tileSource(item, thumb)} size={size} columns={GALLERY_COLUMNS} onPress={onPress} />
+    <GalleryTile item={item} source={tileSource(item, thumb)} size={size} onPress={onPress} />
   );
 }
 

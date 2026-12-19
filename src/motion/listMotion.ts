@@ -23,19 +23,6 @@ export const popIn = ZoomIn.duration(Motion.listItemMs).easing(EASE);
 /** A removed item shrinks away (C4). */
 export const shrinkOut = ZoomOut.duration(Motion.listItemMs).easing(EASE);
 
-/**
- * Entering animation for item `index` of a grid with `columns` columns that
- * builds up diagonally (C3). Items past `Motion.listStaggerMax` (or a negative
- * index) get none, so long lists and later pages appear at once.
- */
-export function diagonalIn(index: number, columns: number) {
-  if (index < 0 || index >= Motion.listStaggerMax) return undefined;
-  const diagonal = (index % columns) + Math.floor(index / columns);
-  return ZoomIn.duration(Motion.listItemMs)
-    .easing(EASE)
-    .delay(diagonal * Motion.listStaggerMs);
-}
-
 /** A bar or toast at the bottom rises in from below while it fades in (selection, undo, pack tray). */
 export const barIn = FadeInDown.duration(Motion.listItemMs).easing(EASE);
 

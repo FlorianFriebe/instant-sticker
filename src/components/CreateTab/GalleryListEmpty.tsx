@@ -8,13 +8,14 @@ import { SkeletonGrid } from '../ui/Skeleton';
 import { CELL_PAD, TILE_GAP } from './galleryLayout';
 import { EmptyState } from './EmptyState';
 
-/** Rows of grey tiles while the gallery loads: enough to fill the first screen. */
-const SKELETON_ROWS = 5;
-
 interface GalleryListEmptyProps {
   loading: boolean;
+  /** False while persisted column preference is still being read: avoids flashing a wrong column count. */
+  columnsReady?: boolean;
   /** Current grid, so the loading tiles match the real ones. */
   columns: number;
+  /** Number of placeholder rows needed to cover the visible viewport. */
+  rows: number;
   tileSize: number;
   /** Nothing caught and nothing in the gallery at all (not just for this filter). */
   nothingAtAll: boolean;
@@ -24,15 +25,24 @@ interface GalleryListEmptyProps {
 /** What the gallery grid shows without tiles: grey loading tiles, the full empty state, or "nothing for this filter". */
 export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({
   loading,
+  columnsReady = true,
   columns,
+  rows,
   tileSize,
   nothingAtAll,
   onOpenSystemPicker,
 }) => {
   const { colors } = useTheme();
   if (loading) {
+    if (!columnsReady) return null;
     return (
-      <SkeletonGrid columns={columns} rows={SKELETON_ROWS} tileSize={tileSize} gap={TILE_GAP} style={styles.skeleton} />
+      <SkeletonGrid
+        columns={columns}
+        rows={rows}
+        tileSize={tileSize}
+        gap={TILE_GAP}
+        cellPadding={CELL_PAD}
+      />
     );
   }
   if (nothingAtAll) {
@@ -54,7 +64,6 @@ export const GalleryListEmpty: React.FC<GalleryListEmptyProps> = ({
 };
 
 const styles = StyleSheet.create({
-  skeleton: { padding: CELL_PAD },
   noMatch: {
     fontFamily: Fonts.medium,
     fontSize: FontSize.md,

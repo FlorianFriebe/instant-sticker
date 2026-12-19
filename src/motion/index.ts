@@ -1,7 +1,7 @@
 /** Motion and haptics building blocks; import them from here. */
 export { glide, quickGlide } from './glide';
 export { measureRect, type ViewHandle, type WindowRect } from './measure';
-export { barIn, barOut, diagonalIn, listLayout, popIn, shrinkOut } from './listMotion';
+export { barIn, barOut, listLayout, popIn, shrinkOut } from './listMotion';
 export { haptic, toggleHaptic } from './haptics';
 export { PressableScale } from './PressableScale';
 export { rubberBand } from './rubberBand';

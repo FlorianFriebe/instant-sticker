@@ -7,6 +7,8 @@ import android.os.Build
 import android.util.Size
 import java.io.File
 import java.security.MessageDigest
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
 
 /**
  * Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once
@@ -17,6 +19,14 @@ object GalleryThumbnails {
   const val SIZE_PX = 320
   private const val DIR = "gallery-thumbs"
   private const val JPEG_QUALITY = 82
+  private const val MAX_WORKERS = 4
+
+  private val pool by lazy {
+    val count = Runtime.getRuntime().availableProcessors().coerceIn(2, MAX_WORKERS)
+    Executors.newFixedThreadPool(count) { runnable ->
+      Thread(runnable, "gallery-thumb").apply { isDaemon = true }
+    }
+  }
 
   /** File name of the cached thumbnail for [uri] at [size] px. */
   fun cacheName(
@@ -35,18 +45,48 @@ object GalleryThumbnails {
   ): List<String> {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return uris.map { "" }
     val dir = File(context.cacheDir, DIR).apply { mkdirs() }
-    return uris.map { uri ->
-      runCatching {
-        val file = File(dir, cacheName(uri, size))
-        if (!file.exists() || file.length() == 0L) {
-          val bitmap = context.contentResolver.loadThumbnail(Uri.parse(uri), Size(size, size), null)
-          val tmp = File(dir, file.name + ".tmp")
-          tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
-          bitmap.recycle()
-          tmp.renameTo(file)
-        }
-        Uri.fromFile(file).toString()
-      }.getOrDefault("")
+    val results = MutableList(uris.size) { "" }
+    val missing = mutableListOf<Int>()
+    for (i in uris.indices) {
+      val file = File(dir, cacheName(uris[i], size))
+      if (file.exists() && file.length() > 0L) {
+        results[i] = Uri.fromFile(file).toString()
+      } else {
+        missing.add(i)
+      }
     }
+    if (missing.size <= 1) {
+      for (i in missing) results[i] = loadAndCache(context, dir, uris[i], size)
+      return results
+    }
+    val futures =
+      missing.map { idx ->
+        idx to pool.submit(Callable { loadAndCache(context, dir, uris[idx], size) })
+      }
+    for ((idx, future) in futures) {
+      results[idx] = runCatching { future.get() }.getOrDefault("")
+    }
+    return results
   }
+
+  private fun loadAndCache(
+    context: Context,
+    dir: File,
+    uri: String,
+    size: Int,
+  ): String =
+    runCatching {
+      val file = File(dir, cacheName(uri, size))
+      if (!file.exists() || file.length() == 0L) {
+        val bitmap = context.contentResolver.loadThumbnail(Uri.parse(uri), Size(size, size), null)
+        val tmp = File(dir, "${file.name}.${System.nanoTime()}.tmp")
+        try {
+          tmp.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, JPEG_QUALITY, it) }
+          if (!tmp.renameTo(file)) tmp.delete()
+        } finally {
+          bitmap.recycle()
+        }
+      }
+      Uri.fromFile(file).toString()
+    }.getOrDefault("")
 }

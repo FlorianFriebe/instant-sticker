@@ -86,3 +86,36 @@ export function createThumbStore(): ThumbStore {
     },
   };
 }
+
+/** Clamps or resets the thumbnail viewport window when a list shrinks or switches filter. */
+export function normalizeThumbWindow(view: ThumbWindow, itemCount: number, initialSize: number): ThumbWindow {
+  const fallbackLast = Math.max(0, Math.min(itemCount - 1, Math.max(1, initialSize) - 1));
+  if (itemCount <= 0) return { first: 0, last: Math.max(0, initialSize - 1) };
+  if (view.first < 0 || view.last < view.first || view.first >= itemCount) {
+    return { first: 0, last: fallbackLast };
+  }
+  return { first: view.first, last: Math.min(view.last, itemCount - 1) };
+}
+
+const MAX_DECODED_URIS = 600;
+const decodedUris = new Set<string>();
+
+/** True once `uri` has finished decoding in this session, so cache hits appear without a fade flash. */
+export function isThumbDecoded(uri: string): boolean {
+  return decodedUris.has(uri);
+}
+
+/** Marks `uri` as decoded, keeping the cache bounded. */
+export function markThumbDecoded(uri: string): void {
+  if (decodedUris.has(uri)) return;
+  if (decodedUris.size >= MAX_DECODED_URIS) {
+    const oldest = decodedUris.values().next().value;
+    if (oldest !== undefined) decodedUris.delete(oldest);
+  }
+  decodedUris.add(uri);
+}
+
+/** Clears the decoded thumbnail cache (for tests). */
+export function clearDecodedThumbCache(): void {
+  decodedUris.clear();
+}

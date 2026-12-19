@@ -4,7 +4,15 @@
  */
 import { useEffect } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  cancelAnimation,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withRepeat,
+  withTiming,
+} from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
 import { Motion, Radii, Space } from '../../theme';
 
@@ -13,12 +21,16 @@ function usePulse() {
   const opacity = useSharedValue(1);
   useEffect(() => {
     opacity.set(
-      withRepeat(
-        withTiming(Motion.skeletonDim, { duration: Motion.skeletonPulseMs, easing: Easing.inOut(Easing.quad) }),
-        -1,
-        true,
+      withDelay(
+        Motion.fadeMs,
+        withRepeat(
+          withTiming(Motion.skeletonDim, { duration: Motion.skeletonPulseMs, easing: Easing.inOut(Easing.quad) }),
+          -1,
+          true,
+        ),
       ),
     );
+    return () => cancelAnimation(opacity);
   }, [opacity]);
   return useAnimatedStyle(() => ({ opacity: opacity.get() }));
 }
@@ -28,14 +40,36 @@ interface SkeletonGridProps {
   rows: number;
   tileSize: number;
   gap: number;
+  /** When set, matches FlashList equal-width cells (paddingHorizontal + row height = tileSize + gap). */
+  cellPadding?: number;
   style?: StyleProp<ViewStyle>;
 }
 
 /** Grey square tiles in the gallery's grid layout. */
-export function SkeletonGrid({ columns, rows, tileSize, gap, style }: SkeletonGridProps) {
+export function SkeletonGrid({ columns, rows, tileSize, gap, cellPadding, style }: SkeletonGridProps) {
   const { colors } = useTheme();
   const pulse = usePulse();
   const tile = { width: tileSize, height: tileSize, backgroundColor: colors.thumb };
+  if (cellPadding !== undefined) {
+    const cellStyle = { flex: 1, paddingHorizontal: cellPadding, height: tileSize + gap };
+    return (
+      <Animated.View
+        style={[style, pulse]}
+        accessibilityLabel="Wird geladen"
+        accessibilityRole="progressbar"
+      >
+        {Array.from({ length: rows }, (_, r) => (
+          <View key={r} style={styles.row}>
+            {Array.from({ length: columns }, (_, c) => (
+              <View key={c} style={cellStyle}>
+                <View style={[styles.tile, tile]} />
+              </View>
+            ))}
+          </View>
+        ))}
+      </Animated.View>
+    );
+  }
   return (
     <Animated.View
       style={[styles.grid, { gap }, style, pulse]}
@@ -73,6 +107,7 @@ export function SkeletonPackCards({ count }: { count: number }) {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  row: { flexDirection: 'row' },
   tile: { borderRadius: Radii.lg },
   cards: { gap: Space.md },
   card: {

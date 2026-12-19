@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import {
   CELL_PAD,
   GRID_INSET,
@@ -7,8 +7,21 @@ import {
   inboxColumnsFor,
   inboxTileSize,
   parseColumns,
+  skeletonRowsFor,
   tileSizeFor,
 } from '../components/CreateTab/galleryLayout';
+import {
+  clearColumnsCache,
+  getCachedColumns,
+  preloadGalleryColumns,
+  setCachedColumns,
+} from '../components/CreateTab/galleryColumnsStore';
+import { WaStickerBridge } from '../native/waSticker';
+
+afterEach(() => {
+  clearColumnsCache();
+  jest.restoreAllMocks();
+});
 
 describe('gallery columns', () => {
   it('lines the tiles up inside equal list cells', () => {
@@ -55,5 +68,25 @@ describe('gallery columns', () => {
     expect(inboxColumnsFor(1280)).toBe(10);
     const cols = inboxColumnsFor(800);
     expect(inboxTileSize(800, cols) * cols).toBeLessThanOrEqual(800 - 56);
+  });
+
+  it('sizes skeleton rows to cover the visible viewport for dense and coarse grids', () => {
+    // 6-column phone tiles (~53 dp + 8 dp gap) need ~12 rows to fill ~700 dp, not 5.
+    expect(skeletonRowsFor(tileSizeFor(6, 390), 700)).toBe(12);
+    expect(skeletonRowsFor(tileSizeFor(3, 390), 700)).toBe(6);
+    expect(skeletonRowsFor(tileSizeFor(7, 1280), 600)).toBe(4);
+    expect(skeletonRowsFor(0, 700)).toBe(5);
+  });
+
+  it('preloads and caches persisted column counts without duplicate reads', async () => {
+    const read = jest.spyOn(WaStickerBridge, 'getAppValue').mockResolvedValue('6');
+    const [a, b] = await Promise.all([preloadGalleryColumns(390, 850), preloadGalleryColumns(390, 850)]);
+    expect(a).toBe(6);
+    expect(b).toBe(6);
+    expect(read).toHaveBeenCalledTimes(1);
+    expect(getCachedColumns('galleryColumns')).toBe(6);
+    setCachedColumns('galleryColumns', 4);
+    expect(await preloadGalleryColumns(390, 850)).toBe(4);
+    expect(read).toHaveBeenCalledTimes(1);
   });
 });

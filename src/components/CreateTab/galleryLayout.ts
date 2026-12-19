@@ -68,6 +68,12 @@ export function parseColumns(value: string | null, grid: Pick<GalleryGrid, 'min'
   return Number.isInteger(n) && n >= grid.min && n <= grid.max ? n : grid.initial;
 }
 
+/** Rows of loading placeholders needed to fill `availableHeight` without over-rendering off-screen. */
+export function skeletonRowsFor(tileSize: number, availableHeight: number): number {
+  if (tileSize <= 0 || availableHeight <= 0) return 5;
+  return Math.min(14, Math.max(4, Math.ceil(availableHeight / (tileSize + TILE_GAP))));
+}
+
 /** New-captures card: 5 columns on a phone, up to 10 in wide windows; at most 2 rows until expanded. */
 export const INBOX_GAP = Space.xs + 2;
 const INBOX_INSET = Space.lg * 2 + Space.md * 2;

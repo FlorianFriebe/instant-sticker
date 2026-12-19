@@ -73,12 +73,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryScrollView.tsx` – Scroll view of the gallery list.
 - `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
 - `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos", "Animation" (2 to 10 photos) and "Weiter".
-- `GalleryTile.tsx` – One rounded square in the gallery grid.
+- `GalleryTile.tsx` – One rounded square in the gallery grid: steady placeholder underneath, soft crossfade once decoded.
 - `GalleryZoomLayer.tsx`
 - `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
 - `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off.
+- `galleryColumnsStore.ts` – In-memory cache of persisted gallery column counts so cold start and remounts use the saved grid immediately.
 - `galleryDates.ts` – "Zeitraum" of the gallery: date chips, quick ranges and month choices with their date bounds.
 - `galleryLayout.ts` – Gallery grid constants: filters, page size, gaps, columns and tile size.
 - `galleryScrub.ts` – Math of the gallery's month bar: thumb position for a scroll offset and the other way round.

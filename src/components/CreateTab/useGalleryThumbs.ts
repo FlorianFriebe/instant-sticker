@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { GalleryMediaItem } from '../../types';
-import { createThumbStore, nextThumbBatch, type ThumbStore, type ThumbWindow } from './galleryThumbs';
+import {
+  createThumbStore,
+  nextThumbBatch,
+  normalizeThumbWindow,
+  type ThumbStore,
+  type ThumbWindow,
+} from './galleryThumbs';
 
 /** Thumbnails asked for in one go: small enough that the screen fills quickly. */
 const BATCH = 24;
@@ -16,12 +22,14 @@ const BEHIND = 48;
  * falls back to the photo); missing ids are still loading. The uris live in a `ThumbStore`, not in
  * state: a batch redraws only its own tiles (`useThumb`), never the list or the screen.
  */
-export function useGalleryThumbs(items: GalleryMediaItem[]) {
+export function useGalleryThumbs(items: GalleryMediaItem[], initialVisible = BATCH) {
   const [store] = useState(createThumbStore);
   const asked = useRef(new Set<string>());
   const alive = useRef(true);
   const running = useRef(false);
-  const view = useRef<ThumbWindow>({ first: 0, last: BATCH - 1 });
+  const initialSpan = Math.max(BATCH, initialVisible);
+  const view = useRef<ThumbWindow>({ first: 0, last: initialSpan - 1 });
+  const headId = useRef<string | null>(items[0]?.id ?? null);
   const list = useRef(items);
 
   const pump = useCallback(async () => {
@@ -52,8 +60,15 @@ export function useGalleryThumbs(items: GalleryMediaItem[]) {
 
   useEffect(() => {
     list.current = items;
+    const nextHead = items[0]?.id ?? null;
+    if (nextHead !== headId.current) {
+      headId.current = nextHead;
+      view.current = { first: 0, last: Math.max(0, Math.min(items.length - 1, initialSpan - 1)) };
+    } else {
+      view.current = normalizeThumbWindow(view.current, items.length, initialSpan);
+    }
     void pump();
-  }, [items, pump]);
+  }, [items, initialSpan, pump]);
 
   /** From the list: the part on screen moved, so load around it next. */
   const onVisible = useCallback(

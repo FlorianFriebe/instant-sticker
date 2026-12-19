@@ -1061,4 +1061,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Speichern startet sofort; die Animation läuft gleichzeitig.',
     ],
   },
+  {
+    id: 151,
+    date: '2026-12-19',
+    items: ['Galerie startet direkt im gewählten Raster und blendet Vorschaubilder weich ein.'],
+  },
 ];

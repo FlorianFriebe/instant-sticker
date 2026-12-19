@@ -16,9 +16,9 @@ import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryScrubber } from './GalleryScrubber';
 import { GalleryCell } from './GalleryCell';
 import { useMonthBar } from './useMonthBar';
-import { MainHeader } from './MainHeader';
+import { MainHeader, MAIN_HEADER_HEIGHT } from './MainHeader';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
-import { CELL_PAD, GRID_INSET, tileSizeFor } from './galleryLayout';
+import { CELL_PAD, GRID_INSET, skeletonRowsFor, tileSizeFor } from './galleryLayout';
 import { useGalleryThumbs } from './useGalleryThumbs';
 import { useGalleryZoom } from './useGalleryZoom';
 import { GalleryZoomLayer } from './GalleryZoomLayer';
@@ -56,6 +56,9 @@ interface CreateTabProps {
   scrollTopRequest?: number | null;
 }
 
+/** Approximate height of the filter bar + listHeader vertical padding for initial skeleton sizing. */
+const FILTER_HEADER_ESTIMATE = 34 + Space.md * 2;
+
 /** Memoised: App passes stable callbacks, so the tab redraws only when its own data changes. */
 export const CreateTab = memo(function CreateTab({
   capturedInbox,
@@ -86,7 +89,6 @@ export const CreateTab = memo(function CreateTab({
   useEffect(() => {
     if (scrollTopRequest !== null) listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }, [scrollTopRequest]);
-  const { thumbs, onVisible } = useGalleryThumbs(g.items);
   const live = useLiveScroll();
   const win = useWindowDimensions();
   const grid = useGalleryZoom({
@@ -97,6 +99,9 @@ export const CreateTab = memo(function CreateTab({
     width: win.width,
     height: win.height,
   });
+  const tileSize = tileSizeFor(grid.columns, grid.width);
+  const skeletonRows = skeletonRowsFor(tileSize, Math.max(0, win.height - MAIN_HEADER_HEIGHT - FILTER_HEADER_ESTIMATE));
+  const { thumbs, onVisible } = useGalleryThumbs(g.items, grid.columns * skeletonRows);
   const drag = useGalleryDragSelect({
     ids: g.items.map((it) => it.id),
     picked,
@@ -105,7 +110,6 @@ export const CreateTab = memo(function CreateTab({
     columns: grid.columns,
     width: grid.width,
   });
-  const tileSize = tileSizeFor(grid.columns, grid.width);
   const months = useMonthBar({
     scrollY: live.scrollY,
     items: g.items,
@@ -187,7 +191,9 @@ export const CreateTab = memo(function CreateTab({
   const listEmpty = (
     <GalleryListEmpty
       loading={g.loading}
+      columnsReady={grid.ready}
       columns={grid.columns}
+      rows={skeletonRows}
       tileSize={tileSize}
       nothingAtAll={nothingAtAll}
       onOpenSystemPicker={onOpenSystemPicker}
@@ -289,7 +295,6 @@ export const CreateTab = memo(function CreateTab({
                       item={item}
                       thumbs={thumbs}
                       size={tileSize}
-                      columns={grid.columns}
                       pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
                       onTap={onTap}
                     />

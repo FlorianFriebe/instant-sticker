@@ -7,6 +7,7 @@ import { haptic, usePagerGesture } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import { Motion } from '../../theme';
 import { WIDE_WINDOW, columnsForTile, galleryGridFor, parseColumns, tileSizeFor } from './galleryLayout';
+import { getCachedColumns, setCachedColumns } from './galleryColumnsStore';
 import {
   anchorAt,
   scrollFor,
@@ -88,8 +89,13 @@ function createMorphStore(): MorphStore {
  */
 export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, height, storagePrefix = "" }: GalleryZoomOptions) {
   const grid = galleryGridFor(width, height);
+  const storageKey = storagePrefix + grid.key;
+  const cachedInitial = getCachedColumns(storageKey);
+  const startCols = cachedInitial ?? grid.initial;
   const pager = usePagerGesture();
-  const [columns, setColumns] = useState(grid.initial);
+  const [columns, setColumns] = useState(startCols);
+  /** True once the persisted column count for the current window shape has been resolved. */
+  const [ready, setReady] = useState(cachedInitial !== undefined);
   const [pinching, setPinching] = useState(false);
   const [morph] = useState(createMorphStore);
   const pending = useRef<number | null>(null);
@@ -98,7 +104,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
     columnsNow.current = columns;
   }, [columns]);
 
-  const cols = useSharedValue(grid.initial);
+  const cols = useSharedValue(startCols);
   const gridW = useSharedValue(width);
   const minCols = useSharedValue(grid.min);
   const maxCols = useSharedValue(grid.max);
@@ -120,7 +126,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
     };
   };
   const anchor = useSharedValue<ZoomAnchor | null>(null);
-  const zoom = useSharedValue({ a: grid.initial, b: grid.initial, base: 0, p: 0 });
+  const zoom = useSharedValue({ a: startCols, b: startCols, base: 0, p: 0 });
   const view = useSharedValue<ZoomView>({ a: 0, sA: 0, b: 0, sB: 0, list: 0, gridTop: 0, width });
   const progress = useSharedValue(0);
   /** True while the zoom layer covers the list. */
@@ -129,7 +135,7 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
   const layerShown = useSharedValue(false);
   /** A pinch that began while the last one was still handing over: ignored. */
   const ignored = useSharedValue(false);
-  const nearest = useSharedValue(grid.initial);
+  const nearest = useSharedValue(startCols);
 
   useEffect(() => {
     gridW.set(width);
@@ -141,15 +147,24 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
     minCols.set(min);
     maxCols.set(max);
     let live = true;
+    const fullKey = storagePrefix + key;
     const apply = (n: number) => {
       if (!live) return;
+      setCachedColumns(fullKey, n);
       cols.set(n);
       setColumns(n);
+      setReady(true);
     };
-    apply(initial);
-    WaStickerBridge.getAppValue(storagePrefix + key)
+    const hit = getCachedColumns(fullKey);
+    if (hit !== undefined) {
+      apply(hit);
+      return () => {
+        live = false;
+      };
+    }
+    WaStickerBridge.getAppValue(fullKey)
       .then((v) => apply(parseColumns(v, { min, max, initial })))
-      .catch(() => undefined);
+      .catch(() => apply(initial));
     return () => {
       live = false;
     };
@@ -222,12 +237,14 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
     haptic('snap');
     pending.current = offset;
     setColumns(to);
+    setCachedColumns(storagePrefix + grid.key, to);
     WaStickerBridge.setAppValue(storagePrefix + grid.key, String(to)).catch(() => undefined);
     // Tablets: the other orientation gets the columns with the same tile size, so turning
     // the device keeps the photos as big as they are now.
     if (width >= WIDE_WINDOW && height >= WIDE_WINDOW) {
       const other = galleryGridFor(height, width);
       const n = columnsForTile(tileSizeFor(to, width), other.width, other.min, other.max);
+      setCachedColumns(storagePrefix + other.key, n);
       WaStickerBridge.setAppValue(storagePrefix + other.key, String(n)).catch(() => undefined);
     }
   };
@@ -326,6 +343,8 @@ export function useGalleryZoom({ count, scrollY, scrollTo, enabled, width, heigh
 
   return {
     columns,
+    /** True once the saved column count for this window shape is known. */
+    ready,
     /** Width of the grid (the window). */
     width,
     pinch,
