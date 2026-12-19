@@ -16,17 +16,19 @@ const NO_DIALOG_MS = 400;
 interface UseGalleryArgs {
   onSelectMedia: (media: LoadedMedia) => void;
   onRefreshInbox: () => Promise<void>;
+  /** When false (Android native gallery), skips duplicate JS MediaStore queries. */
+  enabled?: boolean;
 }
 
 /** Paged device gallery with filter, sort, permission state and manual refresh. */
-export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
+export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: UseGalleryArgs) {
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const [sortAsc, setSortAsc] = useState(false);
   /** "Zeitraum": which dates the grid shows. */
   const [dateChoice, setDateChoice] = useState<DateChoice>({ kind: 'all' });
   const [items, setItems] = useState<GalleryMediaItem[]>([]);
   const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [permissionDenied, setPermissionDenied] = useState(false);
@@ -80,6 +82,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
   );
 
   useEffect(() => {
+    if (!enabled) return;
     const gen = ++requestGen.current;
     let cancelled = false;
     (async () => {
@@ -116,7 +119,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox }: UseGalleryArgs) {
     return () => {
       cancelled = true;
     };
-  }, [filter, sortAsc, dateChoice]);
+  }, [enabled, filter, sortAsc, dateChoice]);
 
   /**
    * Asks again; when Android answers at once (no dialog after "Nicht mehr fragen"),

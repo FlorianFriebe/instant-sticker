@@ -1,0 +1,811 @@
+/**
+ * 100% native Android gallery grid: RecyclerView + RAM-first LruCache thumbnails +
+ * focal-point scale-crossfade pinch zoom + long-press drag-select + month scrubber.
+ */
+package com.frieb.wasticker.gallery
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Rect
+import android.os.Handler
+import android.os.Looper
+import android.os.Process
+import android.os.SystemClock
+import android.provider.Settings
+import android.view.HapticFeedbackConstants
+import android.view.MotionEvent
+import android.view.ScaleGestureDetector
+import android.view.View
+import android.view.ViewConfiguration
+import android.view.animation.DecelerateInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import androidx.recyclerview.widget.GridLayoutManager
+import androidx.recyclerview.widget.RecyclerView
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import java.util.Calendar
+import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.abs
+import kotlin.math.hypot
+import kotlin.math.max
+import kotlin.math.roundToInt
+
+/** Callbacks emitted from [GalleryGridView] back to React Native via [NativeGalleryGridViewManager]. */
+interface GalleryGridListener {
+  fun onSelectMedia(item: GalleryItem)
+
+  fun onSelectionChange(items: List<GalleryItem>)
+
+  fun onColumnsChange(columns: Int)
+
+  fun onStateChange(
+    loading: Boolean,
+    count: Int,
+  )
+
+  fun onRefreshRequested()
+}
+
+/**
+ * Self-contained native photo/video/GIF gallery view designed for 120fps scrolling and zero
+ * JS bridge traffic during scroll or thumbnail loading.
+ */
+class GalleryGridView(context: Context) : FrameLayout(context) {
+  private val dp = context.resources.displayMetrics.density
+  private val gapPx = (GalleryLayoutMath.TILE_GAP_DP * dp).roundToInt().coerceAtLeast(1)
+  private val edgeInsetPx = (GalleryLayoutMath.EDGE_INSET_DP * dp).roundToInt()
+  private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+  private val mainHandler = Handler(Looper.getMainLooper())
+  private val queryGen = AtomicInteger(0)
+  private val nowYear = Calendar.getInstance().get(Calendar.YEAR)
+
+  var listener: GalleryGridListener? = null
+
+  private var palette = GalleryThemePalette()
+  private var query = GalleryQuery()
+  private var permissionGranted = false
+  private var columns = 3
+  private var minColumns = 2
+  private var maxColumns = 6
+  private var bottomInsetPx = 0
+  private var hapticsEnabled = true
+  private var lastScrollTopToken = 0
+  private var lastRefreshToken = 0
+
+  private var hasMore = false
+  private var loadingPage = false
+  private var initialLoading = false
+
+  private val selectedIds = ArrayList<String>()
+  private var draggingSelection = false
+  private var dragAnchorIndex = -1
+  private var dragLastIndex = -1
+  private var dragAdding = true
+  private var dragBaseIds: List<String> = emptyList()
+  private var dragLastX = 0f
+  private var dragLastY = 0f
+  private var downX = 0f
+  private var downY = 0f
+  private var pressedTile: GalleryTileView? = null
+
+  private var pinching = false
+  private var pinchScale = 1f
+  private var pinchAnchorIndex = 0
+  private var pinchAnchorFracY = 0.5f
+  private var pinchFocalX = 0f
+  private var pinchFocalY = 0f
+
+  private val gridLayoutManager = GridLayoutManager(context, columns)
+  private val adapter = GalleryGridAdapter(::handleTileTap)
+
+  private val recyclerView =
+    RecyclerView(context).apply {
+      layoutManager = gridLayoutManager
+      adapter = this@GalleryGridView.adapter
+      itemAnimator = null
+      setHasFixedSize(true)
+      setItemViewCacheSize(24)
+      recycledViewPool.setMaxRecycledViews(0, 60)
+      clipToPadding = false
+      isVerticalScrollBarEnabled = false
+      overScrollMode = OVER_SCROLL_ALWAYS
+      addItemDecoration(GridGapDecoration())
+      layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+    }
+
+  /** Crossfade layer used briefly during focal-point column step transitions (zero layout jumps). */
+  private val snapshotOverlay =
+    ImageView(context).apply {
+      scaleType = ImageView.ScaleType.MATRIX
+      visibility = GONE
+      isClickable = false
+      isFocusable = false
+      layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+    }
+
+  private val swipeRefresh =
+    SwipeRefreshLayout(context).apply {
+      layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+      addView(recyclerView)
+      setOnRefreshListener {
+        listener?.onRefreshRequested()
+        reloadFromStart(showSkeletonIfSlow = false, resetScroll = false)
+      }
+    }
+
+  private val scrubber =
+    GalleryMonthScrubberView(context) { fraction ->
+      val count = adapter.currentItems().size
+      if (count <= 0) return@GalleryMonthScrubberView ""
+      val targetIndex = GalleryLayoutMath.indexForFraction(fraction, count, columns)
+      gridLayoutManager.scrollToPositionWithOffset(targetIndex, 0)
+      val item = adapter.itemAt(targetIndex)
+      if (item != null) GalleryLayoutMath.monthLabel(item.dateAddedSec, nowYear) else ""
+    }.apply {
+      layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+    }
+
+  private val scaleDetector =
+    ScaleGestureDetector(
+      context,
+      object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
+        override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
+          if (selectedIds.isNotEmpty() || adapter.currentItems().isEmpty()) return false
+          cancelPendingLongPress()
+          clearPressedTile()
+          cancelChildTouch(detector.focusX, detector.focusY)
+          pinching = true
+          pinchScale = 1f
+          pinchFocalX = detector.focusX
+          pinchFocalY = detector.focusY
+          capturePinchAnchor(detector.focusX, detector.focusY)
+          parent?.requestDisallowInterceptTouchEvent(true)
+          swipeRefresh.isEnabled = false
+          recyclerView.stopScroll()
+          recyclerView.animate().cancel()
+          recyclerView.pivotX = pinchFocalX
+          recyclerView.pivotY = pinchFocalY
+          return true
+        }
+
+        override fun onScale(detector: ScaleGestureDetector): Boolean {
+          if (!pinching) return false
+          pinchFocalX = detector.focusX
+          pinchFocalY = detector.focusY
+          pinchScale *= detector.scaleFactor
+          val nextCols = GalleryLayoutMath.pinchStepTarget(columns, pinchScale, minColumns, maxColumns)
+          if (nextCols != null) {
+            applyColumnStep(nextCols, detector.focusX, detector.focusY)
+            pinchScale = 1f
+            return true
+          }
+          val visual =
+            GalleryLayoutMath.clampVisualScale(
+              pinchScale,
+              canZoomIn = columns > minColumns,
+              canZoomOut = columns < maxColumns,
+            )
+          recyclerView.pivotX = pinchFocalX
+          recyclerView.pivotY = pinchFocalY
+          recyclerView.scaleX = visual
+          recyclerView.scaleY = visual
+          return true
+        }
+
+        override fun onScaleEnd(detector: ScaleGestureDetector) {
+          if (!pinching) return
+          pinching = false
+          swipeRefresh.isEnabled = selectedIds.isEmpty()
+          parent?.requestDisallowInterceptTouchEvent(false)
+          val commitCols = GalleryLayoutMath.pinchStepTarget(columns, pinchScale, minColumns, maxColumns, 1.14f)
+          if (commitCols != null) {
+            applyColumnStep(commitCols, pinchFocalX, pinchFocalY)
+          }
+          pinchScale = 1f
+          if (animationsEnabled()) {
+            recyclerView
+              .animate()
+              .scaleX(1f)
+              .scaleY(1f)
+              .setDuration(160L)
+              .setInterpolator(DecelerateInterpolator())
+              .start()
+          } else {
+            recyclerView.scaleX = 1f
+            recyclerView.scaleY = 1f
+          }
+        }
+      },
+    )
+
+  /** Needed inside React Native Fabric so RecyclerView layout updates actually measure and draw. */
+  private val measureAndLayout =
+    Runnable {
+      if (width > 0 && height > 0) {
+        measure(
+          MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
+          MeasureSpec.makeMeasureSpec(height, MeasureSpec.EXACTLY),
+        )
+        layout(left, top, right, bottom)
+      }
+    }
+
+  private val delayedSkeleton =
+    Runnable {
+      if (initialLoading && adapter.currentItems().isEmpty()) {
+        val tilePx = currentTileSizePx()
+        val rows = GalleryLayoutMath.skeletonRowsFor(tilePx, gapPx, height.coerceAtLeast((600 * dp).toInt()))
+        adapter.showSkeleton(rows * columns)
+      }
+    }
+
+  private val longPressRunnable =
+    Runnable {
+      startDragSelection(downX, downY)
+    }
+
+  private val autoScrollRunnable =
+    object : Runnable {
+      override fun run() {
+        if (!draggingSelection) return
+        val strength = GalleryLayoutMath.edgeScrollStrength(dragLastY, height.toFloat(), 64f * dp)
+        if (strength != 0f) {
+          val delta = (strength * abs(strength) * 18f * dp).roundToInt()
+          if (delta != 0) {
+            recyclerView.scrollBy(0, delta)
+            updateDragSelectionAt(dragLastX, dragLastY)
+          }
+        }
+        postOnAnimation(this)
+      }
+    }
+
+  init {
+    addView(swipeRefresh)
+    addView(snapshotOverlay)
+    addView(scrubber)
+    applyPadding()
+    applyTheme(palette)
+    updateAdapterGeometry()
+
+    recyclerView.addOnScrollListener(
+      object : RecyclerView.OnScrollListener() {
+        override fun onScrolled(
+          rv: RecyclerView,
+          dx: Int,
+          dy: Int,
+        ) {
+          updateScrubber()
+          maybeLoadNextPage()
+        }
+      },
+    )
+  }
+
+  override fun requestLayout() {
+    super.requestLayout()
+    removeCallbacks(measureAndLayout)
+    post(measureAndLayout)
+  }
+
+  override fun onSizeChanged(
+    w: Int,
+    h: Int,
+    oldw: Int,
+    oldh: Int,
+  ) {
+    super.onSizeChanged(w, h, oldw, oldh)
+    if (w > 0 && w != oldw) {
+      updateAdapterGeometry()
+      post(measureAndLayout)
+    }
+  }
+
+  override fun onDetachedFromWindow() {
+    cancelPendingLongPress()
+    stopDragSelection()
+    removeCallbacks(delayedSkeleton)
+    removeCallbacks(measureAndLayout)
+    recyclerView.animate().cancel()
+    snapshotOverlay.animate().cancel()
+    snapshotOverlay.visibility = GONE
+    snapshotOverlay.setImageDrawable(null)
+    queryGen.incrementAndGet()
+    super.onDetachedFromWindow()
+  }
+
+  override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+    if (scrubber.isDragging()) {
+      return scrubber.onTouchEvent(ev)
+    }
+    if (ev.pointerCount >= 2 || pinching) {
+      cancelPendingLongPress()
+      clearPressedTile()
+      scaleDetector.onTouchEvent(ev)
+      if (pinching) {
+        if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+          pinching = false
+          swipeRefresh.isEnabled = selectedIds.isEmpty()
+          parent?.requestDisallowInterceptTouchEvent(false)
+        }
+        return true
+      }
+    }
+    if (draggingSelection) {
+      handleDragTouch(ev)
+      return true
+    }
+    when (ev.actionMasked) {
+      MotionEvent.ACTION_DOWN -> {
+        if (scrubber.onTouchEvent(ev)) return true
+        downX = ev.x
+        downY = ev.y
+        highlightTileAt(ev.x, ev.y)
+        if (adapter.currentItems().isNotEmpty()) {
+          mainHandler.postDelayed(longPressRunnable, LONG_PRESS_MS)
+        }
+      }
+      MotionEvent.ACTION_MOVE -> {
+        if (hypot((ev.x - downX).toDouble(), (ev.y - downY).toDouble()) > touchSlop) {
+          cancelPendingLongPress()
+          clearPressedTile()
+        }
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+        cancelPendingLongPress()
+        clearPressedTile()
+      }
+    }
+    return super.dispatchTouchEvent(ev)
+  }
+
+  // ---- Props from React Native ----
+
+  fun setPermissionGranted(granted: Boolean) {
+    if (permissionGranted == granted) return
+    permissionGranted = granted
+    if (granted) reloadFromStart(showSkeletonIfSlow = true)
+  }
+
+  fun setQueryProps(
+    filter: String,
+    sortAsc: Boolean,
+    fromSec: Long,
+    toSec: Long,
+  ) {
+    val next = GalleryQuery(filter = filter, sortAsc = sortAsc, fromSec = fromSec, toSec = toSec)
+    if (next == query) return
+    query = next
+    if (permissionGranted) reloadFromStart(showSkeletonIfSlow = true)
+  }
+
+  fun setColumnRange(
+    newCols: Int,
+    newMin: Int,
+    newMax: Int,
+  ) {
+    minColumns = newMin.coerceAtLeast(1)
+    maxColumns = max(minColumns, newMax)
+    val clamped = GalleryLayoutMath.clampColumns(newCols, minColumns, maxColumns)
+    if (clamped != columns) {
+      columns = clamped
+      gridLayoutManager.spanCount = clamped
+      updateAdapterGeometry()
+      recyclerView.invalidateItemDecorations()
+      post(measureAndLayout)
+    }
+  }
+
+  fun setSelectedIds(ids: List<String>) {
+    if (ids == selectedIds) return
+    selectedIds.clear()
+    selectedIds.addAll(ids)
+    swipeRefresh.isEnabled = selectedIds.isEmpty() && !pinching
+    adapter.updateSelection(selectedIds)
+    updateScrubber()
+  }
+
+  fun setBottomInsetDp(dpValue: Float) {
+    val px = (dpValue * dp).roundToInt().coerceAtLeast(0)
+    if (px == bottomInsetPx) return
+    bottomInsetPx = px
+    applyPadding()
+    scrubber.setBottomInsetPx(px)
+  }
+
+  fun setThemePalette(next: GalleryThemePalette) {
+    if (next == palette) return
+    palette = next
+    applyTheme(next)
+    updateAdapterGeometry()
+  }
+
+  fun setHapticsEnabled(enabled: Boolean) {
+    hapticsEnabled = enabled
+  }
+
+  fun setScrollTopToken(token: Int) {
+    if (token == lastScrollTopToken) return
+    lastScrollTopToken = token
+    if (token > 0) recyclerView.smoothScrollToPosition(0)
+  }
+
+  fun setRefreshToken(token: Int) {
+    if (token == lastRefreshToken) return
+    lastRefreshToken = token
+    if (token > 0 && permissionGranted) reloadFromStart(showSkeletonIfSlow = false, resetScroll = false)
+  }
+
+  // ---- MediaStore loading ----
+
+  private fun reloadFromStart(
+    showSkeletonIfSlow: Boolean,
+    resetScroll: Boolean = true,
+  ) {
+    val gen = queryGen.incrementAndGet()
+    val snapshotQuery = query
+    val pageLimit =
+      if (resetScroll) {
+        GalleryMediaStore.PAGE_SIZE
+      } else {
+        max(GalleryMediaStore.PAGE_SIZE, adapter.currentItems().size)
+      }
+    loadingPage = true
+    initialLoading = true
+    hasMore = false
+    removeCallbacks(delayedSkeleton)
+    if (showSkeletonIfSlow && adapter.currentItems().isEmpty()) {
+      postDelayed(delayedSkeleton, SKELETON_DELAY_MS)
+    }
+    listener?.onStateChange(loading = true, count = adapter.currentItems().size)
+
+    queryExecutor.execute {
+      val page = runCatching { GalleryMediaStore.queryPage(context, snapshotQuery, pageLimit, 0) }
+        .getOrElse { GalleryPage(emptyList(), false) }
+      mainHandler.post {
+        if (gen != queryGen.get()) return@post
+        removeCallbacks(delayedSkeleton)
+        loadingPage = false
+        initialLoading = false
+        swipeRefresh.isRefreshing = false
+        hasMore = page.hasMore
+        adapter.setItems(page.items)
+        if (resetScroll) recyclerView.scrollToPosition(0)
+        post(measureAndLayout)
+        updateScrubber()
+        listener?.onStateChange(loading = false, count = page.items.size)
+      }
+    }
+  }
+
+  private fun maybeLoadNextPage() {
+    if (!permissionGranted || !hasMore || loadingPage) return
+    val total = adapter.currentItems().size
+    if (total <= 0) return
+    val lastVisible = gridLayoutManager.findLastVisibleItemPosition()
+    val prefetchThreshold = columns * 16
+    if (lastVisible < total - prefetchThreshold) return
+
+    val gen = queryGen.get()
+    val snapshotQuery = query
+    loadingPage = true
+    queryExecutor.execute {
+      val page =
+        runCatching { GalleryMediaStore.queryPage(context, snapshotQuery, GalleryMediaStore.PAGE_SIZE, total) }
+          .getOrElse { GalleryPage(emptyList(), false) }
+      mainHandler.post {
+        if (gen != queryGen.get()) return@post
+        loadingPage = false
+        hasMore = page.hasMore
+        adapter.appendItems(page.items)
+        post(measureAndLayout)
+        updateScrubber()
+      }
+    }
+  }
+
+  // ---- Pinch zoom & column switching ----
+
+  private fun capturePinchAnchor(
+    fx: Float,
+    fy: Float,
+  ) {
+    val child = recyclerView.findChildViewUnder(fx, fy)
+    if (child != null) {
+      val pos = recyclerView.getChildAdapterPosition(child)
+      if (pos != RecyclerView.NO_POSITION) {
+        pinchAnchorIndex = pos
+        val h = max(1, child.height)
+        pinchAnchorFracY = ((fy - child.top) / h).coerceIn(0f, 1f)
+        return
+      }
+    }
+    pinchAnchorIndex = gridLayoutManager.findFirstVisibleItemPosition().coerceAtLeast(0)
+    pinchAnchorFracY = 0.5f
+  }
+
+  private fun applyColumnStep(
+    nextCols: Int,
+    focalX: Float,
+    focalY: Float,
+  ) {
+    val oldTilePx = currentTileSizePx()
+    captureSnapshotOverlay()
+    columns = nextCols
+    gridLayoutManager.spanCount = nextCols
+    val newTilePx = currentTileSizePx()
+    updateAdapterGeometry()
+    recyclerView.invalidateItemDecorations()
+
+    val (rowStart, offset) =
+      GalleryLayoutMath.anchorScrollOffset(
+        anchorIndex = pinchAnchorIndex,
+        columns = nextCols,
+        tileSizePx = newTilePx,
+        gapPx = gapPx,
+        topPaddingPx = recyclerView.paddingTop,
+        focalY = focalY,
+        anchorFracY = pinchAnchorFracY,
+      )
+    gridLayoutManager.scrollToPositionWithOffset(rowStart, offset)
+    post(measureAndLayout)
+
+    val startScale = if (newTilePx > 0) (oldTilePx.toFloat() / newTilePx.toFloat()).coerceIn(0.75f, 1.35f) else 1f
+    recyclerView.pivotX = focalX
+    recyclerView.pivotY = focalY
+    if (animationsEnabled()) {
+      recyclerView.scaleX = startScale
+      recyclerView.scaleY = startScale
+      recyclerView
+        .animate()
+        .scaleX(1f)
+        .scaleY(1f)
+        .setDuration(150L)
+        .setInterpolator(DecelerateInterpolator())
+        .start()
+      snapshotOverlay
+        .animate()
+        .alpha(0f)
+        .setDuration(140L)
+        .withEndAction {
+          snapshotOverlay.visibility = GONE
+          snapshotOverlay.setImageDrawable(null)
+        }.start()
+    } else {
+      recyclerView.scaleX = 1f
+      recyclerView.scaleY = 1f
+      snapshotOverlay.visibility = GONE
+      snapshotOverlay.setImageDrawable(null)
+    }
+
+    fireHaptic(HapticFeedbackConstants.CLOCK_TICK)
+    listener?.onColumnsChange(nextCols)
+  }
+
+  private fun captureSnapshotOverlay() {
+    if (!animationsEnabled() || recyclerView.width <= 0 || recyclerView.height <= 0) return
+    runCatching {
+      val bmp = Bitmap.createBitmap(recyclerView.width, recyclerView.height, Bitmap.Config.RGB_565)
+      val canvas = Canvas(bmp)
+      canvas.drawColor(palette.bg)
+      recyclerView.draw(canvas)
+      snapshotOverlay.animate().cancel()
+      snapshotOverlay.setImageBitmap(bmp)
+      snapshotOverlay.alpha = 1f
+      snapshotOverlay.visibility = VISIBLE
+    }
+  }
+
+  // ---- Tap & long-press drag selection ----
+
+  private fun handleTileTap(
+    item: GalleryItem,
+    @Suppress("UNUSED_PARAMETER") position: Int,
+  ) {
+    if (selectedIds.isNotEmpty()) {
+      if (selectedIds.contains(item.id)) {
+        selectedIds.remove(item.id)
+      } else {
+        selectedIds.add(item.id)
+      }
+      swipeRefresh.isEnabled = selectedIds.isEmpty()
+      adapter.updateSelection(selectedIds)
+      updateScrubber()
+      emitSelection()
+      return
+    }
+    listener?.onSelectMedia(item)
+  }
+
+  private fun startDragSelection(
+    x: Float,
+    y: Float,
+  ) {
+    val child = recyclerView.findChildViewUnder(x, y) ?: return
+    val pos = recyclerView.getChildAdapterPosition(child)
+    val item = adapter.itemAt(pos) ?: return
+    draggingSelection = true
+    dragAnchorIndex = pos
+    dragLastIndex = pos
+    dragBaseIds = ArrayList(selectedIds)
+    dragAdding = !selectedIds.contains(item.id)
+    dragLastX = x
+    dragLastY = y
+    parent?.requestDisallowInterceptTouchEvent(true)
+    swipeRefresh.isEnabled = false
+    clearPressedTile()
+    cancelChildTouch(x, y)
+    fireHaptic(HapticFeedbackConstants.LONG_PRESS)
+    applyDragRange(pos)
+    postOnAnimation(autoScrollRunnable)
+  }
+
+  private fun handleDragTouch(ev: MotionEvent) {
+    when (ev.actionMasked) {
+      MotionEvent.ACTION_MOVE -> {
+        dragLastX = ev.x
+        dragLastY = ev.y
+        updateDragSelectionAt(ev.x, ev.y)
+      }
+      MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+        stopDragSelection()
+      }
+    }
+  }
+
+  private fun updateDragSelectionAt(
+    x: Float,
+    y: Float,
+  ) {
+    val child = recyclerView.findChildViewUnder(x, y) ?: return
+    val pos = recyclerView.getChildAdapterPosition(child)
+    if (pos == RecyclerView.NO_POSITION || pos == dragLastIndex) return
+    dragLastIndex = pos
+    applyDragRange(pos)
+  }
+
+  private fun applyDragRange(targetPos: Int) {
+    val next =
+      GalleryLayoutMath.dragSelection(
+        base = dragBaseIds,
+        allIds = adapter.currentIds(),
+        anchor = dragAnchorIndex,
+        target = targetPos,
+        adding = dragAdding,
+      )
+    if (next.size != selectedIds.size) {
+      fireHaptic(HapticFeedbackConstants.CLOCK_TICK)
+    }
+    selectedIds.clear()
+    selectedIds.addAll(next)
+    adapter.updateSelection(selectedIds)
+    emitSelection()
+  }
+
+  private fun stopDragSelection() {
+    if (!draggingSelection) return
+    draggingSelection = false
+    removeCallbacks(autoScrollRunnable)
+    swipeRefresh.isEnabled = selectedIds.isEmpty()
+    parent?.requestDisallowInterceptTouchEvent(false)
+    updateScrubber()
+  }
+
+  private fun emitSelection() {
+    val byId = adapter.currentItems().associateBy { it.id }
+    val picked = selectedIds.mapNotNull { byId[it] }
+    listener?.onSelectionChange(picked)
+  }
+
+  // ---- Visual helpers ----
+
+  private fun currentTileSizePx(): Int {
+    val w = if (width > 0) width else resources.displayMetrics.widthPixels
+    return GalleryLayoutMath.tileSizePx(w, columns, edgeInsetPx, gapPx)
+  }
+
+  private fun updateAdapterGeometry() {
+    val tilePx = currentTileSizePx()
+    val radiusPx = GalleryLayoutMath.cornerRadiusDp(columns) * dp
+    adapter.updateGeometry(tilePx, radiusPx, palette)
+  }
+
+  private fun applyPadding() {
+    val topPad = (4 * dp).roundToInt()
+    val bottomPad = bottomInsetPx + (12 * dp).roundToInt()
+    recyclerView.setPadding(edgeInsetPx, topPad, edgeInsetPx, bottomPad)
+  }
+
+  private fun applyTheme(theme: GalleryThemePalette) {
+    setBackgroundColor(theme.bg)
+    swipeRefresh.setColorSchemeColors(theme.accent)
+    swipeRefresh.setProgressBackgroundColorSchemeColor(theme.card)
+    scrubber.applyTheme(theme)
+  }
+
+  private fun updateScrubber() {
+    val range = recyclerView.computeVerticalScrollRange()
+    val extent = recyclerView.computeVerticalScrollExtent()
+    val offset = recyclerView.computeVerticalScrollOffset()
+    val maxScroll = (range - extent).coerceAtLeast(0)
+    val show = selectedIds.isEmpty() && !pinching && extent > 0 && range > extent * 2.5f
+    val frac = if (maxScroll > 0) offset.toFloat() / maxScroll.toFloat() else 0f
+    scrubber.updateScroll(frac, show)
+  }
+
+  private fun highlightTileAt(
+    x: Float,
+    y: Float,
+  ) {
+    clearPressedTile()
+    val tile = recyclerView.findChildViewUnder(x, y) as? GalleryTileView ?: return
+    pressedTile = tile
+    tile.setPressedVisual(true)
+  }
+
+  private fun clearPressedTile() {
+    pressedTile?.setPressedVisual(false)
+    pressedTile = null
+  }
+
+  private fun cancelPendingLongPress() {
+    mainHandler.removeCallbacks(longPressRunnable)
+  }
+
+  private fun cancelChildTouch(
+    x: Float,
+    y: Float,
+  ) {
+    val now = SystemClock.uptimeMillis()
+    val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, x, y, 0)
+    super.dispatchTouchEvent(cancel)
+    cancel.recycle()
+  }
+
+  private fun fireHaptic(constant: Int) {
+    if (hapticsEnabled) performHapticFeedback(constant)
+  }
+
+  private fun animationsEnabled(): Boolean {
+    val scale =
+      runCatching {
+        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+      }.getOrDefault(1f)
+    return scale > 0f
+  }
+
+  private inner class GridGapDecoration : RecyclerView.ItemDecoration() {
+    override fun getItemOffsets(
+      outRect: Rect,
+      view: View,
+      parent: RecyclerView,
+      state: RecyclerView.State,
+    ) {
+      val pos = parent.getChildAdapterPosition(view)
+      if (pos == RecyclerView.NO_POSITION) return
+      val col = pos % columns
+      val half = gapPx / 2
+      outRect.left = if (col == 0) 0 else half
+      outRect.right = if (col == columns - 1) 0 else gapPx - half
+      outRect.bottom = gapPx
+    }
+  }
+
+  companion object {
+    private const val LONG_PRESS_MS = 280L
+    private const val SKELETON_DELAY_MS = 45L
+
+    private val queryExecutor =
+      Executors.newSingleThreadExecutor { runnable ->
+        Thread(
+          {
+            runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND) }
+            runnable.run()
+          },
+          "gallery-mediastore",
+        ).apply { isDaemon = true }
+      }
+  }
+}

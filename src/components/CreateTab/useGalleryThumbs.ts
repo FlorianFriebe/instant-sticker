@@ -9,14 +9,11 @@ import {
   type ThumbWindow,
 } from './galleryThumbs';
 
-/** Small batches avoid 24-tile decode/mount spikes and pivot quickly to the current viewport while scrolling. */
-const BATCH = 8;
+/** Thumbnails asked for in one go: small enough that the screen fills quickly. */
+const BATCH = 24;
 /** How far past the screen thumbnails are loaded ahead (below) and kept ready (above). */
-const AHEAD = 96;
+const AHEAD = 72;
 const BEHIND = 48;
-
-/** Yields one UI frame so consecutive thumbnail commits never starve scroll frames. */
-const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
 
 /**
  * Small tiles for the gallery grid: Android's own thumbnails, cached as files by the native side.
@@ -54,7 +51,6 @@ export function useGalleryThumbs(items: GalleryMediaItem[], initialVisible = BAT
         );
         if (!alive.current) return;
         store.set(batch.map((it, k) => [it.id, uris[k] ?? ''] as const));
-        await nextFrame();
       }
     } finally {
       running.current = false;

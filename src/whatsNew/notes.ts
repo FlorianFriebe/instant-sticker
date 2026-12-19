@@ -1066,4 +1066,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-19',
     items: ['Galerie startet direkt im gewählten Raster und blendet Vorschaubilder weich ein.'],
   },
+  {
+    id: 152,
+    date: '2026-12-19',
+    items: [
+      'Galerie scrollt deutlich flüssiger, auch bei vielen neuen Bildern.',
+      'Ruhiger Fokus-Zoom und schärfere Kacheln mit dezenten Ecken.',
+    ],
+  },
 ];

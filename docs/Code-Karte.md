@@ -68,6 +68,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
 - `GalleryFilterBar.tsx` – One row like a phone gallery: the kind of media as chips that scroll sideways, and (on the main page) a fixed filter button on the right for the time range a…
 - `GalleryFilterSheet.tsx` – Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order.
+- `GalleryGridFallback.tsx` – React-side FlashList grid kept as non-Android/Jest fallback when NativeGalleryGridView is absent.
 - `GalleryListEmpty.tsx` – What the gallery grid shows without tiles: grey loading tiles, the full empty state, or "nothing for this filter".
 - `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
 - `GalleryScrollView.tsx` – Scroll view of the gallery list.
@@ -76,6 +77,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryTile.tsx` – One rounded square in the gallery grid: steady placeholder underneath, native crossfade when decoded.
 - `GalleryZoomLayer.tsx`
 - `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings.
+- `NativeGalleryGrid.tsx` – Native Android gallery grid with persisted column count, RAM thumbnails, focal zoom and drag-select.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
 - `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off.
@@ -591,6 +593,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Magnet inbox.
 - `MediaDropTarget.kt` – Split screen and tablets: an image or video dragged from another app (gallery, browser, files) onto Instant-Sticker opens the editor with it, the same way as…
+- `NativeGalleryGridViewManager.kt` – Bridges [GalleryGridView] props and Fabric-compatible direct events with React Native.
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
 - `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
@@ -617,6 +620,17 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `InstalledApps.kt` – Apps with a launcher icon, for "Nur bestimmte Apps → Andere App suchen": name, package and a small icon PNG in the cache (written once per app).
 - `OverlayPrefs.kt` – Shared preferences for the native Sticker-Magnet watcher mode and the captured screenshots/screen-recordings Inbox.
 - `ScreenshotApps.kt` – Apps found in the names of screenshots and screen recordings already on the phone, for the "Nur bestimmte Apps" suggestions: most screenshots in the last 30 …
+
+### `android/app/src/main/java/com/frieb/wasticker/gallery/`
+
+- `GalleryGridAdapter.kt` – Drives [GalleryTileView] cells with zero JS involvement during scroll or thumbnail arrival.
+- `GalleryGridView.kt` – Self-contained native photo/video/GIF gallery view designed for 120fps scrolling and zero JS bridge traffic during scroll or thumbnail loading.
+- `GalleryLayoutMath.kt` – Pure geometry, pinch-zoom, drag-select and formatting rules for [GalleryGridView].
+- `GalleryMediaStore.kt` – Reads paged MediaStore metadata directly into Kotlin [GalleryItem] instances.
+- `GalleryMonthScrubberView.kt` – Slim handle on the right edge that follows scroll position natively and lets the user drag across the entire gallery while displaying the German month/year p…
+- `GalleryThemePalette.kt` – Parsed Android ARGB colours matching `useTheme().colors`.
+- `GalleryThumbLoader.kt` – Single-decode RAM-first thumbnail pipeline for [GalleryGridView]: - Decodes directly via `ContentResolver.loadThumbnail` into an in-memory [LruCache] (no JPE…
+- `GalleryTileView.kt` – Lightweight native tile recycled across the entire gallery grid.
 
 ### `android/app/src/main/java/com/frieb/wasticker/media/`
 

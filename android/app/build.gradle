@@ -207,6 +207,7 @@ dependencies {
     implementation("com.facebook.react:react-android")
     implementation("com.github.bumptech.glide:gifdecoder:4.16.0")
     implementation("androidx.exifinterface:exifinterface:1.3.7")
+    implementation("androidx.recyclerview:recyclerview:1.4.0")
     // "Freistellen": free, on-device ML Kit subject segmentation via Google Play services.
     implementation("com.google.android.gms:play-services-mlkit-subject-segmentation:16.0.0-beta1")
     // Google-Drive-Sync: authorization for the hidden Drive app folder (packs/sync/DriveAuth.kt)

@@ -6,6 +6,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
 import com.frieb.wasticker.bridge.CrashLogModule
 import com.frieb.wasticker.bridge.DriveSyncModule
+import com.frieb.wasticker.bridge.NativeGalleryGridViewManager
 import com.frieb.wasticker.bridge.PackBackupModule
 import com.frieb.wasticker.bridge.StickerLookViewManager
 import com.frieb.wasticker.bridge.WaStickerModule
@@ -21,5 +22,8 @@ class WaStickerPackage : ReactPackage {
     )
 
   override fun createViewManagers(reactContext: ReactApplicationContext): List<ViewManager<*, *>> =
-    listOf(StickerLookViewManager())
+    listOf(
+      StickerLookViewManager(),
+      NativeGalleryGridViewManager(),
+    )
 }

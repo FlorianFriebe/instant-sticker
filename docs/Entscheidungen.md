@@ -52,3 +52,13 @@ reagiert 2 s oder länger nicht (höchstens 5 pro App-Start, ohne „abgestürzt
 ## Reanimated: Transform und Deckkraft ohne Layout-Durchlauf
 **Entscheidung:** In `package.json` ist der Reanimated-Schalter `ANDROID_SYNCHRONOUSLY_UPDATE_UI_PROPS` an (`reanimated.staticFeatureFlags`, gilt beim nächsten Build). Bewegungen, die nur verschieben, strecken oder blenden, gehen damit direkt an die Ansicht, ohne jedes Bild den ganzen Baum neu zu berechnen.
 **Grund:** Beim Wischen zwischen den Tabs ruckelte es, wenn gleichzeitig React neu zeichnete (10.12.). Animationen sollen deshalb nur `transform` und `opacity` ändern (`SlidingPill`, `HeaderMorph`). Wenn nach einem Update etwas springt oder hängen bleibt, diesen Schalter als Erstes wieder ausschalten.
+
+## Galerie als native Android-`RecyclerView`-Ansicht (`NativeGalleryGridView`)
+**Entscheidung:** Das Haupt-Galerieraster im Tab „Erstellen“ läuft als native Kotlin-Komponente (`android/.../gallery/` + `NativeGalleryGridViewManager`) mit `RecyclerView`, `GridLayoutManager`, RAM-`LruCache<Bitmap>`, `CancellationSignal`, LIFO-Dekodierung sowie nativem Fokus-Pinch-Zoom, Drag-Auswahl und Monats-Scrubber.
+**Standard (verbindlich beibehalten):**
+- **Single-Decode RAM-first:** Thumbnails werden direkt per `ContentResolver.loadThumbnail` in den RAM-`LruCache` dekodiert – kein JPEG-Re-Encode, kein Disk-Umweg, kein JS-Bridge-Roundtrip pro Kachel beim Scrollen.
+- **Sofortiger Abbruch:** Recycelte ViewHolder brechen laufende Dekodierungen sofort per `CancellationSignal` ab und leeren alte Bitmaps, damit weder Arbeit verschwendet noch veraltete Bilder gezeigt werden.
+- **Zero-JS im Scroll-Hotpath:** Ankommende Thumbnails und Scroll-Positionen lösen keine React-Re-Renders aus; Kacheln nutzen keine per-Zelle-Reanimated-Worklets.
+- **Nahtloses Einblenden & Fokus-Zoom:** RAM-Treffer erscheinen sofort (0 ms), neue Dekodes blenden nativ in derselben `ImageView` ein (140 ms, 0 ms bei reduzierten Animationen). Pinch-Zoom skaliert das Raster 1:1 um das Fokus-Bild und blendet sauber ins Ziel-Raster über – ohne Reihen-Sprungchaos.
+- **Knackige Raster-Geometrie:** Enge Abstände (`3 dp`), dezente Spalten-abhängige Ecken (`3–6 dp`) und gespeicherte Spaltenzahl ab dem ersten Frame.
+**Grund:** Eine zweistufige JS-Thumbnail-Pipeline (MediaStore → JPEG auf Disk → JS-Bridge → React-Re-Render → Fresco-Re-Decode) plus ~100 `PressableScale`-Worklets im Raster führt beim Scrollen in ungesehene Zeilen unvermeidlich zu Rucklern. Da nur Android ausgeliefert wird, liefert die native View System-Galerie-Qualität.
