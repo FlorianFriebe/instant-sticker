@@ -6,7 +6,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { Motion } from '../theme';
 import { glide } from './glide';
 import { haptic } from './haptics';
-import { nearestIndex, pagerDragPosition, swipeTarget } from './rubberBand';
+import { pagerDragPosition, swipeTarget } from './rubberBand';
 
 /**
  * The pager's swipe, for horizontal scroll rows inside a page: pass it as
@@ -33,6 +33,8 @@ interface TabPagerProps<K extends string> {
    * morphs between the pages. `position` is the pager position in pages.
    */
   renderBackdrop?: (position: SharedValue<number>) => React.ReactNode;
+  /** A fixed sibling (e.g. bottom navigation) that can follow content swipes. */
+  renderOverlay?: (position: SharedValue<number>, following: SharedValue<boolean>) => React.ReactNode;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -50,6 +52,7 @@ export function TabPager<K extends string>({
   onSettled,
   renderPage,
   renderBackdrop,
+  renderOverlay,
   style,
 }: TabPagerProps<K>) {
   const activeIndex = Math.max(0, keys.indexOf(active));
@@ -61,7 +64,9 @@ export function TabPager<K extends string>({
   const position = useSharedValue(activeIndex);
   const start = useSharedValue(activeIndex);
   const dragOrigin = useSharedValue(activeIndex);
+  const activationX = useSharedValue(0);
   const passed = useSharedValue(false);
+  const following = useSharedValue(false);
 
   /** Index the pages are gliding to (or rest at). */
   const heading = useSharedValue(activeIndex);
@@ -115,18 +120,22 @@ export function TabPager<K extends string>({
     failOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
     // A second finger (pinch-zoom in the gallery) cancels the swipe: two fingers never move the page.
     maxPointers: 1,
-    onActivate: () => {
+    onActivate: (e) => {
       'worklet';
       cancelAnimation(position);
+      following.set(true);
       dragOrigin.set(position.get());
-      start.set(nearestIndex(dragOrigin.get(), 1, count));
+      activationX.set(e.translationX);
+      // A short interrupted swipe returns to the selected destination, not a
+      // different page merely because it was nearest at the moment of grabbing.
+      start.set(heading.get());
       passed.set(false);
     },
     onUpdate: (e) => {
       'worklet';
       const w = width.get();
       if (w <= 0) return;
-      const delta = -e.translationX / w;
+      const delta = -(e.translationX - activationX.get()) / w;
       position.set(pagerDragPosition(dragOrigin.get(), delta, count, Motion.rubberBand));
       const target = swipeTarget(start.get(), count, -e.translationX, 0, w, Motion.swipeCommitFraction, Infinity);
       const past = target !== start.get();
@@ -161,10 +170,10 @@ export function TabPager<K extends string>({
     width.set(e.nativeEvent.layout.width);
   };
 
-  return (
+  const pages = (
     <PagerGestureContext.Provider value={pan}>
       <GestureDetector gesture={pan}>
-        <View style={[styles.frame, style]} onLayout={onLayout}>
+        <View style={[styles.frame, !renderOverlay && style]} onLayout={onLayout}>
           {renderBackdrop?.(position)}
           {keys.map((key, i) => (
             <PagerPage key={key} index={i} position={position} width={width} isActive={key === active}>
@@ -174,6 +183,13 @@ export function TabPager<K extends string>({
         </View>
       </GestureDetector>
     </PagerGestureContext.Provider>
+  );
+  if (!renderOverlay) return pages;
+  return (
+    <View style={[styles.shell, style]}>
+      {pages}
+      {renderOverlay(position, following)}
+    </View>
   );
 }
 
@@ -202,5 +218,6 @@ function PagerPage({ index, position, width, isActive, children }: PagerPageProp
 }
 
 const styles = StyleSheet.create({
+  shell: { flex: 1 },
   frame: { flex: 1, overflow: 'hidden' },
 });

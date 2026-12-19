@@ -15,7 +15,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
-import { haptic, rubberBand } from '../../motion';
+import { haptic } from '../../motion';
+import { dragFromVisible } from '../../motion/rubberBand';
 import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { useControl } from './controlSize';
@@ -119,6 +120,8 @@ export function ScrubRuler({
 
   const pos = useSharedValue(posFromValue(value, geometry));
   const startPos = useSharedValue(0);
+  const activationX = useSharedValue(0);
+  const settleVersion = useSharedValue(0);
   /** True while the user moves the scale (drag, fling, tap); then values flow out. */
   const driving = useSharedValue(false);
   const needleWidth = useSharedValue(NEEDLE);
@@ -140,7 +143,8 @@ export function ScrubRuler({
     }
     onChange(next);
   };
-  const settled = (final: number) => {
+  const settled = (final: number, version: number) => {
+    if (settleVersion.get() !== version) return;
     driving.set(false);
     onChangeEnd?.(final);
   };
@@ -164,9 +168,11 @@ export function ScrubRuler({
   const settleTo = (target: number) => {
     'worklet';
     const final = valueFromPos(target, geometry);
+    const version = settleVersion.get() + 1;
+    settleVersion.set(version);
     pos.set(
       withSpring(target, Motion.snap, (done) => {
-        if (done) scheduleOnRN(settled, final);
+        if (done) scheduleOnRN(settled, final, version);
       })
     );
   };
@@ -175,33 +181,36 @@ export function ScrubRuler({
   const pan = usePanGesture({
     block: cardSwipe,
     activeOffsetX: [-Motion.swipeActivate / 2, Motion.swipeActivate / 2],
-    onBegin: () => {
+    maxPointers: 1,
+    onActivate: (e) => {
       'worklet';
+      settleVersion.set(settleVersion.get() + 1);
       cancelAnimation(pos);
-    },
-    onActivate: () => {
-      'worklet';
       driving.set(true);
       startPos.set(pos.get());
+      activationX.set(e.translationX);
     },
     onUpdate: (e) => {
       'worklet';
-      const raw = rubberBand(startPos.get() - e.translationX, 0, length, Math.max(1, length), Motion.rubberBand);
+      const delta = -(e.translationX - activationX.get());
+      if (delta === 0) { pos.set(startPos.get()); return; }
+      const raw = dragFromVisible(startPos.get(), delta, 0, length, Math.max(1, length), Motion.rubberBand);
       pos.set(magnetize(raw, stopPositions, Motion.rulerMagnet));
     },
     onDeactivate: (e) => {
       'worklet';
       const out = pos.get() < 0 || pos.get() > length;
       // Hold on a stop the finger left it on; otherwise coast with the fling.
-      if (out || magnetize(pos.get(), stopPositions, Motion.rulerMagnet) !== pos.get() || Math.abs(e.velocityX) < 50) {
+      if (e.canceled || out || magnetize(pos.get(), stopPositions, Motion.rulerMagnet) !== pos.get() || Math.abs(e.velocityX) < 50) {
         settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
         return;
       }
+      const version = settleVersion.get();
       pos.set(
         withDecay(
           { velocity: -e.velocityX, deceleration: Motion.rulerDeceleration, clamp: [0, length] },
           (done) => {
-            if (done) settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
+            if (done && settleVersion.get() === version) settleTo(settlePos(pos.get(), stopPositions, Motion.rulerMagnet, geometry));
           }
         )
       );

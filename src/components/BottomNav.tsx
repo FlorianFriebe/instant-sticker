@@ -4,14 +4,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './ui/Text';
 import { PlusSquare, Stack } from '../icons';
 import { GestureDetector } from 'react-native-gesture-handler';
+import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
 import { PressableScale, SlidingPill, useDragToSelect, useSlidingIndicator } from '../motion';
 import { useTheme } from '../ThemeContext';
+import { pagerIndicatorEdges } from '../motion/useSlidingIndicator';
 import { Fonts, FontSize, Radii, Space } from '../theme';
 
 export type MainTab = 'create' | 'packs';
 
 interface BottomNavProps {
   active: MainTab;
+  /** The content pager owns the pill after a page swipe until the nav is grabbed. */
+  pagerPosition?: SharedValue<number>;
+  pagerFollowing?: SharedValue<boolean>;
   onSelect: (tab: MainTab) => void;
   /** Tap on the tab that is already open: "Erstellen" scrolls to the top, "Packs" goes back to all packs. */
   onReselect?: (tab: MainTab) => void;
@@ -51,14 +56,30 @@ export const MAIN_TABS: MainTab[] = TABS.map((t) => t.id);
  * The orange selection glides (and stretches) to the new tab with a spring and a
  * tick; it can also be dragged across, with resistance past the ends.
  */
-export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onReselect }) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onReselect, pagerPosition, pagerFollowing }) => {
   const { colors } = useTheme();
   const selection = useSlidingIndicator(MAIN_TABS, active);
+  const { items, left, right } = selection;
+  // The header, page and navigation pill share the same position throughout
+  // a content swipe; directly grabbing the nav takes over from that visible point.
+  useAnimatedReaction(
+    () => pagerFollowing?.get() && pagerPosition
+      ? pagerIndicatorEdges(pagerPosition.get(), items.get()) : null,
+    (edges) => {
+      if (!edges) return;
+      left.set(edges.left);
+      right.set(edges.right);
+    },
+  );
   const drag = useDragToSelect({
     indicator: selection,
     keys: MAIN_TABS,
     activeKey: active,
     onSelect: (key) => onSelect(key as MainTab),
+    onGrab: () => {
+      'worklet';
+      pagerFollowing?.set(false);
+    },
   });
   return (
     <View style={styles.bar} pointerEvents="box-none">

@@ -418,7 +418,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PreviewHeader.tsx` – Preview navigation and contrast under Android's light status bar icons.
 - `PreviewStage.tsx` – Large 512×512 preview with two info pills underneath; grows into the free space.
 - `ProgressRing.tsx` – Orange ring that fills clockwise from the top, with content in the middle.
-- `SaveButton.tsx` – "Sticker speichern" (U1): on tap the pill narrows into a round progress ring and only then starts saving; when saving stops without a result (pack full, too …
+- `SaveButton.tsx` – "Sticker speichern" (U1): on tap the pill narrows into a round progress ring while saving starts immediately; when saving stops without a result (pack full, …
 - `SaveSuccessContent.tsx` – Steps 2 and 3 of the save sheet: the sticker large, then two numbered buttons.
 - `SavedHero.tsx` – Top of the success sheet (E3): the sticker large, then a small copy of it flies into the pack chip below, whose counter rolls up by one.
 - `StickerFrames.tsx` – Sticker frames stacked on top of each other; only the active one is opaque.
@@ -526,6 +526,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `rubberBand.ts` – Clamp `value` to [min, max] with resistance past the edges: the further the finger goes, the less the element follows (iOS-style rubber band).
 - `useDragToSelect.ts` – Horizontal drag across a tab row: the indicator follows the finger, is squeezed against the row edge (never leaves it) and resists past the first/last item (…
 - `useHapticsSetting.ts` – "Vibration" switch state for Einstellungen; persists natively.
+- `useModalPresence.ts` – An animation may finish on the UI runtime before its callback reaches React.
 - `useSlidingIndicator.ts` – One indicator (pill, thumb or underline) that glides between items instead of jumping.
 - `useTabDirection.ts` – Which way the user moved between tabs: 1 = to a tab further right, -1 = left, 0 = not moved yet.
 

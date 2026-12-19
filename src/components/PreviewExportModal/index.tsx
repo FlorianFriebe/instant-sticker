@@ -43,7 +43,7 @@ interface PreviewExportModalProps {
   onCreatePack: (name: string, animated: boolean) => void;
   onSelectEmoji: (emoji: string) => void;
   onBackToEdit: () => void;
-  onSave: () => void;
+  onSave: () => void | Promise<void>;
   /** "Abbrechen" while an animated sticker is being made. */
   onCancelSave: () => void;
   onDeleteOriginal: () => void;

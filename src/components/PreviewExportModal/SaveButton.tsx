@@ -1,9 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { Check } from '../../icons';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
-import { scheduleOnRN } from 'react-native-worklets';
 import { glide, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
@@ -13,34 +12,37 @@ const HEIGHT = 52;
 interface SaveButtonProps {
   /** Saving runs (or the result is shown); the button stays a ring meanwhile. */
   busy: boolean;
-  onSave: () => void;
+  onSave: () => void | Promise<void>;
 }
 
 /**
  * "Sticker speichern" (U1): on tap the pill narrows into a round progress ring
- * and only then starts saving; when saving stops without a result (pack full,
+ * while saving starts immediately; when saving stops without a result (pack full,
  * too large, error) it widens back into the button.
  */
 export function SaveButton({ busy, onSave }: SaveButtonProps) {
   const { colors } = useTheme();
   const [fullWidth, setFullWidth] = useState(0);
-  const [morphing, setMorphing] = useState(false);
+  const [starting, setStarting] = useState(false);
+  const startLock = useRef(false);
   const p = useSharedValue(0);
 
   useEffect(() => {
-    if (!busy && !morphing) p.set(glide(0));
-  }, [busy, morphing, p]);
+    if (!busy && !starting) p.set(glide(0));
+  }, [busy, starting, p]);
 
-  const start = () => {
-    setMorphing(true);
-    p.set(
-      withTiming(1, { duration: Motion.saveMorphMs, easing: Easing.out(Easing.cubic) }, (done) => {
-        if (done) {
-          scheduleOnRN(onSave);
-          scheduleOnRN(setMorphing, false);
-        }
-      })
-    );
+  const start = async () => {
+    if (busy || startLock.current) return;
+    startLock.current = true;
+    setStarting(true);
+    p.set(withTiming(1, { duration: Motion.saveMorphMs, easing: Easing.out(Easing.cubic) }));
+    try {
+      // Animation callbacks are not a reliable trigger for a domain action.
+      await onSave();
+    } finally {
+      startLock.current = false;
+      setStarting(false);
+    }
   };
 
   const pillStyle = useAnimatedStyle(() => ({
@@ -50,7 +52,7 @@ export function SaveButton({ busy, onSave }: SaveButtonProps) {
   const ringStyle = useAnimatedStyle(() => ({ opacity: Math.max(0, p.get() * 2 - 1) }));
 
   const onLayout = (e: LayoutChangeEvent) => setFullWidth(e.nativeEvent.layout.width);
-  const ringOnly = busy || morphing;
+  const ringOnly = busy || starting;
 
   return (
     <View style={styles.slot} onLayout={onLayout}>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Linking } from 'react-native';
 import { warnAboutStickerSound } from '../../app/stickerSoundWarning';
 import { haptic } from '../../motion';
@@ -98,6 +98,7 @@ export function useStickerExport({
   const [previewFrameDurationsMs, setPreviewFrameDurationsMs] = useState<number[]>();
   const [loadingPreview, setLoadingPreview] = useState(false);
   const [saving, setSaving] = useState(false);
+  const saveInFlight = useRef(false);
   const [saveResult, setSaveResult] = useState<CreateStickerResult | null>(
     null
   );
@@ -151,7 +152,8 @@ export function useStickerExport({
   };
 
   const save = async (opts: { targetId?: string; replaceFileName?: string } = {}) => {
-    if (saving) return;
+    if (saveInFlight.current) return;
+    saveInFlight.current = true;
     setSaving(true);
     const startedAt = Date.now();
     try {
@@ -196,6 +198,7 @@ export function useStickerExport({
         );
       }
     } finally {
+      saveInFlight.current = false;
       setSaving(false);
     }
   };

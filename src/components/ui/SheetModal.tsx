@@ -5,6 +5,7 @@ import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanima
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { glide } from '../../motion';
+import { useModalPresence } from '../../motion/useModalPresence';
 import { SheetLayout } from '../../theme';
 import { useTheme } from '../../ThemeContext';
 
@@ -66,7 +67,7 @@ export function SheetModal({ visible, onClose, animationType = 'fade', avoidKeyb
  * stays open until the sheet has left the screen.
  */
 function useSheetSlide(visible: boolean, enabled: boolean) {
-  const [mounted, setMounted] = useState(visible);
+  const { mounted, begin, invalidate, finishExit } = useModalPresence(visible);
   // Every opening gets a fresh sheet, so nothing from the last close (a sheet
   // dragged down by its handle) carries over while the modal was still fading out.
   const [openCount, setOpenCount] = useState(0);
@@ -79,21 +80,21 @@ function useSheetSlide(visible: boolean, enabled: boolean) {
   const sheetHeight = useSharedValue(0);
   const { height: screenHeight } = useWindowDimensions();
 
-  if (visible && !mounted) setMounted(true);
-
   useEffect(() => {
     if (!enabled) return;
+    const version = begin();
     if (visible) {
       progress.set(glide(1));
     } else {
       progress.set(
         glide(0, (done) => {
           'worklet';
-          if (done) scheduleOnRN(setMounted, false);
+          if (done) scheduleOnRN(finishExit, version);
         })
       );
     }
-  }, [visible, enabled, progress]);
+    return invalidate;
+  }, [visible, enabled, progress, begin, finishExit, invalidate]);
 
   const backdropStyle = useAnimatedStyle(() => ({ opacity: progress.get() }));
   const sheetStyle = useAnimatedStyle(() => {
