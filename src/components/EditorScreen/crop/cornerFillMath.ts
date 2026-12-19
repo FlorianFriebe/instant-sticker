@@ -55,9 +55,9 @@ export function openedCornerFill(value: CornerFill, foundCorners: number, foundS
 
 const bits = (mask: number) => [0, 1, 2, 3].filter((i) => mask & (1 << i)).length;
 
-/** Chip text after a crop, e.g. "2 helle Ecken gefunden"; null when nothing was found. */
+/** Chip text after a crop, e.g. "2 leere Ecken gefunden"; null when nothing was found. */
 export function foundLabel(corners: number, sides: boolean): string | null {
   const n = bits(corners);
   if (n === 0) return sides ? 'Leere Ränder gefunden' : null;
-  return `${n} helle ${n === 1 ? 'Ecke' : 'Ecken'} gefunden`;
+  return `${n} leere ${n === 1 ? 'Ecke' : 'Ecken'} gefunden`;
 }

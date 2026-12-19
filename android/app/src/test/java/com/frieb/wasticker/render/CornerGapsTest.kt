@@ -43,6 +43,55 @@ class CornerGapsTest {
     assertEquals(false, found.sides)
   }
 
+  /** Three outermost picture edges match the backdrop; the interior still has a visible arc. */
+  private fun mixedContrast(corners: Int, background: Int): IntArray {
+    val nearBackground = if (CornerGaps.red(background) > 128) 245 else 10
+    val near = argb(255, nearBackground, nearBackground, nearBackground)
+    val radii = intArrayOf(40, 43, 35, 47)
+    return IntArray(size * size) { i ->
+      val x = i % size
+      val y = i / size
+      val c = if (y < size / 2) {
+        if (x < size / 2) 0 else 1
+      } else {
+        if (x < size / 2) 3 else 2
+      }
+      val lx = if (c == 1 || c == 2) size - 1 - x else x
+      val ly = if (c >= 2) size - 1 - y else y
+      val r = radii[c]
+      val selected = corners and (1 shl c) != 0
+      when {
+        selected && lx < r && ly < r && (lx - r) * (lx - r) + (ly - r) * (ly - r) > r * r -> background
+        selected && c != 0 && (lx == 0 || ly == 0) -> near
+        else -> argb(255, 160, 100, 170)
+      }
+    }
+  }
+
+  @Test
+  fun detectsEveryCornerEvenWhenPictureEdgesMatchTheBackdrop() {
+    for (background in listOf(black, argb(255, 255, 255, 255))) {
+      // Previously all four gaps on this fixture produced mask 1 instead of 15.
+      for (corners in 0..15) {
+        val input = mixedContrast(corners, background)
+        assertEquals("mask $corners backdrop $background", corners, CornerGaps.detect(input, size, size).corners)
+      }
+    }
+  }
+
+  @Test
+  fun fillsExactlyTheSelectedCornersWithMixedContrast() {
+    val input = mixedContrast(15, black)
+    val indices = listOf(0, size - 1, size * size - 1, (size - 1) * size)
+    for (corners in 0..15) {
+      val out = CornerFill.apply(input, size, size, options("color", 0f).copy(corners = corners))
+      for ((c, index) in indices.withIndex()) {
+        assertEquals(if (corners and (1 shl c) != 0) blue else black, out[index])
+      }
+      assertEquals(input[size / 2 * size + size / 2], out[size / 2 * size + size / 2])
+    }
+  }
+
   @Test
   fun offLeavesThePictureAlone() {
     val input = rounded()
