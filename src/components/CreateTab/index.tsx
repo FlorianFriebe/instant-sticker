@@ -3,9 +3,9 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
+import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { Space } from '../../theme';
+import { Motion, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { GalleryMediaItem, LoadedMedia } from '../../types';
 import { CaptureInbox } from './CaptureInbox';
@@ -100,8 +100,9 @@ export const CreateTab = memo(function CreateTab({
     height: win.height,
   });
   const tileSize = tileSizeFor(grid.columns, grid.width);
+  const tileFadeMs = useReducedMotion() ? 0 : Motion.fadeMs;
   const skeletonRows = skeletonRowsFor(tileSize, Math.max(0, win.height - MAIN_HEADER_HEIGHT - FILTER_HEADER_ESTIMATE));
-  const { thumbs, onVisible } = useGalleryThumbs(g.items, grid.columns * skeletonRows);
+  const { thumbs, onVisible } = useGalleryThumbs(g.items, grid.columns * skeletonRows, grid.pinching);
   const drag = useGalleryDragSelect({
     ids: g.items.map((it) => it.id),
     picked,
@@ -295,6 +296,7 @@ export const CreateTab = memo(function CreateTab({
                       item={item}
                       thumbs={thumbs}
                       size={tileSize}
+                      fadeMs={tileFadeMs}
                       pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
                       onTap={onTap}
                     />

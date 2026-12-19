@@ -1,11 +1,19 @@
+import type * as ReactType from 'react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { CreateTab } from '../../components/CreateTab';
+import { GalleryTile } from '../../components/CreateTab/GalleryTile';
+import { clearColumnsCache, preloadGalleryColumns } from '../../components/CreateTab/galleryColumnsStore';
+import { WaStickerBridge } from '../../native/waSticker';
+import { Motion } from '../../theme';
+import { ThemeProvider } from '../../ThemeContext';
+import type { GalleryMediaItem } from '../../types';
 
 jest.mock('@shopify/flash-list', () => {
-  const React = require('react');
-  const { FlatList } = require('react-native');
+  const React = jest.requireActual<typeof ReactType>('react');
+  const { FlatList } = jest.requireActual<{ FlatList: ReactType.ElementType }>('react-native');
   const FlashList = React.forwardRef(function MockFlashList(
     { renderScrollComponent: Scroll, ...props }: Record<string, unknown>,
     ref: unknown
@@ -14,25 +22,18 @@ jest.mock('@shopify/flash-list', () => {
       ...props,
       key: String(props.numColumns ?? 1),
       ref,
-      renderScrollComponent: Scroll ? (p: Record<string, unknown>) => React.createElement(Scroll as React.ElementType, p) : undefined,
+      renderScrollComponent: Scroll
+        ? (p: Record<string, unknown>) => React.createElement(Scroll as ReactType.ElementType, p)
+        : undefined,
     });
   });
   return { FlashList };
 });
 
-import { CreateTab } from '../../components/CreateTab';
-import { GalleryTile } from '../../components/CreateTab/GalleryTile';
-import { clearColumnsCache, preloadGalleryColumns } from '../../components/CreateTab/galleryColumnsStore';
-import { clearDecodedThumbCache, isThumbDecoded } from '../../components/CreateTab/galleryThumbs';
-import { WaStickerBridge } from '../../native/waSticker';
-import { ThemeProvider } from '../../ThemeContext';
-import type { GalleryMediaItem } from '../../types';
-
 type GalleryPage = { items: GalleryMediaItem[]; hasMore: boolean };
 
 afterEach(() => {
   clearColumnsCache();
-  clearDecodedThumbCache();
   jest.restoreAllMocks();
 });
 
@@ -57,7 +58,10 @@ function deferred<T>() {
   return { promise, resolve };
 }
 
-function findHostByType(node: unknown, type: string): { type: string; props: Record<string, unknown>; children?: unknown[] } | null {
+function findHostByType(
+  node: unknown,
+  type: string
+): { type: string; props: Record<string, unknown>; children?: unknown[] } | null {
   if (!node || typeof node !== 'object') return null;
   const el = node as { type?: unknown; props?: Record<string, unknown>; children?: unknown[] };
   if (el.type === type) return el as { type: string; props: Record<string, unknown>; children?: unknown[] };
@@ -141,7 +145,7 @@ describe('Gallery startup stability (#374)', () => {
     expect(firstRow.children).toHaveLength(6);
   });
 
-  it('hides video duration badge until thumbnail source is present and caches decoded URIs', async () => {
+  it('hides video duration badge until thumbnail source is present and uses native crossfade duration', async () => {
     const video = mediaItem('vid1', 'video');
     const onPress = jest.fn();
 
@@ -166,11 +170,16 @@ describe('Gallery startup stability (#374)', () => {
     expect(screen.getByText('0:12')).toBeTruthy();
     const img = findHostByType(screen.getByRole('button'), 'Image');
     expect(img).not.toBeNull();
-    expect(img?.props.fadeDuration).toBe(0);
-    expect(isThumbDecoded('file:///cache/vid1.jpg')).toBe(false);
+    expect(img?.props.fadeDuration).toBe(Motion.fadeMs);
 
-    await fireEvent(img as never, 'load');
-    expect(isThumbDecoded('file:///cache/vid1.jpg')).toBe(true);
+    await rerender(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <GalleryTile item={video} source="file:///cache/vid1.jpg" size={64} fadeMs={0} onPress={onPress} />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    );
+    expect(findHostByType(screen.getByRole('button'), 'Image')?.props.fadeDuration).toBe(0);
   });
 
   it('ignores stale gallery page responses after a fast filter switch', async () => {

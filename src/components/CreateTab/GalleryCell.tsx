@@ -11,6 +11,7 @@ interface GalleryCellProps {
   /** Thumbnails from useGalleryThumbs: the cell listens to its own one only. */
   thumbs: ThumbStore;
   size: number;
+  fadeMs?: number;
   pickedNumber: number | null;
   /** Stable across renders, so a new thumbnail elsewhere does not redraw this cell. */
   onTap: (item: GalleryMediaItem) => void;
@@ -24,6 +25,7 @@ export const GalleryCell = memo(function GalleryCell({
   item,
   thumbs,
   size,
+  fadeMs,
   pickedNumber,
   onTap,
 }: GalleryCellProps) {
@@ -34,6 +36,7 @@ export const GalleryCell = memo(function GalleryCell({
         item={item}
         source={tileSource(item, thumb)}
         size={size}
+        fadeMs={fadeMs}
         pickedNumber={pickedNumber}
         onPress={() => onTap(item)}
       />

@@ -1,19 +1,12 @@
-import { afterEach, describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from '@jest/globals';
 import {
-  clearDecodedThumbCache,
   createThumbStore,
-  isThumbDecoded,
-  markThumbDecoded,
   nextThumbBatch,
   normalizeThumbWindow,
   tileDecode,
   tileSource,
 } from '../components/CreateTab/galleryThumbs';
 import type { GalleryMediaItem } from '../types';
-
-afterEach(() => {
-  clearDecodedThumbCache();
-});
 
 const item = (id: string): GalleryMediaItem => ({
   id,
@@ -56,13 +49,6 @@ describe('gallery thumbnails', () => {
     expect(normalizeThumbWindow({ first: 120, last: 180 }, 20, 24)).toEqual({ first: 0, last: 19 });
     expect(normalizeThumbWindow({ first: 5, last: 40 }, 15, 24)).toEqual({ first: 5, last: 14 });
     expect(normalizeThumbWindow({ first: 0, last: 10 }, 0, 24)).toEqual({ first: 0, last: 23 });
-  });
-  it('remembers decoded thumbnail URIs so cache hits skip the fade', () => {
-    expect(isThumbDecoded('file:///thumb_1.jpg')).toBe(false);
-    markThumbDecoded('file:///thumb_1.jpg');
-    expect(isThumbDecoded('file:///thumb_1.jpg')).toBe(true);
-    clearDecodedThumbCache();
-    expect(isThumbDecoded('file:///thumb_1.jpg')).toBe(false);
   });
 });
 

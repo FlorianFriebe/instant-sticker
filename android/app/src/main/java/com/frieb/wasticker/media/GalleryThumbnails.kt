@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Build
+import android.os.Process
 import android.util.Size
 import java.io.File
 import java.security.MessageDigest
@@ -19,12 +20,17 @@ object GalleryThumbnails {
   const val SIZE_PX = 320
   private const val DIR = "gallery-thumbs"
   private const val JPEG_QUALITY = 82
-  private const val MAX_WORKERS = 4
+  private const val MAX_WORKERS = 2
 
   private val pool by lazy {
-    val count = Runtime.getRuntime().availableProcessors().coerceIn(2, MAX_WORKERS)
-    Executors.newFixedThreadPool(count) { runnable ->
-      Thread(runnable, "gallery-thumb").apply { isDaemon = true }
+    Executors.newFixedThreadPool(MAX_WORKERS) { runnable ->
+      Thread(
+        {
+          runCatching { Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND) }
+          runnable.run()
+        },
+        "gallery-thumb",
+      ).apply { isDaemon = true }
     }
   }
 

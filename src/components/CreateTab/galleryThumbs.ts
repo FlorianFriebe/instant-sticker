@@ -96,26 +96,3 @@ export function normalizeThumbWindow(view: ThumbWindow, itemCount: number, initi
   }
   return { first: view.first, last: Math.min(view.last, itemCount - 1) };
 }
-
-const MAX_DECODED_URIS = 600;
-const decodedUris = new Set<string>();
-
-/** True once `uri` has finished decoding in this session, so cache hits appear without a fade flash. */
-export function isThumbDecoded(uri: string): boolean {
-  return decodedUris.has(uri);
-}
-
-/** Marks `uri` as decoded, keeping the cache bounded. */
-export function markThumbDecoded(uri: string): void {
-  if (decodedUris.has(uri)) return;
-  if (decodedUris.size >= MAX_DECODED_URIS) {
-    const oldest = decodedUris.values().next().value;
-    if (oldest !== undefined) decodedUris.delete(oldest);
-  }
-  decodedUris.add(uri);
-}
-
-/** Clears the decoded thumbnail cache (for tests). */
-export function clearDecodedThumbCache(): void {
-  decodedUris.clear();
-}
