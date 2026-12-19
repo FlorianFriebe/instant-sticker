@@ -111,11 +111,27 @@ def record_tabs():
 def sheet_grip():
     shell("uiautomator", "dump", "/sdcard/window.xml")
     root = ET.fromstring(shell("cat", "/sdcard/window.xml"))
-    grips = [center(node) for node in root.iter("node")
-             if node.get("package") == PACKAGE and node.get("content-desc") == "Schließen"]
-    if len(grips) < 2:
-        raise AssertionError("Expected distinct backdrop and sheet handle")
-    return max(grips, key=lambda point: point[1])
+    # Both backdrop and handle have the same accessibility label. Only the
+    # handle is a button; their vertical ordering depends on the sheet height.
+    grips = [node for node in root.iter("node") if node.get("package") == PACKAGE
+             and node.get("content-desc") == "Schließen"
+             and node.get("class") == "android.widget.Button"]
+    if len(grips) != 1:
+        raise AssertionError("Expected exactly one accessible sheet handle")
+    return grips[0]
+
+
+def sheet_swipe_end(grip, height, fraction):
+    _, top, _, bottom = map(int, re.findall(r"-?\d+", grip.get("bounds")))
+    x, y = center(grip)
+    travel = height - top
+    # A release must cross the actual sheet's distance threshold even if
+    # the emulator delivers motion events too slowly for a velocity commit.
+    end = min(height - 40, y + round(travel * fraction))
+    if end <= y or (fraction > 0.35 and end - y <= travel * 0.5):
+        raise AssertionError(f"Insufficient swipe space: grip={grip.get('bounds')}, height={height}")
+    print(f"MOTION sheet swipe: start={x},{y} end={x},{end} travel={travel}", flush=True)
+    return x, y, x, end
 
 
 def audit_sheets(width, height):
@@ -124,8 +140,8 @@ def audit_sheets(width, height):
         measure(f"sheet-open-{i}", lambda: at(new), lambda: find("Neues Pack"))
         if i == 0:
             screenshot("sheet-open")
-        x, y = sheet_grip()
-        measure(f"sheet-short-{i}", lambda: shell("input", "swipe", x, y, x, y + int(height * 0.04), 600),
+        short = sheet_swipe_end(sheet_grip(), height, 0.08)
+        measure(f"sheet-short-{i}", lambda: shell("input", "swipe", *short, 600),
                 lambda: find("Neues Pack"))
         # Close by Android back; also re-open and close via the backdrop.
         measure(f"sheet-back-{i}", lambda: shell("input", "keyevent", "KEYCODE_BACK"), verify_pack)
@@ -134,8 +150,8 @@ def audit_sheets(width, height):
             # Tap on the dimmed area, safely above the sheet.
             measure("sheet-backdrop", lambda: at((width // 2, int(height * 0.12))), verify_pack)
         else:
-            x, y = sheet_grip()
-            measure(f"sheet-fling-{i}", lambda: shell("input", "swipe", x, y, x, min(height - 40, y + int(height * 0.22)), 120),
+            long = sheet_swipe_end(sheet_grip(), height, 0.70)
+            measure(f"sheet-fling-{i}", lambda: shell("input", "swipe", *long, 350),
                     verify_pack)
 
 
