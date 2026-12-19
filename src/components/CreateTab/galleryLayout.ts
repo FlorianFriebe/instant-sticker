@@ -1,5 +1,5 @@
 /** Gallery grid constants: filters, page size, gaps, columns and tile size. */
-import { Space } from '../../theme';
+import { Radii, Space } from '../../theme';
 import type { GalleryFilter } from '../../types';
 
 export const FILTERS: { id: GalleryFilter; label: string }[] = [
@@ -12,6 +12,8 @@ export const FILTERS: { id: GalleryFilter; label: string }[] = [
 /** Items per gallery page: the most the native query returns, so a fast fling rarely waits for the next page. */
 export const PAGE_SIZE = 120;
 export const TILE_GAP = Space.sm;
+/** Corner radius of gallery grid tiles, skeletons and zoom morph (crisp even at 6 columns). */
+export const GALLERY_TILE_RADIUS = Radii.sm;
 /** Columns of the gallery grid on a phone; a pinch changes them between MIN and MAX. */
 export const GALLERY_COLUMNS = 3;
 /** App value that keeps the chosen number of columns (phone). */

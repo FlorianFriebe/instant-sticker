@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { Heart } from '../../icons';
@@ -6,7 +6,7 @@ import { PressableScale } from '../../motion';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
 import type { GalleryMediaItem } from '../../types';
-import { formatDuration } from './galleryLayout';
+import { GALLERY_TILE_RADIUS, formatDuration } from './galleryLayout';
 import { mediaLabel } from './mediaLabel';
 import { tileDecode } from './galleryThumbs';
 
@@ -28,7 +28,7 @@ interface GalleryTileProps {
 const FAV_SIZE = 22;
 
 /** One rounded square in the gallery grid: steady placeholder underneath, native crossfade when decoded. */
-export const GalleryTile: React.FC<GalleryTileProps> = ({
+export const GalleryTile: React.FC<GalleryTileProps> = memo(function GalleryTile({
   item,
   source,
   onPress,
@@ -36,7 +36,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
   pickedNumber = null,
   size,
   fadeMs = Motion.fadeMs,
-}) => {
+}) {
   const { colors } = useTheme();
   return (
     <PressableScale
@@ -71,7 +71,7 @@ export const GalleryTile: React.FC<GalleryTileProps> = ({
       ) : null}
     </PressableScale>
   );
-};
+});
 
 /**
  * The photo of a tile. A thumbnail is decoded once at its own size (shared by every grid size and
@@ -107,7 +107,7 @@ export const MediaBadge: React.FC<{ item: GalleryMediaItem }> = ({ item }) => {
 
 const styles = StyleSheet.create({
   tile: {
-    borderRadius: Radii.lg,
+    borderRadius: GALLERY_TILE_RADIUS,
     overflow: 'hidden',
   },
   img: { width: '100%', height: '100%' },
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   badge: {
     paddingHorizontal: Space.sm,
     paddingVertical: Space.xxs,
-    borderRadius: Radii.sm + 2,
+    borderRadius: Radii.swatch,
     borderWidth: 1,
   },
   badgeText: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },

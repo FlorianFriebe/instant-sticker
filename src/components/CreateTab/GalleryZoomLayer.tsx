@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reani
 import { useTheme } from '../../ThemeContext';
 import { Radii } from '../../theme';
 import type { GalleryMediaItem } from '../../types';
+import { GALLERY_TILE_RADIUS } from './galleryLayout';
 import { TileImage } from './GalleryTile';
 import { tileSource, type ThumbStore } from './galleryThumbs';
 import type { MorphStore, ZoomView } from './useGalleryZoom';
@@ -19,6 +20,8 @@ interface ZoomLayerProps<T> {
   active: SharedValue<boolean>;
   /** Set once the tiles are drawn, so the list only starts moving behind a covering layer. */
   shown: SharedValue<boolean>;
+  /** Visual corner radius of each tile (defaults to StickerTile's Radii.lg). */
+  tileRadius?: number;
 }
 
 /** Scroll offset the zoom is at right now (between the two grids). */
@@ -31,7 +34,17 @@ function scrollNow(v: ZoomView, p: number): number {
  * The photos while two fingers zoom: an opaque layer over the grid (below the header) in which
  * every tile glides between its place in two grids. Draws nothing while no zoom is running.
  */
-export function GridZoomLayer<T>({ store, items, itemKey, renderTile, view, progress, active, shown }: ZoomLayerProps<T>) {
+export function GridZoomLayer<T>({
+  store,
+  items,
+  itemKey,
+  renderTile,
+  view,
+  progress,
+  active,
+  shown,
+  tileRadius = Radii.lg,
+}: ZoomLayerProps<T>) {
   const morph = useSyncExternalStore(store.subscribe, store.get);
   const { colors } = useTheme();
   const mounted = morph !== null;
@@ -62,6 +75,7 @@ export function GridZoomLayer<T>({ store, items, itemKey, renderTile, view, prog
               index={morph.first + i}
               content={renderTile(item, morph.baseSize)}
               baseSize={morph.baseSize}
+              tileRadius={tileRadius}
               view={view}
               progress={progress}
             />
@@ -77,22 +91,30 @@ interface GalleryZoomLayerProps extends Omit<ZoomLayerProps<GalleryMediaItem>, "
 }
 
 export function GalleryZoomLayer({ thumbs, ...props }: GalleryZoomLayerProps) {
-  return <GridZoomLayer {...props} itemKey={(item) => item.id} renderTile={(item) => {
-    const source = tileSource(item, thumbs.get(item.id));
-    return source ? <TileImage item={item} source={source} fade={false} /> : null;
-  }} />;
+  return (
+    <GridZoomLayer
+      {...props}
+      tileRadius={GALLERY_TILE_RADIUS}
+      itemKey={(item) => item.id}
+      renderTile={(item) => {
+        const source = tileSource(item, thumbs.get(item.id));
+        return source ? <TileImage item={item} source={source} fade={false} /> : null;
+      }}
+    />
+  );
 }
 
 interface ZoomTileProps {
   index: number;
   content: React.ReactNode;
   baseSize: number;
+  tileRadius: number;
   view: SharedValue<ZoomView>;
   progress: SharedValue<number>;
 }
 
 /** One photo of the zoom layer: laid out once at the start grid's size, then only scaled and moved. */
-const ZoomTile = React.memo<ZoomTileProps>(({ index, content, baseSize, view, progress }) => {
+const ZoomTile = React.memo<ZoomTileProps>(({ index, content, baseSize, tileRadius, view, progress }) => {
   const { colors } = useTheme();
   const tileStyle = useAnimatedStyle(() => {
     const v = view.get();
@@ -103,7 +125,7 @@ const ZoomTile = React.memo<ZoomTileProps>(({ index, content, baseSize, view, pr
     );
     const k = r.size / baseSize;
     // The list's tiles keep the same corner radius at every size.
-    return { borderRadius: Radii.lg / k, transform: [{ translateX: r.x }, { translateY: r.y }, { scale: k }] };
+    return { borderRadius: tileRadius / k, transform: [{ translateX: r.x }, { translateY: r.y }, { scale: k }] };
   });
   return (
     <Animated.View

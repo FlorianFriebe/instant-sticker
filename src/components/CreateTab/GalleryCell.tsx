@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 import type { GalleryMediaItem } from '../../types';
 import { CELL_PAD, TILE_GAP } from './galleryLayout';
@@ -30,6 +30,7 @@ export const GalleryCell = memo(function GalleryCell({
   onTap,
 }: GalleryCellProps) {
   const thumb = useThumb(thumbs, item.id);
+  const handlePress = useCallback(() => onTap(item), [onTap, item]);
   return (
     <View style={[styles.cell, { height: size + TILE_GAP }]}>
       <GalleryTile
@@ -38,7 +39,7 @@ export const GalleryCell = memo(function GalleryCell({
         size={size}
         fadeMs={fadeMs}
         pickedNumber={pickedNumber}
-        onPress={() => onTap(item)}
+        onPress={handlePress}
       />
     </View>
   );

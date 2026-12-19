@@ -108,7 +108,7 @@ export function SkeletonPackCards({ count }: { count: number }) {
 const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   row: { flexDirection: 'row' },
-  tile: { borderRadius: Radii.lg },
+  tile: { borderRadius: Radii.sm },
   cards: { gap: Space.md },
   card: {
     flexDirection: 'row',

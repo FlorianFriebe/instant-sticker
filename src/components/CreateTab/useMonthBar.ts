@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { SharedValue } from 'react-native-reanimated';
 import type { GalleryMediaItem } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -18,9 +18,13 @@ interface MonthBarOptions {
 /** State of the month bar on the gallery's right edge: scroll position, list and content height. */
 export function useMonthBar({ scrollY, items, columns, width, gridTop }: MonthBarOptions) {
   const [listHeight, setListHeight] = useState(0);
-  const [contentHeight, setContentHeight] = useState(0);
+  const [contentHeight, setContentHeightState] = useState(0);
   /** Height of the list header (inbox, filter pills): the bar starts below it. */
   const [headerHeight, setHeaderHeight] = useState(0);
+  const setContentHeight = useCallback((h: number) => {
+    const rounded = Math.round(h);
+    setContentHeightState((prev) => (Math.abs(prev - rounded) < 2 ? prev : rounded));
+  }, []);
   return {
     scrollY,
     setListHeight,

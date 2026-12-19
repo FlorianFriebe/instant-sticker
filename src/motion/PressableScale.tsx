@@ -1,9 +1,23 @@
-import { Pressable, StyleSheet, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type AnimatedStyle } from 'react-native-reanimated';
 import { Motion } from '../theme';
 import { haptic, type HapticKind } from './haptics';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
+
+/** Reads the last numeric `opacity` from a style prop without allocating a flattened object. */
+function findOpacity(style: unknown): number | undefined {
+  if (!style || typeof style !== 'object') return undefined;
+  if (Array.isArray(style)) {
+    for (let i = style.length - 1; i >= 0; i--) {
+      const value = findOpacity(style[i]);
+      if (value !== undefined) return value;
+    }
+    return undefined;
+  }
+  const op = (style as { opacity?: unknown }).opacity;
+  return typeof op === 'number' ? op : undefined;
+}
 
 interface PressableScaleProps extends Omit<PressableProps, 'style'> {
   style?: StyleProp<AnimatedStyle<ViewStyle>>;
@@ -27,8 +41,7 @@ export function PressableScale({
   const pressed = useSharedValue(0);
   const reduceMotion = useReducedMotion();
   // A dimmed button (disabled, does not fit) keeps its own opacity and darkens from there.
-  const flat = StyleSheet.flatten(style as StyleProp<ViewStyle>);
-  const resting = typeof flat?.opacity === 'number' ? flat.opacity : 1;
+  const resting = findOpacity(style) ?? 1;
   const animated = useAnimatedStyle(() => {
     const p = pressed.get();
     return {

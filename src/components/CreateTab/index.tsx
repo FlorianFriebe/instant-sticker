@@ -1,6 +1,14 @@
 /** "Erstellen" tab: header, Sticker-Magnet inbox and the gallery grid to pick a photo, video or GIF. */
-import { memo, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, RefreshControl, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ActivityIndicator,
+  RefreshControl,
+  StyleSheet,
+  View,
+  useWindowDimensions,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
@@ -101,10 +109,12 @@ export const CreateTab = memo(function CreateTab({
   });
   const tileSize = tileSizeFor(grid.columns, grid.width);
   const tileFadeMs = useReducedMotion() ? 0 : Motion.fadeMs;
+  const drawDistance = Math.max(500, Math.round(win.height * 0.75));
   const skeletonRows = skeletonRowsFor(tileSize, Math.max(0, win.height - MAIN_HEADER_HEIGHT - FILTER_HEADER_ESTIMATE));
   const { thumbs, onVisible } = useGalleryThumbs(g.items, grid.columns * skeletonRows, grid.pinching);
+  const itemIds = useMemo(() => g.items.map((it) => it.id), [g.items]);
   const drag = useGalleryDragSelect({
-    ids: g.items.map((it) => it.id),
+    ids: itemIds,
     picked,
     onChange: updatePicked,
     listRef,
@@ -129,6 +139,43 @@ export const CreateTab = memo(function CreateTab({
     tap.current = (item) => (picked ? updatePicked(toggleSelected(picked, item.id)) : g.handleTapGalleryItem(item));
   });
   const onTap = useCallback((item: GalleryMediaItem) => tap.current(item), []);
+
+  // Stable list callbacks and memoised extraData prevent scroll-time re-renders (content size,
+  // pagination) from redrawing every visible tile.
+  const pickedIndex = useMemo(() => {
+    if (!picked) return null;
+    const map = new Map<string, number>();
+    picked.forEach((id, i) => map.set(id, i + 1));
+    return map;
+  }, [picked]);
+  const listExtra = useMemo(() => ({ pickedIndex, columns: grid.columns }), [pickedIndex, grid.columns]);
+  const scrollHandlers = useRef({ drag: drag.onScroll, live: live.onScroll, shown: grid.onShown, visible: onVisible });
+  useEffect(() => {
+    scrollHandlers.current = { drag: drag.onScroll, live: live.onScroll, shown: grid.onShown, visible: onVisible };
+  });
+  const handleListScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    scrollHandlers.current.drag(e);
+    scrollHandlers.current.live(e);
+  }, []);
+  const handleViewable = useCallback(({ viewableItems }: { viewableItems: { index?: number | null }[] }) => {
+    const last = viewableItems.reduce((m, v) => Math.max(m, v.index ?? -1), -1);
+    const first = viewableItems.reduce((m, v) => Math.min(m, v.index ?? m), last);
+    scrollHandlers.current.shown(last);
+    scrollHandlers.current.visible(first, last);
+  }, []);
+  const renderCell = useCallback(
+    ({ item }: { item: GalleryMediaItem }) => (
+      <GalleryCell
+        item={item}
+        thumbs={thumbs}
+        size={tileSize}
+        fadeMs={tileFadeMs}
+        pickedNumber={pickedIndex?.get(item.id) ?? null}
+        onTap={onTap}
+      />
+    ),
+    [thumbs, tileSize, tileFadeMs, pickedIndex, onTap]
+  );
 
   const makeFromPicked = async () => {
     const chosen = (picked ?? [])
@@ -252,28 +299,21 @@ export const CreateTab = memo(function CreateTab({
                   ref={listRef}
                   renderScrollComponent={GalleryScrollView}
                   data={g.items}
+                  drawDistance={drawDistance}
                   // The tiles depend on the selection, not only on the item (thumbnails come per tile).
-                  extraData={{ picked, columns: grid.columns }}
+                  extraData={listExtra}
                   scrollEnabled={!drag.dragging && !grid.pinching}
-                  onScroll={(e) => {
-                    drag.onScroll(e);
-                    live.onScroll(e);
-                  }}
+                  onScroll={handleListScroll}
                   // Only the month bar on the right edge: no second, system scroll bar.
                   showsVerticalScrollIndicator={false}
                   onContentSizeChange={(_, h) => months.setContentHeight(h)}
                   scrollEventThrottle={16}
                   // A pinch sets its own offset after the column change.
                   maintainVisibleContentPosition={{ disabled: true }}
-                  keyExtractor={(item) => item.id}
+                  keyExtractor={keyById}
                   numColumns={grid.columns}
                   ListHeaderComponent={listHeader}
-                  onViewableItemsChanged={({ viewableItems }) => {
-                    const last = viewableItems.reduce((m, v) => Math.max(m, v.index ?? -1), -1);
-                    const first = viewableItems.reduce((m, v) => Math.min(m, v.index ?? m), last);
-                    grid.onShown(last);
-                    onVisible(first, last);
-                  }}
+                  onViewableItemsChanged={handleViewable}
                   viewabilityConfig={VIEWABILITY}
                   onEndReached={g.handleEndReached}
                   onEndReachedThreshold={END_REACHED_SCREENS}
@@ -291,16 +331,7 @@ export const CreateTab = memo(function CreateTab({
                       {g.loadingMore ? <ActivityIndicator color={colors.accent} size="small" /> : null}
                     </View>
                   }
-                  renderItem={({ item }) => (
-                    <GalleryCell
-                      item={item}
-                      thumbs={thumbs}
-                      size={tileSize}
-                      fadeMs={tileFadeMs}
-                      pickedNumber={picked && picked.includes(item.id) ? picked.indexOf(item.id) + 1 : null}
-                      onTap={onTap}
-                    />
-                  )}
+                  renderItem={renderCell}
                 />
               </View>
             </Animated.View>
@@ -345,6 +376,8 @@ export const CreateTab = memo(function CreateTab({
     </View>
   );
 });
+
+const keyById = (item: GalleryMediaItem) => item.id;
 
 /** The next page loads while two screens of photos are still ahead, so a fast fling does not stop at the end. */
 const END_REACHED_SCREENS = 2;

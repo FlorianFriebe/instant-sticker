@@ -61,10 +61,7 @@ object GalleryThumbnails {
         missing.add(i)
       }
     }
-    if (missing.size <= 1) {
-      for (i in missing) results[i] = loadAndCache(context, dir, uris[i], size)
-      return results
-    }
+    if (missing.isEmpty()) return results
     val futures =
       missing.map { idx ->
         idx to pool.submit(Callable { loadAndCache(context, dir, uris[idx], size) })
