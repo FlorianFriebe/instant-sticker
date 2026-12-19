@@ -1052,4 +1052,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-18',
     items: ['Stumme Videos und GIFs zeigen beim Trimmen nur die Bildspur.'],
   },
+  {
+    id: 150,
+    date: '2026-12-19',
+    items: [
+      'Tabs und Navigation folgen dem Finger direkter, auch beim Abbrechen.',
+      'Dialoge, Sheets, Regler und Großansicht reagieren verlässlicher.',
+      'Speichern startet sofort; die Animation läuft gleichzeitig.',
+    ],
+  },
 ];

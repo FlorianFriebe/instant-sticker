@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { BackStack } from '../navigation/backStack';
 import { dragFromVisible, nearestIndex, pagerDragPosition, rubberBand, swipeTarget } from '../motion/rubberBand';
+import { pagerIndicatorEdges } from '../motion/useSlidingIndicator';
 import { sheetRelease, toolSheetTarget } from '../components/ui/sheetMath';
 
 describe('rubberBand', () => {
@@ -90,5 +91,18 @@ describe('BackStack', () => {
     const stack = new BackStack();
     stack.push(() => false);
     expect(stack.handleBack()).toBe(false);
+  });
+});
+
+describe('pagerIndicatorEdges', () => {
+  const tabs = [{ x: 4, width: 100 }, { x: 110, width: 130 }];
+  it('follows the same fractional page position with different tab widths', () => {
+    expect(pagerIndicatorEdges(0.5, tabs)).toEqual({ left: 57, right: 172 });
+    expect(pagerIndicatorEdges(-0.2, tabs)).toEqual({ left: 4, right: 104 });
+    expect(pagerIndicatorEdges(1.2, tabs)).toEqual({ left: 110, right: 240 });
+  });
+  it('does not use missing layout measurements', () => {
+    expect(pagerIndicatorEdges(0.5, [{ x: 0, width: 0 }, tabs[1]!])).toBeNull();
+    expect(pagerIndicatorEdges(0, [])).toBeNull();
   });
 });

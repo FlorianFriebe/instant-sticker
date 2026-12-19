@@ -11,6 +11,21 @@ export interface ItemLayout {
   width: number;
 }
 
+/** Interpolates the pill edges in page units, without changing its layout. */
+export function pagerIndicatorEdges(position: number, items: readonly ItemLayout[]) {
+  'worklet';
+  if (!items.length || !Number.isFinite(position)) return null;
+  const page = Math.max(0, Math.min(items.length - 1, position));
+  const index = Math.floor(page);
+  const a = items[index];
+  const b = items[Math.min(items.length - 1, index + 1)];
+  if (!a || !b || a.width <= 0 || b.width <= 0) return null;
+  const t = page - index;
+  const left = a.x + (b.x - a.x) * t;
+  const right = a.x + a.width + (b.x + b.width - a.x - a.width) * t;
+  return { left, right };
+}
+
 export interface SlidingIndicator {
   /** Pass to each item: `onLayout={indicator.onItemLayout(key)}`. */
   onItemLayout: (key: string) => (e: LayoutChangeEvent) => void;

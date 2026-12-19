@@ -251,12 +251,15 @@ function AppContent() {
                 />
               )
             }
-          />
-
-          <BottomNav
-            active={activeTab}
-            onSelect={selectTab}
-            onReselect={(tab) => setReselectAt((prev) => ({ ...prev, [tab]: Date.now() }))}
+            renderOverlay={(position, following) => (
+              <BottomNav
+                active={activeTab}
+                pagerPosition={position}
+                pagerFollowing={following}
+                onSelect={selectTab}
+                onReselect={(tab) => setReselectAt((prev) => ({ ...prev, [tab]: Date.now() }))}
+              />
+            )}
           />
 
           {editor.clipboardNotice ? (

@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, interpolate, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Star, Tag, X } from '../../icons';
@@ -79,6 +79,9 @@ function ViewerBody({
   const position = stickers.findIndex((s) => s.fileName === selected);
   const index = position < 0 ? start : position;
   const offset = useSharedValue(0);
+  const dragOrigin = useSharedValue(0);
+  const activationY = useSharedValue(0);
+  const dismissing = useSharedValue(false);
   const current = stickers[index];
   const size = Math.max(100, Math.min(width - Space.xl * 2, height - 250, MAX_STICKER));
   // U2: 0 = still in the tile, 1 = open. Closing runs it back to 0.
@@ -92,12 +95,13 @@ function ViewerBody({
   const close = () => {
     if (closing.current) return;
     closing.current = true;
+    dismissing.set(true);
     if (index !== start) toTile.set(0);
     offset.set(glide(0));
     intro.set(
-      glide(0, () => {
+      glide(0, (finished) => {
         'worklet';
-        scheduleOnRN(onClose);
+        if (finished) scheduleOnRN(onClose);
       })
     );
   };
@@ -105,7 +109,7 @@ function ViewerBody({
   const onPagerLayout = (e: LayoutChangeEvent) => {
     const { x, y, width: w, height: h } = e.nativeEvent.layout;
     pagerCenter.set({ x: x + w / 2, y: y + h / 2 });
-    if (!started.current) {
+    if (!started.current && !closing.current) {
       started.current = true;
       intro.set(glide(1));
     }
@@ -114,16 +118,28 @@ function ViewerBody({
   const pan = usePanGesture({
     activeOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
     failOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
+    maxPointers: 1,
+    onActivate: (e) => {
+      'worklet';
+      if (dismissing.get()) return;
+      cancelAnimation(offset);
+      dragOrigin.set(offset.get());
+      activationY.set(e.translationY);
+    },
     onUpdate: (e) => {
       'worklet';
-      offset.set(Math.max(0, e.translationY));
+      if (dismissing.get()) return;
+      offset.set(Math.max(0, dragOrigin.get() + e.translationY - activationY.get()));
     },
     onDeactivate: (e) => {
       'worklet';
-      if (sheetRelease(offset.get(), e.velocityY, height, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
+      if (dismissing.get()) return;
+      if (!e.canceled && sheetRelease(offset.get(), e.velocityY, height, Motion.swipeCommitFraction, Motion.swipeCommitVelocity)) {
+        dismissing.set(true);
         scheduleOnRN(close);
       } else {
-        offset.set(withSpring(0, Motion.snap));
+        const velocity = e.canceled ? 0 : Math.min(0, e.velocityY);
+        offset.set(withSpring(0, { ...Motion.snap, velocity }));
       }
     },
   });

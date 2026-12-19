@@ -69,24 +69,36 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
   const passed = useSharedValue(false);
   const origin = useSharedValue(0);
   const activationY = useSharedValue(0);
+  const closeVersion = useSharedValue(0);
 
   const onLayout = (e: LayoutChangeEvent) => {
     travel.set(e.nativeEvent.layout.height);
   };
 
+  const dismissIfCurrent = (version: number) => {
+    if (closeVersion.get() !== version) return;
+    closeVersion.set(version + 1);
+    onDismiss();
+  };
+
   const closeTo = (max: number, velocity = 0) => {
     'worklet';
+    const version = closeVersion.get() + 1;
+    closeVersion.set(version);
     offset.set(
       withSpring(max, { ...Motion.snap, velocity }, (done) => {
-        if (done) scheduleOnRN(onDismiss);
+        if (done && closeVersion.get() === version) scheduleOnRN(dismissIfCurrent, version);
       })
     );
   };
 
   const pan = usePanGesture({
     activeOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
+    failOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
+    maxPointers: 1,
     onActivate: (e) => {
       'worklet';
+      closeVersion.set(closeVersion.get() + 1);
       cancelAnimation(offset);
       origin.set(offset.get());
       activationY.set(e.translationY);
@@ -135,7 +147,10 @@ function SwipeDownSheet({ children, onDismiss, style, filler }: SwipeDownSheetPr
           accessibilityRole="button"
           accessibilityLabel="Schließen"
           accessibilityActions={[{ name: 'activate' }]}
-          onAccessibilityAction={onDismiss}
+          onAccessibilityAction={() => {
+            closeVersion.set(closeVersion.get() + 1);
+            onDismiss();
+          }}
           style={styles.grabZone}
         >
           <View style={[styles.handle, { backgroundColor: colors.handle }]} />

@@ -1,9 +1,10 @@
 /** Centred dialog card over a dimmed screen that grows in and out on the app's glide curve. */
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { glide, quickGlide } from '../../motion';
+import { useModalPresence } from '../../motion/useModalPresence';
 import { useTheme } from '../../ThemeContext';
 import { ContentLayout, Motion, Radii, Space } from '../../theme';
 
@@ -20,23 +21,23 @@ interface DialogCardProps {
  */
 export function DialogCard({ visible, onRequestClose, children }: DialogCardProps) {
   const { colors } = useTheme();
-  const [mounted, setMounted] = useState(visible);
+  const { mounted, begin, invalidate, finishExit } = useModalPresence(visible);
   const shown = useSharedValue(0);
-  // Opening mounts the modal right away; closing keeps it until the card has faded out.
-  if (visible && !mounted) setMounted(true);
 
   useEffect(() => {
+    const version = begin();
     if (visible) {
       shown.set(glide(1));
-      return;
+    } else {
+      shown.set(
+        quickGlide(0, (finished) => {
+          'worklet';
+          if (finished) scheduleOnRN(finishExit, version);
+        })
+      );
     }
-    shown.set(
-      quickGlide(0, (finished) => {
-        'worklet';
-        if (finished) scheduleOnRN(setMounted, false);
-      })
-    );
-  }, [visible, shown]);
+    return invalidate;
+  }, [visible, shown, begin, finishExit, invalidate]);
 
   const backdrop = useAnimatedStyle(() => ({ opacity: shown.get() }));
   const card = useAnimatedStyle(() => ({

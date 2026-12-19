@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { usePanGesture } from 'react-native-gesture-handler';
-import { useSharedValue } from 'react-native-reanimated';
+import { cancelAnimation, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Motion } from '../theme';
 import { haptic } from './haptics';
@@ -12,6 +12,8 @@ interface DragToSelectOptions {
   keys: readonly string[];
   activeKey: string;
   onSelect: (key: string) => void;
+  /** Optional UI-runtime handoff from another gesture driving the indicator. */
+  onGrab?: () => void;
 }
 
 /** Index of the item whose centre is closest to `x`. */
@@ -37,9 +39,10 @@ function nearestItem(items: ItemLayout[], x: number): number {
  * item and snaps there on release. A quick flick moves one item further.
  * Taps still go to the items; the pan only activates after `Motion.swipeActivate`.
  */
-export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragToSelectOptions) {
+export function useDragToSelect({ indicator, keys, activeKey, onSelect, onGrab }: DragToSelectOptions) {
   const { items, left, right } = indicator;
   const startLeft = useSharedValue(0);
+  const activationX = useSharedValue(0);
   const width = useSharedValue(0);
   const hovered = useSharedValue(0);
   const activeIndex = Math.max(0, keys.indexOf(activeKey));
@@ -50,9 +53,9 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragTo
     latest.current = { keys, activeKey, onSelect, settle: indicator.settle };
   });
 
-  const finish = (index: number) => {
+  const finish = (index: number, canceled: boolean) => {
     const { keys: k, activeKey: current, onSelect: select, settle } = latest.current;
-    const key = k[index];
+    const key = canceled ? current : k[index];
     if (key === undefined) return;
     if (key !== current) select(key);
     // Same key: the effect in useSlidingIndicator won't fire, so settle here.
@@ -62,8 +65,13 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragTo
   return usePanGesture({
     activeOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
     failOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
-    onActivate: () => {
+    maxPointers: 1,
+    onActivate: (e) => {
       'worklet';
+      cancelAnimation(left);
+      cancelAnimation(right);
+      onGrab?.();
+      activationX.set(e.translationX);
       startLeft.set(left.get());
       width.set(right.get() - left.get());
       hovered.set(activeIndex);
@@ -77,7 +85,7 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragTo
       const first = head.x;
       const last = tail.x + tail.width - width.get();
       const span = tail.x + tail.width - first;
-      const x = rubberBand(startLeft.get() + e.translationX, first, last, span, Motion.rubberBand);
+      const x = rubberBand(startLeft.get() + e.translationX - activationX.get(), first, last, span, Motion.rubberBand);
       // Past the first/last item the indicator never leaves the row: it is
       // squeezed against the edge instead (still with rubber-band resistance).
       left.set(Math.max(first, x));
@@ -97,7 +105,7 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect }: DragTo
       if (flick && idx === activeIndex) {
         idx = Math.min(list.length - 1, Math.max(0, idx + (e.velocityX > 0 ? 1 : -1)));
       }
-      scheduleOnRN(finish, idx);
+      scheduleOnRN(finish, idx, e.canceled);
     },
   });
 }
