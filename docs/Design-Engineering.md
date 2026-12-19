@@ -39,3 +39,25 @@ Alle acht Upstream-Skills werden samt Begleitdateien und MIT-Lizenz in beiden Sk
 | [Callstack 86237e49](https://github.com/callstackincubator/agent-device/tree/86237e492cb7fcf933cd3e0966ac6e6840efc978/skills) | agent-device, dogfood |
 
 Die lokalen Skills design-runde, issue-schreiben, feinschliff-pruefen und tempo-messen beschreiben den Projektablauf von der Design-Entscheidung bis zur Messung und Qualitätsprüfung.
+
+## Ergänzungen: Native Entwicklung, Tests und adaptive UI (19.12.2026)
+
+Die folgenden Skills werden gezielt ergänzt, nicht die vorhandenen 23 ersetzt. Die projektangepassten Eintrittsdateien enthalten einen Hinweis auf den unveränderten Projektvorrang und die festgelegte Upstream-Version. Upstream-Beispiele sind keine Freigabe zur Ausführung. Alle neuen Ordner werden in beiden Agent-Verzeichnissen vollständig gespiegelt.
+
+| Quelle (fixierter Commit) | Skills | Lizenz |
+| --- | --- | --- |
+| [Emil Kowalski 82d613b](https://github.com/emilkowalski/skills/tree/82d613b20ae1ef6e8c1951232d8f8edabf784f95/skills) | `interrupt-ui`, `choreograph` | MIT |
+| [Callstack/RNTL e2d987e](https://github.com/callstack/react-native-testing-library/tree/e2d987e3a7bdd16ce906efb9173b415ab06fcaa1/skills/react-native-testing) | `react-native-testing` einschließlich Referenzen v13/v14 | MIT |
+| [Chris Banes 06cbf3a](https://github.com/chrisbanes/skills/tree/06cbf3a37d57a55b7e45ed9ddcd8bfa878646dc1/skills) | `kotlin-concurrency-and-flow`, `kotlin-api-design` | Apache-2.0 |
+| [Google Android 8e780ad](https://github.com/android/skills/tree/8e780adf75c24cefcd8d0f239c4b9cd0a4227724) | `anr-audit-and-fix`, `android-intent-security`, `android-permissions-security` | Apache-2.0 |
+| [Superpowers 522986d](https://github.com/obra/superpowers/tree/522986dabe61efd8bee711a6ffe30df679cf6195/skills) | `systematic-debugging`, `verification-before-completion` | MIT |
+
+Die Skill-Texte und erforderlichen Markdown-Referenzen liegen lokal vor. Optionale ausführbare Debugging-Beispiele von Superpowers sind bewusst nicht enthalten, sondern bei Bedarf über den festgelegten Upstream-Commit erreichbar. Nicht installierte Chris-Banes-Nachbarskills werden als externe Links geführt; für Gradle gelten die bestehenden Projektbefehle. Lizenztexte bleiben in jedem übernommenen Skill erhalten. Änderungen an den Eintrittsdateien und Referenzlinks sind projektbezogene Anpassungen.
+
+Eigene Skills:
+
+- `instant-sticker-native-motion`: Reanimated 4, RNGH 3, Gestenabbruch und Haptik. Verlinkt [Software Mansion c8b363d](https://github.com/software-mansion-labs/skills/tree/c8b363de4d580361a6f477184d43d742ae8b2f46), dessen Repository ohne eindeutige Lizenz nicht vendort wird. Keine Namenskollision mit Callstacks `react-native-best-practices`.
+- `instant-sticker-adaptive-qa`: Layoutvarianten, Gestenkoordinaten, TalkBack, visuelle Abnahme, reale Geräteprüfung.
+- `instant-sticker-media-safety`: Medienverarbeitung, Preview/Export, Ressourcen, Abbruch, native Verträge und Persistenz.
+
+Die Trigger-Tabelle in [AGENTS.md](../AGENTS.md#skill-auswahl-für-alle-agents-verbindlich) ist verbindlich für alle beteiligten Agents. Nur aufgabenrelevante Skills werden geladen. Die Erweiterung installiert keine npm-/Gradle-Abhängigkeiten und startet keine externen Tools. Die Auswahl wurde anhand des vorhandenen Skill-Bestands getroffen; sie ist noch nicht durch eine neue Android-Laufzeitmessung validiert.

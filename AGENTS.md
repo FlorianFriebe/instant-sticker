@@ -187,6 +187,34 @@ Native-Module fehlen in Jest, die Bridge liefert dann ihre Ersatzwerte.
 - **Hooks** (`.claude/settings.json`, Skripte in `scripts/claude-hooks/`): ESLint nach jeder Datei-Änderung,
   Typecheck vor Ende eines Turns (nur wenn `.ts`/`.tsx` geändert), `npm ci` beim Start einer Cloud-Session.
 
+## Skill-Auswahl für alle Agents (verbindlich)
+
+Bei jeder Aufgabe vor der Implementierung die folgenden Trigger prüfen und die passende lokale
+`SKILL.md` aktiv laden (Codex: `.agents/skills/`, Claude Code: `.claude/skills/`, andere Agents:
+`.agents/skills/` direkt lesen, falls keine automatische Erkennung vorhanden ist). Bei mehreren
+Themen nur die unabhängigen relevanten Skills und deren benötigte Referenzen laden; keine Voll-Ladung.
+Projektregeln, der aktuelle Soll-Stand und die ausdrückliche Aufgabe haben Vorrang. Skills sind keine
+Freigabe für neue Bibliotheken, bezahlte Dienste, Netzwerk-Aktionen, Agent-Starts, Redesigns oder Architekturwechsel.
+
+| Aufgabe | Zu ladende Skills |
+| --- | --- |
+| UI-Änderung, Designsystem, visuelle Qualität | `expo-design-system`, `feinschliff-pruefen`; bei offener Designfrage `design-runde`, bei Edge Cases `break-ui` |
+| Native Animation, Gesture Handler, Haptik | `instant-sticker-native-motion` und je nach Aufgabe `animate-expo`, `gestures`, `interrupt-ui`, `choreograph` oder `review-animations` |
+| Tablet, Rotation, Fenstergröße, Safe Areas, Barrierefreiheit | `instant-sticker-adaptive-qa`; bei Geräteprüfung `agent-device`/bestehende Testwerkzeuge |
+| Ruckler, Rendering, Startzeit, Speicher | `tempo-messen`, `react-native-best-practices`; bei Bewegungsproblemen zusätzlich `instant-sticker-native-motion` |
+| Medienpipeline, Export, Speicher, Capture, Sync | `instant-sticker-media-safety`; bei Bridge-Änderung `neue-native-funktion` |
+| Kotlin-API bzw. Nebenläufigkeit | `kotlin-api-design` bzw. `kotlin-concurrency-and-flow` (nur betroffene Entscheidung) |
+| Native Hänger bzw. Sicherheit | `anr-audit-and-fix` bei ANR; `android-intent-security` und/oder `android-permissions-security` bei betroffenen IPC-/Berechtigungsgrenzen |
+| React-Native-Komponententests | `react-native-testing` (installierte Version prüfen) |
+| Fehler, Regression, fehlgeschlagener Test | `systematic-debugging` und passender Fachskill |
+| Abschluss einer Implementierung | `verification-before-completion`, vor PR zusätzlich `pr-fertig-machen` |
+
+Zu Beginn die ausgewählten Skills knapp im Arbeitsprotokoll nennen. Bei abweichendem oder nicht verfügbarem
+Skill die konkrete Einschränkung nennen, keine erfolgreiche Prüfung erfinden. SDK-/API-Angaben gegen die
+installierten Versionen und offizielle Doku prüfen. Keine privaten Medien, Secrets oder personenbezogene Daten
+in Testartefakte aufnehmen. Bei Skill-Updates beide Verzeichnisse spiegelgleich halten; Herkunft in
+[Design-Engineering.md](docs/Design-Engineering.md) dokumentieren.
+
 ## Git und Releases
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht
   automatisch ein Release** (`release-apk.yml`). Änderungen daher über kleine PRs, nicht direkt auf `main`.
