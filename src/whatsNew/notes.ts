@@ -1090,6 +1090,6 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 155,
     date: '2026-12-20',
-    items: ['Filter und Ansichten in Galerie und Packs haben dieselbe kompakte Form wie im Editor.'],
+    items: ['Filter in Galerie und Packs haben jetzt die kompakte Form aus dem Editor.'],
   },
 ];
