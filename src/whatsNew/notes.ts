@@ -1128,4 +1128,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Im hellen Design sind die Filter in Galerie und Packs wieder gut zu sehen.'],
   },
+  {
+    id: 162,
+    date: '2026-12-20',
+    items: ['Die Füllanzeige der Packs zeigt die Zahl wieder ganz, auch bei großer Schrift.'],
+  },
 ];

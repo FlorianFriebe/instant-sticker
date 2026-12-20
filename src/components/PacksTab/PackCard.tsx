@@ -15,8 +15,6 @@ const MORE_W = 28;
 const ROW_PREVIEW_H = 76;
 /** "B2": a thick bar with the count in white inside the orange part (list, grid and info column alike). */
 const BAR_THICK = 16;
-/** The orange part is never narrower than its count ("1/30"). */
-const FILL_MIN_W = 36;
 
 interface PackCardProps {
   pack: StickerPackInfo;
@@ -65,7 +63,8 @@ export function FillBar({ count }: { count: number }) {
   const f = packFill(count);
   return (
     <View style={[styles.track, { backgroundColor: colors.segment }]}>
-      <View style={[styles.trackFill, { width: `${f.share * 100}%`, backgroundColor: colors.accent }]}>
+      {/* At least as wide as the share, but never narrower than its own count ("2/30", also with large fonts). */}
+      <View style={[styles.trackFill, { minWidth: `${f.share * 100}%`, backgroundColor: colors.accent }]}>
         <Text style={[styles.fillInside, { color: colors.accentOn }]} numberOfLines={1}>
           {f.label}
         </Text>
@@ -226,7 +225,7 @@ const styles = StyleSheet.create({
   track: { height: BAR_THICK, borderRadius: Radii.pill, overflow: 'hidden' },
   trackFill: {
     height: BAR_THICK,
-    minWidth: FILL_MIN_W,
+    alignSelf: 'flex-start',
     borderRadius: Radii.pill,
     justifyContent: 'center',
     paddingHorizontal: Space.xs + 2,
