@@ -113,9 +113,18 @@ internal object CornerGaps {
 
   /**
    * Gap mask (1 = to fill) for the chosen corners and, with `sides`, the side strips.
-   * The soft seam of the source rounding is counted as gap too.
+   * The soft seam of the source rounding is counted as gap too. When [fallbackCorners] is true
+   * (user dialed depth into the middle), selected corners without a detected wedge still seed
+   * their corner vertex so the blend smoothly reaches inward even on noisy video frames.
    */
-  fun mask(pixels: IntArray, w: Int, h: Int, corners: Int, sides: Boolean): BooleanArray {
+  fun mask(
+    pixels: IntArray,
+    w: Int,
+    h: Int,
+    corners: Int,
+    sides: Boolean,
+    fallbackCorners: Boolean = false
+  ): BooleanArray {
     val gap = BooleanArray(w * h)
     for (corner in 0..3) {
       if ((corners and (1 shl corner)) == 0) continue
@@ -123,7 +132,13 @@ internal object CornerGaps {
         transparentGap(pixels, w, h, corner, gap)
         continue
       }
-      val r = cornerRadius(pixels, w, h, corner) ?: continue
+      val r = cornerRadius(pixels, w, h, corner)
+      if (r == null) {
+        if (fallbackCorners && w > 0 && h > 0) {
+          gap[cornerIndex(w, h, corner, 0, 0)] = true
+        }
+        continue
+      }
       val bound = (r + 2).roundToInt().coerceAtMost(min(w, h))
       for (y in 0 until bound) {
         for (x in 0 until bound) {
@@ -233,5 +248,5 @@ internal object CornerGaps {
 
   /** Width of the blended seam along a rounded corner that counts as gap. */
   private const val SEAM_PX = 2.5f
-  private const val SIDE_STEP = 20
+  private const val SIDE_STEP = 24
 }

@@ -159,7 +159,8 @@ internal fun ReadableMap.cornerFillOptions(): CornerFill.Options {
   val oldEdge = raw == "edge"
   return CornerFill.Options(
     mode = if (oldEdge) "color" else raw,
-    softnessPx = optFloat("softnessPx", optFloat("transitionPx", 12f)).coerceIn(0f, 30f),
+    softnessPx = optFloat("softnessPx", optFloat("transitionPx", 12f)).coerceIn(0f, 100f),
+    depthPct = optFloat("depthPct", 0f).coerceIn(0f, 100f),
     color = StickerColors.parseHex(optString("color"), Color.WHITE),
     edgeColor = oldEdge || optBool("edgeColor", false),
     corners = optFloat("corners", 15f).toInt() and 15,

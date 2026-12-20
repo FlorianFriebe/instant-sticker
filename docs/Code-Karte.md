@@ -184,7 +184,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `BackToVideoChip.tsx` – Pill on the canvas after "Als Standbild": back to the whole video or GIF.
 - `BorderKindButtons.tsx` – `value` null = outline off, no kind looks chosen; tapping the chosen kind again is handled by the caller (`tapBorderKind`).
-- `CornerFillTools.tsx` – "Ecken füllen" window (#316), shown in place of the crop controls: Füllen (Aus, Verlauf, Weiterziehen, Farbe), Weichheit (free 0..30 px), Bereich (four corne…
+- `CornerFillTools.tsx` – "Ecken füllen" window (#316), shown in place of the crop controls: Füllen (Aus, Verlauf, Weiterziehen, Farbe), Weichheit (0..100 %), Tiefe (0..100 % into the…
 - `CornerSelection.tsx` – The all-corners and individual-corner selection shared by rounding controls.
 - `CornerTools.tsx` – "Rundung": three quick buttons (Eckig, TikTok, and the own value shown as icon + %) above the ruler.
 - `CropTools.tsx` – "Zuschnitt": sub-tabs (Zuschnitt, Drehen for photos, Rundung, Kontur) with the active tool's rows below; on a tablet every tool in its own card.
