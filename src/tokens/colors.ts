@@ -73,6 +73,11 @@ export interface ThemeColors {
   viewer: string;
   /** Editor buttons (`EditorButton`, compact ruler track, colour row). */
   control: string;
+  /**
+   * Unselected filter chip standing on the page background (gallery, packs, library).
+   * In light mode `control` equals `bg`, so these chips would vanish; there they are white.
+   */
+  filterIdle: string;
   /** Tablet editor: the light card that groups one setting's rows (`ToolCard`). */
   toolCard: string;
   /** Selected editor button and its text. */
@@ -124,6 +129,7 @@ export const LightColors: ThemeColors = {
   accentSurface: 'rgba(255, 97, 23, 0.12)',
   viewer: 'rgba(12, 12, 12, 0.94)',
   control: Brand.grey,
+  filterIdle: Brand.white,
   toolCard: '#F6F6F6',
   controlOn: Brand.anthracite,
   controlOnText: Brand.white,
@@ -172,6 +178,7 @@ export const DarkColors: ThemeColors = {
   accentSurface: 'rgba(255, 97, 23, 0.16)',
   viewer: 'rgba(8, 8, 8, 0.96)',
   control: '#2E2E2E',
+  filterIdle: '#2E2E2E',
   toolCard: '#282828',
   controlOn: '#F2F2F2',
   controlOnText: '#141414',

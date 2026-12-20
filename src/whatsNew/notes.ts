@@ -1123,4 +1123,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Beim Start blitzt die Pack-Liste nicht mehr kurz über der Galerie auf.'],
   },
+  {
+    id: 161,
+    date: '2026-12-20',
+    items: ['Im hellen Design sind die Filter in Galerie und Packs wieder gut zu sehen.'],
+  },
 ];
