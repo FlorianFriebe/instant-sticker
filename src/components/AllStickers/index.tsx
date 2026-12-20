@@ -18,6 +18,7 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
+import { type BottomBarOverlay, NAV_BAR_BOTTOM } from '../navMetrics';
 import { stickerStillUri } from '../PacksTab/stickerUri';
 import { StickerTile } from '../ui';
 import { Text, TextInput } from '../ui/Text';
@@ -39,9 +40,10 @@ interface AllStickersViewProps {
   onOpenSticker: (packId: string, fileName: string) => void;
   onRefresh: () => Promise<void> | void;
   showToast: (message: string) => void;
+  onActionBar?: (bar: BottomBarOverlay | null) => void;
 }
 
-export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwitch, onOpenSticker, onRefresh, showToast }) => {
+export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwitch, onOpenSticker, onRefresh, showToast, onActionBar }) => {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const s = useAllStickers({ packs, onRefresh, showToast });
@@ -52,7 +54,30 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
   const [headerHeight, setHeaderHeight] = useState(0);
   const scrollTo = useCallback((offset: number) => list.current?.scrollToOffset({ offset, animated: false }), []);
   const maxScroll = Math.max(0, contentHeight - viewHeight);
-  const trackHeight = Math.max(0, viewHeight - headerHeight - BOTTOM_NAV_SPACE);
+  const trackHeight = Math.max(0, viewHeight - headerHeight - NAV_BAR_BOTTOM);
+
+  useEffect(() => {
+    if (!onActionBar) return;
+    if (!s.selecting) {
+      onActionBar(null);
+      return;
+    }
+    onActionBar({
+      key: 'all-stickers',
+      desiredWidth: 320,
+      content: (
+        <AllStickersBar
+          embedded
+          busy={s.busy}
+          allFavorite={s.allFavorite}
+          onFavorite={s.favorite}
+          onCopy={s.startCopy}
+          onDone={s.clear}
+        />
+      ),
+    });
+    return () => onActionBar(null);
+  }, [onActionBar, s.selecting, s.busy, s.allFavorite, s.favorite, s.startCopy, s.clear]);
   const grid = useGalleryZoom({
     count: s.shown.length, scrollY: live.scrollY, scrollTo,
     enabled: s.filter !== 'duplicates' && !s.selecting, width, height, storagePrefix: 'allStickers.',
@@ -168,7 +193,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
           onScrollTo={scrollTo}
         />
       ) : null}
-      {s.selecting ? (
+      {!onActionBar && s.selecting ? (
         <View style={styles.bar}>
           <AllStickersBar
             busy={s.busy}

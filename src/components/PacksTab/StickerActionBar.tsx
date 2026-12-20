@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, SpeakerHigh, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -19,8 +19,12 @@ interface StickerActionBarProps {
   onSound?: () => void;
   /** "Sortieren": opens the "Auf ein Pack ziehen" tray in the bar's place. */
   onSort?: () => void;
+  /** True when rendered inside the morphing BottomNav capsule. */
+  embedded?: boolean;
   style?: StyleProp<ViewStyle>;
 }
+
+const ICON = 20;
 
 /**
  * Dark bar with the sticker actions (action mode and full-screen view):
@@ -35,71 +39,84 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   onDelete,
   onSound,
   onSort,
+  embedded = false,
   style,
 }) => {
   const { colors } = useTheme();
   const single = count === 1;
   const actions: { key: string; label: string; icon: React.ReactNode; onPress: () => void; danger?: boolean }[] = [
-    { key: 'share', label: 'Teilen', icon: <ShareNetwork size={22} color={Brand.white} />, onPress: onShare },
-    { key: 'copy', label: 'Kopieren', icon: <Copy size={22} color={Brand.white} />, onPress: onCopy },
+    { key: 'share', label: 'Teilen', icon: <ShareNetwork size={ICON} color={Brand.white} />, onPress: onShare },
+    { key: 'copy', label: 'Kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
   ];
   if (onSort) {
-    actions.push({ key: 'sort', label: 'Sortieren', icon: <ArrowsDownUp size={22} color={Brand.white} />, onPress: onSort });
+    actions.push({ key: 'sort', label: 'Sortieren', icon: <ArrowsDownUp size={ICON} color={Brand.white} />, onPress: onSort });
   }
   if (single && onEdit) {
     actions.push({
       key: 'edit',
       label: 'Bearbeiten',
-      icon: <SlidersHorizontal size={22} color={Brand.white} />,
+      icon: <SlidersHorizontal size={ICON} color={Brand.white} />,
       onPress: onEdit,
     });
   }
   if (single && onSound) {
-    actions.push({ key: 'sound', label: 'Ton', icon: <SpeakerHigh size={22} color={Brand.white} />, onPress: onSound });
+    actions.push({ key: 'sound', label: 'Ton', icon: <SpeakerHigh size={ICON} color={Brand.white} />, onPress: onSound });
   }
   actions.push({
     key: 'delete',
     label: single ? 'Löschen' : `Löschen (${count})`,
-    icon: <Trash size={22} color={colors.danger} />,
+    icon: <Trash size={ICON} color={colors.danger} />,
     onPress: onDelete,
     danger: true,
   });
 
+  const inner = actions.map((a) => (
+    <PressableScale
+      key={a.key}
+      onPress={a.onPress}
+      accessibilityRole="button"
+      accessibilityLabel={a.label}
+      style={styles.action}
+    >
+      {a.icon}
+      <Text style={[styles.label, { color: a.danger ? colors.danger : Brand.white }]} numberOfLines={1}>
+        {a.label}
+      </Text>
+    </PressableScale>
+  ));
+
+  if (embedded) {
+    return <View style={styles.embedded}>{inner}</View>;
+  }
+
   return (
     <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav, borderColor: colors.navBorder }, style]}>
-      {actions.map((a) => (
-        <PressableScale
-          key={a.key}
-          onPress={a.onPress}
-          accessibilityRole="button"
-          accessibilityLabel={a.label}
-          style={[styles.action]}
-        >
-          {a.icon}
-          <Text style={[styles.label, { color: a.danger ? colors.danger : Brand.white }]} numberOfLines={1}>
-            {a.label}
-          </Text>
-        </PressableScale>
-      ))}
+      {inner}
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
+  embedded: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: NAV_ITEM_HEIGHT,
+  },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
     padding: NAV_PILL_PADDING,
     borderRadius: Radii.pill,
     borderWidth: 1,
-    minHeight: NAV_PILL_HEIGHT,
+    height: NAV_PILL_HEIGHT,
     boxShadow: Elevation.navPill,
     elevation: 12,
   },
   action: {
     flex: 1,
     alignItems: 'center',
-    minHeight: NAV_ITEM_HEIGHT,
+    height: NAV_ITEM_HEIGHT,
     justifyContent: 'center',
     gap: Space.xxs,
   },

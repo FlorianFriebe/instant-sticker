@@ -9,7 +9,7 @@ import { measureRect, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, GridLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
-import { NAV_BAR_BOTTOM } from '../navMetrics';
+import { type BottomBarOverlay, NAV_BAR_BOTTOM } from '../navMetrics';
 import type { LoadedMedia, StickerItemInfo, StickerPackInfo } from '../../types';
 import { GalleryScrubber } from '../CreateTab/GalleryScrubber';
 import { usePackScrubber } from './usePackScrubber';
@@ -54,6 +54,8 @@ interface PackDetailViewProps {
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo, sound?: boolean) => void;
   /** Tablet across (P2): info column on the left, the grid on the right. */
   infoColumn?: boolean;
+  onActionBar?: (bar: BottomBarOverlay | null) => void;
+  onTrayVisible?: (visible: boolean) => void;
 }
 
 export const PackDetailView: React.FC<PackDetailViewProps> = ({
@@ -66,6 +68,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   onAdjustSticker,
   onStartSticker,
   infoColumn = false,
+  onActionBar,
+  onTrayVisible,
 }) => {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
@@ -75,8 +79,9 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const [trayOpen, setTrayOpen] = useState(false);
   const [playChoice, setPlayChoice] = usePackPlayAnimated();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const [gridTop, setGridTop] = useState(0);
-  const scrubber = usePackScrubber(scrollRef, gridTop);
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const scrubberTop = infoColumn ? 0 : headerHeight > 0 ? headerHeight + Space.md : 0;
+  const scrubber = usePackScrubber(scrollRef, scrubberTop);
   const paneRef = useRef<ViewHandle>(null);
   const onOriginRef = useRef<(origin: { x: number; y: number }) => void>(() => {});
   const measurePane = useCallback(() => {
@@ -158,6 +163,39 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     : null;
   const barBoxStyle = gridWidth != null ? { width: gridWidth } : styles.barFull;
 
+  const selected = realStickers.filter((s) => selectedFileNames.includes(s.fileName));
+  const selectedNames = selected.map((s) => s.fileName);
+
+  useEffect(() => {
+    onTrayVisible?.(!state.renaming && showTray);
+    return () => onTrayVisible?.(false);
+  }, [onTrayVisible, state.renaming, showTray]);
+
+  useEffect(() => {
+    if (!onActionBar) return;
+    if (state.renaming || !multiSelectMode || showTray || selected.length === 0) {
+      onActionBar(null);
+      return;
+    }
+    const single = selected.length === 1;
+    onActionBar({
+      key: `sticker-actions-${selected.length}`,
+      desiredWidth: single ? 420 : 340,
+      content: (
+        <StickerActionBar
+          embedded
+          count={selected.length}
+          onShare={() => actions.shareStickers(selectedNames)}
+          onCopy={() => actions.startCopy(selectedNames)}
+          onSort={() => setTrayOpen(true)}
+          onEdit={single ? () => selected[0] && actions.adjust(selected[0]) : undefined}
+          onDelete={() => state.deleteStickers(pack.identifier, selectedNames)}
+        />
+      ),
+    });
+    return () => onActionBar(null);
+  }, [onActionBar, state, pack.identifier, multiSelectMode, showTray, selected, selectedNames, actions]);
+
   if (state.renaming) {
     return (
       <PackEditView
@@ -171,13 +209,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     );
   }
 
-  const selected = realStickers.filter((s) => selectedFileNames.includes(s.fileName));
   const selectionLabel = multiSelectMode
     ? selected.length === 1
       ? `1 ausgewählt · ${formatKb(selected[0]!.sizeBytes)} KB`
       : `${selected.length} ausgewählt`
     : `${realStickers.length} Sticker`;
-  const selectedNames = selected.map((s) => s.fileName);
 
   const headerButtons = (
     <>
@@ -267,7 +303,21 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           multiSelectMode && { paddingBottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE * (showTray ? 1.5 + move.rows / 2 : 1) },
         ]}
       >
-        {infoColumn ? null : <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />}
+        {infoColumn ? null : (
+          <View style={styles.heroHeader} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
+            <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />
+            {realStickers.length > 0 && (
+              <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
+                <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
+                {!multiSelectMode && (
+                  <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
+                    {dragOutside ? 'Halten und in eine App ziehen' : 'Halten zum Auswählen'}
+                  </Text>
+                )}
+              </View>
+            )}
+          </View>
+        )}
 
         {realStickers.length === 0 ? (
           <>
@@ -291,20 +341,21 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           </>
         ) : (
           <>
-            <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
-              <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
-              {!multiSelectMode && (
-                <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
-                  {dragOutside ? 'Halten und in eine App ziehen' : 'Halten zum Auswählen'}
-                </Text>
-              )}
-            </View>
+            {infoColumn && (
+              <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
+                <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
+                {!multiSelectMode && (
+                  <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
+                    {dragOutside ? 'Halten und in eine App ziehen' : 'Halten zum Auswählen'}
+                  </Text>
+                )}
+              </View>
+            )}
             <GestureDetector gesture={zoom.pinch}>
             <GestureDetector gesture={dragSelect.gesture}>
             <GestureDetector gesture={move.drag.gesture}>
             <View
               onLayout={(e) => {
-                setGridTop(e.nativeEvent.layout.y);
                 gridFit.onGridLayout(e);
                 dragSelect.onGridLayout(e);
                 move.drag.onGridWidth(e.nativeEvent.layout.width);
@@ -339,7 +390,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       </View>
 
       {/* Nothing picked: no bar at all (the header says "0 ausgewählt"). */}
-      {multiSelectMode && !showTray && selected.length > 0 && (
+      {!onActionBar && multiSelectMode && !showTray && selected.length > 0 && (
         <View pointerEvents="box-none" style={styles.barAnchor}>
           <StickerActionBar
             count={selected.length}
@@ -427,6 +478,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row' },
   flex: { flex: 1 },
+  heroHeader: { gap: Space.md },
   barAnchor: {
     position: 'absolute',
     left: Space.lg,

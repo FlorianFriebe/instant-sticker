@@ -1,11 +1,12 @@
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowsMerge, FloppyDisk, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 import { PressableScale, barIn, barOut } from '../../motion';
 import Animated from 'react-native-reanimated';
+import { NAV_ITEM_HEIGHT, NAV_PILL_HEIGHT, NAV_PILL_PADDING } from '../navMetrics';
 
 interface PackSelectionBarProps {
   count: number;
@@ -14,10 +15,11 @@ interface PackSelectionBarProps {
   onBackup: () => void;
   onMerge: () => void;
   onDelete: () => void;
+  /** True when rendered inside the morphing BottomNav capsule. */
+  embedded?: boolean;
 }
 
-const ICON = 22;
-const BAR_MIN_HEIGHT = 64;
+const ICON = 20;
 
 /** Dark bar while several packs are selected: Teilen, Sichern, Zusammenführen, Löschen. */
 export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
@@ -27,6 +29,7 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
   onBackup,
   onMerge,
   onDelete,
+  embedded = false,
 }) => {
   const { colors } = useTheme();
   const actions = [
@@ -41,8 +44,8 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
       onPress: onMerge,
     });
   }
-  return (
-    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav, opacity: busy ? 0.6 : 1 }]}>
+  const inner = (
+    <>
       {actions.map((a) => (
         <PressableScale
           key={a.key}
@@ -50,7 +53,7 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
           disabled={busy}
           accessibilityRole="button"
           accessibilityLabel={a.label}
-          style={[styles.action]}
+          style={styles.action}
         >
           {a.icon}
           <Text style={[styles.label, { color: Brand.white }]} numberOfLines={1}>
@@ -63,26 +66,52 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
         disabled={busy}
         accessibilityRole="button"
         accessibilityLabel="Löschen"
-        style={[styles.action]}
+        style={styles.action}
       >
         <Trash size={ICON} color={colors.danger} />
         <Text style={[styles.label, { color: colors.danger }]} numberOfLines={1}>
           Löschen
         </Text>
       </PressableScale>
+    </>
+  );
+  if (embedded) {
+    return <View style={[styles.embedded, { opacity: busy ? 0.6 : 1 }]}>{inner}</View>;
+  }
+  return (
+    <Animated.View
+      entering={barIn}
+      exiting={barOut}
+      style={[styles.bar, { backgroundColor: colors.nav, borderColor: colors.navBorder, opacity: busy ? 0.6 : 1 }]}
+    >
+      {inner}
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
+  embedded: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: NAV_ITEM_HEIGHT,
+  },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Space.sm,
-    borderRadius: Radii.sheet,
-    minHeight: BAR_MIN_HEIGHT,
-    elevation: 8,
+    padding: NAV_PILL_PADDING,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    height: NAV_PILL_HEIGHT,
+    boxShadow: Elevation.navPill,
+    elevation: 12,
   },
-  action: { flex: 1, alignItems: 'center', gap: Space.xs, paddingVertical: Space.sm },
+  action: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: NAV_ITEM_HEIGHT,
+    gap: Space.xxs,
+  },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
 });
