@@ -35,6 +35,8 @@ interface TabPagerProps<K extends string> {
   renderBackdrop?: (position: SharedValue<number>) => React.ReactNode;
   /** A fixed sibling (e.g. bottom navigation) that can follow content swipes. */
   renderOverlay?: (position: SharedValue<number>, following: SharedValue<boolean>) => React.ReactNode;
+  /** false = the page swipe is off (e.g. while a selection is open); tapping a tab still works. Default true. */
+  swipeEnabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -53,6 +55,7 @@ export function TabPager<K extends string>({
   renderPage,
   renderBackdrop,
   renderOverlay,
+  swipeEnabled = true,
   style,
 }: TabPagerProps<K>) {
   const activeIndex = Math.max(0, keys.indexOf(active));
@@ -116,6 +119,7 @@ export function TabPager<K extends string>({
 
   const count = keys.length;
   const pan = usePanGesture({
+    enabled: swipeEnabled,
     activeOffsetX: [-Motion.swipeActivate, Motion.swipeActivate],
     failOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
     // A second finger (pinch-zoom in the gallery) cancels the swipe: two fingers never move the page.

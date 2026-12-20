@@ -16,14 +16,14 @@ import { EmptyState } from './EmptyState';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryGridFallback } from './GalleryGridFallback';
-import { GallerySelectionBar } from './GallerySelectionBar';
 import { MainHeader } from './MainHeader';
 import { isNativeGalleryAvailable, NativeGalleryGrid } from './NativeGalleryGrid';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { NoAccessCard } from './NoAccessCard';
 import { type DateChoice, sameChoice } from './galleryDates';
-import { canMakeSlideshow } from './gallerySelection';
+import type { SelectionBarState } from './selectionBarLogic';
 import { useGallery } from './useGallery';
+import { useSelectionBarReport } from './useSelectionBarReport';
 import { useSlideshow } from './useSlideshow';
 
 const NO_DIALOG_MS = 400;
@@ -48,6 +48,8 @@ interface CreateTabProps {
   onNewPack: () => void;
   /** Tap on the open "Erstellen" tab: each new time stamp scrolls the gallery to the top. */
   scrollTopRequest?: number | null;
+  /** The gallery selection for the bottom nav (it shows the action bar); null = nothing picked. */
+  onSelectionBar?: (state: SelectionBarState | null) => void;
 }
 
 /** Memoised: App passes stable callbacks, so the tab redraws only when its own data changes. */
@@ -66,6 +68,7 @@ export const CreateTab = memo(function CreateTab({
   onClearInbox,
   onNewPack,
   scrollTopRequest = null,
+  onSelectionBar,
 }: CreateTabProps) {
   const { colors } = useTheme();
   const useNative = isNativeGalleryAvailable;
@@ -193,11 +196,20 @@ export const CreateTab = memo(function CreateTab({
     await openMediaItem(first);
   };
 
-  const makeSlideshow = () => {
-    const uris = pickedItems.map((it) => it.uri);
-    clearPicked();
-    slideshow.make(uris);
+  // The selection stays until the animation exists: a failure keeps it, so "Animation" can be tried again.
+  const makeSlideshow = async () => {
+    if (slideshow.making) return;
+    if (await slideshow.make(pickedItems.map((it) => it.uri))) clearPicked();
   };
+
+  useSelectionBarReport({
+    kinds: pickedItems.map((it) => it.kind),
+    busy: slideshow.making,
+    onCancel: clearPicked,
+    onSingle: () => void makeFromPicked(),
+    onAnimation: () => void makeSlideshow(),
+    report: onSelectionBar,
+  });
 
   const nothingAtAll = !loading && itemCount === 0 && filter === 'all' && dateChoice.kind === 'all' && capturedInbox.length === 0;
 
@@ -314,16 +326,7 @@ export const CreateTab = memo(function CreateTab({
         />
       )}
 
-      {hasPicked ? (
-        <View style={styles.toastWrap}>
-          <GallerySelectionBar
-            count={pickedItems.length}
-            onCancel={clearPicked}
-            onMake={() => void makeFromPicked()}
-            onMakeAnimation={canMakeSlideshow(pickedItems.map((it) => it.kind)) ? makeSlideshow : undefined}
-          />
-        </View>
-      ) : slideshow.making ? (
+      {!hasPicked && slideshow.making ? (
         <View style={styles.toastWrap}>
           <Toast message="Animation wird aus den Fotos gebaut …" />
         </View>

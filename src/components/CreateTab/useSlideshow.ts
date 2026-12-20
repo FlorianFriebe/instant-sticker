@@ -7,14 +7,17 @@ import { showError } from '../ui/appDialog';
 
 export function useSlideshow(onSelectMedia: (media: LoadedMedia) => void) {
   const [making, setMaking] = useState(false);
-  const make = async (uris: string[]) => {
-    if (making) return;
+  /** Resolves true when the editor opened with the new animation, false on error or while another run is busy. */
+  const make = async (uris: string[]): Promise<boolean> => {
+    if (making) return false;
     setMaking(true);
     try {
       onSelectMedia(await WaStickerBridge.createSlideshow(uris));
+      return true;
     } catch (e) {
       logHandledError('Animation aus Fotos', e);
       showError('Animation', e);
+      return false;
     } finally {
       setMaking(false);
     }

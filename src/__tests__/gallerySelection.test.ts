@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { canMakeSlideshow, dragSelection, edgeStrength, gridIndexAt, MAX_GALLERY_SELECTION, pickedLabel, toggleSelected } from '../components/CreateTab/gallerySelection';
+import { canMakeSlideshow, dragSelection, edgeStrength, gridIndexAt, MAX_GALLERY_SELECTION, toggleSelected } from '../components/CreateTab/gallerySelection';
 
 describe('toggleSelected', () => {
   it('keeps tap order and removes on second tap', () => {
@@ -44,13 +44,6 @@ describe('dragSelection', () => {
   it('stops at the limit', () => {
     const many = Array.from({ length: MAX_GALLERY_SELECTION + 5 }, (_, i) => `i${i}`);
     expect(dragSelection([], many, 0, many.length - 1, true)).toHaveLength(MAX_GALLERY_SELECTION);
-  });
-});
-
-describe('pickedLabel', () => {
-  it('uses singular for one', () => {
-    expect(pickedLabel(1)).toBe('1 Foto');
-    expect(pickedLabel(5)).toBe('5 Fotos');
   });
 });
 

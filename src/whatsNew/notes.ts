@@ -1102,4 +1102,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Kurzanleitungen für dein Handy sind übersichtlicher und einzeln aufklappbar.'],
   },
+  {
+    id: 158,
+    date: '2026-12-20',
+    items: [
+      'Bei einer Auswahl zeigt die untere Leiste die Aktionen.',
+      '„Animation“ erscheint direkt bei 2 bis 10 Fotos.',
+    ],
+  },
 ];
