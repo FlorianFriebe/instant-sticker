@@ -9,7 +9,10 @@ import { measureRect, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, GridLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
+import { NAV_BAR_BOTTOM } from '../navMetrics';
 import type { LoadedMedia, StickerItemInfo, StickerPackInfo } from '../../types';
+import { GalleryScrubber } from '../CreateTab/GalleryScrubber';
+import { usePackScrubber } from './usePackScrubber';
 import { GalleryPickerSheet } from '../CreateTab/GalleryPickerSheet';
 import { Card, GlassButton, Toast } from '../ui';
 import { formatKb } from './format';
@@ -72,6 +75,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const [trayOpen, setTrayOpen] = useState(false);
   const [playChoice, setPlayChoice] = usePackPlayAnimated();
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const scrubber = usePackScrubber(scrollRef);
   const paneRef = useRef<ViewHandle>(null);
   const onOriginRef = useRef<(origin: { x: number; y: number }) => void>(() => {});
   const measurePane = useCallback(() => {
@@ -240,13 +244,20 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         </View>
       )}
 
+      <View style={styles.flex}>
       <ScrollView
         ref={scrollRef}
         scrollEnabled={move.drag.drag == null && !dragSelect.dragging}
-        onScroll={dragSelect.onScroll}
+        showsVerticalScrollIndicator={false}
+        onScroll={(event) => {
+          dragSelect.onScroll(event);
+          scrubber.onScroll(event);
+        }}
+        onContentSizeChange={scrubber.onContentSizeChange}
         scrollEventThrottle={16}
         onLayout={(e) => {
           gridFit.onViewportLayout(e);
+          scrubber.setHeight(e.nativeEvent.layout.height);
           dragSelect.onViewportLayout(e);
         }}
         contentContainerStyle={[
@@ -318,6 +329,12 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           </>
         )}
       </ScrollView>
+      {!multiSelectMode && move.drag.drag == null && scrubber.maxScroll > Space.md && scrubber.trackHeight > 64 && (
+        <GalleryScrubber compact accessibilityLabel="Sticker im Pack schnell scrollen" top={0}
+          scrollY={scrubber.scrollY} maxScroll={scrubber.maxScroll}
+          trackHeight={scrubber.trackHeight} onScrollTo={scrubber.onScrollTo} />
+      )}
+      </View>
 
       {/* Nothing picked: no bar at all (the header says "0 ausgewählt"). */}
       {multiSelectMode && !showTray && selected.length > 0 && (
@@ -412,7 +429,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: BOTTOM_NAV_SPACE + Space.sm,
+    bottom: NAV_BAR_BOTTOM,
     alignItems: 'center',
   },
   barFull: { width: '100%' },

@@ -99,7 +99,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 | Aufgabe | Baustein | Wo |
 | --- | --- | --- |
 | Auswahl, Schalter, Aufklapp-Knopf im Editor | `EditorButton` (eine Knopfform) | `src/components/ui` |
-| An/Aus in den Einstellungen | `SettingsSwitch` (Pille „An“ orange / „Aus“ weiß, kein kleiner Schalter); Seiten der Einstellungen über `SettingsHome` | `src/components/Settings` |
+| An/Aus in den Einstellungen | `SettingsSwitch` (animierter Schiebeschalter `SettingsToggleTrack`, orange an / grau aus); Seiten der Einstellungen über `SettingsHome` | `src/components/Settings` |
 | Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
 | Elemente auf dem Sticker | `ElementStrip` in Zeichenreihenfolge, jeder Chip mit Griff zum Sortieren, Ebenenkarte durch langes Drücken, × im gewählten Chip löscht sofort (`RemovedChip`: „Gelöscht · Rückgängig“) | `EditorScreen/text` |
 | Zahlenwert einstellen | `ScrubRuler` (im Editor mit `compact`) | `src/components/ui` |
@@ -206,7 +206,7 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 ### Pack-Karten
 
-- Liste und Raster zeigen bis zu drei echte Sticker auf einer gemeinsamen Fläche. Darunter beziehungsweise neben der Vorschau stehen Name, Anzahl („8 von 30 Stickern“) und WhatsApp-Status in derselben Reihenfolge.
+- Liste und Raster zeigen ein Sticker-Vorschau-Raster (3×2 in der Liste, 3×3 im Raster) und den orangen Füllbalken (`FillBar`). Darunter bzw. daneben stehen Name, Art und WhatsApp-Status.
 - Die Großansicht zeigt bei Stickern mit Ton einen kleinen Player mit Abspielen, Anhalten, Dauer und Fortschritt. Im Raster bleibt das Tonzeichen.
 
 ### Pack-Auswahl in der Übersicht

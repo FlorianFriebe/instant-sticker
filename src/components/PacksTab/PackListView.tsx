@@ -23,6 +23,8 @@ import { GlassButton, SegmentedTabs, SheetModal, Toast } from '../ui';
 import { AllStickersView } from '../AllStickers';
 import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
 import { CreatePackSheet } from './CreatePackSheet';
+import { GalleryScrubber } from '../CreateTab/GalleryScrubber';
+import { usePackScrubber } from './usePackScrubber';
 import { EmptyPacks } from './EmptyPacks';
 import { SkeletonPackCards } from '../ui/Skeleton';
 import { PackCard } from './PackCard';
@@ -166,6 +168,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   });
   // Long press selects a pack; dragging on selects the packs the finger passes over.
   const listRef = useRef<ScrollViewInstance>(null);
+  const scrubber = usePackScrubber(listRef);
   const dragSelect = usePackDragSelect({
     active,
     ids: packs.map((p) => p.identifier),
@@ -248,16 +251,25 @@ export const PackListView: React.FC<PackListViewProps> = ({
           showToast={state.showToast}
         />
       ) : (
+        <View style={styles.scrollViewport}>
         <GestureDetector gesture={dragSelect.gesture}>
           <ScrollView
             ref={listRef}
             scrollEnabled={!dragSelect.dragging}
-            onScroll={dragSelect.onScroll}
-            onContentSizeChange={dragSelect.onContentSizeChange}
+            showsVerticalScrollIndicator={false}
+            onScroll={(event) => {
+              dragSelect.onScroll(event);
+              scrubber.onScroll(event);
+            }}
+            onContentSizeChange={(width, height) => {
+              dragSelect.onContentSizeChange(width, height);
+              scrubber.onContentSizeChange(width, height);
+            }}
             scrollEventThrottle={16}
             onLayout={(e) => {
               dragSelect.onListLayout(e);
               setListWidth(e.nativeEvent.layout.width);
+              scrubber.setHeight(e.nativeEvent.layout.height);
             }}
             contentContainerStyle={[styles.list, layout === 'grid' && styles.grid]}
             refreshControl={
@@ -323,6 +335,12 @@ export const PackListView: React.FC<PackListViewProps> = ({
             {footer}
           </ScrollView>
         </GestureDetector>
+        {active && !selection.selecting && scrubber.maxScroll > Space.md && scrubber.trackHeight > 64 && (
+          <GalleryScrubber compact accessibilityLabel="Pack-Liste schnell scrollen" top={0}
+            scrollY={scrubber.scrollY} maxScroll={scrubber.maxScroll}
+            trackHeight={scrubber.trackHeight} onScrollTo={scrubber.onScrollTo} />
+        )}
+        </View>
       )}
 
       {selection.selecting ? (
@@ -416,6 +434,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
 };
 
 const styles = StyleSheet.create({
+  scrollViewport: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',

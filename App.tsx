@@ -51,6 +51,8 @@ function AppContent() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Gallery selection reported by CreateTab; the bottom nav turns into its action bar while set. */
   const [gallerySelection, setGallerySelection] = useState<SelectionBarState | null>(null);
+  const [packActionsVisible, setPackActionsVisible] = useState(false);
+  const packActionsReplaceTabs = activeTab === 'packs' && packActionsVisible;
   const navSelection = activeTab === 'create' ? gallerySelection : null;
 
   const packs = usePacks();
@@ -223,7 +225,7 @@ function AppContent() {
             active={activeTab}
             onSelect={selectTab}
             onSettled={onTabSettled}
-            swipeEnabled={navSelection === null}
+            swipeEnabled={navSelection === null && !packActionsReplaceTabs}
             style={styles.body}
             renderBackdrop={(position) => <HeaderMorph position={position} heights={HEADER_HEIGHTS} />}
             renderPage={(tab, isActive) =>
@@ -248,6 +250,7 @@ function AppContent() {
                   onOpenSettings={packsTabHandlers.onOpenSettings}
                   onStartSticker={packsTabHandlers.onStartSticker}
                   active={isActive}
+                  onStickerActionsVisible={setPackActionsVisible}
                   packs={packs.packs}
                   packsLoaded={packs.loaded}
                   openRequest={widgetSticker}
@@ -257,7 +260,7 @@ function AppContent() {
                 />
               )
             }
-            renderOverlay={(position, following) => (
+            renderOverlay={(position, following) => packActionsReplaceTabs ? null : (
               <BottomNav
                 active={activeTab}
                 pagerPosition={position}

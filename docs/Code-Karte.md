@@ -365,7 +365,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same width and shape); "Fertig" brings the action bar back.
-- `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, count, refresh and ⋮; dashed edge while not in WhatsApp.
+- `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp.
 - `PackDeleteDialog.tsx` – "Pack löschen?" in the app's own dialog style (system alerts got lost after the pack menu closed).
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
@@ -409,6 +409,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `usePackMove.ts` – Moving stickers in the open pack: dragging to a new place, and "Auf ein Pack ziehen" (targets, tray rows, the drag).
 - `usePackPinch.ts` – Phone pack grid: pinch to show fewer, bigger or more, smaller stickers (3 to 6 across).
 - `usePackPlayAnimated.ts` – Play or pause animated stickers inside open packs, remembered in the app (starts playing).
+- `usePackScrubber.ts` – Measured scrolling range and live position for pack list and sticker grid scrubbers.
 - `usePackSelection.ts` – Several packs at once (long press on a card, or "Auswählen" in the pack menu): Teilen, Sichern, Zusammenführen and Löschen.
 - `usePackSort.ts` – Chosen order of the pack list, kept in the app (default: last edited first).
 - `usePacksTab.ts` – All state and actions of the Packs tab (list view + pack detail view).
@@ -462,7 +463,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
 - `QuickTiles.tsx` – Four quick tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
 - `SettingsHome.tsx` – Non-scrolling settings overview: quick tiles, compact navigation rows and explicit pages in very short windows.
-- `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the „An“/„Aus“ pill.
+- `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the animated on/off switch.
 - `ShortcutTips.tsx` – Manufacturer-specific shortcuts for opening the app or starting the Sticker-Magnet.
 - `exportQuality.ts` – Shared export quality choice stored with the app's editor settings.
 - `index.tsx` – "Einstellungen" (E1): non-scrolling adaptive overview and separately scrollable detail pages.

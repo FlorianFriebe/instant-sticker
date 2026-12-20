@@ -2,9 +2,10 @@
 import { StyleSheet, View } from 'react-native';
 import { PressableScale, toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 import { Text } from '../ui/Text';
+import { SettingsToggleTrack } from './SettingsSection';
 
 interface MagnetCardProps {
   on: boolean;
@@ -13,7 +14,7 @@ interface MagnetCardProps {
 
 export function MagnetCard({ on, onToggle }: MagnetCardProps) {
   const { colors } = useTheme();
-  const fg = on ? Brand.white : colors.textPrimary;
+  const fg = colors.textPrimary;
   return (
     <PressableScale
       onPress={() => {
@@ -23,18 +24,16 @@ export function MagnetCard({ on, onToggle }: MagnetCardProps) {
       accessibilityRole="switch"
       accessibilityLabel="Sticker-Magnet"
       accessibilityState={{ checked: on }}
-      style={[styles.card, { backgroundColor: on ? colors.accent : colors.card }]}
+      style={[styles.card, { backgroundColor: colors.card }]}
     >
       <StickerFangIcon size={26} color={fg} variant={on ? 'filled' : 'outline'} />
       <View style={styles.texts}>
         <Text style={[styles.title, { color: fg }]}>{on ? 'Sticker-Magnet an' : 'Sticker-Magnet aus'}</Text>
-        <Text style={[styles.sub, { color: on ? Brand.white : colors.textSecondary }]}>
+        <Text style={[styles.sub, { color: colors.textSecondary }]}>
           {on ? 'Neue Screenshots landen in deiner Inbox' : 'Tippen, damit neue Screenshots Sticker werden'}
         </Text>
       </View>
-      <View style={[styles.pill, { backgroundColor: on ? Brand.white : colors.accent }]}>
-        <Text style={[styles.pillText, { color: on ? colors.accent : Brand.white }]}>{on ? 'Aus' : 'An'}</Text>
-      </View>
+      <SettingsToggleTrack value={on} />
     </PressableScale>
   );
 }
@@ -50,6 +49,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1, minWidth: 0, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.lg },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
-  pill: { paddingVertical: Space.xs + 1, paddingHorizontal: Space.md, borderRadius: Radii.pill },
-  pillText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });

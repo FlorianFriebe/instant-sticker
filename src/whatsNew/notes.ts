@@ -1160,4 +1160,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'In der Galerie kannst du nach Dateinamen suchen.',
     ],
   },
+  {
+    id: 167,
+    date: '2026-12-20',
+    items: [
+      'Pack-Karten zeigen wieder das Vorschau-Raster mit Füllbalken.',
+      'Packs haben rechts eine Schnell-Scrollbar; Galerie-Raster läuft weich aus.',
+      'Einstellungen nutzen den Platz besser und haben animierte Schiebeschalter.',
+    ],
+  },
 ];

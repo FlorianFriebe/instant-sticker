@@ -714,7 +714,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   private fun applyPadding() {
-    val topPad = (4 * dp).roundToInt()
+    // Match the fixed fade below the React Native filter row (Space.md).
+    val topPad = (12 * dp).roundToInt()
     val bottomPad = bottomInsetPx + (12 * dp).roundToInt()
     recyclerView.setPadding(edgeInsetPx, topPad, edgeInsetPx, bottomPad)
   }

@@ -3,9 +3,10 @@ import { StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { Text } from '../ui/Text';
 import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, SpeakerHigh, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 import { PressableScale, barIn, barOut } from '../../motion';
 import Animated from 'react-native-reanimated';
+import { NAV_ITEM_HEIGHT, NAV_PILL_HEIGHT, NAV_PILL_PADDING } from '../navMetrics';
 
 interface StickerActionBarProps {
   /** Number of stickers the actions apply to (at least 1; with none the bar is not shown). */
@@ -65,7 +66,7 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   });
 
   return (
-    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav }, style]}>
+    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav, borderColor: colors.navBorder }, style]}>
       {actions.map((a) => (
         <PressableScale
           key={a.key}
@@ -88,16 +89,19 @@ const styles = StyleSheet.create({
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Space.sm,
-    borderRadius: Radii.sheet,
-    minHeight: 64,
-    elevation: 8,
+    padding: NAV_PILL_PADDING,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    minHeight: NAV_PILL_HEIGHT,
+    boxShadow: Elevation.navPill,
+    elevation: 12,
   },
   action: {
     flex: 1,
     alignItems: 'center',
-    gap: Space.xs,
-    paddingVertical: Space.sm,
+    minHeight: NAV_ITEM_HEIGHT,
+    justifyContent: 'center',
+    gap: Space.xxs,
   },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
 });
