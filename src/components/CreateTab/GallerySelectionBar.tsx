@@ -1,90 +1,113 @@
+/** Content of the floating bottom bar while gallery media is picked: ×, count, main action and "⋯". */
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import { ArrowRight, FilmStrip, X } from '../../icons';
-import { PressableScale, barIn, barOut } from '../../motion';
+import { showDialog, showInfo } from '../ui/appDialog';
+import { ArrowRight, DotsThree, FilmStrip, X } from '../../icons';
+import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { pickedLabel } from './gallerySelection';
-import Animated from 'react-native-reanimated';
+import { NAV_ITEM_HEIGHT } from '../navMetrics';
+import type { SelectionBarState } from './selectionBarLogic';
 
 interface GallerySelectionBarProps {
-  count: number;
-  onCancel: () => void;
-  onMake: () => void;
-  /** "Animation": the picked photos as one animated sticker; missing = not possible for this pick. */
-  onMakeAnimation?: () => void;
+  state: SelectionBarState;
 }
 
-const BAR_HEIGHT = 56;
-const CLOSE_SIZE = 40;
-const GO_HEIGHT = 42;
-const ICON = 18;
+const ICON = 20;
+const DISABLED_OPACITY = 0.4;
+const BUSY_LABEL = 'Animation wird erstellt …';
 
-/** Floating bar while picking several photos: ✕, "5 Fotos", "Animation" (2 to 10 photos) and "Weiter". */
-export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ count, onCancel, onMake, onMakeAnimation }) => {
+/** "⋯": the single-sticker choice (2–10 photos) or the reason why there is no animation. */
+function openMore(state: SelectionBarState) {
+  const { model, handlers } = state;
+  if (model.more === 'single') {
+    showDialog({
+      title: 'Einzelsticker erstellen',
+      message: 'Das erste Foto öffnet sich im Editor, die anderen warten oben unter „neu“.',
+      buttons: [{ label: 'Einzelsticker erstellen', onPress: handlers.onSingle }, { label: 'Abbrechen', kind: 'secondary' }],
+    });
+  } else if (model.more === 'hint') {
+    showInfo('Animation', model.hint);
+  }
+}
+
+export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state }) => {
   const { colors } = useTheme();
+  const { model, busy, handlers } = state;
+  const isAnimation = model.primary === 'animation';
+  const onPrimary = isAnimation ? handlers.onAnimation : handlers.onSingle;
   return (
-    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.card }]}>
+    <View style={styles.row}>
       <PressableScale
-        onPress={onCancel}
+        onPress={handlers.onCancel}
+        disabled={busy}
         accessibilityRole="button"
         accessibilityLabel="Auswahl beenden"
-        style={[styles.close, { backgroundColor: colors.segment }]}
+        style={[styles.icon, busy && styles.dimmed]}
       >
-        <X size={ICON} color={colors.textPrimary} weight="bold" />
+        <X size={ICON} color={colors.navText} weight="bold" />
       </PressableScale>
-      <Text style={[styles.count, { color: colors.textPrimary }]}>{pickedLabel(count)}</Text>
-      {onMakeAnimation ? (
+      <Text
+        numberOfLines={1}
+        accessibilityLiveRegion="polite"
+        style={[styles.count, { color: colors.navText, fontFamily: Fonts.semibold }]}
+      >
+        {model.label}
+      </Text>
+      <PressableScale
+        onPress={onPrimary}
+        disabled={busy}
+        accessibilityRole="button"
+        accessibilityLabel={busy ? BUSY_LABEL : model.primaryA11yLabel}
+        accessibilityState={{ busy, disabled: busy }}
+        accessibilityHint={isAnimation ? 'Die Fotos werden nacheinander zu einem animierten Sticker' : undefined}
+        style={[styles.primary, { backgroundColor: colors.accent }]}
+      >
+        {busy ? (
+          <ActivityIndicator size="small" color={colors.accentOn} />
+        ) : isAnimation ? (
+          <FilmStrip size={ICON} color={colors.accentOn} weight="bold" />
+        ) : null}
+        <Text numberOfLines={1} style={[styles.primaryText, { color: colors.accentOn }]}>
+          {busy ? BUSY_LABEL : model.primaryLabel}
+        </Text>
+        {!busy && !isAnimation ? <ArrowRight size={ICON} color={colors.accentOn} weight="bold" /> : null}
+      </PressableScale>
+      {model.more && !busy ? (
         <PressableScale
-          onPress={onMakeAnimation}
+          onPress={() => openMore(state)}
           accessibilityRole="button"
-          accessibilityLabel="Als Animation"
-          accessibilityHint="Die Fotos werden nacheinander zu einem animierten Sticker"
-          style={[styles.go, { backgroundColor: colors.segment }]}
+          accessibilityLabel="Mehr Optionen"
+          accessibilityHint={model.more === 'single' ? 'Einzelsticker erstellen' : 'Warum es keine Animation gibt'}
+          style={styles.icon}
         >
-          <FilmStrip size={ICON - 2} color={colors.textPrimary} weight="bold" />
-          <Text style={[styles.goText, { color: colors.textPrimary }]}>Animation</Text>
+          <DotsThree size={ICON} color={colors.navText} weight="bold" />
         </PressableScale>
       ) : null}
-      <PressableScale
-        onPress={onMake}
-        accessibilityRole="button"
-        accessibilityHint="Der erste öffnet sich im Editor, die anderen warten oben unter „neu“"
-        style={[styles.go, { backgroundColor: colors.accent }]}
-      >
-        <Text style={[styles.goText, { color: colors.accentOn }]}>Weiter</Text>
-        <ArrowRight size={ICON - 2} color={colors.accentOn} weight="bold" />
-      </PressableScale>
-    </Animated.View>
+    </View>
   );
 };
 
 const styles = StyleSheet.create({
-  bar: {
-    height: BAR_HEIGHT,
-    borderRadius: Radii.pill,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: Space.sm,
-    gap: Space.sm,
-    elevation: 8,
-  },
-  close: {
-    width: CLOSE_SIZE,
-    height: CLOSE_SIZE,
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexShrink: 1 },
+  icon: {
+    width: NAV_ITEM_HEIGHT,
+    height: NAV_ITEM_HEIGHT,
     borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  count: { flex: 1, paddingLeft: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.md },
-  go: {
-    height: GO_HEIGHT,
+  dimmed: { opacity: DISABLED_OPACITY },
+  count: { flexShrink: 1, paddingHorizontal: Space.xs, fontSize: FontSize.md },
+  primary: {
+    height: NAV_ITEM_HEIGHT,
     paddingHorizontal: Space.lg,
     borderRadius: Radii.pill,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: Space.xs,
+    gap: Space.sm,
+    flexShrink: 1,
   },
-  goText: { fontFamily: Fonts.bold, fontSize: FontSize.md },
+  primaryText: { flexShrink: 1, fontFamily: Fonts.bold, fontSize: FontSize.md },
 });

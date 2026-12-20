@@ -31,6 +31,7 @@ import { useUpdateCheck } from './src/app/useUpdateCheck';
 import { useStableHandlers } from './src/app/useStableHandlers';
 import { useWhatsNew } from './src/whatsNew/useWhatsNew';
 import { TabPager } from './src/motion';
+import type { SelectionBarState } from './src/components/CreateTab/selectionBarLogic';
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
@@ -48,6 +49,9 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState<MainTab>('create');
   const navLift = useBottomBarLift();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  /** Gallery selection reported by CreateTab; the bottom nav turns into its action bar while set. */
+  const [gallerySelection, setGallerySelection] = useState<SelectionBarState | null>(null);
+  const navSelection = activeTab === 'create' ? gallerySelection : null;
 
   const packs = usePacks();
   const { refreshPacks } = packs;
@@ -130,6 +134,7 @@ function AppContent() {
     onRefreshInbox: refreshInboxAndSettings,
     onRemoveInboxItem: capture.removeInboxItem,
     onClearInbox: capture.clearInbox,
+    onSelectionBar: setGallerySelection,
     onNewPack: () => {
       setCreatePackAt(Date.now());
       selectTab('packs');
@@ -218,6 +223,7 @@ function AppContent() {
             active={activeTab}
             onSelect={selectTab}
             onSettled={onTabSettled}
+            swipeEnabled={navSelection === null}
             style={styles.body}
             renderBackdrop={(position) => <HeaderMorph position={position} heights={HEADER_HEIGHTS} />}
             renderPage={(tab, isActive) =>
@@ -256,6 +262,7 @@ function AppContent() {
                 active={activeTab}
                 pagerPosition={position}
                 pagerFollowing={following}
+                selection={navSelection}
                 onSelect={selectTab}
                 onReselect={(tab) => setReselectAt((prev) => ({ ...prev, [tab]: Date.now() }))}
               />

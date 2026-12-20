@@ -1,12 +1,15 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './ui/Text';
 import { PlusSquare, Stack } from '../icons';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { useAnimatedReaction, type SharedValue } from 'react-native-reanimated';
-import { PressableScale, SlidingPill, useDragToSelect, useSlidingIndicator } from '../motion';
+import Animated, { useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import { PressableScale, SlidingPill, quickGlide, useDragToSelect, useSlidingIndicator } from '../motion';
+import { GallerySelectionBar } from './CreateTab/GallerySelectionBar';
+import type { SelectionBarState } from './CreateTab/selectionBarLogic';
+import { NAV_ITEM_HEIGHT, NAV_PILL_PADDING } from './navMetrics';
 import { useTheme } from '../ThemeContext';
 import { pagerIndicatorEdges } from '../motion/useSlidingIndicator';
 import { Elevation, Fonts, FontSize, Radii, Space } from '../theme';
@@ -21,11 +24,16 @@ interface BottomNavProps {
   onSelect: (tab: MainTab) => void;
   /** Tap on the tab that is already open: "Erstellen" scrolls to the top, "Packs" goes back to all packs. */
   onReselect?: (tab: MainTab) => void;
+  /**
+   * Gallery selection reported by CreateTab: while set, the same bar shows the selection
+   * content (×, count, action) and the tabs are neither tappable nor visible to screen readers.
+   */
+  selection?: SelectionBarState | null;
 }
 
-const ITEM_HEIGHT = 48;
+const ITEM_HEIGHT = NAV_ITEM_HEIGHT;
 const ICON_SIZE = 20;
-const PILL_PADDING = Space.xs + 2;
+const PILL_PADDING = NAV_PILL_PADDING;
 const BAR_PADDING_TOP = Space.sm;
 // Room for the Android gesture/navigation bar (edge-to-edge).
 const BAR_PADDING_BOTTOM = Platform.OS === 'android' ? Space.xl : Space.md;
@@ -60,8 +68,21 @@ export const MAIN_TABS: MainTab[] = TABS.map((t) => t.id);
  * stickers dissolve gently beneath it. The orange selection glides (and stretches) to the new
  * tab with a spring and a tick; it can also be dragged across, with resistance past the ends.
  */
-export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onReselect, pagerPosition, pagerFollowing }) => {
+export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onReselect, pagerPosition, pagerFollowing, selection: selectionBar = null }) => {
   const { colors } = useTheme();
+  const selecting = selectionBar !== null;
+  // Keep the last selection drawn while the bar fades back to the tabs.
+  const [shown, setShown] = useState(selectionBar);
+  if (selectionBar && selectionBar !== shown) setShown(selectionBar);
+  const reduceMotion = useReducedMotion();
+  // 0 = tabs, 1 = selection; a new target starts from the visible value, so 0 to 1 to 0 never jumps.
+  const mode = useSharedValue(selecting ? 1 : 0);
+  useEffect(() => {
+    const to = selecting ? 1 : 0;
+    mode.set(reduceMotion ? to : quickGlide(to));
+  }, [selecting, reduceMotion, mode]);
+  const tabsFade = useAnimatedStyle(() => ({ opacity: 1 - mode.get() }));
+  const selectionFade = useAnimatedStyle(() => ({ opacity: mode.get() }));
   const selection = useSlidingIndicator(MAIN_TABS, active);
   const { items, left, right } = selection;
   // The header, page and navigation pill share the same position throughout
@@ -100,33 +121,52 @@ export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onResele
           <Rect x="0" y="0" width="100%" height="100%" fill="url(#bottom-nav-scrim)" />
         </Svg>
       </View>
-      <GestureDetector gesture={drag}>
-        <View style={[styles.pill, { backgroundColor: colors.nav, borderColor: colors.navBorder }]}>
-          <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
-          {TABS.map(({ id, label, Icon }) => {
-            const on = active === id;
-            const fg = on ? colors.accentOn : colors.navText;
-            return (
-              <PressableScale
-                key={id}
-                onLayout={selection.onItemLayout(id)}
-                onPress={() => {
-                  if (on) onReselect?.(id);
-                  else onSelect(id);
-                }}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={styles.item}
-              >
-                <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
-                <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
-                  {label}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
-      </GestureDetector>
+      <Animated.View
+        style={tabsFade}
+        pointerEvents={selecting ? 'none' : 'auto'}
+        importantForAccessibility={selecting ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={selecting}
+      >
+        <GestureDetector gesture={drag}>
+          <View style={[styles.pill, { backgroundColor: colors.nav, borderColor: colors.navBorder }]}>
+            <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
+            {TABS.map(({ id, label, Icon }) => {
+              const on = active === id;
+              const fg = on ? colors.accentOn : colors.navText;
+              return (
+                <PressableScale
+                  key={id}
+                  onLayout={selection.onItemLayout(id)}
+                  onPress={() => {
+                    if (on) onReselect?.(id);
+                    else onSelect(id);
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  style={styles.item}
+                >
+                  <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
+                  <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
+                    {label}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+        </GestureDetector>
+      </Animated.View>
+      <Animated.View
+        style={[styles.selectionLayer, selectionFade]}
+        pointerEvents={selecting ? 'box-none' : 'none'}
+        importantForAccessibility={selecting ? 'auto' : 'no-hide-descendants'}
+        accessibilityElementsHidden={!selecting}
+      >
+        {shown ? (
+          <View style={[styles.pill, styles.selectionPill, { backgroundColor: colors.nav, borderColor: colors.navBorder }]}>
+            <GallerySelectionBar state={shown} />
+          </View>
+        ) : null}
+      </Animated.View>
     </View>
   );
 };
@@ -158,6 +198,16 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
   selection: { top: PILL_PADDING },
+  // Lies over the tabs at the same spot; wider than the tabs, but never wider than the screen.
+  selectionLayer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: BAR_PADDING_BOTTOM,
+    paddingHorizontal: Space.lg,
+    alignItems: 'center',
+  },
+  selectionPill: { maxWidth: '100%' },
   item: {
     height: ITEM_HEIGHT,
     paddingHorizontal: Space.lg + Space.xs,

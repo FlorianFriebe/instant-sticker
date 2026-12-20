@@ -237,6 +237,15 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - Die schwebende Navigations-Pille (`BottomNav`) liegt über einem weichen Boden-Verlauf in Hintergrundfarbe
   (`colors.bg`) und trägt Schatten (`Elevation.navPill`) samt feiner Kante (`colors.navBorder`), damit sie sich
   ruhig von durchscrollenden Fotos und Stickern abhebt.
+- **Eine Leiste:** Sind in der Galerie Medien gewählt, wird dieselbe Pille (`BottomNav`) zur Auswahlleiste
+  (`GallerySelectionBar` als Inhalt, Überblendung mit `quickGlide`, bei „Bewegung reduzieren“ sofort). `CreateTab`
+  meldet den Zustand per `onSelectionBar` (`SelectionBarState`, Texte und Hauptaktion aus `selectionBarModel`) nach
+  `App.tsx`; es gibt nie eine zweite Leiste. Links ×, dann „1 Foto / 1 Video / 1 GIF / n Fotos / n Medien“, rechts die
+  orange Hauptaktion: „Bearbeiten“ (1), „Animation“ mit Film-Icon (2–10 Fotos), sonst „Einzelsticker“. „⋯“ bietet bei
+  2–10 Fotos „Einzelsticker erstellen“, sonst erklärt es, warum es keine Animation gibt. Solange die Auswahlleiste
+  steht, sind die Tabs weder tippbar noch für TalkBack sichtbar und das Wischen zu „Packs“ ist aus
+  (`TabPager` `swipeEnabled`). Beim Bauen der Animation zeigt der Hauptknopf „Animation wird erstellt …“; die Auswahl
+  bleibt, bis sie gelingt (Fehler: erneut versuchen).
 - Filter in Galerie, Packs und „Alle Sticker“ nutzen `Chip` mit der Form der Editor-Knöpfe:
   `Radii.control`, `colors.control` und ausgewählt `colors.controlOn` / `colors.controlOnText`.
   Die sichtbare Höhe folgt `Control.height`, der Filterleisten-Klickbereich ist 48 dp hoch.

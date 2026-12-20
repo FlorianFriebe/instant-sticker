@@ -56,6 +56,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
 - `WhatsNewDialog.tsx` – "Neu in Version …": a short bullet list, shown once after an update.
+- `navMetrics.ts` – Sizes shared by the floating bottom bar's two contents (tabs and gallery selection), so both pills are equally tall.
 - `useCrashLogStatus.ts` – Crash-log status, re-read whenever [active] turns true (e.g.
 - `usePackBackup.ts` – "Alle Packs sichern" and "Packs wiederherstellen": restoring first reads the file into a preview (`preview`), and only `apply` changes packs and settings.
 - `useWidgetTabRequests.ts` – Opens a tab or a sticker when the app is opened from a homescreen widget.
@@ -73,7 +74,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
 - `GalleryScrollView.tsx` – Scroll view of the gallery list.
 - `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
-- `GallerySelectionBar.tsx` – Floating bar while picking several photos: ✕, "5 Fotos", "Animation" (2 to 10 photos) and "Weiter".
+- `GallerySelectionBar.tsx` – Content of the floating bottom bar while gallery media is picked: ×, count, main action and "⋯".
 - `GalleryTile.tsx` – One rounded square in the gallery grid: steady placeholder underneath, native crossfade when decoded.
 - `GalleryZoomLayer.tsx`
 - `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings.
@@ -89,12 +90,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `galleryThumbs.ts` – Which gallery thumbnails to load next for the visible part of the grid, and which source a tile shows.
 - `index.tsx` – Memoised: App passes stable callbacks, so the tab redraws only when its own data changes.
 - `mediaLabel.ts` – What TalkBack reads for a gallery or inbox tile, e.g.
+- `selectionBarLogic.ts` – Pure texts and modes of the gallery selection bar, plus the typed contract between CreateTab and the bottom nav.
 - `useGallery.ts` – Paged device gallery with filter, sort, permission state and manual refresh.
 - `useGalleryDragSelect.ts` – Long press on a gallery tile, then drag over others without lifting the finger: every tile between the first and the current one is marked (or unmarked, when…
 - `useGalleryThumbs.ts` – Small tiles for the gallery grid: Android's own thumbnails, cached as files by the native side.
 - `useGalleryZoom.ts` – Gallery columns, changed with two fingers like in the system galleries: every photo glides from its place in the current grid to its place in the next, follo…
 - `useLiveScroll.ts` – Scroll offset of the gallery list, read on the UI thread straight from the native scroll view.
 - `useMonthBar.ts` – State of the month bar on the gallery's right edge: scroll position, list and content height.
+- `useSelectionBarReport.ts` – Pushes the selection to `report` whenever its kinds or busy flag change.
 - `useSlideshow.ts` – "Als Animation" in the gallery selection: photos in tap order become one animated sticker in the editor.
 - `zoomMorph.ts` – Math of the gallery pinch zoom: keeps the photo under the fingers in place when the columns change.
 
