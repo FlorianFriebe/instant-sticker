@@ -38,7 +38,7 @@ const action = (label: string, name: string) =>
 describe('AnimationOrderSheet', () => {
   it('shows headline, info, count and a numbered strip', async () => {
     await open(['a', 'b', 'c']);
-    expect(screen.getByText('Animation erstellen', { exact: true })).toBeTruthy();
+    expect(screen.getAllByText('Animation erstellen')).toHaveLength(2); // headline + primary
     expect(screen.getByText('Fotos in dieser Reihenfolge')).toBeTruthy();
     expect(screen.getByText('3 Fotos')).toBeTruthy();
     expect(screen.getByLabelText('Foto 1 von 3')).toBeTruthy();
