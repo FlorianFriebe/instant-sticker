@@ -3,6 +3,7 @@
  * to lock (hands free, then trash or stop), let go to keep it. Polls level and time for the bar.
  */
 import { useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import { recordGesture, type RecordPhase } from './recordMath';
@@ -34,8 +35,19 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
     setPhase(next);
   };
 
-  // Leaving the screen never keeps a half recording.
-  useEffect(() => () => { void WaStickerBridge.cancelSoundRecording().catch(() => {}); }, []);
+  // Leaving the screen or backgrounding the app never keeps a half recording or holds the mic.
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (state) => {
+      if (state === 'active' || phaseRef.current === 'idle') return;
+      set('idle');
+      setDrag({ dx: 0, dy: 0 });
+      void WaStickerBridge.cancelSoundRecording().catch(() => {});
+    });
+    return () => {
+      sub.remove();
+      void WaStickerBridge.cancelSoundRecording().catch(() => {});
+    };
+  }, []);
 
   const finish = async () => {
     if (phaseRef.current === 'idle') return;

@@ -11,6 +11,8 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnable
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.frieb.wasticker.bridge.MediaDropTarget
 import com.frieb.wasticker.bridge.WaStickerShareHolder
+import com.frieb.wasticker.media.SoundPreview
+import com.frieb.wasticker.media.SoundRecorder
 import com.frieb.wasticker.system.OrientationPolicy
 import expo.modules.ReactActivityDelegateWrapper
 
@@ -45,6 +47,13 @@ class MainActivity : ReactActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     WaStickerShareHolder.handleIncomingIntent(this, intent)
+  }
+
+  override fun onStop() {
+    super.onStop()
+    // Stop foreground audio preview and release the microphone whenever the app leaves the screen.
+    SoundPreview.stop()
+    SoundRecorder.cancel()
   }
 
   override fun getMainComponentName(): String = "main"

@@ -100,11 +100,14 @@ export function useAppBootstrap({
       }
     );
 
-    // Refresh packs, inbox & settings whenever returning from TikTok / WhatsApp!
+    // Refresh packs, inbox & settings whenever returning from TikTok / WhatsApp,
+    // and stop any playing sound preview as soon as the app leaves the foreground.
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
         refreshPacks();
         refreshInboxAndSettings();
+      } else {
+        WaStickerBridge.stopSoundPreview().catch(() => {});
       }
     });
 

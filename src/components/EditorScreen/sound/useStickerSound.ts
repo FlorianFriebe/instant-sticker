@@ -4,6 +4,7 @@
  * and the sound file that goes with the sticker when it is saved.
  */
 import { useEffect, useRef, useState } from 'react';
+import { useAppActive } from '../../../app/useAppActive';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions } from '../../../types';
@@ -191,9 +192,10 @@ export function useStickerSound(input: StickerSoundInput) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, chosen, initialKey, initialSound]);
 
+  const appActive = useAppActive();
   const keepExact = !chosen && initialSound !== undefined && initialSound !== null && key !== null && key === initialKey;
   const ready = keepExact ? initialSound ?? null : built && built.key === key ? built.uri : null;
-  const audible = input.playing && !muted && ready !== null;
+  const audible = appActive && input.playing && !muted && ready !== null;
   useEffect(() => {
     if (audible && ready) void WaStickerBridge.playSoundPreview(ready, true, 1).catch(() => {});
     else void WaStickerBridge.stopSoundPreview().catch(() => {});
