@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useVideoPlayer, VideoView } from 'expo-video';
+import { useAppActive } from '../app/useAppActive';
 import { Motion } from '../theme';
 import type { Playback } from '../types';
 
@@ -66,10 +67,13 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     }
   }, [player, speedMultiplier]);
 
-  // Pause (preview open), show a fixed time (scrub / parked), or play from the range.
+  const appActive = useAppActive();
+  const effectivePaused = paused || !appActive;
+
+  // Pause (preview open or app in background), show a fixed time (scrub / parked), or play from the range.
   useEffect(() => {
     try {
-      if (paused) {
+      if (effectivePaused) {
         player.pause();
         return;
       }
@@ -88,11 +92,11 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     } catch {
       // ignore transient seek before ready
     }
-  }, [player, paused, scrubMs, startMs, endMs]);
+  }, [player, effectivePaused, scrubMs, startMs, endMs]);
 
   // Keep playback inside the range and run it as loop, bounce or once.
   useEffect(() => {
-    if (paused || scrubMs !== null) return;
+    if (effectivePaused || scrubMs !== null) return;
     const startSec = startMs / 1000;
     const endSec = endMs / 1000;
     if (endSec <= startSec + 0.05) return;
@@ -187,7 +191,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         }
       }
     };
-  }, [player, startMs, endMs, paused, scrubMs, onProgressMs, playback, reverse, speedMultiplier]);
+  }, [player, startMs, endMs, effectivePaused, scrubMs, onProgressMs, playback, reverse, speedMultiplier]);
 
   return (
     <View

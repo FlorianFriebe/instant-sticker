@@ -25,6 +25,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `soundRejection.ts` – Recognises WhatsApp refusing a pack because of a sticker sound, and the dialog offered then.
 - `stickerSoundWarning.ts` – Warns once per installed WhatsApp version when sticker sounds are not supported yet.
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
+- `useAppActive.ts` – Tracks whether the app is in the foreground so previews and recordings pause when leaving the app.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Magnet state and refreshes when the app come…
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
 - `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…

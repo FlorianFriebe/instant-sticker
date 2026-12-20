@@ -1169,4 +1169,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Einstellungen nutzen den Platz besser und haben animierte Schiebeschalter.',
     ],
   },
+  {
+    id: 168,
+    date: '2026-12-20',
+    items: [
+      'Beim Verlassen der App stoppen Tonvorschau, Video und Aufnahme sofort.',
+    ],
+  },
 ];
