@@ -1143,4 +1143,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Beim Ändern der Systemschrift bleiben die Einstellungen geöffnet.'],
   },
+  {
+    id: 165,
+    date: '2026-12-20',
+    items: [
+      'Beim Zuschneiden erscheint das Raster beim Ziehen.',
+      'Pack-Karten zeigen Sticker-Vorschau, Anzahl und WhatsApp-Status.',
+      'Sticker-Töne lassen sich in der Großansicht abspielen und anhalten.',
+    ],
+  },
 ];

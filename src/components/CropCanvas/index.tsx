@@ -60,6 +60,7 @@ interface CropCanvasProps {
   cropEdges?: CropEdgeLines | null;
   /** Thirds grid inside the crop ("Hilfe → Raster"). */
   showGrid?: boolean;
+  showGridWhileDragging?: boolean;
   /** "Hilfe → Zoom" (#301): close to the crop, still editable. */
   zoomToCrop?: boolean;
   /** Drehen, Rundung, Kontur (#314): the crop frame stays put (no handles, edges or size pill). */
@@ -141,6 +142,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   onTapPoint,
   cropEdges,
   showGrid = true,
+  showGridWhileDragging = false,
   zoomToCrop = false,
   frameLocked = false,
   loupeFrameMs = 0,
@@ -293,7 +295,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             borderKind={borderKind}
             borderGapPx={borderGapPx}
             borderColor={borderColor}
-            showGrid={showGrid}
+            showGrid={showGrid || (showGridWhileDragging && dragging)}
           />
 
           {/* Handles only where the crop can be changed. */}

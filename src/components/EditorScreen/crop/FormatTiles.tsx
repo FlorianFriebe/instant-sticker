@@ -121,10 +121,14 @@ export function FormatTiles(p: FormatTilesProps) {
           <EditorButton
             key={key}
             role="switch"
-            accessibilityLabel={name}
+            accessibilityLabel={key === 'grid' ? 'Raster, lange drücken für Zuschnitt-Hilfe' : name}
             selected={p.help[key]}
             icon={(c) => <Glyph size={ICON + 3} color={c} weight="bold" />}
             onPress={() => p.help.toggle(key)}
+            onLongPress={key === 'grid' ? () => {
+              haptic('dragStart');
+              p.help.showTapHint();
+            } : undefined}
           />
         ))}
         <EditorButton label="Ecken" accessibilityLabel={`Ecken füllen: ${p.cornerFillName ?? 'Aus'}`}

@@ -7,7 +7,7 @@ import { RATIO_PILLS } from '../../components/EditorScreen/editorOptions';
 import { ThemeProvider } from '../../ThemeContext';
 
 const noop = () => {};
-const help = { magnet: false, grid: false, zoom: false, flash: null, hintSeen: true, toggle: noop, tapped: noop };
+const help = { magnet: false, grid: false, zoom: false, flash: null, hintSeen: true, toggle: noop, tapped: noop, showTapHint: noop };
 
 async function show(cornerFillName: string | null) {
   await render(
