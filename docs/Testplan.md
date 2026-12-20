@@ -137,3 +137,46 @@ mit der Release-Test-APK über `python .github/editor_recovery.py` wiederholen.
 Das Skript legt ein eigenes Testpack an. Den Editorstand sichert die App
 in kurzen Abständen und beim Wechsel in den Hintergrund. Bei einem
 abrupten Ende ist der letzte vollständig geschriebene Stand verfügbar.
+
+## Gerätetest zu #390 am 20.12.2026
+
+Samsung Galaxy S25 Ultra, Instant Sticker 2.1.261, WhatsApp 2.26.49.97.
+Das Display unterstützt 120 Hz. Die aktive Frequenz wurde während der
+Messung nicht festgeschrieben. ADB-Eingaben, jeweils eigener Messabschnitt
+mit Androids „dumpsys gfxinfo“ und zurückgesetzten Zählern.
+
+| Ablauf | Frames | Davon ruckelig | 95. Perzentil |
+| --- | ---: | ---: | ---: |
+| Dreimal zwischen Erstellen und Packs hin und zurück wischen | 525 | 8 (1,52 %) | 10 ms |
+| „Packs sortieren“ dreimal öffnen und mit Zurück schließen | 292 | 9 (3,08 %) | 8 ms |
+
+Der Kaltstart mit über 2.000 Medien ergab einmal 147 ms laut „am start -S -W“
+(TotalTime). Das misst weder das vollständige Laden der Galerie noch ein
+mögliches Aufblitzen. Die Tipps erkannten Samsung. Die Schaltflächen für
+Seitentaste und Routinen öffneten wie beschriftet die Android-Startseite
+der Einstellungen. Zurück führte jeweils wieder zur App.
+
+Separater Emulator-Test mit 2560 × 1600 Pixeln auf Basis von cbe50a8.
+Bei offenen Einstellungen die Systemschrift von 100 auf 130 Prozent ändern.
+Vor der Änderung erschien wieder „Erstellen“. Mit fontScale im Manifest
+blieben die Einstellungen offen. Danach die Schriftgröße zurücksetzen.
+
+Offen bleiben insbesondere die Prüfung mit echten Fingern, Haptik, TalkBack,
+Fensterwechsel, Rotation beim Laden, Medienexport und echte Samsung-Screenshots mit gerundeten Ecken.
+
+## WhatsApp-Test zu #365 am 20.12.2026
+
+Auf demselben Samsung das synthetische Pack „Tonprobe 365“ als Pack-Datei
+importiert. Es enthält drei statische WebP-Sticker, davon einer mit sechs
+Sekunden Ogg Opus und zwei ohne Ton. WhatsApp zeigte genau beim ersten
+Sticker „with sound“. Nach dem Hinzufügen meldete Instant Sticker
+„In WhatsApp aktuell“.
+
+Anschließend genau den Sticker mit Ton an den eigenen WhatsApp-Chat
+gesendet. Nach Antippen des Tonsymbols wechselte die Beschriftung von
+„Sticker-Ton aus“ zu „Sticker-Ton an“. Android meldete für WhatsApp eine
+aktive, ungedämpfte Audiospur mit 48 kHz und nach rund sechs Sekunden
+eine Wiederholung. Danach den Ton wieder ausgeschaltet. Der Tester bestätigte,
+dass der Sechs-Sekunden-Ton auf dem Samsung hörbar war. Die Tonspur war
+synthetisch erzeugt. Mikrofonaufnahme, Zehn-Sekunden-Fall und animierte
+Sticker bleiben offen.
