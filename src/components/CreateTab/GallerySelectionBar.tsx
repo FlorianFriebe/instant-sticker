@@ -90,7 +90,7 @@ export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state 
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexShrink: 1 },
   icon: {
     width: NAV_ITEM_HEIGHT,
     height: NAV_ITEM_HEIGHT,

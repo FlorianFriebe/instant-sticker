@@ -127,33 +127,33 @@ export const BottomNav: React.FC<BottomNavProps> = ({ active, onSelect, onResele
         importantForAccessibility={selecting ? 'no-hide-descendants' : 'auto'}
         accessibilityElementsHidden={selecting}
       >
-      <GestureDetector gesture={drag}>
-        <View style={[styles.pill, { backgroundColor: colors.nav, borderColor: colors.navBorder }]}>
-          <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
-          {TABS.map(({ id, label, Icon }) => {
-            const on = active === id;
-            const fg = on ? colors.accentOn : colors.navText;
-            return (
-              <PressableScale
-                key={id}
-                onLayout={selection.onItemLayout(id)}
-                onPress={() => {
-                  if (on) onReselect?.(id);
-                  else onSelect(id);
-                }}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: on }}
-                style={styles.item}
-              >
-                <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
-                <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
-                  {label}
-                </Text>
-              </PressableScale>
-            );
-          })}
-        </View>
-      </GestureDetector>
+        <GestureDetector gesture={drag}>
+          <View style={[styles.pill, { backgroundColor: colors.nav, borderColor: colors.navBorder }]}>
+            <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
+            {TABS.map(({ id, label, Icon }) => {
+              const on = active === id;
+              const fg = on ? colors.accentOn : colors.navText;
+              return (
+                <PressableScale
+                  key={id}
+                  onLayout={selection.onItemLayout(id)}
+                  onPress={() => {
+                    if (on) onReselect?.(id);
+                    else onSelect(id);
+                  }}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: on }}
+                  style={styles.item}
+                >
+                  <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
+                  <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
+                    {label}
+                  </Text>
+                </PressableScale>
+              );
+            })}
+          </View>
+        </GestureDetector>
       </Animated.View>
       <Animated.View
         style={[styles.selectionLayer, selectionFade]}
