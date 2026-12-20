@@ -13,7 +13,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { quickGlide } from './glide';
 
-export type IconSwapEffect = 'spin' | 'pop' | 'flip';
+type IconSwapEffect = 'spin' | 'pop' | 'flip';
 
 interface IconSwapProps {
   /** Changing this key triggers the transition from the previous icon to the new one. */

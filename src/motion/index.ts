@@ -12,6 +12,6 @@ export { SlidingPill } from './SlidingPill';
 export { useDragToSelect } from './useDragToSelect';
 export { loadHapticsSetting, useHapticsSetting } from './useHapticsSetting';
 export { useTabDirection } from './useTabDirection';
-export { IconSwap, type IconSwapEffect } from './IconSwap';
+export { IconSwap } from './IconSwap';
 export { AnimatedCount } from './AnimatedCount';
 export { SelectionCheck } from './SelectionCheck';
