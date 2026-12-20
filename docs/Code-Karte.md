@@ -64,6 +64,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/CreateTab/`
 
+- `AnimationOrderSheet.tsx` – "Animation erstellen" sheet: the picked photos as a numbered strip, reorderable, before the slideshow is built.
 - `CaptureInbox.tsx` – Card with the screenshots/recordings caught by "Sticker-Magnet" (up to 2 rows).
 - `EmptyState.tsx` – Centered illustration (sticker with the magnet) with title, text and one button.
 - `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
@@ -81,7 +82,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `NativeGalleryGrid.tsx` – Native Android gallery grid with persisted column count, RAM thumbnails, focal zoom and drag-select.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
+- `OrderThumb.tsx` – One numbered photo in the animation order strip: long press lifts it, drag sideways moves it, × removes it.
 - `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off.
+- `animationOrder.ts` – Pure id operations for the order of a photo animation: move, remove, drop target and the reorder actions.
 - `galleryColumnsStore.ts` – In-memory cache of persisted gallery column counts so cold start and remounts use the saved grid immediately.
 - `galleryDates.ts` – "Zeitraum" of the gallery: date chips, quick ranges and month choices with their date bounds.
 - `galleryLayout.ts` – Gallery grid constants: filters, page size, gaps, columns and tile size.
@@ -91,6 +94,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `index.tsx` – Memoised: App passes stable callbacks, so the tab redraws only when its own data changes.
 - `mediaLabel.ts` – What TalkBack reads for a gallery or inbox tile, e.g.
 - `selectionBarLogic.ts` – Pure texts and modes of the gallery selection bar, plus the typed contract between CreateTab and the bottom nav.
+- `useAnimationOrder.ts` – State of the "Animation erstellen" order sheet: open/close, reorder and remove on the selection, confirm.
 - `useGallery.ts` – Paged device gallery with filter, sort, permission state and manual refresh.
 - `useGalleryDragSelect.ts` – Long press on a gallery tile, then drag over others without lifting the finger: every tile between the first and the current one is marked (or unmarked, when…
 - `useGalleryThumbs.ts` – Small tiles for the gallery grid: Android's own thumbnails, cached as files by the native side.

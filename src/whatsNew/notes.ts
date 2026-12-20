@@ -1110,4 +1110,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       '„Animation“ erscheint direkt bei 2 bis 10 Fotos.',
     ],
   },
+  {
+    id: 159,
+    date: '2026-12-20',
+    items: [
+      'Animation: Vorher die Reihenfolge der Fotos prüfen',
+      'Fotos lassen sich durch langes Drücken und Ziehen umsortieren',
+    ],
+  },
 ];

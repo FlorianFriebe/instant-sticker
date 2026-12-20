@@ -11,6 +11,7 @@ import type { GalleryFilter, GalleryMediaItem, LoadedMedia } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { Toast } from '../ui';
 import { Text } from '../ui/Text';
+import { AnimationOrderSheet } from './AnimationOrderSheet';
 import { CaptureInbox } from './CaptureInbox';
 import { EmptyState } from './EmptyState';
 import { GalleryFilterBar } from './GalleryFilterBar';
@@ -22,6 +23,8 @@ import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { NoAccessCard } from './NoAccessCard';
 import { type DateChoice, sameChoice } from './galleryDates';
 import type { SelectionBarState } from './selectionBarLogic';
+import { orderByIds } from './animationOrder';
+import { useAnimationOrder } from './useAnimationOrder';
 import { useGallery } from './useGallery';
 import { useSelectionBarReport } from './useSelectionBarReport';
 import { useSlideshow } from './useSlideshow';
@@ -196,18 +199,26 @@ export const CreateTab = memo(function CreateTab({
     await openMediaItem(first);
   };
 
-  // The selection stays until the animation exists: a failure keeps it, so "Animation" can be tried again.
-  const makeSlideshow = async () => {
-    if (slideshow.making) return;
-    if (await slideshow.make(pickedItems.map((it) => it.uri))) clearPicked();
+  // Reordering or removing in the order sheet changes the selection itself, so "Zurück" keeps the chosen order.
+  const setPickedOrder = (ids: string[]) => {
+    if (useNative) setNativePicked((prev) => orderByIds(prev, ids));
+    else updateFallbackPicked(ids);
   };
+  // The selection stays until the animation exists: a failure keeps it, so "Animation" can be tried again.
+  const order = useAnimationOrder({
+    items: pickedItems,
+    setOrder: setPickedOrder,
+    make: slideshow.make,
+    busy: slideshow.making,
+    onDone: clearPicked,
+  });
 
   useSelectionBarReport({
     kinds: pickedItems.map((it) => it.kind),
     busy: slideshow.making,
     onCancel: clearPicked,
     onSingle: () => void makeFromPicked(),
-    onAnimation: () => void makeSlideshow(),
+    onAnimation: order.show,
     report: onSelectionBar,
   });
 
@@ -254,6 +265,15 @@ export const CreateTab = memo(function CreateTab({
           if (asc !== sortAsc) toggleSort();
         }}
         onClose={() => setFiltersOpen(false)}
+      />
+      <AnimationOrderSheet
+        visible={order.open}
+        items={pickedItems}
+        busy={slideshow.making}
+        onChangeOrder={order.changeOrder}
+        onRemove={order.remove}
+        onClose={order.close}
+        onConfirm={() => void order.confirm()}
       />
       <NewStickerSheet
         visible={newOpen}
