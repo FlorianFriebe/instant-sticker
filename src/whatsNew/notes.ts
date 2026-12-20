@@ -1092,4 +1092,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Filter in Galerie und Packs haben jetzt die kompakte Form aus dem Editor.'],
   },
+  {
+    id: 156,
+    date: '2026-12-20',
+    items: ['Die Einstellungsübersicht ist kompakter und ohne Scrollen bedienbar.'],
+  },
 ];

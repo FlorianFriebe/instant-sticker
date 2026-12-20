@@ -451,14 +451,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MagnetCard.tsx` – Big card at the top of the "Sticker-Magnet" page: on/off with one tap, orange while it listens.
 - `PacksSection.tsx` – Settings pages "Sichern und Wiederherstellen" (creator name, backup, restore) and "Speicherplatz" (used, empty the cache).
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
-- `QuickTiles.tsx` – Four big tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
-- `SettingsHome.tsx` – Start page of the settings (E1): four quick tiles, then three groups.
+- `QuickTiles.tsx` – Four quick tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
+- `SettingsHome.tsx` – Non-scrolling settings overview: quick tiles, compact navigation rows and explicit pages in very short windows.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the „An“/„Aus“ pill.
 - `ShortcutTips.tsx` – Manufacturer-specific shortcuts for opening the app or starting the Sticker-Magnet.
 - `exportQuality.ts` – Shared export quality choice stored with the app's editor settings.
-- `index.tsx` – "Einstellungen" (E1): a start page with quick tiles and three groups (`SettingsHome`); each row opens a short page of its own.
+- `index.tsx` – "Einstellungen" (E1): non-scrolling adaptive overview and separately scrollable detail pages.
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
-- `settingsSummary.ts` – Grey summaries on the settings start page ("An · Express aus · 3 Apps") and the order the "Aussehen" quick tile steps through.
+- `settingsSummary.ts` – Screen-reader summaries, appearance cycling and the adaptive settings overview layout.
 - `usePublisherName.ts` – Reloads when the settings open; [save] stores the cleaned-up name (empty = back to "Instant Sticker").
 - `useStorageUsage.ts` – "Speicherplatz": measures packs and cache when the settings open and empties the cache on request.
 
