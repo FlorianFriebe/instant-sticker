@@ -47,7 +47,9 @@ object StickerPackStore {
     val animated: Boolean,
     var imageDataVersion: Long,
     var addedToWhatsApp: Boolean,
-    val stickers: MutableList<StickerEntry>
+    val stickers: MutableList<StickerEntry>,
+    /** The user chose "Ohne Ton hinzufügen" after WhatsApp refused a sound: serve no sounds. */
+    var soundsMuted: Boolean = false,
   )
 
   data class AddedStickerOutcome(

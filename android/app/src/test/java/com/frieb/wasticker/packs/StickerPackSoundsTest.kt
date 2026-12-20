@@ -287,4 +287,57 @@ class StickerPackSoundsTest {
   fun soundNameBelongsToItsSticker() {
     assertEquals("st_1_2_s5.opus", soundFileNameFor("st_1_2.webp", "OPUS", 5L))
   }
+
+  @Test
+  fun mutedPackKeepsItsSoundsAndANewSoundLiftsTheMute() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(3.0))
+    val sound = entry(packId, added.entry.fileName).soundFile!!
+    val before = StickerPackStore.getPackById(context, packId)!!.imageDataVersion
+
+    assertTrue(StickerPackStore.setPackSoundsMuted(context, packId, true))
+    val muted = StickerPackStore.getPackById(context, packId)!!
+    assertTrue(muted.soundsMuted)
+    assertEquals(before + 1, muted.imageDataVersion)
+    assertEquals(sound, entry(packId, added.entry.fileName).soundFile)
+
+    // Muting twice changes nothing, so WhatsApp is not asked to reload again.
+    assertTrue(StickerPackStore.setPackSoundsMuted(context, packId, true))
+    assertEquals(before + 1, StickerPackStore.getPackById(context, packId)!!.imageDataVersion)
+
+    Thread.sleep(2)
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(2.0))
+    assertFalse(StickerPackStore.getPackById(context, packId)!!.soundsMuted)
+    assertFalse(StickerPackStore.setPackSoundsMuted(context, "missing", true))
+  }
+
+  @Test
+  fun indexKeepsTheMuteAndOldPacksAreNotMuted() {
+    val pack =
+      StickerPackStore.PackRecord("p", "P", "x", "tray.png", false, 1L, false, mutableListOf(), soundsMuted = true)
+    val text = PackIndexJson.serialize(listOf(pack))
+    assertTrue(PackIndexJson.parse(text).single().soundsMuted)
+    assertFalse(PackIndexJson.serialize(listOf(pack.copy(soundsMuted = false))).contains("soundsMuted"))
+    val old = """{"packs":[{"identifier":"p","name":"P","stickers":[]}]}"""
+    assertFalse(PackIndexJson.parse(old).single().soundsMuted)
+  }
+
+  @Test
+  fun soundReportListsEverySoundWithItsVerdict() {
+    val added = addSticker()
+    val packId = added.pack.identifier
+    StickerPackStore.setStickerSound(context, packId, added.entry.fileName, sounds.opus(3.0))
+    val dir = StickerPackStore.packDir(context, packId)
+    val pack = StickerPackStore.getPackById(context, packId)!!
+    val name = pack.stickers.first { it.soundFile != null }.soundFile!!
+
+    val report = soundReport(dir, pack, "sticker sound rejected")
+    val lines = report.lines()
+    assertEquals("WhatsApp validation_error: sticker sound rejected", lines[0])
+    assertTrue(lines[1], lines[1].startsWith("$name: opus, ") && lines[1].contains(" ok "))
+
+    File(dir, name).delete()
+    assertTrue(soundReport(dir, pack, "x").lines()[1].endsWith("Fehlt"))
+  }
 }

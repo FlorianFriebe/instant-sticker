@@ -59,6 +59,11 @@ export const packsBridge = {
     return requireNative().activatePackInWhatsApp(packIdentifier);
   },
 
+  /** "Ohne Ton hinzufügen": WhatsApp gets this pack without sounds; the stickers keep them in the app. */
+  async setPackSoundsMuted(packIdentifier: string, muted: boolean): Promise<boolean> {
+    return requireNative().setPackSoundsMuted(packIdentifier, muted);
+  },
+
   /** "Reihenfolge": the pack's stickers in this order (placeholders stay last). */
   async reorderStickers(packIdentifier: string, fileNames: string[]): Promise<StickerPackInfo[]> {
     return requireNative().reorderStickers(packIdentifier, fileNames);

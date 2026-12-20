@@ -190,6 +190,7 @@ export interface NativeWaStickerModuleType {
   setStickerEmojis(packIdentifier: string, fileName: string, emojis: string[]): Promise<StickerPackInfo[]>;
   deletePack(packIdentifier: string): Promise<StickerPackInfo[]>;
   activatePackInWhatsApp(packIdentifier: string): Promise<boolean>;
+  setPackSoundsMuted(packIdentifier: string, muted: boolean): Promise<boolean>;
   deleteSticker(packIdentifier: string, fileName: string): Promise<StickerPackInfo[]>;
   getTrash(): Promise<TrashItem[]>;
   restoreFromTrash(id: string): Promise<StickerPackInfo[]>;

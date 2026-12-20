@@ -46,6 +46,7 @@ internal object PackIndexJson {
           imageDataVersion = obj.optLong("imageDataVersion", 1L),
           addedToWhatsApp = obj.optBoolean("addedToWhatsApp", false),
           stickers = stickers,
+          soundsMuted = obj.optBoolean("soundsMuted", false),
         ),
       )
     }
@@ -80,6 +81,7 @@ internal object PackIndexJson {
           put("animated", p.animated)
           put("imageDataVersion", p.imageDataVersion)
           put("addedToWhatsApp", p.addedToWhatsApp)
+          if (p.soundsMuted) put("soundsMuted", true)
           put("stickers", stArr)
         },
       )

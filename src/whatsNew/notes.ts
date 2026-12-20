@@ -1133,4 +1133,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Die Füllanzeige der Packs zeigt die Zahl wieder ganz, auch bei großer Schrift.'],
   },
+  {
+    id: 163,
+    date: '2026-12-20',
+    items: ['Lehnt WhatsApp einen Ton ab, kannst du das Pack ohne Ton hinzufügen.'],
+  },
 ];

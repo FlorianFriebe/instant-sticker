@@ -159,7 +159,7 @@ class StickerContentProvider : ContentProvider() {
       } else {
         null
       }
-      val soundsAllowed = StickerSoundRules.soundsAllowedFor(caller, version)
+      val soundsAllowed = StickerSoundRules.soundsAllowedFor(caller, version) && !pack.soundsMuted
       for (s in pack.stickers) {
         cursor.addRow(
           arrayOf<Any>(
