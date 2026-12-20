@@ -217,8 +217,8 @@ export const GridLayout = {
   edgeInset: Space.md,
   /** Corner radius for <= 3 columns (dp). */
   radius: Radii.md,
-  /** Corner radius for 4 columns (dp). */
-  radiusMedium: Radii.control,
+  /** Corner radius for 4 columns (dp; mirrored in GalleryLayoutMath.kt). */
+  radiusMedium: 10,
   /** Corner radius for >= 5 columns (dp). */
   radiusDense: Radii.sm,
 } as const;
