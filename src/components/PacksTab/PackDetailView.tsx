@@ -491,7 +491,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: BOTTOM_NAV_SPACE + ACTION_BAR_SPACE + Space.md,
+    top: Space.xl + Space.lg,
+    alignItems: 'center',
   },
   content: {
     paddingHorizontal: GridLayout.edgeInset,

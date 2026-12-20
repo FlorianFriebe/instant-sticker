@@ -27,8 +27,8 @@ export const Radii = {
   card: 24,
   /** Top corners of bottom sheets. */
   sheet: 28,
-  /** Every editor control: choice buttons, drop buttons, compact rulers, element chips. */
-  control: 10,
+  /** Every editor control and filter chip: concentric inside 24-dp cards. */
+  control: 12,
   /** Colour squares of `ColorPanel`. */
   swatch: 6,
   pill: 999,

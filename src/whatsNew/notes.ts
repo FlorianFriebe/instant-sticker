@@ -1207,4 +1207,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Im geöffneten Pack läuft die Scrollbar exakt auf Höhe der Sticker.',
     ],
   },
+  {
+    id: 173,
+    date: '2026-12-20',
+    items: [
+      'Hinweise beim Aktualisieren erscheinen als moderne Status-Pille oben.',
+      'Einheitliche konzentrische Eckenrundungen in der gesamten App.',
+    ],
+  },
 ];

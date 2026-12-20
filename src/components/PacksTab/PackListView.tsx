@@ -388,7 +388,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
       ) : null}
 
       {(toastMsg ?? packShare.message) && (
-        <View style={styles.toast} pointerEvents="none">
+        <View style={styles.topToast} pointerEvents="none">
           <Toast message={toastMsg ?? packShare.message ?? ''} />
         </View>
       )}
@@ -507,5 +507,12 @@ const styles = StyleSheet.create({
     left: Space.lg,
     right: Space.lg,
     bottom: BOTTOM_NAV_SPACE + Space.sm,
+  },
+  topToast: {
+    position: 'absolute',
+    left: Space.lg,
+    right: Space.lg,
+    top: PACKS_HEADER_HEIGHT + Space.sm,
+    alignItems: 'center',
   },
 });
