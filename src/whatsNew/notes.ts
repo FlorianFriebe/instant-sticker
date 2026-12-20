@@ -1147,6 +1147,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 165,
     date: '2026-12-20',
     items: [
+      'Beim Zuschneiden erscheint das Raster beim Ziehen.',
+      'Pack-Karten zeigen Sticker-Vorschau, Anzahl und WhatsApp-Status.',
+      'Sticker-Töne lassen sich in der Großansicht abspielen und anhalten.',
+    ],
+  },
+  {
+    id: 166,
+    date: '2026-12-20',
+    items: [
       'Suche, Filter und Sortierung öffnen sich über denselben Knopf.',
       'In der Galerie kannst du nach Dateinamen suchen.',
     ],

@@ -110,7 +110,8 @@ describe('Packs tab', () => {
       await fireEvent.press(await screen.findByLabelText('Pack Katzen öffnen'));
       expect(await screen.findAllByLabelText('Sticker mit Ton')).toHaveLength(1);
       await fireEvent.press(screen.getByLabelText('Sticker mit Ton'));
-      expect(await screen.findByText('Ton abspielen')).toBeTruthy();
+      expect(await screen.findByRole('button', { name: 'Ton abspielen' })).toBeTruthy();
+      expect(screen.getByRole('progressbar', { name: 'Wiedergabefortschritt' }).props.accessibilityValue?.text).toBe('0,0 s von 2,0 s');
       expect(screen.getByLabelText('Ton')).toBeTruthy();
       expect(sound).toHaveBeenCalledWith('a', 'a_0.webp');
     } finally {
@@ -122,6 +123,8 @@ describe('Packs tab', () => {
     await renderTab([pack('a', 'Katzen', 5), pack('b', 'Memes', 12)]);
     expect(await screen.findByText('Katzen')).toBeTruthy();
     expect(screen.getByText('Memes')).toBeTruthy();
+    expect(screen.getByText('5 von 30 Stickern')).toBeTruthy();
+    expect(screen.getByText('12 von 30 Stickern')).toBeTruthy();
   });
 
   it('keeps the Pack-Liste / Alle Sticker switch full width in the grid layout (#285)', async () => {
