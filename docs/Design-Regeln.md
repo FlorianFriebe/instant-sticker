@@ -318,3 +318,8 @@ Jeder Vorschlag für ein Design-Board startet vom **echten Stand der App**, nich
 4. Board-Reihe: Ist · A · B · C · D, dazu eine Handy-Ansicht zum Durchwischen.
 
 Ablauf und Befehle: [`tools/design-ref/README.md`](../tools/design-ref/README.md).
+
+### Einstellungen: Übersicht ohne Scrollen
+
+- Schnellzugriffe zuerst, darunter eine kompakte Karte mit den sechs Einstellungszielen und eine einzelne Zeile „Schneller zum Sticker“. Statuswerte bleiben auf der Detailseite und in den Accessibility-Labels.
+- `SettingsHome` misst die Fläche unter dem Header; auf breiten Fenstern werden die Ziele zweispaltig angeordnet. Nur bei nicht ausreichend hoher Fläche werden explizite Seiten mit Vor-/Zurück-Schaltflächen verwendet. Keine ScrollView für die Übersicht, keine reduzierten Schriftgrößen und keine Touchziele unter 48 dp. Lange Detailseiten bleiben scrollbar.

@@ -1,14 +1,12 @@
 /** Manufacturer-specific shortcuts for opening the app or starting the Sticker-Magnet. */
 import { useEffect, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { Lightning } from '../../icons';
 import { WaStickerBridge } from '../../native/waSticker';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { SegmentedTabs, EditorButton } from '../ui';
 import { Text } from '../ui/Text';
 import { SettingsSection } from './SettingsSection';
-import { PressableScale } from '../../motion';
 
 interface Tip {
   title: string;
@@ -68,23 +66,6 @@ function openSettings(action: string) {
   void Linking.sendIntent(action).catch(() => Linking.sendIntent('android.settings.SETTINGS')).catch(() => undefined);
 }
 
-export function ShortcutTipCard({ onOpen }: { onOpen: () => void }) {
-  const { colors } = useTheme();
-  const name = useManufacturer();
-  const tip = TIPS[name]?.[0] ?? UNIVERSAL[0]!;
-  return (
-    <PressableScale onPress={onOpen} accessibilityRole="button" style={[styles.card, { backgroundColor: colors.card }]}>
-      <View style={styles.row}>
-        <Lightning size={20} color={colors.accent} weight="fill" />
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Profi-Tipp für dein {name}</Text>
-        <Text style={[styles.title, { color: colors.accent }]}>Alle</Text>
-      </View>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{tip.title}</Text>
-      <Text style={[styles.body, { color: colors.textSecondary }]}>{tip.steps[0]}</Text>
-    </PressableScale>
-  );
-}
-
 function TipSection({ name, tips }: { name: string; tips: Tip[] }) {
   const { colors } = useTheme();
   return (
@@ -124,7 +105,6 @@ export function ShortcutTips() {
 
 const styles = StyleSheet.create({
   card: { padding: Space.md, gap: Space.sm, borderRadius: Radii.lg },
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
   title: { fontFamily: Fonts.semibold, fontSize: FontSize.md, flexShrink: 1 },
   body: { fontFamily: Fonts.regular, fontSize: FontSize.body },
 });

@@ -1,7 +1,7 @@
 /**
- * Grey summaries on the settings start page ("An · Express aus · 3 Apps") and the order the
- * "Aussehen" quick tile steps through.
+ * Screen-reader summaries, appearance cycling and the adaptive settings overview layout.
  */
+import { MAX_FONT_SCALE, Space } from '../../theme';
 import type { AppearanceMode } from '../../types';
 import type { CornerChoice } from '../EditorScreen/crop/cornerPresets';
 import type { FangRules } from '../FangRules/fangRules';
@@ -30,4 +30,51 @@ export function nextAppearance(mode: AppearanceMode): AppearanceMode {
 
 export function appearanceWord(mode: AppearanceMode): string {
   return APPEARANCE_WORD[mode];
+}
+
+/** A row in the non-scrolling overview: an index into either the quick tiles or the category list. */
+export type SettingsHomeUnit = { kind: 'quick' | 'category' | 'tip'; start: number; count: number; height: number };
+export interface SettingsHomeLayout {
+  quickColumns: number;
+  categoryColumns: number;
+  pages: SettingsHomeUnit[][];
+}
+
+/** Plan for the measured area below the header, never reducing font or touch-target sizes. */
+export function settingsHomeLayout(width: number, height: number, fontScale: number): SettingsHomeLayout {
+  const scale = Math.max(1, Math.min(MAX_FONT_SCALE, fontScale));
+  const quickColumns = width >= 340 * scale ? 4 : width >= 146 ? 2 : 1;
+  const categoryColumns = width >= 520 ? 2 : 1;
+  const quickHeight = scale > 1.15 ? 68 : 60;
+  const categoryHeight = width / categoryColumns < 220 ? 72 : scale > 1.15 ? 54 : 48;
+  const gap = Space.sm;
+  const pagerHeight = 48;
+  const units: SettingsHomeUnit[] = [];
+  for (let start = 0; start < 4; start += quickColumns) {
+    units.push({ kind: 'quick', start, count: Math.min(quickColumns, 4 - start), height: quickHeight });
+  }
+  for (let start = 0; start < 6; start += categoryColumns) {
+    units.push({ kind: 'category', start, count: Math.min(categoryColumns, 6 - start), height: categoryHeight });
+  }
+  units.push({ kind: 'tip', start: 6, count: 1, height: categoryHeight });
+  const between = (previous: SettingsHomeUnit | undefined, next: SettingsHomeUnit) =>
+    previous && (previous.kind !== 'category' || next.kind !== 'category') ? gap : 0;
+  const total = units.reduce((sum, unit, index) => sum + unit.height + between(units[index - 1], unit), 0);
+  if (total <= height) return { quickColumns, categoryColumns, pages: [units] };
+  // Explicit page buttons keep every destination reachable in unusually short windows.
+  const budget = Math.max(0, height - pagerHeight - gap);
+  const pages: SettingsHomeUnit[][] = [];
+  let current: SettingsHomeUnit[] = [];
+  let used = 0;
+  for (const unit of units) {
+    if (current.length && used + between(current[current.length - 1], unit) + unit.height > budget) {
+      pages.push(current);
+      current = [];
+      used = 0;
+    }
+    used += between(current[current.length - 1], unit) + unit.height;
+    current.push(unit);
+  }
+  if (current.length) pages.push(current);
+  return { quickColumns, categoryColumns, pages };
 }

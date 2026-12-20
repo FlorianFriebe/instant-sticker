@@ -1,7 +1,5 @@
 /**
- * "Einstellungen" (E1): a start page with quick tiles and three groups (`SettingsHome`); each row
- * opens a short page of its own. The sections are components in this folder; this screen only
- * switches between them.
+ * "Einstellungen" (E1): non-scrolling adaptive overview and separately scrollable detail pages.
  */
 import React, { useState } from 'react';
 import { Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
@@ -146,7 +144,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   return (
     <PageModal visible={visible} onRequestClose={back}>
       <SafeAreaProvider>
-        <SafeAreaView edges={['bottom']} style={[styles.root, { backgroundColor: colors.bg }]}>
+        <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.root, { backgroundColor: colors.bg }]}>
           <View style={styles.header}>
             <GlassButton
               icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
@@ -160,9 +158,13 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </View>
 
           <TabContent tabKey={page ?? 'home'} direction={page ? 1 : -1} style={styles.fill}>
-            <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-              {body(page)}
-            </ScrollView>
+            {page === null ? (
+              <View style={styles.home}>{body(page)}</View>
+            ) : (
+              <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+                {body(page)}
+              </ScrollView>
+            )}
           </TabContent>
         </SafeAreaView>
       </SafeAreaProvider>
@@ -210,6 +212,12 @@ const styles = StyleSheet.create({
     fontFamily: Fonts.bold,
     fontSize: FontSize.headline,
     letterSpacing: -0.5,
+  },
+  home: {
+    ...contentColumn,
+    flex: 1,
+    paddingHorizontal: Space.lg,
+    paddingBottom: Space.sm,
   },
   content: {
     ...contentColumn,

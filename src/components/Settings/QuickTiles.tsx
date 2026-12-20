@@ -1,5 +1,5 @@
 /**
- * Four big tiles at the top of the settings, like Android's quick settings: Sticker-Magnet,
+ * Four quick tiles at the top of the settings, like Android's quick settings: Sticker-Magnet,
  * Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync. On = orange.
  */
 import React from 'react';
@@ -13,7 +13,6 @@ import { Text } from '../ui/Text';
 import { appearanceWord, nextAppearance } from './settingsSummary';
 
 const ICON = 20;
-const TILE_HEIGHT = 60;
 
 interface QuickTilesProps {
   magnetOn: boolean;
@@ -21,6 +20,9 @@ interface QuickTilesProps {
   syncOn: boolean;
   /** Off: opens the Drive page (connecting needs Google's dialog); on: switches off. */
   onSync: () => void;
+  start: number;
+  count: number;
+  height: number;
 }
 
 interface TileProps {
@@ -30,9 +32,10 @@ interface TileProps {
   onPress: () => void;
   /** A tile with three states (Aussehen) is never orange. */
   role?: 'switch' | 'button';
+  height: number;
 }
 
-function Tile({ label, on, icon, onPress, role = 'switch' }: TileProps) {
+function Tile({ label, on, icon, onPress, height, role = 'switch' }: TileProps) {
   const { colors } = useTheme();
   const fg = on ? Brand.white : colors.textPrimary;
   return (
@@ -41,23 +44,22 @@ function Tile({ label, on, icon, onPress, role = 'switch' }: TileProps) {
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={role === 'switch' ? { checked: on } : undefined}
-      style={[styles.tile, { backgroundColor: on ? colors.accent : colors.card }]}
+      style={[styles.tile, { height, backgroundColor: on ? colors.accent : colors.card }]}
     >
       {icon(fg)}
-      <Text numberOfLines={1} style={[styles.label, { color: fg }]}>
+      <Text style={[styles.label, { color: fg }]}>
         {label}
       </Text>
     </PressableScale>
   );
 }
 
-export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync }: QuickTilesProps) {
+export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync, start, count, height }: QuickTilesProps) {
   const { mode, setMode } = useTheme();
   const [hapticsOn, setHapticsOn] = useHapticsSetting();
   const ModeIcon = mode === 'dark' ? Moon : mode === 'light' ? Sun : CircleHalf;
-  return (
-    <View style={styles.row}>
-      <Tile
+  const tiles = [
+      <Tile key="magnet" height={height}
         label={magnetOn ? 'Magnet an' : 'Magnet aus'}
         on={magnetOn}
         icon={(c) => <StickerFangIcon size={ICON} color={c} variant={magnetOn ? 'filled' : 'outline'} />}
@@ -65,29 +67,29 @@ export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync }: QuickTi
           toggleHaptic(!magnetOn);
           onToggleMagnet();
         }}
-      />
-      <Tile
+      />,
+      <Tile key="appearance" height={height}
         label={appearanceWord(mode)}
         on={false}
         role="button"
         icon={(c) => <ModeIcon size={ICON} color={c} weight="bold" />}
         onPress={() => setMode(nextAppearance(mode))}
-      />
-      <Tile
-        label="Vibration"
+      />,
+      <Tile key="vibration" height={height}
+        label={hapticsOn ? 'Vibration an' : 'Vibration aus'}
         on={hapticsOn}
         icon={(c) => <Vibrate size={ICON} color={c} weight="bold" />}
         // The vibration switch plays its own feedback (only when it turns on).
         onPress={() => setHapticsOn(!hapticsOn)}
-      />
-      <Tile
+      />,
+      <Tile key="sync" height={height}
         label={syncOn ? 'Sync an' : 'Sync aus'}
         on={syncOn}
         icon={(c) => <CloudCheck size={ICON} color={c} weight="bold" />}
         onPress={onSync}
-      />
-    </View>
-  );
+      />,
+  ];
+  return <View style={styles.row}>{tiles.slice(start, start + count)}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -95,11 +97,11 @@ const styles = StyleSheet.create({
   tile: {
     flex: 1,
     minWidth: 0,
-    height: TILE_HEIGHT,
     borderRadius: Radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
     gap: Space.xxs,
+    paddingHorizontal: Space.xs,
   },
-  label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
+  label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs, textAlign: 'center' },
 });

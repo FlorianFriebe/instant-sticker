@@ -2,6 +2,7 @@
 import { describe, expect, it, jest } from '@jest/globals';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { settingsHomeLayout } from '../../components/Settings/settingsSummary';
 import { SettingsModal } from '../../components/Settings';
 import { ThemeProvider } from '../../ThemeContext';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -53,11 +54,10 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }, con
 }
 
 describe('SettingsModal', () => {
-  it('starts with quick tiles and three groups', async () => {
+  it('starts with quick tiles and compact destinations without group headings', async () => {
     await setup();
-    const order = ['STICKER ERSTELLEN', 'PACKS UND SICHERUNG', 'APP'];
-    const labels = screen.getAllByText(/^[A-ZÄÖÜ -]+$/).map((n) => n.props.children as string);
-    expect(labels.filter((l) => order.includes(l))).toEqual(order);
+    expect(screen.queryByText('STICKER ERSTELLEN')).toBeNull();
+    expect(screen.getByTestId('settings-home-viewport')).toBeTruthy();
     for (const row of ['Sticker-Magnet', 'Mein Stil', 'Editor', 'Packs und Sicherung', 'Hilfe und Info']) {
       expect(screen.getAllByText(row).length).toBeGreaterThan(0);
     }
@@ -68,7 +68,7 @@ describe('SettingsModal', () => {
     const manufacturer = jest.spyOn(WaStickerBridge, 'getManufacturer').mockResolvedValue('samsung');
     try {
       await setup();
-      await fireEvent.press(await screen.findByText('Profi-Tipp für dein Samsung'));
+      await fireEvent.press(screen.getByText('Schneller zum Sticker'));
       expect(screen.getByText('Seitentaste 2× drücken')).toBeTruthy();
       await fireEvent.press(screen.getByText('Andere'));
       expect(screen.getAllByText('Schnelles Tippen')).toHaveLength(2);
@@ -91,7 +91,7 @@ describe('SettingsModal', () => {
     expect(screen.getByText('Speicherplatz')).toBeTruthy();
     expect(screen.getByText('Mit Google Drive verbinden')).toBeTruthy();
     await fireEvent.press(screen.getByLabelText('Zurück zu den Einstellungen'));
-    expect(screen.getByText('STICKER ERSTELLEN')).toBeTruthy();
+    expect(screen.getByText('Sticker-Magnet')).toBeTruthy();
     expect(onClose).not.toHaveBeenCalled();
   });
 
@@ -142,5 +142,30 @@ describe('SettingsModal', () => {
     await fireEvent.press(screen.getByText('Mit Google Drive verbinden'));
     expect(connect).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Nur im WLAN')).toBeTruthy();
+  });
+});
+
+describe('settings home layout', () => {
+  it.each([[358, 650, 1], [288, 565, 1], [608, 300, 1], [608, 850, 1.3], [358, 650, 1.3]])(
+    'fits all eleven actions in the regular %ix%i viewport at scale %f',
+    (width, height, scale) => {
+      const layout = settingsHomeLayout(width, height, scale);
+      expect(layout.pages).toHaveLength(1);
+      expect(layout.pages.flat().reduce((sum, unit) => sum + unit.count, 0)).toBe(11);
+    },
+  );
+
+  it('paginates a short split-screen without dropping or duplicating a destination', () => {
+    const { pages } = settingsHomeLayout(240, 200, 1.3);
+    expect(pages.length).toBeGreaterThan(1);
+    const units = pages.flat();
+    for (const [kind, count] of [['quick', 4], ['category', 6], ['tip', 1]] as const) {
+      expect(units.filter((unit) => unit.kind === kind).flatMap((unit) =>
+        Array.from({ length: unit.count }, (_, i) => unit.start + i),
+      )).toEqual(Array.from({ length: count }, (_, i) => kind === 'tip' ? 6 + i : i));
+    }
+    for (const page of pages) {
+      expect(page.reduce((height, unit) => height + unit.height, 0) + page.slice(1).filter((unit, i) => unit.kind !== 'category' || page[i]?.kind !== 'category').length * 8 + 56).toBeLessThanOrEqual(200);
+    }
   });
 });
