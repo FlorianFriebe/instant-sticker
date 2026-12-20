@@ -37,7 +37,7 @@ export const AllStickersBar: React.FC<AllStickersBarProps> = ({
       icon: <Heart size={ICON} color={Brand.white} weight={allFavorite ? 'fill' : 'regular'} />,
       onPress: onFavorite,
     },
-    { key: 'copy', label: 'Kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
+    { key: 'copy', label: 'In Pack kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
     { key: 'done', label: 'Fertig', icon: <X size={ICON} color={Brand.white} />, onPress: onDone },
   ];
   const inner = actions.map((a) => (
