@@ -1215,4 +1215,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Einheitliche konzentrische Eckenrundungen in der gesamten App.',
     ],
   },
+  {
+    id: 174,
+    date: '2026-12-20',
+    items: [
+      'Status-Hinweise blenden ruhig ohne Nachfedern in App-Farben ein.',
+      'Die seitliche Scrollbar reagiert beim Ziehen direkt und flüssig.',
+      'Einstellungen sind klarer in Gruppen mit Icon-Badges gegliedert.',
+    ],
+  },
 ];

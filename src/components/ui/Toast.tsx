@@ -1,22 +1,24 @@
-/** Modern floating top status pill with status icon (confirmations, refresh feedback, short notices). */
+/** Floating top status pill with accent icon badge (confirmations, refresh feedback, short notices). */
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, { Easing, FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { CheckCircle, Info } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Elevation, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { Text } from './Text';
 
 interface ToastProps {
   message: string;
-  /** Visual tone: 'success' (green check, default) or 'info' (accent info badge). */
+  /** Visual tone: 'success' (accent check, default) or 'info' (accent info badge). */
   tone?: 'success' | 'info';
   /** Optional action on the right, e.g. "Rückgängig". */
   actionLabel?: string;
   onAction?: () => void;
 }
 
-const ENTER = FadeInUp.springify().damping(18).stiffness(220);
-const EXIT = FadeOutUp.duration(180);
+const [X1, Y1, X2, Y2] = Motion.glide.bezier;
+const EASE = Easing.bezier(X1, Y1, X2, Y2);
+const ENTER = FadeInUp.duration(Motion.fadeMs).easing(EASE);
+const EXIT = FadeOutUp.duration(140).easing(EASE);
 
 export function Toast({ message, tone = 'success', actionLabel, onAction }: ToastProps) {
   const { colors } = useTheme();
@@ -25,27 +27,22 @@ export function Toast({ message, tone = 'success', actionLabel, onAction }: Toas
     <Animated.View
       entering={ENTER}
       exiting={EXIT}
-      style={[styles.pill, { backgroundColor: colors.nav, borderColor: colors.navBorder }]}
+      style={[styles.pill, { backgroundColor: colors.card, borderColor: colors.line }]}
       accessibilityLiveRegion="polite"
     >
-      <View
-        style={[
-          styles.iconBadge,
-          { backgroundColor: isInfo ? colors.accentSurface : colors.successSurface },
-        ]}
-      >
+      <View style={[styles.iconBadge, { backgroundColor: colors.accentSurface }]}>
         {isInfo ? (
           <Info size={16} color={colors.accent} weight="fill" />
         ) : (
-          <CheckCircle size={16} color={colors.success} weight="fill" />
+          <CheckCircle size={16} color={colors.accent} weight="fill" />
         )}
       </View>
-      <Text numberOfLines={2} style={[styles.message, { color: Brand.white }]}>
+      <Text numberOfLines={2} style={[styles.message, { color: colors.textPrimary }]}>
         {message}
       </Text>
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8}>
-          <Text style={[styles.action, { color: colors.accent }]}>{actionLabel}</Text>
+          <Text style={[styles.action, { color: colors.accentText }]}>{actionLabel}</Text>
         </Pressable>
       ) : null}
     </Animated.View>
@@ -66,7 +63,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm + 2,
     boxShadow: Elevation.navPill,
-    elevation: 10,
+    elevation: 6,
   },
   iconBadge: {
     width: 26,

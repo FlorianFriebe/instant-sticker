@@ -15,6 +15,7 @@ export function scrubFraction(scrollY: number, maxScroll: number): number {
 
 /** Scroll offset for a finger at `y` on a track `trackHeight` tall, with a thumb `thumb` tall. */
 export function scrubOffset(y: number, trackHeight: number, thumb: number, maxScroll: number): number {
+  'worklet';
   const room = trackHeight - thumb;
   if (room <= 0 || maxScroll <= 0) return 0;
   const f = Math.min(1, Math.max(0, (y - thumb / 2) / room));

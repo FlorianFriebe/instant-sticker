@@ -5,7 +5,7 @@ import { WaStickerBridge } from '../../native/waSticker';
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject, StickerPackInfo } from '../../types';
 import { effectivePackMode, formatsFor, gallerySavedText, packModeAfterDest, subjectFiles } from './shareLogic';
 
-const TOAST_MS = 2200;
+const TOAST_MS = 1600;
 
 /**
  * State and native calls of the one share sheet (sticker, selection, pack).

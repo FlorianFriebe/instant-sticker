@@ -54,7 +54,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs.
 - `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce or once (holds the last frame, then starts again so it can be watched again), f…
-- `SettingsRow.tsx` – One row in a settings card: icon tile, title + subtitle, control on the right.
+- `SettingsRow.tsx` – One row in a settings card: icon badge, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
 - `WhatsNewDialog.tsx` – "Neu in Version …": a short bullet list, shown once after an update.
@@ -463,7 +463,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PacksSection.tsx` – Settings pages "Sichern und Wiederherstellen" (creator name, backup, restore) and "Speicherplatz" (used, empty the cache).
 - `PublisherNameRow.tsx` – "Dein Name": text field for the creator name WhatsApp shows under every pack.
 - `QuickTiles.tsx` – Four quick tiles at the top of the settings, like Android's quick settings: Sticker-Magnet, Aussehen (System → Hell → Dunkel), Vibration and Google-Drive-Sync.
-- `SettingsHome.tsx` – Non-scrolling settings overview: quick tiles, compact navigation rows and explicit pages in very short windows.
+- `SettingsHome.tsx` – Non-scrolling settings overview: quick tiles, grouped navigation cards and explicit pages in very short windows.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the animated on/off switch.
 - `ShortcutTips.tsx` – Manufacturer-specific shortcuts for opening the app or starting the Sticker-Magnet.
 - `exportQuality.ts` – Shared export quality choice stored with the app's editor settings.
@@ -508,7 +508,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerFangIcon.tsx` – Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
-- `Toast.tsx` – Modern floating top status pill with status icon (confirmations, refresh feedback, short notices).
+- `Toast.tsx` – Floating top status pill with accent icon badge (confirmations, refresh feedback, short notices).
 - `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, name and current value, two cards per …
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
 - `appDialog.ts` – App-wide dialogs in the app's own design, called like Alert.alert (shown by DialogHost).

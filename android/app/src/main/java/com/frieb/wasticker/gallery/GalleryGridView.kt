@@ -135,15 +135,17 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       }
     }
 
+  private var lastScrubRow = -1
+  private var lastScrubIndex = -1
+  private var lastScrubOffset = Int.MIN_VALUE
+  private var lastScrubLabel = ""
+
   private val scrubber =
-    GalleryMonthScrubberView(context) { fraction ->
-      val count = adapter.currentItems().size
-      if (count <= 0) return@GalleryMonthScrubberView ""
-      val targetIndex = GalleryLayoutMath.indexForFraction(fraction, count, columns)
-      gridLayoutManager.scrollToPositionWithOffset(targetIndex, 0)
-      val item = adapter.itemAt(targetIndex)
-      if (item != null) GalleryLayoutMath.monthLabel(item.dateAddedSec, nowYear) else ""
-    }.apply {
+    GalleryMonthScrubberView(
+      context = context,
+      onScrubFraction = ::handleScrubFraction,
+      onScrubStateChange = ::handleScrubStateChange,
+    ).apply {
       layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
     }
 
@@ -277,7 +279,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
           dx: Int,
           dy: Int,
         ) {
-          updateScrubber()
+          if (!scrubber.isDragging()) {
+            updateScrubber()
+          }
           maybeLoadNextPage()
         }
       },
@@ -727,6 +731,58 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     swipeRefresh.setColorSchemeColors(theme.accent)
     swipeRefresh.setProgressBackgroundColorSchemeColor(theme.card)
     scrubber.applyTheme(theme)
+  }
+
+  private fun handleScrubStateChange(active: Boolean) {
+    if (active) {
+      recyclerView.stopScroll()
+      swipeRefresh.isEnabled = false
+      lastScrubRow = -1
+      lastScrubIndex = -1
+      lastScrubOffset = Int.MIN_VALUE
+      lastScrubLabel = ""
+      fireHaptic(HapticFeedbackConstants.CLOCK_TICK)
+    } else {
+      swipeRefresh.isEnabled = selectedIds.isEmpty() && !pinching
+      maybeLoadNextPage()
+    }
+  }
+
+  private fun handleScrubFraction(fraction: Float): String {
+    val count = adapter.currentItems().size
+    if (count <= 0) return ""
+    val clamped = fraction.coerceIn(0f, 1f)
+    val cols = max(1, columns)
+    val totalRows = (count + cols - 1) / cols
+    val pitch = max(1, currentTileSizePx() + gapPx)
+    val viewportHeight = recyclerView.height
+    val contentHeight = recyclerView.paddingTop + totalRows * pitch - gapPx + recyclerView.paddingBottom
+    val maxScrollPx = (contentHeight - viewportHeight).coerceAtLeast(0)
+    val targetScrollY = (clamped * maxScrollPx).roundToInt()
+    val targetRow = (targetScrollY / pitch).coerceIn(0, (totalRows - 1).coerceAtLeast(0))
+    val targetIndex = (targetRow * cols).coerceIn(0, count - 1)
+    val rowOffset = -(targetScrollY - targetRow * pitch)
+
+    val currentScrollY = recyclerView.computeVerticalScrollOffset()
+    val delta = targetScrollY - currentScrollY
+    if (viewportHeight > 0 && abs(delta) <= viewportHeight * 2) {
+      if (delta != 0) {
+        recyclerView.scrollBy(0, delta)
+      }
+      lastScrubIndex = targetIndex
+      lastScrubOffset = rowOffset
+    } else if (targetIndex != lastScrubIndex || rowOffset != lastScrubOffset) {
+      lastScrubIndex = targetIndex
+      lastScrubOffset = rowOffset
+      gridLayoutManager.scrollToPositionWithOffset(targetIndex, rowOffset)
+    }
+
+    if (targetRow != lastScrubRow) {
+      lastScrubRow = targetRow
+      val item = adapter.itemAt(targetIndex)
+      lastScrubLabel = if (item != null) GalleryLayoutMath.monthLabel(item.dateAddedSec, nowYear) else ""
+    }
+    return lastScrubLabel
   }
 
   private fun updateScrubber() {

@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.TextView
+import kotlin.math.abs
 
 /**
  * Slim handle on the right edge that follows scroll position natively and lets the user drag
@@ -18,6 +19,7 @@ import android.widget.TextView
 class GalleryMonthScrubberView(
   context: Context,
   private val onScrubFraction: (Float) -> String,
+  private val onScrubStateChange: ((Boolean) -> Unit)? = null,
 ) : FrameLayout(context) {
   private val dp = context.resources.displayMetrics.density
   private val thumbWidth = (24 * dp).toInt()
@@ -53,6 +55,8 @@ class GalleryMonthScrubberView(
   private var bottomInsetPx = 0
   private var fraction = 0f
   private var enabledForList = false
+  private var grabOffsetY = 0f
+  private var lastLabel = ""
 
   private val hideRunnable =
     Runnable {
@@ -125,6 +129,9 @@ class GalleryMonthScrubberView(
         removeCallbacks(hideRunnable)
         animate().cancel()
         alpha = 1f
+        val thumbCenterY = trackTop() + (trackBottom() - trackTop()).coerceAtLeast(1f) * fraction + thumbHeight / 2f
+        grabOffsetY = if (abs(event.y - thumbCenterY) <= thumbHeight) event.y - thumbCenterY else 0f
+        onScrubStateChange?.invoke(true)
         applyDragY(event.y)
         return true
       }
@@ -136,8 +143,13 @@ class GalleryMonthScrubberView(
       MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
         if (!dragging) return false
         dragging = false
+        grabOffsetY = 0f
+        lastLabel = ""
         parent?.requestDisallowInterceptTouchEvent(false)
-        labelView.visibility = GONE
+        if (labelView.visibility != GONE) {
+          labelView.visibility = GONE
+        }
+        onScrubStateChange?.invoke(false)
         scheduleHide()
         return true
       }
@@ -165,21 +177,28 @@ class GalleryMonthScrubberView(
     val y = top + range * fraction
     thumbContainer.translationY = y
     thumbContainer.translationX = -(6f * dp)
-    labelView.translationY = y + (thumbHeight - labelView.height) / 2f
+    val labelHeight = if (labelView.height > 0) labelView.height else (28 * dp).toInt()
+    labelView.translationY = y + (thumbHeight - labelHeight) / 2f
   }
 
   private fun applyDragY(touchY: Float) {
     val top = trackTop()
     val range = (trackBottom() - top).coerceAtLeast(1f)
-    fraction = ((touchY - thumbHeight / 2f - top) / range).coerceIn(0f, 1f)
+    fraction = ((touchY - grabOffsetY - thumbHeight / 2f - top) / range).coerceIn(0f, 1f)
+    positionViews()
     val label = onScrubFraction(fraction)
     if (label.isNotEmpty()) {
-      labelView.text = label
-      labelView.visibility = VISIBLE
-    } else {
+      if (label != lastLabel) {
+        lastLabel = label
+        labelView.text = label
+      }
+      if (labelView.visibility != VISIBLE) {
+        labelView.visibility = VISIBLE
+      }
+    } else if (labelView.visibility != GONE) {
+      lastLabel = ""
       labelView.visibility = GONE
     }
-    positionViews()
   }
 
   private fun revealTemporarily() {
