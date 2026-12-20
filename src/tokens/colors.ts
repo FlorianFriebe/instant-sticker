@@ -28,6 +28,8 @@ export interface ThemeColors {
   handle: string;
   accent: string;
   accentPressed: string;
+  /** High-contrast accent for text on light/card surfaces while surfaces keep Brand.orange. */
+  accentText: string;
   /** Text and icons on top of `accent`. */
   accentOn: string;
   /** Orange header behind the main view (dark mode uses a neutral surface). */
@@ -96,11 +98,12 @@ export const LightColors: ThemeColors = {
   segmentShadow: '0px 1px 3px rgba(0, 0, 0, 0.12)',
   segmentDeep: '#D9D9D9',
   textPrimary: Brand.anthracite,
-  textSecondary: '#7A7A7A',
-  line: Brand.grey,
-  handle: '#D4D4D4',
+  textSecondary: '#5C5C5C',
+  line: '#DFDFDF',
+  handle: '#B8B8B8',
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
+  accentText: '#C84200',
   accentOn: Brand.white,
   header: Brand.orange,
   headerText: Brand.white,
@@ -108,10 +111,10 @@ export const LightColors: ThemeColors = {
   glassBorder: 'rgba(255, 255, 255, 0.9)',
   glassOnAccent: 'rgba(255, 255, 255, 0.18)',
   glassOnAccentBorder: 'rgba(255, 255, 255, 0.45)',
-  success: '#178A3E',
+  success: '#117332',
   successSurface: '#E3F6E8',
-  warning: '#E0A100',
-  danger: '#D93025',
+  warning: '#9A6700',
+  danger: '#C5221F',
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   backdrop: 'rgba(0, 0, 0, 0.45)',
@@ -146,10 +149,11 @@ export const DarkColors: ThemeColors = {
   segmentDeep: '#3B3B3B',
   textPrimary: '#F2F2F2',
   textSecondary: '#9A9A9A',
-  line: '#333333',
-  handle: '#4A4A4A',
+  line: '#3A3A3A',
+  handle: '#666666',
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
+  accentText: Brand.orange,
   accentOn: Brand.white,
   header: '#222222',
   headerText: '#F2F2F2',
@@ -160,7 +164,7 @@ export const DarkColors: ThemeColors = {
   success: '#4ADE80',
   successSurface: 'rgba(74, 222, 128, 0.14)',
   warning: '#F5B83D',
-  danger: '#EF4444',
+  danger: '#F87171',
   inverse: '#F2F2F2',
   inverseText: '#141414',
   backdrop: 'rgba(0, 0, 0, 0.6)',
@@ -199,14 +203,14 @@ export const Colors = {
 
   textPrimary: DarkColors.textPrimary,
   textSecondary: DarkColors.textSecondary,
-  textMuted: '#6E6E6E',
+  textMuted: '#8C8C8C',
 
   accent: Brand.orange,
   accentSurface: 'rgba(255, 97, 23, 0.14)',
   accentBorder: 'rgba(255, 97, 23, 0.42)',
   accentOn: Brand.white,
 
-  danger: '#EF4444',
+  danger: '#F87171',
   dangerSurface: 'rgba(239, 68, 68, 0.14)',
   dangerBorder: 'rgba(239, 68, 68, 0.4)',
 

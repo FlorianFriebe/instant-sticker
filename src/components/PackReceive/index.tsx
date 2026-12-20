@@ -52,7 +52,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
                   <Image key={uri} source={{ uri }} style={styles.coverImg} />
                 ))}
               </View>
-              <Text style={[styles.badge, { color: colors.accent }]}>Geteiltes Pack</Text>
+              <Text style={[styles.badge, { color: colors.accentText }]}>Geteiltes Pack</Text>
               <Text style={[styles.title, { color: colors.textPrimary }]}>{pack.name}</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
                 {pack.stickerCount} Sticker · {pack.animated ? 'animiert' : 'statisch'} · {formatMb(pack.totalBytes)} MB

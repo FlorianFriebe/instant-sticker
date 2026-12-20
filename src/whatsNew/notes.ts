@@ -1192,4 +1192,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Schnellkacheln in den Einstellungen zeigen wieder große Icons mit Farbwechsel.',
     ],
   },
+  {
+    id: 171,
+    date: '2026-12-20',
+    items: [
+      'Bessere Kontraste für Texte, Hinweise und Trennlinien in Hell und Dunkel.',
+    ],
+  },
 ];

@@ -152,7 +152,7 @@ export function SoundRow({ sound, animated, onOpenExtras }: SoundRowProps) {
       <Pressable style={[styles.bar, { backgroundColor: colors.inverse }]} accessibilityRole="button"
         onPress={() => { setUndo(null); void sound.choose('recording', undo.uri); }}>
         <Text style={[styles.hint, { color: colors.inverseText }]}>Gelöscht · </Text>
-        <Text style={[styles.undo, { color: colors.accent }]}>Rückgängig</Text>
+        <Text style={[styles.undo, { color: colors.accentText }]}>Rückgängig</Text>
       </Pressable>
     );
   } else if (sound.source === 'recording') {
