@@ -22,6 +22,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `driveSyncLogic.ts` – Google-Drive-Sync without React: when packs changed, and the texts under the switch.
 - `editorDraft.ts` – Serializes native editor checkpoint operations and validates the stored envelope.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
+- `soundRejection.ts` – Recognises WhatsApp refusing a pack because of a sticker sound, and the dialog offered then.
 - `stickerSoundWarning.ts` – Warns once per installed WhatsApp version when sticker sounds are not supported yet.
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Magnet state and refreshes when the app come…

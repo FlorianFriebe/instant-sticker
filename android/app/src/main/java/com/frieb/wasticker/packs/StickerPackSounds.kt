@@ -52,6 +52,8 @@ fun StickerPackStore.setStickerSound(
       }
     try {
       pack.stickers[idx] = entry.copy(soundFile = written?.name)
+      // A new sound is a fresh attempt: WhatsApp gets the pack's sounds again.
+      if (written != null) pack.soundsMuted = false
       pack.imageDataVersion += 1L
       savePacks(context, packs)
     } catch (e: Throwable) {
@@ -62,6 +64,52 @@ fun StickerPackStore.setStickerSound(
     notifyProviderChanged(context, pack.identifier)
     return@synchronized packs
   }
+
+/**
+ * Serves [packId] to WhatsApp without sounds ([muted]) or with them again. The stickers keep their
+ * sounds in the app; imageDataVersion goes up so WhatsApp reloads the pack. False if the pack is missing.
+ */
+fun StickerPackStore.setPackSoundsMuted(
+  context: Context,
+  packId: String,
+  muted: Boolean,
+): Boolean =
+  synchronized(this) {
+    val packs = loadPacks(context)
+    val pack = packs.firstOrNull { it.identifier == packId } ?: return@synchronized false
+    if (pack.soundsMuted == muted) return@synchronized true
+    pack.soundsMuted = muted
+    pack.imageDataVersion += 1L
+    savePacks(context, packs)
+    notifyProviderChanged(context, pack.identifier)
+    true
+  }
+
+/**
+ * One log line per sound of [pack] (name, format, size, length or reason), written to the crash log
+ * together with WhatsApp's [validationError] so a refused pack can be diagnosed from the report.
+ */
+internal fun soundReport(
+  dir: File,
+  pack: PackRecord,
+  validationError: String,
+): String {
+  val lines =
+    pack.stickers.mapNotNull { s ->
+      val name = s.soundFile ?: return@mapNotNull null
+      val file = File(dir, name)
+      val result =
+        if (file.isFile) StickerSoundRules.check(name, file.readBytes()) else StickerSoundRules.Check.Bad("Fehlt")
+      val verdict =
+        when (result) {
+          is StickerSoundRules.Check.Ok -> "ok ${result.durationMs} ms"
+          is StickerSoundRules.Check.Bad -> result.reason
+        }
+      "$name: ${file.extension}, ${file.length()} B, $verdict"
+    }
+  val muted = if (pack.soundsMuted) " (ohne Ton)" else ""
+  return (listOf("WhatsApp validation_error: $validationError$muted") + lines).joinToString("\n")
+}
 
 /**
  * The sound name WhatsApp gets for [soundFile] in [dir]: the name when the file exists and passes

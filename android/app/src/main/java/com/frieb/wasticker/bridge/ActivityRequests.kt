@@ -20,6 +20,8 @@ import com.frieb.wasticker.media.SharedBatch
 import com.frieb.wasticker.packs.StickerAacRepair
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppSoundUpdate
+import com.frieb.wasticker.packs.soundReport
+import com.frieb.wasticker.system.CrashLog
 import java.util.concurrent.ExecutorService
 
 /**
@@ -227,6 +229,17 @@ internal class ActivityRequests(
     }
   }
 
+  /** Writes WhatsApp's refusal and every sound of the pack to the log (off the UI thread). */
+  private fun logValidationError(packId: String, validationError: String) {
+    worker.execute {
+      runCatching {
+        val pack = StickerPackStore.getPackById(reactContext, packId) ?: return@runCatching
+        val dir = StickerPackStore.packDir(reactContext, packId)
+        CrashLog.record(reactContext, "sounds", soundReport(dir, pack, validationError), null, markUnseen = false)
+      }
+    }
+  }
+
   private fun launchWhatsAppEnablePack(packId: String, packName: String): Boolean {
     val act = reactContext.currentActivity ?: return false
     return try {
@@ -324,6 +337,7 @@ internal class ActivityRequests(
         prom?.resolve(true)
       } else {
         val validationError = data?.getStringExtra("validation_error")
+        if (validationError != null && packId != null) logValidationError(packId, validationError)
         if (validationError != null && prom != null) {
           prom.reject("WA_VALIDATION_ERR", validationError)
         } else {

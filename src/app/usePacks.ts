@@ -5,7 +5,8 @@ import { WaStickerBridge } from '../native/waSticker';
 import type { StickerPackInfo } from '../types';
 import { warnAboutStickerSound } from './stickerSoundWarning';
 import { markPackSynced } from './waSynced';
-import { showError } from '../components/ui/appDialog';
+import { showDialog, showError } from '../components/ui/appDialog';
+import { isSoundRejection, soundRejectionDialog } from './soundRejection';
 
 /** True when two pack lists hold exactly the same data (a reload that found no change). */
 export function samePacks(a: readonly StickerPackInfo[], b: readonly StickerPackInfo[]): boolean {
@@ -72,6 +73,17 @@ export function usePacks() {
       }
       return added;
     } catch (err: unknown) {
+      if (isSoundRejection(err)) {
+        // One refused sound blocks the whole pack: offer to add it without sounds and retry.
+        showDialog(
+          soundRejectionDialog(() => {
+            void WaStickerBridge.setPackSoundsMuted(packId, true)
+              .then(() => activatePack(packId))
+              .catch((e: unknown) => showError('WhatsApp', e));
+          }),
+        );
+        return false;
+      }
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {
         setWhatsAppMissing(true);
       } else {

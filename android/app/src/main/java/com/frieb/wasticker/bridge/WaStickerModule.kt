@@ -34,6 +34,7 @@ import com.frieb.wasticker.packs.StickerSoundWarning
 import com.frieb.wasticker.packs.WhatsAppSoundUpdate
 import com.frieb.wasticker.packs.deleteSticker
 import com.frieb.wasticker.packs.reorderStickers
+import com.frieb.wasticker.packs.setPackSoundsMuted
 import com.frieb.wasticker.packs.setStickerEmojis
 import com.frieb.wasticker.render.CornerFillPreview
 import com.frieb.wasticker.render.ExportCancel
@@ -564,6 +565,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   @ReactMethod
   fun activatePackInWhatsApp(packIdentifier: String, promise: Promise) =
     requests.activatePackInWhatsApp(packIdentifier, promise)
+
+  /** Serves the pack to WhatsApp without sounds (true) or with them again (false). */
+  @ReactMethod
+  fun setPackSoundsMuted(packIdentifier: String, muted: Boolean, promise: Promise) =
+    async(promise, "SOUND_MUTE_ERR") { StickerPackStore.setPackSoundsMuted(reactContext, packIdentifier, muted) }
 
   /** The staged received pack, `{ error }` if the last file was invalid, or null. */
   @ReactMethod
