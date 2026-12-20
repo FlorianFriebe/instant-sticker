@@ -4,8 +4,9 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { CircleHalf, CloudCheck, Moon, Sun, Vibrate } from '../../icons';
-import { PressableScale, toggleHaptic, useHapticsSetting } from '../../motion';
+import { IconSwap, PressableScale, quickGlide, toggleHaptic, useHapticsSetting } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
@@ -29,6 +30,7 @@ interface TileProps {
   label: string;
   displayLabel?: string;
   on: boolean;
+  iconKey?: string | number | boolean;
   icon: (color: string) => React.ReactNode;
   onPress: () => void;
   /** A tile with three states (Aussehen) is never orange. */
@@ -36,8 +38,17 @@ interface TileProps {
   height: number;
 }
 
-function Tile({ label, displayLabel = label, on, icon, onPress, height, role = 'switch' }: TileProps) {
+function Tile({ label, displayLabel = label, on, iconKey = on, icon, onPress, height, role = 'switch' }: TileProps) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const active = useSharedValue(on ? 1 : 0);
+  React.useEffect(() => {
+    const target = on ? 1 : 0;
+    active.set(reduceMotion ? target : quickGlide(target));
+  }, [active, on, reduceMotion]);
+  const bgStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(active.get(), [0, 1], [colors.card, colors.accent]),
+  }));
   const fg = on ? Brand.white : colors.textPrimary;
   return (
     <PressableScale
@@ -46,9 +57,11 @@ function Tile({ label, displayLabel = label, on, icon, onPress, height, role = '
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={role === 'switch' ? { checked: on } : undefined}
-      style={[styles.tile, { height, backgroundColor: on ? colors.accent : colors.card }]}
+      style={[styles.tile, { height }, bgStyle]}
     >
-      {icon(fg)}
+      <IconSwap iconKey={iconKey} effect={role === 'button' ? 'spin' : 'pop'}>
+        {icon(fg)}
+      </IconSwap>
       <Text numberOfLines={1} style={[styles.label, { color: fg }]}>
         {displayLabel}
       </Text>
@@ -78,6 +91,7 @@ export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync, start, co
       height={height}
       label={appearanceWord(mode)}
       on={false}
+      iconKey={mode}
       role="button"
       icon={(c) => <ModeIcon size={ICON} color={c} weight="bold" />}
       onPress={() => setMode(nextAppearance(mode))}

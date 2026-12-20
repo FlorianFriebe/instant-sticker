@@ -11,7 +11,7 @@ import Animated, {
   withSequence,
   withTiming,
 } from 'react-native-reanimated';
-import { haptic, PressableScale, glide } from '../../motion';
+import { glide, haptic, IconSwap, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { ContentLayout, Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
@@ -87,13 +87,13 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
         <Animated.View pointerEvents="none" style={[styles.wave, { borderColor: colors.accent }, waveStyle]} />
         <Animated.View style={[styles.badge, badgeStyle]}>
           {/* U3: the icon turns away and the new state turns in. */}
-          <Animated.View key={running ? 'on' : 'off'} entering={iconSwapIn}>
+          <IconSwap iconKey={running ? 'on' : 'off'} effect="spin">
             <StickerFangIcon
               size={22}
               color={running ? colors.accentOn : colors.headerText}
               variant={running ? 'filled' : 'outline'}
             />
-          </Animated.View>
+          </IconSwap>
         </Animated.View>
       </View>
 
@@ -108,18 +108,6 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
     </PressableScale>
   );
 };
-
-/** Entering animation of a swapped icon (U3): turns in from a quarter turn, from half size. */
-function iconSwapIn() {
-  'worklet';
-  return {
-    initialValues: { opacity: 0, transform: [{ rotate: '-90deg' }, { scale: 0.5 }] },
-    animations: {
-      opacity: glide(1),
-      transform: [{ rotate: glide('0deg') }, { scale: glide(1) }],
-    },
-  };
-}
 
 const styles = StyleSheet.create({
   wave: {

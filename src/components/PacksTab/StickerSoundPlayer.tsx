@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState, StyleSheet, View } from 'react-native';
 import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
 import { Pause, Play } from '../../icons';
-import { PressableScale } from '../../motion';
+import { IconSwap, PressableScale } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import { Control, Fonts, FontSize, Radii, Space } from '../../theme';
 import { useTheme } from '../../ThemeContext';
@@ -68,7 +68,9 @@ function Player({ sound }: { sound: { uri: string; durationMs: number } }) {
         accessibilityLabel={label}
         style={[styles.play, { backgroundColor: colors.controlOn }]}
       >
-        <Icon size={18} color={colors.controlOnText} weight="fill" />
+        <IconSwap iconKey={status.playing ? 'pause' : 'play'} effect="spin">
+          <Icon size={18} color={colors.controlOnText} weight="fill" />
+        </IconSwap>
       </PressableScale>
       <View style={styles.readout}>
         <Text style={[styles.label, { color: colors.textPrimary }]}>{label}</Text>

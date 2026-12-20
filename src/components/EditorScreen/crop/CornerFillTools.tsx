@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { CaretLeft, Check, PaintBucket } from '../../../icons';
+import { IconSwap } from '../../../motion';
 import { Control, Fonts, FontSize, Radii, Space, ToolGrid } from '../../../theme';
 import { useTheme } from '../../../ThemeContext';
 import type { CornerFill, CornerFillMode } from '../../../types';
@@ -82,34 +83,40 @@ export function CornerFillTools({ value, onChange, onDone, edgeColor, recentColo
               onChange={(depthPct) => change({ depthPct })} format={(v) => `${v} %`} accessibilityLabel="Tiefe in die Mitte" />
           </Dimmed>
         </ToolRow>
-        {showColorRow ? (
-          <ToolRow label="Farbe" grid>
-            <View style={styles.colorRow}>
-              <View style={styles.fill}>
-                <ColorPanel id="cornerFill" value={value.edgeColor ? null : value.color}
-                  slots={5} size={Control.swatch} recent={recentColors} onRemember={onRememberColor}
-                  edge={{ hex: edgeColor, selected: value.edgeColor, onPress: () => change({ edgeColor: true }) }}
-                  onSelect={(color) => { if (color) change({ color, edgeColor: false }); }} />
-              </View>
-              <EditorButton accessibilityLabel="Ecken und Seiten wählen" style={styles.flipBtn}
-                onPress={() => setPickingAreaForColor(true)}
-                icon={(ic) => <CornerIcon size={ICON} color={ic} />} />
+        <ToolRow label={showColorRow ? 'Farbe' : 'Bereich'} grid={showColorRow}>
+          {showColorRow ? (
+            <View style={styles.fill}>
+              <ColorPanel id="cornerFill" value={value.edgeColor ? null : value.color}
+                slots={5} size={Control.swatch} recent={recentColors} onRemember={onRememberColor}
+                edge={{ hex: edgeColor, selected: value.edgeColor, onPress: () => change({ edgeColor: true }) }}
+                onSelect={(color) => { if (color) change({ color, edgeColor: false }); }} />
             </View>
-          </ToolRow>
-        ) : (
-          <ToolRow label="Bereich">
-            {CORNERS.map(({ label, bit: i }) => <EditorButton key={label} accessibilityLabel={label} role="switch" style={styles.corner}
-              selected={Boolean(value.corners & (1 << i))} onPress={() => change({ corners: value.corners ^ (1 << i) })}
-              icon={(ic) => <View style={{ transform: [{ rotate: `${i * 90}deg` }] }}><CornerIcon size={ICON} color={ic} /></View>} />)}
-            <EditorButton label="Seiten" role="switch" accessibilityLabel="Leere Seiten mitfüllen" style={colorMode ? styles.sidesCompact : styles.sides}
-              selected={value.sides} onPress={() => change({ sides: !value.sides })} />
-            {colorMode && (
-              <EditorButton accessibilityLabel="Farbe wählen" style={styles.flipBtn}
-                onPress={() => setPickingAreaForColor(false)}
-                icon={() => <View style={[styles.colorDot, { backgroundColor: activeHex, borderColor: colors.line }]} />} />
-            )}
-          </ToolRow>
-        )}
+          ) : (
+            <>
+              {CORNERS.map(({ label, bit: i }) => <EditorButton key={label} accessibilityLabel={label} role="switch" style={styles.corner}
+                selected={Boolean(value.corners & (1 << i))} onPress={() => change({ corners: value.corners ^ (1 << i) })}
+                icon={(ic) => <View style={{ transform: [{ rotate: `${i * 90}deg` }] }}><CornerIcon size={ICON} color={ic} /></View>} />)}
+              <EditorButton label="Seiten" role="switch" accessibilityLabel="Leere Seiten mitfüllen" style={colorMode ? styles.sidesCompact : styles.sides}
+                selected={value.sides} onPress={() => change({ sides: !value.sides })} />
+            </>
+          )}
+          {colorMode && (
+            <EditorButton
+              accessibilityLabel={showColorRow ? 'Ecken und Seiten wählen' : 'Farbe wählen'}
+              style={styles.flipBtn}
+              onPress={() => setPickingAreaForColor(showColorRow)}
+              icon={(ic) => (
+                <IconSwap iconKey={showColorRow ? 'area' : 'color'} effect="spin">
+                  {showColorRow ? (
+                    <CornerIcon size={ICON} color={ic} />
+                  ) : (
+                    <View style={[styles.colorDot, { backgroundColor: activeHex, borderColor: colors.line }]} />
+                  )}
+                </IconSwap>
+              )}
+            />
+          )}
+        </ToolRow>
     </ToolRows>
   );
   return (
@@ -141,7 +148,6 @@ const styles = StyleSheet.create({
   body: { flex: 1 },
   fill: { flex: 1 },
   dim: { opacity: 0.4 },
-  colorRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Control.gap },
   flipBtn: { width: Control.height },
   colorDot: { width: Space.lg, height: Space.lg, borderRadius: Radii.swatch, borderWidth: 1 },
   /** Bereich: four corners at 2 of 12 columns each, "Seiten" the other 4. */

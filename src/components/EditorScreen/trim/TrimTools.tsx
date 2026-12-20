@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { Text } from '../../ui/Text';
 import { ArrowLeft, ArrowRight, ArrowsClockwise, ArrowsLeftRight, ArrowLineRight, FilmStrip, Gauge, Pause, Play, SpeakerHigh, SpeakerSlash, Star } from '../../../icons';
-import { haptic, quickGlide } from '../../../motion';
+import { haptic, IconSwap, quickGlide } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Space, TrimLayout } from '../../../theme';
 import type { Playback } from '../../../types';
@@ -99,15 +99,26 @@ export function TrimTools(p: TrimToolsProps) {
             <EditorButton grow={false} style={styles.sideButton}
               accessibilityLabel={parked === null ? 'Pause' : 'Abspielen'}
               onPress={() => p.onPark(parked === null ? Math.max(p.trimStartMs, Math.min(p.playheadMs, p.trimEndMs)) : null)}
-              icon={(c) => parked === null ? <Pause size={16} color={c} weight="fill" /> : <Play size={16} color={c} weight="fill" />}
+              icon={(c) => (
+                <IconSwap iconKey={parked === null ? 'pause' : 'play'} effect="spin">
+                  {parked === null ? <Pause size={16} color={c} weight="fill" /> : <Play size={16} color={c} weight="fill" />}
+                </IconSwap>
+              )}
             />
             {showSoundTrack ? (
               <EditorButton grow={false} style={styles.sideButton} disabled={!soundOn}
                 accessibilityLabel={sound.muted ? 'Ton in der Vorschau an' : 'Ton in der Vorschau aus'}
                 onPress={sound.toggleMuted}
-                icon={(c) => sound.muted || !soundOn
-                  ? <SpeakerSlash size={16} color={c} weight="bold" />
-                  : <SpeakerHigh size={16} color={colors.accent} weight="bold" />}
+                icon={(c) => {
+                  const muted = sound.muted || !soundOn;
+                  return (
+                    <IconSwap iconKey={muted ? 'muted' : 'unmuted'} effect="spin">
+                      {muted
+                        ? <SpeakerSlash size={16} color={c} weight="bold" />
+                        : <SpeakerHigh size={16} color={colors.accent} weight="bold" />}
+                    </IconSwap>
+                  );
+                }}
               />
             ) : null}
           </View>
@@ -188,11 +199,15 @@ export function TrimTools(p: TrimToolsProps) {
         {extrasOpen ? null : <View style={styles.buttons}>
           <EditorButton square accessibilityLabel={`Ablauf: ${playbackLabel}`} selected={p.playback !== 'once'}
             states={{ count: 3, index: PLAYBACK_OPTIONS.findIndex((o) => o.value === p.playback) }}
-            icon={(c) => <PlaybackGlyph size={ICON} color={c} weight="bold" />}
+            icon={(c) => <IconSwap iconKey={p.playback} effect="spin"><PlaybackGlyph size={ICON} color={c} weight="bold" /></IconSwap>}
             onPress={() => p.onSelectPlayback(NEXT_PLAYBACK[p.playback])} />
           <EditorButton square role="switch" accessibilityLabel={p.reverse ? 'Rückwärts' : 'Vorwärts'}
             states={{ count: 2, index: p.reverse ? 1 : 0 }}
-            icon={(c) => p.reverse ? <ArrowLeft size={ICON} color={c} weight="bold" /> : <ArrowRight size={ICON} color={c} weight="bold" />}
+            icon={(c) => (
+              <IconSwap iconKey={p.reverse ? 'reverse' : 'forward'} effect="flip">
+                {p.reverse ? <ArrowLeft size={ICON} color={c} weight="bold" /> : <ArrowRight size={ICON} color={c} weight="bold" />}
+              </IconSwap>
+            )}
             onPress={() => p.onSelectReverse(!p.reverse)} />
           <View style={[styles.divider, { backgroundColor: colors.line }]} />
           <SoundRow sound={sound} animated onOpenExtras={() => setExtras(true)} />

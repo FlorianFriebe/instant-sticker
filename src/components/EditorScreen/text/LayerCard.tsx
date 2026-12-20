@@ -9,7 +9,7 @@ import {
   AlignTopSimple, Angle, ArrowClockwise, CaretLeft, CaretRight, Check, Copy, Eye, EyeSlash, FlipHorizontal,
   FlipVertical, Gauge, Scribble, Circle, Square, LinkSimple, LinkSimpleBreak, Lock, LockOpen, StackMinus, StackPlus, Trash, type Icon,
 } from '../../../icons';
-import { haptic } from '../../../motion';
+import { haptic, IconSwap } from '../../../motion';
 import { useBackLayer } from '../../../navigation/useBackLayer';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, LayerLayout, MemeFonts, Radii } from '../../../theme';
@@ -70,10 +70,13 @@ export function LayerCard(props: LayerCardProps) {
   const cell = (span: number) => ({ width: cellWidth(width, span, gap) });
   const callbacks = { onBegin: props.onBegin, onEnd: props.onEnd };
 
-  const button = (label: string, Glyph: Icon, onPress: () => void, opts: { disabled?: boolean; selected?: boolean; color?: string } = {}) => (
+  const button = (label: string, Glyph: Icon, onPress: () => void, opts: { disabled?: boolean; selected?: boolean; color?: string; swapKey?: string | boolean } = {}) => (
     <EditorButton key={label} square accessibilityLabel={label} onPress={onPress} disabled={opts.disabled}
       selected={opts.selected} style={[styles.button, cell(1)]}
-      icon={(c) => <Glyph size={ICON} color={opts.color ?? c} weight={opts.selected ? 'fill' : 'regular'} />} />
+      icon={(c) => {
+        const glyph = <Glyph size={ICON} color={opts.color ?? c} weight={opts.selected ? 'fill' : 'regular'} />;
+        return opts.swapKey !== undefined ? <IconSwap iconKey={opts.swapKey} effect="spin">{glyph}</IconSwap> : glyph;
+      }} />
   );
   const change = (field: 'x' | 'y' | 'w' | 'h' | 'r', value: number) => {
     if ((field === 'w' || field === 'h') && locked) {
@@ -139,8 +142,8 @@ export function LayerCard(props: LayerCardProps) {
 
       <View style={styles.row}>
         {button('Kopie', Copy, props.onCopy, { disabled: !props.canCopy })}
-        {button('Ausblenden', item.hidden ? EyeSlash : Eye, () => props.onChange({ hidden: !item.hidden }), { selected: item.hidden === true })}
-        {button('Sperren', pinned ? Lock : LockOpen, () => props.onChange({ pinned: !pinned }), { selected: pinned === true })}
+        {button('Ausblenden', item.hidden ? EyeSlash : Eye, () => props.onChange({ hidden: !item.hidden }), { selected: item.hidden === true, swapKey: item.hidden === true })}
+        {button('Sperren', pinned ? Lock : LockOpen, () => props.onChange({ pinned: !pinned }), { selected: pinned === true, swapKey: pinned === true })}
         {button('Nach hinten', StackMinus, () => props.onMove(-1), { disabled: props.isBack })}
         {button('Nach vorn', StackPlus, () => props.onMove(1), { disabled: props.isFront })}
         {button('Löschen', Trash, props.onDelete, { color: colors.danger })}
@@ -154,7 +157,11 @@ export function LayerCard(props: LayerCardProps) {
         {button('Senkrecht spiegeln', FlipVertical, () => props.onChange({ flipY: !item.flipY }), { disabled: pinned, selected: item.flipY === true })}
         <EditorButton square accessibilityLabel="Am Bildrand abschneiden" role="switch" selected={item.clip === true}
           onPress={props.onToggleClip} style={[styles.button, cell(1), item.clip ? { backgroundColor: colors.accentSurface } : null]}
-          icon={(c) => <ScissorIcon size={ICON} color={item.clip ? colors.selection : c} />} />
+          icon={(c) => (
+            <IconSwap iconKey={item.clip === true} effect="pop">
+              <ScissorIcon size={ICON} color={item.clip ? colors.selection : c} />
+            </IconSwap>
+          )} />
       </View>
 
       <View style={styles.row}>
@@ -178,7 +185,9 @@ export function LayerCard(props: LayerCardProps) {
         <Pressable accessibilityRole="switch" accessibilityLabel="Seitenverhältnis halten" accessibilityState={{ checked: locked, disabled: pinned }}
           disabled={pinned} onPress={props.onToggleRatio} hitSlop={10}
           style={[styles.chain, { left: seam - LayerLayout.chainSize / 2, borderColor: colors.card, backgroundColor: locked ? colors.selection : colors.control, opacity: pinned ? 0.4 : 1 }]}>
-          <Chain size={12} weight="bold" color={locked ? colors.controlOnText : colors.textSecondary} />
+          <IconSwap iconKey={locked} effect="spin">
+            <Chain size={12} weight="bold" color={locked ? colors.controlOnText : colors.textSecondary} />
+          </IconSwap>
         </Pressable>
       </View>
     </View>

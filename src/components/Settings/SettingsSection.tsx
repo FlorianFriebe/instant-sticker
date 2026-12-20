@@ -2,7 +2,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
-import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { PressableScale, quickGlide, toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
@@ -44,13 +44,24 @@ const THUMB_TRAVEL = 16;
 /** Passive drawing reused by toggle rows and quick tiles with their own press target. */
 export function SettingsToggleTrack({ value }: { value: boolean }) {
   const { colors } = useTheme();
-  const translation = useSharedValue(value ? THUMB_TRAVEL : 0);
-  React.useEffect(() => { translation.set(quickGlide(value ? THUMB_TRAVEL : 0)); }, [translation, value]);
-  const thumbStyle = useAnimatedStyle(() => ({ transform: [{ translateX: translation.get() }] }));
+  const reduceMotion = useReducedMotion();
+  const progress = useSharedValue(value ? 1 : 0);
+  React.useEffect(() => {
+    const target = value ? 1 : 0;
+    progress.set(reduceMotion ? target : quickGlide(target));
+  }, [progress, value, reduceMotion]);
+  const trackStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [colors.control, colors.accent]),
+    borderColor: interpolateColor(progress.get(), [0, 1], [colors.handle, colors.accent]),
+  }));
+  const thumbStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [colors.textSecondary, colors.accentOn]),
+    transform: [{ translateX: progress.get() * THUMB_TRAVEL }],
+  }));
   return (
-    <View pointerEvents="none" style={[styles.track, { backgroundColor: value ? colors.accent : colors.control, borderColor: value ? colors.accent : colors.handle }]}>
-      <Animated.View style={[styles.thumb, { backgroundColor: value ? colors.accentOn : colors.textSecondary }, thumbStyle]} />
-    </View>
+    <Animated.View pointerEvents="none" style={[styles.track, trackStyle]}>
+      <Animated.View style={[styles.thumb, thumbStyle]} />
+    </Animated.View>
   );
 }
 

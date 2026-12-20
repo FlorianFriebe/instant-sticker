@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Copy, Heart, X } from '../../icons';
-import { barIn, barOut, PressableScale } from '../../motion';
+import { barIn, barOut, IconSwap, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 import { NAV_ITEM_HEIGHT, NAV_PILL_HEIGHT, NAV_PILL_PADDING } from '../navMetrics';
@@ -34,7 +34,11 @@ export const AllStickersBar: React.FC<AllStickersBarProps> = ({
     {
       key: 'fav',
       label: allFavorite ? 'Kein Favorit' : 'Favorit',
-      icon: <Heart size={ICON} color={Brand.white} weight={allFavorite ? 'fill' : 'regular'} />,
+      icon: (
+        <IconSwap iconKey={allFavorite ? 'fill' : 'outline'} effect="pop">
+          <Heart size={ICON} color={Brand.white} weight={allFavorite ? 'fill' : 'regular'} />
+        </IconSwap>
+      ),
       onPress: onFavorite,
     },
     { key: 'copy', label: 'In Pack kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },

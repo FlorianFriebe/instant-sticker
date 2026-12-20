@@ -13,7 +13,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { CaretLeft, CaretRight, GearSix, Plus, X } from '../../icons';
 import type { HandSide } from '../../app/handSide';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
-import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
+import { AnimatedCount, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -239,7 +239,13 @@ export const PackListView: React.FC<PackListViewProps> = ({
               onPress={selection.clear}
               icon={<X size={ICON_SIZE} color={colors.headerText} weight="regular" />}
             />
-            <Text style={[styles.title, { color: colors.headerText }]}>{packsLabel(selection.selected.length)}</Text>
+            <View style={styles.titleWrap}>
+              <AnimatedCount
+                value={selection.selected.length}
+                text={packsLabel(selection.selected.length)}
+                style={[styles.titleText, { color: colors.headerText }]}
+              />
+            </View>
           </>
         ) : (
           <>
@@ -487,6 +493,15 @@ const styles = StyleSheet.create({
   cardTitle: { flex: 1, fontFamily: Fonts.bold, fontSize: FontSize.lg },
   hidden: { display: 'none' },
   emptyFilter: { width: '100%', textAlign: 'center', fontFamily: Fonts.medium, fontSize: FontSize.md, paddingVertical: Space.xl },
+  titleWrap: {
+    flex: 1,
+    marginLeft: Space.xs,
+  },
+  titleText: {
+    fontFamily: Fonts.bold,
+    fontSize: FontSize.headline,
+    letterSpacing: -0.6,
+  },
   title: {
     flex: 1,
     marginLeft: Space.xs,
