@@ -40,7 +40,7 @@ export function FrameHead({ text }: FrameHeadProps) {
     <View style={styles.head}>
       <View style={styles.headLeft}>
         <MagnifyingGlassPlus size={14} color={colors.accent} weight="bold" />
-        <Text style={[styles.headAccent, { color: colors.accent }]}>Bild für Bild</Text>
+        <Text style={[styles.headAccent, { color: colors.accentText }]}>Bild für Bild</Text>
       </View>
       <Text numberOfLines={1} style={[styles.headValue, { color: colors.textPrimary }]}>{text}</Text>
     </View>

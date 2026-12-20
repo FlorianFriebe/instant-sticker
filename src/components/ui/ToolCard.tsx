@@ -33,7 +33,7 @@ export function ToolCard({ title, icon, value, children }: ToolCardProps) {
           {title}
         </Text>
         {value ? (
-          <Text numberOfLines={1} style={[styles.value, { color: colors.accent }]}>
+          <Text numberOfLines={1} style={[styles.value, { color: colors.accentText }]}>
             {value}
           </Text>
         ) : null}

@@ -121,7 +121,7 @@ function TipDetails({ tip }: { tip: Tip }) {
     <View style={styles.details}>
       {tip.steps.map((step, index) => (
         <View key={step} style={styles.step}>
-          <Text style={[styles.number, { color: colors.accent }]}>{index + 1}.</Text>
+          <Text style={[styles.number, { color: colors.accentText }]}>{index + 1}.</Text>
           <Text style={[styles.body, { color: colors.textPrimary }]}>{step}</Text>
         </View>
       ))}

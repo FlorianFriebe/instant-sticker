@@ -79,7 +79,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
           ]}
         >
           <Plus size={24} color={colors.accent} weight="bold" />
-          <Text style={[styles.addLabel, { color: colors.accent }]}>Neu</Text>
+          <Text style={[styles.addLabel, { color: colors.accentText }]}>Neu</Text>
         </PressableScale>
       )}
       {stickers.map((st) => {
