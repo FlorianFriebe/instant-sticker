@@ -1,10 +1,10 @@
 package com.frieb.wasticker.widgets
 
 import com.frieb.wasticker.packs.StickerPackStore
-import java.util.Calendar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.util.Calendar
 
 /** Unit tests for pure widget statistics and responsive size-class classification. */
 class WidgetStatsTest {
