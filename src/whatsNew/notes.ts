@@ -1097,4 +1097,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Die Einstellungsübersicht ist kompakter und ohne Scrollen bedienbar.'],
   },
+  {
+    id: 157,
+    date: '2026-12-20',
+    items: ['Kurzanleitungen für dein Handy sind übersichtlicher und einzeln aufklappbar.'],
+  },
 ];

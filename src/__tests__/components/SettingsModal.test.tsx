@@ -1,5 +1,6 @@
 /** "Einstellungen" (E1): quick tiles and groups on the start page, each row opens its page; pills report the new settings. */
 import { describe, expect, it, jest } from '@jest/globals';
+import { Linking } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { settingsHomeLayout } from '../../components/Settings/settingsSummary';
@@ -64,16 +65,51 @@ describe('SettingsModal', () => {
     expect(screen.getByLabelText('Magnet aus')).toBeTruthy();
   });
 
-  it('shows the manufacturer tip and the other phone instructions', async () => {
+  it('shows only expanded instructions and offers all devices', async () => {
     const manufacturer = jest.spyOn(WaStickerBridge, 'getManufacturer').mockResolvedValue('samsung');
     try {
       await setup();
       await fireEvent.press(screen.getByText('Schneller zum Sticker'));
-      expect(screen.getByText('Seitentaste 2× drücken')).toBeTruthy();
-      await fireEvent.press(screen.getByText('Andere'));
-      expect(screen.getAllByText('Schnelles Tippen')).toHaveLength(2);
-      expect(screen.getByText('Kachel im Schnellstart')).toBeTruthy();
+      const title = await screen.findByText('App mit der Seitentaste öffnen');
+      const step = 'Öffne Einstellungen → Erweiterte Funktionen → Seitentaste.';
+      expect(screen.queryByText(step)).toBeNull();
+      await fireEvent.press(title);
+      expect(screen.getByText(step)).toBeTruthy();
+      await fireEvent.press(screen.getByText('Magnet per Schnellstart-Kachel schalten'));
+      expect(screen.queryByText(step)).toBeNull();
+      expect(screen.getByText('Füge die Kachel Sticker-Magnet hinzu.')).toBeTruthy();
+      await fireEvent.press(screen.getByText('Alle Geräte'));
+      expect(screen.getByText('App mit Schnellem Tippen öffnen')).toBeTruthy();
+      expect(screen.getByText('App per Doppeltipp öffnen')).toBeTruthy();
+      expect(screen.queryByText('Füge die Kachel Sticker-Magnet hinzu.')).toBeNull();
     } finally {
+      manufacturer.mockRestore();
+    }
+  });
+
+  it('shows general tips on unknown manufacturers', async () => {
+    const manufacturer = jest.spyOn(WaStickerBridge, 'getManufacturer').mockResolvedValue('unknown');
+    try {
+      await setup();
+      await fireEvent.press(screen.getByText('Schneller zum Sticker'));
+      expect(screen.getByText('Magnet per Widget schalten')).toBeTruthy();
+      expect(screen.queryByText('App mit der Seitentaste öffnen')).toBeNull();
+    } finally {
+      manufacturer.mockRestore();
+    }
+  });
+
+  it('offers manual instructions if Android settings cannot be opened', async () => {
+    const manufacturer = jest.spyOn(WaStickerBridge, 'getManufacturer').mockResolvedValue('samsung');
+    const intent = jest.spyOn(Linking, 'sendIntent').mockRejectedValue(new Error('Unsupported'));
+    try {
+      await setup();
+      await fireEvent.press(screen.getByText('Schneller zum Sticker'));
+      await fireEvent.press(await screen.findByText('App mit der Seitentaste öffnen'));
+      await fireEvent.press(screen.getByText('Android-Einstellungen öffnen'));
+      expect(await screen.findByText('Bitte öffne die Android-Einstellungen manuell und folge den Schritten oben.')).toBeTruthy();
+    } finally {
+      intent.mockRestore();
       manufacturer.mockRestore();
     }
   });
