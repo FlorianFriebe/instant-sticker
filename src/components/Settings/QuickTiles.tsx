@@ -4,15 +4,15 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CircleHalf, Moon, Sun } from '../../icons';
+import { CircleHalf, CloudCheck, Moon, Sun, Vibrate } from '../../icons';
 import { PressableScale, toggleHaptic, useHapticsSetting } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { SettingsToggleTrack } from './SettingsSection';
+import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { StickerFangIcon } from '../ui';
 import { Text } from '../ui/Text';
 import { appearanceWord, nextAppearance } from './settingsSummary';
 
-const ICON = 20;
+const ICON = 22;
 
 interface QuickTilesProps {
   magnetOn: boolean;
@@ -27,9 +27,9 @@ interface QuickTilesProps {
 
 interface TileProps {
   label: string;
-  on: boolean;
-  icon?: (color: string) => React.ReactNode;
   displayLabel?: string;
+  on: boolean;
+  icon: (color: string) => React.ReactNode;
   onPress: () => void;
   /** A tile with three states (Aussehen) is never orange. */
   role?: 'switch' | 'button';
@@ -38,16 +38,16 @@ interface TileProps {
 
 function Tile({ label, displayLabel = label, on, icon, onPress, height, role = 'switch' }: TileProps) {
   const { colors } = useTheme();
-  const fg = colors.textPrimary;
+  const fg = on ? Brand.white : colors.textPrimary;
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={role === 'switch' ? { checked: on } : undefined}
-      style={[styles.tile, { height, backgroundColor: colors.card }]}
+      style={[styles.tile, { height, backgroundColor: on ? colors.accent : colors.card }]}
     >
-      {role === 'switch' ? <SettingsToggleTrack value={on} /> : icon?.(fg)}
+      {icon(fg)}
       <Text style={[styles.label, { color: fg }]}>
         {displayLabel}
       </Text>
@@ -60,35 +60,46 @@ export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync, start, co
   const [hapticsOn, setHapticsOn] = useHapticsSetting();
   const ModeIcon = mode === 'dark' ? Moon : mode === 'light' ? Sun : CircleHalf;
   const tiles = [
-      <Tile key="magnet" height={height}
-        label={magnetOn ? 'Magnet an' : 'Magnet aus'}
-        on={magnetOn}
-        displayLabel="Magnet"
-        onPress={() => {
-          toggleHaptic(!magnetOn);
-          onToggleMagnet();
-        }}
-      />,
-      <Tile key="appearance" height={height}
-        label={appearanceWord(mode)}
-        on={false}
-        role="button"
-        icon={(c) => <ModeIcon size={ICON} color={c} weight="bold" />}
-        onPress={() => setMode(nextAppearance(mode))}
-      />,
-      <Tile key="vibration" height={height}
-        label={hapticsOn ? 'Vibration an' : 'Vibration aus'}
-        on={hapticsOn}
-        displayLabel="Vibration"
-        // The vibration switch plays its own feedback (only when it turns on).
-        onPress={() => setHapticsOn(!hapticsOn)}
-      />,
-      <Tile key="sync" height={height}
-        label={syncOn ? 'Sync an' : 'Sync aus'}
-        on={syncOn}
-        displayLabel="Sync"
-        onPress={onSync}
-      />,
+    <Tile
+      key="magnet"
+      height={height}
+      label={magnetOn ? 'Magnet an' : 'Magnet aus'}
+      displayLabel="Magnet"
+      on={magnetOn}
+      icon={(c) => <StickerFangIcon size={ICON} color={c} variant={magnetOn ? 'filled' : 'outline'} />}
+      onPress={() => {
+        toggleHaptic(!magnetOn);
+        onToggleMagnet();
+      }}
+    />,
+    <Tile
+      key="appearance"
+      height={height}
+      label={appearanceWord(mode)}
+      on={false}
+      role="button"
+      icon={(c) => <ModeIcon size={ICON} color={c} weight="bold" />}
+      onPress={() => setMode(nextAppearance(mode))}
+    />,
+    <Tile
+      key="vibration"
+      height={height}
+      label={hapticsOn ? 'Vibration an' : 'Vibration aus'}
+      displayLabel="Vibration"
+      on={hapticsOn}
+      icon={(c) => <Vibrate size={ICON} color={c} weight="bold" />}
+      // The vibration switch plays its own feedback (only when it turns on).
+      onPress={() => setHapticsOn(!hapticsOn)}
+    />,
+    <Tile
+      key="sync"
+      height={height}
+      label={syncOn ? 'Sync an' : 'Sync aus'}
+      displayLabel="Sync"
+      on={syncOn}
+      icon={(c) => <CloudCheck size={ICON} color={c} weight="bold" />}
+      onPress={onSync}
+    />,
   ];
   return <View style={styles.row}>{tiles.slice(start, start + count)}</View>;
 }
@@ -101,7 +112,7 @@ const styles = StyleSheet.create({
     borderRadius: Radii.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Space.xxs,
+    gap: Space.xs,
     paddingHorizontal: Space.xs,
   },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs, textAlign: 'center' },

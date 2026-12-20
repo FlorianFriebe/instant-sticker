@@ -3,12 +3,13 @@
  * favourites, recently opened and GIF / picture filters; long press selects for "Favorit" and
  * "In Pack kopieren" (copies stay independent of each other).
  */
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { FlatList, StyleSheet, View, useWindowDimensions, type ScrollViewProps } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useGalleryZoom } from '../CreateTab/useGalleryZoom';
 import { useLiveScroll } from '../CreateTab/useLiveScroll';
+import { GalleryScrubber } from '../CreateTab/GalleryScrubber';
 import { GridZoomLayer } from '../CreateTab/GalleryZoomLayer';
 import { GalleryScrollRef, GalleryScrollView } from '../CreateTab/GalleryScrollView';
 import { tileSizeFor } from '../CreateTab/galleryLayout';
@@ -46,7 +47,12 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
   const s = useAllStickers({ packs, onRefresh, showToast });
   const list = useRef<FlatList<StickerEntry | DuplicateStickerGroup>>(null);
   const live = useLiveScroll();
+  const [viewHeight, setViewHeight] = useState(0);
+  const [contentHeight, setContentHeight] = useState(0);
+  const [headerHeight, setHeaderHeight] = useState(0);
   const scrollTo = useCallback((offset: number) => list.current?.scrollToOffset({ offset, animated: false }), []);
+  const maxScroll = Math.max(0, contentHeight - viewHeight);
+  const trackHeight = Math.max(0, viewHeight - headerHeight - BOTTOM_NAV_SPACE);
   const grid = useGalleryZoom({
     count: s.shown.length, scrollY: live.scrollY, scrollTo,
     enabled: s.filter !== 'duplicates' && !s.selecting, width, height, storagePrefix: 'allStickers.',
@@ -75,10 +81,18 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
     <View style={styles.root}>
       <GalleryScrollRef.Provider value={live.ref as (view: never) => unknown}>
       <GestureDetector gesture={grid.pinch}>
-      <Animated.View style={[styles.root, grid.listStyle]} onLayout={grid.onGridLayout}>
+      <Animated.View
+        style={[styles.root, grid.listStyle]}
+        onLayout={(e) => {
+          setViewHeight(e.nativeEvent.layout.height);
+          grid.onGridLayout(e);
+        }}
+      >
       <FlatList<StickerEntry | DuplicateStickerGroup>
         ref={list}
         renderScrollComponent={renderLibraryScroll}
+        showsVerticalScrollIndicator={false}
+        onContentSizeChange={(_w, h) => setContentHeight(h)}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={VIEWABILITY}
         onScroll={live.onScroll}
@@ -92,7 +106,13 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
         contentContainerStyle={[styles.content, grouped && styles.groups]}
         columnWrapperStyle={grouped ? undefined : styles.row}
         ListHeaderComponent={
-          <View style={styles.head} onLayout={grid.onHeaderLayout}>
+          <View
+            style={styles.head}
+            onLayout={(e) => {
+              setHeaderHeight(e.nativeEvent.layout.height);
+              grid.onHeaderLayout(e);
+            }}
+          >
             {viewSwitch}
             <View style={[styles.field, { backgroundColor: colors.card }]}>
               <TextInput
@@ -138,6 +158,16 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
         renderTile={(item, size) => <StickerTile uri={stickerStillUri(item.sticker)} hasSound={item.sticker.hasSound} size={size} radius={tileRadius} />}
         view={grid.view} progress={grid.progress} active={grid.active} shown={grid.layerShown} />
       </GalleryScrollRef.Provider>
+      {!s.selecting && maxScroll > Space.md && trackHeight > 64 ? (
+        <GalleryScrubber
+          accessibilityLabel="Alle Sticker schnell scrollen"
+          top={headerHeight}
+          scrollY={live.scrollY}
+          maxScroll={maxScroll}
+          trackHeight={trackHeight}
+          onScrollTo={scrollTo}
+        />
+      ) : null}
       {s.selecting ? (
         <View style={styles.bar}>
           <AllStickersBar

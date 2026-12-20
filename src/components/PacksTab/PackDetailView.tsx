@@ -75,7 +75,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const [trayOpen, setTrayOpen] = useState(false);
   const [playChoice, setPlayChoice] = usePackPlayAnimated();
   const scrollRef = useRef<ScrollViewInstance>(null);
-  const scrubber = usePackScrubber(scrollRef);
+  const [gridTop, setGridTop] = useState(0);
+  const scrubber = usePackScrubber(scrollRef, gridTop);
   const paneRef = useRef<ViewHandle>(null);
   const onOriginRef = useRef<(origin: { x: number; y: number }) => void>(() => {});
   const measurePane = useCallback(() => {
@@ -303,6 +304,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
             <GestureDetector gesture={move.drag.gesture}>
             <View
               onLayout={(e) => {
+                setGridTop(e.nativeEvent.layout.y);
                 gridFit.onGridLayout(e);
                 dragSelect.onGridLayout(e);
                 move.drag.onGridWidth(e.nativeEvent.layout.width);
@@ -330,7 +332,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         )}
       </ScrollView>
       {!multiSelectMode && move.drag.drag == null && scrubber.maxScroll > Space.md && scrubber.trackHeight > 64 && (
-        <GalleryScrubber compact accessibilityLabel="Sticker im Pack schnell scrollen" top={0}
+        <GalleryScrubber accessibilityLabel="Sticker im Pack schnell scrollen" top={scrubber.top}
           scrollY={scrubber.scrollY} maxScroll={scrubber.maxScroll}
           trackHeight={scrubber.trackHeight} onScrollTo={scrubber.onScrollTo} />
       )}

@@ -348,7 +348,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
         }
       }
       MotionEvent.ACTION_MOVE -> {
-        if (hypot((ev.x - downX).toDouble(), (ev.y - downY).toDouble()) > touchSlop) {
+        val dx = abs(ev.x - downX)
+        val dy = abs(ev.y - downY)
+        if (hypot(dx.toDouble(), dy.toDouble()) > touchSlop || (dx > touchSlop * 0.45f && dx > dy)) {
           cancelPendingLongPress()
           clearPressedTile()
         }
@@ -796,7 +798,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   companion object {
-    private const val LONG_PRESS_MS = 280L
+    private const val LONG_PRESS_MS = 400L
     private const val SKELETON_DELAY_MS = 45L
 
     private val queryExecutor =
