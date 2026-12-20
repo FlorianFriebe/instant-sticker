@@ -5,6 +5,7 @@ import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 
 /**
  * Pure pixel logic on ARGB IntArrays (no Android classes, so it runs in plain JUnit).
@@ -38,14 +39,51 @@ internal object CornerGaps {
     fun edge(horizontal: Boolean): Int? = (2 until limit).firstOrNull { d ->
       (0..2).all { o -> distance(background, if (horizontal) at(d + o, 0) else at(0, d + o)) > EDGE_STEP }
     }
-    val rx = edge(true) ?: return null
-    val ry = edge(false) ?: return null
-    if (abs(rx - ry) > maxOf(4, min(rx, ry) / 3)) return null
-    val r = (rx + ry) / 2f
-    // The picture must really be round there: the diagonal just inside the arc is not background.
-    val diagonal = (r * (1f - 0.7071068f)).roundToInt().coerceAtLeast(1)
-    val inset = maxOf(4, (r * 0.12f).roundToInt())
-    if (distance(background, at(diagonal + inset, diagonal + inset)) <= EDGE_STEP) return null
+    val rx = edge(true)
+    val ry = edge(false)
+    if (rx != null && ry != null && abs(rx - ry) <= maxOf(4, min(rx, ry) / 3)) {
+      val r = (rx + ry) / 2f
+      // The picture must really be round there: the diagonal just inside the arc is not background.
+      val diagonal = (r * (1f - 0.7071068f)).roundToInt().coerceAtLeast(1)
+      val inset = maxOf(4, (r * 0.12f).roundToInt())
+      if (distance(background, at(diagonal + inset, diagonal + inset)) > EDGE_STEP) return r
+    }
+    // A dark or pale picture edge can match the backdrop even though the rounding itself is
+    // visible. Measure the same circular arc on three interior rays before rejecting this corner.
+    return interiorRadius(at, background, limit)
+  }
+
+  private fun interiorRadius(at: (Int, Int) -> Int, background: Int, limit: Int): Float? {
+    fun estimate(dx: Int, dy: Int): Float? {
+      // Intersection of ray (dx*d, dy*d) with a circle centred at (r, r).
+      val factor = dx + dy + sqrt(2f * dx * dy)
+      val end = (limit / factor).toInt() + 1
+      for (d in 2..end) {
+        if ((0..2).all { o -> distance(background, at((d + o) * dx, (d + o) * dy)) > EDGE_STEP }) {
+          val outside = (d * 0.6f).toInt().coerceAtLeast(1)
+          if (distance(background, at(outside * dx, outside * dy)) > SIDE_STEP) return null
+          return d * factor
+        }
+      }
+      return null
+    }
+
+    val radii = listOf(
+      estimate(1, 1) ?: return null,
+      estimate(2, 1) ?: return null,
+      estimate(1, 2) ?: return null
+    ).sorted()
+    val r = radii[1]
+    if (r < 8f || r > limit || radii[2] - radii[0] > maxOf(5f, r * 0.2f)) return null
+    // Require consistent background outside the arc and a clear picture inside. Do not
+    // turn a single colour transition or an arbitrarily textured corner into a fill region.
+    val half = (r * 0.5f).roundToInt()
+    if (distance(background, at(half, 0)) > SIDE_STEP ||
+      distance(background, at(0, half)) > SIDE_STEP ||
+      distance(background, at(half, half)) <= EDGE_STEP
+    ) {
+      return null
+    }
     return r
   }
 

@@ -26,8 +26,9 @@ it('starts as Verlauf on what was found when the window opens', () => {
 });
 
 it('names what was found', () => {
-  expect(foundLabel(0b0011, false)).toBe('2 helle Ecken gefunden');
-  expect(foundLabel(0b1000, true)).toBe('1 helle Ecke gefunden');
+  expect(foundLabel(0b0011, false)).toBe('2 leere Ecken gefunden');
+  expect(foundLabel(0b1000, true)).toBe('1 leere Ecke gefunden');
+  expect(foundLabel(15, false)).toBe('4 leere Ecken gefunden');
   expect(foundLabel(0, true)).toBe('Leere Ränder gefunden');
   expect(foundLabel(0, false)).toBeNull();
 });
