@@ -47,20 +47,19 @@ describe('Shared filter controls (#378)', () => {
     expect(open).toHaveBeenCalledTimes(1);
   });
 
-  it('keeps all pack filters and layout/search/sort actions reachable', async () => {
+  it('keeps pack filters reachable beside the fixed options button', async () => {
     const select = jest.fn();
-    const toggle = jest.fn();
+    const open = jest.fn();
     await render(<GestureHandlerRootView><ThemeProvider>
-      <PackFilterBar kind="all" onKind={select} onSearch={() => {}} onSort={() => {}}
-        layout="grid" onToggleLayout={toggle} />
+      <PackFilterBar kind="all" onKind={select} onOpenOptions={open} />
     </ThemeProvider></GestureHandlerRootView>);
-    for (const label of ['Alle', 'Animiert', 'Statisch', 'Sticker suchen', 'Packs sortieren', 'Als Liste zeigen']) {
+    for (const label of ['Alle', 'Animiert', 'Statisch', 'Pack-Anzeige']) {
       assertFilterShape(label);
     }
     await fireEvent.press(screen.getByRole('button', { name: 'Statisch' }));
     expect(select).toHaveBeenCalledWith('static');
-    await fireEvent.press(screen.getByRole('button', { name: 'Als Liste zeigen' }));
-    expect(toggle).toHaveBeenCalledTimes(1);
+    await fireEvent.press(screen.getByRole('button', { name: 'Pack-Anzeige' }));
+    expect(open).toHaveBeenCalledTimes(1);
   });
 
   it('shares the filter shape in the sticker library and keeps duplicates conditional', async () => {

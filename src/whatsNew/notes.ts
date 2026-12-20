@@ -1152,4 +1152,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sticker-Töne lassen sich in der Großansicht abspielen und anhalten.',
     ],
   },
+  {
+    id: 166,
+    date: '2026-12-20',
+    items: [
+      'Suche, Filter und Sortierung öffnen sich über denselben Knopf.',
+      'In der Galerie kannst du nach Dateinamen suchen.',
+    ],
+  },
 ];

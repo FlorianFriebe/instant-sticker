@@ -24,6 +24,7 @@ interface UseGalleryArgs {
 export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: UseGalleryArgs) {
   const [filter, setFilter] = useState<GalleryFilter>('all');
   const [sortAsc, setSortAsc] = useState(false);
+  const [fileNameQuery, setFileNameQuery] = useState('');
   /** "Zeitraum": which dates the grid shows. */
   const [dateChoice, setDateChoice] = useState<DateChoice>({ kind: 'all' });
   const [items, setItems] = useState<GalleryMediaItem[]>([]);
@@ -51,7 +52,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: Us
           nextSortAsc,
           PAGE_SIZE,
           offset,
-          rangeOf(choice, new Date())
+          rangeOf(choice, new Date()),
+          fileNameQuery
         );
         if (gen !== requestGen.current) return;
         if (offset === 0) {
@@ -78,7 +80,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: Us
         }
       }
     },
-    []
+    [fileNameQuery]
   );
 
   useEffect(() => {
@@ -100,7 +102,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: Us
           sortAsc,
           PAGE_SIZE,
           0,
-          rangeOf(dateChoice, new Date())
+          rangeOf(dateChoice, new Date()),
+          fileNameQuery
         );
         if (cancelled || gen !== requestGen.current) return;
         setItems(page.items);
@@ -119,7 +122,7 @@ export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: Us
     return () => {
       cancelled = true;
     };
-  }, [enabled, filter, sortAsc, dateChoice]);
+  }, [enabled, filter, sortAsc, dateChoice, fileNameQuery]);
 
   /**
    * Asks again; when Android answers at once (no dialog after "Nicht mehr fragen"),
@@ -187,6 +190,15 @@ export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: Us
     setDateChoice(next);
   };
 
+  const selectFileNameQuery = (next: string) => {
+    if (next === fileNameQuery) return;
+    if (enabled) {
+      setLoading(true);
+      setLoadingMore(false);
+    }
+    setFileNameQuery(next);
+  };
+
   const toggleSort = () => {
     setLoading(true);
     setLoadingMore(false);
@@ -200,6 +212,8 @@ export function useGallery({ onSelectMedia, onRefreshInbox, enabled = true }: Us
     toggleSort,
     dateChoice,
     selectDate,
+    fileNameQuery,
+    selectFileNameQuery,
     items,
     loading,
     loadingMore,

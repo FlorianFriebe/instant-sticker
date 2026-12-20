@@ -1,75 +1,108 @@
-import React, { useState } from 'react';
+/** Gallery options for media type, date range, filename and display order. */
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
+import { Text, TextInput } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { FilterControl, Fonts, FontSize, Space } from '../../theme';
+import { FilterControl, Fonts, FontSize, Radii, Space } from '../../theme';
+import type { GalleryFilter } from '../../types';
 import { BottomSheet, Button, Chip, SheetModal } from '../ui';
-import { type DateChoice, recentMonths, sameChoice, SHEET_RANGES } from './galleryDates';
+import { type DateChoice, recentMonths, SHEET_RANGES, sameChoice } from './galleryDates';
+import { FILTERS } from './galleryLayout';
 
 interface GalleryFilterSheetProps {
   visible: boolean;
+  filter: GalleryFilter;
   date: DateChoice;
   sortAsc: boolean;
-  onApply: (date: DateChoice, sortAsc: boolean) => void;
+  fileNameQuery: string;
+  onApply: (filter: GalleryFilter, date: DateChoice, sortAsc: boolean, fileNameQuery: string) => void;
   onClose: () => void;
 }
 
 const ALL_TIMES: DateChoice = { kind: 'all' };
 
-/** Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order. */
-export const GalleryFilterSheet: React.FC<GalleryFilterSheetProps> = ({ visible, ...rest }) => (
-  <SheetModal visible={visible} onClose={rest.onClose}>
-    {visible ? <SheetBody {...rest} /> : null}
-  </SheetModal>
-);
+export function GalleryFilterSheet({ visible, ...props }: GalleryFilterSheetProps) {
+  return (
+    <SheetModal visible={visible} onClose={props.onClose} avoidKeyboard>
+      {visible && <SheetBody {...props} />}
+    </SheetModal>
+  );
+}
 
-function SheetBody({ date, sortAsc, onApply, onClose }: Omit<GalleryFilterSheetProps, 'visible'>) {
+function SheetBody({ filter, date, sortAsc, fileNameQuery, onApply, onClose }: Omit<GalleryFilterSheetProps, 'visible'>) {
   const { colors } = useTheme();
-  const [draftDate, setDraftDate] = useState<DateChoice>(date);
+  const [draftFilter, setDraftFilter] = useState(filter);
+  const [draftDate, setDraftDate] = useState(date);
   const [draftAsc, setDraftAsc] = useState(sortAsc);
+  const [draftQuery, setDraftQuery] = useState(fileNameQuery);
+  const [panel, setPanel] = useState<'options' | 'date' | 'search'>('options');
   const months = recentMonths(new Date());
-  const pick = (c: DateChoice) => setDraftDate((cur) => (sameChoice(cur, c) ? ALL_TIMES : c));
-  const label = (t: string) => <Text style={[styles.label, { color: colors.textSecondary }]}>{t}</Text>;
+  const apply = () => onApply(draftFilter, draftDate, draftAsc, draftQuery.trim());
+  const pickDate = (choice: DateChoice) => setDraftDate((cur) => sameChoice(cur, choice) ? ALL_TIMES : choice);
+  const label = (value: string) => <Text style={[styles.label, { color: colors.textSecondary }]}>{value}</Text>;
+
   return (
     <BottomSheet onDismiss={onClose}>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Filter</Text>
-      {label('ZEITRAUM')}
-      <View style={styles.wrap}>
-        <Chip compact label="Alle Zeiten" selected={sameChoice(draftDate, ALL_TIMES)} onPress={() => setDraftDate(ALL_TIMES)} />
-        {SHEET_RANGES.map((r) => (
-          <Chip compact
-            key={r.kind}
-            label={r.label}
-            selected={sameChoice(draftDate, { kind: r.kind })}
-            onPress={() => pick({ kind: r.kind })}
-          />
-        ))}
-      </View>
-      {label('MONAT')}
-      <View style={styles.wrap}>
-        {months.map((m) => {
-          const choice: DateChoice = { kind: 'month', year: m.year, month: m.month };
-          return (
-            <Chip compact key={m.label} label={m.label} selected={sameChoice(draftDate, choice)} onPress={() => pick(choice)} />
-          );
-        })}
-      </View>
-      {label('REIHENFOLGE')}
-      <View style={styles.wrap}>
-        <Chip compact label="Neueste zuerst" selected={!draftAsc} onPress={() => setDraftAsc(false)} />
-        <Chip compact label="Älteste zuerst" selected={draftAsc} onPress={() => setDraftAsc(true)} />
-      </View>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>
+        {panel === 'search' ? 'Medien suchen' : panel === 'date' ? 'Zeitraum' : 'Galerie anzeigen'}
+      </Text>
+      {panel === 'search' ? (
+        <TextInput value={draftQuery} onChangeText={setDraftQuery} maxLength={128}
+          accessibilityLabel="Dateiname" placeholder="Teil des Dateinamens"
+          placeholderTextColor={colors.textSecondary} returnKeyType="search"
+          onSubmitEditing={apply} autoFocus
+          style={[styles.input, { backgroundColor: colors.card, color: colors.textPrimary }]} />
+      ) : panel === 'date' ? (
+        <>
+          <View style={styles.wrap}>
+            <Chip compact label="Alle Zeiten" selected={draftDate.kind === 'all'} onPress={() => setDraftDate(ALL_TIMES)} />
+            {SHEET_RANGES.map(({ kind, label: name }) => (
+              <Chip compact key={kind} label={name} selected={sameChoice(draftDate, { kind })}
+                onPress={() => pickDate({ kind })} />
+            ))}
+          </View>
+          {label('Monat')}
+          <View style={styles.wrap}>
+            {months.map(({ label: name, year, month }) => {
+              const choice: DateChoice = { kind: 'month', year, month };
+              return <Chip compact key={name} label={name} selected={sameChoice(draftDate, choice)}
+                onPress={() => pickDate(choice)} />;
+            })}
+          </View>
+        </>
+      ) : (
+        <>
+          {label('Medienart')}
+          <View style={styles.wrap}>
+            {FILTERS.map(({ id, label: name }) => (
+              <Chip compact key={id} label={name} selected={draftFilter === id} onPress={() => setDraftFilter(id)} />
+            ))}
+          </View>
+          {label('Reihenfolge')}
+          <View style={styles.wrap}>
+            <Chip compact label="Neueste zuerst" selected={!draftAsc} onPress={() => setDraftAsc(false)} />
+            <Chip compact label="Älteste zuerst" selected={draftAsc} onPress={() => setDraftAsc(true)} />
+          </View>
+          <View style={styles.buttons}>
+            <Button label="Medien suchen" variant="secondary" height={40}
+              onPress={() => setPanel('search')} style={styles.flex} />
+            <Button label="Zeitraum" variant="secondary" height={40}
+              onPress={() => setPanel('date')} style={styles.flex} />
+          </View>
+        </>
+      )}
       <View style={styles.buttons}>
-        <Button
-          label="Zurücksetzen"
-          variant="secondary"
-          onPress={() => {
+        {panel === 'options' ? (
+          <Button label="Zurücksetzen" variant="secondary" style={styles.flex} onPress={() => {
+            setDraftFilter('all');
             setDraftDate(ALL_TIMES);
             setDraftAsc(false);
-          }}
-          style={styles.flex}
-        />
-        <Button label="Anzeigen" onPress={() => onApply(draftDate, draftAsc)} style={styles.flex} />
+            setDraftQuery('');
+          }} />
+        ) : (
+          <Button label="Zurück" variant="secondary" style={styles.flex} onPress={() => setPanel('options')} />
+        )}
+        <Button label="Anzeigen" onPress={apply} style={styles.flex} />
       </View>
     </BottomSheet>
   );
@@ -77,8 +110,10 @@ function SheetBody({ date, sortAsc, onApply, onClose }: Omit<GalleryFilterSheetP
 
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
-  label: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
+  label: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
+  input: { borderRadius: Radii.control, fontFamily: Fonts.medium, fontSize: FontSize.lg,
+    paddingHorizontal: Space.md, paddingVertical: Space.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: FilterControl.gap },
-  buttons: { flexDirection: 'row', gap: Space.sm, marginTop: Space.xs },
+  buttons: { flexDirection: 'row', gap: Space.sm },
   flex: { flex: 1 },
 });

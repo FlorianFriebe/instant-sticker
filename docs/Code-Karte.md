@@ -70,7 +70,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyState.tsx` – Centered illustration (sticker with the magnet) with title, text and one button.
 - `GalleryCell.tsx` – One cell of the gallery list: fixed row height (tile + gap below), so the list cannot drop the gap between rows.
 - `GalleryFilterBar.tsx` – One row like a phone gallery: the kind of media as chips that scroll sideways, and (on the main page) a fixed filter button on the right for the time range a…
-- `GalleryFilterSheet.tsx` – Filter button of the gallery: time range (quick ranges or one of the last 12 months) and order.
+- `GalleryFilterSheet.tsx` – Gallery options for media type, date range, filename and display order.
 - `GalleryGridFallback.tsx` – React-side FlashList grid kept as non-Android/Jest fallback when NativeGalleryGridView is absent.
 - `GalleryListEmpty.tsx` – What the gallery grid shows without tiles: grey loading tiles, the full empty state, or "nothing for this filter".
 - `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
@@ -370,8 +370,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
+- `PackDisplaySheet.tsx` – Shared entry point to pack filters, sticker search, sorting and the layout switch.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
-- `PackFilterBar.tsx` – Filter row of "Packs", like the one on the home tab: scrollable kind chips and aligned search, sort and layout actions.
+- `PackFilterBar.tsx` – Scrollable pack filters with the same fixed options button as the gallery.
 - `PackInfoColumn.tsx` – Tablet (P2): the open pack like an album.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.
@@ -491,6 +492,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DialogCard.tsx` – The one frame of every dialog (ConfirmDialog, DialogHost): the backdrop fades in while the card grows from `Motion.dialogFromScale`; closing runs the same wa…
 - `DialogHost.tsx` – One host for every app dialog: the card with a round icon, title, text and the app's buttons.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
+- `FilterBarEnd.tsx` – Fixed filter action with a themed fade over chips that slide underneath.
 - `GlassButton.tsx` – Round translucent icon button ("glass") used in headers and on media.
 - `LookLayer.tsx` – Applies the sticker colour and edge effects to the picture layer in the editor.
 - `PageModal.tsx` – The one way a full page opens over the app: it glides in from the right on the app's curve and leaves the same way, a little quicker (Android's own Modal sli…

@@ -19,9 +19,11 @@ def check(names, grid, trash, directory):
     select_second_pack(names)
     screenshot(directory, "pack-overview")
     if grid:
+        tap("Pack-Anzeige")
         tap("Als Raster zeigen")
         select_second_pack(names)
         screenshot(directory, "pack-grid")
+        tap("Pack-Anzeige")
         tap("Als Liste zeigen")
     if trash:
         # On wide layouts the floating tab bar may overlap the centre of the row.

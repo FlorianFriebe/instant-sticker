@@ -167,9 +167,19 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     offset: Int,
     fromSec: Double,
     toSec: Double,
+    fileNameQuery: String,
     promise: Promise
   ) = async(promise, "GALLERY_ERR") {
-    GalleryMediaQuery.queryPage(reactContext, filter, sortAsc, limit, offset, fromSec.toLong(), toSec.toLong())
+    GalleryMediaQuery.queryPage(
+      reactContext,
+      filter,
+      sortAsc,
+      limit,
+      offset,
+      fromSec.toLong(),
+      toSec.toLong(),
+      fileNameQuery
+    )
   }
 
   /** Small cached tiles for gallery items (Android thumbnails), "" where there is none. */

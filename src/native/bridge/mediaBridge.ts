@@ -86,10 +86,11 @@ export const mediaBridge = {
     sortAsc: boolean,
     limit: number,
     offset: number,
-    range: GalleryDateRange | null = null
+    range: GalleryDateRange | null = null,
+    fileNameQuery = ''
   ): Promise<GalleryPageResult> {
     if (!NativeWaSticker) return { items: [], hasMore: false };
-    return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset, range?.fromSec ?? 0, range?.toSec ?? 0);
+    return NativeWaSticker.getGalleryMediaPage(filter, sortAsc, limit, offset, range?.fromSec ?? 0, range?.toSec ?? 0, fileNameQuery);
   },
 
   /** Small cached tile per gallery uri (Android's thumbnail), "" where there is none. */

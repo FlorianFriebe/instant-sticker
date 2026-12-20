@@ -68,7 +68,8 @@ export interface NativeWaStickerModuleType {
     limit: number,
     offset: number,
     fromSec: number,
-    toSec: number
+    toSec: number,
+    fileNameQuery: string
   ): Promise<GalleryPageResult>;
   getGalleryThumbnails(uris: string[]): Promise<string[]>;
   detectSmartCrop(uri: string, kind: string): Promise<SmartCropResult>;
