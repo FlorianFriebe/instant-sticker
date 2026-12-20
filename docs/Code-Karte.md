@@ -590,9 +590,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerContentProvider.kt` – Official WhatsApp Custom Sticker ContentProvider implementation.
 - `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
 - `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
-- `StickerWidgets.kt` – Homescreen widgets: "Zuletzt gemacht" (4×2, W1: stickers open large, one "Neuer Sticker" button) and "Sticker-Magnet" (2×2: switch toggles directly, the rest…
+- `StickerWidgets.kt` – Homescreen widget suite: freely resizable, themeable, reconfigurable widgets with native animations and Canvas visualizations: - [RecentStickersWidget]: 2×2 …
 - `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native.
 - `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
+- `WidgetConfigActivity.kt` – Reconfigurable setup screen for all Instant-Sticker homescreen widgets (style theme + action choice for QuickActionWidget).
 
 ### `android/app/src/main/java/com/frieb/wasticker/bridge/`
 
@@ -763,3 +764,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerHaptics.kt` – Plays [HapticSpecs] on the vibration motor.
 - `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.
 - `StorageUsage.kt` – "Speicherplatz" in the settings: how much the packs and the cache take, and emptying the cache.
+
+### `android/app/src/main/java/com/frieb/wasticker/widgets/`
+
+- `WidgetCharts.kt` – Anti-aliased Canvas/Bitmap chart renderers for Android RemoteViews homescreen widgets.
+- `WidgetPrefs.kt` – Per-widget configuration (theme, primary action, optional pinned pack) stored in SharedPreferences.
+- `WidgetStats.kt` – Pure Kotlin statistics and responsive size-class helpers for homescreen widgets.

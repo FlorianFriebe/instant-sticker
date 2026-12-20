@@ -1224,4 +1224,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Einstellungen sind klarer in Gruppen mit Icon-Badges gegliedert.',
     ],
   },
+  {
+    id: 175,
+    date: '2026-12-21',
+    items: [
+      'Alle Homescreen-Widgets sind frei skalierbar und im Design anpassbar.',
+      'Neue Widgets: Sticker-Statistik mit Diagrammen und großer Schnellstart-Button.',
+      'Animiertes Sticker-Karussell und Puls-Ring bei aktivem Sticker-Magnet.',
+    ],
+  },
 ];

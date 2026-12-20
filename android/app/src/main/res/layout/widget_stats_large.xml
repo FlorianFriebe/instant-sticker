@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4x3 Large Sticker-Stats widget with donut gauge, 7-day bars, and top-3 pack fill bars. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1.15"
+      android:orientation="horizontal"
+      android:gravity="center_vertical">
+    <ImageView
+        android:id="@+id/widget_stats_donut"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+
+    <FrameLayout
+        android:layout_width="12dp"
+        android:layout_height="match_parent"/>
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1.35"
+        android:orientation="vertical">
+      <TextView
+          android:id="@+id/widget_stats_chart_title"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:text="7 Tage"
+          android:textColor="@color/widget_text"
+          android:textSize="13sp"
+          android:fontFamily="sans-serif-medium"
+          android:singleLine="true"/>
+      <ImageView
+          android:id="@+id/widget_stats_bars"
+          android:layout_width="match_parent"
+          android:layout_height="0dp"
+          android:layout_weight="1"
+          android:layout_marginTop="4dp"
+          android:scaleType="fitCenter"
+          android:importantForAccessibility="no"/>
+    </LinearLayout>
+  </LinearLayout>
+
+  <ImageView
+      android:id="@+id/widget_stats_packs"
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:layout_marginTop="10dp"
+      android:scaleType="fitCenter"
+      android:importantForAccessibility="no"/>
+
+  <TextView
+      android:id="@+id/widget_stats_meta"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="6dp"
+      android:gravity="center"
+      android:text="0 Sticker · 0 Packs"
+      android:textColor="@color/widget_text_secondary"
+      android:textSize="11sp"
+      android:singleLine="true"
+      android:ellipsize="end"/>
+</LinearLayout>
