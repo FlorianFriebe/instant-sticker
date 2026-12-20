@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 2x2 grid icon for the Packs quick-action button in homescreen widgets. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="22dp"
+    android:height="22dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="@color/widget_text"
+      android:pathData="M4,4h6a1.5,1.5 0,0 1,1.5 1.5v6A1.5,1.5 0,0 1,10 13H4a1.5,1.5 0,0 1,-1.5 -1.5v-6A1.5,1.5 0,0 1,4 4zM14,4h6a1.5,1.5 0,0 1,1.5 1.5v6A1.5,1.5 0,0 1,20 13h-6a1.5,1.5 0,0 1,-1.5 -1.5v-6A1.5,1.5 0,0 1,14 4zM4,15h6a1.5,1.5 0,0 1,1.5 1.5v3A1.5,1.5 0,0 1,10 21H4a1.5,1.5 0,0 1,-1.5 -1.5v-3A1.5,1.5 0,0 1,4 15zM14,15h6a1.5,1.5 0,0 1,1.5 1.5v3A1.5,1.5 0,0 1,20 21h-6a1.5,1.5 0,0 1,-1.5 -1.5v-3A1.5,1.5 0,0 1,14 15z"/>
+</vector>

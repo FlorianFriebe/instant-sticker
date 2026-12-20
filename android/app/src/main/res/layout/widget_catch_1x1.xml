@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1x1 compact Sticker-Magnet tile: tapping the entire tile toggles Magnet. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:padding="6dp"
+    android:background="@drawable/widget_bg_orange">
+
+  <ProgressBar
+      android:id="@+id/widget_catch_pulse"
+      android:layout_width="48dp"
+      android:layout_height="48dp"
+      android:layout_gravity="center"
+      android:indeterminate="true"
+      android:indeterminateDrawable="@drawable/widget_pulse_ring"
+      android:visibility="gone"/>
+
+  <FrameLayout
+      android:layout_width="36dp"
+      android:layout_height="36dp"
+      android:layout_gravity="center"
+      android:background="@drawable/widget_catch_icon_bg">
+    <ImageView
+        android:id="@+id/widget_catch_icon"
+        android:layout_width="22dp"
+        android:layout_height="22dp"
+        android:layout_gravity="center"
+        android:src="@drawable/ic_widget_catch"
+        android:importantForAccessibility="no"/>
+  </FrameLayout>
+</FrameLayout>
