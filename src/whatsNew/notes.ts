@@ -1118,4 +1118,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Fotos lassen sich durch langes Drücken und Ziehen umsortieren',
     ],
   },
+  {
+    id: 160,
+    date: '2026-12-20',
+    items: ['Beim Start blitzt die Pack-Liste nicht mehr kurz über der Galerie auf.'],
+  },
 ];
