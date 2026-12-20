@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
@@ -19,6 +19,8 @@ import { useCropEdges } from './crop/useCropEdges';
 import { finishPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
 import { brushLook } from './look/penShapeMath';
+
+const FIRST_CROP_HINT_MS = 4000;
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -60,6 +62,12 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const cropTab = s.mode === 'crop' && media.textOnly !== true;
   const formatTab = cropTab && s.cropTool === 'format' && !s.cornerFillOpen;
   const help = s.cropHelp;
+  const { hintSeen, tapped: dismissHint } = help;
+  useEffect(() => {
+    if (!formatTab || hintSeen || paused) return;
+    const timeout = setTimeout(dismissHint, FIRST_CROP_HINT_MS);
+    return () => clearTimeout(timeout);
+  }, [dismissHint, formatTab, hintSeen, paused]);
   const cropEdges = useCropEdges(
     media,
     cropTab && help.magnet && s.aspectLock === 'free' && s.unlockedCropMode === 'free',
@@ -139,7 +147,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               : undefined
           }
           cropEdges={cropEdges}
-          showGrid={!cropTab || help.grid}
+          showGrid={cropTab && help.grid}
+          showGridWhileDragging={formatTab}
           zoomToCrop={cropTab && help.zoom}
           frameLocked={cropTab && s.cropTool !== 'format'}
           loupeFrameMs={s.parkedMs ?? s.playheadMs}
@@ -179,7 +188,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         ) : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
-        {formatTab && !help.hintSeen ? <TapHintChip /> : null}
+        {formatTab && !paused && !hintSeen ? <TapHintChip /> : null}
         {s.mode === 'text' && texts.removed ? <RemovedChip onUndo={texts.undoRemove} /> : null}
         {cropTab && (help.hintSeen || s.orientation.angle) && s.cornerFoundChip ? (
           <RemovedChip top label={s.cornerFoundChip} action="Füllen" onUndo={s.openCornerFill} />

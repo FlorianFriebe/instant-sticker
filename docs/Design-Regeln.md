@@ -129,6 +129,9 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Jede Reihe beginnt mit einem kleinen grauen Wort. Aufklapp-Knöpfe zeigen ihren Wert und klappen ihr Feld direkt darunter auf.
 - Farbfelder sind eckig und gehören dem Nutzer: geändert wird ein Feld per langem Druck (gespeichert, in allen Farbreihen gleich), „Standardfarben“ setzt zurück. Lange drücken öffnet für dieses Feld das Farbrad (Farbfeld, Hex-Code, zuletzt genutzte Farben). Hinter einem Strich folgt nur die Pipette; eine Farbe aus dem Bild zeigt sich danach im Pipetten-Feld. Kein Farbrad-Knopf, kein „+“.
 
+- Im Zuschnitt erscheint das Raster beim Ziehen. Der Raster-Schalter unter „Hilfe“ lässt es dauerhaft sichtbar. Bereits gespeicherte Einstellungen gelten weiter.
+- Der erste Hinweis zum Finden des Rahmens endet beim Antippen des Bildes oder nach vier Sekunden. Langes Drücken auf den Raster-Schalter ruft ihn wieder auf.
+
 ### ScrubRuler (alle Zahlenwerte)
 
 - Im Editor mit `compact`: die Skala liegt im grauen Knopffeld, der Wert steht rechts daneben.
@@ -200,6 +203,11 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - Jede Option gibt es nur einmal (Telegram nicht als Art und als Ziel), kein farbiger Hinweis-Kasten.
 - In der Pack-Ansicht steht unter „In WhatsApp aktualisieren“ keine eigene Teilen-Zeile: Teilen geht über
   den Knopf im Kopf.
+
+### Pack-Karten
+
+- Liste und Raster zeigen bis zu drei echte Sticker auf einer gemeinsamen Fläche. Darunter beziehungsweise neben der Vorschau stehen Name, Anzahl („8 von 30 Stickern“) und WhatsApp-Status in derselben Reihenfolge.
+- Die Großansicht zeigt bei Stickern mit Ton einen kleinen Player mit Abspielen, Anhalten, Dauer und Fortschritt. Im Raster bleibt das Tonzeichen.
 
 ### Pack-Auswahl in der Übersicht
 

@@ -17,12 +17,13 @@ const NAMES: Record<CropHelpKey, [string, string]> = {
 };
 /** How long the name pill stays on the canvas. */
 const FLASH_MS = 1400;
+const TAP_HELP_MS = 4000;
 
 const readFlag = (raw: string | null, fallback: boolean) => (raw == null ? fallback : raw === '1');
 
 export function useCropHelp(active: boolean) {
   const [magnet, setMagnet] = useState(true);
-  const [grid, setGrid] = useState(true);
+  const [grid, setGrid] = useState(false);
   const [zoom, setZoom] = useState(false);
   const [hintSeen, setHintSeen] = useState(true);
   const [flash, setFlash] = useState<string | null>(null);
@@ -34,7 +35,7 @@ export function useCropHelp(active: boolean) {
       .then(([m, g, h]) => {
         if (!alive) return;
         setMagnet(readFlag(m ?? null, true));
-        setGrid(readFlag(g ?? null, true));
+        setGrid(readFlag(g ?? null, false));
         setHintSeen(readFlag(h ?? null, false));
       })
       .catch(() => undefined);
@@ -54,10 +55,10 @@ export function useCropHelp(active: boolean) {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  const show = useCallback((label: string) => {
+  const show = useCallback((label: string, duration = FLASH_MS) => {
     if (timer.current) clearTimeout(timer.current);
     setFlash(label);
-    timer.current = setTimeout(() => setFlash(null), FLASH_MS);
+    timer.current = setTimeout(() => setFlash(null), duration);
   }, []);
 
   const toggle = (key: CropHelpKey) => {
@@ -75,15 +76,14 @@ export function useCropHelp(active: boolean) {
     }
   };
 
-  /** The first tap into the picture: the hint goes away for good. */
+  /** Remember that the introductory hint has been shown. */
   const tapped = useCallback(() => {
-    setHintSeen((seen) => {
-      if (!seen) WaStickerBridge.setAppValue(KEYS.hint, '1').catch(() => undefined);
-      return true;
-    });
-  }, []);
+    if (hintSeen) return;
+    setHintSeen(true);
+    WaStickerBridge.setAppValue(KEYS.hint, '1').catch(() => undefined);
+  }, [hintSeen]);
 
-  return { magnet, grid, zoom, flash, hintSeen, toggle, tapped };
+  return { magnet, grid, zoom, flash, hintSeen, toggle, tapped, showTapHint: () => show('Ins Bild tippen, um den Rahmen zu finden', TAP_HELP_MS) };
 }
 
 export type CropHelp = ReturnType<typeof useCropHelp>;

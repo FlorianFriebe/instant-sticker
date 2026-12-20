@@ -365,7 +365,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same width and shape); "Fertig" brings the action bar back.
-- `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp.
+- `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, count, refresh and ⋮; dashed edge while not in WhatsApp.
 - `PackDeleteDialog.tsx` – "Pack löschen?" in the app's own dialog style (system alerts got lost after the pack menu closed).
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
@@ -383,7 +383,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerDragGap.tsx` – Leaves a dashed placeholder in the grid and glides the sticker back when a drag ends.
 - `StickerGrid.tsx` – Grid of the pack's stickers (4 across on phones, pinch for 3 to 6); tap opens the large view, in the action mode it selects.
 - `StickerSearchSheet.tsx` – Search over all packs by emoji word (e.g.
-- `StickerSoundPlayer.tsx` – Foreground playback of the selected sticker’s validated sound in the full-screen viewer.
+- `StickerSoundPlayer.tsx` – Foreground playback with elapsed time for the selected sticker in the full-screen viewer.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
 - `TrashPage.tsx` – "Mülleimer": full page with every deleted pack and sticker of the last 30 days.
 - `TrashRow.tsx` – "Mülleimer (3)" under the pack overview; only there while something is in the trash.
