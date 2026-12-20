@@ -1,10 +1,11 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { Text } from '../ui/Text';
-import { ArrowsClockwise, CheckCircle, DotsThreeVertical } from '../../icons';
+import { ArrowsClockwise, DotsThreeVertical } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
-import { PressableScale } from '../../motion';
+import { PressableScale, quickGlide, SelectionCheck } from '../../motion';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { packFill, packSubline } from './format';
 import { stickerStillUri } from './stickerUri';
@@ -86,23 +87,32 @@ export const PackCard: React.FC<PackCardProps> = ({
   current = false,
 }) => {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const spin = useSharedValue(0);
+  const spinTarget = useRef(0);
+  const spinStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${spin.get()}deg` }],
+  }));
+  const handleUpdate = () => {
+    if (!reduceMotion) {
+      spinTarget.current += 360;
+      spin.set(quickGlide(spinTarget.current));
+    }
+    onUpdate();
+  };
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 9);
   const notInWhatsApp = !pack.addedToWhatsApp;
   const ringed = selected || current;
 
   const check = (
     <View style={styles.check} accessibilityElementsHidden>
-      {selected ? (
-        <CheckCircle size={28} color={colors.accent} weight="fill" />
-      ) : (
-        <View style={[styles.ring, { borderColor: colors.textSecondary }]} />
-      )}
+      <SelectionCheck selected={selected} size={28} />
     </View>
   );
   const refresh = (
     <PressableScale
       onPressIn={onActionPressIn}
-      onPress={onUpdate}
+      onPress={handleUpdate}
       hitSlop={Space.xs}
       accessibilityRole="button"
       accessibilityLabel={
@@ -110,7 +120,9 @@ export const PackCard: React.FC<PackCardProps> = ({
       }
       style={[styles.refresh, { backgroundColor: colors.accentSurface }]}
     >
-      <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
+      <Animated.View style={spinStyle}>
+        <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
+      </Animated.View>
     </PressableScale>
   );
   const more = (
@@ -221,7 +233,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   check: { width: REFRESH_SIZE, height: REFRESH_SIZE, alignItems: 'center', justifyContent: 'center' },
-  ring: { width: 24, height: 24, borderRadius: Radii.pill, borderWidth: 2 },
   track: { height: BAR_THICK, borderRadius: Radii.pill, overflow: 'hidden' },
   trackFill: {
     height: BAR_THICK,

@@ -529,7 +529,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/motion/`
 
+- `AnimatedCount.tsx` – Direction-aware rolling label for live counters (e.g.
+- `IconSwap.tsx` – Animated icon transition whenever an icon swaps in place (e.g.
 - `PressableScale.tsx` – Pressable that sinks in slightly while held and glides back on release, without bouncing.
+- `SelectionCheck.tsx` – Animated selection checkmark that spins/pops cleanly between an open ring and filled check.
 - `SlidingPill.tsx` – Draws `useSlidingIndicator`'s pill as two half-circle ends and a stretched middle.
 - `TabContent.tsx` – Content of the active tab; slides in from the side the user moved towards.
 - `TabPager.tsx` – Main tabs side by side: switching slides the whole visible screen (header included) to the side and the next one follows right behind it.

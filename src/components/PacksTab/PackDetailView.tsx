@@ -5,7 +5,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { CaretLeft, Check, CheckSquare, Pause, PencilSimple, Play, ShareNetwork, Stack } from '../../icons';
-import { measureRect, type ViewHandle } from '../../motion';
+import { AnimatedCount, IconSwap, measureRect, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, GridLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -220,11 +220,13 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       {pack.animated && realStickers.length > 0 && !multiSelectMode && (
         <GlassButton
           icon={
-            userPlays ? (
-              <Pause size={18} color={colors.textPrimary} weight="fill" />
-            ) : (
-              <Play size={18} color={colors.textPrimary} weight="fill" />
-            )
+            <IconSwap iconKey={userPlays ? 'pause' : 'play'} effect="spin">
+              {userPlays ? (
+                <Pause size={18} color={colors.textPrimary} weight="fill" />
+              ) : (
+                <Play size={18} color={colors.textPrimary} weight="fill" />
+              )}
+            </IconSwap>
           }
           onPress={() => setPlayChoice(userPlays ? 'off' : 'on')}
           accessibilityLabel={userPlays ? 'Animationen anhalten' : 'Animationen abspielen'}
@@ -235,11 +237,13 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         // "Auswählen" is an icon like the other header buttons; on = dark with a check ("Fertig").
         <GlassButton
           icon={
-            multiSelectMode ? (
-              <Check size={20} color={colors.inverseText} weight="bold" />
-            ) : (
-              <CheckSquare size={20} color={colors.textPrimary} weight="regular" />
-            )
+            <IconSwap iconKey={multiSelectMode ? 'done' : 'select'} effect="spin">
+              {multiSelectMode ? (
+                <Check size={20} color={colors.inverseText} weight="bold" />
+              ) : (
+                <CheckSquare size={20} color={colors.textPrimary} weight="regular" />
+              )}
+            </IconSwap>
           }
           onPress={state.toggleMultiSelectMode}
           accessibilityLabel={multiSelectMode ? 'Auswahl fertig' : 'Sticker auswählen'}
@@ -308,7 +312,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
             <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />
             {realStickers.length > 0 && (
               <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
-                <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
+                <AnimatedCount
+                  value={multiSelectMode ? selected.length : realStickers.length}
+                  text={selectionLabel}
+                  style={[styles.selectionText, { color: colors.textPrimary }]}
+                />
                 {!multiSelectMode && (
                   <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
                     {dragOutside ? 'Halten und in eine App ziehen' : 'Halten zum Auswählen'}
@@ -343,7 +351,11 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           <>
             {infoColumn && (
               <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
-                <Text style={[styles.selectionText, { color: colors.textPrimary }]}>{selectionLabel}</Text>
+                <AnimatedCount
+                  value={multiSelectMode ? selected.length : realStickers.length}
+                  text={selectionLabel}
+                  style={[styles.selectionText, { color: colors.textPrimary }]}
+                />
                 {!multiSelectMode && (
                   <Text style={[styles.selectionHint, { color: colors.textSecondary }]}>
                     {dragOutside ? 'Halten und in eine App ziehen' : 'Halten zum Auswählen'}

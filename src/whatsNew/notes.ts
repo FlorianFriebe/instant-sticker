@@ -1233,4 +1233,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Animiertes Sticker-Karussell und Puls-Ring bei aktivem Sticker-Magnet.',
     ],
   },
+  {
+    id: 176,
+    date: '2026-12-21',
+    items: [
+      'Wechselnde Icons drehen und blenden sanft an derselben Stelle um.',
+      'Zähler, Auswahl-Häkchen, Schalter und Sync-Knöpfe reagieren flüssig.',
+    ],
+  },
 ];

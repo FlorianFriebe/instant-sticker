@@ -3,6 +3,7 @@
  * behind the subject (first square = transparent) and the scissor: the outline stops at the
  * picture's edge (default) or also runs along it.
  */
+import { IconSwap } from "../../../motion";
 import { Control } from "../../../theme";
 import { EditorButton, ScrubRuler, ToolRow, ToolRows } from "../../ui";
 import { ColorPanel } from "../color/ColorPanel";
@@ -47,7 +48,9 @@ export function EdgeTools({
             cutout.clipAtEdge ? "An der Bildkante" : "Kontur auch am Bildrand"
           }
           icon={(c) => (
-            <ScissorIcon size={ICON} color={c} crossed={!cutout.clipAtEdge} />
+            <IconSwap iconKey={cutout.clipAtEdge} effect="pop">
+              <ScissorIcon size={ICON} color={c} crossed={!cutout.clipAtEdge} />
+            </IconSwap>
           )}
           onPress={() => cutout.setClipAtEdge(!cutout.clipAtEdge)}
         />

@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Pause, Play, SpeakerHigh } from '../../../icons';
+import { IconSwap } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Space, TrimLayout } from '../../../theme';
 import { EditorButton, ScrubRuler, ToolCard, ToolRow } from '../../ui';
@@ -50,7 +51,11 @@ export function StillSoundTools({ sound, fromVideo }: StillSoundToolsProps) {
           </Text>
           <EditorButton square grow={false} disabled={!on}
             accessibilityLabel={sound.muted ? 'Ton abspielen' : 'Ton anhalten'}
-            icon={(c) => sound.muted ? <Play size={16} color={c} weight="fill" /> : <Pause size={16} color={c} weight="fill" />}
+            icon={(c) => (
+              <IconSwap iconKey={sound.muted ? 'play' : 'pause'} effect="spin">
+                {sound.muted ? <Play size={16} color={c} weight="fill" /> : <Pause size={16} color={c} weight="fill" />}
+              </IconSwap>
+            )}
             onPress={sound.toggleMuted} />
         </View>}
       </View>

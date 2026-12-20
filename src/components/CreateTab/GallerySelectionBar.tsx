@@ -4,7 +4,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { showDialog, showInfo } from '../ui/appDialog';
 import { ArrowRight, DotsThree, FilmStrip, X } from '../../icons';
-import { PressableScale } from '../../motion';
+import { AnimatedCount, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { NAV_ITEM_HEIGHT } from '../navMetrics';
@@ -48,13 +48,13 @@ export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state 
       >
         <X size={ICON} color={colors.navText} weight="bold" />
       </PressableScale>
-      <Text
-        numberOfLines={1}
-        accessibilityLiveRegion="polite"
-        style={[styles.count, { color: colors.navText, fontFamily: Fonts.semibold }]}
-      >
-        {model.label}
-      </Text>
+      <View accessibilityLiveRegion="polite" style={styles.countWrap}>
+        <AnimatedCount
+          value={model.count}
+          text={model.label}
+          style={[styles.count, { color: colors.navText }]}
+        />
+      </View>
       <PressableScale
         onPress={onPrimary}
         disabled={busy}
@@ -99,7 +99,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   dimmed: { opacity: DISABLED_OPACITY },
-  count: { flexShrink: 1, paddingHorizontal: Space.xs, fontSize: FontSize.md },
+  countWrap: { flexShrink: 1 },
+  count: { paddingHorizontal: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.md },
   primary: {
     height: NAV_ITEM_HEIGHT,
     paddingHorizontal: Space.lg,
