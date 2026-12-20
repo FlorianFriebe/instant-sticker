@@ -141,10 +141,8 @@ export const PackCard: React.FC<PackCardProps> = ({
       pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
       accessibilityLabel={selecting ? `Pack ${pack.name} auswählen` : `Pack ${pack.name} öffnen`}
-      accessibilityValue={selecting ? undefined : {
-        text: `${pack.realStickerCount} von ${PACK_MAX} Stickern. ${packSubline(pack.animated, pack.addedToWhatsApp)}`,
-      }}
-      accessibilityHint={selecting ? undefined : 'Lange drücken zum Auswählen, weiterziehen wählt weitere Packs'}
+      accessibilityHint={selecting ? undefined :
+        `${pack.realStickerCount} von ${PACK_MAX} Stickern. ${packSubline(pack.animated, pack.addedToWhatsApp)}. Lange drücken zum Auswählen, weiterziehen wählt weitere Packs.`}
       accessibilityState={selecting ? { selected } : undefined}
       style={[
         styles.card,
