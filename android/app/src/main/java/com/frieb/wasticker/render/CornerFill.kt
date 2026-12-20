@@ -19,11 +19,11 @@ object CornerFill {
   data class Options(
     val mode: String = "off",
     val softnessPx: Float = 12f,
-    val depthPct: Float = 0f,
     val color: Int = Color.WHITE,
     val edgeColor: Boolean = false,
     val corners: Int = 15,
-    val sides: Boolean = false
+    val sides: Boolean = false,
+    val depthPct: Float = 0f
   )
 
   fun draw(canvas: Canvas, source: Bitmap, src: Rect, dst: RectF, paint: Paint, options: Options) {
