@@ -29,8 +29,10 @@ export function Chip({ label, selected = false, onPress, icon, iconOnly = false,
   useEffect(() => {
     on.set(withTiming(selected ? 1 : 0, { duration: Motion.fadeMs }));
   }, [selected, on]);
+  // Compact chips sit in a white sheet like editor buttons; bar chips sit on the page background.
+  const idle = compact ? colors.control : colors.filterIdle;
   const fill = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.get(), [0, 1], [colors.control, colors.controlOn]),
+    backgroundColor: interpolateColor(on.get(), [0, 1], [idle, colors.controlOn]),
   }));
   const foreground = selected ? colors.controlOnText : colors.textPrimary;
   return (

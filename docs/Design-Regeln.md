@@ -247,7 +247,8 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   (`TabPager` `swipeEnabled`). Beim Bauen der Animation zeigt der Hauptknopf „Animation wird erstellt …“; die Auswahl
   bleibt, bis sie gelingt (Fehler: erneut versuchen).
 - Filter in Galerie, Packs und „Alle Sticker“ nutzen `Chip` mit der Form der Editor-Knöpfe:
-  `Radii.control`, `colors.control` und ausgewählt `colors.controlOn` / `colors.controlOnText`.
+  `Radii.control`, ungewählt `colors.filterIdle` (auf dem Seitenhintergrund; hell weiß, weil `control`
+  dort gleich `bg` ist), in kompakten Sheets `colors.control`, ausgewählt `colors.controlOn` / `colors.controlOnText`.
   Die sichtbare Höhe folgt `Control.height`, der Filterleisten-Klickbereich ist 48 dp hoch.
   Zeit-/Sortierfilter in kompakten, nicht scrollenden Sheets behalten die verdichtete Zeilenhöhe.
   Icon-Aktionen teilen die Filterform; die Hauptnavigation und Status-Pills behalten ihre eigene Form.
