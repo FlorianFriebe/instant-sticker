@@ -3,6 +3,7 @@ import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-nativ
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { BOTTOM_NAV_SPACE, BottomNav, MAIN_TABS, type MainTab, useBottomBarLift } from './src/components/BottomNav';
+import type { BottomBarOverlay } from './src/components/navMetrics';
 import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
 import { ErrorBoundary } from './src/components/ErrorBoundary';
@@ -49,11 +50,13 @@ function AppContent() {
   const [activeTab, setActiveTab] = useState<MainTab>('create');
   const navLift = useBottomBarLift();
   const [settingsOpen, setSettingsOpen] = useState(false);
-  /** Gallery selection reported by CreateTab; the bottom nav turns into its action bar while set. */
+  /** Gallery selection reported by CreateTab; the bottom nav morphs into its action bar while set. */
   const [gallerySelection, setGallerySelection] = useState<SelectionBarState | null>(null);
-  const [packActionsVisible, setPackActionsVisible] = useState(false);
-  const packActionsReplaceTabs = activeTab === 'packs' && packActionsVisible;
+  const [packActionBar, setPackActionBar] = useState<BottomBarOverlay | null>(null);
+  const [hideBottomNav, setHideBottomNav] = useState(false);
   const navSelection = activeTab === 'create' ? gallerySelection : null;
+  const navActionBar = activeTab === 'packs' ? packActionBar : null;
+  const bottomHidden = activeTab === 'packs' && hideBottomNav;
 
   const packs = usePacks();
   const { refreshPacks } = packs;
@@ -225,7 +228,7 @@ function AppContent() {
             active={activeTab}
             onSelect={selectTab}
             onSettled={onTabSettled}
-            swipeEnabled={navSelection === null && !packActionsReplaceTabs}
+            swipeEnabled={navSelection === null && navActionBar === null && !bottomHidden}
             style={styles.body}
             renderBackdrop={(position) => <HeaderMorph position={position} heights={HEADER_HEIGHTS} />}
             renderPage={(tab, isActive) =>
@@ -250,7 +253,8 @@ function AppContent() {
                   onOpenSettings={packsTabHandlers.onOpenSettings}
                   onStartSticker={packsTabHandlers.onStartSticker}
                   active={isActive}
-                  onStickerActionsVisible={setPackActionsVisible}
+                  onActionBar={setPackActionBar}
+                  onHideBottomNav={setHideBottomNav}
                   packs={packs.packs}
                   packsLoaded={packs.loaded}
                   openRequest={widgetSticker}
@@ -260,12 +264,13 @@ function AppContent() {
                 />
               )
             }
-            renderOverlay={(position, following) => packActionsReplaceTabs ? null : (
+            renderOverlay={(position, following) => bottomHidden ? null : (
               <BottomNav
                 active={activeTab}
                 pagerPosition={position}
                 pagerFollowing={following}
                 selection={navSelection}
+                actionBar={navActionBar}
                 onSelect={selectTab}
                 onReselect={(tab) => setReselectAt((prev) => ({ ...prev, [tab]: Date.now() }))}
               />

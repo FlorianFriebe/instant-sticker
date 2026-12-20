@@ -50,7 +50,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/`
 
-- `BottomNav.tsx` – Dark pill with the two main tabs, floating over a soft bottom fade scrim so photos and stickers dissolve gently beneath it.
+- `BottomNav.tsx` – Floating bottom navigation pill that fluidly morphs its width to host contextual action bars.
 - `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs.
 - `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce or once (holds the last frame, then starts again so it can be watched again), f…
@@ -58,7 +58,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
 - `WhatsNewDialog.tsx` – "Neu in Version …": a short bullet list, shown once after an update.
-- `navMetrics.ts` – Sizes shared by the floating bottom bar's two contents (tabs and gallery selection), so both pills are equally tall.
+- `navMetrics.ts` – Sizes shared by the floating bottom bar's contents (tabs and contextual actions), so every capsule is equally tall.
 - `useCrashLogStatus.ts` – Crash-log status, re-read whenever [active] turns true (e.g.
 - `usePackBackup.ts` – "Alle Packs sichern" and "Packs wiederherstellen": restoring first reads the file into a preview (`preview`), and only `apply` changes packs and settings.
 - `useWidgetTabRequests.ts` – Opens a tab or a sticker when the app is opened from a homescreen widget.

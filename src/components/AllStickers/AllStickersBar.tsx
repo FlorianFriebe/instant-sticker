@@ -1,11 +1,12 @@
 /** Dark bar while stickers are selected in "Alle Sticker": Favorit, In Pack kopieren, Fertig. */
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Copy, Heart, X } from '../../icons';
 import { barIn, barOut, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
+import { NAV_ITEM_HEIGHT, NAV_PILL_HEIGHT, NAV_PILL_PADDING } from '../navMetrics';
 import { Text } from '../ui/Text';
 
 interface AllStickersBarProps {
@@ -14,12 +15,20 @@ interface AllStickersBarProps {
   onFavorite: () => void;
   onCopy: () => void;
   onDone: () => void;
+  /** True when rendered inside the morphing BottomNav capsule. */
+  embedded?: boolean;
 }
 
-const ICON = 22;
-const BAR_MIN_HEIGHT = 64;
+const ICON = 20;
 
-export const AllStickersBar: React.FC<AllStickersBarProps> = ({ busy, allFavorite, onFavorite, onCopy, onDone }) => {
+export const AllStickersBar: React.FC<AllStickersBarProps> = ({
+  busy,
+  allFavorite,
+  onFavorite,
+  onCopy,
+  onDone,
+  embedded = false,
+}) => {
   const { colors } = useTheme();
   const actions = [
     {
@@ -28,39 +37,61 @@ export const AllStickersBar: React.FC<AllStickersBarProps> = ({ busy, allFavorit
       icon: <Heart size={ICON} color={Brand.white} weight={allFavorite ? 'fill' : 'regular'} />,
       onPress: onFavorite,
     },
-    { key: 'copy', label: 'In Pack kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
+    { key: 'copy', label: 'Kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
     { key: 'done', label: 'Fertig', icon: <X size={ICON} color={Brand.white} />, onPress: onDone },
   ];
+  const inner = actions.map((a) => (
+    <PressableScale
+      key={a.key}
+      onPress={a.onPress}
+      disabled={busy}
+      accessibilityRole="button"
+      accessibilityLabel={a.label}
+      style={styles.action}
+    >
+      {a.icon}
+      <Text style={[styles.label, { color: Brand.white }]} numberOfLines={1}>
+        {a.label}
+      </Text>
+    </PressableScale>
+  ));
+  if (embedded) {
+    return <View style={[styles.embedded, { opacity: busy ? 0.6 : 1 }]}>{inner}</View>;
+  }
   return (
-    <Animated.View entering={barIn} exiting={barOut} style={[styles.bar, { backgroundColor: colors.nav, opacity: busy ? 0.6 : 1 }]}>
-      {actions.map((a) => (
-        <PressableScale
-          key={a.key}
-          onPress={a.onPress}
-          disabled={busy}
-          accessibilityRole="button"
-          accessibilityLabel={a.label}
-          style={styles.action}
-        >
-          {a.icon}
-          <Text style={[styles.label, { color: Brand.white }]} numberOfLines={1}>
-            {a.label}
-          </Text>
-        </PressableScale>
-      ))}
+    <Animated.View
+      entering={barIn}
+      exiting={barOut}
+      style={[styles.bar, { backgroundColor: colors.nav, borderColor: colors.navBorder, opacity: busy ? 0.6 : 1 }]}
+    >
+      {inner}
     </Animated.View>
   );
 };
 
 const styles = StyleSheet.create({
+  embedded: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    height: NAV_ITEM_HEIGHT,
+  },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: Space.sm,
-    borderRadius: Radii.sheet,
-    minHeight: BAR_MIN_HEIGHT,
-    elevation: 8,
+    padding: NAV_PILL_PADDING,
+    borderRadius: Radii.pill,
+    borderWidth: 1,
+    height: NAV_PILL_HEIGHT,
+    boxShadow: Elevation.navPill,
+    elevation: 12,
   },
-  action: { flex: 1, alignItems: 'center', gap: Space.xs, paddingVertical: Space.sm },
+  action: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: NAV_ITEM_HEIGHT,
+    gap: Space.xxs,
+  },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
 });

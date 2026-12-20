@@ -7,6 +7,7 @@ import React, { memo, useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
+import type { BottomBarOverlay } from '../navMetrics';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { GrowFromCard } from './GrowFromCard';
 import { PackDeleteDialog } from './PackDeleteDialog';
@@ -24,7 +25,8 @@ import { usePacksTab } from './usePacksTab';
 interface PacksTabProps {
   /** The tab is on screen (it stays mounted beside "Erstellen"). */
   active?: boolean;
-  onStickerActionsVisible?: (visible: boolean) => void;
+  onActionBar?: (bar: BottomBarOverlay | null) => void;
+  onHideBottomNav?: (hidden: boolean) => void;
   packs: StickerPackInfo[];
   /** False until the first pack load finished: grey cards instead of the empty state. */
   packsLoaded?: boolean;
@@ -67,7 +69,8 @@ export const PacksTab = memo(function PacksTab({
   stickerSources,
   onOpenSettings,
   active = true,
-  onStickerActionsVisible,
+  onActionBar,
+  onHideBottomNav,
   ...actions
 }: PacksTabProps) {
   const [sort, setSort] = usePackSort();
@@ -90,10 +93,12 @@ export const PacksTab = memo(function PacksTab({
     ...actions,
   });
 
-  const stickerActionsVisible = active && !!state.activePack && state.multiSelectMode && state.selectedFileNames.length > 0;
   useEffect(() => {
-    onStickerActionsVisible?.(stickerActionsVisible);
-  }, [onStickerActionsVisible, stickerActionsVisible]);
+    if (!active) {
+      onActionBar?.(null);
+      onHideBottomNav?.(false);
+    }
+  }, [active, onActionBar, onHideBottomNav]);
 
   const deleteDialog = (
     <PackDeleteDialog
@@ -144,6 +149,7 @@ export const PacksTab = memo(function PacksTab({
       onKind={setKind}
       allPacks={sorted}
       onToggleLayout={() => setLayoutChoice(packLayout === 'grid' ? 'list' : 'grid')}
+      onActionBar={onActionBar}
       footer={
         <>
           <TrashRow count={trash.items.length} onPress={() => setTrashOpen(true)} />
@@ -184,6 +190,8 @@ export const PacksTab = memo(function PacksTab({
               onAdjustSticker={onAdjustSticker}
               onStartSticker={onStartSticker}
               infoColumn={across}
+              onActionBar={active ? onActionBar : undefined}
+              onTrayVisible={active ? onHideBottomNav : undefined}
             />
           </GrowFromCard>
         </View>

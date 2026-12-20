@@ -1199,4 +1199,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Bessere Kontraste für Texte, Hinweise und Trennlinien in Hell und Dunkel.',
     ],
   },
+  {
+    id: 172,
+    date: '2026-12-20',
+    items: [
+      'Auswahl-Menüs klappen flüssig direkt in der unteren Navigationsleiste auf.',
+      'Im geöffneten Pack läuft die Scrollbar exakt auf Höhe der Sticker.',
+    ],
+  },
 ];

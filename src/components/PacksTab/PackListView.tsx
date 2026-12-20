@@ -1,5 +1,5 @@
 /** List of all packs with header, search, multi-select and the "+" button. */
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   RefreshControl,
   ScrollView,
@@ -17,6 +17,7 @@ import { listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../.
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, HeaderLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
+import { type BottomBarOverlay } from '../navMetrics';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
 import { GlassButton, SegmentedTabs, SheetModal, Toast } from '../ui';
@@ -93,6 +94,7 @@ interface PackListViewProps {
   /** All packs before the kind filter (search and sort buttons depend on them). */
   allPacks: StickerPackInfo[];
   onToggleLayout: () => void;
+  onActionBar?: (bar: BottomBarOverlay | null) => void;
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({
@@ -117,6 +119,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   onKind,
   allPacks,
   onToggleLayout,
+  onActionBar,
 }) => {
   const { colors } = useTheme();
   const [panel, setPanel] = useState<'display' | 'sort' | 'search' | null>(null);
@@ -176,6 +179,33 @@ export const PackListView: React.FC<PackListViewProps> = ({
     onChange: selection.set,
     listRef,
   });
+
+  const activeBarReport = active ? onActionBar : undefined;
+
+  useEffect(() => {
+    if (!onActionBar || showStickers) return;
+    if (!active || !selection.selecting) {
+      onActionBar(null);
+      return;
+    }
+    const count = selection.selected.length;
+    onActionBar({
+      key: 'pack-selection',
+      desiredWidth: count > 1 ? 380 : 300,
+      content: (
+        <PackSelectionBar
+          embedded
+          count={count}
+          busy={selection.busy}
+          onShare={selection.share}
+          onBackup={() => void selection.backup()}
+          onMerge={selection.merge}
+          onDelete={selection.remove}
+        />
+      ),
+    });
+    return () => onActionBar(null);
+  }, [onActionBar, showStickers, active, selection]);
 
   return (
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
@@ -249,6 +279,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
           onOpenSticker={state.openSticker}
           onRefresh={onRefresh}
           showToast={state.showToast}
+          onActionBar={activeBarReport}
         />
       ) : (
         <View style={styles.scrollViewport}>
@@ -343,7 +374,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
         </View>
       )}
 
-      {selection.selecting ? (
+      {!onActionBar && selection.selecting ? (
         <View style={styles.toast}>
           <PackSelectionBar
             count={selection.selected.length}
