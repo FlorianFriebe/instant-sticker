@@ -1087,4 +1087,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Leere Bildecken werden auch bei kontrastarmen Bildrändern erkannt.'],
   },
+  {
+    id: 155,
+    date: '2026-12-20',
+    items: ['Filter in Galerie und Packs haben jetzt die kompakte Form aus dem Editor.'],
+  },
 ];

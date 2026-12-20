@@ -237,8 +237,14 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - Die schwebende Navigations-Pille (`BottomNav`) liegt über einem weichen Boden-Verlauf in Hintergrundfarbe
   (`colors.bg`) und trägt Schatten (`Elevation.navPill`) samt feiner Kante (`colors.navBorder`), damit sie sich
   ruhig von durchscrollenden Fotos und Stickern abhebt.
-- Die Filter-Pillen der Galerie laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
-  nie mit harter Kante.
+- Filter in Galerie, Packs und „Alle Sticker“ nutzen `Chip` mit der Form der Editor-Knöpfe:
+  `Radii.control`, `colors.control` und ausgewählt `colors.controlOn` / `colors.controlOnText`.
+  Die sichtbare Höhe folgt `Control.height`, der Filterleisten-Klickbereich ist 48 dp hoch.
+  Zeit-/Sortierfilter in kompakten, nicht scrollenden Sheets behalten die verdichtete Zeilenhöhe.
+  Icon-Aktionen teilen die Filterform; die Hauptnavigation und Status-Pills behalten ihre eigene Form.
+- Die Filter der Galerie laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
+  nie mit harter Kante. Lange Filterreihen scrollen waagerecht, ohne den Tab-Pager mitzuziehen.
+- Gruppierte Filter-/Ansichtsumschalter verwenden `SegmentedTabs shape="control"`.
 
 ### Tablet, Drehen und geteilter Bildschirm
 

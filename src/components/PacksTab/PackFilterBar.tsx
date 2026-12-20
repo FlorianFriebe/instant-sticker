@@ -1,18 +1,13 @@
 /**
- * Filter row of "Packs", like the one on the home tab: kind chips on the left, small round
- * buttons on the right for searching stickers, the order and list or grid.
+ * Filter row of "Packs", like the one on the home tab: scrollable kind chips and aligned search, sort and layout actions.
  */
 import { StyleSheet, View } from 'react-native';
+import { ScrollView } from 'react-native-gesture-handler';
 import { ArrowsDownUp, MagnifyingGlass, Rows, SquaresFour } from '../../icons';
-import { PressableScale } from '../../motion';
-import { useTheme } from '../../ThemeContext';
-import { Radii, Space } from '../../theme';
+import { usePagerGesture } from '../../motion';
+import { FilterControl } from '../../theme';
 import { Chip } from '../ui';
 import { PACK_KINDS, type PackKind } from './packFilter';
-
-/** Same height as the chips. */
-const BUTTON = 34;
-const ICON = 18;
 
 interface PackFilterBarProps {
   kind: PackKind;
@@ -26,49 +21,48 @@ interface PackFilterBarProps {
 }
 
 export function PackFilterBar({ kind, onKind, onSearch, onSort, layout, onToggleLayout }: PackFilterBarProps) {
-  const { colors } = useTheme();
   const grid = layout === 'grid';
-  const button = (label: string, icon: React.ReactNode, onPress: () => void, on = false) => (
-    <PressableScale
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: on }}
-      style={[styles.button, { backgroundColor: on ? colors.inverse : colors.card }]}
-    >
-      {icon}
-    </PressableScale>
-  );
+  const pager = usePagerGesture();
+
   return (
     <View style={styles.bar}>
-      <View style={styles.chips}>
+      <ScrollView
+        horizontal
+        block={pager}
+        showsHorizontalScrollIndicator={false}
+        style={styles.chips}
+        contentContainerStyle={styles.chipRow}
+      >
         {PACK_KINDS.map((k) => (
           <Chip key={k.id} label={k.label} selected={kind === k.id} onPress={() => onKind(k.id)} />
         ))}
-      </View>
+      </ScrollView>
       <View style={styles.buttons}>
-        {onSearch
-          ? button('Sticker suchen', <MagnifyingGlass size={ICON} color={colors.textPrimary} />, onSearch)
-          : null}
-        {onSort ? button('Packs sortieren', <ArrowsDownUp size={ICON} color={colors.textPrimary} />, onSort) : null}
-        {button(
-          grid ? 'Als Liste zeigen' : 'Als Raster zeigen',
-          grid ? (
-            <SquaresFour size={ICON} color={colors.inverseText} weight="fill" />
-          ) : (
-            <Rows size={ICON} color={colors.textPrimary} />
-          ),
-          onToggleLayout,
-          grid
+        {onSearch && (
+          <Chip label="Sticker suchen" iconOnly onPress={onSearch}
+            icon={(foreground) => <MagnifyingGlass size={FilterControl.iconSize} color={foreground}/>} />
         )}
+        {onSort && (
+          <Chip label="Packs sortieren" iconOnly onPress={onSort}
+            icon={(foreground) => <ArrowsDownUp size={FilterControl.iconSize} color={foreground}/>} />
+        )}
+        <Chip
+          label={grid ? 'Als Liste zeigen' : 'Als Raster zeigen'}
+          iconOnly
+          selected={grid}
+          onPress={onToggleLayout}
+          icon={(foreground) => grid
+            ? <SquaresFour size={FilterControl.iconSize} color={foreground} weight="fill" />
+            : <Rows size={FilterControl.iconSize} color={foreground} />}
+        />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  bar: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  chips: { flex: 1, flexDirection: 'row', gap: Space.xs + 2 },
-  buttons: { flexDirection: 'row', gap: Space.xs },
-  button: { width: BUTTON, height: BUTTON, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
+  bar: { width: '100%', flexDirection: 'row', alignItems: 'center', gap: FilterControl.gap },
+  chips: { flex: 1, minWidth: 0 },
+  chipRow: { minHeight: FilterControl.touchSize, alignItems: 'center', gap: FilterControl.gap },
+  buttons: { height: FilterControl.touchSize, flexDirection: 'row', alignItems: 'center', gap: FilterControl.gap },
 });

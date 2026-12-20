@@ -97,7 +97,6 @@ export const ScrubFieldLayout = {
 
 /** Filter and group sizes in the sticker library. */
 export const StickerLibraryLayout = {
-  filterHeight: 28,
   copyButtonHeight: 30,
   groupTile: 56,
   inactiveCopyOpacity: 0.55,
@@ -296,6 +295,15 @@ export const Control = {
   /** Stacked EditorButton: icon above a short word. */
   tallHeight: 48,
   /** Text / Stift / Sticker as three icons, in one row with the element strip. */
+} as const;
+
+/** Shared media/pack/library filter geometry; the visible face follows the editor control. */
+export const FilterControl = {
+  height: Control.height,
+  touchSize: 48,
+  touchInset: (48 - Control.height) / 2,
+  gap: Space.xs + Space.xxs,
+  iconSize: 18,
 } as const;
 
 /**
