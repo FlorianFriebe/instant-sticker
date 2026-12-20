@@ -363,7 +363,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackDetailOverlays.tsx` – Full-screen view and the sheets of the pack detail view (share, copy, edit).
 - `PackDetailView.tsx` – One pack: sticker grid, selection, WhatsApp update, share and the actions on stickers.
 - `PackEditView.tsx` – "Pack bearbeiten": rename the pack, see its type and status, delete it.
-- `PackFilterBar.tsx` – Filter row of "Packs", like the one on the home tab: kind chips on the left, small round buttons on the right for searching stickers, the order and list or g…
+- `PackFilterBar.tsx` – Filter row of "Packs", like the one on the home tab: scrollable kind chips and aligned search, sort and layout actions.
 - `PackInfoColumn.tsx` – Tablet (P2): the open pack like an album.
 - `PackListView.tsx` – List of all packs with header, search, multi-select and the "+" button.
 - `PackMenuSheet.tsx` – Long press or ⋮ on a pack card: select several, rename, share, split, update in WhatsApp, delete.

@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import { FilterControl, Fonts, FontSize, Space } from '../../theme';
 import { BottomSheet, Button, Chip, SheetModal } from '../ui';
 import { type DateChoice, recentMonths, sameChoice, SHEET_RANGES } from './galleryDates';
 
@@ -35,9 +35,9 @@ function SheetBody({ date, sortAsc, onApply, onClose }: Omit<GalleryFilterSheetP
       <Text style={[styles.title, { color: colors.textPrimary }]}>Filter</Text>
       {label('ZEITRAUM')}
       <View style={styles.wrap}>
-        <Chip label="Alle Zeiten" selected={sameChoice(draftDate, ALL_TIMES)} onPress={() => setDraftDate(ALL_TIMES)} />
+        <Chip compact label="Alle Zeiten" selected={sameChoice(draftDate, ALL_TIMES)} onPress={() => setDraftDate(ALL_TIMES)} />
         {SHEET_RANGES.map((r) => (
-          <Chip
+          <Chip compact
             key={r.kind}
             label={r.label}
             selected={sameChoice(draftDate, { kind: r.kind })}
@@ -50,14 +50,14 @@ function SheetBody({ date, sortAsc, onApply, onClose }: Omit<GalleryFilterSheetP
         {months.map((m) => {
           const choice: DateChoice = { kind: 'month', year: m.year, month: m.month };
           return (
-            <Chip key={m.label} label={m.label} selected={sameChoice(draftDate, choice)} onPress={() => pick(choice)} />
+            <Chip compact key={m.label} label={m.label} selected={sameChoice(draftDate, choice)} onPress={() => pick(choice)} />
           );
         })}
       </View>
       {label('REIHENFOLGE')}
       <View style={styles.wrap}>
-        <Chip label="Neueste zuerst" selected={!draftAsc} onPress={() => setDraftAsc(false)} />
-        <Chip label="Älteste zuerst" selected={draftAsc} onPress={() => setDraftAsc(true)} />
+        <Chip compact label="Neueste zuerst" selected={!draftAsc} onPress={() => setDraftAsc(false)} />
+        <Chip compact label="Älteste zuerst" selected={draftAsc} onPress={() => setDraftAsc(true)} />
       </View>
       <View style={styles.buttons}>
         <Button
@@ -78,7 +78,7 @@ function SheetBody({ date, sortAsc, onApply, onClose }: Omit<GalleryFilterSheetP
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: Space.xs + 2 },
+  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: FilterControl.gap },
   buttons: { flexDirection: 'row', gap: Space.sm, marginTop: Space.xs },
   flex: { flex: 1 },
 });

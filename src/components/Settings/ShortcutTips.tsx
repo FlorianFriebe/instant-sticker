@@ -108,6 +108,7 @@ export function ShortcutTips() {
   return (
     <>
       <SegmentedTabs
+        shape="control"
         value={tab}
         onChange={setTab}
         options={[{ value: 'mine', label: `Dein Handy: ${name}` }, { value: 'other', label: 'Andere' }]}

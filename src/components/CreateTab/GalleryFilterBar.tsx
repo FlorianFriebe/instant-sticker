@@ -4,17 +4,14 @@ import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { ScrollView } from 'react-native-gesture-handler';
 import { ArrowDown, SlidersHorizontal } from '../../icons';
-import { glide, PressableScale, usePagerGesture } from '../../motion';
+import { glide, usePagerGesture } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Radii, Space } from '../../theme';
+import { FilterControl, Space } from '../../theme';
 import type { GalleryFilter } from '../../types';
 import { Chip } from '../ui';
 import { FILTERS } from './galleryLayout';
 
-const CHIP_HEIGHT = 34;
-const ICON = 18;
-const DOT = 8;
-const BUTTON_WIDTH = CHIP_HEIGHT + Space.sm;
+const BUTTON_WIDTH = FilterControl.touchSize + Space.xs;
 /** Width of the soft fade the chips run into before the filter button. */
 const FADE = Space.xl + Space.sm;
 
@@ -66,36 +63,35 @@ export const GalleryFilterBar: React.FC<GalleryFilterBarProps> = ({
           <Chip
             label={sortAsc ? 'Älteste' : 'Neueste'}
             onPress={onToggleSort}
-            icon={
+            icon={(foreground) => (
               <Animated.View style={arrowStyle}>
-                <ArrowDown size={14} color={colors.textSecondary} weight="regular" />
+                <ArrowDown size={FilterControl.iconSize} color={foreground} weight="regular" />
               </Animated.View>
-            }
+            )}
           />
         )}
       </ScrollView>
       {onOpenFilters ? (
         // The chips slide under the button and fade out before it, instead of a hard cut.
         <View style={styles.end} pointerEvents="box-none">
-          <Svg pointerEvents="none" width={FADE} height={CHIP_HEIGHT}>
+          <Svg pointerEvents="none" width={FADE} height={FilterControl.touchSize}>
             <Defs>
               <LinearGradient id="filter-fade" x1="0" y1="0" x2="1" y2="0">
                 <Stop offset="0" stopColor={colors.bg} stopOpacity={0} />
                 <Stop offset="1" stopColor={colors.bg} stopOpacity={1} />
               </LinearGradient>
             </Defs>
-            <Rect x={0} y={0} width={FADE} height={CHIP_HEIGHT} fill="url(#filter-fade)" />
+            <Rect x={0} y={0} width={FADE} height={FilterControl.touchSize} fill="url(#filter-fade)" />
           </Svg>
           <View style={[styles.buttonBack, { backgroundColor: colors.bg }]}>
-            <PressableScale
+            <Chip
+              label={filtersActive ? 'Filter (aktiv)' : 'Filter'}
               onPress={onOpenFilters}
-              accessibilityRole="button"
-              accessibilityLabel={filtersActive ? 'Filter (aktiv)' : 'Filter'}
-              style={[styles.button, { backgroundColor: filtersActive ? colors.inverse : colors.card }]}
-            >
-              <SlidersHorizontal size={ICON} color={filtersActive ? colors.inverseText : colors.textPrimary} weight="regular" />
-              {filtersActive ? <View style={[styles.dot, { backgroundColor: colors.accent }]} /> : null}
-            </PressableScale>
+              iconOnly
+              selected={filtersActive}
+              marked={filtersActive}
+              icon={(foreground) => <SlidersHorizontal size={FilterControl.iconSize} color={foreground} weight="regular" />}
+            />
           </View>
         </View>
       ) : null}
@@ -106,24 +102,9 @@ export const GalleryFilterBar: React.FC<GalleryFilterBarProps> = ({
 const styles = StyleSheet.create({
   bar: { flexDirection: 'row', alignItems: 'center' },
   chips: { flex: 1 },
-  row: { gap: Space.xs + 2 },
+  row: { minHeight: FilterControl.touchSize, alignItems: 'center', gap: FilterControl.gap },
   // Room so the last chip can scroll out from under the button.
   rowBeforeButton: { paddingRight: BUTTON_WIDTH + FADE },
   end: { position: 'absolute', right: 0, top: 0, bottom: 0, flexDirection: 'row', alignItems: 'center' },
-  buttonBack: { paddingLeft: Space.xs },
-  button: {
-    width: BUTTON_WIDTH,
-    height: CHIP_HEIGHT,
-    borderRadius: Radii.pill,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dot: {
-    position: 'absolute',
-    top: Space.xs,
-    right: Space.sm,
-    width: DOT,
-    height: DOT,
-    borderRadius: Radii.pill,
-  },
+  buttonBack: { paddingLeft: Space.xs, height: FilterControl.touchSize, justifyContent: 'center' },
 });

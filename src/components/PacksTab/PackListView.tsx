@@ -132,6 +132,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   const viewSwitch =
     inCard || !hasStickers ? null : (
       <SegmentedTabs
+        shape="control"
         options={[
           { value: 'packs' as const, label: 'Pack-Liste' },
           { value: 'stickers' as const, label: 'Alle Sticker' },
