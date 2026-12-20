@@ -323,3 +323,7 @@ Ablauf und Befehle: [`tools/design-ref/README.md`](../tools/design-ref/README.md
 
 - Schnellzugriffe zuerst, darunter eine kompakte Karte mit den sechs Einstellungszielen und eine einzelne Zeile „Schneller zum Sticker“. Statuswerte bleiben auf der Detailseite und in den Accessibility-Labels.
 - `SettingsHome` misst die Fläche unter dem Header; auf breiten Fenstern werden die Ziele zweispaltig angeordnet. Nur bei nicht ausreichend hoher Fläche werden explizite Seiten mit Vor-/Zurück-Schaltflächen verwendet. Keine ScrollView für die Übersicht, keine reduzierten Schriftgrößen und keine Touchziele unter 48 dp. Lange Detailseiten bleiben scrollbar.
+
+### Kontextbezogene Hilfen
+
+Hinweise zeigen zuerst einen konkreten Nutzen und höchstens eine kurze Erläuterung. Längere Anleitungen öffnen sich erst auf Tap; gerätespezifische Aktionen müssen die Verfügbarkeit auf dem Modell berücksichtigen. Nur eindeutig beschriftete Aktionen anzeigen, Warnungen und Fehler nicht verstecken. Die Tipp-Seite nutzt dieselben Filter-Controls wie der Editor und zeigt jeweils nur eine Anleitung ausgeklappt.
