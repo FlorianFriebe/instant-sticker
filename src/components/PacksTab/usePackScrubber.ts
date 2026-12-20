@@ -4,7 +4,7 @@ import type { NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance } from
 import { useSharedValue } from 'react-native-reanimated';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 
-export function usePackScrubber(ref: RefObject<ScrollViewInstance | null>) {
+export function usePackScrubber(ref: RefObject<ScrollViewInstance | null>, topInset = 0) {
   const scrollY = useSharedValue(0);
   const [height, setHeight] = useState(0);
   const [contentHeight, setContentHeight] = useState(0);
@@ -12,7 +12,8 @@ export function usePackScrubber(ref: RefObject<ScrollViewInstance | null>) {
   return {
     scrollY,
     maxScroll,
-    trackHeight: Math.max(0, height - BOTTOM_NAV_SPACE),
+    top: topInset,
+    trackHeight: Math.max(0, height - topInset - BOTTOM_NAV_SPACE),
     setHeight,
     onContentSizeChange: (_width: number, next: number) => setContentHeight(next),
     onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => scrollY.set(event.nativeEvent.contentOffset.y),

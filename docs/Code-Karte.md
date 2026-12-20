@@ -76,7 +76,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryListEmpty.tsx` – What the gallery grid shows without tiles: grey loading tiles, the full empty state, or "nothing for this filter".
 - `GalleryPickerSheet.tsx` – The app's gallery as a sheet (pack "+ Neu"), with a way out to the system picker.
 - `GalleryScrollView.tsx` – Scroll view of the gallery list.
-- `GalleryScrubber.tsx` – Month bar on the right edge, like a phone gallery: always there and always grabbable (the list has no other scroll bar); dragging it jumps through the whole …
+- `GalleryScrubber.tsx` – Draggable vertical scroll thumb matching the native gallery pill scrubber (auto-fades when idle).
 - `GallerySelectionBar.tsx` – Content of the floating bottom bar while gallery media is picked: ×, count, main action and "⋯".
 - `GalleryTile.tsx` – One rounded square in the gallery grid: steady placeholder underneath, native crossfade when decoded.
 - `GalleryZoomLayer.tsx`

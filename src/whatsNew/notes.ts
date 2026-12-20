@@ -1183,4 +1183,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ecken füllen blendet viel weicher und lässt sich tief bis in die Mitte ziehen.',
     ],
   },
+  {
+    id: 170,
+    date: '2026-12-20',
+    items: [
+      'Einheitliche Scrollbar wie in der Galerie; im Pack erst ab den Stickern.',
+      'Seitliches Wischen in der Galerie wählt nicht mehr versehentlich Bilder aus.',
+      'Schnellkacheln in den Einstellungen zeigen wieder große Icons mit Farbwechsel.',
+    ],
+  },
 ];
