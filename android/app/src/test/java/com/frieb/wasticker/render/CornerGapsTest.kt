@@ -151,4 +151,22 @@ class CornerGapsTest {
     val out = CornerFill.apply(input, size, size, options("color", 0f).copy(edgeColor = true, corners = 1))
     assertTrue(distance(out[0], argb(255, 200, 20, 20)) < 60)
   }
+
+  @Test
+  fun depthReachesDeepIntoTheMiddleAndWorksOnUnroundedFrames() {
+    val shallow = CornerFill.apply(rounded(), size, size, options("color", 20f).copy(depthPct = 0f))
+    val deep = CornerFill.apply(rounded(), size, size, options("color", 80f).copy(depthPct = 100f))
+    val probe = 90 * size + 90
+    // With 0 depth the interior pixel stays untouched; at 100% depth the blend visibly reaches it.
+    assertEquals(picture(90, 90), shallow[probe])
+    assertTrue(distance(deep[probe], picture(90, 90)) > 15)
+
+    // Even when a video frame has no auto-detected rounded corner, depthPct > 0 still blends the selected corner.
+    val plain = IntArray(size * size) { i -> picture(i % size, i / size) }
+    val blendedPlain = CornerFill.apply(plain, size, size, options("color", 60f).copy(depthPct = 80f, corners = 1))
+    assertEquals(blue, blendedPlain[0])
+    assertTrue(distance(blendedPlain[30 * size + 30], picture(30, 30)) > 20)
+    // Unselected bottom-right corner stays untouched.
+    assertEquals(picture(size - 1, size - 1), blendedPlain[size * size - 1])
+  }
 }

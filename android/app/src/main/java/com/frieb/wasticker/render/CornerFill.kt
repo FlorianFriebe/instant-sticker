@@ -12,7 +12,8 @@ import kotlin.math.roundToInt
 object CornerFill {
   /**
    * `mode`: "off", "blur" (Verlauf), "extend" (Weiterziehen) or "color". `softnessPx` on the
-   * 512-px sticker (0..30). `edgeColor`: "Farbe" uses the mean colour next to the gap ("Rand").
+   * 512-px sticker (0..100). `depthPct`: how deep into the middle the blend reaches (0..100).
+   * `edgeColor`: "Farbe" uses the mean colour next to the gap ("Rand").
    * `corners`: bit mask clockwise from top left. `sides`: fill empty strips along the sides too.
    */
   data class Options(
@@ -21,7 +22,8 @@ object CornerFill {
     val color: Int = Color.WHITE,
     val edgeColor: Boolean = false,
     val corners: Int = 15,
-    val sides: Boolean = false
+    val sides: Boolean = false,
+    val depthPct: Float = 0f
   )
 
   fun draw(canvas: Canvas, source: Bitmap, src: Rect, dst: RectF, paint: Paint, options: Options) {
@@ -45,10 +47,10 @@ object CornerFill {
 
   /** The fill on raw ARGB pixels of the cropped picture (w × h, about sticker size). */
   internal fun apply(pixels: IntArray, w: Int, h: Int, options: Options): IntArray {
-    val gap = CornerGaps.mask(pixels, w, h, options.corners, options.sides)
+    val gap = CornerGaps.mask(pixels, w, h, options.corners, options.sides, options.depthPct > 0f)
     val color = if (options.edgeColor) CornerGaps.edgeColor(pixels, w, h, gap) else options.color
     val scale = maxOf(w, h) / STICKER_PX
-    return CornerBlend.fill(pixels, w, h, gap, options.mode, options.softnessPx, color, scale)
+    return CornerBlend.fill(pixels, w, h, gap, options.mode, options.softnessPx, options.depthPct, color, scale)
   }
 
   private const val STICKER_PX = 512f

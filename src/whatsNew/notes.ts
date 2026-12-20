@@ -1176,4 +1176,11 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Beim Verlassen der App stoppen Tonvorschau, Video und Aufnahme sofort.',
     ],
   },
+  {
+    id: 169,
+    date: '2026-12-20',
+    items: [
+      'Ecken füllen blendet viel weicher und lässt sich tief bis in die Mitte ziehen.',
+    ],
+  },
 ];

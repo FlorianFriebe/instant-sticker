@@ -1,12 +1,14 @@
 /** "Ecken füllen" (#316): default value, old saved values, names and the "found" chip text. */
 import type { CornerFill, CornerFillMode } from '../../../types';
 
-/** Start softness: what Flori liked for "Verlauf" (17.12.). */
-export const CORNER_SOFTNESS_START = 12;
+/** Start softness and depth into the middle when newly opening "Ecken füllen". */
+export const CORNER_SOFTNESS_START = 35;
+export const CORNER_DEPTH_START = 25;
 
 export const CORNER_FILL_OFF: CornerFill = {
   mode: 'off',
   softnessPx: CORNER_SOFTNESS_START,
+  depthPct: 0,
   color: '#FFFFFF',
   edgeColor: true,
   corners: 15,
@@ -34,9 +36,11 @@ export function normalizeCornerFill(raw: unknown): CornerFill {
   const oldEdge = v.mode === 'edge';
   const mode = oldEdge ? 'color' : MODES.includes(v.mode as CornerFillMode) ? (v.mode as CornerFillMode) : 'off';
   const soft = typeof v.softnessPx === 'number' ? v.softnessPx : typeof v.transitionPx === 'number' ? v.transitionPx : CORNER_SOFTNESS_START;
+  const depth = typeof v.depthPct === 'number' ? v.depthPct : 0;
   return {
     mode,
-    softnessPx: clamp(Math.round(soft), 0, 30),
+    softnessPx: clamp(Math.round(soft), 0, 100),
+    depthPct: clamp(Math.round(depth), 0, 100),
     color: typeof v.color === 'string' ? v.color : CORNER_FILL_OFF.color,
     edgeColor: oldEdge || v.edgeColor === true,
     corners: typeof v.corners === 'number' ? v.corners & 15 : 15,
@@ -50,7 +54,14 @@ export function normalizeCornerFill(raw: unknown): CornerFill {
  */
 export function openedCornerFill(value: CornerFill, foundCorners: number, foundSides: boolean): CornerFill {
   if (value.mode !== 'off') return value;
-  return { ...value, mode: 'blur', corners: foundCorners || (foundSides ? 0 : 15), sides: foundSides };
+  return {
+    ...value,
+    mode: 'blur',
+    softnessPx: CORNER_SOFTNESS_START,
+    depthPct: CORNER_DEPTH_START,
+    corners: foundCorners || (foundSides ? 0 : 15),
+    sides: foundSides,
+  };
 }
 
 const bits = (mask: number) => [0, 1, 2, 3].filter((i) => mask & (1 << i)).length;

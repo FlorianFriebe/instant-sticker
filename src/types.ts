@@ -257,8 +257,10 @@ export interface CornerFillPreview {
 
 export interface CornerFill {
   mode: CornerFillMode;
-  /** Soft blend into the picture, in px on the 512-px sticker (0..30). */
+  /** Softness of the fill and transition (0..100). */
   softnessPx: number;
+  /** How deep into the middle of the sticker the blend reaches (0..100 %). */
+  depthPct: number;
   color: string;
   /** "Farbe" uses the mean colour next to the gaps ("Rand") instead of `color`. */
   edgeColor: boolean;

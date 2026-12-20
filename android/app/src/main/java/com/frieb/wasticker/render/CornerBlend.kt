@@ -6,20 +6,25 @@ import com.frieb.wasticker.render.CornerGaps.argb
 import com.frieb.wasticker.render.CornerGaps.blue
 import com.frieb.wasticker.render.CornerGaps.green
 import com.frieb.wasticker.render.CornerGaps.red
+import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.roundToInt
 
 /** Pure pixel logic on ARGB IntArrays, testable in plain JUnit. */
 internal object CornerBlend {
-  /** Verlauf: blur radius on the 512-px sticker (three box passes, roughly a Gaussian). */
-  const val BLUR_PX = 22f
+  /** Base blur radius for Verlauf on the 512-px sticker before softness and depth scaling. */
+  const val BLUR_PX = 20f
 
   /** Pixels this close to the gap do not feed the fill (sticker pixels). */
   private const val SEED_PX = 6f
 
+  /** Harmonic relaxation passes inside the gap for seam-free Weiterziehen. */
+  private const val RELAX_PASSES = 10
+
   /**
-   * Returns `pixels` with the gap filled. `softPx` and the blur are in sticker pixels; `scale` is
-   * working pixels per sticker pixel. The picture keeps full weight `softPx` away from the gap and
-   * fades towards the fill on the way in; inside the gap only the fill shows.
+   * Returns `pixels` with the gap filled. `softPx` (0..100) controls blur softness and curve
+   * smoothness; `depthPct` (0..100) controls how deep into the middle of the image the blend
+   * reaches (up to ~48% of the shorter side). `scale` is working pixels per sticker pixel.
    */
   fun fill(
     pixels: IntArray,
@@ -28,32 +33,48 @@ internal object CornerBlend {
     gap: BooleanArray,
     mode: String,
     softPx: Float,
+    depthPct: Float,
     color: Int,
     scale: Float
   ): IntArray {
     if (mode == "off" || gap.none { it }) return pixels
     val dist = distanceToGap(gap, w, h)
-    // The fill grows from pixels a little away from the gap: the seam of a scaled-up rounding is
-    // still dark and would smear into the whole wedge.
+    // Skip the dark/anti-aliased rounding seam so it does not smear into the fill.
     val seed = SEED_PX * scale
     val source = BooleanArray(w * h) { dist[it] < seed }
+    val clampedSoft = softPx.coerceIn(0f, 100f)
+    val clampedDepth = depthPct.coerceIn(0f, 100f)
     val fill = when (mode) {
       "color" -> IntArray(w * h) { color }
-      "extend" -> diffuse(pixels, w, h, source)
-      else -> blur(diffuse(pixels, w, h, source), w, h, (BLUR_PX * scale / 2f).roundToInt().coerceAtLeast(1))
+      "extend" -> {
+        val smooth = relax(diffuse(pixels, w, h, source), w, h, source, RELAX_PASSES)
+        val extRadius = (clampedSoft * 0.25f * scale).roundToInt()
+        if (extRadius >= 2) fastBlur(smooth, w, h, extRadius) else smooth
+      }
+      else -> {
+        val base = relax(diffuse(pixels, w, h, source), w, h, source, 4)
+        val radius = ((BLUR_PX + clampedSoft * 1.1f + clampedDepth * 0.45f) * scale * 0.5f)
+          .roundToInt()
+          .coerceAtLeast(1)
+        fastBlur(base, w, h, radius)
+      }
     }
-    val soft = softPx * scale
+    val reach = clampedSoft * 1.4f * scale + (clampedDepth / 100f) * min(w, h) * 0.48f
+    // Higher softness gently flattens the ramp so the transition dissolves without a visible ring.
+    val gamma = 1f - (clampedSoft / 100f) * 0.3f
     val out = pixels.copyOf()
     for (i in out.indices) {
       val t = if (gap[i]) {
         0f
-      } else if (soft <= 0f) {
+      } else if (reach <= 0f) {
         1f
       } else {
-        (dist[i] / soft).coerceIn(0f, 1f)
+        (dist[i] / reach).coerceIn(0f, 1f)
       }
       if (t >= 1f) continue
-      val k = t * t * (3f - 2f * t)
+      val shaped = if (t <= 0f) 0f else t.pow(gamma)
+      // Quintic smootherstep (zero 1st and 2nd derivative at both ends) prevents visible banding.
+      val k = shaped * shaped * shaped * (shaped * (shaped * 6f - 15f) + 10f)
       out[i] = mix(fill[i], pixels[i], k)
     }
     return out
@@ -77,6 +98,82 @@ internal object CornerBlend {
       frontier = next.toList()
     }
     return out
+  }
+
+  /**
+   * Harmonic Jacobi relaxation inside [mask] so BFS-diffused colours flow smoothly across the
+   * corner without diagonal staircase streaks.
+   */
+  fun relax(pixels: IntArray, w: Int, h: Int, mask: BooleanArray, passes: Int): IntArray {
+    if (passes <= 0) return pixels
+    val indices = (0 until w * h).filter { mask[it] }
+    if (indices.isEmpty()) return pixels
+    var cur = pixels.copyOf()
+    var next = pixels.copyOf()
+    repeat(passes) {
+      for (i in indices) {
+        val x = i % w
+        val y = i / w
+        var a = 0
+        var r = 0
+        var g = 0
+        var b = 0
+        var n = 0
+        if (x > 0) {
+          val c = cur[i - 1]
+          a += alpha(c)
+          r += red(c)
+          g += green(c)
+          b += blue(c)
+          n++
+        }
+        if (x < w - 1) {
+          val c = cur[i + 1]
+          a += alpha(c)
+          r += red(c)
+          g += green(c)
+          b += blue(c)
+          n++
+        }
+        if (y > 0) {
+          val c = cur[i - w]
+          a += alpha(c)
+          r += red(c)
+          g += green(c)
+          b += blue(c)
+          n++
+        }
+        if (y < h - 1) {
+          val c = cur[i + w]
+          a += alpha(c)
+          r += red(c)
+          g += green(c)
+          b += blue(c)
+          n++
+        }
+        if (n > 0) next[i] = argb(a / n, r / n, g / n, b / n)
+      }
+      val tmp = cur
+      cur = next
+      next = tmp
+    }
+    return cur
+  }
+
+  /** Fast Gaussian-approx blur: downsamples large radii so video frames stay smooth and fast. */
+  fun fastBlur(pixels: IntArray, w: Int, h: Int, r: Int): IntArray {
+    if (r <= 0) return pixels
+    val factor = when {
+      r > 36 && w >= 32 && h >= 32 -> 4
+      r > 12 && w >= 16 && h >= 16 -> 2
+      else -> 1
+    }
+    if (factor == 1) return blur(pixels, w, h, r)
+    val sw = (w + factor - 1) / factor
+    val sh = (h + factor - 1) / factor
+    val small = downsample(pixels, w, h, sw, sh, factor)
+    val blurred = blur(small, sw, sh, (r / factor).coerceAtLeast(1))
+    return upsampleBilinear(blurred, sw, sh, w, h)
   }
 
   /** Three box blur passes in both directions (radius `r`), edges clamped. */
@@ -132,6 +229,61 @@ internal object CornerBlend {
   fun mix(a: Int, b: Int, t: Float): Int {
     fun ch(x: Int, y: Int) = (x + (y - x) * t).roundToInt().coerceIn(0, 255)
     return argb(ch(alpha(a), alpha(b)), ch(red(a), red(b)), ch(green(a), green(b)), ch(blue(a), blue(b)))
+  }
+
+  private fun downsample(pixels: IntArray, w: Int, h: Int, sw: Int, sh: Int, factor: Int): IntArray {
+    val out = IntArray(sw * sh)
+    for (sy in 0 until sh) {
+      val y0 = sy * factor
+      val y1 = min(h, y0 + factor)
+      for (sx in 0 until sw) {
+        val x0 = sx * factor
+        val x1 = min(w, x0 + factor)
+        var a = 0
+        var r = 0
+        var g = 0
+        var b = 0
+        var n = 0
+        for (y in y0 until y1) {
+          val row = y * w
+          for (x in x0 until x1) {
+            val c = pixels[row + x]
+            a += alpha(c)
+            r += red(c)
+            g += green(c)
+            b += blue(c)
+            n++
+          }
+        }
+        out[sy * sw + sx] = argb(a / n, r / n, g / n, b / n)
+      }
+    }
+    return out
+  }
+
+  private fun upsampleBilinear(src: IntArray, sw: Int, sh: Int, w: Int, h: Int): IntArray {
+    val out = IntArray(w * h)
+    val sxScale = if (w > 1) (sw - 1).toFloat() / (w - 1) else 0f
+    val syScale = if (h > 1) (sh - 1).toFloat() / (h - 1) else 0f
+    for (y in 0 until h) {
+      val fy = y * syScale
+      val y0 = fy.toInt().coerceIn(0, sh - 1)
+      val y1 = (y0 + 1).coerceAtMost(sh - 1)
+      val wy = fy - y0
+      val row0 = y0 * sw
+      val row1 = y1 * sw
+      val dstRow = y * w
+      for (x in 0 until w) {
+        val fx = x * sxScale
+        val x0 = fx.toInt().coerceIn(0, sw - 1)
+        val x1 = (x0 + 1).coerceAtMost(sw - 1)
+        val wx = fx - x0
+        val top = mix(src[row0 + x0], src[row0 + x1], wx)
+        val bot = mix(src[row1 + x0], src[row1 + x1], wx)
+        out[dstRow + x] = mix(top, bot, wy)
+      }
+    }
+    return out
   }
 
   private fun channel(c: Int, n: Int) = when (n) {
