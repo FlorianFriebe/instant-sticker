@@ -1,7 +1,7 @@
 /**
  * Non-scrolling settings overview: quick tiles, compact navigation rows and explicit pages in very short windows.
  */
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, useWindowDimensions, View } from 'react-native';
 import type { DriveSync } from '../../app/useDriveSync';
 import { CaretLeft, CaretRight, Crop, Info, Lightning, Package, Star, Sun } from '../../icons';
@@ -60,9 +60,6 @@ export function SettingsHome(p: SettingsHomeProps) {
     window.fontScale,
   );
   const index = Math.min(pageIndex, layout.pages.length - 1);
-  useEffect(() => {
-    if (pageIndex !== index) setPageIndex(index);
-  }, [pageIndex, index]);
   const units = layout.pages[index]!;
   const ic = colors.textPrimary;
   const chevron = <CaretRight size={16} color={colors.textSecondary} weight="bold" />;
