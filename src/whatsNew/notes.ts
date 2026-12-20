@@ -1143,4 +1143,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Beim Ändern der Systemschrift bleiben die Einstellungen geöffnet.'],
   },
+  {
+    id: 165,
+    date: '2026-12-20',
+    items: [
+      'Suche, Filter und Sortierung öffnen sich über denselben Knopf.',
+      'In der Galerie kannst du nach Dateinamen suchen.',
+    ],
+  },
 ];

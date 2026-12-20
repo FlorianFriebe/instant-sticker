@@ -90,7 +90,9 @@ class NativeGalleryGridViewManager : SimpleViewManager<GalleryGridView>() {
     val sortAsc = raw.hasKey("sortAsc") && raw.getBoolean("sortAsc")
     val fromSec = if (raw.hasKey("fromSec")) raw.getDouble("fromSec").toLong() else 0L
     val toSec = if (raw.hasKey("toSec")) raw.getDouble("toSec").toLong() else 0L
-    view.setQueryProps(filter, sortAsc, fromSec, toSec)
+    val fileNameQuery =
+      if (raw.hasKey("fileNameQuery")) raw.getString("fileNameQuery").orEmpty().trim().take(128) else ""
+    view.setQueryProps(filter, sortAsc, fromSec, toSec, fileNameQuery)
   }
 
   @ReactProp(name = "gridSpec")

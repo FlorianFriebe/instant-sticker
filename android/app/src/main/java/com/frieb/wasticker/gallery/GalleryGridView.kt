@@ -374,8 +374,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     sortAsc: Boolean,
     fromSec: Long,
     toSec: Long,
+    fileNameQuery: String,
   ) {
-    val next = GalleryQuery(filter = filter, sortAsc = sortAsc, fromSec = fromSec, toSec = toSec)
+    val next = GalleryQuery(filter, sortAsc, fromSec, toSec, fileNameQuery)
     if (next == query) return
     query = next
     if (permissionGranted) reloadFromStart(showSkeletonIfSlow = true)

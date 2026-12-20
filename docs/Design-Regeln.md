@@ -252,8 +252,9 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   Die sichtbare Höhe folgt `Control.height`, der Filterleisten-Klickbereich ist 48 dp hoch.
   Zeit-/Sortierfilter in kompakten, nicht scrollenden Sheets behalten die verdichtete Zeilenhöhe.
   Icon-Aktionen teilen die Filterform; die Hauptnavigation und Status-Pills behalten ihre eigene Form.
-- Die Filter der Galerie laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
+- Die Filter in Galerie und Packs laufen unter dem Filter-Knopf weich aus (Verlauf in Hintergrundfarbe),
   nie mit harter Kante. Lange Filterreihen scrollen waagerecht, ohne den Tab-Pager mitzuziehen.
+- Das Reglersymbol öffnet die Anzeigeoptionen. In der Galerie liegen dort Medienart, Zeitraum, Reihenfolge und Suche nach Dateinamen. In Packs liegen dort Medienart der Packs, Stickersuche, Sortierung und der Wechsel zwischen Liste und Raster.
 - Gruppierte Filter-/Ansichtsumschalter verwenden `SegmentedTabs shape="control"`.
 
 ### Tablet, Drehen und geteilter Bildschirm

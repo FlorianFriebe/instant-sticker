@@ -1,6 +1,6 @@
 import type * as ReactType from 'react';
 import { afterEach, describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { Dimensions } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { CreateTab } from '../../components/CreateTab';
@@ -93,6 +93,23 @@ function createTabProps() {
 }
 
 describe('Gallery startup stability (#374)', () => {
+  it('applies a filename search on the whole gallery through the display options', async () => {
+    jest.spyOn(WaStickerBridge, 'requestMediaPermissions').mockResolvedValue(true);
+    const getPage = jest.spyOn(WaStickerBridge, 'getGalleryMediaPage')
+      .mockResolvedValue({ items: [mediaItem('fixture')], hasMore: false });
+    await render(
+      <GestureHandlerRootView>
+        <ThemeProvider><CreateTab {...createTabProps()} /></ThemeProvider>
+      </GestureHandlerRootView>
+    );
+    await fireEvent.press(await screen.findByRole('button', { name: 'Filter' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Medien suchen' }));
+    await fireEvent.changeText(screen.getByLabelText('Dateiname'), '  fixture  ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Anzeigen' }));
+    await waitFor(() => expect(getPage.mock.lastCall?.at(-1)).toBe('fixture'));
+    expect(screen.getByRole('button', { name: 'Filter (aktiv)' })).toBeTruthy();
+  });
+
   it('waits for persisted columns instead of flashing a 3-column skeleton grid', async () => {
     const colRead = deferred<string | null>();
     const mediaRead = deferred<GalleryPage>();

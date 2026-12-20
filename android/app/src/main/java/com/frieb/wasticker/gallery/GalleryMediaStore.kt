@@ -26,6 +26,7 @@ data class GalleryQuery(
   val sortAsc: Boolean = false,
   val fromSec: Long = 0L,
   val toSec: Long = 0L,
+  val fileNameQuery: String = "",
 )
 
 /** One paged MediaStore result for [GalleryGridView]. */
@@ -117,6 +118,11 @@ object GalleryMediaStore {
     if (query.toSec > 0L) {
       whereParts.add("${MediaStore.Files.FileColumns.DATE_ADDED}<?")
       args.add(query.toSec.toString())
+    }
+
+    if (query.fileNameQuery.isNotBlank()) {
+      whereParts.add("instr(lower(${MediaStore.Files.FileColumns.DISPLAY_NAME}), lower(?)) > 0")
+      args.add(query.fileNameQuery.trim())
     }
 
     val selection = whereParts.joinToString(" AND ")

@@ -128,6 +128,7 @@ describe('Packs tab', () => {
     await renderTab([pack('a', 'Katzen', 2), pack('b', 'Hunde', 1)]);
     const full = () => StyleSheet.flatten(screen.getByTestId('pack-view-switch').props.style);
     expect(full().width).toBe('100%');
+    await fireEvent.press(screen.getByLabelText('Pack-Anzeige'));
     const toggle = screen.queryByLabelText('Als Raster zeigen') ?? screen.getByLabelText('Als Liste zeigen');
     const before = toggle.props.accessibilityLabel;
     await fireEvent.press(toggle);
@@ -149,9 +150,12 @@ describe('Packs tab', () => {
   it('has the gear and the filter buttons', async () => {
     await renderTab([pack('a', 'Katzen', 3), pack('b', 'Memes', 2)]);
     expect(await screen.findByLabelText('Einstellungen')).toBeTruthy();
+    await fireEvent.press(screen.getByLabelText('Pack-Anzeige'));
     expect(screen.getByLabelText('Sticker suchen')).toBeTruthy();
     expect(screen.getByLabelText('Packs sortieren')).toBeTruthy();
     expect(screen.getByLabelText(/^Als (Raster|Liste) zeigen$/)).toBeTruthy();
+    await fireEvent.press(screen.getByRole('button', { name: 'Packs sortieren' }));
+    expect(await screen.findByRole('radio', { name: 'Alphabetisch' })).toBeTruthy();
   });
 
   it('opens a pack and goes back to the list', async () => {

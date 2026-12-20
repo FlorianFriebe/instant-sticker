@@ -22,6 +22,7 @@ interface NativeQueryProp {
   sortAsc: boolean;
   fromSec: number;
   toSec: number;
+  fileNameQuery: string;
 }
 
 interface NativeGridSpecProp {
@@ -71,6 +72,7 @@ export interface NativeGalleryGridProps {
   filter: GalleryFilter;
   sortAsc: boolean;
   dateChoice: DateChoice;
+  fileNameQuery: string;
   selectedIds: string[];
   scrollTopToken: number;
   refreshToken: number;
@@ -86,6 +88,7 @@ export function NativeGalleryGrid({
   filter,
   sortAsc,
   dateChoice,
+  fileNameQuery,
   selectedIds,
   scrollTopToken,
   refreshToken,
@@ -139,8 +142,8 @@ export function NativeGalleryGrid({
 
   const query = useMemo<NativeQueryProp>(() => {
     const range = rangeOf(dateChoice, new Date());
-    return { filter, sortAsc, fromSec: range?.fromSec ?? 0, toSec: range?.toSec ?? 0 };
-  }, [filter, sortAsc, dateChoice]);
+    return { filter, sortAsc, fileNameQuery, fromSec: range?.fromSec ?? 0, toSec: range?.toSec ?? 0 };
+  }, [filter, sortAsc, dateChoice, fileNameQuery]);
 
   const gridSpec = useMemo<NativeGridSpecProp>(
     () => ({ columns, min: grid.min, max: grid.max }),

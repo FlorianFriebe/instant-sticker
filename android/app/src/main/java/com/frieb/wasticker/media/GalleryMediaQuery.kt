@@ -21,7 +21,8 @@ object GalleryMediaQuery {
     limit: Int,
     offset: Int,
     fromSec: Long = 0L,
-    toSec: Long = 0L
+    toSec: Long = 0L,
+    fileNameQuery: String = ""
   ): WritableMap {
     val resolver = context.contentResolver
     val collection = MediaStore.Files.getContentUri("external")
@@ -97,6 +98,11 @@ object GalleryMediaQuery {
     if (toSec > 0L) {
       whereParts.add("${MediaStore.Files.FileColumns.DATE_ADDED}<?")
       args.add(toSec.toString())
+    }
+
+    if (fileNameQuery.isNotBlank()) {
+      whereParts.add("instr(lower(${MediaStore.Files.FileColumns.DISPLAY_NAME}), lower(?)) > 0")
+      args.add(fileNameQuery.trim().take(128))
     }
 
     val selection = whereParts.joinToString(" AND ")

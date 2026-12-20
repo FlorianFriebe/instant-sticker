@@ -28,6 +28,7 @@ import { SkeletonPackCards } from '../ui/Skeleton';
 import { PackCard } from './PackCard';
 import { PackMenuSheet } from './PackMenuSheet';
 import { PackFilterBar } from './PackFilterBar';
+import { PackDisplaySheet } from './PackDisplaySheet';
 import { PackSortSheet } from './PackSortSheet';
 import { emptyFilterText, type PackKind } from './packFilter';
 import type { PackSort } from './packSort';
@@ -116,7 +117,8 @@ export const PackListView: React.FC<PackListViewProps> = ({
   onToggleLayout,
 }) => {
   const { colors } = useTheme();
-  const [sorting, setSorting] = useState(false);
+  const [panel, setPanel] = useState<'display' | 'sort' | 'search' | null>(null);
+  const closePanel = () => setPanel(null);
   const [listWidth, setListWidth] = useState(0);
   // `columns` cards per row in the grid layout.
   const cardWidth =
@@ -124,7 +126,6 @@ export const PackListView: React.FC<PackListViewProps> = ({
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
   const [sharePackId, setSharePackId] = useState<string | null>(null);
-  const [searching, setSearching] = useState(false);
   const [newOpen, setNewOpen] = useState(false);
   /** #218: the pack cards or every sticker of every pack in one grid. */
   const [view, setView] = useState<'packs' | 'stickers'>('packs');
@@ -278,10 +279,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               <PackFilterBar
                 kind={kind}
                 onKind={onKind}
-                onSearch={allPacks.some((p) => p.realStickerCount > 0) ? () => setSearching(true) : undefined}
-                onSort={allPacks.length > 1 ? () => setSorting(true) : undefined}
-                layout={layout}
-                onToggleLayout={onToggleLayout}
+                onOpenOptions={() => setPanel('display')}
               />
             )}
             {packs.length === 0 ? (
@@ -384,13 +382,17 @@ export const PackListView: React.FC<PackListViewProps> = ({
       <ShareSheetModal pack={sharePack} state={packShare} />
       <PackDeleteDialog packs={selection.deleteAsk} onConfirm={selection.confirmRemove} onCancel={selection.cancelRemove} />
 
-      <PackSortSheet visible={sorting} sort={sort} onChange={onSort} onClose={() => setSorting(false)} />
-
+      <PackDisplaySheet visible={panel === 'display'} kind={kind} onKind={onKind} layout={layout}
+        onToggleLayout={() => { onToggleLayout(); closePanel(); }}
+        onOpenSort={allPacks.length > 1 ? () => setPanel('sort') : undefined}
+        onOpenSearch={hasStickers ? () => setPanel('search') : undefined}
+        onClose={closePanel} />
+      <PackSortSheet visible={panel === 'sort'} sort={sort} onChange={onSort} onClose={closePanel} />
       <StickerSearchSheet
-        visible={searching}
-        packs={packs}
+        visible={panel === 'search'}
+        packs={allPacks}
         onOpenSticker={state.openSticker}
-        onClose={() => setSearching(false)}
+        onClose={closePanel}
       />
 
       <NewStickerSheet

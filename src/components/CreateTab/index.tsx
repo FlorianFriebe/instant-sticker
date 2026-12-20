@@ -91,6 +91,7 @@ export const CreateTab = memo(function CreateTab({
 
   // Non-Android / Jest fallback gallery state.
   const g = useGallery({ onSelectMedia, onRefreshInbox, enabled: !useNative });
+  const { fileNameQuery, selectFileNameQuery } = g;
   const [fallbackPicked, setFallbackPicked] = useState<string[] | null>(null);
   const updateFallbackPicked = (ids: string[]) => setFallbackPicked(ids.length > 0 ? ids : null);
 
@@ -222,7 +223,7 @@ export const CreateTab = memo(function CreateTab({
     report: onSelectionBar,
   });
 
-  const nothingAtAll = !loading && itemCount === 0 && filter === 'all' && dateChoice.kind === 'all' && capturedInbox.length === 0;
+  const nothingAtAll = !loading && itemCount === 0 && filter === 'all' && dateChoice.kind === 'all' && !fileNameQuery && capturedInbox.length === 0;
 
   const headerContent = (
     <>
@@ -241,7 +242,7 @@ export const CreateTab = memo(function CreateTab({
           sortAsc={sortAsc}
           onToggleSort={toggleSort}
           onOpenFilters={() => setFiltersOpen(true)}
-          filtersActive={dateChoice.kind !== 'all' || sortAsc}
+          filtersActive={filter !== 'all' || dateChoice.kind !== 'all' || sortAsc || !!fileNameQuery}
         />
       )}
     </>
@@ -257,11 +258,15 @@ export const CreateTab = memo(function CreateTab({
       />
       <GalleryFilterSheet
         visible={filtersOpen}
+        filter={filter}
         date={dateChoice}
         sortAsc={sortAsc}
-        onApply={(date, asc) => {
+        fileNameQuery={fileNameQuery}
+        onApply={(nextFilter, date, asc, query) => {
           setFiltersOpen(false);
+          selectFilter(nextFilter);
           selectDate(date);
+          selectFileNameQuery(query);
           if (asc !== sortAsc) toggleSort();
         }}
         onClose={() => setFiltersOpen(false)}
@@ -301,6 +306,7 @@ export const CreateTab = memo(function CreateTab({
               filter={nativeFilter}
               sortAsc={nativeSortAsc}
               dateChoice={nativeDate}
+              fileNameQuery={fileNameQuery}
               selectedIds={nativePicked.map((it) => it.id)}
               scrollTopToken={scrollTopToken}
               refreshToken={refreshToken}
@@ -321,7 +327,7 @@ export const CreateTab = memo(function CreateTab({
                   />
                 ) : (
                   <Text style={[styles.noMatch, { color: colors.textSecondary }]}>
-                    Nichts für diesen Filter oder Zeitraum gefunden.
+                    Keine passenden Medien gefunden.
                   </Text>
                 )}
               </View>
