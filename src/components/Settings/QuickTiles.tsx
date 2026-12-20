@@ -4,11 +4,11 @@
  */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { CircleHalf, CloudCheck, Moon, Sun, Vibrate } from '../../icons';
+import { CircleHalf, Moon, Sun } from '../../icons';
 import { PressableScale, toggleHaptic, useHapticsSetting } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
-import { StickerFangIcon } from '../ui';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { SettingsToggleTrack } from './SettingsSection';
 import { Text } from '../ui/Text';
 import { appearanceWord, nextAppearance } from './settingsSummary';
 
@@ -28,27 +28,28 @@ interface QuickTilesProps {
 interface TileProps {
   label: string;
   on: boolean;
-  icon: (color: string) => React.ReactNode;
+  icon?: (color: string) => React.ReactNode;
+  displayLabel?: string;
   onPress: () => void;
   /** A tile with three states (Aussehen) is never orange. */
   role?: 'switch' | 'button';
   height: number;
 }
 
-function Tile({ label, on, icon, onPress, height, role = 'switch' }: TileProps) {
+function Tile({ label, displayLabel = label, on, icon, onPress, height, role = 'switch' }: TileProps) {
   const { colors } = useTheme();
-  const fg = on ? Brand.white : colors.textPrimary;
+  const fg = colors.textPrimary;
   return (
     <PressableScale
       onPress={onPress}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={role === 'switch' ? { checked: on } : undefined}
-      style={[styles.tile, { height, backgroundColor: on ? colors.accent : colors.card }]}
+      style={[styles.tile, { height, backgroundColor: colors.card }]}
     >
-      {icon(fg)}
+      {role === 'switch' ? <SettingsToggleTrack value={on} /> : icon?.(fg)}
       <Text style={[styles.label, { color: fg }]}>
-        {label}
+        {displayLabel}
       </Text>
     </PressableScale>
   );
@@ -62,7 +63,7 @@ export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync, start, co
       <Tile key="magnet" height={height}
         label={magnetOn ? 'Magnet an' : 'Magnet aus'}
         on={magnetOn}
-        icon={(c) => <StickerFangIcon size={ICON} color={c} variant={magnetOn ? 'filled' : 'outline'} />}
+        displayLabel="Magnet"
         onPress={() => {
           toggleHaptic(!magnetOn);
           onToggleMagnet();
@@ -78,14 +79,14 @@ export function QuickTiles({ magnetOn, onToggleMagnet, syncOn, onSync, start, co
       <Tile key="vibration" height={height}
         label={hapticsOn ? 'Vibration an' : 'Vibration aus'}
         on={hapticsOn}
-        icon={(c) => <Vibrate size={ICON} color={c} weight="bold" />}
+        displayLabel="Vibration"
         // The vibration switch plays its own feedback (only when it turns on).
         onPress={() => setHapticsOn(!hapticsOn)}
       />,
       <Tile key="sync" height={height}
         label={syncOn ? 'Sync an' : 'Sync aus'}
         on={syncOn}
-        icon={(c) => <CloudCheck size={ICON} color={c} weight="bold" />}
+        displayLabel="Sync"
         onPress={onSync}
       />,
   ];

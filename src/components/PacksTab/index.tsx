@@ -3,7 +3,7 @@
  * with the sticker viewer above. Tablets start on the overview of big cards (3 per row across,
  * 2 upright); across, an open pack shows an info column on the left and the grid on the right (P2).
  */
-import React, { memo, useCallback, useState } from 'react';
+import React, { memo, useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
@@ -24,6 +24,7 @@ import { usePacksTab } from './usePacksTab';
 interface PacksTabProps {
   /** The tab is on screen (it stays mounted beside "Erstellen"). */
   active?: boolean;
+  onStickerActionsVisible?: (visible: boolean) => void;
   packs: StickerPackInfo[];
   /** False until the first pack load finished: grey cards instead of the empty state. */
   packsLoaded?: boolean;
@@ -66,6 +67,7 @@ export const PacksTab = memo(function PacksTab({
   stickerSources,
   onOpenSettings,
   active = true,
+  onStickerActionsVisible,
   ...actions
 }: PacksTabProps) {
   const [sort, setSort] = usePackSort();
@@ -87,6 +89,11 @@ export const PacksTab = memo(function PacksTab({
     active,
     ...actions,
   });
+
+  const stickerActionsVisible = active && !!state.activePack && state.multiSelectMode && state.selectedFileNames.length > 0;
+  useEffect(() => {
+    onStickerActionsVisible?.(stickerActionsVisible);
+  }, [onStickerActionsVisible, stickerActionsVisible]);
 
   const deleteDialog = (
     <PackDeleteDialog

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from './ui/Text';
@@ -9,7 +9,7 @@ import Animated, { useAnimatedReaction, useAnimatedStyle, useReducedMotion, useS
 import { PressableScale, SlidingPill, quickGlide, useDragToSelect, useSlidingIndicator } from '../motion';
 import { GallerySelectionBar } from './CreateTab/GallerySelectionBar';
 import type { SelectionBarState } from './CreateTab/selectionBarLogic';
-import { NAV_ITEM_HEIGHT, NAV_PILL_PADDING } from './navMetrics';
+import { NAV_BAR_BOTTOM, NAV_ITEM_HEIGHT, NAV_PILL_PADDING } from './navMetrics';
 import { useTheme } from '../ThemeContext';
 import { pagerIndicatorEdges } from '../motion/useSlidingIndicator';
 import { Elevation, Fonts, FontSize, Radii, Space } from '../theme';
@@ -36,7 +36,7 @@ const ICON_SIZE = 20;
 const PILL_PADDING = NAV_PILL_PADDING;
 const BAR_PADDING_TOP = Space.sm;
 // Room for the Android gesture/navigation bar (edge-to-edge).
-const BAR_PADDING_BOTTOM = Platform.OS === 'android' ? Space.xl : Space.md;
+const BAR_PADDING_BOTTOM = NAV_BAR_BOTTOM;
 
 /**
  * Height the floating nav covers at the bottom of the tab screens.

@@ -1,4 +1,3 @@
-/** Pack previews, counts and WhatsApp status for list and grid cards. */
 import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
@@ -7,12 +6,12 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { PressableScale } from '../../motion';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
-import { PACK_MAX, packFill, packSubline } from './format';
+import { packFill, packSubline } from './format';
 import { stickerStillUri } from './stickerUri';
 
 const REFRESH_SIZE = 40;
 const MORE_W = 28;
-/** Height of the shared preview surface in the phone list. */
+/** Phone list: the 3 × 2 preview runs down to the card's bottom edge. */
 const ROW_PREVIEW_H = 76;
 /** "B2": a thick bar with the count in white inside the orange part (list, grid and info column alike). */
 const BAR_THICK = 16;
@@ -29,22 +28,30 @@ interface PackCardProps {
   selecting?: boolean;
   selected?: boolean;
   /**
-   * "row": phone list, preview on the left and refresh above ⋮ on the right.
-   * "side": compact tablet list. "tall": grid, with the preview above the name.
+   * "row": phone list, 3 × 2 preview, fill bar, refresh above ⋮ on the right.
+   * "side": tablet list beside the open pack, 3 × 3 preview. "tall": grid, a square 3 × 3 mosaic above the name.
    */
   variant?: 'row' | 'side' | 'tall';
   /** The pack open beside the list (tablet across): orange ring. */
   current?: boolean;
 }
 
-/** Show up to three real stickers on a shared, quiet surface. */
-function PackPreview({ stickers, style }: { stickers: StickerItemInfo[]; style: object }) {
+/** Preview of the first stickers as calm still frames: `cols` × `rows` squares filling the given box. */
+function PreviewGrid({ stickers, cols, rows, style }: { stickers: StickerItemInfo[]; cols: number; rows: number; style: object }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.preview, { backgroundColor: colors.segment }, style]}>
-      {stickers.map((sticker) => (
-        <Image key={sticker.fileName} source={{ uri: stickerStillUri(sticker) }}
-          style={styles.previewImg} resizeMode="contain" />
+    <View style={[styles.previewGrid, style]}>
+      {Array.from({ length: rows }, (_, r) => (
+        <View key={r} style={styles.previewRow}>
+          {Array.from({ length: cols }, (_, c) => {
+            const st = stickers[r * cols + c];
+            return (
+              <View key={c} style={[styles.previewCell, { backgroundColor: colors.segment }]}>
+                {st && <Image source={{ uri: stickerStillUri(st) }} style={styles.previewImg} resizeMode="contain" />}
+              </View>
+            );
+          })}
+        </View>
       ))}
     </View>
   );
@@ -66,7 +73,7 @@ export function FillBar({ count }: { count: number }) {
   );
 }
 
-/** One pack: preview, name, kind and WhatsApp state, count, refresh and ⋮; dashed edge while not in WhatsApp. */
+/** One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp. */
 export const PackCard: React.FC<PackCardProps> = ({
   pack,
   onPress,
@@ -79,7 +86,7 @@ export const PackCard: React.FC<PackCardProps> = ({
   current = false,
 }) => {
   const { colors } = useTheme();
-  const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 3);
+  const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 9);
   const notInWhatsApp = !pack.addedToWhatsApp;
   const ringed = selected || current;
 
@@ -124,25 +131,13 @@ export const PackCard: React.FC<PackCardProps> = ({
     </Text>
   );
 
-  const details = (
-    <>
-      <Text style={[styles.sub, { color: colors.textPrimary }]}>
-        {pack.realStickerCount} von {PACK_MAX} Stickern
-      </Text>
-      <Text style={[styles.sub, { color: colors.textSecondary }]}>
-        {packSubline(pack.animated, pack.addedToWhatsApp)}
-      </Text>
-    </>
-  );
-
   return (
     <PressableScale
       onPress={onPress}
       pressedScale={Motion.pressScaleDeep}
       accessibilityRole="button"
       accessibilityLabel={selecting ? `Pack ${pack.name} auswählen` : `Pack ${pack.name} öffnen`}
-      accessibilityHint={selecting ? undefined :
-        `${pack.realStickerCount} von ${PACK_MAX} Stickern. ${packSubline(pack.animated, pack.addedToWhatsApp)}. Lange drücken zum Auswählen, weiterziehen wählt weitere Packs.`}
+      accessibilityHint={selecting ? undefined : 'Lange drücken zum Auswählen, weiterziehen wählt weitere Packs'}
       accessibilityState={selecting ? { selected } : undefined}
       style={[
         styles.card,
@@ -156,19 +151,32 @@ export const PackCard: React.FC<PackCardProps> = ({
     >
       {variant === 'tall' ? (
         <>
-          <PackPreview stickers={previews} style={styles.previewTall} />
+          <PreviewGrid
+            stickers={previews}
+            cols={3}
+            rows={3}
+            style={[styles.previewTall, { backgroundColor: colors.segment }]}
+          />
           <View style={styles.tallName}>
             <View style={styles.titleCol}>{name}</View>
             {selecting ? check : more}
           </View>
-          {details}
+          <FillBar count={pack.realStickerCount} />
         </>
       ) : (
         <View style={styles.row}>
-          <PackPreview stickers={previews} style={variant === 'side' ? styles.previewSide : styles.previewRowBox} />
+          <PreviewGrid
+            stickers={previews}
+            cols={3}
+            rows={variant === 'side' ? 3 : 2}
+            style={variant === 'side' ? styles.previewSide : styles.previewRowBox}
+          />
           <View style={styles.titleCol}>
             {name}
-            {details}
+            <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={2}>
+              {packSubline(pack.animated, pack.addedToWhatsApp)}
+            </Text>
+            <FillBar count={pack.realStickerCount} />
           </View>
           {/* Fixed places: refresh always on top, ⋮ always below it. */}
           <View style={styles.actions}>{selecting ? check : <>{refresh}{more}</>}</View>
@@ -186,12 +194,13 @@ const styles = StyleSheet.create({
   },
   cardTall: { gap: Space.sm, padding: Space.sm },
   row: { flexDirection: 'row', alignItems: 'stretch', gap: Space.md },
-  preview: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
-    gap: Space.xxs, padding: Space.xs, borderRadius: Radii.md, overflow: 'hidden' },
-  previewRowBox: { width: ROW_PREVIEW_H * 1.5, height: ROW_PREVIEW_H, alignSelf: 'center' },
-  previewSide: { width: 78, height: 78, alignSelf: 'center' },
-  previewTall: { width: '100%', aspectRatio: 2 },
-  previewImg: { flex: 1, maxWidth: '60%', height: '100%' },
+  previewGrid: { gap: Space.xxs },
+  previewRowBox: { width: (ROW_PREVIEW_H / 2) * 3, height: ROW_PREVIEW_H },
+  previewSide: { width: 78, height: 78 },
+  previewTall: { width: '100%', aspectRatio: 1, gap: Space.xs, padding: Space.xs, borderRadius: Radii.lg },
+  previewRow: { flex: 1, flexDirection: 'row', gap: Space.xxs },
+  previewCell: { flex: 1, borderRadius: Radii.sm, overflow: 'hidden' },
+  previewImg: { width: '100%', height: '100%' },
   titleCol: { flex: 1, minWidth: 0, gap: Space.xs, justifyContent: 'center' },
   tallName: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   name: { fontFamily: Fonts.semibold, fontSize: FontSize.xl },

@@ -123,8 +123,8 @@ describe('Packs tab', () => {
     await renderTab([pack('a', 'Katzen', 5), pack('b', 'Memes', 12)]);
     expect(await screen.findByText('Katzen')).toBeTruthy();
     expect(screen.getByText('Memes')).toBeTruthy();
-    expect(screen.getByText('5 von 30 Stickern')).toBeTruthy();
-    expect(screen.getByText('12 von 30 Stickern')).toBeTruthy();
+    expect(screen.getByText('5/30')).toBeTruthy();
+    expect(screen.getByText('12/30')).toBeTruthy();
   });
 
   it('keeps the Pack-Liste / Alle Sticker switch full width in the grid layout (#285)', async () => {

@@ -6,7 +6,8 @@ import { logHandledError } from '../../native/crashLog';
 import { WaStickerBridge } from '../../native/waSticker';
 import { BackLevels, useBackLayer } from '../../navigation';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Space } from '../../theme';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { Fonts, FontSize, GridLayout, Space } from '../../theme';
 import type { GalleryFilter, GalleryMediaItem, LoadedMedia } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { Toast } from '../ui';
@@ -315,6 +316,17 @@ export const CreateTab = memo(function CreateTab({
               onStateChange={setNativeState}
               onRefresh={() => void onRefreshInbox()}
             />
+            <View pointerEvents="none" style={styles.gridFade}>
+              <Svg width="100%" height={Space.md}>
+                <Defs>
+                  <LinearGradient id="gallery-top-fade" x1="0" x2="0" y1="0" y2="1">
+                    <Stop offset="0" stopColor={colors.bg} stopOpacity={1} />
+                    <Stop offset="1" stopColor={colors.bg} stopOpacity={0} />
+                  </LinearGradient>
+                </Defs>
+                <Rect width="100%" height="100%" fill="url(#gallery-top-fade)" />
+              </Svg>
+            </View>
             {!loading && itemCount === 0 ? (
               <View style={[styles.emptyOverlay, { backgroundColor: colors.bg }]}>
                 {nothingAtAll ? (
@@ -369,7 +381,8 @@ const styles = StyleSheet.create({
     paddingBottom: BOTTOM_NAV_SPACE + Space.md,
   },
   headerBlock: { gap: Space.md, paddingBottom: Space.md },
-  nativeControls: { gap: Space.md, paddingHorizontal: Space.lg, paddingTop: Space.md, paddingBottom: Space.sm },
+  nativeControls: { gap: Space.md, paddingHorizontal: GridLayout.edgeInset, paddingTop: Space.md },
+  gridFade: { position: 'absolute', top: 0, left: 0, right: 0 },
   gridWrap: { flex: 1 },
   emptyOverlay: {
     ...StyleSheet.absoluteFill,

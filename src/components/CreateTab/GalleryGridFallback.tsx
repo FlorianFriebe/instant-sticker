@@ -22,7 +22,7 @@ import { GalleryScrollRef, GalleryScrollView } from './GalleryScrollView';
 import { GalleryScrubber } from './GalleryScrubber';
 import { GalleryZoomLayer } from './GalleryZoomLayer';
 import { MAIN_HEADER_HEIGHT } from './MainHeader';
-import { CELL_PAD, GRID_INSET, skeletonRowsFor, tileSizeFor } from './galleryLayout';
+import { GRID_EDGE_INSET, GRID_INSET, skeletonRowsFor, tileSizeFor } from './galleryLayout';
 import { toggleSelected } from './gallerySelection';
 import { useGalleryDragSelect } from './useGalleryDragSelect';
 import { useGalleryThumbs } from './useGalleryThumbs';
@@ -250,7 +250,7 @@ export function GalleryGridFallback({
 const styles = StyleSheet.create({
   grid: { flex: 1 },
   clip: { overflow: 'hidden' },
-  listHeader: { gap: Space.md, paddingHorizontal: CELL_PAD, paddingTop: Space.md, paddingBottom: Space.md },
+  listHeader: { gap: Space.md, paddingHorizontal: GRID_EDGE_INSET, paddingTop: Space.md, paddingBottom: Space.md },
   inset: { flex: 1, paddingHorizontal: GRID_INSET },
   footer: { alignItems: 'center', paddingTop: Space.md, paddingBottom: BOTTOM_NAV_SPACE + Space.md },
 });
