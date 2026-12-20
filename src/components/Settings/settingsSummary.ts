@@ -32,12 +32,42 @@ export function appearanceWord(mode: AppearanceMode): string {
   return APPEARANCE_WORD[mode];
 }
 
-/** A row in the non-scrolling overview: an index into either the quick tiles or the category list. */
-export type SettingsHomeUnit = { kind: 'quick' | 'category' | 'tip'; start: number; count: number; height: number };
+/** Named groups on the settings start page, preserving the 7 destinations in order. */
+export type SettingsGroupId = 'create' | 'app';
+
+export const SETTINGS_GROUPS: readonly { id: SettingsGroupId; start: number; count: number }[] = [
+  { id: 'create', start: 0, count: 3 },
+  { id: 'app', start: 3, count: 4 },
+];
+
+/** A row in the non-scrolling overview: either a quick-tile row or a row inside a settings group. */
+export type SettingsHomeUnit =
+  | { kind: 'quick'; start: number; count: number; height: number }
+  | { kind: 'group'; group: SettingsGroupId; start: number; count: number; height: number };
+
 export interface SettingsHomeLayout {
   quickColumns: number;
   categoryColumns: number;
+  /** True when the viewport has room for group titles above each card. */
+  showHeaders: boolean;
+  /** Height reserved for each group title when `showHeaders` is true. */
+  headerHeight: number;
+  /** True when each destination row is tall enough to show its one-line subtitle. */
+  showSubtitles: boolean;
   pages: SettingsHomeUnit[][];
+}
+
+/** Vertical space between two adjacent layout units on the same page. */
+export function settingsHomeGap(
+  previous: SettingsHomeUnit | undefined,
+  next: SettingsHomeUnit,
+  showHeaders: boolean,
+  headerHeight: number,
+): number {
+  const header = next.kind === 'group' && showHeaders ? headerHeight : 0;
+  if (!previous) return header;
+  if (previous.kind === 'group' && next.kind === 'group' && previous.group === next.group) return 0;
+  return Space.sm + header;
 }
 
 /** Plan for the measured area below the header, never reducing font or touch-target sizes. */
@@ -46,40 +76,91 @@ export function settingsHomeLayout(width: number, height: number, fontScale: num
   const quickColumns = width >= 340 * scale ? 4 : width >= 146 ? 2 : 1;
   const categoryColumns = width >= 520 ? 2 : 1;
   const quickHeight = scale > 1.15 ? 80 : 72;
+  const maxQuickHeight = scale > 1.15 ? 92 : 84;
   const categoryHeight = width / categoryColumns < 220 ? 72 : scale > 1.15 ? 54 : 48;
-  const gap = Space.sm;
+  const maxCategoryHeight = Math.round(66 * scale);
+  const headerHeight = scale > 1.15 ? 26 : 22;
   const pagerHeight = 48;
+
   const units: SettingsHomeUnit[] = [];
   for (let start = 0; start < 4; start += quickColumns) {
     units.push({ kind: 'quick', start, count: Math.min(quickColumns, 4 - start), height: quickHeight });
   }
-  for (let start = 0; start < 6; start += categoryColumns) {
-    units.push({ kind: 'category', start, count: Math.min(categoryColumns, 6 - start), height: categoryHeight });
+  for (const group of SETTINGS_GROUPS) {
+    for (let offset = 0; offset < group.count; offset += categoryColumns) {
+      units.push({
+        kind: 'group',
+        group: group.id,
+        start: group.start + offset,
+        count: Math.min(categoryColumns, group.count - offset),
+        height: categoryHeight,
+      });
+    }
   }
-  units.push({ kind: 'tip', start: 6, count: 1, height: categoryHeight });
-  const between = (previous: SettingsHomeUnit | undefined, next: SettingsHomeUnit) =>
-    previous && (previous.kind !== 'category' || next.kind !== 'category') ? gap : 0;
-  const requiredHeight = (rows: SettingsHomeUnit[]) =>
-    rows.reduce((sum, unit, index) => sum + unit.height + between(rows[index - 1], unit), 0);
-  const fill = (rows: SettingsHomeUnit[], budget: number) => {
-    const extra = Math.max(0, budget - requiredHeight(rows)) / rows.length;
-    return rows.map((unit) => ({ ...unit, height: unit.height + extra }));
+
+  const requiredHeight = (rows: SettingsHomeUnit[], headers: boolean) =>
+    rows.reduce((sum, unit, index) => sum + unit.height + settingsHomeGap(rows[index - 1], unit, headers, headerHeight), 0);
+
+  const fill = (rows: SettingsHomeUnit[], budget: number, headers: boolean) => {
+    const extra = Math.max(0, budget - requiredHeight(rows, headers)) / rows.length;
+    return rows.map((unit) => ({
+      ...unit,
+      height: Math.min(unit.kind === 'quick' ? maxQuickHeight : maxCategoryHeight, unit.height + extra),
+    }));
   };
-  if (requiredHeight(units) <= height) return { quickColumns, categoryColumns, pages: [fill(units, height)] };
+
+  const subtitleThreshold = Math.ceil(58 * scale);
+  const canShowSubtitles = (rows: SettingsHomeUnit[]) => {
+    const groupRows = rows.filter((u) => u.kind === 'group');
+    return groupRows.length > 0 && groupRows.every((u) => u.height >= subtitleThreshold);
+  };
+
+  if (requiredHeight(units, true) <= height) {
+    const filled = fill(units, height, true);
+    return {
+      quickColumns,
+      categoryColumns,
+      showHeaders: true,
+      headerHeight,
+      showSubtitles: canShowSubtitles(filled),
+      pages: [filled],
+    };
+  }
+  if (requiredHeight(units, false) <= height) {
+    const filled = fill(units, height, false);
+    return {
+      quickColumns,
+      categoryColumns,
+      showHeaders: false,
+      headerHeight: 0,
+      showSubtitles: canShowSubtitles(filled),
+      pages: [filled],
+    };
+  }
+
   // Explicit page buttons keep every destination reachable in unusually short windows.
-  const budget = Math.max(0, height - pagerHeight - gap);
+  const budget = Math.max(0, height - pagerHeight - Space.sm);
   const pages: SettingsHomeUnit[][] = [];
   let current: SettingsHomeUnit[] = [];
   let used = 0;
   for (const unit of units) {
-    if (current.length && used + between(current[current.length - 1], unit) + unit.height > budget) {
+    const step = settingsHomeGap(current[current.length - 1], unit, false, 0) + unit.height;
+    if (current.length && used + step > budget) {
       pages.push(current);
       current = [];
       used = 0;
     }
-    used += between(current[current.length - 1], unit) + unit.height;
+    used += settingsHomeGap(current[current.length - 1], unit, false, 0) + unit.height;
     current.push(unit);
   }
   if (current.length) pages.push(current);
-  return { quickColumns, categoryColumns, pages: pages.map((page) => fill(page, budget)) };
+  const filledPages = pages.map((page) => fill(page, budget, false));
+  return {
+    quickColumns,
+    categoryColumns,
+    showHeaders: false,
+    headerHeight: 0,
+    showSubtitles: false,
+    pages: filledPages,
+  };
 }

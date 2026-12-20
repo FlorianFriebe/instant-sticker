@@ -3,7 +3,7 @@ import { describe, expect, it, jest } from '@jest/globals';
 import { Linking } from 'react-native';
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
-import { settingsHomeLayout } from '../../components/Settings/settingsSummary';
+import { settingsHomeGap, settingsHomeLayout } from '../../components/Settings/settingsSummary';
 import { SettingsModal } from '../../components/Settings';
 import { ThemeProvider } from '../../ThemeContext';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -55,11 +55,13 @@ async function setup(settings: OverlaySettings = { autoOpenEnabled: false }, con
 }
 
 describe('SettingsModal', () => {
-  it('starts with quick tiles and compact destinations without group headings', async () => {
+  it('starts with quick tiles and grouped destinations', async () => {
     await setup();
     expect(screen.queryByText('STICKER ERSTELLEN')).toBeNull();
     expect(screen.getByTestId('settings-home-viewport')).toBeTruthy();
-    for (const row of ['Sticker-Magnet', 'Mein Stil', 'Editor', 'Packs und Sicherung', 'Hilfe und Info']) {
+    expect(screen.getByText('Erstellen')).toBeTruthy();
+    expect(screen.getByText('Packs & App')).toBeTruthy();
+    for (const row of ['Sticker-Magnet', 'Mein Stil', 'Editor', 'Packs und Sicherung', 'Aussehen und Vibration', 'Schneller zum Sticker', 'Hilfe und Info']) {
       expect(screen.getAllByText(row).length).toBeGreaterThan(0);
     }
     expect(screen.getByLabelText('Magnet aus')).toBeTruthy();
@@ -192,16 +194,25 @@ describe('settings home layout', () => {
   );
 
   it('paginates a short split-screen without dropping or duplicating a destination', () => {
-    const { pages } = settingsHomeLayout(240, 200, 1.3);
-    expect(pages.length).toBeGreaterThan(1);
-    const units = pages.flat();
-    for (const [kind, count] of [['quick', 4], ['category', 6], ['tip', 1]] as const) {
-      expect(units.filter((unit) => unit.kind === kind).flatMap((unit) =>
-        Array.from({ length: unit.count }, (_, i) => unit.start + i),
-      )).toEqual(Array.from({ length: count }, (_, i) => kind === 'tip' ? 6 + i : i));
-    }
-    for (const page of pages) {
-      expect(page.reduce((height, unit) => height + unit.height, 0) + page.slice(1).filter((unit, i) => unit.kind !== 'category' || page[i]?.kind !== 'category').length * 8 + 56).toBeLessThanOrEqual(200);
+    const layout = settingsHomeLayout(240, 200, 1.3);
+    expect(layout.pages.length).toBeGreaterThan(1);
+    const units = layout.pages.flat();
+    expect(
+      units
+        .filter((unit) => unit.kind === 'quick')
+        .flatMap((unit) => Array.from({ length: unit.count }, (_, i) => unit.start + i)),
+    ).toEqual([0, 1, 2, 3]);
+    expect(
+      units
+        .filter((unit) => unit.kind === 'group')
+        .flatMap((unit) => Array.from({ length: unit.count }, (_, i) => unit.start + i)),
+    ).toEqual([0, 1, 2, 3, 4, 5, 6]);
+    for (const page of layout.pages) {
+      const used = page.reduce(
+        (sum, unit, i) => sum + unit.height + settingsHomeGap(page[i - 1], unit, layout.showHeaders, layout.headerHeight),
+        0,
+      );
+      expect(used + 56).toBeLessThanOrEqual(200);
     }
   });
 });

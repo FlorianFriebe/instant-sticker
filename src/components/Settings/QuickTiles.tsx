@@ -7,7 +7,7 @@ import { StyleSheet, View } from 'react-native';
 import { CircleHalf, CloudCheck, Moon, Sun, Vibrate } from '../../icons';
 import { PressableScale, toggleHaptic, useHapticsSetting } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 import { Text } from '../ui/Text';
 import { appearanceWord, nextAppearance } from './settingsSummary';
@@ -42,13 +42,14 @@ function Tile({ label, displayLabel = label, on, icon, onPress, height, role = '
   return (
     <PressableScale
       onPress={onPress}
+      pressedScale={Motion.pressScaleDeep}
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={role === 'switch' ? { checked: on } : undefined}
       style={[styles.tile, { height, backgroundColor: on ? colors.accent : colors.card }]}
     >
       {icon(fg)}
-      <Text style={[styles.label, { color: fg }]}>
+      <Text numberOfLines={1} style={[styles.label, { color: fg }]}>
         {displayLabel}
       </Text>
     </PressableScale>

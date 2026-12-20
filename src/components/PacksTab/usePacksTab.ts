@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { markStickerUsed } from '../AllStickers/stickerMarks';
 import { haptic, type WindowRect } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
 import type { StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { usePendingDelete } from './usePendingDelete';
+
+const TOAST_MS = 1600;
 
 interface UsePacksTabArgs {
   packs: StickerPackInfo[];
@@ -54,6 +56,11 @@ export function usePacksTab({
   const [selectedFileNames, setSelectedFileNames] = useState<string[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
 
   const pendingDelete = usePendingDelete(onDeleteSticker);
 
@@ -96,8 +103,9 @@ export function usePacksTab({
   const activePack = packs.find((p) => p.identifier === selectedPackId) ?? null;
 
   const showToast = (message: string) => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     setToastMsg(message);
-    setTimeout(() => setToastMsg(null), 2000);
+    toastTimer.current = setTimeout(() => setToastMsg(null), TOAST_MS);
   };
 
   const handleManualRefresh = async () => {

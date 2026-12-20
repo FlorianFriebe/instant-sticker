@@ -14,7 +14,7 @@ import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { Text } from '../ui/Text';
-import { scrubFraction, scrubOffset } from './galleryScrub';
+import { scrubFraction } from './galleryScrub';
 
 /** Matches GalleryMonthScrubberView.kt: 24×44 dp pill with 4×26 dp centered bar and 44 dp hit zone. */
 const PILL_W = 24;
@@ -55,15 +55,25 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
   const [label, setLabel] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const opacity = useSharedValue(0);
-  const dragging = useRef(false);
+  const dragging = useSharedValue(false);
+  const dragFraction = useSharedValue(0);
+  const dragStartTop = useSharedValue(0);
+  const lastSentOffset = useSharedValue(-1);
+  const draggingRef = useRef(false);
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const startTop = useRef(0);
   const room = Math.max(0, trackHeight - HIT_H);
+  const maxScrollSV = useSharedValue(maxScroll);
+  const roomSV = useSharedValue(room);
+
+  useEffect(() => {
+    maxScrollSV.set(maxScroll);
+    roomSV.set(room);
+  }, [maxScroll, room, maxScrollSV, roomSV]);
 
   const scheduleHide = useCallback(() => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => {
-      if (dragging.current) return;
+      if (draggingRef.current) return;
       opacity.set(withTiming(0, { duration: FADE_OUT_MS }));
       setVisible(false);
     }, HIDE_DELAY_MS);
@@ -75,6 +85,36 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
     scheduleHide();
   }, [opacity, scheduleHide]);
 
+  const handleDragStart = useCallback(
+    (offset: number) => {
+      draggingRef.current = true;
+      if (hideTimer.current) clearTimeout(hideTimer.current);
+      haptic('dragStart');
+      if (labelAt) setLabel(labelAt(offset));
+    },
+    [labelAt],
+  );
+
+  const handleDragMove = useCallback(
+    (offset: number) => {
+      onScrollTo(offset);
+      if (labelAt) {
+        const next = labelAt(offset);
+        setLabel((cur) => {
+          if (next !== cur) haptic('tick');
+          return next;
+        });
+      }
+    },
+    [labelAt, onScrollTo],
+  );
+
+  const handleDragEnd = useCallback(() => {
+    draggingRef.current = false;
+    setLabel(null);
+    scheduleHide();
+  }, [scheduleHide]);
+
   useEffect(() => () => {
     if (hideTimer.current) clearTimeout(hideTimer.current);
   }, []);
@@ -82,42 +122,60 @@ export const GalleryScrubber: React.FC<GalleryScrubberProps> = ({
   useAnimatedReaction(
     () => scrollY.get(),
     (cur, prev) => {
-      if (prev !== null && Math.abs(cur - prev) > 0.5) {
+      if (!dragging.get() && prev !== null && Math.abs(cur - prev) > 0.5) {
         scheduleOnRN(reveal);
       }
     },
     [reveal],
   );
 
-  const thumbStyle = useAnimatedStyle(() => ({
-    opacity: opacity.get(),
-    transform: [{ translateY: scrubFraction(scrollY.get(), maxScroll) * room }],
-  }));
+  const thumbStyle = useAnimatedStyle(() => {
+    const f = dragging.get() ? dragFraction.get() : scrubFraction(scrollY.get(), maxScrollSV.get());
+    return {
+      opacity: opacity.get(),
+      transform: [{ translateY: f * roomSV.get() }],
+    };
+  });
 
   const pan = usePanGesture({
-    runOnJS: true,
     enabled: visible,
+    minDistance: 0,
+    maxPointers: 1,
     onActivate: () => {
-      dragging.current = true;
-      if (hideTimer.current) clearTimeout(hideTimer.current);
+      'worklet';
+      dragging.set(true);
       opacity.set(1);
-      startTop.current = scrubFraction(scrollY.get(), maxScroll) * room;
-      haptic('dragStart');
-      setLabel(labelAt?.(scrollY.get()) ?? null);
+      const ms = maxScrollSV.get();
+      const r = roomSV.get();
+      const f = scrubFraction(scrollY.get(), ms);
+      dragStartTop.set(f * r);
+      dragFraction.set(f);
+      const offset = Math.round(f * ms);
+      lastSentOffset.set(offset);
+      scheduleOnRN(handleDragStart, offset);
     },
     onUpdate: (e) => {
-      const offset = scrubOffset(startTop.current + HIT_H / 2 + e.translationY, trackHeight, HIT_H, maxScroll);
-      onScrollTo(offset);
-      const next = labelAt?.(offset) ?? null;
-      setLabel((cur) => {
-        if (next !== cur) haptic('tick');
-        return next;
-      });
+      'worklet';
+      const ms = maxScrollSV.get();
+      const r = roomSV.get();
+      const f = r > 0 ? Math.min(1, Math.max(0, (dragStartTop.get() + e.translationY) / r)) : 0;
+      dragFraction.set(f);
+      const offset = Math.round(f * ms);
+      if (offset !== lastSentOffset.get()) {
+        lastSentOffset.set(offset);
+        scrollY.set(offset);
+        scheduleOnRN(handleDragMove, offset);
+      }
     },
     onFinalize: () => {
-      dragging.current = false;
-      setLabel(null);
-      scheduleHide();
+      'worklet';
+      if (dragging.get()) {
+        const ms = maxScrollSV.get();
+        scrollY.set(Math.round(dragFraction.get() * ms));
+        dragging.set(false);
+        lastSentOffset.set(-1);
+        scheduleOnRN(handleDragEnd);
+      }
     },
   });
 
