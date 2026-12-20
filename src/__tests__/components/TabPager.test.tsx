@@ -43,3 +43,14 @@ it('tracks only movement after taking over the visible page and returns to selec
   expect(select).not.toHaveBeenCalled();
   expect(visible.get()).toBe(0);
 });
+
+it('shows only the resting page until the pager width is known (no Packs flash at cold start)', async () => {
+  const { View, StyleSheet } = jest.requireActual<typeof import('react-native')>('react-native');
+  await render(
+    <TabPager keys={['create', 'packs']} active="create" onSelect={jest.fn()}
+      renderPage={(key) => <View testID={`page-${key}`} />} />,
+  );
+  const opacityOf = (id: string) => StyleSheet.flatten(screen.getByTestId(id, { includeHiddenElements: true }).parent?.props.style)?.opacity;
+  expect(opacityOf('page-create')).not.toBe(0);
+  expect(opacityOf('page-packs')).toBe(0);
+});

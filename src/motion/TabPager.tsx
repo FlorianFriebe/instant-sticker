@@ -206,9 +206,17 @@ interface PagerPageProps {
 }
 
 function PagerPage({ index, position, width, isActive, children }: PagerPageProps) {
-  const animated = useAnimatedStyle(() => ({
-    transform: [{ translateX: (index - position.get()) * width.get() }],
-  }));
+  const animated = useAnimatedStyle(() => {
+    const w = width.get();
+    // Before the first layout the width is 0 and every page would sit on top of the others
+    // (the last one, Packs, visibly flashed over the gallery at cold start): show only the
+    // page the pager rests on until the width is known.
+    const unmeasured = w <= 0 && Math.round(position.get()) !== index;
+    return {
+      opacity: unmeasured ? 0 : 1,
+      transform: [{ translateX: (index - position.get()) * w }],
+    };
+  });
   return (
     <Animated.View
       style={[StyleSheet.absoluteFill, animated]}
