@@ -1138,4 +1138,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-20',
     items: ['Lehnt WhatsApp einen Ton ab, kannst du das Pack ohne Ton hinzufügen.'],
   },
+  {
+    id: 164,
+    date: '2026-12-20',
+    items: ['Beim Ändern der Systemschrift bleiben die Einstellungen geöffnet.'],
+  },
 ];
