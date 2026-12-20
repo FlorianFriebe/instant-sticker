@@ -1082,4 +1082,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Die untere Navigationsleiste hebt sich mit sanftem Verlauf und Schatten ab.',
     ],
   },
+  {
+    id: 154,
+    date: '2026-12-20',
+    items: ['Leere Bildecken werden auch bei kontrastarmen Bildrändern erkannt.'],
+  },
+  {
+    id: 155,
+    date: '2026-12-20',
+    items: ['Filter und Ansichten in Galerie und Packs haben dieselbe kompakte Form wie im Editor.'],
+  },
 ];
