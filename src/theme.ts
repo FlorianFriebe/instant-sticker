@@ -27,8 +27,8 @@ export const Radii = {
   card: 24,
   /** Top corners of bottom sheets. */
   sheet: 28,
-  /** Every editor control: choice buttons, drop buttons, compact rulers, element chips. */
-  control: 10,
+  /** Every editor control and filter chip: concentric inside 24-dp cards. */
+  control: 12,
   /** Colour squares of `ColorPanel`. */
   swatch: 6,
   pill: 999,
@@ -217,8 +217,8 @@ export const GridLayout = {
   edgeInset: Space.md,
   /** Corner radius for <= 3 columns (dp). */
   radius: Radii.md,
-  /** Corner radius for 4 columns (dp). */
-  radiusMedium: Radii.control,
+  /** Corner radius for 4 columns (dp; mirrored in GalleryLayoutMath.kt). */
+  radiusMedium: 10,
   /** Corner radius for >= 5 columns (dp). */
   radiusDense: Radii.sm,
 } as const;

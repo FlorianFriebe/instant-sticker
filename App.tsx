@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BOTTOM_NAV_SPACE, BottomNav, MAIN_TABS, type MainTab, useBottomBarLift } from './src/components/BottomNav';
+import { BottomNav, MAIN_TABS, type MainTab, useBottomBarLift } from './src/components/BottomNav';
 import type { BottomBarOverlay } from './src/components/navMetrics';
 import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
@@ -372,6 +372,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: BOTTOM_NAV_SPACE + Space.sm,
+    top: Space.md,
+    alignItems: 'center',
   },
 });

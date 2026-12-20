@@ -18,7 +18,7 @@ import { EmptyState } from './EmptyState';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryGridFallback } from './GalleryGridFallback';
-import { MainHeader } from './MainHeader';
+import { MAIN_HEADER_HEIGHT, MainHeader } from './MainHeader';
 import { isNativeGalleryAvailable, NativeGalleryGrid } from './NativeGalleryGrid';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { NoAccessCard } from './NoAccessCard';
@@ -365,8 +365,8 @@ export const CreateTab = memo(function CreateTab({
       )}
 
       {!hasPicked && slideshow.making ? (
-        <View style={styles.toastWrap}>
-          <Toast message="Animation wird aus den Fotos gebaut …" />
+        <View style={styles.toastWrap} pointerEvents="none">
+          <Toast tone="info" message="Animation wird aus den Fotos gebaut …" />
         </View>
       ) : null}
     </View>
@@ -399,6 +399,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    bottom: BOTTOM_NAV_SPACE + Space.sm,
+    top: MAIN_HEADER_HEIGHT + Space.sm,
+    alignItems: 'center',
   },
 });

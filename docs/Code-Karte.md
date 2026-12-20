@@ -508,7 +508,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerFangIcon.tsx` – Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
-- `Toast.tsx` – Inverted snackbar at the bottom of the screen (undo after delete, short confirmations).
+- `Toast.tsx` – Modern floating top status pill with status icon (confirmations, refresh feedback, short notices).
 - `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, name and current value, two cards per …
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
 - `appDialog.ts` – App-wide dialogs in the app's own design, called like Alert.alert (shown by DialogHost).
