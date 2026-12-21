@@ -14,6 +14,7 @@ import com.frieb.wasticker.gallery.GalleryGridListener
 import com.frieb.wasticker.gallery.GalleryGridView
 import com.frieb.wasticker.gallery.GalleryItem
 import com.frieb.wasticker.gallery.GalleryThemePalette
+import com.frieb.wasticker.gallery.GalleryTileOrigin
 
 /** Bridges [GalleryGridView] props and Fabric-compatible direct events with React Native. */
 class NativeGalleryGridViewManager : SimpleViewManager<GalleryGridView>() {
@@ -28,8 +29,23 @@ class NativeGalleryGridViewManager : SimpleViewManager<GalleryGridView>() {
   ) {
     view.listener =
       object : GalleryGridListener {
-        override fun onSelectMedia(item: GalleryItem) {
-          dispatch(reactContext, view, "topSelectMedia", itemToMap(item))
+        override fun onSelectMedia(
+          item: GalleryItem,
+          origin: GalleryTileOrigin?,
+        ) {
+          val payload = itemToMap(item)
+          if (origin != null) {
+            payload.putMap(
+              "origin",
+              Arguments.createMap().apply {
+                putDouble("x", origin.x.toDouble())
+                putDouble("y", origin.y.toDouble())
+                putDouble("width", origin.width.toDouble())
+                putDouble("height", origin.height.toDouble())
+              },
+            )
+          }
+          dispatch(reactContext, view, "topSelectMedia", payload)
         }
 
         override fun onSelectionChange(items: List<GalleryItem>) {

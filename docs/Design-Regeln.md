@@ -38,6 +38,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Tipp auf Knopf, Chip, Tab, Zeile, Menüpunkt ⚙ | gibt kaum nach (`pressScale`), etwas dunkler | `PressableScale` (in `Button`, `SettingsRow` …) | – |
 | Tipp auf Kachel, Karte, großen Knopf | tief eindrücken (`pressScaleDeep`) | `PressableScale pressedScale={Motion.pressScaleDeep}` | – |
 | Auswahl wechselt (Tab, Segment, untere Leiste) | Pille gleitet und streckt sich (`glide()`) | `useSlidingIndicator`, `SlidingPill` | – |
+| Untere Auswahl- und Aktionsleiste | Kapsel passt Breite federnd an, Auswahl-Inhalt und „⋯“ blenden weich um | `BottomNav`, `GallerySelectionBar` | – |
 | Wischen zwischen Erstellen und Packs | Seiten folgen dem Finger, Gummiband am Rand, `glide()` beim Loslassen | `TabPager` | `threshold` über der Schwelle |
 | An / Aus ⚙ | Pille wechselt Farbe und gibt nach | `SettingsSwitch` | `toggleOn` / `toggleOff` |
 | Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale` (`glide()`), zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
@@ -49,10 +50,17 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Liste oder Raster lädt | graue Platzhalter atmen (`Skeleton`); ein kleiner Kreisel nur in einem Knopf oder einer Zeile | `SkeletonGrid`, `Button loading` | – |
 | Lange drücken startet Auswahl / Ziehen | Element hebt sich an | `useDragToSelect`, `useStickerDrag` | `dragStart` |
 | Regler | Skala folgt, rastet auf Stufen ein (`Motion.snap`) | `ScrubRuler` | `tick` / `snap` |
-| Kante im freien Zuschnitt | Griff folgt dem Finger, Bildkante zeigt sich gestrichelt und leuchtet beim Einrasten orange | `CropEdgeGuides` | `snap` beim Einrasten |
+| Kante im freien Zuschnitt / Ebene einrasten | Griff oder Ebene folgt dem Finger, Hilfslinie leuchtet beim Einrasten mit kurzem Puls (`Motion.snapGuidePulseMs`) | `CropEdgeGuides`, `MemeTextLayer` | `snap` beim Einrasten |
 | Foto um 90° drehen | Bild rastet im neuen Winkel ein | `TurnTools` | `snap` |
 | Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | `dragStart` beim Erscheinen |
-| Sticker-Magnet an / aus (Pille oben) | Magnet dreht federnd um 45° (`Motion.magnetTurn`, einzige Feder mit Überschwingen) und rastet ein; die Schrift wird Buchstabe für Buchstabe in die Pole gezogen, „AN“ gleitet herein, Teilchen fliegen dauernd zu den Polen. Aus: zurückdrehen, Schrift wird losgelassen | `StickerFangToggle` (`useMagnetAttract`) | `toggleOn` + `snap` beim Einrasten / `toggleOff` |
+| Sticker-Magnet an / aus (Pille oben) | Magnet dreht federnd um 45° (`Motion.magnetTurn`, einzige Feder mit Überschwingen) und rastet ein; eine weiße Füllwelle läuft von rechts nach links hinter dem Magneten herein, die Schrift wird Buchstabe für Buchstabe in die Pole gezogen, „AN“ gleitet herein, Teilchen fliegen dauernd zu den Polen. Aus: zurückdrehen, Schrift wird losgelassen | `StickerFangToggle` (`useMagnetAttract`) | `toggleOn` + `snap` beim Einrasten / `toggleOff` |
+| Freistellen | Scan-Welle beim Erkennen (`Motion.cutoutScanMs`), Motiv hebt sich beim Ergebnis leicht an (`Motion.cutoutLiftScale`, `Motion.cutoutLift`); Vorher-Ansicht blendet über `quickGlide()` um | `CanvasWorking`, `CutoutSubjectLayer` | `snap` beim Ergebnis |
+| Galerie → Editor | Medium wächst aus seiner Kachel (`quickGlide()`), Werkzeuge laufen parallel ein; Verwerfen kehrt in die Kachel zurück | `EditorHeroWrap` | – |
+| Sticker-Stapel verschieben | Stapel fächert auf (`±Motion.stackFanDeg`), Ziel-Pack wächst entgegen (`Motion.stackTargetScale`); Abbruch gleitet zurück | `PackMoveLayer`, `MoveTraySlot` | `tick` beim Zielwechsel |
+| Export-Vorschau neigen | 3D-Tilt (`±Motion.previewTiltMaxDeg`) mit Glanzreflex am Finger, federt beim Loslassen zurück (`Motion.previewTiltSettle`) | `PreviewStage` | – |
+| WhatsApp-Fortschritt & Hinweise | ① morpht zu ② (`quickGlide()`), Toast-Pille morpht Breite und Icon, Undo-Chip läuft mit Linie ab | `SaveSuccessContent`, `PackDetailHero`, `Toast`, `RemovedChip` | – |
+| Editor-Feinschliff | Rückgängig/Wiederholen nicken (`±Motion.iconNudgeDeg`), Stern pulst (`Motion.iconPulseScale`), Tab-Icons tauschen weich; Mülleimer-Deckel, Schloss (`Motion.snap`) und Pegelbalken bei Ton-Aufnahme | `EditorTopBar`, `ModeBar`, `SoundRow` | `snap` beim Schloss |
+| QuickTiles & Inbox | Design-Icon dreht sich, kurzes Rütteln bei Vibration an (`Motion.tileShakeDp`), Sync-Symbol dreht (`Motion.syncSpinMs`); neue Aufnahmen lassen sich wegwischen | `QuickTiles`, `CaptureInbox` | `threshold` beim Wegwischen |
 | Homescreen-Widgets | Magnet dreht beim Schalten. Im aktiven Zustand ziehen zwei Teilchenströme aus den rechten Ecken zu seinen Polen. Gewählte Ansichten wechseln weich, die Slideshow nutzt Magnet oder Stapel und neue Sticker rücken im Raster nach. Feste Ansichten bleiben sichtbar. Bei reduzierter Bewegung bleibt die erste gewählte Ansicht stehen. Werte und Bahnen stehen in `tools/widget-motion/generate.py` | `StickerWidgets`, `WidgetMotion` | keine |
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |

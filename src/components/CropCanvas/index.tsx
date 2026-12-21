@@ -32,8 +32,8 @@ import { HorizonLayer } from './HorizonLayer';
 import type { HorizonPoint } from '../EditorScreen/crop/horizonMath';
 import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import { CropMasks } from './CropMasks';
+import { CutoutSubjectLayer, useSubjectLiftGate } from './CutoutSubjectLayer';
 import { MemeTextLayer } from './MemeTextLayer';
-import { SubjectOutline } from './SubjectOutline';
 import { ZoomHud } from './ZoomHud';
 import { PipetteLayer } from './PipetteLayer';
 import { useCropGestures } from './useCropGestures';
@@ -82,6 +82,10 @@ interface CropCanvasProps {
   borderColor?: string;
   /** Still images: show this cut-out PNG instead of the media. */
   cutoutUri?: string | null;
+  /** Held down: crossfade back to the original image without discarding the cutout. */
+  cutoutPeeking?: boolean;
+  /** Cutout segmentation is currently running. */
+  cutoutWorking?: boolean;
   /** Pipette on: touches read a colour from the picture instead of cropping. */
   pipette?: { sample: (nx: number, ny: number) => Promise<string>; onRelease: (colour: Promise<string | null>) => void } | null;
   /** "Winkel" ruler moved, tilted copy not made yet: turn the picture this much more (degrees). */
@@ -158,6 +162,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   onToggleTextLock,
   borderColor = '#FFFFFF',
   cutoutUri = null,
+  cutoutPeeking = false,
+  cutoutWorking = false,
   pipette = null,
   tiltPreviewDeg = 0,
   horizon = null,
@@ -179,8 +185,9 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, frameLocked, pinchOnly: !!horizon, onEmptyTap: textEditing ? onDeselectText : undefined,
   });
   const locked = fitToCrop || frameLocked;
+  const liftNonce = useSubjectLiftGate(cutoutUri, cutoutPeeking, cutoutWorking);
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
-  const loupeUri = cutoutUri ?? (media.kind === 'static' ? media.uri : frameUri);
+  const loupeUri = (cutoutPeeking ? null : cutoutUri) ?? (media.kind === 'static' ? media.uri : frameUri);
   const loupeVisible = loupe.visible;
   useEffect(() => { onLoupeActivity?.(loupeVisible); }, [onLoupeActivity, loupeVisible]);
   useEffect(() => () => { onLoupeActivity?.(false); }, [onLoupeActivity]);
@@ -205,7 +212,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   const pixelH = Math.round(activeCrop.height * media.height);
 
   return (
-    <View style={styles.root} onLayout={onLayout}>
+    <View style={styles.root} onLayout={onLayout} testID="crop-canvas-root">
       {imgBox.width > 0 && imgBox.height > 0 && (
         <Animated.View style={[StyleSheet.absoluteFill, glideStyle]} pointerEvents="box-none">
           <View style={StyleSheet.absoluteFill} pointerEvents="none">
@@ -214,65 +221,19 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               {videoRenderer(imgBox)}
             </LookLayer>
           ) : (
-            <>
-              {cutoutUri && cutoutBackdrop && cutoutBackdrop.opacity > 0 ? (
-                <View
-                  pointerEvents="none"
-                  style={[
-                    styles.media,
-                    {
-                      left: imgBox.left,
-                      top: imgBox.top,
-                      width: imgBox.width,
-                      height: imgBox.height,
-                      opacity: cutoutBackdrop.opacity,
-                    },
-                  ]}
-                >
-                  {cutoutBackdrop.solid && cutoutBackdrop.tint ? (
-                    <View style={[StyleSheet.absoluteFill, { backgroundColor: cutoutBackdrop.tint }]} />
-                  ) : (
-                    <Image source={{ uri: media.uri }} style={StyleSheet.absoluteFill} resizeMode="stretch" />
-                  )}
-                  {cutoutBackdrop.tint && !cutoutBackdrop.solid ? (
-                    <View style={[StyleSheet.absoluteFill, styles.tint, { backgroundColor: cutoutBackdrop.tint }]} />
-                  ) : null}
-                </View>
-              ) : null}
-              {cutoutUri && subjectOutline ? (
-                <SubjectOutline
-                  uri={cutoutUri}
-                  imgBox={imgBox}
-                  radius={subjectOutline.radius512 * stickerPx}
-                  color={subjectOutline.color}
-                  clipAtEdge={subjectOutline.clipAtEdge}
-                />
-              ) : null}
-              <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
-              <View style={{ position: 'absolute', ...imgBox, overflow: 'hidden' }}>
-              <Image
-                source={{ uri: cutoutUri ?? media.uri }}
-                style={[
-                  styles.media,
-                  {
-                    left: 0,
-                    top: 0,
-                    width: imgBox.width,
-                    height: imgBox.height,
-                  },
-                  tiltPreviewDeg
-                    ? {
-                        transform: [
-                          { rotate: `${tiltPreviewDeg}deg` },
-                        ],
-                      }
-                    : null,
-                ]}
-                resizeMode="stretch"
-              />
-              </View>
-              </LookLayer>
-            </>
+            <CutoutSubjectLayer
+              media={media}
+              imgBox={imgBox}
+              look={look}
+              lookBounds={lookBounds}
+              tiltPreviewDeg={tiltPreviewDeg}
+              cutoutUri={cutoutUri}
+              cutoutPeeking={cutoutPeeking}
+              liftNonce={liftNonce}
+              subjectOutline={subjectOutline}
+              stickerPx={stickerPx}
+              cutoutBackdrop={cutoutBackdrop}
+            />
           )}
           </View>
           {loupeVisible && frameUri ? (
@@ -383,6 +344,4 @@ const styles = StyleSheet.create({
   media: {
     position: 'absolute',
   },
-  /** Tint over the faint background of a cut-out. */
-  tint: { opacity: 0.5 },
 });

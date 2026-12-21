@@ -1,12 +1,20 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
-import Animated from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withSequence,
+  withSpring,
+  withTiming,
+} from 'react-native-reanimated';
 import { Crop, FilmStrip, MagicWand, PencilSimple, Smiley, TextT, UserFocus, type Icon, SpeakerHigh } from '../../icons';
-import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
+import { IconSwap, PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { modeLabel, type EditorMode } from './editorOptions';
 import { LAYER_TABS, layerIndex, layerLabel, nextLayerTab } from './text/layerCycle';
 import type { LayerTab } from './text/LayerTools';
@@ -71,6 +79,100 @@ const PILL_HEIGHT = 30;
 const DOT = 4;
 const DOT_GAP = 2;
 
+const POP_DOWN_MS = 40;
+const POP_UP_MS = 80;
+
+interface ModeTabProps {
+  id: EditorMode;
+  active: boolean;
+  layerTab?: LayerTab;
+  cropPage?: number;
+  onLayout: (e: LayoutChangeEvent) => void;
+  onSelectMode: (mode: EditorMode) => void;
+}
+
+const ModeTab: React.FC<ModeTabProps> = ({ id, active, layerTab, cropPage, onLayout, onSelectMode }) => {
+  const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
+  const popScale = useSharedValue(1);
+  const prevActive = useRef(active);
+  const prevCropPage = useRef(cropPage);
+  const { Glyph, label } = modeFace(id, layerTab);
+  const cycles = (id === 'text' && layerTab != null) || (id === 'crop' && cropPage !== undefined);
+
+  useEffect(() => {
+    const becameActive = active && !prevActive.current;
+    const cropPageChanged = active && id === 'crop' && cropPage !== prevCropPage.current;
+    prevActive.current = active;
+    prevCropPage.current = cropPage;
+    if (reduceMotion) {
+      cancelAnimation(popScale);
+      popScale.set(1);
+      return;
+    }
+    if (becameActive || cropPageChanged) {
+      cancelAnimation(popScale);
+      popScale.set(
+        withSequence(
+          withTiming(0.92, { duration: POP_DOWN_MS }),
+          withTiming(1.06, { duration: POP_UP_MS }),
+          withSpring(1, Motion.snap)
+        )
+      );
+    }
+  }, [active, cropPage, id, popScale, reduceMotion]);
+
+  const popStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: popScale.get() }],
+  }));
+
+  const glyph = <Glyph size={ICON} color={active ? colors.accent : colors.textSecondary} weight="bold" />;
+  const iconContent =
+    id === 'text' || id === 'crop' ? (
+      <IconSwap iconKey={`${id}-${label}-${cropPage ?? ''}`} effect="pop">
+        {glyph}
+      </IconSwap>
+    ) : (
+      glyph
+    );
+
+  return (
+    <PressableScale
+      onLayout={onLayout}
+      onPress={() => {
+        if (active && !cycles) return;
+        onSelectMode(id);
+      }}
+      accessibilityRole="tab"
+      accessibilityLabel={
+        id === 'text' && layerTab ? `${label}, nochmal tippen für ${layerLabel(nextLayerTab(layerTab))}` : label
+      }
+      accessibilityState={{ selected: active }}
+      style={styles.tab}
+    >
+      <View style={styles.iconBox}>
+        <Animated.View pointerEvents="none" style={popStyle}>
+          {iconContent}
+        </Animated.View>
+      </View>
+      <Text
+        numberOfLines={1}
+        style={[
+          styles.label,
+          {
+            color: active ? colors.textPrimary : colors.textSecondary,
+            fontFamily: active ? Fonts.semibold : Fonts.medium,
+          },
+        ]}
+      >
+        {label}
+      </Text>
+      {id === 'text' && layerTab ? <LayerDots tab={layerTab} active={active} /> : null}
+      {id === 'crop' && cropPage !== undefined ? <ModeDots count={2} index={cropPage} active={active} /> : null}
+    </PressableScale>
+  );
+};
+
 /**
  * Editor tabs at the top of the sheet: equal cells with an icon over a small name. One
  * orange-tinted pill glides behind the active icon; it can also be dragged across the
@@ -93,45 +195,17 @@ export const ModeBar: React.FC<ModeBarProps> = ({ mode, onSelectMode, modes, lay
         <Animated.View pointerEvents="none" style={[styles.indicator, indicator.style]}>
           <View style={[styles.pill, { backgroundColor: colors.accentSurface }]} />
         </Animated.View>
-        {modes.map((id) => {
-          const active = mode === id;
-          const { Glyph, label } = modeFace(id, layerTab);
-          const cycles = (id === 'text' && layerTab != null) || (id === 'crop' && cropPage !== undefined);
-          return (
-            <PressableScale
-              key={id}
-              onLayout={indicator.onItemLayout(id)}
-              onPress={() => {
-                if (active && !cycles) return;
-                onSelectMode(id);
-              }}
-              accessibilityRole="tab"
-              accessibilityLabel={
-                id === 'text' && layerTab ? `${label}, nochmal tippen für ${layerLabel(nextLayerTab(layerTab))}` : label
-              }
-              accessibilityState={{ selected: active }}
-              style={styles.tab}
-            >
-              <View style={styles.iconBox}>
-                <Glyph size={ICON} color={active ? colors.accent : colors.textSecondary} weight="bold" />
-              </View>
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.label,
-                  {
-                    color: active ? colors.textPrimary : colors.textSecondary,
-                    fontFamily: active ? Fonts.semibold : Fonts.medium,
-                  },
-                ]}
-              >
-                {label}
-              </Text>
-              {id === 'text' && layerTab ? <LayerDots tab={layerTab} active={active} /> : null}
-              {id === 'crop' && cropPage !== undefined ? <ModeDots count={2} index={cropPage} active={active} /> : null}
-            </PressableScale>
-          );
-        })}
+        {modes.map((id) => (
+          <ModeTab
+            key={id}
+            id={id}
+            active={mode === id}
+            layerTab={layerTab}
+            cropPage={cropPage}
+            onLayout={indicator.onItemLayout(id)}
+            onSelectMode={onSelectMode}
+          />
+        ))}
       </View>
     </GestureDetector>
   );

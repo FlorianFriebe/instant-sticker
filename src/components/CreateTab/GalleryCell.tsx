@@ -1,5 +1,6 @@
-import { memo, useCallback } from 'react';
+import { memo, useCallback, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { measureRect, type ViewHandle, type WindowRect } from '../../motion/measure';
 import type { GalleryMediaItem } from '../../types';
 import { CELL_PAD, TILE_GAP } from './galleryLayout';
 import { tileSource, type ThumbStore } from './galleryThumbs';
@@ -14,8 +15,9 @@ interface GalleryCellProps {
   radius?: number;
   fadeMs?: number;
   pickedNumber: number | null;
+  selecting?: boolean;
   /** Stable across renders, so a new thumbnail elsewhere does not redraw this cell. */
-  onTap: (item: GalleryMediaItem) => void;
+  onTap: (item: GalleryMediaItem, origin: WindowRect | null) => void;
 }
 
 /**
@@ -29,21 +31,31 @@ export const GalleryCell = memo(function GalleryCell({
   radius,
   fadeMs,
   pickedNumber,
+  selecting = false,
   onTap,
 }: GalleryCellProps) {
   const thumb = useThumb(thumbs, item.id);
-  const handlePress = useCallback(() => onTap(item), [onTap, item]);
+  const tileRef = useRef<ViewHandle>(null);
+  const handlePress = useCallback(() => {
+    if (selecting || pickedNumber != null) {
+      onTap(item, null);
+      return;
+    }
+    measureRect(tileRef.current, (rect) => onTap(item, rect));
+  }, [onTap, item, pickedNumber, selecting]);
   return (
     <View style={[styles.cell, { height: size + TILE_GAP }]}>
-      <GalleryTile
-        item={item}
-        source={tileSource(item, thumb)}
-        size={size}
-        radius={radius}
-        fadeMs={fadeMs}
-        pickedNumber={pickedNumber}
-        onPress={handlePress}
-      />
+      <View ref={tileRef} collapsable={false}>
+        <GalleryTile
+          item={item}
+          source={tileSource(item, thumb)}
+          size={size}
+          radius={radius}
+          fadeMs={fadeMs}
+          pickedNumber={pickedNumber}
+          onPress={handlePress}
+        />
+      </View>
     </View>
   );
 });

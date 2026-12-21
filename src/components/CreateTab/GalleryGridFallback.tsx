@@ -14,6 +14,7 @@ import { GestureDetector, useCompetingGestures } from 'react-native-gesture-hand
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
 import { gridTileRadius, Motion, Space } from '../../theme';
+import type { WindowRect } from '../../motion/measure';
 import type { GalleryMediaItem } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { GalleryCell } from './GalleryCell';
@@ -43,7 +44,7 @@ interface GalleryGridFallbackProps {
   nothingAtAll: boolean;
   picked: string[] | null;
   onChangePicked: (ids: string[]) => void;
-  onTapItem: (item: GalleryMediaItem) => void;
+  onTapItem: (item: GalleryMediaItem, origin: WindowRect | null) => void;
   onEndReached: () => void;
   onRefresh: () => void;
   onOpenSystemPicker: () => void;
@@ -105,11 +106,11 @@ export function GalleryGridFallback({
   });
   const gridGesture = useCompetingGestures(grid.pinch, drag.gesture);
 
-  const tap = useRef<(item: GalleryMediaItem) => void>(() => undefined);
+  const tap = useRef<(item: GalleryMediaItem, origin: WindowRect | null) => void>(() => undefined);
   useEffect(() => {
-    tap.current = (item) => (picked ? onChangePicked(toggleSelected(picked, item.id)) : onTapItem(item));
+    tap.current = (item, origin) => (picked ? onChangePicked(toggleSelected(picked, item.id)) : onTapItem(item, origin));
   });
-  const onTap = useCallback((item: GalleryMediaItem) => tap.current(item), []);
+  const onTap = useCallback((item: GalleryMediaItem, origin: WindowRect | null) => tap.current(item, origin), []);
 
   const pickedIndex = useMemo(() => {
     if (!picked) return null;
@@ -143,6 +144,7 @@ export function GalleryGridFallback({
         radius={tileRadius}
         fadeMs={tileFadeMs}
         pickedNumber={pickedIndex?.get(item.id) ?? null}
+        selecting={pickedIndex !== null}
         onTap={onTap}
       />
     ),

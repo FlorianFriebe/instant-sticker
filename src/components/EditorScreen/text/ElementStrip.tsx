@@ -2,11 +2,27 @@
 import { useId, useRef, useState } from 'react';
 import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { GestureDetector, useNativeGesture, usePanGesture } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
+import Animated, {
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  type SharedValue,
+} from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { scheduleOnRN } from 'react-native-worklets';
 import { Circle, DotsSixVertical, Plus, Scribble, Square, X } from '../../../icons';
-import { glide, haptic, measureRect, PressableScale, type ViewHandle, type WindowRect } from '../../../motion';
+import {
+  glide,
+  haptic,
+  listLayout,
+  measureRect,
+  popIn,
+  PressableScale,
+  shrinkOut,
+  type ViewHandle,
+  type WindowRect,
+} from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Elevation, Fonts, FontSize, LayerLayout, MemeFonts, Motion, Radii, Space } from '../../../theme';
 import { Text } from '../../ui/Text';
@@ -54,7 +70,9 @@ export function ElementStrip({
   elements, selectedId, onSelect, onDeselect, onRemove, onMenu, onReorder, onAdd, addLabel, emptyHint,
 }: ElementStripProps) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const drag = useSharedValue<Drag>(idle);
+  const [draggingId, setDraggingId] = useState<string | null>(null);
   const scroll = useNativeGesture({});
   const layers = elements;
   const widths = layers.map((l) => chipWidth(l, l.id === selectedId));
@@ -67,21 +85,32 @@ export function ElementStrip({
         contentContainerStyle={[styles.row, { flexGrow: 1 }]}
         keyboardShouldPersistTaps="handled"
       >
-        {layers.map((layer, index) => (
-          <LayerChip
-            key={layer.id}
-            layer={layer}
-            index={index}
-            widths={widths}
-            drag={drag}
-            scroll={scroll}
-            selected={layer.id === selectedId}
-            onSelect={onSelect}
-            onRemove={onRemove}
-            onMenu={onMenu}
-            onReorder={onReorder}
-          />
-        ))}
+        <LayoutAnimationConfig skipEntering>
+          {layers.map((layer, index) => (
+            <Animated.View
+              key={layer.id}
+              entering={reduceMotion ? undefined : popIn}
+              exiting={reduceMotion ? undefined : shrinkOut}
+              layout={reduceMotion ? undefined : listLayout}
+              style={draggingId === layer.id ? styles.draggingSlot : undefined}
+            >
+              <LayerChip
+                layer={layer}
+                index={index}
+                widths={widths}
+                drag={drag}
+                scroll={scroll}
+                reduceMotion={Boolean(reduceMotion)}
+                selected={layer.id === selectedId}
+                onDragChange={setDraggingId}
+                onSelect={onSelect}
+                onRemove={onRemove}
+                onMenu={onMenu}
+                onReorder={onReorder}
+              />
+            </Animated.View>
+          ))}
+        </LayoutAnimationConfig>
         {onAdd ? (
           <PressableScale
             onPress={onAdd}
@@ -107,10 +136,12 @@ interface LayerChipProps extends Pick<ElementStripProps, 'onSelect' | 'onRemove'
   widths: number[];
   drag: SharedValue<Drag>;
   scroll: ReturnType<typeof useNativeGesture>;
+  reduceMotion: boolean;
   selected: boolean;
+  onDragChange: (id: string | null) => void;
 }
 
-function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onRemove, onMenu, onReorder }: LayerChipProps) {
+function LayerChip({ layer, index, widths, drag, scroll, reduceMotion, selected, onDragChange, onSelect, onRemove, onMenu, onReorder }: LayerChipProps) {
   const { colors } = useTheme();
   const anchor = useRef<ViewHandle>(null);
   const { id } = layer;
@@ -125,6 +156,7 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onR
     failOffsetY: [-Motion.swipeActivate, Motion.swipeActivate],
     onActivate: () => {
       drag.set({ from: index, to: index, dx: 0 });
+      scheduleOnRN(onDragChange, id);
       scheduleOnRN(haptic, 'dragStart');
     },
     onUpdate: ({ translationX: dx }) => {
@@ -144,6 +176,7 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onR
     onDeactivate: ({ canceled }) => {
       const { to } = drag.get();
       drag.set(idle);
+      scheduleOnRN(onDragChange, null);
       if (!canceled && to !== index) scheduleOnRN(onReorder, id, to);
     },
   });
@@ -154,10 +187,10 @@ function LayerChip({ layer, index, widths, drag, scroll, selected, onSelect, onR
     const shift = from < 0 ? 0 : widths[from]! + LayerLayout.gap;
     const offset = index > from && index <= to ? -shift : index < from && index >= to ? shift : 0;
     return {
-      width: glide(width),
+      width: reduceMotion ? width : glide(width),
       zIndex: active ? 2 : 0,
       boxShadow: active ? Elevation.layerLift : 'none',
-      transform: [{ translateX: active ? dx : glide(offset) }, { scale: active ? LayerLayout.dragScale : 1 }],
+      transform: [{ translateX: active ? dx : reduceMotion ? offset : glide(offset) }, { scale: active && !reduceMotion ? LayerLayout.dragScale : 1 }],
     };
   });
 
@@ -251,6 +284,7 @@ function LayerLabel({ label, font, surface }: { label: string; font: string; sur
 const styles = StyleSheet.create({
   strip: { flexGrow: 0, flexShrink: 0, height: LayerLayout.stripHeight },
   row: { gap: LayerLayout.gap, alignItems: 'center', paddingHorizontal: Space.lg },
+  draggingSlot: { zIndex: 2 },
   layer: { borderRadius: Radii.control },
   chip: {
     height: Control.chipHeight, minWidth: Control.chipHeight, borderRadius: Radii.control,

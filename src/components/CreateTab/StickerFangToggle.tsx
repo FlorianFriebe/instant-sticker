@@ -1,7 +1,7 @@
 /** Sticker-Magnet pill in the header: switches capture on and off with the „Einsaugen“ animation. */
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import Animated, { interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
+import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
@@ -42,11 +42,20 @@ const ARRIVE_SHIFT = Motion.contentShift / 2;
 export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, onToggle }) => {
   const { colors } = useTheme();
   const m = useMagnetAttract(running, STATE_OFF.length);
+  const pillWidth = useSharedValue(0);
 
   const pillStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccent, colors.headerButton]),
+    backgroundColor: colors.glassOnAccent,
     borderColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccentBorder, colors.headerButton]),
   }));
+  const fillStyle = useAnimatedStyle(() => {
+    const progress = m.on.get();
+    const w = pillWidth.get();
+    return {
+      opacity: w > 0 ? (progress > 0.001 ? 1 : 0) : progress,
+      transform: [{ translateX: w > 0 ? (1 - progress) * w : 0 }],
+    };
+  });
   const badgeStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(m.on.get(), [0, 1], ['transparent', colors.accent]),
     borderColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccentBorder, colors.accent]),
@@ -68,8 +77,13 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
       accessibilityRole="switch"
       accessibilityState={{ checked: running }}
       accessibilityLabel="Sticker-Magnet"
+      onLayout={(e: LayoutChangeEvent) => pillWidth.set(e.nativeEvent.layout.width)}
       style={[styles.pill, pillStyle]}
     >
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.fill, { backgroundColor: colors.headerButton }, fillStyle]}
+      />
       <MagnetParticles
         loop={m.loop}
         visible={m.stream}
@@ -123,6 +137,10 @@ const styles = StyleSheet.create({
     gap: Space.sm,
     paddingHorizontal: Space.sm,
     paddingRight: Space.lg,
+  },
+  fill: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: Radii.pill,
   },
   badge: {
     borderWidth: 1,

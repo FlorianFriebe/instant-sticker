@@ -25,8 +25,6 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
   const [phase, setPhase] = useState<RecordPhase>('idle');
   const [elapsedMs, setElapsedMs] = useState(0);
   const [levels, setLevels] = useState<number[]>(() => Array(LEVELS).fill(0));
-  /** Finger offset while holding, for the "‹ Weg" and lock hints. */
-  const [drag, setDrag] = useState({ dx: 0, dy: 0 });
   const phaseRef = useRef<RecordPhase>('idle');
   const allowed = useRef(false);
   const elapsedRef = useRef(0);
@@ -40,7 +38,6 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
     const sub = AppState.addEventListener('change', (state) => {
       if (state === 'active' || phaseRef.current === 'idle') return;
       set('idle');
-      setDrag({ dx: 0, dy: 0 });
       void WaStickerBridge.cancelSoundRecording().catch(() => {});
     });
     return () => {
@@ -52,7 +49,6 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
   const finish = async () => {
     if (phaseRef.current === 'idle') return;
     set('idle');
-    setDrag({ dx: 0, dy: 0 });
     const uri = await WaStickerBridge.stopSoundRecording().catch(() => null);
     if (!uri || elapsedRef.current < MIN_RECORD_MS) {
       onHint('Zum Aufnehmen gedrückt halten');
@@ -64,7 +60,6 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
   const cancel = () => {
     if (phaseRef.current === 'idle') return;
     set('idle');
-    setDrag({ dx: 0, dy: 0 });
     haptic('snap');
     void WaStickerBridge.cancelSoundRecording().catch(() => {});
   };
@@ -88,7 +83,6 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
     phase,
     elapsedMs,
     levels,
-    drag,
     /** Finger down on the mic. */
     async press() {
       if (!allowed.current) {
@@ -115,12 +109,10 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
     /** Finger moved while holding: past the thresholds it throws away or locks. */
     move(dx: number, dy: number) {
       if (phaseRef.current !== 'holding') return;
-      setDrag({ dx, dy });
       const next = recordGesture(dx, dy);
       if (next === 'cancel') cancel();
       if (next === 'lock') {
         haptic('snap');
-        setDrag({ dx: 0, dy: 0 });
         set('locked');
       }
     },

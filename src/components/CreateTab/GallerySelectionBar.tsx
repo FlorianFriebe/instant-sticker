@@ -1,10 +1,11 @@
 /** Content of the floating bottom bar while gallery media is picked: ×, count, main action and "⋯". */
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { Text } from '../ui/Text';
 import { showDialog, showInfo } from '../ui/appDialog';
 import { ArrowRight, DotsThree, FilmStrip, X } from '../../icons';
-import { AnimatedCount, PressableScale } from '../../motion';
+import { AnimatedCount, popIn, PressableScale, shrinkOut } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { NAV_ITEM_HEIGHT } from '../navMetrics';
@@ -12,6 +13,8 @@ import type { SelectionBarState } from './selectionBarLogic';
 
 interface GallerySelectionBarProps {
   state: SelectionBarState;
+  /** Reports the bar's intrinsic content width so BottomNav can morph smoothly to fit it. */
+  onContentWidth?: (width: number) => void;
 }
 
 const ICON = 20;
@@ -32,13 +35,16 @@ function openMore(state: SelectionBarState) {
   }
 }
 
-export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state }) => {
+export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state, onContentWidth }) => {
   const { colors } = useTheme();
   const { model, busy, handlers } = state;
   const isAnimation = model.primary === 'animation';
   const onPrimary = isAnimation ? handlers.onAnimation : handlers.onSingle;
+  const handleLayout = onContentWidth
+    ? (e: LayoutChangeEvent) => onContentWidth(Math.ceil(e.nativeEvent.layout.width))
+    : undefined;
   return (
-    <View style={styles.row}>
+    <View style={styles.row} onLayout={handleLayout}>
       <PressableScale
         onPress={handlers.onCancel}
         disabled={busy}
@@ -75,22 +81,24 @@ export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state 
         {!busy && !isAnimation ? <ArrowRight size={ICON} color={colors.accentOn} weight="bold" /> : null}
       </PressableScale>
       {model.more && !busy ? (
-        <PressableScale
-          onPress={() => openMore(state)}
-          accessibilityRole="button"
-          accessibilityLabel="Mehr Optionen"
-          accessibilityHint={model.more === 'single' ? 'Einzelsticker erstellen' : 'Warum es keine Animation gibt'}
-          style={styles.icon}
-        >
-          <DotsThree size={ICON} color={colors.navText} weight="bold" />
-        </PressableScale>
+        <Animated.View entering={popIn} exiting={shrinkOut}>
+          <PressableScale
+            onPress={() => openMore(state)}
+            accessibilityRole="button"
+            accessibilityLabel="Mehr Optionen"
+            accessibilityHint={model.more === 'single' ? 'Einzelsticker erstellen' : 'Warum es keine Animation gibt'}
+            style={styles.icon}
+          >
+            <DotsThree size={ICON} color={colors.navText} weight="bold" />
+          </PressableScale>
+        </Animated.View>
       ) : null}
     </View>
   );
 };
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: Space.xs, flexShrink: 1 },
+  row: { flexDirection: 'row', alignItems: 'center', alignSelf: 'center', gap: Space.xs, flexShrink: 1 },
   icon: {
     width: NAV_ITEM_HEIGHT,
     height: NAV_ITEM_HEIGHT,

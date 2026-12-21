@@ -87,6 +87,10 @@ export interface ThemeColors {
   controlOnText: string;
   /** Ring around the selected colour square and the selected element chip. */
   selection: string;
+  /** Gloss reflection and scan beam over stickers and previews. */
+  glint: string;
+  /** Soft background dim behind a lifted cutout subject. */
+  cutoutScrim: string;
 }
 
 export const LightColors: ThemeColors = {
@@ -137,6 +141,8 @@ export const LightColors: ThemeColors = {
   controlOn: Brand.anthracite,
   controlOnText: Brand.white,
   selection: Brand.orange,
+  glint: 'rgba(255, 255, 255, 0.28)',
+  cutoutScrim: 'rgba(0, 0, 0, 0.35)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -187,6 +193,8 @@ export const DarkColors: ThemeColors = {
   controlOn: '#F2F2F2',
   controlOnText: '#141414',
   selection: Brand.orange,
+  glint: 'rgba(255, 255, 255, 0.16)',
+  cutoutScrim: 'rgba(0, 0, 0, 0.45)',
 };
 
 /**

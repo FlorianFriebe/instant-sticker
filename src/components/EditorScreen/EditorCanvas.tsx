@@ -39,10 +39,10 @@ interface EditorCanvasProps {
 export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false }: EditorCanvasProps) {
   const [loupeActive, setLoupeActive] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
-  const stillCut = s.cutout.active && !s.cutout.showOriginal;
+  const stillCut = s.cutout.active;
   // Videos and GIFs: one cut-out frame stands in for the clip (not while trimming).
   const frame = s.frameCutout.preview;
-  const frameCut = frame !== null && s.mode !== 'trim' && !s.cutout.showOriginal;
+  const frameCut = frame !== null && s.mode !== 'trim';
   const cutoutShown = stillCut || frameCut;
   const cutoutUri = stillCut ? s.cutout.activeUri : frameCut ? frame.cutoutUri : null;
   const outline = stillCut
@@ -93,6 +93,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
           borderKind={s.borderKind}
           borderGapPx={s.borderGapPx}
           cutoutUri={cutoutUri}
+          cutoutPeeking={s.cutout.showOriginal}
+          cutoutWorking={working}
           tiltPreviewDeg={s.tilt.previewDeg}
           horizon={cropTab && s.cropTool === 'turn' && s.horizon.active && !s.cornerFillOpen ? { points: s.horizon.points,
             onCommit: s.horizon.commitPoints, disabled: s.orienting } : null}

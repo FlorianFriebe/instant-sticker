@@ -16,6 +16,32 @@ export interface WindowRect {
 /** How long to wait for the native measurement before opening without it. */
 const MEASURE_TIMEOUT_MS = 120;
 
+/** Returns true when `rect` is a finite non-empty window rectangle. */
+export function isValidRect(rect: WindowRect | null | undefined): rect is WindowRect {
+  'worklet';
+  return (
+    rect !== null &&
+    rect !== undefined &&
+    Number.isFinite(rect.x) &&
+    Number.isFinite(rect.y) &&
+    Number.isFinite(rect.width) &&
+    Number.isFinite(rect.height) &&
+    rect.width > 0 &&
+    rect.height > 0
+  );
+}
+
+/** Expresses `origin` in the coordinate space of `container`. */
+export function relativeRect(origin: WindowRect, container: WindowRect): WindowRect {
+  'worklet';
+  return {
+    x: origin.x - container.x,
+    y: origin.y - container.y,
+    width: origin.width,
+    height: origin.height,
+  };
+}
+
 /**
  * Measures a view on screen and hands the rect on, or null when it is gone or
  * not laid out. Used to let a view grow out of the tile or card that opened it (U2).

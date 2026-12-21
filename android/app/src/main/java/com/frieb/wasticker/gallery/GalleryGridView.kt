@@ -32,9 +32,20 @@ import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.roundToInt
 
+/** Tapped tile bounds in window dp, matching React Native's `measureInWindow`. */
+data class GalleryTileOrigin(
+  val x: Float,
+  val y: Float,
+  val width: Float,
+  val height: Float,
+)
+
 /** Callbacks emitted from [GalleryGridView] back to React Native via [NativeGalleryGridViewManager]. */
 interface GalleryGridListener {
-  fun onSelectMedia(item: GalleryItem)
+  fun onSelectMedia(
+    item: GalleryItem,
+    origin: GalleryTileOrigin? = null,
+  )
 
   fun onSelectionChange(items: List<GalleryItem>)
 
@@ -610,6 +621,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private fun handleTileTap(
     item: GalleryItem,
     @Suppress("UNUSED_PARAMETER") position: Int,
+    view: View,
   ) {
     if (selectedIds.isNotEmpty()) {
       if (selectedIds.contains(item.id)) {
@@ -623,7 +635,19 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       emitSelection()
       return
     }
-    listener?.onSelectMedia(item)
+    listener?.onSelectMedia(item, tileOriginDp(view))
+  }
+
+  private fun tileOriginDp(view: View): GalleryTileOrigin? {
+    if (view.width <= 0 || view.height <= 0 || dp <= 0f) return null
+    val loc = IntArray(2)
+    view.getLocationInWindow(loc)
+    return GalleryTileOrigin(
+      x = loc[0] / dp,
+      y = loc[1] / dp,
+      width = view.width / dp,
+      height = view.height / dp,
+    )
   }
 
   private fun startDragSelection(

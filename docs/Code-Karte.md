@@ -121,6 +121,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
 - `CropLoupe.tsx` – Shows the picture and its actual crop line at three times the current canvas scale.
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
+- `CutoutSubjectLayer.tsx` – Renders the editor picture, cutout subject layer, peek crossfade, and subject-lift animation.
 - `DraggableText.tsx` – Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke.
 - `HorizonLayer.tsx` – Interactive image-space horizon line, with endpoint and whole-line dragging.
 - `LineDrawing.tsx` – Fills its (turned, mirrored) box; the drawing is a bit bigger than the box so the round ends never get cut when the box was squeezed.
@@ -155,6 +156,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CanvasWorking.tsx` – Pill in the middle of the editor picture while native code works on it (e.g.
 - `EditorCanvas.tsx` – The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges.
 - `EditorExportModal.tsx` – The 512×512 preview and save sheet of the editor, wired to the export state.
+- `EditorHeroWrap.tsx` – Gallery-to-editor hero transition hook and canvas/chrome animated wrappers.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
 - `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
@@ -370,6 +372,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same width and shape); "Fertig" brings the action bar back.
+- `MoveTraySlot.tsx` – One target slot ("+ Neu" or a pack mosaic) in the dark MoveTray with magnetic hover feedback.
 - `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp.
 - `PackDeleteDialog.tsx` – "Pack löschen?" in the app's own dialog style (system alerts got lost after the pack menu closed).
 - `PackDetailHero.tsx` – Compact pack card on top of the pack view: cover, name and count in one row, then the one big WhatsApp button.

@@ -23,8 +23,8 @@ import { pullDurationMs } from './magnetAttractMath';
 const CLICK_SQUASH = 0.86;
 const CLICK_SQUASH_MS = 80;
 const LINEAR = Easing.linear;
-/** The pill starts turning white this long before the new text arrives. */
-const ARRIVE_LEAD_MS = 80;
+/** The white fill wave begins sweeping right-to-left this long before the new text arrives. */
+const ARRIVE_LEAD_MS = 160;
 
 /** `longestLine` = letters of the longest swallowed line, so the pull timeline fits every letter. */
 export function useMagnetAttract(running: boolean, longestLine: number) {

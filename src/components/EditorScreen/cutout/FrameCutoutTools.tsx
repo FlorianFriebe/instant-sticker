@@ -4,7 +4,7 @@
  * behind the subject (first square = transparent). The canvas shows one cut-out frame right away;
  * every frame is cut out on its own when the preview or the sticker is made. Pen tools stay photo-only.
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Eye, Selection, Sparkle } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
@@ -66,6 +66,12 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   const [tab, setTab] = useState<FrameTab>('select');
   const cards = useToolCards();
   const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
+
+  useEffect(() => {
+    if (!on || !ready || (!cards && tab !== 'select')) onPeek(false);
+  }, [on, ready, cards, tab, onPeek]);
+
+  useEffect(() => () => onPeek(false), [onPeek]);
 
   const selection = (
     <ToolRows>

@@ -1,6 +1,16 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 import { useTheme } from '../../ThemeContext';
+import { quickGlide } from '../../motion';
+import { Motion } from '../../theme';
 import type { CornerRadii, MemeTextBox, MemeTextItem, MemeTextLayout } from '../../types';
 import type { LayerDraft } from './useLayerGesture';
 import { DraggableText, type Guides } from './DraggableText';
@@ -50,6 +60,20 @@ function runs(list: MemeTextItem[]): MemeTextItem[][] {
 /** Position (dp) of a 1-dp help line at `at` (fraction), kept inside the picture at its edges. */
 const guideAt = (at: number, size: number) => Math.min(size - 1, Math.max(0, at * size - 0.5));
 
+function guidesKey(g: Guides | null): string {
+  if (!g) return '';
+  return `${g.x.join(',')}|${g.y.join(',')}|${g.angle ? g.angle.deg : ''}`;
+}
+
+function sameTextGuides(a: Guides | null, b: Guides | null): boolean {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  if (guidesKey(a) !== guidesKey(b)) return false;
+  return a.angle?.x === b.angle?.x && a.angle?.y === b.angle?.y;
+}
+
+const PULSE_SCALE = 2.2;
+
 /** Text outside the sticker: shown faintly in text mode, cut off in the sticker. */
 const GHOST_OPACITY = 0.35;
 
@@ -75,8 +99,89 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
   touchOnly = false,
 }) => {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const [guides, setGuides] = useState<Guides | null>(null);
+  const [lastGuides, setLastGuides] = useState<Guides | null>(null);
   const [touching, setTouching] = useState(false);
+
+  const prevGuideKeyRef = useRef('');
+  const guideOpacity = useSharedValue(0);
+  const guidePulse = useSharedValue(1);
+  const angleDeg = useSharedValue(0);
+
+  if (!editing || (reduceMotion && !guides)) {
+    if (lastGuides !== null) setLastGuides(null);
+  } else if (guides && !sameTextGuides(guides, lastGuides)) {
+    setLastGuides(guides);
+  }
+
+  const handleGuides = useCallback(
+    (next: Guides | null) => {
+      if (next?.angle) angleDeg.set(next.angle.deg);
+      setGuides(next);
+    },
+    [angleDeg]
+  );
+
+  const clearLastGuides = useCallback(() => {
+    if (prevGuideKeyRef.current === '') setLastGuides(null);
+  }, []);
+
+  useEffect(() => {
+    const active = editing && guides ? guides : null;
+    if (!editing) {
+      prevGuideKeyRef.current = '';
+      cancelAnimation(guideOpacity);
+      cancelAnimation(guidePulse);
+      guideOpacity.set(0);
+      guidePulse.set(1);
+      return;
+    }
+
+    if (active) {
+      const key = guidesKey(active);
+      const changed = key !== prevGuideKeyRef.current;
+      prevGuideKeyRef.current = key;
+      if (active.angle) angleDeg.set(active.angle.deg);
+      cancelAnimation(guideOpacity);
+      guideOpacity.set(1);
+      if (reduceMotion) {
+        cancelAnimation(guidePulse);
+        guidePulse.set(1);
+      } else if (changed) {
+        cancelAnimation(guidePulse);
+        guidePulse.set(PULSE_SCALE);
+        guidePulse.set(withTiming(1, { duration: Motion.snapGuidePulseMs }));
+      }
+      return;
+    }
+
+    if (prevGuideKeyRef.current !== '') {
+      prevGuideKeyRef.current = '';
+      if (reduceMotion) {
+        cancelAnimation(guideOpacity);
+        cancelAnimation(guidePulse);
+        guideOpacity.set(0);
+        guidePulse.set(1);
+      } else {
+        cancelAnimation(guideOpacity);
+        guideOpacity.set(
+          quickGlide(0, (finished) => {
+            'worklet';
+            if (finished) scheduleOnRN(clearLastGuides);
+          })
+        );
+      }
+    }
+  }, [editing, guides, reduceMotion, guideOpacity, guidePulse, angleDeg, clearLastGuides]);
+
+  const guideContainerStyle = useAnimatedStyle(() => ({ opacity: guideOpacity.get() }));
+  const vGuideStyle = useAnimatedStyle(() => ({ transform: [{ scaleX: guidePulse.get() }] }));
+  const hGuideStyle = useAnimatedStyle(() => ({ transform: [{ scaleY: guidePulse.get() }] }));
+  const angleGuideStyle = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${angleDeg.get()}deg` }, { scaleY: guidePulse.get() }],
+  }));
+
   const moving = texts.some((t) => isTextAnimated(t.style.anim) && hasContent(t));
   // The effects loop like in the sticker and pause while a finger is on a text.
   const progress = useTextAnimClock(moving && !touching);
@@ -148,42 +253,42 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
                 onEdit={() => onEdit(item.id)}
                 onChange={(box) => onChangeBox(item.id, box)}
                 onToggleLock={() => onToggleLock(item.id)}
-                onGuides={setGuides}
+                onGuides={handleGuides}
                 onTouch={setTouching}
               />
             );
           })}
         </View>
       ) : null}
-      {editing && guides ? (
-        <View pointerEvents="none" style={[styles.layer, styles.clip, frame]}>
-          {guides.x.map((x) => (
-            <View
+      {editing && lastGuides ? (
+        <Animated.View pointerEvents="none" style={[styles.layer, styles.clip, frame, guideContainerStyle]}>
+          {lastGuides.x.map((x) => (
+            <Animated.View
               key={`x${x}`}
-              style={[styles.guideV, { backgroundColor: colors.accent, left: guideAt(x, cropPx.width) }]}
+              style={[styles.guideV, { backgroundColor: colors.accent, left: guideAt(x, cropPx.width) }, vGuideStyle]}
             />
           ))}
-          {guides.y.map((y) => (
-            <View
+          {lastGuides.y.map((y) => (
+            <Animated.View
               key={`y${y}`}
-              style={[styles.guideH, { backgroundColor: colors.accent, top: guideAt(y, cropPx.height) }]}
+              style={[styles.guideH, { backgroundColor: colors.accent, top: guideAt(y, cropPx.height) }, hGuideStyle]}
             />
           ))}
-          {guides.angle ? (
-            <View
+          {lastGuides.angle ? (
+            <Animated.View
               style={[
                 styles.guideAngle,
                 {
                   backgroundColor: colors.accent,
                   width: diagonal,
-                  left: guides.angle.x * cropPx.width - diagonal / 2,
-                  top: guides.angle.y * cropPx.height,
-                  transform: [{ rotate: `${guides.angle.deg}deg` }],
+                  left: lastGuides.angle.x * cropPx.width - diagonal / 2,
+                  top: lastGuides.angle.y * cropPx.height,
                 },
+                angleGuideStyle,
               ]}
             />
           ) : null}
-        </View>
+        </Animated.View>
       ) : null}
     </>
   );

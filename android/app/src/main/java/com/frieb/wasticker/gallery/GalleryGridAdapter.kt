@@ -1,12 +1,13 @@
 /** RecyclerView adapter for the native gallery grid with stable IDs, skeleton mode, and selection payloads. */
 package com.frieb.wasticker.gallery
 
+import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 
 /** Drives [GalleryTileView] cells with zero JS involvement during scroll or thumbnail arrival. */
 class GalleryGridAdapter(
-  private val onTap: (GalleryItem, Int) -> Unit,
+  private val onTap: (GalleryItem, Int, View) -> Unit,
 ) : RecyclerView.Adapter<GalleryGridAdapter.Holder>() {
   class Holder(val tile: GalleryTileView) : RecyclerView.ViewHolder(tile)
 
@@ -111,10 +112,10 @@ class GalleryGridAdapter(
     }
     val item = items[position]
     holder.tile.bindItem(item, thumbBucketPx, pickedNumbers[item.id])
-    holder.tile.setOnClickListener {
+    holder.tile.setOnClickListener { view ->
       val pos = holder.bindingAdapterPosition
       val bound = itemAt(pos) ?: return@setOnClickListener
-      onTap(bound, pos)
+      onTap(bound, pos, view)
     }
   }
 

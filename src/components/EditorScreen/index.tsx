@@ -1,6 +1,7 @@
 /** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WideEditor } from '../../theme';
 import { ControlSizeProvider } from '../ui/controlSize';
@@ -9,6 +10,7 @@ import type { EditorDraft, LoadedMedia, StickerPackInfo } from '../../types';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { EditorCanvas } from './EditorCanvas';
 import { EditorExportModal } from './EditorExportModal';
+import { EditorHeroCanvas, EditorHeroRoot, EditorHeroSideWrap, useEditorHeroTransition } from './EditorHeroWrap';
 import { editorModes, hasMovingText, type EditorMode } from './editorOptions';
 import { EditorToolPanels } from './EditorToolPanels';
 import { EditorTopBar } from './EditorTopBar';
@@ -24,13 +26,15 @@ import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
 import { useStickerSound } from './sound/useStickerSound';
 import { useToolSheet } from './useToolSheet';
-import { useTabDirection } from '../../motion';
+import { useTabDirection, type WindowRect } from '../../motion';
+import { BackLevels, useBackLayer } from '../../navigation';
 import { SheetActions } from './wide/SheetActions';
 import { SidePanel } from './wide/SidePanel';
 import { useWideEditor } from './wide/useWideEditor';
 
 /** Left-to-right order of all editor tabs, for the slide direction. */
 const MODE_ORDER: EditorMode[] = ['crop', 'text', 'look', 'cutout', 'trim', 'sound'];
+const NOOP = () => {};
 
 interface EditorScreenProps {
   media: LoadedMedia;
@@ -41,6 +45,8 @@ interface EditorScreenProps {
   /** "Bearbeiten" of a pack sticker: saving into `preferredPackId` replaces this file. */
   replaceFileName?: string | null;
   packs: StickerPackInfo[];
+  /** Tapped gallery tile bounds in window dp for the hero enter/exit transition. */
+  origin?: WindowRect | null;
   onBack: () => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
   onHome: () => void;
@@ -64,6 +70,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   savedSoundUri,
   replaceFileName,
   packs,
+  origin = null,
   onBack,
   onHome,
   onOpenPack,
@@ -129,10 +136,13 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const editingIndex = texts.texts.findIndex((t) => t.id === texts.editingId);
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
   const art = s.art;
-  const back = useEditorBack(editingItem != null, texts.finishEditing, onBack);
+  const hero = useEditorHeroTransition({ origin, onBack });
+  const back = useEditorBack(editingItem != null, texts.finishEditing, hero.leave);
+  useBackLayer(hero.leaving, NOOP, BackLevels.editor);
   const insets = useSafeAreaInsets();
   const wide = useWideEditor({ typing: editingItem != null });
   const modes = editorModes(isAnimated, original.textOnly === true);
+  const cropPage = wide.frame !== 'phone' ? (s.cropTool === 'turn' || s.cropTool === 'border' ? 1 : 0) : undefined;
   // A tap on the open "Text" tab moves on: Text → Stift → Sticker.
   const selectMode = (m: EditorMode) => {
     if (m === 'crop' && s.mode === 'crop' && wide.frame !== 'phone') {
@@ -167,87 +177,100 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   );
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.bg }]}>
+    <EditorHeroRoot hero={hero} backgroundColor={colors.bg}>
       {/* One tree for every frame: rotating or moving the panel never remounts the picture
           (a remount reloads the video and every layer). Across, the panel's side comes from the row direction. */}
       <View style={side ? [styles.row, wide.side === 'left' && styles.rowLeft] : styles.column}>
         {side ? null : (
-          <EditorTopBar
-            onHome={back.confirm}
-            onDone={ex.openPreview}
-            canUndo={s.history.canUndo}
-            canRedo={s.history.canRedo}
-            onUndo={s.history.undo}
-            onRedo={s.history.redo}
-            onStyle={openStyle}
-            mirrored={wide.frame === 'tall' && wide.side === 'left'}
-            slim={wide.frame === 'tall'}
-          />
+          <Animated.View style={hero.topBarStyle}>
+            <EditorTopBar
+              onHome={hero.leaving ? NOOP : back.confirm}
+              onDone={ex.openPreview}
+              canUndo={s.history.canUndo}
+              canRedo={s.history.canRedo}
+              onUndo={s.history.undo}
+              onRedo={s.history.redo}
+              onStyle={openStyle}
+              mirrored={wide.frame === 'tall' && wide.side === 'left'}
+              slim={wide.frame === 'tall'}
+            />
+          </Animated.View>
         )}
-        <View style={[styles.canvasArea, side && { paddingTop: insets.top, paddingBottom: insets.bottom }]}>{canvas}</View>
-        {side ? (
-          <SidePanel
-            side={wide.side}
-            collapsed={!wide.panelOpen}
-            onToggle={wide.togglePanel}
-            onSwitchSide={wide.switchSide}
-            fill={styleInCard}
-            onDone={ex.openPreview}
-            mode={s.mode}
-            modes={modes}
-            onSelectMode={selectMode}
-            layerTab={art.layerTab}
-            cropPage={wide.frame !== "phone" ? (s.cropTool === "turn" || s.cropTool === "border" ? 1 : 0) : undefined}
-            onHome={back.confirm}
-            onStyle={openStyle}
-            canUndo={s.history.canUndo}
-            canRedo={s.history.canRedo}
-            onUndo={s.history.undo}
-            onRedo={s.history.redo}
+        <View style={styles.canvasArea}>
+          <EditorHeroCanvas
+            hero={hero}
+            contentPadding={side ? { paddingTop: insets.top, paddingBottom: insets.bottom } : undefined}
           >
-            {tools}
-          </SidePanel>
+            {canvas}
+          </EditorHeroCanvas>
+        </View>
+        {side ? (
+          <EditorHeroSideWrap hero={hero} collapsed={!wide.panelOpen}>
+            <SidePanel
+              side={wide.side}
+              collapsed={!wide.panelOpen}
+              onToggle={wide.togglePanel}
+              onSwitchSide={wide.switchSide}
+              fill={styleInCard}
+              onDone={ex.openPreview}
+              mode={s.mode}
+              modes={modes}
+              onSelectMode={selectMode}
+              layerTab={art.layerTab}
+              cropPage={cropPage}
+              onHome={hero.leaving ? NOOP : back.confirm}
+              onStyle={openStyle}
+              canUndo={s.history.canUndo}
+              canRedo={s.history.canRedo}
+              onUndo={s.history.undo}
+              onRedo={s.history.redo}
+            >
+              {tools}
+            </SidePanel>
+          </EditorHeroSideWrap>
         ) : null}
       </View>
 
       {wide.frame !== 'side' && (
-        <ToolSheet
-          mode={s.mode}
-          onSelectMode={selectMode}
-          layerTab={art.layerTab}
-            cropPage={wide.frame !== "phone" ? (s.cropTool === "turn" || s.cropTool === "border" ? 1 : 0) : undefined}
-          modes={modes}
-          collapsed={sheet.collapsed}
-          onToggle={sheet.toggle}
-          onExpand={sheet.expand}
-          drag={sheet.drag}
-          sheetStyle={sheet.sheetStyle}
-          toolsStyle={sheet.toolsStyle}
-          onSheetHeight={sheet.onSheetHeight}
-          onToolsHeight={sheet.onToolsHeight}
-          direction={toolDirection}
-          toolsHeight={wide.frame === 'tall' ? WideEditor.sheetToolsHeight : undefined}
-          footer={
-            wide.frame === 'tall' ? (
-              <SheetActions
-                canUndo={s.history.canUndo}
-                canRedo={s.history.canRedo}
-                onUndo={s.history.undo}
-                onRedo={s.history.redo}
-                onDone={ex.openPreview}
-                mirrored={wide.side === 'left'}
-              />
-            ) : undefined
-          }
-        >
-          {wide.frame === 'tall' ? (
-            <ControlSizeProvider wide columns={2} cards>
-              {tools}
-            </ControlSizeProvider>
-          ) : (
-            tools
-          )}
-        </ToolSheet>
+        <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, hero.chromeStyle]}>
+          <ToolSheet
+            mode={s.mode}
+            onSelectMode={selectMode}
+            layerTab={art.layerTab}
+            cropPage={cropPage}
+            modes={modes}
+            collapsed={sheet.collapsed}
+            onToggle={sheet.toggle}
+            onExpand={sheet.expand}
+            drag={sheet.drag}
+            sheetStyle={sheet.sheetStyle}
+            toolsStyle={sheet.toolsStyle}
+            onSheetHeight={sheet.onSheetHeight}
+            onToolsHeight={sheet.onToolsHeight}
+            direction={toolDirection}
+            toolsHeight={wide.frame === 'tall' ? WideEditor.sheetToolsHeight : undefined}
+            footer={
+              wide.frame === 'tall' ? (
+                <SheetActions
+                  canUndo={s.history.canUndo}
+                  canRedo={s.history.canRedo}
+                  onUndo={s.history.undo}
+                  onRedo={s.history.redo}
+                  onDone={ex.openPreview}
+                  mirrored={wide.side === 'left'}
+                />
+              ) : undefined
+            }
+          >
+            {wide.frame === 'tall' ? (
+              <ControlSizeProvider wide columns={2} cards>
+                {tools}
+              </ControlSizeProvider>
+            ) : (
+              tools
+            )}
+          </ToolSheet>
+        </Animated.View>
       )}
 
       {s.mode === 'text' && art.layerTab === 'text' && editingItem ? (
@@ -276,21 +299,18 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onOpenPack={onOpenPack}
       />
       <DiscardDialog
-        visible={back.confirmVisible}
+        visible={back.confirmVisible && !hero.leaving}
         onCancel={back.cancel}
-        onDiscard={back.discard}
+        onDiscard={hero.leaving ? NOOP : back.discard}
         title="Bearbeitung verlassen?"
         message="Deine Änderungen an diesem Sticker gehen verloren."
         discardLabel="Verlassen"
       />
-    </View>
+    </EditorHeroRoot>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
   row: { flex: 1, flexDirection: 'row' },
   rowLeft: { flexDirection: 'row-reverse' },
   column: { flex: 1 },

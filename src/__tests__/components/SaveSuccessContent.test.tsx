@@ -69,4 +69,47 @@ describe('SaveSuccessContent', () => {
     await fireEvent.press(screen.getByLabelText('Zum Pack'));
     expect(onOpenPack).toHaveBeenCalledTimes(1);
   });
+
+  it('morphs step 1 from button to text role and unlocks step 2 for a new pack', async () => {
+    let resolveAdd!: (ok: boolean) => void;
+    const onAdd = jest.fn(
+      () => new Promise<boolean>((resolve) => {
+        resolveAdd = resolve;
+      })
+    );
+    await render(
+      <ThemeProvider>
+        <SaveSuccessContent
+          result={{ ...result, needsWhatsAppActivation: true }}
+          countAfter={1}
+          frames={[]}
+          activeFrameIdx={0}
+          canDeleteOriginal={false}
+          originalDeleted={false}
+          onOpenWhatsApp={jest.fn()}
+          onAddToWhatsApp={onAdd}
+          onHome={() => {}}
+          onOpenPack={() => {}}
+          onDeleteOriginal={() => {}}
+        />
+      </ThemeProvider>
+    );
+
+    const step1Before = screen.getByRole('button', { name: 'In WhatsApp hinzufügen' });
+    const step2Before = screen.getByRole('button', { name: 'Zu WhatsApp' });
+    expect(step1Before).toBeEnabled();
+    expect(step2Before).toBeDisabled();
+
+    await fireEvent.press(step1Before);
+    expect(screen.getByLabelText('In WhatsApp hinzufügen').props.accessibilityState).toMatchObject({
+      busy: true,
+      disabled: true,
+    });
+
+    resolveAdd(true);
+    const step1Done = await screen.findByText('In WhatsApp hinzugefügt');
+    expect(step1Done).toBeTruthy();
+    expect(screen.getByLabelText('In WhatsApp hinzugefügt').props.accessibilityRole).toBe('text');
+    expect(screen.getByRole('button', { name: 'Zu WhatsApp' })).toBeEnabled();
+  });
 });

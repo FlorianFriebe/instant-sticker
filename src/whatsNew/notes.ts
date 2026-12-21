@@ -1276,4 +1276,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Statistik und Sticker-Ansichten bleiben fest oder wechseln nach Wunsch.',
     ],
   },
+  {
+    id: 181,
+    date: '2026-12-21',
+    items: [
+      'Sticker-Magnet mit Welle, Auswahlleiste gleitet, neue Aufnahmen wegwischbar.',
+      'Bilder wachsen in den Editor, Freistellen hebt das Motiv, Vorschau mit Glanz.',
+      'Sticker-Stapel fächern auf, Ton-Schloss und WhatsApp-Schritte reagieren weich.',
+    ],
+  },
 ];

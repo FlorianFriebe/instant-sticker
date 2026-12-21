@@ -146,4 +146,25 @@ export const Motion = {
   clipboardFocusMs: 350,
   /** A short notice (Toast) stays this long. */
   noticeMs: 3500,
+  /** A1: Cutout scan beam sweep duration (ms), peak lift scale, and spring settle. */
+  cutoutScanMs: 1100,
+  cutoutLiftScale: 1.035,
+  cutoutLift: { damping: 14, stiffness: 280, mass: 0.9 },
+  /** A3: Sticker stack fan angle (deg), target pack hover scale, and drop settle (ms). */
+  stackFanDeg: 4,
+  stackTargetScale: 1.06,
+  stackSettleMs: 180,
+  /** A4: Export preview 3D tilt max angle (deg), perspective, and settle spring. */
+  previewTiltMaxDeg: 8,
+  previewPerspective: 800,
+  previewTiltSettle: { damping: 18, stiffness: 220, mass: 0.9 },
+  /** C8: Editor top bar icon nudge (deg) and pulse scale. */
+  iconNudgeDeg: 22,
+  iconPulseScale: 1.18,
+  /** C9: Snap guide thickness pulse duration (ms). */
+  snapGuidePulseMs: 180,
+  /** D11: Quick tiles vibration micro-shake (dp, step ms) and Drive sync spin (ms). */
+  tileShakeDp: 3,
+  tileShakeStepMs: 45,
+  syncSpinMs: 1200,
 } as const;

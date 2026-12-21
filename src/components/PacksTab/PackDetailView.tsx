@@ -435,6 +435,8 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         liftedCount={move.drag.drag?.files.length ?? 0}
         liftedSize={move.tile}
         liftedStyle={move.drag.liftedStyle}
+        settle={move.drag.settle}
+        onSettleComplete={move.drag.clearSettle}
       />
       {pending && (
         <UndoBar

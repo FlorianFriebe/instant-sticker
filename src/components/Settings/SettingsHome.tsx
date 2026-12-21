@@ -160,6 +160,7 @@ export function SettingsHome(p: SettingsHomeProps) {
             magnetOn={p.magnetOn}
             onToggleMagnet={p.onToggleMagnet}
             syncOn={p.sync.enabled}
+            syncBusy={p.sync.busy}
             onSync={sync}
             start={block.unit.start}
             count={block.unit.count}

@@ -7,7 +7,6 @@
  */
 import { useEffect, useRef, useState } from 'react';
 import {
-  Image,
   ScrollView,
   StyleSheet,
   View,
@@ -18,13 +17,13 @@ import {
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { Plus } from '../../icons';
-import { haptic, listLayout, measureRect, PressableScale, rubberBand, type ViewHandle } from '../../motion';
+import { haptic, measureRect, rubberBand, type ViewHandle } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { Button } from '../ui/Button';
 import { Text } from '../ui/Text';
+import { MoveTraySlot } from './MoveTraySlot';
 import {
   liveTrayRows,
   maxTrayRows,
@@ -34,7 +33,6 @@ import {
   type MoveTarget,
   type TrayLayout,
 } from './packMoveMath';
-import { stickerStillUri } from './stickerUri';
 
 interface MoveTrayProps {
   targets: MoveTarget[];
@@ -175,68 +173,22 @@ export function MoveTray({
   });
 
   const pagesBoxStyle = useAnimatedStyle(() => ({ height: liveHeight.get() }));
-  const miniSide = (metrics.mosaic - 12) / 2;
 
   const slot = (i: number) => {
     const target = i === 0 ? null : targets[i - 1];
-    const cellStyle = { width: metrics.cellWidth, height: metrics.cellHeight };
-    if (i > 0 && !target) return <View key={`empty-${i}`} style={[styles.cell, cellStyle]} />;
-    const on = hover === i;
-    const ok = target ? target.ok : true;
-    const stickers = target ? target.pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 4) : [];
+    if (i > 0 && !target) {
+      return <View key={`empty-${i}`} style={{ width: metrics.cellWidth, height: metrics.cellHeight }} />;
+    }
     const slotKey = target ? target.pack.identifier : 'new';
-    const boxSize = { width: metrics.mosaic, height: metrics.mosaic };
     return (
-      <Animated.View key={slotKey} layout={listLayout}>
-        <PressableScale
-          onPress={() => onPressSlot(i)}
-          disabled={!ok}
-          accessibilityRole="button"
-          accessibilityLabel={target ? `In „${target.pack.name}“ verschieben` : 'In ein neues Pack verschieben'}
-          style={[styles.cell, cellStyle, !ok && styles.off]}
-        >
-          {target ? (
-            <View
-              style={[
-                styles.mosaic,
-                boxSize,
-                { backgroundColor: colors.card },
-                on && { borderColor: colors.accent },
-              ]}
-            >
-              {[0, 1, 2, 3].map((k) => (
-                <View
-                  key={k}
-                  style={[styles.mini, { width: miniSide, height: miniSide, backgroundColor: colors.segment }]}
-                >
-                  {stickers[k] ? <Image source={{ uri: stickerStillUri(stickers[k]!) }} style={styles.miniImg} /> : null}
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View
-              style={[
-                styles.newBox,
-                boxSize,
-                { borderColor: on ? colors.accent : colors.handle },
-                on && styles.newBoxActive,
-              ]}
-            >
-              <Plus size={wide ? 24 : 20} color={Brand.white} weight="bold" />
-            </View>
-          )}
-          <Text
-            style={[
-              styles.cellLabel,
-              wide && styles.cellLabelWide,
-              { color: Brand.white, maxWidth: metrics.cellWidth - Space.xs },
-            ]}
-            numberOfLines={1}
-          >
-            {target ? target.pack.name : 'Neu'}
-          </Text>
-        </PressableScale>
-      </Animated.View>
+      <MoveTraySlot
+        key={slotKey}
+        target={target ?? null}
+        metrics={metrics}
+        wide={wide}
+        hovered={hover === i}
+        onPress={() => onPressSlot(i)}
+      />
     );
   };
 
@@ -324,31 +276,6 @@ const styles = StyleSheet.create({
   wrapGrid: { flexDirection: 'row', flexWrap: 'wrap' },
   page: { flexDirection: 'column' },
   row: { flexDirection: 'row' },
-  cell: { alignItems: 'center', gap: Space.xs },
-  off: { opacity: 0.35 },
-  mosaic: {
-    borderRadius: Radii.md,
-    padding: Space.xxs,
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: Space.xxs,
-    alignContent: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  newBox: {
-    borderRadius: Radii.md,
-    borderWidth: 2,
-    borderStyle: 'dashed',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  newBoxActive: { borderStyle: 'solid' },
-  mini: { borderRadius: Radii.xs, overflow: 'hidden' },
-  miniImg: { width: '100%', height: '100%' },
-  cellLabel: { fontFamily: Fonts.medium, fontSize: FontSize.xs },
-  cellLabelWide: { fontSize: FontSize.sm },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: Space.xs, paddingTop: Space.xs },
   dot: { width: 6, height: 6, borderRadius: Radii.pill },
   footer: { paddingTop: Space.sm },

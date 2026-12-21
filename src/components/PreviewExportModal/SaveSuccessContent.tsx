@@ -1,10 +1,18 @@
-import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  interpolate,
+  interpolateColor,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { Text } from '../ui/Text';
 import { ChatCircle, Check, House, SquaresFour, Trash } from '../../icons';
-import { haptic } from '../../motion';
+import { haptic, IconSwap, PressableScale, quickGlide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, MAX_FONT_SCALE, Motion, Radii, Space } from '../../theme';
 import type { CreateStickerResult } from '../../types';
 import { Button } from '../ui';
 import { SavedHero } from './SavedHero';
@@ -48,10 +56,71 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
   onDeleteOriginal,
 }) => {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   // Even a pack WhatsApp already has is sent again first: WhatsApp often misses the new sticker otherwise.
   const [wa, setWa] = useState<WaState>('idle');
   const inWhatsApp = wa === 'added';
   const isNew = result.needsWhatsAppActivation;
+  const step1Label = inWhatsApp
+    ? (isNew ? 'In WhatsApp hinzugefügt' : 'In WhatsApp aktualisiert')
+    : (isNew ? 'In WhatsApp hinzufügen' : 'Pack aktualisieren');
+
+  const morph = useSharedValue(inWhatsApp ? 1 : 0);
+  const step2Wake = useSharedValue(1);
+  const prevInWa = useRef(inWhatsApp);
+
+  useEffect(() => {
+    if (prevInWa.current === inWhatsApp) {
+      if (reduceMotion) {
+        cancelAnimation(morph);
+        morph.set(inWhatsApp ? 1 : 0);
+        cancelAnimation(step2Wake);
+        step2Wake.set(1);
+      }
+      return;
+    }
+    const target = inWhatsApp ? 1 : 0;
+    cancelAnimation(morph);
+    morph.set(reduceMotion ? target : quickGlide(target));
+    if (inWhatsApp && !reduceMotion) {
+      cancelAnimation(step2Wake);
+      step2Wake.set(STEP2_WAKE_SCALE);
+      step2Wake.set(quickGlide(1));
+    } else if (reduceMotion) {
+      cancelAnimation(step2Wake);
+      step2Wake.set(1);
+    }
+    prevInWa.current = inWhatsApp;
+  }, [inWhatsApp, reduceMotion, morph, step2Wake]);
+
+  const step1SurfaceStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(morph.get(), [0, 1], [colors.accent, colors.successSurface]),
+  }));
+  const step1BadgeStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(morph.get(), [0, 1], [colors.accentOn, colors.success]),
+  }));
+  const step1TextStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(morph.get(), [0, 1], [colors.accentOn, colors.success]),
+  }));
+
+  const step2WrapStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(morph.get(), [0, 1], [DISABLED_OPACITY, 1]),
+    transform: [{ scale: step2Wake.get() }],
+  }));
+  const step2SurfaceStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(morph.get(), [0, 1], [colors.segment, colors.accent]),
+  }));
+  const step2BadgeStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(morph.get(), [0, 1], [colors.handle, colors.accentOn]),
+  }));
+  const step2NumTextStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(morph.get(), [0, 1], [colors.textSecondary, colors.accent]),
+  }));
+  const step2TextStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(morph.get(), [0, 1], [colors.textPrimary, colors.accentOn]),
+  }));
+  const step2IdleIconStyle = useAnimatedStyle(() => ({ opacity: 1 - morph.get() }));
+  const step2ActiveIconStyle = useAnimatedStyle(() => ({ opacity: morph.get() }));
 
   const add = async () => {
     setWa('asking');
@@ -76,29 +145,77 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
         )}
       </View>
 
-      {inWhatsApp ? (
-        <StepDone label={isNew ? 'In WhatsApp hinzugefügt' : 'In WhatsApp aktualisiert'} />
-      ) : (
-        <Button
-          label={isNew ? 'In WhatsApp hinzufügen' : 'Pack aktualisieren'}
+      <View style={wa === 'asking' ? styles.disabled : undefined}>
+        <PressableScale
           onPress={add}
-          loading={wa === 'asking'}
-          disabled={wa === 'asking'}
-          icon={<StepNumber n={1} active />}
-        />
-      )}
-      <Button
-        label="Zu WhatsApp"
-        variant={inWhatsApp ? 'primary' : 'secondary'}
-        onPress={onOpenWhatsApp}
-        disabled={!inWhatsApp}
-        icon={
-          <View style={styles.row2}>
-            <StepNumber n={2} active={inWhatsApp} />
-            <ChatCircle size={20} color={inWhatsApp ? colors.accentOn : colors.textPrimary} weight="bold" />
+          disabled={wa === 'asking' || inWhatsApp}
+          pressedScale={Motion.pressScaleDeep}
+          accessibilityRole={inWhatsApp ? 'text' : 'button'}
+          accessibilityLabel={step1Label}
+          accessibilityState={{ disabled: wa === 'asking' || inWhatsApp, busy: wa === 'asking' }}
+          style={[styles.pill, step1SurfaceStyle]}
+        >
+          {wa === 'asking' ? (
+            <ActivityIndicator color={colors.accentOn} size="small" />
+          ) : (
+            <View style={styles.pillRow}>
+              <Animated.View style={[styles.num, step1BadgeStyle]}>
+                <IconSwap iconKey={inWhatsApp ? 'done' : 'step'} effect="pop">
+                  {inWhatsApp ? (
+                    <Check size={14} color={colors.accentOn} weight="bold" />
+                  ) : (
+                    <Text style={[styles.numText, { color: colors.accent }]}>1</Text>
+                  )}
+                </IconSwap>
+              </Animated.View>
+              <Animated.Text
+                maxFontSizeMultiplier={MAX_FONT_SCALE}
+                numberOfLines={1}
+                style={[styles.pillLabel, step1TextStyle]}
+              >
+                {step1Label}
+              </Animated.Text>
+            </View>
+          )}
+        </PressableScale>
+      </View>
+
+      <Animated.View style={step2WrapStyle}>
+        <PressableScale
+          onPress={onOpenWhatsApp}
+          disabled={!inWhatsApp}
+          pressedScale={Motion.pressScaleDeep}
+          accessibilityRole="button"
+          accessibilityLabel="Zu WhatsApp"
+          accessibilityState={{ disabled: !inWhatsApp }}
+          style={[styles.pill, step2SurfaceStyle]}
+        >
+          <View style={styles.pillRow}>
+            <View style={styles.row2}>
+              <Animated.View style={[styles.num, step2BadgeStyle]}>
+                <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.numText, step2NumTextStyle]}>
+                  2
+                </Animated.Text>
+              </Animated.View>
+              <View>
+                <Animated.View style={step2IdleIconStyle}>
+                  <ChatCircle size={20} color={colors.textPrimary} weight="bold" />
+                </Animated.View>
+                <Animated.View pointerEvents="none" style={[styles.iconOverlay, step2ActiveIconStyle]}>
+                  <ChatCircle size={20} color={colors.accentOn} weight="bold" />
+                </Animated.View>
+              </View>
+            </View>
+            <Animated.Text
+              maxFontSizeMultiplier={MAX_FONT_SCALE}
+              numberOfLines={1}
+              style={[styles.pillLabel, step2TextStyle]}
+            >
+              Zu WhatsApp
+            </Animated.Text>
           </View>
-        }
-      />
+        </PressableScale>
+      </Animated.View>
       <View style={styles.row}>
         <Button
           label="Home"
@@ -135,47 +252,28 @@ export const SaveSuccessContent: React.FC<SaveSuccessContentProps> = ({
   );
 };
 
-/** Round step number in front of a button label; orange-on-white when its step is up, grey otherwise. */
-const StepNumber: React.FC<{ n: number; active: boolean }> = ({ n, active }) => {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.num, { backgroundColor: active ? colors.accentOn : colors.handle }]}>
-      <Text style={[styles.numText, { color: active ? colors.accent : colors.textSecondary }]}>{n}</Text>
-    </View>
-  );
-};
-
-/** Step 1 once WhatsApp has the pack: a green bar in the place of the button. */
-const StepDone: React.FC<{ label: string }> = ({ label }) => {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.done, { backgroundColor: colors.successSurface }]} accessibilityRole="text">
-      <View style={[styles.num, { backgroundColor: colors.success }]}>
-        <Check size={14} color={colors.accentOn} weight="bold" />
-      </View>
-      <Text style={[styles.doneText, { color: colors.success }]}>{label}</Text>
-    </View>
-  );
-};
-
 const STEP = 24;
-const DONE_H = 52;
+const PILL_H = 52;
+const DISABLED_OPACITY = 0.4;
+const STEP2_WAKE_SCALE = 0.985;
 
 const styles = StyleSheet.create({
   hero: { alignItems: 'center', gap: Space.sm, paddingTop: Space.sm },
   caption: { marginTop: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.md, textAlign: 'center' },
-  num: { width: STEP, height: STEP, borderRadius: STEP / 2, alignItems: 'center', justifyContent: 'center' },
-  numText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  row2: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
-  done: {
-    height: DONE_H,
+  disabled: { opacity: DISABLED_OPACITY },
+  pill: {
+    height: PILL_H,
     borderRadius: Radii.pill,
-    flexDirection: 'row',
+    paddingHorizontal: Space.lg,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: Space.sm,
   },
-  doneText: { fontFamily: Fonts.semibold, fontSize: FontSize.lg },
+  pillRow: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  pillLabel: { fontFamily: Fonts.semibold, fontSize: FontSize.lg },
+  num: { width: STEP, height: STEP, borderRadius: Radii.pill, alignItems: 'center', justifyContent: 'center' },
+  numText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
+  row2: { flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  iconOverlay: { position: 'absolute', left: 0, top: 0 },
   row: { flexDirection: 'row', gap: Space.sm },
   flex: { flex: 1 },
 });

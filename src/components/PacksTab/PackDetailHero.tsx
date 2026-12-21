@@ -4,14 +4,22 @@
  * missing ("3 neue Sticker noch nicht drin"), or light "In WhatsApp aktuell ✓" when nothing is.
  * Other apps go through the share button in the header (no second row here, Flori 2026-12-07).
  */
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
+import Animated, {
+  cancelAnimation,
+  interpolateColor,
+  LayoutAnimationConfig,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { changesLabel } from '../../app/waSyncedMath';
 import { usePackChanges } from '../../app/waSynced';
 import { Check, WhatsappLogo } from '../../icons';
-import { PressableScale } from '../../motion';
+import { IconSwap, popIn, PressableScale, quickGlide, shrinkOut } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, MAX_FONT_SCALE, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { Card } from '../ui';
 import { Text } from '../ui/Text';
@@ -28,6 +36,7 @@ const WA_ICON = 22;
 /** The one big WhatsApp button: what it does, and what is still missing. */
 export function WhatsAppButton({ pack, onActivate }: PackDetailHeroProps) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const changes = usePackChanges(pack);
   const upToDate = pack.addedToWhatsApp && changes !== null && changes.added === 0 && changes.removed === 0;
   const title = !pack.addedToWhatsApp
@@ -36,26 +45,64 @@ export function WhatsAppButton({ pack, onActivate }: PackDetailHeroProps) {
       ? 'In WhatsApp aktuell'
       : 'In WhatsApp aktualisieren';
   const sub = !pack.addedToWhatsApp ? 'Das Pack ist noch nicht in WhatsApp' : upToDate ? '' : changesLabel(changes);
-  const fg = upToDate ? colors.textPrimary : colors.accentOn;
+
+  const synced = useSharedValue(upToDate ? 1 : 0);
+  const prevUpToDate = useRef(upToDate);
+  useEffect(() => {
+    if (prevUpToDate.current === upToDate) {
+      if (reduceMotion) {
+        cancelAnimation(synced);
+        synced.set(upToDate ? 1 : 0);
+      }
+      return;
+    }
+    prevUpToDate.current = upToDate;
+    const target = upToDate ? 1 : 0;
+    cancelAnimation(synced);
+    synced.set(reduceMotion ? target : quickGlide(target));
+  }, [upToDate, reduceMotion, synced]);
+
+  const bgStyle = useAnimatedStyle(() => ({
+    backgroundColor: interpolateColor(synced.get(), [0, 1], [colors.accent, colors.segment]),
+  }));
+  const fgStyle = useAnimatedStyle(() => ({
+    color: interpolateColor(synced.get(), [0, 1], [colors.accentOn, colors.textPrimary]),
+  }));
+
   return (
     <PressableScale
       onPress={onActivate}
       accessibilityRole="button"
       accessibilityLabel={sub ? `${title}, ${sub}` : title}
-      style={[styles.wa, { backgroundColor: upToDate ? colors.segment : colors.accent }]}
+      style={[styles.wa, bgStyle]}
     >
-      <WhatsappLogo size={WA_ICON} color={fg} weight={upToDate ? 'regular' : 'fill'} />
+      <IconSwap iconKey={upToDate ? 'synced' : 'pending'} effect="pop">
+        <WhatsappLogo
+          size={WA_ICON}
+          color={upToDate ? colors.textPrimary : colors.accentOn}
+          weight={upToDate ? 'regular' : 'fill'}
+        />
+      </IconSwap>
       <View style={styles.waText}>
-        <Text style={[styles.waTitle, { color: fg }]} numberOfLines={1}>
+        <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waTitle, fgStyle]} numberOfLines={1}>
           {title}
-        </Text>
+        </Animated.Text>
         {sub ? (
-          <Text style={[styles.waSub, { color: fg }]} numberOfLines={1}>
+          <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waSub, fgStyle]} numberOfLines={1}>
             {sub}
-          </Text>
+          </Animated.Text>
         ) : null}
       </View>
-      {upToDate ? <Check size={WA_ICON - 4} color={colors.success} weight="bold" /> : null}
+      <LayoutAnimationConfig skipEntering>
+        {upToDate ? (
+          <Animated.View
+            entering={reduceMotion ? undefined : popIn}
+            exiting={reduceMotion ? undefined : shrinkOut}
+          >
+            <Check size={WA_ICON - 4} color={colors.success} weight="bold" />
+          </Animated.View>
+        ) : null}
+      </LayoutAnimationConfig>
     </PressableScale>
   );
 }

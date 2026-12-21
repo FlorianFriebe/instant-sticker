@@ -38,10 +38,16 @@ export const CutoutTools: React.FC<CutoutToolsProps> = ({
   const loading = cutout.status === "loading";
 
   // Find the subject quietly while the tab is open, so "Motiv erkennen" is quick.
-  const { active, preparePreview } = cutout;
+  const { active, preparePreview, setShowOriginal } = cutout;
   useEffect(() => {
     if (!active) preparePreview();
   }, [active, preparePreview]);
+
+  useEffect(() => {
+    if (!active || (!cards && tab !== "select")) setShowOriginal(false);
+  }, [active, cards, tab, setShowOriginal]);
+
+  useEffect(() => () => setShowOriginal(false), [setShowOriginal]);
 
   const toggleAuto = async () => {
     const next = toggledMethod(cutout.active ? cutout.method : null, "auto");

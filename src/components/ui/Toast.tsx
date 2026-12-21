@@ -1,7 +1,17 @@
 /** Floating top status pill with accent icon badge (confirmations, refresh feedback, short notices). */
+import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, FadeInUp, FadeOutUp } from 'react-native-reanimated';
+import Animated, {
+  cancelAnimation,
+  Easing,
+  FadeInUp,
+  FadeOutUp,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+} from 'react-native-reanimated';
 import { CheckCircle, Info } from '../../icons';
+import { IconSwap, listLayout, quickGlide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Elevation, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { Text } from './Text';
@@ -22,24 +32,49 @@ const EXIT = FadeOutUp.duration(140).easing(EASE);
 
 export function Toast({ message, tone = 'success', actionLabel, onAction }: ToastProps) {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const isInfo = tone === 'info';
+  const prevMessage = useRef(message);
+  const textOpacity = useSharedValue(1);
+
+  useEffect(() => {
+    if (message === prevMessage.current) return;
+    prevMessage.current = message;
+    cancelAnimation(textOpacity);
+    if (reduceMotion) {
+      textOpacity.set(1);
+      return;
+    }
+    textOpacity.set(0.35);
+    textOpacity.set(quickGlide(1));
+  }, [message, reduceMotion, textOpacity]);
+
+  const textStyle = useAnimatedStyle(() => ({
+    opacity: textOpacity.get(),
+  }));
+
   return (
     <Animated.View
-      entering={ENTER}
-      exiting={EXIT}
+      entering={reduceMotion ? undefined : ENTER}
+      exiting={reduceMotion ? undefined : EXIT}
+      layout={reduceMotion ? undefined : listLayout}
       style={[styles.pill, { backgroundColor: colors.card, borderColor: colors.line }]}
       accessibilityLiveRegion="polite"
     >
       <View style={[styles.iconBadge, { backgroundColor: colors.accentSurface }]}>
-        {isInfo ? (
-          <Info size={16} color={colors.accent} weight="fill" />
-        ) : (
-          <CheckCircle size={16} color={colors.accent} weight="fill" />
-        )}
+        <IconSwap iconKey={tone} effect="pop">
+          {isInfo ? (
+            <Info size={16} color={colors.accent} weight="fill" />
+          ) : (
+            <CheckCircle size={16} color={colors.accent} weight="fill" />
+          )}
+        </IconSwap>
       </View>
-      <Text numberOfLines={2} style={[styles.message, { color: colors.textPrimary }]}>
-        {message}
-      </Text>
+      <Animated.View style={[styles.messageWrap, textStyle]}>
+        <Text numberOfLines={2} style={[styles.message, { color: colors.textPrimary }]}>
+          {message}
+        </Text>
+      </Animated.View>
       {actionLabel && onAction ? (
         <Pressable onPress={onAction} accessibilityRole="button" hitSlop={8}>
           <Text style={[styles.action, { color: colors.accentText }]}>{actionLabel}</Text>
@@ -71,6 +106,9 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  messageWrap: {
+    flexShrink: 1,
   },
   message: {
     flexShrink: 1,

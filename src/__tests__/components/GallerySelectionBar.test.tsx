@@ -68,6 +68,24 @@ describe('GallerySelectionBar', () => {
     expect(handlers.onAnimation).not.toHaveBeenCalled();
     expect(handlers.onCancel).not.toHaveBeenCalled();
   });
+  it('reports its intrinsic content width on layout so BottomNav can morph to fit', async () => {
+    const { state } = stateFor(['static']);
+    const onContentWidth = jest.fn();
+    await render(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <GallerySelectionBar state={state} onContentWidth={onContentWidth} />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    );
+    const cancelBtn = screen.getByLabelText('Auswahl beenden');
+    const row = cancelBtn.parent;
+    expect(row).toBeTruthy();
+    if (row) {
+      await fireEvent(row, 'layout', { nativeEvent: { layout: { width: 238.4, height: 48 } } });
+    }
+    expect(onContentWidth).toHaveBeenCalledWith(239);
+  });
 });
 
 describe('BottomNav selection mode', () => {

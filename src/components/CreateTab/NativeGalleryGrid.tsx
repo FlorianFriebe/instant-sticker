@@ -8,6 +8,7 @@ import {
   type NativeSyntheticEvent,
   type ViewProps,
 } from 'react-native';
+import { isValidRect, type WindowRect } from '../../motion/measure';
 import { isHapticsEnabled } from '../../motion/haptics';
 import { WaStickerBridge } from '../../native/waSticker';
 import { useTheme } from '../../ThemeContext';
@@ -44,6 +45,8 @@ interface NativeThemeColorsProp {
   card: string;
 }
 
+type NativeSelectMediaEvent = GalleryMediaItem & { origin?: WindowRect | null };
+
 interface NativeGalleryGridViewProps extends ViewProps {
   permissionGranted: boolean;
   query: NativeQueryProp;
@@ -54,7 +57,7 @@ interface NativeGalleryGridViewProps extends ViewProps {
   hapticsEnabled: boolean;
   scrollTopToken: number;
   refreshToken: number;
-  onSelectMedia?: (event: NativeSyntheticEvent<GalleryMediaItem>) => void;
+  onSelectMedia?: (event: NativeSyntheticEvent<NativeSelectMediaEvent>) => void;
   onSelectionChange?: (event: NativeSyntheticEvent<{ items: GalleryMediaItem[] }>) => void;
   onColumnsChange?: (event: NativeSyntheticEvent<{ columns: number }>) => void;
   onGalleryState?: (event: NativeSyntheticEvent<{ loading: boolean; count: number }>) => void;
@@ -76,7 +79,7 @@ export interface NativeGalleryGridProps {
   selectedIds: string[];
   scrollTopToken: number;
   refreshToken: number;
-  onSelectMedia: (item: GalleryMediaItem) => void;
+  onSelectMedia: (item: GalleryMediaItem, origin: WindowRect | null) => void;
   onSelectionChange: (items: GalleryMediaItem[]) => void;
   onStateChange: (state: { loading: boolean; count: number }) => void;
   onRefresh: () => void;
@@ -180,7 +183,10 @@ export function NativeGalleryGrid({
       hapticsEnabled={isHapticsEnabled()}
       scrollTopToken={scrollTopToken}
       refreshToken={refreshToken}
-      onSelectMedia={(e) => onSelectMedia(e.nativeEvent)}
+      onSelectMedia={(e) => {
+        const { origin, ...item } = e.nativeEvent;
+        onSelectMedia(item, isValidRect(origin) ? origin : null);
+      }}
       onSelectionChange={(e) => onSelectionChange(e.nativeEvent.items ?? [])}
       onColumnsChange={handleColumnsChange}
       onGalleryState={(e) => onStateChange(e.nativeEvent)}

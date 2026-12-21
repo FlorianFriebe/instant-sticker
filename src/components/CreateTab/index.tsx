@@ -1,7 +1,8 @@
 /** "Erstellen" tab: header, Sticker-Magnet inbox, filter bar and the native Android gallery grid. */
-import { memo, useCallback, useEffect, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Linking, StyleSheet, View } from 'react-native';
 import { Images } from '../../icons';
+import type { WindowRect } from '../../motion/measure';
 import { logHandledError } from '../../native/crashLog';
 import { WaStickerBridge } from '../../native/waSticker';
 import { BackLevels, useBackLayer } from '../../navigation';
@@ -35,7 +36,7 @@ const NO_DIALOG_MS = 400;
 interface CreateTabProps {
   capturedInbox: LoadedMedia[];
   watcherRunning: boolean;
-  onSelectMedia: (media: LoadedMedia) => void;
+  onSelectMedia: (media: LoadedMedia, origin?: WindowRect | null) => void;
   onToggleWatcher: () => void;
   onOpenSystemPicker: () => void;
   /** "Nur Text": opens the editor on an empty canvas. */
@@ -153,21 +154,29 @@ export const CreateTab = memo(function CreateTab({
     }
   };
 
+  const openingRef = useRef(false);
   const openMediaItem = useCallback(
-    async (item: GalleryMediaItem) => {
+    async (item: GalleryMediaItem, origin: WindowRect | null = null) => {
+      if (openingRef.current) return;
+      openingRef.current = true;
       try {
         const inspected = await WaStickerBridge.inspectMedia(item.uri);
-        onSelectMedia(inspected);
+        onSelectMedia(inspected, origin);
       } catch {
-        onSelectMedia({
-          uri: item.uri,
-          kind: item.kind,
-          width: item.width || 1080,
-          height: item.height || 1080,
-          durationMs: item.durationMs,
-          mimeType: item.mimeType,
-          displayName: item.displayName,
-        });
+        onSelectMedia(
+          {
+            uri: item.uri,
+            kind: item.kind,
+            width: item.width || 1080,
+            height: item.height || 1080,
+            durationMs: item.durationMs,
+            mimeType: item.mimeType,
+            displayName: item.displayName,
+          },
+          origin
+        );
+      } finally {
+        openingRef.current = false;
       }
     },
     [onSelectMedia]
@@ -311,7 +320,7 @@ export const CreateTab = memo(function CreateTab({
               selectedIds={nativePicked.map((it) => it.id)}
               scrollTopToken={scrollTopToken}
               refreshToken={refreshToken}
-              onSelectMedia={(item) => void openMediaItem(item)}
+              onSelectMedia={(item, origin) => void openMediaItem(item, origin)}
               onSelectionChange={setNativePicked}
               onStateChange={setNativeState}
               onRefresh={() => void onRefreshInbox()}
@@ -355,7 +364,7 @@ export const CreateTab = memo(function CreateTab({
           nothingAtAll={nothingAtAll}
           picked={fallbackPicked}
           onChangePicked={updateFallbackPicked}
-          onTapItem={(item) => void openMediaItem(item)}
+          onTapItem={(item, origin) => void openMediaItem(item, origin)}
           onEndReached={g.handleEndReached}
           onRefresh={() => void g.handleManualRefresh()}
           onOpenSystemPicker={onOpenSystemPicker}

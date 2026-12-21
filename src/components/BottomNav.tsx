@@ -104,12 +104,16 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   const reduceMotion = useReducedMotion();
   const [tabsWidth, setTabsWidth] = useState(0);
+  const [selectionWidth, setSelectionWidth] = useState(0);
   const mode = useSharedValue(hasOverlay ? 1 : 0);
   const capsuleWidth = useSharedValue(0);
 
+  const maxOverlayInnerWidth = Math.max(0, maxCapsuleWidth - PILL_PADDING * 2 - 2);
+  const measuredSelectionCapsule =
+    selectionWidth > 0 ? selectionWidth + PILL_PADDING * 2 + 2 : Math.max(tabsWidth || 240, 260);
   const targetOverlayWidth = actionBar
     ? Math.min(maxCapsuleWidth, Math.max(tabsWidth || 240, actionBar.desiredWidth ?? maxCapsuleWidth))
-    : maxCapsuleWidth;
+    : Math.min(maxCapsuleWidth, Math.max(tabsWidth || 200, measuredSelectionCapsule));
 
   useEffect(() => {
     const to = hasOverlay ? 1 : 0;
@@ -165,12 +169,27 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
   });
 
+  const selectionContent = selectionBar ?? shownSelection;
   const activeContent = selectionBar
-    ? <GallerySelectionBar state={selectionBar} />
+    ? (
+        <View
+          style={[styles.selectionSizer, maxOverlayInnerWidth > 0 && { width: maxOverlayInnerWidth }]}
+          pointerEvents="box-none"
+        >
+          <GallerySelectionBar state={selectionBar} onContentWidth={setSelectionWidth} />
+        </View>
+      )
     : actionBar
       ? actionBar.content
-      : shownSelection
-        ? <GallerySelectionBar state={shownSelection} />
+      : selectionContent
+        ? (
+            <View
+              style={[styles.selectionSizer, maxOverlayInnerWidth > 0 && { width: maxOverlayInnerWidth }]}
+              pointerEvents="box-none"
+            >
+              <GallerySelectionBar state={selectionContent} />
+            </View>
+          )
         : shownAction
           ? shownAction.content
           : null;
@@ -294,6 +313,10 @@ const styles = StyleSheet.create({
     ...StyleSheet.absoluteFill,
     paddingHorizontal: PILL_PADDING,
     flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  selectionSizer: {
     alignItems: 'center',
     justifyContent: 'center',
   },

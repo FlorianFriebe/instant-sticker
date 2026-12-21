@@ -4,6 +4,7 @@ import type { EditorDraft, LoadedMedia, StickerItemInfo } from '../types';
 import { useClipboardSticker } from './useClipboardSticker';
 import { showError, showInfo } from '../components/ui/appDialog';
 import { discardEditorDraft, parseEditorDraft } from './editorDraft';
+import { isValidRect, type WindowRect } from '../motion/measure';
 import { logHandledError } from '../native/crashLog';
 
 /** Which media the editor shows (null = closed) and the ways to open it. */
@@ -11,6 +12,8 @@ export function useEditorLauncher(onClosed: () => void) {
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
   /** Target pack when a sticker is started from a pack's "+ Neu" tile. */
   const [editorPackId, setEditorPackId] = useState<string | null>(null);
+  /** Origin tile rect in window dp for the gallery-to-editor hero transition. */
+  const [editorOrigin, setEditorOrigin] = useState<WindowRect | null>(null);
   const [restoredDraft, setRestoredDraft] = useState<EditorDraft | null>(null);
   /** "Bearbeiten" of a pack sticker with a kept project: saving replaces this file. */
   const [replaceFileName, setReplaceFileName] = useState<string | null>(null);
@@ -20,8 +23,8 @@ export function useEditorLauncher(onClosed: () => void) {
   const activeId = useRef('');
   const opened = useRef(false);
 
-  /** Opens [media] in the editor, saving into [packId] if given. */
-  const openEditor = (media: LoadedMedia, packId: string | null = null) => {
+  /** Opens [media] in the editor, saving into [packId] if given, optionally morphing from [origin]. */
+  const openEditor = (media: LoadedMedia, packId: string | null = null, origin: WindowRect | null = null) => {
     opened.current = true;
     if (activeId.current && WaStickerBridge.isAvailable) {
       void discardEditorDraft(activeId.current).catch((e: unknown) => logHandledError('Bearbeitung entfernen', e));
@@ -34,12 +37,14 @@ export function useEditorLauncher(onClosed: () => void) {
     setSavedSoundUri(undefined);
     setReplaceFileName(null);
     setEditorPackId(packId);
+    setEditorOrigin(isValidRect(origin) ? origin : null);
     setEditorMedia(media);
   };
 
   /** Opens a kept sticker project: every text, emoji and line editable again; saving replaces the sticker. */
   const openProject = (project: EditorDraft, packId: string, fileName: string) => {
-    openEditor(project.original, packId);
+    openEditor(project.original, packId, null);
+    setEditorOrigin(null);
     setRestoredDraft({ ...project, id: activeId.current, packId });
     setReplaceFileName(fileName);
   };
@@ -54,6 +59,7 @@ export function useEditorLauncher(onClosed: () => void) {
       activeId.current = draft.id;
       setEditorId(draft.id);
       setEditorPackId(draft.packId);
+      setEditorOrigin(null);
       setRestoredDraft(draft);
       setEditorMedia(draft.original);
     } catch {
@@ -144,6 +150,7 @@ export function useEditorLauncher(onClosed: () => void) {
     activeId.current = '';
     setEditorMedia(null);
     setEditorPackId(null);
+    setEditorOrigin(null);
     setRestoredDraft(null);
     setSoundEdit(false);
     setSavedSoundUri(undefined);
@@ -154,6 +161,7 @@ export function useEditorLauncher(onClosed: () => void) {
   return {
     editorMedia,
     editorPackId,
+    editorOrigin,
     editorId,
     restoredDraft,
     soundEdit,

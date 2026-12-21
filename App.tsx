@@ -31,14 +31,14 @@ import { useStickerCatch } from './src/app/useStickerCatch';
 import { useUpdateCheck } from './src/app/useUpdateCheck';
 import { useStableHandlers } from './src/app/useStableHandlers';
 import { useWhatsNew } from './src/whatsNew/useWhatsNew';
-import { TabPager } from './src/motion';
+import { TabPager, type WindowRect } from './src/motion';
 import type { SelectionBarState } from './src/components/CreateTab/selectionBarLogic';
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
 import { Colors, Space } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
-import type { StickerOpenRequest } from './src/types';
+import type { LoadedMedia, StickerOpenRequest } from './src/types';
 
 installJsErrorLogging();
 
@@ -129,7 +129,7 @@ function AppContent() {
   // Both main tabs are memoised: with stable callbacks they only redraw when their own data
   // changes, not on every tab switch or state change up here.
   const createTabHandlers = useStableHandlers({
-    onSelectMedia: editor.openEditor,
+    onSelectMedia: (media: LoadedMedia, origin?: WindowRect | null) => editor.openEditor(media, null, origin ?? null),
     onToggleWatcher: capture.toggleWatcher,
     onOpenSystemPicker: editor.openSystemPicker,
     onTextSticker: editor.openTextSticker,
@@ -204,6 +204,7 @@ function AppContent() {
           replaceFileName={editor.replaceFileName}
           packs={packs.packs}
           preferredPackId={editor.editorPackId}
+          origin={editor.editorOrigin}
           onBack={editor.closeEditor}
           onHome={() => {
             editor.closeEditor();
