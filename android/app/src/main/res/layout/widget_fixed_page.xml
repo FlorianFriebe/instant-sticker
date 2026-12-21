@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget content with no timer for the fixed layout. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+  <ImageView
+      android:id="@+id/widget_bg_image"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitXY"
+      android:importantForAccessibility="no"/>
+  <FrameLayout
+      android:id="@+id/widget_fixed_page"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"/>
+</FrameLayout>

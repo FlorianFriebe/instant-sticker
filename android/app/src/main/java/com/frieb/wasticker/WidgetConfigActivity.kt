@@ -19,20 +19,30 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.os.BundleCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.widgets.Config
+import com.frieb.wasticker.widgets.MAX_WIDGET_RADIUS_DP
+import com.frieb.wasticker.widgets.RecentWidgetView
 import com.frieb.wasticker.widgets.ShowcaseMode
 import com.frieb.wasticker.widgets.ShowcaseTransition
 import com.frieb.wasticker.widgets.SlideshowInterval
+import com.frieb.wasticker.widgets.StatsWidgetView
 import com.frieb.wasticker.widgets.WidgetAccent
 import com.frieb.wasticker.widgets.WidgetAction
 import com.frieb.wasticker.widgets.WidgetBackground
+import com.frieb.wasticker.widgets.WidgetColorEditor
 import com.frieb.wasticker.widgets.WidgetCorner
 import com.frieb.wasticker.widgets.WidgetOpacity
 import com.frieb.wasticker.widgets.WidgetPrefs
+import com.frieb.wasticker.widgets.WidgetSliderRow
 import com.frieb.wasticker.widgets.WidgetTheme
 import java.io.File
 import java.util.concurrent.Executors
+import kotlin.math.roundToInt
 
 /**
  * Interactive native customization studio for all Instant-Sticker homescreen widgets.
@@ -40,6 +50,12 @@ import java.util.concurrent.Executors
  * StickerShowcaseWidget without React Native boot delay.
  */
 class WidgetConfigActivity : Activity() {
+  private companion object {
+    const val DRAFT_KEY = "widget_config_draft"
+    const val PREVIEW_WIDTH = 200
+    const val PREVIEW_HEIGHT = 130
+  }
+
   private data class StickerThumbItem(
     val packId: String,
     val fileName: String,
@@ -59,11 +75,19 @@ class WidgetConfigActivity : Activity() {
   private var isShowcase = false
   private var isCatch = false
   private var isStats = false
+  private var isRecent = false
+  private var fixedAction: WidgetAction? = null
 
   private var selectedTheme = WidgetTheme.SYSTEM
   private var selectedAccent = WidgetAccent.ORANGE
   private var selectedCorner = WidgetCorner.ROUND
   private var selectedOpacity = WidgetOpacity.SOLID
+  private var customAccentHex: String? = null
+  private var cornerRadiusDp: Int? = null
+  private var opacityPercent: Int? = null
+  private var recentViews = setOf(RecentWidgetView.GRID)
+  private var statsViews = setOf(StatsWidgetView.OVERVIEW)
+  private var slideshowEnabled = true
   private var selectedAction = WidgetAction.CREATE
   private var selectedShowcaseMode = ShowcaseMode.ALL
   private val selectedPackIds = mutableSetOf<String>()
@@ -75,12 +99,12 @@ class WidgetConfigActivity : Activity() {
 
   private val themeButtons = mutableMapOf<WidgetTheme, TextView>()
   private val accentButtons = mutableMapOf<WidgetAccent, TextView>()
-  private val cornerButtons = mutableMapOf<WidgetCorner, TextView>()
-  private val opacityButtons = mutableMapOf<WidgetOpacity, TextView>()
   private val actionButtons = mutableMapOf<WidgetAction, TextView>()
   private val showcaseModeButtons = mutableMapOf<ShowcaseMode, TextView>()
   private val intervalButtons = mutableMapOf<SlideshowInterval, TextView>()
   private val transitionButtons = mutableMapOf<ShowcaseTransition, TextView>()
+  private val slideshowButtons = mutableMapOf<Boolean, TextView>()
+  private val viewChoiceButtons = mutableListOf<Pair<TextView, () -> Boolean>>()
   private val headerButtons = mutableMapOf<Boolean, TextView>()
   private val packChipButtons = mutableMapOf<String, TextView>()
   private val stickerTileFrames = mutableMapOf<Pair<String, String>, FrameLayout>()
@@ -94,12 +118,16 @@ class WidgetConfigActivity : Activity() {
   private lateinit var previewSubtitleView: TextView
   private lateinit var previewTextBox: LinearLayout
   private lateinit var saveButton: TextView
+  private lateinit var colorEditor: WidgetColorEditor
+  private lateinit var customColorButton: TextView
+  private var previewScheduled = false
 
   private var packSectionCard: LinearLayout? = null
   private var packChipsContainer: LinearLayout? = null
   private var singleSectionCard: LinearLayout? = null
   private var stickerGridContainer: LinearLayout? = null
   private var intervalSectionCard: LinearLayout? = null
+  private var slideshowSectionCard: LinearLayout? = null
   private var transitionSectionCard: LinearLayout? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
@@ -114,12 +142,31 @@ class WidgetConfigActivity : Activity() {
       return
     }
 
-    val existing = WidgetPrefs.load(this, widgetId)
+    val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)
+    if (info?.provider?.packageName != packageName) {
+      finish()
+      return
+    }
+    val providerName = info.provider.className
+    fixedAction = when (providerName) {
+      CreateStickerWidget::class.java.name -> WidgetAction.CREATE
+      StickerPacksWidget::class.java.name -> WidgetAction.PACKS
+      StickerMagnetWidget::class.java.name -> WidgetAction.MAGNET
+      else -> null
+    }
+    isQuickAction = fixedAction != null || providerName == QuickActionWidget::class.java.name
+    isShowcase = providerName == StickerShowcaseWidget::class.java.name
+    isCatch = providerName == StickerCatchWidget::class.java.name
+    isStats = providerName == StickerStatsWidget::class.java.name
+    isRecent = providerName == RecentStickersWidget::class.java.name
+
+    val existing = savedInstanceState?.let { BundleCompat.getSerializable(it, DRAFT_KEY, Config::class.java) }
+      ?: WidgetPrefs.load(this, widgetId)
     selectedTheme = existing.theme
     selectedAccent = existing.accent
     selectedCorner = existing.corner
     selectedOpacity = existing.opacity
-    selectedAction = existing.action
+    selectedAction = fixedAction ?: existing.action
     selectedShowcaseMode = existing.showcaseMode
     selectedPackIds.clear()
     selectedPackIds.addAll(existing.packIds)
@@ -128,20 +175,25 @@ class WidgetConfigActivity : Activity() {
     selectedInterval = existing.interval
     selectedTransition = existing.transition
     showHeader = existing.showHeader
+    customAccentHex = existing.customAccentHex
+    cornerRadiusDp = existing.cornerRadiusDp
+    opacityPercent = existing.opacityPercent
+    recentViews = existing.recentViews
+    statsViews = existing.statsViews
+    slideshowEnabled = existing.slideshowEnabled
 
-    val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)
-    val providerName = info?.provider?.className
-    isQuickAction = providerName == QuickActionWidget::class.java.name
-    isShowcase = providerName?.endsWith("StickerShowcaseWidget") == true
-    isCatch = providerName == StickerCatchWidget::class.java.name
-    isStats = providerName == StickerStatsWidget::class.java.name
-
+    WindowCompat.setDecorFitsSystemWindows(window, false)
     setContentView(buildUi())
     refreshUi()
 
     if (isShowcase) {
       loadShowcaseDataAsync()
     }
+  }
+
+  override fun onSaveInstanceState(outState: Bundle) {
+    outState.putSerializable(DRAFT_KEY, currentConfig())
+    super.onSaveInstanceState(outState)
   }
 
   override fun onDestroy() {
@@ -169,111 +221,103 @@ class WidgetConfigActivity : Activity() {
     singleFileName = selectedSingleFileName,
     interval = selectedInterval,
     showHeader = showHeader,
-    transition = selectedTransition
+    transition = selectedTransition,
+    customAccentHex = customAccentHex,
+    cornerRadiusDp = cornerRadiusDp,
+    opacityPercent = opacityPercent,
+    recentViews = recentViews,
+    statsViews = statsViews,
+    slideshowEnabled = slideshowEnabled
   )
 
-  private fun buildUi(): ScrollView {
-    val dark = isDark()
-    val bgColor = Color.parseColor(if (dark) "#141414" else "#EAEAEA")
-    val cardColor = Color.parseColor(if (dark) "#222222" else "#FFFFFF")
-    val textPrimary = Color.parseColor(if (dark) "#F2F2F2" else "#252525")
-    val textSecondary = Color.parseColor(if (dark) "#9A9A9A" else "#5C5C5C")
-
-    val scroll = ScrollView(this).apply {
-      setBackgroundColor(bgColor)
-      isFillViewport = true
-    }
-    val root = LinearLayout(this).apply {
+  private fun buildUi(): LinearLayout {
+    val cardColor = getColor(R.color.widget_bg)
+    val textSecondary = getColor(R.color.widget_text_secondary)
+    val shell = LinearLayout(this).apply {
       orientation = LinearLayout.VERTICAL
-      setPadding(dp(20), dp(40), dp(20), dp(32))
+      gravity = Gravity.CENTER_HORIZONTAL
+      setBackgroundColor(getColor(R.color.widget_surface))
+      isFocusableInTouchMode = true
     }
+    ViewCompat.setOnApplyWindowInsetsListener(shell) { view, windowInsets ->
+      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      val keyboard = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
+      view.setPadding(insets.left + dp(16), insets.top + dp(8), insets.right + dp(16), maxOf(insets.bottom, keyboard.bottom) + dp(8))
+      windowInsets
+    }
+    val contentWidth = if (resources.configuration.screenWidthDp >= 620) dp(588) else LinearLayout.LayoutParams.MATCH_PARENT
+    val scroll = ScrollView(this).apply { isFillViewport = true }
+    val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+    val header = if (resources.configuration.screenHeightDp >= 540) shell else root
+    val headerWidth = if (header == shell) contentWidth else LinearLayout.LayoutParams.MATCH_PARENT
 
-    root.addView(
+    header.addView(
       TextView(this).apply {
         text = getString(R.string.widget_config_title)
-        textSize = 24f
+        textSize = 22f
         typeface = Typeface.DEFAULT_BOLD
-        setTextColor(textPrimary)
-      }
+        setTextColor(getColor(R.color.widget_text))
+        setPadding(dp(2), dp(2), dp(2), dp(10))
+      },
+      LinearLayout.LayoutParams(headerWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
     )
-    root.addView(
-      TextView(this).apply {
-        text = "Design und Inhalt lassen sich jederzeit anpassen."
-        textSize = 14f
-        setTextColor(textSecondary)
-        setPadding(0, dp(4), 0, dp(16))
-      }
-    )
+    header.addView(buildPreviewStage(), LinearLayout.LayoutParams(headerWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+      bottomMargin = dp(12)
+    })
 
-    root.addView(buildPreviewStage(dark))
-    root.addView(buildThemeSection(cardColor, textSecondary))
-    root.addView(buildAccentSection(cardColor, textSecondary))
-    root.addView(buildCornerSection(cardColor, textSecondary))
-    root.addView(buildOpacitySection(cardColor, textSecondary))
-
-    if (isQuickAction) {
+    if (isQuickAction && fixedAction == null) {
       root.addView(buildActionSection(cardColor, textSecondary))
     }
-
+    if (isRecent) {
+      root.addView(buildViewSection(cardColor, textSecondary, RecentWidgetView.entries, { it.label }, { recentViews }) {
+        recentViews = it
+      })
+    }
+    if (isStats) {
+      root.addView(buildViewSection(cardColor, textSecondary, StatsWidgetView.entries, { it.label }, { statsViews }) {
+        statsViews = it
+      })
+    }
     if (isShowcase) {
       root.addView(buildShowcaseModeSection(cardColor, textSecondary))
-      val packsCard = buildPackSelectionSection(cardColor, textSecondary)
-      packSectionCard = packsCard
-      root.addView(packsCard)
-
-      val singleCard = buildSingleStickerSection(cardColor, textSecondary)
-      singleSectionCard = singleCard
-      root.addView(singleCard)
-
-      val intervalCard = buildIntervalSection(cardColor, textSecondary)
-      intervalSectionCard = intervalCard
-      root.addView(intervalCard)
-
-      val transitionCard = buildTransitionSection(cardColor, textSecondary)
-      transitionSectionCard = transitionCard
-      root.addView(transitionCard)
-
+      packSectionCard = buildPackSelectionSection(cardColor, textSecondary).also(root::addView)
+      singleSectionCard = buildSingleStickerSection(cardColor, textSecondary).also(root::addView)
+      slideshowSectionCard = buildSlideshowSection(cardColor, textSecondary).also(root::addView)
+      transitionSectionCard = buildTransitionSection(cardColor, textSecondary).also(root::addView)
       root.addView(buildShowHeaderSection(cardColor, textSecondary))
     }
+    if (isShowcase || isRecent || isStats) {
+      intervalSectionCard = buildIntervalSection(cardColor, textSecondary).also(root::addView)
+    }
+    root.addView(buildThemeSection(cardColor, textSecondary))
+    root.addView(buildAccentSection(cardColor, textSecondary))
+    root.addView(buildSurfaceSection(cardColor, textSecondary))
 
     saveButton = TextView(this).apply {
       text = "Übernehmen"
       textSize = 16f
       typeface = Typeface.DEFAULT_BOLD
-      setTextColor(Color.WHITE)
       gravity = Gravity.CENTER
-      layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        dp(52)
-      ).apply { topMargin = dp(12) }
+      minimumHeight = dp(48)
+      setPadding(dp(8), dp(10), dp(8), dp(10))
       setOnClickListener { saveAndFinish() }
     }
-    root.addView(saveButton)
     scroll.addView(root)
-    return scroll
+    shell.addView(scroll, LinearLayout.LayoutParams(contentWidth, 0, 1f))
+    shell.addView(saveButton, LinearLayout.LayoutParams(contentWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+      topMargin = dp(8)
+    })
+    return shell
   }
 
-  private fun buildPreviewStage(dark: Boolean): FrameLayout {
+  private fun buildPreviewStage(): FrameLayout {
     val stage = FrameLayout(this).apply {
-      background = GradientDrawable(
-        GradientDrawable.Orientation.TL_BR,
-        if (dark) {
-          intArrayOf(Color.parseColor("#2A223D"), Color.parseColor("#182B3A"))
-        } else {
-          intArrayOf(Color.parseColor("#D8E2F8"), Color.parseColor("#F4DCE2"))
-        }
-      ).apply {
-        cornerRadius = dp(24).toFloat()
-      }
-      setPadding(dp(16), dp(20), dp(16), dp(20))
-      layoutParams = LinearLayout.LayoutParams(
-        LinearLayout.LayoutParams.MATCH_PARENT,
-        LinearLayout.LayoutParams.WRAP_CONTENT
-      ).apply { bottomMargin = dp(16) }
+      background = pillDrawable(getColor(R.color.widget_bg), dp(22).toFloat())
+      setPadding(dp(8), dp(8), dp(8), dp(8))
     }
 
     val cardFrame = FrameLayout(this).apply {
-      layoutParams = FrameLayout.LayoutParams(dp(200), dp(130), Gravity.CENTER)
+      layoutParams = FrameLayout.LayoutParams(dp(PREVIEW_WIDTH), dp(PREVIEW_HEIGHT), Gravity.CENTER)
     }
 
     previewBgView = ImageView(this).apply {
@@ -387,11 +431,13 @@ class WidgetConfigActivity : Activity() {
         typeface = Typeface.DEFAULT_BOLD
         gravity = Gravity.CENTER
         contentDescription = accent.label
-        layoutParams = LinearLayout.LayoutParams(dp(40), dp(40)).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
           if (index < entries.lastIndex) rightMargin = dp(10)
         }
         setOnClickListener {
           selectedAccent = accent
+          customAccentHex = null
+          colorEditor.setColor(accent.colorHex)
           refreshUi()
         }
       }
@@ -400,38 +446,73 @@ class WidgetConfigActivity : Activity() {
     }
     scroller.addView(row)
     card.addView(scroller)
+    colorEditor = WidgetColorEditor(this, currentConfig().accentHex) {
+      customAccentHex = it
+      refreshUi()
+    }.apply { visibility = if (customAccentHex != null) View.VISIBLE else View.GONE }
+    customColorButton = fullChoiceButton("Eigene Farbe", hasBottomGap = true) {
+      colorEditor.visibility = if (colorEditor.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+      refreshSelectionStyles()
+    }
+    card.addView(customColorButton)
+    card.addView(colorEditor)
     return card
   }
 
-  private fun buildCornerSection(cardColor: Int, labelColor: Int): LinearLayout {
-    val card = sectionCard(cardColor, "Rundung", labelColor)
-    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-    val entries = WidgetCorner.entries
-    for ((index, corner) in entries.withIndex()) {
-      val btn = compactPillButton(corner.label, index < entries.lastIndex) {
-        selectedCorner = corner
-        refreshUi()
-      }
-      cornerButtons[corner] = btn
-      row.addView(btn)
-    }
-    card.addView(row)
+  private fun buildSurfaceSection(cardColor: Int, labelColor: Int): LinearLayout {
+    val card = sectionCard(cardColor, "Hintergrund", labelColor)
+    val config = currentConfig()
+    card.addView(WidgetSliderRow(this, "Rundung", MAX_WIDGET_RADIUS_DP, config.resolvedCornerDp.roundToInt(), { "$it" }) {
+      cornerRadiusDp = it
+      schedulePreview()
+    })
+    card.addView(WidgetSliderRow(this, "Deckkraft", 100, (config.resolvedOpacity * 100).roundToInt(), { "$it %" }) {
+      opacityPercent = it
+      schedulePreview()
+    })
     return card
   }
 
-  private fun buildOpacitySection(cardColor: Int, labelColor: Int): LinearLayout {
-    val card = sectionCard(cardColor, "Deckkraft", labelColor)
-    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-    val entries = WidgetOpacity.entries
-    for ((index, opacity) in entries.withIndex()) {
-      val btn = compactPillButton(opacity.label, index < entries.lastIndex) {
-        selectedOpacity = opacity
+  private fun <T> buildViewSection(
+    cardColor: Int,
+    labelColor: Int,
+    entries: List<T>,
+    label: (T) -> String,
+    selection: () -> Set<T>,
+    onChange: (Set<T>) -> Unit
+  ): LinearLayout {
+    val card = sectionCard(cardColor, "Ansichten", labelColor)
+    val modeRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    val fixed = compactPillButton("Feste Ansicht", hasRightGap = true) {
+      onChange(setOf(selection().first()))
+      refreshUi()
+    }
+    val rotating = compactPillButton("Wechselnd", hasRightGap = false) {
+      if (selection().size == 1) {
+        val first = selection().first()
+        onChange(setOf(first, entries.first { it != first }))
         refreshUi()
       }
-      opacityButtons[opacity] = btn
-      row.addView(btn)
     }
-    card.addView(row)
+    viewChoiceButtons.add(fixed to { selection().size == 1 })
+    viewChoiceButtons.add(rotating to { selection().size > 1 })
+    modeRow.addView(fixed)
+    modeRow.addView(rotating)
+    card.addView(modeRow)
+    card.addView(emptyHintView("Wähle eine feste Ansicht oder mindestens zwei zum Wechseln."))
+    for (entry in entries) {
+      val button = fullChoiceButton(label(entry), entry != entries.last()) {
+        val current = selection()
+        when {
+          current.size == 1 -> onChange(setOf(entry))
+          entry !in current -> onChange(current + entry)
+          current.size > 2 -> onChange(current - entry)
+        }
+        refreshUi()
+      }
+      viewChoiceButtons.add(button to { entry in selection() })
+      card.addView(button)
+    }
     return card
   }
 
@@ -482,7 +563,7 @@ class WidgetConfigActivity : Activity() {
   }
 
   private fun buildIntervalSection(cardColor: Int, labelColor: Int): LinearLayout {
-    val card = sectionCard(cardColor, "Slideshow-Tempo", labelColor)
+    val card = sectionCard(cardColor, "Wechselintervall", labelColor)
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     val entries = SlideshowInterval.entries
     for ((index, interval) in entries.withIndex()) {
@@ -497,8 +578,25 @@ class WidgetConfigActivity : Activity() {
     return card
   }
 
+  private fun buildSlideshowSection(cardColor: Int, labelColor: Int): LinearLayout {
+    val card = sectionCard(cardColor, "Wiedergabe", labelColor)
+    val fixed = fullChoiceButton("Ersten Sticker anzeigen", hasBottomGap = true) {
+      slideshowEnabled = false
+      refreshUi()
+    }
+    val automatic = fullChoiceButton("Sticker automatisch wechseln", hasBottomGap = false) {
+      slideshowEnabled = true
+      refreshUi()
+    }
+    slideshowButtons[false] = fixed
+    slideshowButtons[true] = automatic
+    card.addView(fixed)
+    card.addView(automatic)
+    return card
+  }
+
   private fun buildTransitionSection(cardColor: Int, labelColor: Int): LinearLayout {
-    val card = sectionCard(cardColor, "Wechsel", labelColor)
+    val card = sectionCard(cardColor, "Wechselanimation", labelColor)
     val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
     val entries = ShowcaseTransition.entries
     for ((index, transition) in entries.withIndex()) {
@@ -560,10 +658,11 @@ class WidgetConfigActivity : Activity() {
       textSize = 13f
       typeface = Typeface.DEFAULT_BOLD
       gravity = Gravity.CENTER
-      maxLines = 1
+      maxLines = 2
       ellipsize = TextUtils.TruncateAt.END
       setPadding(dp(6), dp(10), dp(6), dp(10))
-      layoutParams = LinearLayout.LayoutParams(0, dp(40), 1f).apply {
+      minimumHeight = dp(48)
+      layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
         if (hasRightGap) rightMargin = dp(6)
       }
       setOnClickListener { onClick() }
@@ -575,12 +674,13 @@ class WidgetConfigActivity : Activity() {
       textSize = 14f
       typeface = Typeface.DEFAULT_BOLD
       gravity = Gravity.CENTER_VERTICAL
-      maxLines = 1
+      maxLines = 2
       ellipsize = TextUtils.TruncateAt.END
       setPadding(dp(14), dp(10), dp(14), dp(10))
+      minimumHeight = dp(48)
       layoutParams = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
-        dp(44)
+        LinearLayout.LayoutParams.WRAP_CONTENT
       ).apply {
         if (hasBottomGap) bottomMargin = dp(6)
       }
@@ -765,66 +865,71 @@ class WidgetConfigActivity : Activity() {
   private fun refreshUi() {
     refreshSelectionStyles()
     refreshShowcaseVisibility()
-    refreshLivePreview()
+    schedulePreview()
+  }
+
+  private fun schedulePreview() {
+    if (previewScheduled) return
+    previewScheduled = true
+    previewBgView.postOnAnimation {
+      previewScheduled = false
+      if (!isDestroyed) refreshLivePreview()
+    }
   }
 
   private fun refreshSelectionStyles() {
     val dark = isDark()
-    val idleBg = Color.parseColor(if (dark) "#2E2E2E" else "#F2F2F2")
-    val idleText = Color.parseColor(if (dark) "#F2F2F2" else "#252525")
-    val accentColor = Color.parseColor(selectedAccent.colorHex)
-    val activeBg = if (dark && selectedAccent == WidgetAccent.GRAPHITE) {
-      Color.parseColor("#444444")
-    } else {
-      accentColor
-    }
+    val idleBg = getColor(R.color.widget_surface)
+    val idleText = getColor(R.color.widget_text)
+    val accentColor = Color.parseColor(currentConfig().accentHex)
+    val activeText = contrastText(accentColor)
+    val activeOutline = getColor(R.color.widget_text_secondary)
     val pillRadius = dp(12).toFloat()
 
     fun applyPill(btn: TextView, active: Boolean) {
-      val strokeColor = if (active && dark && selectedAccent == WidgetAccent.GRAPHITE) {
-        Color.parseColor("#8A8A8A")
-      } else {
-        Color.TRANSPARENT
-      }
+      btn.isSelected = active
       btn.background = pillDrawable(
-        color = if (active) activeBg else idleBg,
+        color = if (active) accentColor else idleBg,
         radiusPx = pillRadius,
-        strokeWidthPx = if (strokeColor != Color.TRANSPARENT) dp(1) else 0,
-        strokeColor = strokeColor
+        strokeWidthPx = if (active) dp(1) else 0,
+        strokeColor = activeOutline
       )
-      btn.setTextColor(if (active) Color.WHITE else idleText)
+      btn.setTextColor(if (active) activeText else idleText)
     }
 
     for ((theme, btn) in themeButtons) applyPill(btn, theme == selectedTheme)
-    for ((corner, btn) in cornerButtons) applyPill(btn, corner == selectedCorner)
-    for ((opacity, btn) in opacityButtons) applyPill(btn, opacity == selectedOpacity)
     for ((action, btn) in actionButtons) applyPill(btn, action == selectedAction)
     for ((mode, btn) in showcaseModeButtons) applyPill(btn, mode == selectedShowcaseMode)
     for ((interval, btn) in intervalButtons) applyPill(btn, interval == selectedInterval)
     for ((transition, btn) in transitionButtons) applyPill(btn, transition == selectedTransition)
+    for ((flag, btn) in slideshowButtons) applyPill(btn, flag == slideshowEnabled)
+    for ((btn, active) in viewChoiceButtons) applyPill(btn, active())
     for ((flag, btn) in headerButtons) applyPill(btn, flag == showHeader)
     for ((packId, btn) in packChipButtons) applyPill(btn, packId in selectedPackIds)
+    customColorButton.text = customAccentHex?.let { "Eigene Farbe · $it" } ?: "Eigene Farbe"
+    applyPill(customColorButton, colorEditor.visibility == View.VISIBLE)
 
-    val ringColor = if (dark) Color.WHITE else Color.parseColor("#1D1D1D")
+    val ringColor = getColor(R.color.widget_text)
     for ((accent, swatch) in accentButtons) {
-      val active = accent == selectedAccent
+      val active = customAccentHex == null && accent == selectedAccent
       val swatchFill = Color.parseColor(accent.colorHex)
+      swatch.isSelected = active
       swatch.background = GradientDrawable().apply {
-        shape = GradientDrawable.OVAL
+        cornerRadius = dp(12).toFloat()
         setColor(swatchFill)
         if (active) {
           setStroke(dp(3), ringColor)
         } else if (dark && accent == WidgetAccent.GRAPHITE) {
-          setStroke(dp(1), Color.parseColor("#666666"))
+          setStroke(dp(1), activeOutline)
         }
       }
       swatch.text = if (active) "✓" else ""
-      swatch.setTextColor(Color.WHITE)
+      swatch.setTextColor(contrastText(swatchFill))
     }
 
-    val tileIdleBg = Color.parseColor(if (dark) "#2B2B2B" else "#F4F4F4")
+    val tileIdleBg = getColor(R.color.widget_surface)
     val tileRadius = dp(14).toFloat()
-    val selectedBorderColor = Color.parseColor("#FF6117")
+    val selectedBorderColor = getColor(R.color.colorPrimary)
     for ((key, frame) in stickerTileFrames) {
       val active = key.first == selectedSinglePackId && key.second == selectedSingleFileName
       frame.background = pillDrawable(
@@ -836,38 +941,41 @@ class WidgetConfigActivity : Activity() {
     }
 
     saveButton.background = pillDrawable(
-      color = activeBg,
-      radiusPx = 999f,
-      strokeWidthPx = if (dark && selectedAccent == WidgetAccent.GRAPHITE) dp(1) else 0,
-      strokeColor = Color.parseColor("#8A8A8A")
+      color = accentColor,
+      radiusPx = dp(16).toFloat(),
+      strokeWidthPx = dp(1),
+      strokeColor = activeOutline
     )
+    saveButton.setTextColor(activeText)
   }
 
+  private fun contrastText(color: Int): Int = if (Color.luminance(color) > 0.179f) Color.BLACK else Color.WHITE
+
   private fun refreshShowcaseVisibility() {
-    if (!isShowcase) return
     packSectionCard?.visibility =
       if (selectedShowcaseMode == ShowcaseMode.PACKS) View.VISIBLE else View.GONE
     singleSectionCard?.visibility =
       if (selectedShowcaseMode == ShowcaseMode.SINGLE) View.VISIBLE else View.GONE
-    val slideshow = selectedShowcaseMode == ShowcaseMode.ALL || selectedShowcaseMode == ShowcaseMode.PACKS
-    intervalSectionCard?.visibility = if (slideshow) View.VISIBLE else View.GONE
-    transitionSectionCard?.visibility = if (slideshow) View.VISIBLE else View.GONE
+    val canPlay = isShowcase && selectedShowcaseMode != ShowcaseMode.SINGLE
+    slideshowSectionCard?.visibility = if (canPlay) View.VISIBLE else View.GONE
+    val plays = canPlay && slideshowEnabled
+    val usesInterval = plays || recentViews.size > 1 || RecentWidgetView.SLIDESHOW in recentViews || statsViews.size > 1
+    intervalSectionCard?.visibility = if (usesInterval) View.VISIBLE else View.GONE
+    transitionSectionCard?.visibility = if (plays) View.VISIBLE else View.GONE
   }
 
   private fun refreshLivePreview() {
     val cfg = currentConfig()
     val dark = isDark()
     val defaultAccent = defaultAccentSurface()
-    val magneticGlow = isCatch || (isQuickAction && selectedAction == WidgetAction.MAGNET)
 
     val cardBitmap = WidgetBackground.renderCard(
-      widthPx = dp(200),
-      heightPx = dp(130),
+      widthPx = dp(PREVIEW_WIDTH),
+      heightPx = dp(PREVIEW_HEIGHT),
       density = resources.displayMetrics.density,
       config = cfg,
       isNight = dark,
-      defaultAccentSurface = defaultAccent,
-      magneticGlow = magneticGlow
+      defaultAccentSurface = defaultAccent
     )
     previewBgView.setImageBitmap(cardBitmap)
 
@@ -889,31 +997,28 @@ class WidgetConfigActivity : Activity() {
         else -> null
       } ?: firstAvailableThumb
 
-      if (selectedThumb != null) {
-        previewIconView.visibility = View.GONE
-        previewStickerView.visibility = View.VISIBLE
-        previewStickerView.setImageBitmap(selectedThumb)
-        val size = dp(if (showHeader) 62 else 96)
-        previewStickerView.layoutParams = LinearLayout.LayoutParams(size, size).apply {
-          bottomMargin = if (showHeader) dp(4) else 0
-        }
+      previewIconView.visibility = View.GONE
+      previewStickerView.visibility = View.VISIBLE
+      if (selectedThumb == null) {
+        previewStickerView.setImageResource(R.drawable.widget_preview_sticker)
       } else {
-        previewStickerView.visibility = View.GONE
-        previewIconView.visibility = View.VISIBLE
-        previewIconView.setImageResource(R.drawable.ic_widget_packs)
-        previewIconView.setColorFilter(iconTint)
+        previewStickerView.setImageBitmap(selectedThumb)
+      }
+      val size = dp(if (showHeader) 62 else 96)
+      previewStickerView.layoutParams = LinearLayout.LayoutParams(size, size).apply {
+        bottomMargin = if (showHeader) dp(4) else 0
       }
 
       previewTextBox.visibility = if (showHeader) View.VISIBLE else View.GONE
       previewTitleView.text = when (selectedShowcaseMode) {
-        ShowcaseMode.ALL -> "Sticker-Showcase"
+        ShowcaseMode.ALL -> "Alle Sticker"
         ShowcaseMode.PACKS -> "Ausgewählte Packs"
-        ShowcaseMode.SINGLE -> "Lieblings-Sticker"
+        ShowcaseMode.SINGLE -> "Einzelner Sticker"
       }
-      previewSubtitleView.text = when (selectedShowcaseMode) {
-        ShowcaseMode.ALL -> "Alle Sticker · ${selectedInterval.label}"
-        ShowcaseMode.PACKS -> "${selectedPackIds.size} Packs · ${selectedInterval.label}"
-        ShowcaseMode.SINGLE -> "Fester Sticker"
+      previewSubtitleView.text = when {
+        selectedThumb == null -> "Beispiel"
+        selectedShowcaseMode == ShowcaseMode.SINGLE || !slideshowEnabled -> "Feste Ansicht"
+        else -> "Wechselt alle ${selectedInterval.label}"
       }
       return
     }
@@ -945,21 +1050,31 @@ class WidgetConfigActivity : Activity() {
         previewSubtitleView.text = "An · Schnellstart"
       }
       isStats -> {
-        previewIconView.setImageResource(R.drawable.ic_widget_packs)
-        previewIconView.setColorFilter(iconTint)
-        previewTitleView.text = "Statistik"
-        previewSubtitleView.text = "Packs & Aktivität"
+        val view = StatsWidgetView.entries.first { it in statsViews }
+        showPreviewArt(R.drawable.widget_preview_stats_chart, 94, 40)
+        previewTitleView.text = if (view == StatsWidgetView.OVERVIEW) "48 Sticker" else view.label
+        previewSubtitleView.text = "Beispieldaten"
       }
       else -> {
-        previewIconView.setImageResource(R.drawable.ic_widget_packs)
-        previewIconView.setColorFilter(iconTint)
-        previewTitleView.text = "Letzte Sticker"
-        previewSubtitleView.text = "Schnellzugriff"
+        val view = RecentWidgetView.entries.first { it in recentViews }
+        val grid = view == RecentWidgetView.GRID
+        val art = if (grid) R.drawable.widget_preview_recent_art else R.drawable.widget_preview_sticker
+        showPreviewArt(art, if (grid) 170 else 52, 52)
+        previewTitleView.text = "Zuletzt gemacht"
+        previewSubtitleView.text = view.label
       }
     }
   }
 
+  private fun showPreviewArt(drawable: Int, width: Int, height: Int) {
+    previewIconView.visibility = View.GONE
+    previewStickerView.visibility = View.VISIBLE
+    previewStickerView.setImageResource(drawable)
+    previewStickerView.layoutParams = LinearLayout.LayoutParams(dp(width), dp(height)).apply { bottomMargin = dp(4) }
+  }
+
   private fun saveAndFinish() {
+    if (colorEditor.visibility == View.VISIBLE && !colorEditor.validate()) return
     WidgetPrefs.save(this, widgetId, currentConfig())
     StickerWidgets.updateAll(this)
     val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)

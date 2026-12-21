@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shows a filled recent-stickers card when a launcher uses drawable previews. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:width="240dp" android:height="100dp" android:gravity="fill" android:drawable="@drawable/widget_bg"/>
+  <item android:width="216dp" android:height="52dp" android:gravity="center" android:drawable="@drawable/widget_preview_recent_art"/>
+</layer-list>

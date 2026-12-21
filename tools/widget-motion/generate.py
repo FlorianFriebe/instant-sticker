@@ -1,4 +1,4 @@
-"""Generates the looping widget animations (particle and fragment drawables, flipper animations,
+"""Generates the looping widget animations (particle drawables, flipper animations,
 shift layouts). Widgets can only animate with loops, so every effect here is an
 AnimatedVectorDrawable run as a ProgressBar's indeterminate drawable, a ViewFlipper animation,
 or a layout animation that plays when the launcher inflates a new layout.
@@ -13,6 +13,7 @@ import math
 import random
 import re
 from pathlib import Path
+from xml.etree import ElementTree
 
 RES = Path(__file__).resolve().parents[2] / "android" / "app" / "src" / "main" / "res"
 ORANGE = "#FF6117"
@@ -29,16 +30,6 @@ def circle(cx: float, cy: float, r: float) -> str:
     return (
         f"M{fmt(cx - r)},{fmt(cy)}a{fmt(r)},{fmt(r)} 0 1,0 {fmt(2 * r)},0"
         f"a{fmt(r)},{fmt(r)} 0 1,0 -{fmt(2 * r)},0"
-    )
-
-
-def rounded_square(cx: float, cy: float, s: float) -> str:
-    h = s / 2
-    c = s * 0.28
-    return (
-        f"M{fmt(cx - h + c)},{fmt(cy - h)}h{fmt(s - 2 * c)}q{fmt(c)},0 {fmt(c)},{fmt(c)}"
-        f"v{fmt(s - 2 * c)}q0,{fmt(c)} -{fmt(c)},{fmt(c)}h-{fmt(s - 2 * c)}"
-        f"q-{fmt(c)},0 -{fmt(c)},-{fmt(c)}v-{fmt(s - 2 * c)}q0,-{fmt(c)} {fmt(c)},-{fmt(c)}z"
     )
 
 
@@ -142,47 +133,133 @@ def particles_avd(name, comment, w, h, parts, color, extra_groups="", extra_targ
     write(f"drawable/{name}.xml", avd(comment, w, h, groups, targets, wdp, hdp))
 
 
-# Tilted brand magnet (same paths as ic_brand_magnet_tilted), poles facing right.
-MAGNET_PATHS = """          <path android:fillColor="#FFFFFF" android:fillAlpha="0.55"
-              android:pathData="M 209.60 370.82 L 257.68 322.74 L 299.75 364.81 C 304.44 369.49, 304.44 377.09, 299.75 381.78 L 272.88 408.65 C 265.86 415.68, 254.46 415.68, 247.43 408.65 L 209.60 370.82 Z"/>
-          <path android:fillColor="#FFFFFF" android:fillAlpha="0.55"
-              android:pathData="M 322.74 257.68 L 370.82 209.60 L 408.65 247.43 C 415.68 254.46, 415.68 265.86, 408.65 272.88 L 381.78 299.75 C 377.09 304.44, 369.49 304.44, 364.81 299.75 L 322.74 257.68 Z"/>
-          <path android:fillColor="#FFFFFF"
-              android:pathData="M 162.58 162.58 C 207.10 118.06, 279.28 118.06, 323.80 162.58 L 371.88 210.66 L 323.80 258.74 L 275.71 210.66 C 257.75 192.70, 228.62 192.70, 210.66 210.66 C 192.70 228.62, 192.70 257.75, 210.66 275.71 L 258.74 323.80 L 210.66 371.88 L 162.58 323.80 C 118.06 279.28, 118.06 207.10, 162.58 162.58 Z"/>
-"""
+ANDROID = "{http://schemas.android.com/apk/res/android}"
+MAGNET_CENTER = (47, 50)
+MAGNET_SCALE = 0.21
+MAGNET_ANGLE = -45
+MAGNET_TURN_ON_MS = 300
+MAGNET_TURN_OFF_MS = 240
+
+
+def magnet_face(running: bool, animated: bool) -> tuple[str, str]:
+    """Keep the Home widget's silhouette and pole dividers in sync with the brand vectors."""
+    cx, cy = MAGNET_CENTER
+    scale = MAGNET_SCALE
+    duration = MAGNET_TURN_ON_MS if running else MAGNET_TURN_OFF_MS
+    paths, targets = [], []
+    for filled, face in ((True, "filled"), (False, "outline")):
+        if not animated and filled != running:
+            continue
+        vector = ElementTree.parse(RES / f"drawable/ic_brand_magnet_{face}.xml").getroot()
+        for i, path in enumerate(vector.findall("path")):
+            attrs = {key.removeprefix(ANDROID): value for key, value in path.attrib.items()}
+            property_name = "fillAlpha" if "fillColor" in attrs else "strokeAlpha"
+            original_alpha = attrs.get(property_name, "1")
+            end_alpha = original_alpha if filled == running else "0"
+            name = f"{face}{i}"
+            attrs.update(name=name, **{property_name: end_alpha})
+            properties = " ".join(f'android:{key}="{value}"' for key, value in attrs.items())
+            paths.append(f"          <path {properties}/>\n")
+            if animated:
+                targets.append(
+                    f'  <target android:name="{name}">\n'
+                    '    <aapt:attr name="android:animation">\n'
+                    f'      <objectAnimator android:propertyName="{property_name}" android:valueType="floatType"'
+                    f' android:valueFrom="{"0" if filled == running else original_alpha}"'
+                    f' android:valueTo="{end_alpha}" android:duration="{duration - 40}"'
+                    ' android:interpolator="@android:interpolator/decelerate_quad"/>\n'
+                    '    </aapt:attr>\n  </target>\n'
+                )
+    angle = MAGNET_ANGLE if running else 0
+    group = (
+        f'      <group android:name="turn" android:pivotX="{cx}" android:pivotY="{cy}" android:rotation="{angle}">\n'
+        f'        <group android:translateX="{fmt(cx - 256 * scale)}" android:translateY="{fmt(cy - 256 * scale)}"'
+        f' android:scaleX="{scale}" android:scaleY="{scale}">\n'
+        f'{"".join(paths)}        </group>\n      </group>\n'
+    )
+    if animated:
+        settle = (
+            f'          <keyframe android:fraction="0.67" android:value="{MAGNET_ANGLE - 5}"'
+            ' android:interpolator="@android:interpolator/decelerate_quad"/>\n'
+        ) if running else ""
+        targets.append(
+            '  <target android:name="turn">\n    <aapt:attr name="android:animation">\n'
+            f'      <objectAnimator android:duration="{duration}" android:interpolator="@android:interpolator/linear">\n'
+            '        <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">\n'
+            f'          <keyframe android:fraction="0" android:value="{0 if running else MAGNET_ANGLE}"/>\n'
+            f'{settle}          <keyframe android:fraction="1" android:value="{angle}"'
+            ' android:interpolator="@android:interpolator/decelerate_quad"/>\n'
+            '        </propertyValuesHolder>\n      </objectAnimator>\n    </aapt:attr>\n  </target>\n'
+        )
+    return group, "".join(targets)
+
+
+def magnet_particle(i: int, rng: random.Random) -> tuple[str, str]:
+    """Launch at the actual top/bottom-right edge, then bend and accelerate into a pole."""
+    side = -1 if i % 2 == 0 else 1
+    cx, cy = MAGNET_CENTER
+    # The filled brand pole centers after the -45° turn, transformed into the widget viewport.
+    tx, ty = cx + 105 * MAGNET_SCALE, cy + side * 79 * MAGNET_SCALE
+    r = rng.uniform(0.7, 1.65)
+    offset = rng.uniform(4.0, 17.0)
+    drift = rng.uniform(-5.0, 5.0)
+    if i % 4 < 2:
+        sx, sy = 101.5, (0 if side < 0 else 100) - side * offset
+    else:
+        sx, sy = 101.5 - offset, -1.5 if side < 0 else 101.5
+    angle = math.degrees(math.atan2(ty - sy, tx - sx))
+    duration = 1430 + int(r * 230)
+    delay = 95 + (i // 2) * 145 + (38 if side > 0 else 0)
+    travel = f"M{fmt(sx)},{fmt(sy)} C{fmt(sx - 3)},{fmt(sy - side * 15)} {fmt(tx + 19 + drift)},{fmt(ty - side * 9)} {fmt(tx)},{fmt(ty)}"
+    streak = (
+        f'M{fmt(-r * 3.6)},0 Q{fmt(-r * 1.65)},{fmt(-r * 0.22)} {fmt(-r * 0.74)},{fmt(-r * 0.67)}'
+        f' A{fmt(r)},{fmt(r)} 0 1,1 {fmt(-r * 0.74)},{fmt(r * 0.67)}'
+        f' Q{fmt(-r * 1.65)},{fmt(r * 0.22)} {fmt(-r * 3.6)},0Z'
+    )
+    group = (
+        f'      <group android:name="pull{i}" android:translateX="{fmt(sx)}" android:translateY="{fmt(sy)}">\n'
+        f'        <group android:rotation="{fmt(angle)}">\n'
+        f'          <path android:name="spark{i}" android:fillColor="{WHITE}" android:fillAlpha="0"'
+        f' android:pathData="{streak}"/>\n'
+        '        </group>\n      </group>\n'
+    )
+    timing = f'android:duration="{duration}" android:startOffset="{delay}" android:repeatCount="infinite"'
+    target = (
+        f'  <target android:name="pull{i}">\n    <aapt:attr name="android:animation">\n'
+        f'      <objectAnimator android:propertyXName="translateX" android:propertyYName="translateY"'
+        f' android:pathData="{travel}" {timing} android:interpolator="@interpolator/widget_magnet_pull"/>\n'
+        '    </aapt:attr>\n  </target>\n'
+        f'  <target android:name="spark{i}">\n    <aapt:attr name="android:animation">\n'
+        f'      <objectAnimator {timing} android:interpolator="@android:interpolator/linear">\n'
+        '        <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">\n'
+        '          <keyframe android:fraction="0" android:value="0"/>\n'
+        '          <keyframe android:fraction="0.09" android:value="0.55"/>\n'
+        '          <keyframe android:fraction="0.42" android:value="0.87"/>\n'
+        '          <keyframe android:fraction="0.53" android:value="0"/>\n'
+        '          <keyframe android:fraction="1" android:value="0"/>\n'
+        '        </propertyValuesHolder>\n      </objectAnimator>\n    </aapt:attr>\n  </target>\n'
+    )
+    return group, target
 
 
 def big_magnet(rng: random.Random) -> None:
-    cx, cy, scale = 42.0, 50.0, 0.1
-    t = (cx - 256 * scale, cy - 256 * scale)
-    # Pole tips of the tilted magnet sit at x≈344, y≈176 / 336 in its 512 viewport.
-    poles = [(t[0] + 344 * scale, t[1] + 186 * scale), (t[0] + 344 * scale, t[1] + 326 * scale)]
-    magnet = (
-        f'      <group android:name="wobble" android:pivotX="{fmt(cx)}" android:pivotY="{fmt(cy)}">\n'
-        f'        <group android:translateX="{fmt(t[0])}" android:translateY="{fmt(t[1])}"'
-        f' android:scaleX="{scale}" android:scaleY="{scale}">\n'
-        '         <group android:pivotX="256" android:pivotY="256" android:rotation="-45">\n'
-        f"{MAGNET_PATHS}"
-        "         </group>\n        </group>\n      </group>\n"
-    )
-    wobble = (
-        '  <target android:name="wobble">\n    <aapt:attr name="android:animation">\n'
-        '      <objectAnimator android:duration="760" android:repeatCount="infinite">\n'
-        '        <propertyValuesHolder android:propertyName="rotation" android:valueType="floatType">\n'
-        '          <keyframe android:fraction="0" android:value="0"/>\n'
-        '          <keyframe android:fraction="0.18" android:value="-2.4"/>\n'
-        '          <keyframe android:fraction="0.42" android:value="2"/>\n'
-        '          <keyframe android:fraction="0.66" android:value="-1.4"/>\n'
-        '          <keyframe android:fraction="0.86" android:value="0.8"/>\n'
-        '          <keyframe android:fraction="1" android:value="0"/>\n'
-        "        </propertyValuesHolder>\n      </objectAnimator>\n    </aapt:attr>\n  </target>\n"
-    )
-    parts = stream(rng, 30, poles, -75, 75, (22, 46), (1.4, 2.8), (100, 100), 1700, 22, 650)
-    particles_avd(
-        "widget_magnet_big",
-        "Big Sticker-Magnet button while on: the tilted magnet trembles slightly and pulls particles in from the right.",
-        100, 100, parts, WHITE, magnet, wobble,
-    )
+    particles = [magnet_particle(i, rng) for i in range(20)]
+    for running, state in ((True, "on"), (False, "off")):
+        face, turn = magnet_face(running, animated=True)
+        groups, targets = ("".join(part[0] for part in particles), "".join(part[1] for part in particles)) if running else ("", "")
+        write(
+            f"drawable/widget_quick_magnet_{state}.xml",
+            avd(f"Quick magnet {state} transition, with particles originating at the right corners while on.", 100, 100, groups + face, targets + turn),
+        )
+        still, _ = magnet_face(running, animated=False)
+        write(
+            f"drawable/ic_widget_magnet_{state}.xml",
+            '<?xml version="1.0" encoding="utf-8"?>\n'
+            f'<!-- Static quick magnet for reduced motion. {GENERATED} -->\n'
+            '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="100dp"'
+            ' android:height="100dp" android:viewportWidth="100" android:viewportHeight="100">\n'
+            f'{still}</vector>\n',
+        )
 
 
 def main() -> None:
@@ -221,122 +298,44 @@ def main() -> None:
             w, 100, parts, WHITE, wdp=w * unit_dp, hdp=hdp,
         )
 
-    fragments(rng)
     animations()
     showcase_layouts()
     shift_layouts()
 
 
-# ---------------------------------------------------------------- showcase fragments
-
-BURST_TOTAL_MS = 20000  # longer than the slowest slideshow tempo, so the burst plays once per slide
-
-
-def fragment_avd(name: str, comment: str, rng: random.Random, start_ms: int, spread) -> None:
-    groups, targets = "", ""
-    f0 = start_ms / BURST_TOTAL_MS
-    for i in range(18):
-        sx, sy, dx, dy, rot = spread(i, rng)
-        size = 6 + 5 * rng.random()
-        dur = 380 + int(180 * rng.random())
-        f1 = (start_ms + dur) / BURST_TOTAL_MS
-        fm = f0 + 0.7 * (f1 - f0)
-        alpha = 0.75 + 0.25 * rng.random()
-        groups += (
-            f'      <group android:name="f{i}" android:pivotX="{fmt(sx)}" android:pivotY="{fmt(sy)}">\n'
-            f'        <path android:name="g{i}" android:fillColor="{ORANGE}" android:fillAlpha="0"\n'
-            f'            android:pathData="{rounded_square(sx, sy, size)}"/>\n'
-            "      </group>\n"
-        )
-
-        def track(prop, end, interp="@android:interpolator/decelerate_quad"):
-            return (
-                f'          <propertyValuesHolder android:propertyName="{prop}" android:valueType="floatType">\n'
-                f'            <keyframe android:fraction="0" android:value="{fmt(0 if prop != "scaleX" and prop != "scaleY" else 1)}"/>\n'
-                f'            <keyframe android:fraction="{f0:.5f}" android:value="{fmt(0 if prop != "scaleX" and prop != "scaleY" else 1)}"/>\n'
-                f'            <keyframe android:fraction="{f1:.5f}" android:value="{fmt(end)}" android:interpolator="{interp}"/>\n'
-                f'            <keyframe android:fraction="1" android:value="{fmt(end)}"/>\n'
-                "          </propertyValuesHolder>\n"
-            )
-
-        targets += (
-            f'  <target android:name="f{i}">\n    <aapt:attr name="android:animation">\n'
-            f'      <objectAnimator android:duration="{BURST_TOTAL_MS}">\n'
-            + track("translateX", dx)
-            + track("translateY", dy)
-            + track("rotation", rot)
-            + track("scaleX", 0.35)
-            + track("scaleY", 0.35)
-            + "      </objectAnimator>\n    </aapt:attr>\n  </target>\n"
-            f'  <target android:name="g{i}">\n    <aapt:attr name="android:animation">\n'
-            f'      <objectAnimator android:duration="{BURST_TOTAL_MS}">\n'
-            '        <propertyValuesHolder android:propertyName="fillAlpha" android:valueType="floatType">\n'
-            '          <keyframe android:fraction="0" android:value="0"/>\n'
-            f'          <keyframe android:fraction="{f0:.5f}" android:value="0"/>\n'
-            f'          <keyframe android:fraction="{f0 + 0.001:.5f}" android:value="{alpha:.2f}"/>\n'
-            f'          <keyframe android:fraction="{fm:.5f}" android:value="{alpha:.2f}"/>\n'
-            f'          <keyframe android:fraction="{f1:.5f}" android:value="0"/>\n'
-            '          <keyframe android:fraction="1" android:value="0"/>\n'
-            "        </propertyValuesHolder>\n      </objectAnimator>\n    </aapt:attr>\n  </target>\n"
-        )
-    write(f"drawable/{name}.xml", avd(comment, 100, 100, groups, targets))
-
-
-def fragments(rng: random.Random) -> None:
-    def magnet_spread(i, r):
-        sx = 30 + 40 * r.random()
-        sy = 25 + 50 * r.random()
-        return sx, sy, -(55 + 35 * r.random()) - (sx - 30) * 0.4, (r.random() - 0.5) * 40, -240 + 480 * r.random()
-
-    def stack_spread(i, r):
-        sx = 22 + 56 * r.random()
-        sy = 18 + 20 * r.random()
-        return sx, sy, (sx - 50) * 0.6 + (r.random() - 0.5) * 16, -(45 + 30 * r.random()), -260 + 520 * r.random()
-
-    fragment_avd(
-        "widget_frag_magnet",
-        "Showcase magnet change: fragments of the old sticker fly to the left, where it is sucked away.",
-        rng, 20, magnet_spread,
-    )
-    fragment_avd(
-        "widget_frag_stack",
-        "Showcase stack change: fragments burst upwards behind the card that flies away.",
-        rng, 20, stack_spread,
-    )
-
-
 # ---------------------------------------------------------------- flipper and shift animations
 
 ANIMS = {
-    # Magnet change: the old sticker is sucked to the left, the new one springs in from the right.
+    # Magnet change: the previous sticker tracks left, while the next travels in from the right.
     "widget_magnet_out": """<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/accelerate_quad" android:duration="420">
-  <translate android:fromXDelta="0%" android:toXDelta="-55%"/>
-  <scale android:fromXScale="1" android:toXScale="0.15" android:fromYScale="1" android:toYScale="0.15"
+    android:interpolator="@android:interpolator/accelerate_quad" android:duration="220">
+  <translate android:fromXDelta="0%" android:toXDelta="-24%"/>
+  <scale android:fromXScale="1" android:toXScale="0.82" android:fromYScale="1" android:toYScale="0.82"
       android:pivotX="0%" android:pivotY="50%"/>
   <alpha android:fromAlpha="1" android:toAlpha="0"/>
 </set>""",
     "widget_magnet_in": """<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/overshoot" android:duration="560" android:startOffset="120">
-  <translate android:fromXDelta="40%" android:toXDelta="0%"/>
-  <rotate android:fromDegrees="10" android:toDegrees="0" android:pivotX="50%" android:pivotY="50%"/>
-  <scale android:fromXScale="0.7" android:toXScale="1" android:fromYScale="0.7" android:toYScale="1"
+    android:interpolator="@interpolator/widget_slide_glide" android:duration="260">
+  <translate android:fromXDelta="22%" android:toXDelta="0%"/>
+  <rotate android:fromDegrees="3" android:toDegrees="0" android:pivotX="50%" android:pivotY="50%"/>
+  <scale android:fromXScale="0.92" android:toXScale="1" android:fromYScale="0.92" android:toYScale="1"
       android:pivotX="50%" android:pivotY="50%"/>
-  <alpha android:fromAlpha="0" android:toAlpha="1" android:duration="200"/>
+  <alpha android:fromAlpha="0" android:toAlpha="1"/>
 </set>""",
-    # Stack: the top card flies up and away, the next one rises from the pile.
+    # Stack: the top card lifts, while the next rises a short distance from the pile.
     "widget_stack_out": """<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/accelerate_cubic" android:duration="460">
-  <translate android:fromYDelta="0%" android:toYDelta="-90%"/>
-  <rotate android:fromDegrees="0" android:toDegrees="-18" android:pivotX="50%" android:pivotY="50%"/>
+    android:interpolator="@android:interpolator/accelerate_quad" android:duration="220">
+  <translate android:fromYDelta="0%" android:toYDelta="-22%"/>
+  <rotate android:fromDegrees="0" android:toDegrees="-7" android:pivotX="50%" android:pivotY="50%"/>
   <alpha android:fromAlpha="1" android:toAlpha="0"/>
 </set>""",
     "widget_stack_in": """<set xmlns:android="http://schemas.android.com/apk/res/android"
-    android:interpolator="@android:interpolator/overshoot" android:duration="520" android:startOffset="80">
-  <scale android:fromXScale="0.86" android:toXScale="1" android:fromYScale="0.86" android:toYScale="1"
+    android:interpolator="@interpolator/widget_slide_glide" android:duration="260">
+  <translate android:fromYDelta="7%" android:toYDelta="0%"/>
+  <scale android:fromXScale="0.92" android:toXScale="1" android:fromYScale="0.92" android:toYScale="1"
       android:pivotX="50%" android:pivotY="60%"/>
-  <rotate android:fromDegrees="6" android:toDegrees="0" android:pivotX="50%" android:pivotY="50%"/>
-  <alpha android:fromAlpha="0.4" android:toAlpha="1" android:duration="200"/>
+  <rotate android:fromDegrees="3" android:toDegrees="0" android:pivotX="50%" android:pivotY="50%"/>
+  <alpha android:fromAlpha="0" android:toAlpha="1"/>
 </set>""",
     # Statistics numbers roll up to the next value and settle with a small overshoot.
     "widget_roll_out": """<set xmlns:android="http://schemas.android.com/apk/res/android"
@@ -381,27 +380,6 @@ def animations() -> None:
 # ---------------------------------------------------------------- showcase layouts
 
 
-def slide(i: int, frag: str) -> str:
-    return f"""    <FrameLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-      <ImageView
-          android:id="@+id/widget_slide_{i}"
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:scaleType="fitCenter"
-          android:importantForAccessibility="no"/>
-      <ProgressBar
-          android:id="@+id/widget_slide_fx_{i}"
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:indeterminate="true"
-          android:indeterminateDrawable="@drawable/{frag}"
-          android:importantForAccessibility="no"/>
-    </FrameLayout>
-"""
-
-
 SHOWCASE = """<?xml version="1.0" encoding="utf-8"?>
 <!-- {comment}
      {generated} -->
@@ -426,8 +404,7 @@ SHOWCASE = """<?xml version="1.0" encoding="utf-8"?>
       android:flipInterval="4500"
       android:inAnimation="@anim/{anim}_in"
       android:outAnimation="@anim/{anim}_out"
-      android:padding="{padding}">
-{slides}  </ViewFlipper>
+      android:padding="{padding}"/>
 
   <TextView
       android:id="@+id/widget_showcase_badge"
@@ -490,17 +467,15 @@ def showcase_layouts() -> None:
     write(
         "layout/widget_showcase_slideshow.xml",
         SHOWCASE.format(
-            comment="Showcase slideshow (magnet change): the old sticker is sucked away to the left, fragments fly with it.",
+            comment="Showcase slideshow with a horizontal magnet transition and slides mounted by RemoteViews.",
             generated=GENERATED, decor="", anim="widget_magnet", padding="6dp",
-            slides="".join(slide(i, "widget_frag_magnet") for i in range(8)),
         ),
     )
     write(
         "layout/widget_showcase_stack.xml",
         SHOWCASE.format(
-            comment="Showcase slideshow (stack): the top card flies up and away, the next one rises from the pile.",
+            comment="Showcase stack with slides mounted by RemoteViews above the stacked cards.",
             generated=GENERATED, decor=STACK_DECOR, anim="widget_stack", padding="14dp",
-            slides="".join(slide(i, "widget_frag_stack") for i in range(8)),
         ),
     )
 

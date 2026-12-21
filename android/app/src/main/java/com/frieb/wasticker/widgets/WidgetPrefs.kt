@@ -1,6 +1,8 @@
 package com.frieb.wasticker.widgets
 
 import android.content.Context
+import java.io.Serializable
+import java.util.Locale
 
 /**
  * Per-widget customization (theme, accent color, corner radius, opacity, quick action, and
@@ -113,6 +115,17 @@ enum class ShowcaseTransition(val id: String, val label: String) {
   }
 }
 
+enum class RecentWidgetView(val id: String, val label: String) {
+  GRID("grid", "Raster"),
+  SLIDESHOW("slideshow", "Stickerkarussell")
+}
+
+enum class StatsWidgetView(val id: String, val label: String) {
+  OVERVIEW("overview", "Übersicht"),
+  ACTIVITY("activity", "7-Tage-Aktivität"),
+  PACKS("packs", "Pack-Füllstand")
+}
+
 data class Config(
   val theme: WidgetTheme = WidgetTheme.SYSTEM,
   val accent: WidgetAccent = WidgetAccent.ORANGE,
@@ -125,8 +138,26 @@ data class Config(
   val singleFileName: String? = null,
   val interval: SlideshowInterval = SlideshowInterval.NORMAL,
   val showHeader: Boolean = true,
-  val transition: ShowcaseTransition = ShowcaseTransition.MAGNET
-)
+  val transition: ShowcaseTransition = ShowcaseTransition.MAGNET,
+  val customAccentHex: String? = null,
+  val cornerRadiusDp: Int? = null,
+  val opacityPercent: Int? = null,
+  val recentViews: Set<RecentWidgetView> = setOf(RecentWidgetView.GRID),
+  val statsViews: Set<StatsWidgetView> = setOf(StatsWidgetView.OVERVIEW),
+  val slideshowEnabled: Boolean = true
+) : Serializable {
+  val accentHex: String get() = normalizeWidgetColor(customAccentHex) ?: accent.colorHex
+  val resolvedCornerDp: Float get() = cornerRadiusDp?.coerceIn(0, MAX_WIDGET_RADIUS_DP)?.toFloat() ?: corner.radiusDp
+  val resolvedOpacity: Float get() = opacityPercent?.coerceIn(0, 100)?.let { it / 100f } ?: opacity.alpha
+}
+
+const val MAX_WIDGET_RADIUS_DP = 48
+
+private val hexColor = Regex("[0-9a-fA-F]{6}")
+
+/** Accepts an RGB hex code with or without a leading hash. */
+fun normalizeWidgetColor(input: String?): String? = input?.trim()?.removePrefix("#")
+  ?.takeIf(hexColor::matches)?.uppercase(Locale.ROOT)?.let { "#$it" }
 
 object WidgetPrefs {
   private const val PREFS_NAME = "wa_widget_prefs"
@@ -154,9 +185,18 @@ object WidgetPrefs {
       singleFileName = prefs.getString(key(widgetId, "single_file"), null)?.takeIf { it.isNotBlank() },
       interval = SlideshowInterval.fromId(prefs.getString(key(widgetId, "interval"), null)),
       showHeader = prefs.getBoolean(key(widgetId, "show_header"), true),
-      transition = ShowcaseTransition.fromId(prefs.getString(key(widgetId, "transition"), null))
+      transition = ShowcaseTransition.fromId(prefs.getString(key(widgetId, "transition"), null)),
+      customAccentHex = normalizeWidgetColor(prefs.getString(key(widgetId, "accent_hex"), null)),
+      cornerRadiusDp = prefs.getInt(key(widgetId, "radius_dp"), -1).takeIf { it in 0..MAX_WIDGET_RADIUS_DP },
+      opacityPercent = prefs.getInt(key(widgetId, "opacity_percent"), -1).takeIf { it in 0..100 },
+      recentViews = readViews(RecentWidgetView.entries, prefs.getStringSet(key(widgetId, "recent_views"), null)) { it.id },
+      statsViews = readViews(StatsWidgetView.entries, prefs.getStringSet(key(widgetId, "stats_views"), null)) { it.id },
+      slideshowEnabled = prefs.getBoolean(key(widgetId, "slideshow_enabled"), true)
     )
   }
+
+  private fun <T> readViews(values: List<T>, ids: Set<String>?, id: (T) -> String): Set<T> =
+    values.filter { id(it) in ids.orEmpty() }.ifEmpty { listOf(values.first()) }.toSet()
 
   fun save(context: Context, widgetId: Int, config: Config) {
     val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
@@ -169,6 +209,12 @@ object WidgetPrefs {
     editor.putString(key(widgetId, "interval"), config.interval.id)
     editor.putBoolean(key(widgetId, "show_header"), config.showHeader)
     editor.putString(key(widgetId, "transition"), config.transition.id)
+    editor.putString(key(widgetId, "accent_hex"), normalizeWidgetColor(config.customAccentHex))
+    editor.putInt(key(widgetId, "radius_dp"), config.cornerRadiusDp?.coerceIn(0, MAX_WIDGET_RADIUS_DP) ?: -1)
+    editor.putInt(key(widgetId, "opacity_percent"), config.opacityPercent?.coerceIn(0, 100) ?: -1)
+    editor.putStringSet(key(widgetId, "recent_views"), config.recentViews.map { it.id }.toSet())
+    editor.putStringSet(key(widgetId, "stats_views"), config.statsViews.map { it.id }.toSet())
+    editor.putBoolean(key(widgetId, "slideshow_enabled"), config.slideshowEnabled)
     val cleanPacks = config.packIds.filter { it.isNotBlank() }.toSet()
     if (cleanPacks.isNotEmpty()) {
       editor.putStringSet(key(widgetId, "pack_ids"), cleanPacks)
@@ -219,6 +265,12 @@ object WidgetPrefs {
       "interval",
       "show_header",
       "transition",
+      "accent_hex",
+      "radius_dp",
+      "opacity_percent",
+      "recent_views",
+      "stats_views",
+      "slideshow_enabled",
       "recent_head",
       "recent_variant"
     )

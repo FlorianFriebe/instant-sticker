@@ -19,7 +19,7 @@
       android:layout_height="match_parent"
       android:padding="4dp"
       android:scaleType="fitCenter"
-      android:importantForAccessibility="no"/>
+      android:contentDescription="Sticker öffnen"/>
 
   <TextView
       android:id="@+id/widget_showcase_badge"

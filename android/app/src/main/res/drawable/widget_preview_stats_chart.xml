@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shows seven unequal daily activity bars for the statistics preview. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="38dp"
+    android:viewportWidth="112"
+    android:viewportHeight="38">
+  <path android:fillColor="@color/widget_surface"
+      android:pathData="M16,37H96V38H16Z"/>
+  <path android:strokeColor="@color/colorPrimary" android:strokeAlpha="0.58"
+      android:strokeWidth="8" android:strokeLineCap="round"
+      android:pathData="M8,25V33M24,17V33M40,28V33M56,21V33M88,25V33M104,17V33"/>
+  <path android:strokeColor="@color/colorPrimary"
+      android:strokeWidth="8" android:strokeLineCap="round" android:pathData="M72,7V33"/>
+</vector>

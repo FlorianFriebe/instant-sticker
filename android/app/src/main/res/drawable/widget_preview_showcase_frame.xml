@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adds the showcase surface, stack, and slide position behind the sample sticker. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="112dp"
+    android:height="112dp"
+    android:viewportWidth="112"
+    android:viewportHeight="112">
+  <path android:fillColor="@color/widget_bg"
+      android:pathData="M24,0H88Q112,0 112,24V88Q112,112 88,112H24Q0,112 0,88V24Q0,0 24,0Z"/>
+  <!-- The offset cards indicate that the sample comes from a set. -->
+  <path android:fillColor="@color/widget_surface"
+      android:pathData="M19,28L67,17Q75,15 77,23L89,73Q91,81 83,83L34,95Q26,97 24,89L13,39Q11,30 19,28Z"/>
+  <path android:fillColor="@color/widget_surface"
+      android:pathData="M51,19L93,29Q101,31 99,39L88,86Q86,94 78,92L35,82Q27,80 29,72L40,26Q42,17 51,19Z"/>
+  <path android:strokeColor="@color/colorPrimary" android:strokeWidth="3" android:strokeLineCap="round"
+      android:pathData="M47,102H54"/>
+  <path android:strokeColor="@color/widget_text_secondary" android:strokeAlpha="0.5"
+      android:strokeWidth="3" android:strokeLineCap="round" android:pathData="M59,102h0.2M65,102h0.2"/>
+</vector>

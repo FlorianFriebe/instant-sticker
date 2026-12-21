@@ -138,6 +138,36 @@
     </receiver>
 
     <receiver
+      android:name=".CreateStickerWidget"
+      android:exported="true"
+      android:label="@string/widget_create_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_create_info"/>
+    </receiver>
+
+    <receiver
+      android:name=".StickerPacksWidget"
+      android:exported="true"
+      android:label="@string/widget_packs_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_packs_info"/>
+    </receiver>
+
+    <receiver
+      android:name=".StickerMagnetWidget"
+      android:exported="true"
+      android:label="@string/widget_magnet_label">
+      <intent-filter>
+        <action android:name="android.appwidget.action.APPWIDGET_UPDATE"/>
+      </intent-filter>
+      <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_magnet_info"/>
+    </receiver>
+
+    <receiver
       android:name=".StickerShowcaseWidget"
       android:exported="true"
       android:label="@string/widget_showcase_label">

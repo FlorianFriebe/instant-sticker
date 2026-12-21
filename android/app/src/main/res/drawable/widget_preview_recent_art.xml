@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustrates the recent-sticker row with four original sample stickers. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="216dp"
+    android:height="52dp"
+    android:viewportWidth="216"
+    android:viewportHeight="52">
+  <path android:fillColor="@color/widget_surface"
+      android:pathData="M10,0H42Q52,0 52,10V42Q52,52 42,52H10Q0,52 0,42V10Q0,0 10,0ZM65,0H97Q107,0 107,10V42Q107,52 97,52H65Q55,52 55,42V10Q55,0 65,0ZM119,0H151Q161,0 161,10V42Q161,52 151,52H119Q109,52 109,42V10Q109,0 119,0ZM174,0H206Q216,0 216,10V42Q216,52 206,52H174Q164,52 164,42V10Q164,0 174,0Z"/>
+  <!-- Bolt -->
+  <path android:fillColor="#FFCF67" android:strokeColor="@color/widget_on_accent" android:strokeWidth="2.5"
+      android:strokeLineJoin="round" android:pathData="M28,8L14,28H26L23,44L39,23H27Z"/>
+  <!-- Smile -->
+  <path android:fillColor="#77D6B0" android:strokeColor="@color/widget_on_accent" android:strokeWidth="2.5"
+      android:pathData="M81,9A17,17 0,1 0,81 43A17,17 0,1 0,81 9Z"/>
+  <path android:strokeColor="#173B34" android:strokeWidth="2.2" android:strokeLineCap="round"
+      android:pathData="M75,22v1M87,22v1M75,30Q81,36 87,30"/>
+  <!-- Heart -->
+  <path android:fillColor="#F87693" android:strokeColor="@color/widget_on_accent" android:strokeWidth="2.5"
+      android:strokeLineJoin="round" android:pathData="M135,42Q130,38 121,29C112,18 126,10 135,20C144,10 158,18 149,29Q140,38 135,42Z"/>
+  <!-- Spark -->
+  <path android:fillColor="#AFA0F3" android:strokeColor="@color/widget_on_accent" android:strokeWidth="2.5"
+      android:strokeLineJoin="round" android:pathData="M190,7L196,20L208,26L196,32L190,45L184,32L172,26L184,20Z"/>
+</vector>

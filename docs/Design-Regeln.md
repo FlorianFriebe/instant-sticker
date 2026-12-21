@@ -53,7 +53,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Foto um 90° drehen | Bild rastet im neuen Winkel ein | `TurnTools` | `snap` |
 | Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | `dragStart` beim Erscheinen |
 | Sticker-Magnet an / aus (Pille oben) | Magnet dreht federnd um 45° (`Motion.magnetTurn`, einzige Feder mit Überschwingen) und rastet ein; die Schrift wird Buchstabe für Buchstabe in die Pole gezogen, „AN“ gleitet herein, Teilchen fliegen dauernd zu den Polen. Aus: zurückdrehen, Schrift wird losgelassen | `StickerFangToggle` (`useMagnetAttract`) | `toggleOn` + `snap` beim Einrasten / `toggleOff` |
-| Homescreen-Widgets | Nur Schleifen und Wechsel: Teilchen fliegen in die Zahl, in den Knopf oder (Magnet an) durch alle Knöpfe in den Magneten; Statistik-Zahlen rollen hoch; Slideshow als Magnet oder Stapel mit Bruchstücken; ein neuer Sticker schiebt das Raster einen Platz weiter. Werte und Bahnen stehen in `tools/widget-motion/generate.py`, nie von Hand in den erzeugten Dateien | `StickerWidgets`, `WidgetMotion` | keine |
+| Homescreen-Widgets | Magnet dreht beim Schalten. Im aktiven Zustand ziehen zwei Teilchenströme aus den rechten Ecken zu seinen Polen. Gewählte Ansichten wechseln weich, die Slideshow nutzt Magnet oder Stapel und neue Sticker rücken im Raster nach. Feste Ansichten bleiben sichtbar. Bei reduzierter Bewegung bleibt die erste gewählte Ansicht stehen. Werte und Bahnen stehen in `tools/widget-motion/generate.py` | `StickerWidgets`, `WidgetMotion` | keine |
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 

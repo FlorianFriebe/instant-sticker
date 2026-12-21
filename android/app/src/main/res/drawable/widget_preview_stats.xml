@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Shows the data card and a populated activity chart on drawable-only launchers. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:width="240dp" android:height="100dp" android:gravity="fill" android:drawable="@drawable/widget_bg"/>
+  <item android:width="70dp" android:height="52dp" android:start="16dp" android:gravity="start|center_vertical" android:drawable="@drawable/widget_preview_stats_total"/>
+  <item android:width="104dp" android:height="36dp" android:end="14dp" android:gravity="end|center_vertical" android:drawable="@drawable/widget_preview_stats_chart"/>
+</layer-list>

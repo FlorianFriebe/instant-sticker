@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Illustrates a transparent die-cut sample sticker for showcase previews. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="78dp"
+    android:height="88dp"
+    android:viewportWidth="78"
+    android:viewportHeight="88">
+  <group android:translateX="-17" android:translateY="-10">
+    <path android:fillColor="#FFCF67" android:strokeColor="@color/widget_on_accent" android:strokeWidth="4"
+        android:strokeLineJoin="round"
+        android:pathData="M56,15L63,26L76,22L77,36L90,42L84,55L90,66L77,72L76,85L62,82L56,94L49,82L36,85L34,72L22,66L28,54L22,42L35,36L36,22L49,26Z"/>
+    <path android:strokeColor="#453320" android:strokeWidth="3" android:strokeLineCap="round"
+        android:pathData="M46,48v2M66,48v2M47,61Q56,70 65,61"/>
+  </group>
+</vector>

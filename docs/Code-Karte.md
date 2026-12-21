@@ -597,7 +597,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerContentProvider.kt` – Official WhatsApp Custom Sticker ContentProvider implementation.
 - `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
 - `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
-- `StickerWidgets.kt` – Homescreen widget suite: freely resizable, stackable, themeable, reconfigurable widgets with custom corner radii, accent colors, opacity, brand Magnet vector…
+- `StickerWidgets.kt` – Updates placed home widgets from their settings, stored stickers and the magnet's current state.
 - `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native.
 - `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
 - `WidgetConfigActivity.kt` – Interactive native customization studio for all Instant-Sticker homescreen widgets.
@@ -774,8 +774,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/widgets/`
 
-- `WidgetBackground.kt` – Dynamic Canvas renderer for customizable widget cards (corner radius, theme, accent gradient, opacity, subtle border, and optional active magnetic field glow).
+- `WidgetBackground.kt` – Resolves widget colors and draws a flat, individually rounded card at the selected opacity.
 - `WidgetCharts.kt` – Anti-aliased Canvas/Bitmap chart renderers for Android RemoteViews homescreen widgets.
+- `WidgetColorEditor.kt` – Lets users enter a named or hexadecimal widget color, or mix one with three sliders.
 - `WidgetMotion.kt` – Pure decisions behind the widget animations: which numbers the statistics carousel rolls through, when the recent grid moves its stickers one place on, and w…
+- `WidgetPages.kt` – Mounts fixed content or rotates a set of distinct pages inside the launcher.
 - `WidgetPrefs.kt` – Per-widget customization (theme, accent color, corner radius, opacity, quick action, and slideshow/single-sticker showcase source and its transition) persist…
+- `WidgetSliderRow.kt` – Builds an accessible native slider with a live value for the widget settings.
 - `WidgetStats.kt` – Pure Kotlin statistics, showcase selection, and responsive size-class helpers for homescreen widgets.
+- `WidgetStatsPages.kt` – Builds separately configurable widget pages for collection, activity and pack capacity.

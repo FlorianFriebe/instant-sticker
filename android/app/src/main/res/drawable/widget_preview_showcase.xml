@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Previews the slideshow with one large sample sticker and its position indicator. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:width="112dp" android:height="112dp" android:gravity="fill" android:drawable="@drawable/widget_preview_showcase_frame"/>
+  <item android:width="78dp" android:height="88dp" android:gravity="center" android:drawable="@drawable/widget_preview_sticker"/>
+</layer-list>

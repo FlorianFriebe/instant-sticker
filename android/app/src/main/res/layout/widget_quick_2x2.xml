@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 Quick Action tile without text: one giant icon, particles fly in from every side (magnet: from the right). -->
+<!-- Larger single quick action tile with a scalable brand magnet. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -18,25 +18,7 @@
       android:layout_height="match_parent"
       android:padding="8dp">
 
-    <ProgressBar
-        android:id="@+id/widget_quick_pulse"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/widget_flow_center"
-        android:importantForAccessibility="no"
-        android:visibility="gone"/>
-
-    <ProgressBar
-        android:id="@+id/widget_quick_magnet"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_gravity="center"
-        android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/widget_magnet_big"
-        android:importantForAccessibility="no"
-        android:visibility="gone"/>
+    <include layout="@layout/widget_quick_magnet_art"/>
 
     <ImageView
         android:id="@+id/widget_quick_icon"

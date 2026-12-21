@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wide Quick Action deck (Neu, Packs, Magnet); while the magnet is on, particles cross every tile into it. -->
+<!-- Legacy wide quick action deck with three independently tappable actions. -->
 <FrameLayout android:clipChildren="false" android:clipToPadding="false" xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -80,19 +80,13 @@
         android:layout_marginStart="8dp"
         android:orientation="vertical"
         android:gravity="center"
-        android:padding="8dp"
+        android:padding="4dp"
         android:background="@drawable/widget_action_tile_bg">
-      <FrameLayout android:clipChildren="false" android:clipToPadding="false"
-          android:layout_width="44dp"
-          android:layout_height="44dp">
-        <ImageView
-            android:id="@+id/widget_quick_magnet_icon"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
-            android:layout_gravity="center"
-            android:src="@drawable/ic_brand_magnet_filled"
-            android:importantForAccessibility="no"/>
-      </FrameLayout>
+      <include
+          layout="@layout/widget_quick_magnet_art"
+          android:layout_width="match_parent"
+          android:layout_height="0dp"
+          android:layout_weight="1"/>
       <TextView
           android:layout_width="wrap_content"
           android:layout_height="wrap_content"
@@ -105,43 +99,4 @@
           android:singleLine="true"/>
     </LinearLayout>
   </LinearLayout>
-  <ProgressBar
-      android:id="@+id/widget_flow_strip"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:indeterminate="true"
-      android:indeterminateOnly="false"
-      android:indeterminateDrawable="@drawable/widget_flow_deck_strip"
-      android:importantForAccessibility="no"
-      android:visibility="gone"/>
-
-  <ProgressBar
-      android:id="@+id/widget_flow_medium"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:indeterminate="true"
-      android:indeterminateOnly="false"
-      android:indeterminateDrawable="@drawable/widget_flow_deck_medium"
-      android:importantForAccessibility="no"
-      android:visibility="gone"/>
-
-  <ProgressBar
-      android:id="@+id/widget_flow_wide"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:indeterminate="true"
-      android:indeterminateOnly="false"
-      android:indeterminateDrawable="@drawable/widget_flow_deck_wide"
-      android:importantForAccessibility="no"
-      android:visibility="gone"/>
-
-  <ProgressBar
-      android:id="@+id/widget_flow_large"
-      android:layout_width="match_parent"
-      android:layout_height="match_parent"
-      android:indeterminate="true"
-      android:indeterminateOnly="false"
-      android:indeterminateDrawable="@drawable/widget_flow_deck_large"
-      android:importantForAccessibility="no"
-      android:visibility="gone"/>
 </FrameLayout>

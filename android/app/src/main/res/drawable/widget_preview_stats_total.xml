@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Draws a sample total for widget pickers that only load static drawables. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="70dp"
+    android:height="52dp"
+    android:viewportWidth="70"
+    android:viewportHeight="52">
+  <path android:strokeColor="@color/widget_text" android:strokeWidth="4"
+      android:strokeLineCap="round" android:strokeLineJoin="round"
+      android:pathData="M25,8L10,25H30M25,15V36M50,22C38,22 38,8 50,8C62,8 62,22 50,22C36,22 36,36 50,36C64,36 64,22 50,22Z"/>
+  <path android:strokeColor="@color/widget_text_secondary" android:strokeWidth="3"
+      android:strokeLineCap="round" android:pathData="M11,47H56"/>
+</vector>

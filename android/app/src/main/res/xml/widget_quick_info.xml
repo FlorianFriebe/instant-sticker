@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Keeps existing configurable shortcuts while supported launchers offer the three direct actions. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="40dp"
     android:minHeight="40dp"
@@ -13,6 +14,6 @@
     android:initialLayout="@layout/widget_quick_2x2"
     android:previewLayout="@layout/widget_quick_2x2"
     android:configure="com.frieb.wasticker.WidgetConfigActivity"
-    android:widgetFeatures="reconfigurable|configuration_optional"
+    android:widgetFeatures="reconfigurable|configuration_optional|hide_from_picker"
     android:description="@string/widget_quick_description"
     android:widgetCategory="home_screen"/>

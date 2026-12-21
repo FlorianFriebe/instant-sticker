@@ -438,7 +438,7 @@ class WidgetStatsTest {
   }
 
   @Test
-  fun widgetBackgroundRenderCardCoversThemesCornersOpacityAndMagneticGlow() {
+  fun widgetBackgroundRenderCardCoversThemesCornersAndOpacity() {
     for (theme in WidgetTheme.entries) {
       val cfg = com.frieb.wasticker.widgets.Config(theme = theme, opacity = WidgetOpacity.SOLID)
       val bmp = WidgetBackground.renderCard(
@@ -470,20 +470,25 @@ class WidgetStatsTest {
     val clearBmp = WidgetBackground.renderCard(200, 120, 2f, clearCfg, isNight = true)
     assertFalse("CLEAR opacity (0%) must be fully transparent", hasNonTransparentPixel(clearBmp))
 
-    val glowCfg = com.frieb.wasticker.widgets.Config(
-      theme = WidgetTheme.DARK,
-      accent = WidgetAccent.EMERALD,
-      opacity = WidgetOpacity.HIGH
+    val customCfg = com.frieb.wasticker.widgets.Config(
+      theme = WidgetTheme.ACCENT,
+      customAccentHex = "#00B880",
+      cornerRadiusDp = 0,
+      opacityPercent = 40
     )
-    val glowBmp = WidgetBackground.renderCard(
+    val customBmp = WidgetBackground.renderCard(
       widthPx = 240,
       heightPx = 140,
       density = 2f,
-      config = glowCfg,
-      isNight = true,
-      magneticGlow = true
+      config = customCfg,
+      isNight = true
     )
-    assertTrue(hasNonTransparentPixel(glowBmp))
+    val center = customBmp.getPixel(120, 70)
+    assertEquals(102, Color.alpha(center))
+    assertEquals(0, Color.red(center))
+    assertTrue(Color.green(center) in 183..185)
+    assertTrue(Color.blue(center) in 127..129)
+    assertEquals(center, customBmp.getPixel(0, 0))
   }
 
   @Test

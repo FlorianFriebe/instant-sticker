@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launcher-owned magnet animation layers and a matching still image for reduced motion. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:importantForAccessibility="noHideDescendants">
+
+  <ProgressBar
+      android:id="@+id/widget_quick_magnet"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:padding="0dp"
+      android:indeterminate="true"
+      android:indeterminateOnly="true"
+      android:indeterminateDrawable="@drawable/widget_quick_magnet_on"
+      android:visibility="gone"/>
+
+  <ProgressBar
+      android:id="@+id/widget_quick_magnet_off"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:padding="0dp"
+      android:indeterminate="true"
+      android:indeterminateOnly="true"
+      android:indeterminateDrawable="@drawable/widget_quick_magnet_off"
+      android:visibility="gone"/>
+
+  <ImageView
+      android:id="@+id/widget_quick_magnet_static"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitCenter"
+      android:src="@drawable/ic_widget_magnet_off"
+      android:visibility="gone"/>
+</FrameLayout>

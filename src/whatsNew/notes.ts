@@ -1267,4 +1267,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Knöpfe ziehen Teilchen an, neue Sticker schieben die anderen weiter.',
     ],
   },
+  {
+    id: 180,
+    date: '2026-12-21',
+    items: [
+      'Widgets mit verständlichen Vorschauen und drei eigenen Schnellstarts.',
+      'Widget-Farben selbst wählen und Rundung sowie Deckkraft stufenlos ändern.',
+      'Statistik und Sticker-Ansichten bleiben fest oder wechseln nach Wunsch.',
+    ],
+  },
 ];
