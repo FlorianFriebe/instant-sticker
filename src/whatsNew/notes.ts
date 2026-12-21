@@ -1250,4 +1250,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Eigene Farben, Rundungen, Deckkraft und genauere Statistiken im Widget-Setup.',
     ],
   },
+  {
+    id: 178,
+    date: '2026-12-21',
+    items: [
+      'Beim Einschalten dreht sich der Sticker-Magnet und saugt die Schrift ein.',
+      'Solange er an ist, fliegen kleine Teilchen in den Magneten – auch im Widget.',
+    ],
+  },
 ];

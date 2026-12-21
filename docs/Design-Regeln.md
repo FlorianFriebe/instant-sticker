@@ -52,10 +52,11 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Kante im freien Zuschnitt | Griff folgt dem Finger, Bildkante zeigt sich gestrichelt und leuchtet beim Einrasten orange | `CropEdgeGuides` | `snap` beim Einrasten |
 | Foto um 90° drehen | Bild rastet im neuen Winkel ein | `TurnTools` | `snap` |
 | Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | `dragStart` beim Erscheinen |
+| Sticker-Magnet an / aus (Pille oben) | Magnet dreht federnd um 45° (`Motion.magnetTurn`, einzige Feder mit Überschwingen) und rastet ein; die Schrift wird Buchstabe für Buchstabe in die Pole gezogen, „AN“ gleitet herein, Teilchen fliegen dauernd zu den Polen. Aus: zurückdrehen, Schrift wird losgelassen | `StickerFangToggle` (`useMagnetAttract`) | `toggleOn` + `snap` beim Einrasten / `toggleOff` |
 | Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 
-- Übergänge schwingen nicht über. Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
+- Übergänge schwingen nicht über (Ausnahme: der Magnet der Sticker-Magnet-Pille). Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
   Beim Wischen übernimmt der Finger die sichtbare Position. Bei Abbruch bleibt der gewählte Tab das Ziel.
 - Bei „Animationen entfernen“ dunkeln Knöpfe beim Drücken nur ab und behalten ihre Größe.
 - Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).

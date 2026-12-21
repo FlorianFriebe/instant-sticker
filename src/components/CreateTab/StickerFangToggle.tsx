@@ -1,20 +1,16 @@
-import React, { useEffect } from 'react';
+/** Sticker-Magnet pill in the header: switches capture on and off with the „Einsaugen“ animation. */
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
-import Animated, {
-  cancelAnimation,
-  interpolateColor,
-  useAnimatedStyle,
-  useSharedValue,
-  withDelay,
-  withRepeat,
-  withSequence,
-  withTiming,
-} from 'react-native-reanimated';
-import { glide, haptic, IconSwap, PressableScale } from '../../motion';
+import Animated, { interpolateColor, useAnimatedStyle } from 'react-native-reanimated';
+
+import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { ContentLayout, Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
+import { Text } from '../ui/Text';
+import { MagnetParticles } from './MagnetParticles';
+import { MagnetSwallowText } from './MagnetSwallowText';
+import { useMagnetAttract } from './useMagnetAttract';
 
 interface StickerFangToggleProps {
   running: boolean;
@@ -23,59 +19,50 @@ interface StickerFangToggleProps {
 
 const HEIGHT = HeaderLayout.row;
 const BADGE = 44;
-/** The icon circle pops up from slightly smaller when switching on. */
-const BADGE_OFF_SCALE = 0.9;
+const ICON = 22;
+const TITLE = 'Sticker-Magnet';
+const STATE_OFF = 'AUS · tippen zum Starten';
+const STATE_ON = 'AN · tippen zum Stoppen';
+/** Turned magnet: its poles sit this far right of the icon centre (dp). */
+const POLE_OFFSET = 6;
+/** Pole position in the pill, and relative to the text block that starts after badge and gap. */
+const POLE_X = Space.sm + BADGE / 2 + POLE_OFFSET;
+const POLE_IN_TEXT = POLE_X - (Space.sm + BADGE + Space.sm);
+/** The furthest particle starts this far right of the poles. */
+const STREAM_REACH = 230;
+/** The new state text glides in from this far right. */
+const ARRIVE_SHIFT = Motion.contentShift / 2;
 
 /**
- * Large pill in the header that switches "Sticker-Magnet" on and off.
- * The whole pill is the switch: glass while off, solid white with orange content while on.
- * The fill springs between both states, with a toggle haptic on tap.
+ * Large pill in the header that switches "Sticker-Magnet" on and off (Variante A „Einsaugen“):
+ * switching on turns the magnet 45° so its poles face the text, it clicks into place, the text is
+ * pulled into the poles and a stream of particles keeps flowing in while it runs. Switching off
+ * turns it back and releases the old text. Glass while off, solid white with orange content while on.
  */
 export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, onToggle }) => {
   const { colors } = useTheme();
-  const fg = running ? colors.accent : colors.headerText;
-  const on = useSharedValue(running ? 1 : 0);
-  useEffect(() => {
-    on.set(glide(running ? 1 : 0));
-  }, [running, on]);
+  const m = useMagnetAttract(running, STATE_OFF.length);
 
-  // L1: while Sticker-Magnet listens, a calm radar wave leaves the icon every few seconds.
-  const wave = useSharedValue(0);
-  useEffect(() => {
-    if (!running) {
-      cancelAnimation(wave);
-      wave.set(0);
-      return;
-    }
-    wave.set(
-      withRepeat(
-        withSequence(
-          withTiming(0, { duration: 0 }),
-          withTiming(1, { duration: Motion.radarWaveMs }),
-          withDelay(Motion.radarPauseMs, withTiming(0, { duration: 0 }))
-        ),
-        -1
-      )
-    );
-    return () => cancelAnimation(wave);
-  }, [running, wave]);
-  const waveStyle = useAnimatedStyle(() => ({
-    opacity: wave.get() === 0 ? 0 : 0.6 * (1 - wave.get()),
-    transform: [{ scale: 1 + (Motion.radarWaveScale - 1) * wave.get() }],
-  }));
   const pillStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccent, colors.headerButton]),
-    borderColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccentBorder, colors.headerButton]),
+    backgroundColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccent, colors.headerButton]),
+    borderColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccentBorder, colors.headerButton]),
   }));
   const badgeStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(on.get(), [0, 1], ['transparent', colors.accent]),
-    borderColor: interpolateColor(on.get(), [0, 1], [colors.glassOnAccentBorder, colors.accent]),
-    transform: [{ scale: BADGE_OFF_SCALE + (1 - BADGE_OFF_SCALE) * on.get() }],
+    backgroundColor: interpolateColor(m.on.get(), [0, 1], ['transparent', colors.accent]),
+    borderColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccentBorder, colors.accent]),
+    transform: [{ scaleX: m.click.get() }, { scaleY: 1 - (1 - m.click.get()) / 2 }],
   }));
+  const iconStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${m.turn.get()}deg` }] }));
+  const arriveStyle = useAnimatedStyle(() => ({
+    opacity: m.shown.get(),
+    transform: [{ translateX: (1 - m.shown.get()) * ARRIVE_SHIFT }],
+  }));
+
   return (
     <PressableScale
       onPress={() => {
         haptic(running ? 'toggleOff' : 'toggleOn');
+        if (!running) setTimeout(() => haptic('snap'), Motion.magnetClickMs);
         onToggle();
       }}
       accessibilityRole="switch"
@@ -83,40 +70,47 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
       accessibilityLabel="Sticker-Magnet"
       style={[styles.pill, pillStyle]}
     >
-      <View>
-        <Animated.View pointerEvents="none" style={[styles.wave, { borderColor: colors.accent }, waveStyle]} />
-        <Animated.View style={[styles.badge, badgeStyle]}>
-          {/* U3: the icon turns away and the new state turns in. */}
-          <IconSwap iconKey={running ? 'on' : 'off'} effect="spin">
-            <StickerFangIcon
-              size={22}
-              color={running ? colors.accentOn : colors.headerText}
-              variant={running ? 'filled' : 'outline'}
-            />
-          </IconSwap>
+      <MagnetParticles
+        loop={m.loop}
+        visible={m.stream}
+        x={POLE_X}
+        y={HEIGHT / 2}
+        reach={STREAM_REACH}
+        color={colors.accent}
+      />
+      <Animated.View style={[styles.badge, badgeStyle]}>
+        <Animated.View style={iconStyle}>
+          <StickerFangIcon
+            size={ICON}
+            color={running ? colors.accentOn : colors.headerText}
+            variant={running ? 'filled' : 'outline'}
+          />
         </Animated.View>
-      </View>
+      </Animated.View>
 
       <View style={styles.texts}>
-        <Text style={[styles.title, { color: fg }]} numberOfLines={1}>
-          Sticker-Magnet
-        </Text>
-        <Text style={[styles.state, { color: fg }]} numberOfLines={1}>
-          {running ? 'AN · tippen zum Stoppen' : 'AUS · tippen zum Starten'}
-        </Text>
+        <MagnetSwallowText
+          pull={m.pull}
+          poleX={POLE_IN_TEXT}
+          lines={[
+            { text: TITLE, style: [styles.title, { color: colors.headerText }] },
+            { text: STATE_OFF, style: [styles.state, { color: colors.headerText }] },
+          ]}
+        />
+        <Animated.View style={[styles.arrive, arriveStyle]} pointerEvents="none">
+          <Text style={[styles.title, { color: colors.accent }]} numberOfLines={1}>
+            {TITLE}
+          </Text>
+          <Text style={[styles.state, { color: colors.accent }]} numberOfLines={1}>
+            {STATE_ON}
+          </Text>
+        </Animated.View>
       </View>
     </PressableScale>
   );
 };
 
 const styles = StyleSheet.create({
-  wave: {
-    position: 'absolute',
-    width: BADGE,
-    height: BADGE,
-    borderRadius: Radii.pill,
-    borderWidth: 2,
-  },
   pill: {
     overflow: 'hidden',
     flex: 1,
@@ -138,7 +132,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  texts: { flex: 1 },
+  texts: { flex: 1, justifyContent: 'center' },
+  arrive: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
   state: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, opacity: 0.85 },
 });

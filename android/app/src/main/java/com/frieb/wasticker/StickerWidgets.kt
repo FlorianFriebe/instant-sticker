@@ -30,7 +30,7 @@ import java.util.concurrent.Executors
  * Homescreen widget suite: freely resizable, stackable, themeable, reconfigurable widgets with
  * custom corner radii, accent colors, opacity, brand Magnet vectors, and Canvas charts:
  * - [RecentStickersWidget]: 2×2 animated carousel, 4×1 strip, 4×2 classic, 4×3+ 8-grid.
- * - [StickerCatchWidget]: 1×1 bold magnet button, 2×1 bar, 2×2 hero with pulse ring, 4×2 deck.
+ * - [StickerCatchWidget]: 1×1 bold magnet button, 2×1 bar, 2×2 hero with particles pulled into the poles, 4×2 deck.
  * - [StickerStatsWidget]: bold donut ring, streak badge, 7-day bars, split bar, top-3 pack bars.
  * - [QuickActionWidget]: full-bleed customizable action button (1×1 / 2×2 / 4×2 command deck).
  * - [StickerShowcaseWidget]: slideshow (all stickers or chosen packs) or full-bleed single sticker.
@@ -336,7 +336,7 @@ object StickerWidgets {
     views.setViewVisibility(R.id.widget_catch_pulse, if (running) View.VISIBLE else View.GONE)
     views.setImageViewResource(
       R.id.widget_catch_icon,
-      if (running) R.drawable.ic_brand_magnet_filled else R.drawable.ic_brand_magnet_outline
+      if (running) R.drawable.ic_brand_magnet_tilted else R.drawable.ic_brand_magnet_outline
     )
 
     if (layout == R.layout.widget_catch_1x1) {
@@ -466,7 +466,7 @@ object StickerWidgets {
     val iconRes = when (cfg.action) {
       WidgetAction.CREATE -> R.drawable.ic_widget_plus
       WidgetAction.PACKS -> R.drawable.ic_widget_packs
-      WidgetAction.MAGNET -> if (running) R.drawable.ic_brand_magnet_filled else R.drawable.ic_brand_magnet_outline
+      WidgetAction.MAGNET -> if (running) R.drawable.ic_brand_magnet_tilted else R.drawable.ic_brand_magnet_outline
     }
     views.setImageViewResource(R.id.widget_quick_icon, iconRes)
 

@@ -80,12 +80,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GallerySelectionBar.tsx` – Content of the floating bottom bar while gallery media is picked: ×, count, main action and "⋯".
 - `GalleryTile.tsx` – One rounded square in the gallery grid: steady placeholder underneath, native crossfade when decoded.
 - `GalleryZoomLayer.tsx`
+- `MagnetParticles.tsx` – Stream of small dots that the running Sticker-Magnet pulls into its poles, so you can see from which side it attracts.
+- `MagnetSwallowText.tsx` – Text of the Sticker-Magnet pill that the magnet swallows: every letter is its own view and flies, nearest first, into the poles while `pull` runs (and back o…
 - `MainHeader.tsx` – Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings.
 - `NativeGalleryGrid.tsx` – Native Android gallery grid with persisted column count, RAM thumbnails, focal zoom and drag-select.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
 - `OrderThumb.tsx` – One numbered photo in the animation order strip: long press lifts it, drag sideways moves it, × removes it.
-- `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off.
+- `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off (Variante A „Einsaugen“): switching on turns the magnet 45° so its poles face the text, it…
 - `animationOrder.ts` – Pure id operations for the order of a photo animation: move, remove, drop target and the reorder actions.
 - `galleryColumnsStore.ts` – In-memory cache of persisted gallery column counts so cold start and remounts use the saved grid immediately.
 - `galleryDates.ts` – "Zeitraum" of the gallery: date chips, quick ranges and month choices with their date bounds.
@@ -94,6 +96,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `gallerySelection.ts` – Gallery multi-select: tap order is kept, the first one opens in the editor.
 - `galleryThumbs.ts` – Which gallery thumbnails to load next for the visible part of the grid, and which source a tile shows.
 - `index.tsx` – Memoised: App passes stable callbacks, so the tab redraws only when its own data changes.
+- `magnetAttractMath.ts` – Pure math of the Sticker-Magnet pill animation: how far each letter is pulled into the poles and where each particle of the endless stream is.
 - `mediaLabel.ts` – What TalkBack reads for a gallery or inbox tile, e.g.
 - `selectionBarLogic.ts` – Pure texts and modes of the gallery selection bar, plus the typed contract between CreateTab and the bottom nav.
 - `useAnimationOrder.ts` – State of the "Animation erstellen" order sheet: open/close, reorder and remove on the selection, confirm.
@@ -102,6 +105,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useGalleryThumbs.ts` – Small tiles for the gallery grid: Android's own thumbnails, cached as files by the native side.
 - `useGalleryZoom.ts` – Gallery columns, changed with two fingers like in the system galleries: every photo glides from its place in the current grid to its place in the next, follo…
 - `useLiveScroll.ts` – Scroll offset of the gallery list, read on the UI thread straight from the native scroll view.
+- `useMagnetAttract.ts` – `longestLine` = letters of the longest swallowed line, so the pull timeline fits every letter.
 - `useMonthBar.ts` – State of the month bar on the gallery's right edge: scroll position, list and content height.
 - `useSelectionBarReport.ts` – Pushes the selection to `report` whenever its kinds or busy flag change.
 - `useSlideshow.ts` – "Als Animation" in the gallery selection: photos in tap order become one animated sticker in the editor.
