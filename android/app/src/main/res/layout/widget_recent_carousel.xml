@@ -1,100 +1,113 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 Recent Stickers carousel widget using ViewFlipper for smooth auto-cycling thumbnails. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 2x2 Recent Stickers carousel widget with full-bleed ViewFlipper thumbnails. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="12dp"
-    android:background="@drawable/widget_bg">
+    android:layout_height="match_parent">
+
+  <ImageView
+      android:id="@+id/widget_bg_image"
+      android:layout_width="match_parent"
+      android:layout_height="match_parent"
+      android:scaleType="fitXY"
+      android:src="@drawable/widget_bg"
+      android:importantForAccessibility="no"/>
 
   <LinearLayout
       android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:orientation="horizontal"
-      android:gravity="center_vertical">
-    <TextView
-        android:id="@+id/widget_recent_title"
-        android:layout_width="0dp"
+      android:layout_height="match_parent"
+      android:orientation="vertical"
+      android:padding="10dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+      <TextView
+          android:id="@+id/widget_recent_title"
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:text="@string/widget_recent_label"
+          android:textColor="@color/widget_text"
+          android:textSize="16sp"
+          android:textStyle="bold"
+          android:fontFamily="sans-serif-medium"
+          android:singleLine="true"
+          android:ellipsize="end"/>
+      <ImageView
+          android:id="@+id/widget_new"
+          android:layout_width="34dp"
+          android:layout_height="34dp"
+          android:layout_marginStart="6dp"
+          android:padding="7dp"
+          android:src="@drawable/ic_widget_plus"
+          android:background="@drawable/widget_pill_accent"
+          android:contentDescription="Neuer Sticker"/>
+    </LinearLayout>
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
         android:layout_weight="1"
-        android:text="@string/widget_recent_label"
-        android:textColor="@color/widget_text"
-        android:textSize="13sp"
-        android:fontFamily="sans-serif-medium"
-        android:singleLine="true"
-        android:ellipsize="end"/>
-    <ImageView
-        android:id="@+id/widget_new"
-        android:layout_width="28dp"
-        android:layout_height="28dp"
-        android:layout_marginStart="6dp"
-        android:padding="5dp"
-        android:src="@drawable/ic_widget_plus"
-        android:background="@drawable/widget_pill_accent"
-        android:contentDescription="Neuer Sticker"/>
+        android:layout_marginTop="6dp">
+      <ViewFlipper
+          android:id="@+id/widget_flipper"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:autoStart="true"
+          android:flipInterval="3500"
+          android:inAnimation="@anim/widget_flip_in"
+          android:outAnimation="@anim/widget_flip_out">
+        <ImageView
+            android:id="@+id/widget_thumb_0"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/widget_thumb"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no"/>
+        <ImageView
+            android:id="@+id/widget_thumb_1"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/widget_thumb"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no"/>
+        <ImageView
+            android:id="@+id/widget_thumb_2"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/widget_thumb"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no"/>
+        <ImageView
+            android:id="@+id/widget_thumb_3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:padding="2dp"
+            android:scaleType="fitCenter"
+            android:background="@drawable/widget_thumb"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no"/>
+      </ViewFlipper>
+
+      <TextView
+          android:id="@+id/widget_empty"
+          android:layout_width="match_parent"
+          android:layout_height="match_parent"
+          android:gravity="center"
+          android:visibility="gone"
+          android:background="@drawable/widget_thumb"
+          android:text="Noch keine Sticker"
+          android:textColor="@color/widget_text_secondary"
+          android:textSize="12sp"/>
+    </FrameLayout>
   </LinearLayout>
-
-  <FrameLayout
-      android:layout_width="match_parent"
-      android:layout_height="0dp"
-      android:layout_weight="1"
-      android:layout_marginTop="8dp">
-    <ViewFlipper
-        android:id="@+id/widget_flipper"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:autoStart="true"
-        android:flipInterval="3500"
-        android:inAnimation="@anim/widget_flip_in"
-        android:outAnimation="@anim/widget_flip_out">
-      <ImageView
-          android:id="@+id/widget_thumb_0"
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:padding="6dp"
-          android:scaleType="fitCenter"
-          android:background="@drawable/widget_thumb"
-          android:clipToOutline="true"
-          android:importantForAccessibility="no"/>
-      <ImageView
-          android:id="@+id/widget_thumb_1"
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:padding="6dp"
-          android:scaleType="fitCenter"
-          android:background="@drawable/widget_thumb"
-          android:clipToOutline="true"
-          android:importantForAccessibility="no"/>
-      <ImageView
-          android:id="@+id/widget_thumb_2"
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:padding="6dp"
-          android:scaleType="fitCenter"
-          android:background="@drawable/widget_thumb"
-          android:clipToOutline="true"
-          android:importantForAccessibility="no"/>
-      <ImageView
-          android:id="@+id/widget_thumb_3"
-          android:layout_width="match_parent"
-          android:layout_height="match_parent"
-          android:padding="6dp"
-          android:scaleType="fitCenter"
-          android:background="@drawable/widget_thumb"
-          android:clipToOutline="true"
-          android:importantForAccessibility="no"/>
-    </ViewFlipper>
-
-    <TextView
-        android:id="@+id/widget_empty"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="center"
-        android:visibility="gone"
-        android:background="@drawable/widget_thumb"
-        android:text="Noch keine Sticker"
-        android:textColor="@color/widget_text_secondary"
-        android:textSize="12sp"/>
-  </FrameLayout>
-</LinearLayout>
+</FrameLayout>

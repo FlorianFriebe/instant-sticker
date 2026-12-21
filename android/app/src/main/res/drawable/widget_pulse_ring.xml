@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Smooth indeterminate rotating pulse ring for active widget states. -->
+<!-- Bold rotating magnetic sweep ring for active widget states. -->
 <rotate xmlns:android="http://schemas.android.com/apk/res/android"
     android:fromDegrees="0"
     android:toDegrees="360"
@@ -14,7 +14,7 @@
         android:type="sweep"
         android:useLevel="false"
         android:startColor="#00FFFFFF"
-        android:centerColor="#80FFFFFF"
-        android:endColor="#FFFFFFFF"/>
+        android:centerColor="#59FFFFFF"
+        android:endColor="#E6FFFFFF"/>
   </shape>
 </rotate>

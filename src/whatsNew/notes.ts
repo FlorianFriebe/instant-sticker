@@ -1241,4 +1241,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Zähler, Auswahl-Häkchen, Schalter und Sync-Knöpfe reagieren flüssig.',
     ],
   },
+  {
+    id: 177,
+    date: '2026-12-21',
+    items: [
+      'Neues Slideshow-Widget für alle Sticker, bestimmte Packs oder Einzelsticker.',
+      'Widgets sind größer, vollflächig, stapelbar und mit Magnet-Symbolen gestaltet.',
+      'Eigene Farben, Rundungen, Deckkraft und genauere Statistiken im Widget-Setup.',
+    ],
+  },
 ];

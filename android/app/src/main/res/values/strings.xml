@@ -8,6 +8,8 @@
   <string name="widget_stats_description">Füllstand, 7-Tage-Aktivität und Pack-Übersicht – frei skalierbar</string>
   <string name="widget_quick_label">Schnellstart-Button</string>
   <string name="widget_quick_description">Großer anpassbarer Button für neue Sticker, Packs oder Sticker-Magnet</string>
+  <string name="widget_showcase_label">Sticker-Slideshow</string>
+  <string name="widget_showcase_description">Slideshow aus allen Stickern, bestimmten Packs oder einzelner Sticker als Rahmen</string>
   <string name="widget_config_title">Widget anpassen</string>
   <string name="shortcut_catch_on">Sticker-Magnet an</string>
   <string name="shortcut_catch_off">Sticker-Magnet aus</string>

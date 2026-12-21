@@ -2,17 +2,70 @@ package com.frieb.wasticker.widgets
 
 import android.content.Context
 
-/** Per-widget configuration (theme, primary action, optional pinned pack) stored in SharedPreferences. */
+/**
+ * Per-widget customization (theme, accent color, corner radius, opacity, quick action, and
+ * slideshow/single-sticker showcase source) persisted in SharedPreferences.
+ */
 enum class WidgetTheme(val id: String, val label: String) {
   SYSTEM("system", "System"),
-  ORANGE("orange", "Orange"),
+  ACCENT("accent", "Farbig"),
   DARK("dark", "Dunkel"),
   LIGHT("light", "Hell"),
-  GLASS("glass", "Glas");
+  GLASS("glass", "Glas"),
+  TRANSPARENT("transparent", "Rahmenlos");
 
   companion object {
-    fun fromId(id: String?): WidgetTheme =
-      entries.firstOrNull { it.id == id } ?: SYSTEM
+    fun fromId(id: String?): WidgetTheme = when (id) {
+      "orange" -> ACCENT
+      else -> entries.firstOrNull { it.id == id } ?: SYSTEM
+    }
+  }
+}
+
+enum class WidgetAccent(
+  val id: String,
+  val label: String,
+  val colorHex: String,
+  val darkHex: String,
+  val lightHex: String
+) {
+  ORANGE("orange", "Orange", "#FF6117", "#D93E04", "#FF9A68"),
+  CORAL("coral", "Koralle", "#FF3B5C", "#C81D3E", "#FF8599"),
+  GOLD("gold", "Gold", "#F59E0B", "#C26D03", "#FCD34D"),
+  EMERALD("emerald", "Smaragd", "#10B981", "#047857", "#6EE7B7"),
+  OCEAN("ocean", "Ozean", "#2563EB", "#1D4ED8", "#93C5FD"),
+  VIOLET("violet", "Violett", "#8B5CF6", "#6D28D9", "#C4B5FD"),
+  PINK("pink", "Pink", "#EC4899", "#BE185D", "#F9A8D4"),
+  GRAPHITE("graphite", "Graphit", "#262626", "#111111", "#737373");
+
+  companion object {
+    fun fromId(id: String?): WidgetAccent =
+      entries.firstOrNull { it.id == id } ?: ORANGE
+  }
+}
+
+enum class WidgetCorner(val id: String, val label: String, val radiusDp: Float) {
+  SHARP("sharp", "Eckig", 8f),
+  SOFT("soft", "Weich", 16f),
+  ROUND("round", "Rund", 26f),
+  PILL("pill", "Vollrund", 38f);
+
+  companion object {
+    fun fromId(id: String?): WidgetCorner =
+      entries.firstOrNull { it.id == id } ?: ROUND
+  }
+}
+
+enum class WidgetOpacity(val id: String, val label: String, val alpha: Float) {
+  SOLID("solid", "100%", 1f),
+  HIGH("high", "85%", 0.85f),
+  MEDIUM("medium", "65%", 0.65f),
+  LOW("low", "35%", 0.35f),
+  CLEAR("clear", "0%", 0f);
+
+  companion object {
+    fun fromId(id: String?): WidgetOpacity =
+      entries.firstOrNull { it.id == id } ?: SOLID
   }
 }
 
@@ -27,45 +80,118 @@ enum class WidgetAction(val id: String, val label: String) {
   }
 }
 
+enum class ShowcaseMode(val id: String, val label: String) {
+  ALL("all", "Alle Sticker"),
+  PACKS("packs", "Bestimmte Packs"),
+  SINGLE("single", "Einzelner Sticker");
+
+  companion object {
+    fun fromId(id: String?): ShowcaseMode =
+      entries.firstOrNull { it.id == id } ?: ALL
+  }
+}
+
+enum class SlideshowInterval(val id: String, val label: String, val millis: Int) {
+  FAST("fast", "2,5s", 2500),
+  NORMAL("normal", "4,5s", 4500),
+  CALM("calm", "8s", 8000),
+  SLOW("slow", "15s", 15000);
+
+  companion object {
+    fun fromId(id: String?): SlideshowInterval =
+      entries.firstOrNull { it.id == id } ?: NORMAL
+  }
+}
+
 data class Config(
   val theme: WidgetTheme = WidgetTheme.SYSTEM,
+  val accent: WidgetAccent = WidgetAccent.ORANGE,
+  val corner: WidgetCorner = WidgetCorner.ROUND,
+  val opacity: WidgetOpacity = WidgetOpacity.SOLID,
   val action: WidgetAction = WidgetAction.CREATE,
-  val packId: String? = null
+  val showcaseMode: ShowcaseMode = ShowcaseMode.ALL,
+  val packIds: Set<String> = emptySet(),
+  val singlePackId: String? = null,
+  val singleFileName: String? = null,
+  val interval: SlideshowInterval = SlideshowInterval.NORMAL,
+  val showHeader: Boolean = true
 )
 
 object WidgetPrefs {
   private const val PREFS_NAME = "wa_widget_prefs"
 
-  private fun themeKey(widgetId: Int) = "widget_${widgetId}_theme"
-  private fun actionKey(widgetId: Int) = "widget_${widgetId}_action"
-  private fun packKey(widgetId: Int) = "widget_${widgetId}_pack"
+  private fun key(widgetId: Int, field: String) = "widget_${widgetId}_$field"
 
   fun load(context: Context, widgetId: Int): Config {
     val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    val theme = WidgetTheme.fromId(prefs.getString(themeKey(widgetId), null))
-    val action = WidgetAction.fromId(prefs.getString(actionKey(widgetId), null))
-    val packId = prefs.getString(packKey(widgetId), null)?.takeIf { it.isNotBlank() }
-    return Config(theme = theme, action = action, packId = packId)
+    val packIds = prefs.getStringSet(key(widgetId, "pack_ids"), null)
+      ?.filter { it.isNotBlank() }
+      ?.toSet()
+      ?: prefs.getString(key(widgetId, "pack"), null)
+        ?.takeIf { it.isNotBlank() }
+        ?.let { setOf(it) }
+      ?: emptySet()
+    return Config(
+      theme = WidgetTheme.fromId(prefs.getString(key(widgetId, "theme"), null)),
+      accent = WidgetAccent.fromId(prefs.getString(key(widgetId, "accent"), null)),
+      corner = WidgetCorner.fromId(prefs.getString(key(widgetId, "corner"), null)),
+      opacity = WidgetOpacity.fromId(prefs.getString(key(widgetId, "opacity"), null)),
+      action = WidgetAction.fromId(prefs.getString(key(widgetId, "action"), null)),
+      showcaseMode = ShowcaseMode.fromId(prefs.getString(key(widgetId, "showcase_mode"), null)),
+      packIds = packIds,
+      singlePackId = prefs.getString(key(widgetId, "single_pack"), null)?.takeIf { it.isNotBlank() },
+      singleFileName = prefs.getString(key(widgetId, "single_file"), null)?.takeIf { it.isNotBlank() },
+      interval = SlideshowInterval.fromId(prefs.getString(key(widgetId, "interval"), null)),
+      showHeader = prefs.getBoolean(key(widgetId, "show_header"), true)
+    )
   }
 
   fun save(context: Context, widgetId: Int, config: Config) {
     val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-    editor.putString(themeKey(widgetId), config.theme.id)
-    editor.putString(actionKey(widgetId), config.action.id)
-    val packId = config.packId?.takeIf { it.isNotBlank() }
-    if (packId != null) {
-      editor.putString(packKey(widgetId), packId)
+    editor.putString(key(widgetId, "theme"), config.theme.id)
+    editor.putString(key(widgetId, "accent"), config.accent.id)
+    editor.putString(key(widgetId, "corner"), config.corner.id)
+    editor.putString(key(widgetId, "opacity"), config.opacity.id)
+    editor.putString(key(widgetId, "action"), config.action.id)
+    editor.putString(key(widgetId, "showcase_mode"), config.showcaseMode.id)
+    editor.putString(key(widgetId, "interval"), config.interval.id)
+    editor.putBoolean(key(widgetId, "show_header"), config.showHeader)
+    val cleanPacks = config.packIds.filter { it.isNotBlank() }.toSet()
+    if (cleanPacks.isNotEmpty()) {
+      editor.putStringSet(key(widgetId, "pack_ids"), cleanPacks)
     } else {
-      editor.remove(packKey(widgetId))
+      editor.remove(key(widgetId, "pack_ids"))
     }
+    val singlePack = config.singlePackId?.takeIf { it.isNotBlank() }
+    val singleFile = config.singleFileName?.takeIf { it.isNotBlank() }
+    if (singlePack != null && singleFile != null) {
+      editor.putString(key(widgetId, "single_pack"), singlePack)
+      editor.putString(key(widgetId, "single_file"), singleFile)
+    } else {
+      editor.remove(key(widgetId, "single_pack"))
+      editor.remove(key(widgetId, "single_file"))
+    }
+    editor.remove(key(widgetId, "pack"))
     editor.apply()
   }
 
   fun delete(context: Context, widgetId: Int) {
-    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
-      .remove(themeKey(widgetId))
-      .remove(actionKey(widgetId))
-      .remove(packKey(widgetId))
-      .apply()
+    val fields = listOf(
+      "theme",
+      "accent",
+      "corner",
+      "opacity",
+      "action",
+      "pack",
+      "pack_ids",
+      "showcase_mode",
+      "single_pack",
+      "single_file",
+      "interval",
+      "show_header"
+    )
+    val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+    for (field in fields) editor.remove(key(widgetId, field))
+    editor.apply()
   }
 }
