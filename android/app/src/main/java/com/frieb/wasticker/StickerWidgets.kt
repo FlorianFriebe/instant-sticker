@@ -256,8 +256,11 @@ object StickerWidgets {
     packs: List<StickerPackStore.PackRecord>
   ): RemoteViews {
     val cfg = WidgetPrefs.load(context, widgetId)
-    val isCarousel = dims.sizeClass == WidgetSizeClass.COMPACT_1X1 ||
-      dims.sizeClass == WidgetSizeClass.WIDE_2X1 || dims.sizeClass == WidgetSizeClass.SQUARE_2X2
+    val isCarousel = dims.sizeClass in setOf(
+      WidgetSizeClass.COMPACT_1X1,
+      WidgetSizeClass.WIDE_2X1,
+      WidgetSizeClass.SQUARE_2X2
+    )
     val isLarge = dims.sizeClass == WidgetSizeClass.LARGE_4X3
     val isStrip = dims.sizeClass == WidgetSizeClass.STRIP_4X1
     val slotCount = if (isLarge) RECENT_LARGE_COUNT else RECENT_COUNT
@@ -571,10 +574,12 @@ object StickerWidgets {
       WidgetAction.MAGNET -> R.drawable.ic_brand_magnet_outline
     }
     views.setImageViewResource(R.id.widget_quick_icon, iconRes)
-    views.setContentDescription(
-      R.id.widget_root,
-      if (isMagnet) "${cfg.action.label}: ${catchStatus(running, OverlayPrefs.getInbox(context).size)}" else cfg.action.label
-    )
+    val description = if (isMagnet) {
+      "${cfg.action.label}: ${catchStatus(running, OverlayPrefs.getInbox(context).size)}"
+    } else {
+      cfg.action.label
+    }
+    views.setContentDescription(R.id.widget_root, description)
 
     val click = when (cfg.action) {
       WidgetAction.CREATE -> openApp(context, "create", 7500 + widgetId)
