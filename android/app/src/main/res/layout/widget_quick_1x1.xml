@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 1x1 full-bleed giant Quick Action icon tile with optional pulse ring. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout android:clipChildren="false" android:clipToPadding="false" xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -13,18 +13,18 @@
       android:src="@drawable/widget_bg_orange"
       android:importantForAccessibility="no"/>
 
-  <FrameLayout
+  <FrameLayout android:clipChildren="false" android:clipToPadding="false"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
       android:padding="4dp">
 
     <ProgressBar
         android:id="@+id/widget_quick_pulse"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="146dp"
+        android:layout_height="146dp"
         android:layout_gravity="center"
         android:indeterminate="true"
-        android:indeterminateDrawable="@drawable/widget_pulse_ring"
+        android:indeterminateDrawable="@drawable/widget_magnet_particles"
         android:visibility="gone"/>
 
     <ImageView

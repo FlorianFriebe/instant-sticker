@@ -87,12 +87,25 @@ export const Motion = {
   rulerDeceleration: 0.996,
   /** Ruler: the needle widens for this long when the value snaps onto a stop (ms). */
   snapPulseMs: 70,
-  /** Radar wave of the running Sticker-Magnet pill (L1): one wave grows this long … */
-  radarWaveMs: 1400,
-  /** … then the pill rests this long before the next one (about every 3 s). */
-  radarPauseMs: 1600,
-  /** Size of a wave at its end, relative to the icon circle. */
-  radarWaveScale: 2.4,
+  /**
+   * Sticker-Magnet pill (Variante A „Einsaugen“, Flori 2026-12-21): switching on turns the magnet
+   * this far to the upper left, so its poles face the text. The only spring that may overshoot:
+   * the magnet swings past and clicks into place, like a real one.
+   */
+  magnetTurnDeg: 45,
+  magnetTurn: { damping: 11, stiffness: 230, mass: 0.9 },
+  /** … it clicks into place after this long: `snap` haptic, the icon circle squashes once. */
+  magnetClickMs: 260,
+  /** Letters are pulled into the poles one after the other, nearest first, this far apart (ms) … */
+  magnetLetterStaggerMs: 11,
+  /** … each flying this long, speeding up on the way. */
+  magnetLetterMs: 300,
+  /** The new state text glides in this long after the tap (ms). */
+  magnetArriveDelayMs: 520,
+  /** While on, a stream of particles is pulled into the poles: one flight takes this long … */
+  magnetFlowMs: 1600,
+  /** … with this many particles in the air. */
+  magnetParticles: 16,
   /** C3: delay between neighbouring diagonals when a grid builds up (ms). */
   listStaggerMs: 45,
   /** C3: only this many items take part; later ones appear at once. */

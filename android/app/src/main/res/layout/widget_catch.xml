@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 2x2 full-bleed expressive Sticker-Magnet hero widget. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout android:clipChildren="false" android:clipToPadding="false" xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -13,27 +13,27 @@
       android:src="@drawable/widget_bg_orange"
       android:importantForAccessibility="no"/>
 
-  <LinearLayout
+  <LinearLayout android:clipChildren="false" android:clipToPadding="false"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
       android:orientation="vertical"
       android:padding="12dp">
 
-    <LinearLayout
+    <LinearLayout android:clipChildren="false" android:clipToPadding="false"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:gravity="top">
-      <FrameLayout
+      <FrameLayout android:clipChildren="false" android:clipToPadding="false"
           android:layout_width="64dp"
           android:layout_height="64dp">
         <ProgressBar
             android:id="@+id/widget_catch_pulse"
-            android:layout_width="64dp"
-            android:layout_height="64dp"
+            android:layout_width="166dp"
+            android:layout_height="166dp"
             android:layout_gravity="center"
             android:indeterminate="true"
-            android:indeterminateDrawable="@drawable/widget_pulse_ring"
+            android:indeterminateDrawable="@drawable/widget_magnet_particles"
             android:visibility="gone"/>
         <ImageView
             android:id="@+id/widget_catch_icon"
@@ -44,7 +44,7 @@
             android:importantForAccessibility="no"/>
       </FrameLayout>
 
-      <FrameLayout
+      <FrameLayout android:clipChildren="false" android:clipToPadding="false"
           android:layout_width="0dp"
           android:layout_height="1dp"
           android:layout_weight="1"/>
@@ -59,7 +59,7 @@
           android:contentDescription="Neuer Sticker"/>
     </LinearLayout>
 
-    <FrameLayout
+    <FrameLayout android:clipChildren="false" android:clipToPadding="false"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"/>

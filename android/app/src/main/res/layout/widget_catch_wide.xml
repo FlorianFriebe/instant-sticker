@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 4x2 Command Deck Sticker-Magnet widget with bold toggle hero on the left and stacked action tiles on the right. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout android:clipChildren="false" android:clipToPadding="false" xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -13,28 +13,28 @@
       android:src="@drawable/widget_bg_orange"
       android:importantForAccessibility="no"/>
 
-  <LinearLayout
+  <LinearLayout android:clipChildren="false" android:clipToPadding="false"
       android:layout_width="match_parent"
       android:layout_height="match_parent"
       android:orientation="horizontal"
       android:padding="12dp">
 
-    <LinearLayout
+    <LinearLayout android:clipChildren="false" android:clipToPadding="false"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1.35"
         android:orientation="vertical">
 
-      <FrameLayout
+      <FrameLayout android:clipChildren="false" android:clipToPadding="false"
           android:layout_width="56dp"
           android:layout_height="56dp">
         <ProgressBar
             android:id="@+id/widget_catch_pulse"
-            android:layout_width="56dp"
-            android:layout_height="56dp"
+            android:layout_width="146dp"
+            android:layout_height="146dp"
             android:layout_gravity="center"
             android:indeterminate="true"
-            android:indeterminateDrawable="@drawable/widget_pulse_ring"
+            android:indeterminateDrawable="@drawable/widget_magnet_particles"
             android:visibility="gone"/>
         <ImageView
             android:id="@+id/widget_catch_icon"
@@ -45,7 +45,7 @@
             android:importantForAccessibility="no"/>
       </FrameLayout>
 
-      <FrameLayout
+      <FrameLayout android:clipChildren="false" android:clipToPadding="false"
           android:layout_width="match_parent"
           android:layout_height="0dp"
           android:layout_weight="1"/>
@@ -90,14 +90,14 @@
           android:singleLine="true"/>
     </LinearLayout>
 
-    <LinearLayout
+    <LinearLayout android:clipChildren="false" android:clipToPadding="false"
         android:layout_width="0dp"
         android:layout_height="match_parent"
         android:layout_weight="1"
         android:layout_marginStart="10dp"
         android:orientation="vertical">
 
-      <LinearLayout
+      <LinearLayout android:clipChildren="false" android:clipToPadding="false"
           android:id="@+id/widget_action_new"
           android:layout_width="match_parent"
           android:layout_height="0dp"
@@ -124,7 +124,7 @@
             android:singleLine="true"/>
       </LinearLayout>
 
-      <LinearLayout
+      <LinearLayout android:clipChildren="false" android:clipToPadding="false"
           android:id="@+id/widget_action_packs"
           android:layout_width="match_parent"
           android:layout_height="0dp"
