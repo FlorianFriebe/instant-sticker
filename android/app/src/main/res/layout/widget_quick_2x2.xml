@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 bold centered Quick Action tile with giant icon, pulse ring, title, and subtitle. -->
-<FrameLayout android:clipChildren="false" android:clipToPadding="false" xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 2x2 Quick Action tile without text: one giant icon, particles fly in from every side (magnet: from the right). -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent">
@@ -13,58 +13,37 @@
       android:src="@drawable/widget_bg_orange"
       android:importantForAccessibility="no"/>
 
-  <LinearLayout android:clipChildren="false" android:clipToPadding="false"
+  <FrameLayout
       android:layout_width="match_parent"
       android:layout_height="match_parent"
-      android:orientation="vertical"
-      android:gravity="center"
-      android:padding="14dp">
+      android:padding="8dp">
 
-    <FrameLayout android:clipChildren="false" android:clipToPadding="false"
-        android:layout_width="68dp"
-        android:layout_height="68dp"
-        android:layout_gravity="center_horizontal">
-      <ProgressBar
-          android:id="@+id/widget_quick_pulse"
-          android:layout_width="177dp"
-          android:layout_height="177dp"
-          android:layout_gravity="center"
-          android:indeterminate="true"
-          android:indeterminateDrawable="@drawable/widget_magnet_particles"
-          android:visibility="gone"/>
-      <ImageView
-          android:id="@+id/widget_quick_icon"
-          android:layout_width="56dp"
-          android:layout_height="56dp"
-          android:layout_gravity="center"
-          android:src="@drawable/ic_widget_plus"
-          android:importantForAccessibility="no"/>
-    </FrameLayout>
+    <ProgressBar
+        android:id="@+id/widget_quick_pulse"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/widget_flow_center"
+        android:importantForAccessibility="no"
+        android:visibility="gone"/>
 
-    <TextView
-        android:id="@+id/widget_quick_title"
+    <ProgressBar
+        android:id="@+id/widget_quick_magnet"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:gravity="center"
-        android:text="Neuer Sticker"
-        android:textColor="@color/widget_on_accent"
-        android:textSize="19sp"
-        android:textStyle="bold"
-        android:fontFamily="sans-serif-medium"
-        android:maxLines="2"
-        android:ellipsize="end"/>
-    <TextView
-        android:id="@+id/widget_quick_subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:gravity="center"
-        android:alpha="0.9"
-        android:text="Sofort erstellen"
-        android:textColor="@color/widget_on_accent"
-        android:textSize="13sp"
-        android:singleLine="true"
-        android:ellipsize="end"/>
-  </LinearLayout>
+        android:layout_height="match_parent"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        android:indeterminateDrawable="@drawable/widget_magnet_big"
+        android:importantForAccessibility="no"
+        android:visibility="gone"/>
+
+    <ImageView
+        android:id="@+id/widget_quick_icon"
+        android:layout_width="76dp"
+        android:layout_height="76dp"
+        android:layout_gravity="center"
+        android:src="@drawable/ic_widget_plus"
+        android:importantForAccessibility="no"/>
+  </FrameLayout>
 </FrameLayout>

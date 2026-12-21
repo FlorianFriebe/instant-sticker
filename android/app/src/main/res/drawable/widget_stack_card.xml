@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Card lying under the top sticker in the showcase stack; tinted to the widget accent in code. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+  <solid android:color="#FFFFFF"/>
+  <corners android:radius="22dp"/>
+  <size android:width="120dp" android:height="120dp"/>
+</shape>

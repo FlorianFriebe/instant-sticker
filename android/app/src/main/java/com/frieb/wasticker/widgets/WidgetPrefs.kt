@@ -4,7 +4,7 @@ import android.content.Context
 
 /**
  * Per-widget customization (theme, accent color, corner radius, opacity, quick action, and
- * slideshow/single-sticker showcase source) persisted in SharedPreferences.
+ * slideshow/single-sticker showcase source and its transition) persisted in SharedPreferences.
  */
 enum class WidgetTheme(val id: String, val label: String) {
   SYSTEM("system", "System"),
@@ -103,6 +103,16 @@ enum class SlideshowInterval(val id: String, val label: String, val millis: Int)
   }
 }
 
+enum class ShowcaseTransition(val id: String, val label: String) {
+  MAGNET("magnet", "Magnet"),
+  STACK("stack", "Stapel");
+
+  companion object {
+    fun fromId(id: String?): ShowcaseTransition =
+      entries.firstOrNull { it.id == id } ?: MAGNET
+  }
+}
+
 data class Config(
   val theme: WidgetTheme = WidgetTheme.SYSTEM,
   val accent: WidgetAccent = WidgetAccent.ORANGE,
@@ -114,7 +124,8 @@ data class Config(
   val singlePackId: String? = null,
   val singleFileName: String? = null,
   val interval: SlideshowInterval = SlideshowInterval.NORMAL,
-  val showHeader: Boolean = true
+  val showHeader: Boolean = true,
+  val transition: ShowcaseTransition = ShowcaseTransition.MAGNET
 )
 
 object WidgetPrefs {
@@ -142,7 +153,8 @@ object WidgetPrefs {
       singlePackId = prefs.getString(key(widgetId, "single_pack"), null)?.takeIf { it.isNotBlank() },
       singleFileName = prefs.getString(key(widgetId, "single_file"), null)?.takeIf { it.isNotBlank() },
       interval = SlideshowInterval.fromId(prefs.getString(key(widgetId, "interval"), null)),
-      showHeader = prefs.getBoolean(key(widgetId, "show_header"), true)
+      showHeader = prefs.getBoolean(key(widgetId, "show_header"), true),
+      transition = ShowcaseTransition.fromId(prefs.getString(key(widgetId, "transition"), null))
     )
   }
 
@@ -156,6 +168,7 @@ object WidgetPrefs {
     editor.putString(key(widgetId, "showcase_mode"), config.showcaseMode.id)
     editor.putString(key(widgetId, "interval"), config.interval.id)
     editor.putBoolean(key(widgetId, "show_header"), config.showHeader)
+    editor.putString(key(widgetId, "transition"), config.transition.id)
     val cleanPacks = config.packIds.filter { it.isNotBlank() }.toSet()
     if (cleanPacks.isNotEmpty()) {
       editor.putStringSet(key(widgetId, "pack_ids"), cleanPacks)
@@ -175,6 +188,22 @@ object WidgetPrefs {
     editor.apply()
   }
 
+  /** Newest sticker the recent widget showed last time and which shift layout it used. */
+  fun loadRecentShift(context: Context, widgetId: Int): RecentShift {
+    val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+    return RecentShift(
+      head = prefs.getString(key(widgetId, "recent_head"), null),
+      variant = prefs.getInt(key(widgetId, "recent_variant"), 0)
+    )
+  }
+
+  fun saveRecentShift(context: Context, widgetId: Int, shift: RecentShift) {
+    context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+      .putString(key(widgetId, "recent_head"), shift.head)
+      .putInt(key(widgetId, "recent_variant"), shift.variant)
+      .apply()
+  }
+
   fun delete(context: Context, widgetId: Int) {
     val fields = listOf(
       "theme",
@@ -188,7 +217,10 @@ object WidgetPrefs {
       "single_pack",
       "single_file",
       "interval",
-      "show_header"
+      "show_header",
+      "transition",
+      "recent_head",
+      "recent_variant"
     )
     val editor = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
     for (field in fields) editor.remove(key(widgetId, field))
