@@ -20,6 +20,9 @@ export function letterPull(timeMs: number, index: number, staggerMs: number, let
   return t * t;
 }
 
+/** A letter keeps its full size until it is this far on its way. */
+const SHRINK_FROM = 0.6;
+
 export interface LetterPose {
   translateX: number;
   translateY: number;
@@ -33,7 +36,8 @@ export function letterPose(pull: number, dx: number, dy: number): LetterPose {
   return {
     translateX: dx * pull,
     translateY: dy * pull,
-    scale: 1 - 0.85 * pull,
+    // Keeps its size while it flies and only shrinks in the last stretch, close to the poles.
+    scale: pull < SHRINK_FROM ? 1 : 1 - (0.85 * (pull - SHRINK_FROM)) / (1 - SHRINK_FROM),
     // Stays solid while it flies, vanishes in the last stretch.
     opacity: pull < 0.7 ? 1 : Math.max(0, 1 - (pull - 0.7) / 0.3),
   };
@@ -63,12 +67,15 @@ export function makeParticles(count: number, minDistance: number, maxDistance: n
     out.push({
       fromX: Math.cos(angle) * distance,
       fromY: Math.sin(angle) * distance,
-      size: 3 + (i % 3),
+      size: 2.5 + (i % 3) * 0.75,
       phase: i / count,
     });
   }
   return out;
 }
+
+/** Strongest a particle gets, so the stream reads as dust and not as stray dots in the text. */
+const PARTICLE_OPACITY = 0.5;
 
 export interface ParticlePose {
   x: number;
@@ -88,6 +95,7 @@ export function particlePose(loop: number, particle: Particle): ParticlePose {
     x: particle.fromX * (1 - travel),
     y: particle.fromY * (1 - travel),
     scale: 1 - 0.7 * travel,
-    opacity: Math.min(fadeIn, fadeOut),
+    // A soft dust behind the text, never as strong as a letter.
+    opacity: PARTICLE_OPACITY * Math.min(fadeIn, fadeOut),
   };
 }

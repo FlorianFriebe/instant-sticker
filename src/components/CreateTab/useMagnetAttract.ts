@@ -23,6 +23,8 @@ import { pullDurationMs } from './magnetAttractMath';
 const CLICK_SQUASH = 0.86;
 const CLICK_SQUASH_MS = 80;
 const LINEAR = Easing.linear;
+/** The pill starts turning white this long before the new text arrives. */
+const ARRIVE_LEAD_MS = 80;
 
 /** `longestLine` = letters of the longest swallowed line, so the pull timeline fits every letter. */
 export function useMagnetAttract(running: boolean, longestLine: number) {
@@ -63,10 +65,11 @@ export function useMagnetAttract(running: boolean, longestLine: number) {
         )
       );
       pull.set(withTiming(pullEnd, { duration: pullEnd, easing: LINEAR }));
-      // The pill turns white once most letters are gone, so none flies over white.
-      on.set(withDelay(Motion.magnetArriveDelayMs - Motion.magnetClickMs, glide(1)));
-      shown.set(withDelay(Motion.magnetArriveDelayMs, glide(1)));
-      stream.set(withDelay(Motion.magnetArriveDelayMs, glide(1)));
+      // The pill turns white only once the letters are gone, so none flies over white.
+      const arrive = Math.max(Motion.magnetArriveDelayMs, pullEnd);
+      on.set(withDelay(arrive - ARRIVE_LEAD_MS, glide(1)));
+      shown.set(withDelay(arrive, glide(1)));
+      stream.set(withDelay(arrive, glide(1)));
     } else {
       on.set(glide(0));
       shown.set(withTiming(0, { duration: Motion.fadeMs }));

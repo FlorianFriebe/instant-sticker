@@ -32,6 +32,8 @@ describe('magnet pull of the letters', () => {
     expect(done.translateX).toBe(-100);
     expect(done.translateY).toBe(8);
     expect(done.scale).toBeCloseTo(0.15);
+    // Still full size halfway, so the letters never look spaced out.
+    expect(half.scale).toBe(1);
     expect(done.opacity).toBe(0);
   });
 });
@@ -60,7 +62,7 @@ describe('particle stream', () => {
     expect(particlePose(0, p)).toMatchObject({ x: 200, y: 20, opacity: 0 });
     const mid = particlePose(0.5, p);
     expect(mid.x).toBeCloseTo(150);
-    expect(mid.opacity).toBe(1);
+    expect(mid.opacity).toBe(0.5);
     const end = particlePose(0.999, p);
     expect(end.x).toBeLessThan(2);
     expect(end.opacity).toBeLessThan(0.05);

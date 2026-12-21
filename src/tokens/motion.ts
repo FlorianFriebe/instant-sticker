@@ -101,11 +101,11 @@ export const Motion = {
   /** … each flying this long, speeding up on the way. */
   magnetLetterMs: 300,
   /** The new state text glides in this long after the tap (ms). */
-  magnetArriveDelayMs: 520,
+  magnetArriveDelayMs: 560,
   /** While on, a stream of particles is pulled into the poles: one flight takes this long … */
   magnetFlowMs: 1600,
   /** … with this many particles in the air. */
-  magnetParticles: 16,
+  magnetParticles: 26,
   /** C3: delay between neighbouring diagonals when a grid builds up (ms). */
   listStaggerMs: 45,
   /** C3: only this many items take part; later ones appear at once. */

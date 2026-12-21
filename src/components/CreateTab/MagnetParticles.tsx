@@ -23,7 +23,7 @@ interface MagnetParticlesProps {
 }
 
 /** The dots fan out this far above and below the line through the poles. */
-const SPREAD_DEG = 34;
+const SPREAD_DEG = 16;
 
 export function MagnetParticles({ loop, visible, x, y, reach, color }: MagnetParticlesProps) {
   const particles = React.useMemo(
