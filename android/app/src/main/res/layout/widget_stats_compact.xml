@@ -1,31 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 Sticker-Stats widget showing donut chart and compact status line. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 2x2 Sticker-Stats widget showing bold full-bleed donut chart, streak pill, and compact meta line. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:gravity="center"
-    android:padding="12dp"
-    android:background="@drawable/widget_bg">
+    android:layout_height="match_parent">
 
   <ImageView
-      android:id="@+id/widget_stats_donut"
+      android:id="@+id/widget_bg_image"
       android:layout_width="match_parent"
-      android:layout_height="0dp"
-      android:layout_weight="1"
-      android:scaleType="fitCenter"
+      android:layout_height="match_parent"
+      android:scaleType="fitXY"
+      android:src="@drawable/widget_bg"
       android:importantForAccessibility="no"/>
 
-  <TextView
-      android:id="@+id/widget_stats_meta"
+  <LinearLayout
       android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="6dp"
+      android:layout_height="match_parent"
+      android:orientation="vertical"
       android:gravity="center"
-      android:text="0 Sticker"
-      android:textColor="@color/widget_text_secondary"
-      android:textSize="11sp"
-      android:singleLine="true"
-      android:ellipsize="end"/>
-</LinearLayout>
+      android:padding="10dp">
+
+    <ImageView
+        android:id="@+id/widget_stats_donut"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:scaleType="fitCenter"
+        android:importantForAccessibility="no"/>
+
+    <TextView
+        android:id="@+id/widget_stats_streak"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp"
+        android:paddingTop="3dp"
+        android:paddingBottom="3dp"
+        android:gravity="center"
+        android:background="@drawable/widget_thumb"
+        android:text="🔥 0 Tage"
+        android:textColor="@color/widget_text"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:fontFamily="sans-serif-medium"
+        android:singleLine="true"
+        android:ellipsize="end"/>
+
+    <TextView
+        android:id="@+id/widget_stats_meta"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="3dp"
+        android:gravity="center"
+        android:text="0 Sticker"
+        android:textColor="@color/widget_text_secondary"
+        android:textSize="12sp"
+        android:singleLine="true"
+        android:ellipsize="end"/>
+  </LinearLayout>
+</FrameLayout>

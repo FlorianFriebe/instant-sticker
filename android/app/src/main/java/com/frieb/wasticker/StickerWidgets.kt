@@ -9,34 +9,38 @@ import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
-import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.packs.StickerPackStore
-import com.frieb.wasticker.widgets.ChartPalette
+import com.frieb.wasticker.widgets.Config
+import com.frieb.wasticker.widgets.ShowcaseMode
 import com.frieb.wasticker.widgets.WidgetAction
+import com.frieb.wasticker.widgets.WidgetBackground
 import com.frieb.wasticker.widgets.WidgetCharts
+import com.frieb.wasticker.widgets.WidgetPalette
 import com.frieb.wasticker.widgets.WidgetPrefs
 import com.frieb.wasticker.widgets.WidgetSizeClass
 import com.frieb.wasticker.widgets.WidgetStats
-import com.frieb.wasticker.widgets.WidgetTheme
 import java.io.File
 import java.util.concurrent.Executors
 
 /**
- * Homescreen widget suite: freely resizable, themeable, reconfigurable widgets with native
- * animations and Canvas visualizations:
- * - [RecentStickersWidget]: 2×2 animated ViewFlipper carousel, 4×1 strip, 4×2 classic, 4×3+ 8-grid.
- * - [StickerCatchWidget]: 1×1 big button, 2×1 pill, 2×2 hero with pulse ring, 4×2 command bar.
- * - [StickerStatsWidget]: radial donut progress ring, 7-day activity bars, top-3 pack fill bars.
- * - [QuickActionWidget]: customizable big action button (1×1 / 2×2 / 4×2 command deck).
+ * Homescreen widget suite: freely resizable, stackable, themeable, reconfigurable widgets with
+ * custom corner radii, accent colors, opacity, brand Magnet vectors, and Canvas charts:
+ * - [RecentStickersWidget]: 2×2 animated carousel, 4×1 strip, 4×2 classic, 4×3+ 8-grid.
+ * - [StickerCatchWidget]: 1×1 bold magnet button, 2×1 bar, 2×2 hero with pulse ring, 4×2 deck.
+ * - [StickerStatsWidget]: bold donut ring, streak badge, 7-day bars, split bar, top-3 pack bars.
+ * - [QuickActionWidget]: full-bleed customizable action button (1×1 / 2×2 / 4×2 command deck).
+ * - [StickerShowcaseWidget]: slideshow (all stickers or chosen packs) or full-bleed single sticker.
  */
 object StickerWidgets {
   const val RECENT_COUNT = 4
   const val RECENT_LARGE_COUNT = 8
-  private const val THUMB_PX = 160
+  private const val SHOWCASE_SLIDE_COUNT = 8
+  private const val THUMB_PX = 256
+  private const val SHOWCASE_PX = 384
   const val EXTRA_OPEN_TAB = "com.frieb.wasticker.OPEN_TAB"
 
   private val executor = Executors.newSingleThreadExecutor()
@@ -49,6 +53,22 @@ object StickerWidgets {
     R.id.widget_thumb_5,
     R.id.widget_thumb_6,
     R.id.widget_thumb_7
+  )
+  private val slideIds = intArrayOf(
+    R.id.widget_slide_0,
+    R.id.widget_slide_1,
+    R.id.widget_slide_2,
+    R.id.widget_slide_3,
+    R.id.widget_slide_4,
+    R.id.widget_slide_5,
+    R.id.widget_slide_6,
+    R.id.widget_slide_7
+  )
+
+  private data class WidgetDimensions(
+    val widthDp: Int,
+    val heightDp: Int,
+    val sizeClass: WidgetSizeClass
   )
 
   /** Newest real stickers across all packs, newest first. Pure, for tests. */
@@ -74,7 +94,7 @@ object StickerWidgets {
   }
 
   /**
-   * Redraws all placed widgets across all four widget types; cheap no-op when none are placed.
+   * Redraws all placed widgets across all five widget types; cheap no-op when none are placed.
    * Safe from any thread. Pass [done] from [AppWidgetProvider] (goAsync's finish).
    */
   fun updateAll(context: Context, done: (() -> Unit)? = null) {
@@ -86,23 +106,27 @@ object StickerWidgets {
         val catchIds = mgr.getAppWidgetIds(ComponentName(app, StickerCatchWidget::class.java))
         val statsIds = mgr.getAppWidgetIds(ComponentName(app, StickerStatsWidget::class.java))
         val quickIds = mgr.getAppWidgetIds(ComponentName(app, QuickActionWidget::class.java))
-        val needPacks = recentIds.isNotEmpty() || statsIds.isNotEmpty()
+        val showcaseIds = mgr.getAppWidgetIds(ComponentName(app, StickerShowcaseWidget::class.java))
+        val needPacks = recentIds.isNotEmpty() || statsIds.isNotEmpty() || showcaseIds.isNotEmpty()
         val packs = if (needPacks) StickerPackStore.loadPacks(app) else emptyList()
         val stats = if (statsIds.isNotEmpty()) WidgetStats.compute(packs) else null
 
         for (id in recentIds) {
-          mgr.updateAppWidget(id, recentViews(app, id, sizeFor(mgr, id), packs))
+          mgr.updateAppWidget(id, recentViews(app, id, dimensionsFor(mgr, id), packs))
         }
         for (id in catchIds) {
-          mgr.updateAppWidget(id, catchViews(app, id, sizeFor(mgr, id)))
+          mgr.updateAppWidget(id, catchViews(app, id, dimensionsFor(mgr, id)))
         }
         if (stats != null) {
           for (id in statsIds) {
-            mgr.updateAppWidget(id, statsViews(app, id, sizeFor(mgr, id), stats))
+            mgr.updateAppWidget(id, statsViews(app, id, dimensionsFor(mgr, id), stats))
           }
         }
         for (id in quickIds) {
-          mgr.updateAppWidget(id, quickViews(app, id, sizeFor(mgr, id)))
+          mgr.updateAppWidget(id, quickViews(app, id, dimensionsFor(mgr, id)))
+        }
+        for (id in showcaseIds) {
+          mgr.updateAppWidget(id, showcaseViews(app, id, dimensionsFor(mgr, id), packs))
         }
       } catch (_: Exception) {
       } finally {
@@ -111,84 +135,40 @@ object StickerWidgets {
     }
   }
 
-  private fun sizeFor(mgr: AppWidgetManager, widgetId: Int): WidgetSizeClass {
+  private fun dimensionsFor(mgr: AppWidgetManager, widgetId: Int): WidgetDimensions {
     val opts = mgr.getAppWidgetOptions(widgetId)
-    val w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180)
-    val h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120)
-    return WidgetStats.sizeClass(w, h)
+    val w = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 180).coerceAtLeast(56)
+    val h = opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 120).coerceAtLeast(56)
+    return WidgetDimensions(w, h, WidgetStats.sizeClass(w, h))
   }
 
   private fun isNightMode(context: Context): Boolean =
     (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
       Configuration.UI_MODE_NIGHT_YES
 
-  private data class ThemeLook(
-    val bgRes: Int,
-    val primaryText: Int,
-    val secondaryText: Int,
-    val chart: ChartPalette
-  )
-
-  private fun themeLook(context: Context, theme: WidgetTheme, defaultOrange: Boolean = false): ThemeLook {
-    val resolved = if (theme == WidgetTheme.SYSTEM) {
-      when {
-        defaultOrange -> WidgetTheme.ORANGE
-        isNightMode(context) -> WidgetTheme.DARK
-        else -> WidgetTheme.LIGHT
-      }
-    } else {
-      theme
-    }
-    return when (resolved) {
-      WidgetTheme.ORANGE -> ThemeLook(
-        bgRes = R.drawable.widget_bg_orange,
-        primaryText = Color.WHITE,
-        secondaryText = Color.parseColor("#E6FFFFFF"),
-        chart = ChartPalette(
-          track = Color.parseColor("#44FFFFFF"),
-          accent = Color.WHITE,
-          secondary = Color.parseColor("#CCFFFFFF"),
-          textPrimary = Color.WHITE,
-          textSecondary = Color.parseColor("#E6FFFFFF")
-        )
-      )
-      WidgetTheme.DARK -> ThemeLook(
-        bgRes = R.drawable.widget_bg_dark,
-        primaryText = Color.parseColor("#F2F2F2"),
-        secondaryText = Color.parseColor("#9A9A9A"),
-        chart = ChartPalette(
-          track = Color.parseColor("#333333"),
-          accent = Color.parseColor("#FF6117"),
-          secondary = Color.parseColor("#FF9A68"),
-          textPrimary = Color.parseColor("#F2F2F2"),
-          textSecondary = Color.parseColor("#9A9A9A")
-        )
-      )
-      WidgetTheme.GLASS -> ThemeLook(
-        bgRes = R.drawable.widget_bg_glass,
-        primaryText = Color.WHITE,
-        secondaryText = Color.parseColor("#CCFFFFFF"),
-        chart = ChartPalette(
-          track = Color.parseColor("#38FFFFFF"),
-          accent = Color.parseColor("#FF6117"),
-          secondary = Color.parseColor("#FFA67A"),
-          textPrimary = Color.WHITE,
-          textSecondary = Color.parseColor("#CCFFFFFF")
-        )
-      )
-      else -> ThemeLook(
-        bgRes = R.drawable.widget_bg_light,
-        primaryText = Color.parseColor("#252525"),
-        secondaryText = Color.parseColor("#5C5C5C"),
-        chart = ChartPalette(
-          track = Color.parseColor("#EAEAEA"),
-          accent = Color.parseColor("#FF6117"),
-          secondary = Color.parseColor("#FF9A68"),
-          textPrimary = Color.parseColor("#252525"),
-          textSecondary = Color.parseColor("#5C5C5C")
-        )
-      )
-    }
+  private fun applyCardBackground(
+    context: Context,
+    views: RemoteViews,
+    dims: WidgetDimensions,
+    cfg: Config,
+    defaultAccentSurface: Boolean = false,
+    magneticGlow: Boolean = false
+  ): WidgetPalette {
+    val night = isNightMode(context)
+    val scale = 2.0f
+    val bgW = (dims.widthDp * scale).toInt().coerceIn(140, 720)
+    val bgH = (dims.heightDp * scale).toInt().coerceIn(140, 720)
+    val bgBmp = WidgetBackground.renderCard(
+      widthPx = bgW,
+      heightPx = bgH,
+      density = scale,
+      config = cfg,
+      isNight = night,
+      defaultAccentSurface = defaultAccentSurface,
+      magneticGlow = magneticGlow
+    )
+    views.setImageViewBitmap(R.id.widget_bg_image, bgBmp)
+    return WidgetBackground.resolvePalette(cfg, night, defaultAccentSurface)
   }
 
   private fun openApp(context: Context, tab: String, requestCode: Int): PendingIntent {
@@ -220,12 +200,11 @@ object StickerWidgets {
   private fun recentViews(
     context: Context,
     widgetId: Int,
-    size: WidgetSizeClass,
+    dims: WidgetDimensions,
     packs: List<StickerPackStore.PackRecord>
   ): RemoteViews {
     val cfg = WidgetPrefs.load(context, widgetId)
-    val look = themeLook(context, cfg.theme)
-    val layout = when (size) {
+    val layout = when (dims.sizeClass) {
       WidgetSizeClass.COMPACT_1X1, WidgetSizeClass.WIDE_2X1, WidgetSizeClass.SQUARE_2X2 ->
         R.layout.widget_recent_carousel
       WidgetSizeClass.STRIP_4X1 -> R.layout.widget_recent_strip
@@ -234,16 +213,22 @@ object StickerWidgets {
     }
     val slotCount = if (layout == R.layout.widget_recent_large) RECENT_LARGE_COUNT else RECENT_COUNT
     val views = RemoteViews(context.packageName, layout)
-    views.setInt(R.id.widget_root, "setBackgroundResource", look.bgRes)
+    val palette = applyCardBackground(context, views, dims, cfg)
     if (layout != R.layout.widget_recent_strip) {
-      views.setTextColor(R.id.widget_recent_title, look.primaryText)
+      views.setTextColor(R.id.widget_recent_title, palette.primaryText)
     }
 
     val recent = recentStickers(packs, slotCount)
     for (i in 0 until slotCount) {
       val id = thumbIds[i]
-      val item = recent.getOrNull(i)
-      val bmp = item?.let { (packId, s) -> loadThumb(File(StickerPackStore.packDir(context, packId), s.fileName)) }
+      val item = if (layout == R.layout.widget_recent_carousel && recent.isNotEmpty()) {
+        recent[i % recent.size]
+      } else {
+        recent.getOrNull(i)
+      }
+      val bmp = item?.let { (packId, s) ->
+        loadThumb(File(StickerPackStore.packDir(context, packId), s.fileName), THUMB_PX)
+      }
       if (bmp != null) {
         views.setImageViewBitmap(id, bmp)
       } else {
@@ -258,6 +243,7 @@ object StickerWidgets {
 
     if (layout == R.layout.widget_recent_carousel) {
       views.setViewVisibility(R.id.widget_flipper, if (recent.isEmpty()) View.GONE else View.VISIBLE)
+      views.setInt(R.id.widget_flipper, "setFlipInterval", cfg.interval.millis)
     }
     views.setViewVisibility(R.id.widget_empty, if (recent.isEmpty()) View.VISIBLE else View.GONE)
     if (layout == R.layout.widget_recent || layout == R.layout.widget_recent_large) {
@@ -272,10 +258,66 @@ object StickerWidgets {
     return views
   }
 
-  private fun catchViews(context: Context, widgetId: Int, size: WidgetSizeClass): RemoteViews {
+  private fun showcaseViews(
+    context: Context,
+    widgetId: Int,
+    dims: WidgetDimensions,
+    packs: List<StickerPackStore.PackRecord>
+  ): RemoteViews {
     val cfg = WidgetPrefs.load(context, widgetId)
-    val look = themeLook(context, cfg.theme, defaultOrange = true)
-    val layout = when (size) {
+    val selected = WidgetStats.selectShowcaseStickers(packs, cfg, SHOWCASE_SLIDE_COUNT)
+    val isSingle = cfg.showcaseMode == ShowcaseMode.SINGLE || selected.size <= 1
+    val layout = if (isSingle) R.layout.widget_showcase_single else R.layout.widget_showcase_slideshow
+    val views = RemoteViews(context.packageName, layout)
+    val palette = applyCardBackground(context, views, dims, cfg)
+
+    val label = WidgetStats.showcaseLabel(packs, cfg)
+    views.setTextViewText(R.id.widget_showcase_badge, label)
+    views.setTextColor(R.id.widget_showcase_badge, palette.primaryText)
+    views.setViewVisibility(
+      R.id.widget_showcase_badge,
+      if (cfg.showHeader && selected.isNotEmpty()) View.VISIBLE else View.GONE
+    )
+    views.setViewVisibility(R.id.widget_empty, if (selected.isEmpty()) View.VISIBLE else View.GONE)
+    views.setOnClickPendingIntent(R.id.widget_empty, openApp(context, "create", 7600 + widgetId))
+
+    if (isSingle) {
+      val item = selected.firstOrNull()
+      val bmp = item?.let { (packId, s) ->
+        loadThumb(File(StickerPackStore.packDir(context, packId), s.fileName), SHOWCASE_PX)
+      }
+      if (bmp != null) {
+        views.setImageViewBitmap(R.id.widget_single_image, bmp)
+        views.setViewVisibility(R.id.widget_single_image, View.VISIBLE)
+      } else {
+        views.setViewVisibility(R.id.widget_single_image, View.GONE)
+      }
+      val request = item?.let { (packId, s) -> stickerRequest(packId, s.fileName) } ?: "packs"
+      views.setOnClickPendingIntent(R.id.widget_root, openApp(context, request, 7610 + widgetId))
+      return views
+    }
+
+    views.setViewVisibility(R.id.widget_flipper, View.VISIBLE)
+    views.setInt(R.id.widget_flipper, "setFlipInterval", cfg.interval.millis)
+    for (i in 0 until SHOWCASE_SLIDE_COUNT) {
+      val slideId = slideIds[i]
+      val item = selected[i % selected.size]
+      val bmp = loadThumb(File(StickerPackStore.packDir(context, item.first), item.second.fileName), SHOWCASE_PX)
+      if (bmp != null) {
+        views.setImageViewBitmap(slideId, bmp)
+      } else {
+        views.setImageViewResource(slideId, android.R.color.transparent)
+      }
+      val req = stickerRequest(item.first, item.second.fileName)
+      views.setOnClickPendingIntent(slideId, openApp(context, req, 7620 + widgetId * 10 + i))
+    }
+    return views
+  }
+
+  private fun catchViews(context: Context, widgetId: Int, dims: WidgetDimensions): RemoteViews {
+    val cfg = WidgetPrefs.load(context, widgetId)
+    val running = StickerCaptureWatcherService.isRunning
+    val layout = when (dims.sizeClass) {
       WidgetSizeClass.COMPACT_1X1 -> R.layout.widget_catch_1x1
       WidgetSizeClass.WIDE_2X1 -> R.layout.widget_catch_2x1
       WidgetSizeClass.SQUARE_2X2 -> R.layout.widget_catch
@@ -283,17 +325,27 @@ object StickerWidgets {
         R.layout.widget_catch_wide
     }
     val views = RemoteViews(context.packageName, layout)
-    val running = StickerCaptureWatcherService.isRunning
-    views.setInt(R.id.widget_root, "setBackgroundResource", look.bgRes)
+    val palette = applyCardBackground(
+      context,
+      views,
+      dims,
+      cfg,
+      defaultAccentSurface = true,
+      magneticGlow = running
+    )
     views.setViewVisibility(R.id.widget_catch_pulse, if (running) View.VISIBLE else View.GONE)
+    views.setImageViewResource(
+      R.id.widget_catch_icon,
+      if (running) R.drawable.ic_brand_magnet_filled else R.drawable.ic_brand_magnet_outline
+    )
 
     if (layout == R.layout.widget_catch_1x1) {
       views.setOnClickPendingIntent(R.id.widget_root, toggleCatch(context, 7400 + widgetId))
       return views
     }
 
-    views.setTextColor(R.id.widget_catch_title, look.primaryText)
-    views.setTextColor(R.id.widget_catch_status, look.secondaryText)
+    views.setTextColor(R.id.widget_catch_title, palette.primaryText)
+    views.setTextColor(R.id.widget_catch_status, palette.secondaryText)
     views.setTextViewText(R.id.widget_catch_status, catchStatus(running, OverlayPrefs.getInbox(context).size))
     views.setTextViewText(R.id.widget_catch_switch, catchSwitchLabel(running))
     views.setInt(
@@ -303,10 +355,13 @@ object StickerWidgets {
     )
     views.setTextColor(
       R.id.widget_catch_switch,
-      context.getColor(if (running) R.color.widget_on_accent else R.color.colorPrimary)
+      if (running) palette.onAccent else palette.accent
     )
     views.setOnClickPendingIntent(R.id.widget_catch_switch, toggleCatch(context, 7400 + widgetId))
-    views.setOnClickPendingIntent(R.id.widget_root, openApp(context, "create", 7303))
+    views.setOnClickPendingIntent(R.id.widget_root, toggleCatch(context, 7400 + widgetId))
+    if (layout == R.layout.widget_catch) {
+      views.setOnClickPendingIntent(R.id.widget_catch_open_app, openApp(context, "create", 7303))
+    }
     if (layout == R.layout.widget_catch_wide) {
       views.setOnClickPendingIntent(R.id.widget_action_new, openApp(context, "create", 7305))
       views.setOnClickPendingIntent(R.id.widget_action_packs, openApp(context, "packs", 7306))
@@ -317,78 +372,101 @@ object StickerWidgets {
   private fun statsViews(
     context: Context,
     widgetId: Int,
-    size: WidgetSizeClass,
+    dims: WidgetDimensions,
     snapshot: WidgetStats.Snapshot
   ): RemoteViews {
     val cfg = WidgetPrefs.load(context, widgetId)
-    val look = themeLook(context, cfg.theme)
-    val layout = when (size) {
+    val layout = when (dims.sizeClass) {
       WidgetSizeClass.COMPACT_1X1, WidgetSizeClass.WIDE_2X1, WidgetSizeClass.SQUARE_2X2 ->
         R.layout.widget_stats_compact
       WidgetSizeClass.STRIP_4X1, WidgetSizeClass.MEDIUM_4X2 -> R.layout.widget_stats_wide
       WidgetSizeClass.LARGE_4X3 -> R.layout.widget_stats_large
     }
     val views = RemoteViews(context.packageName, layout)
-    views.setInt(R.id.widget_root, "setBackgroundResource", look.bgRes)
+    val palette = applyCardBackground(context, views, dims, cfg)
     views.setImageViewBitmap(
       R.id.widget_stats_donut,
-      WidgetCharts.renderDonutRing(snapshot, 280, 280, look.chart)
+      WidgetCharts.renderDonutRing(snapshot, 400, 400, palette.chart)
     )
-    val syncText = if (snapshot.pendingPacks > 0) {
-      "${snapshot.pendingPacks} offen"
-    } else if (snapshot.totalPacks > 0) {
-      "WhatsApp aktuell"
-    } else {
-      "Loslegen"
+    val streakText = when {
+      snapshot.streakDays >= 2 -> "${snapshot.streakDays} Tage Serie · +${snapshot.todayCount} heute"
+      snapshot.todayCount > 0 -> "+${snapshot.todayCount} heute · ${snapshot.weekCount} / 7T"
+      snapshot.weekCount > 0 -> "${snapshot.weekCount} diese Woche"
+      else -> "${snapshot.totalPacks} Packs bereit"
     }
-    views.setTextColor(R.id.widget_stats_meta, look.secondaryText)
+    views.setTextColor(R.id.widget_stats_streak, palette.accent)
+    views.setTextViewText(R.id.widget_stats_streak, streakText)
+
+    val syncText = when {
+      snapshot.pendingPacks > 0 -> "${snapshot.pendingPacks} offen"
+      snapshot.totalPacks > 0 -> "WhatsApp aktuell"
+      else -> "Loslegen"
+    }
+    views.setTextColor(R.id.widget_stats_meta, palette.secondaryText)
     views.setTextViewText(
       R.id.widget_stats_meta,
-      "${snapshot.totalPacks} Packs · ${snapshot.animatedCount} GIFs · $syncText"
+      "${snapshot.totalPacks} Packs · ${snapshot.animatedPercent}% animiert · $syncText"
     )
     if (layout == R.layout.widget_stats_wide || layout == R.layout.widget_stats_large) {
-      views.setTextColor(R.id.widget_stats_chart_title, look.primaryText)
+      views.setTextColor(R.id.widget_stats_chart_title, palette.primaryText)
       views.setImageViewBitmap(
         R.id.widget_stats_bars,
-        WidgetCharts.renderActivityBars(snapshot.dailyActivity, 420, 200, look.chart)
+        WidgetCharts.renderActivityBars(snapshot.dailyActivity, 560, 260, palette.chart)
+      )
+      views.setImageViewBitmap(
+        R.id.widget_stats_split,
+        WidgetCharts.renderSplitBar(
+          snapshot.animatedCount,
+          snapshot.staticCount,
+          560,
+          64,
+          palette.chart
+        )
       )
     }
     if (layout == R.layout.widget_stats_large) {
       views.setImageViewBitmap(
         R.id.widget_stats_packs,
-        WidgetCharts.renderPackBars(snapshot.topPacks, 680, 240, look.chart)
+        WidgetCharts.renderPackBars(snapshot.topPacks, 760, 280, palette.chart)
       )
     }
     views.setOnClickPendingIntent(R.id.widget_root, openApp(context, "packs", 7320))
     return views
   }
 
-  private fun quickViews(context: Context, widgetId: Int, size: WidgetSizeClass): RemoteViews {
+  private fun quickViews(context: Context, widgetId: Int, dims: WidgetDimensions): RemoteViews {
     val cfg = WidgetPrefs.load(context, widgetId)
-    val look = themeLook(context, cfg.theme, defaultOrange = true)
-    val layout = when (size) {
+    val running = StickerCaptureWatcherService.isRunning
+    val isMagnet = cfg.action == WidgetAction.MAGNET
+    val layout = when (dims.sizeClass) {
       WidgetSizeClass.COMPACT_1X1 -> R.layout.widget_quick_1x1
       WidgetSizeClass.WIDE_2X1, WidgetSizeClass.SQUARE_2X2 -> R.layout.widget_quick_2x2
       WidgetSizeClass.STRIP_4X1, WidgetSizeClass.MEDIUM_4X2, WidgetSizeClass.LARGE_4X3 ->
         R.layout.widget_quick_wide
     }
     val views = RemoteViews(context.packageName, layout)
-    views.setInt(R.id.widget_root, "setBackgroundResource", look.bgRes)
+    val palette = applyCardBackground(
+      context,
+      views,
+      dims,
+      cfg,
+      defaultAccentSurface = true,
+      magneticGlow = isMagnet && running
+    )
 
     if (layout == R.layout.widget_quick_wide) {
+      views.setViewVisibility(R.id.widget_quick_pulse, if (running) View.VISIBLE else View.GONE)
       views.setOnClickPendingIntent(R.id.widget_quick_btn_create, openApp(context, "create", 7330))
       views.setOnClickPendingIntent(R.id.widget_quick_btn_packs, openApp(context, "packs", 7331))
       views.setOnClickPendingIntent(R.id.widget_quick_btn_magnet, toggleCatch(context, 7332))
       return views
     }
 
-    val running = StickerCaptureWatcherService.isRunning
-    val isMagnet = cfg.action == WidgetAction.MAGNET
     views.setViewVisibility(R.id.widget_quick_pulse, if (isMagnet && running) View.VISIBLE else View.GONE)
     val iconRes = when (cfg.action) {
       WidgetAction.CREATE -> R.drawable.ic_widget_plus
       WidgetAction.PACKS -> R.drawable.ic_widget_packs
-      WidgetAction.MAGNET -> R.drawable.ic_widget_catch
+      WidgetAction.MAGNET -> if (running) R.drawable.ic_brand_magnet_filled else R.drawable.ic_brand_magnet_outline
     }
     views.setImageViewResource(R.id.widget_quick_icon, iconRes)
 
@@ -398,8 +476,8 @@ object StickerWidgets {
         WidgetAction.PACKS -> "Alle Sticker-Packs"
         WidgetAction.MAGNET -> catchStatus(running, OverlayPrefs.getInbox(context).size)
       }
-      views.setTextColor(R.id.widget_quick_title, look.primaryText)
-      views.setTextColor(R.id.widget_quick_subtitle, look.secondaryText)
+      views.setTextColor(R.id.widget_quick_title, palette.primaryText)
+      views.setTextColor(R.id.widget_quick_subtitle, palette.secondaryText)
       views.setTextViewText(R.id.widget_quick_title, cfg.action.label)
       views.setTextViewText(R.id.widget_quick_subtitle, subtitle)
     }
@@ -413,10 +491,11 @@ object StickerWidgets {
     return views
   }
 
-  private fun loadThumb(file: File): Bitmap? {
+  private fun loadThumb(file: File, targetPx: Int): Bitmap? {
     if (!file.exists()) return null
     return try {
-      val opts = BitmapFactory.Options().apply { inSampleSize = 512 / THUMB_PX }
+      val sample = (512 / targetPx).coerceAtLeast(1)
+      val opts = BitmapFactory.Options().apply { inSampleSize = sample }
       BitmapFactory.decodeFile(file.absolutePath, opts)
     } catch (_: Exception) {
       null
@@ -452,3 +531,5 @@ class StickerCatchWidget : BaseStickerWidgetProvider()
 class StickerStatsWidget : BaseStickerWidgetProvider()
 
 class QuickActionWidget : BaseStickerWidgetProvider()
+
+class StickerShowcaseWidget : BaseStickerWidgetProvider()

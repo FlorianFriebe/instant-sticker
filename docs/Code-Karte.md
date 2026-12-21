@@ -593,10 +593,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerContentProvider.kt` – Official WhatsApp Custom Sticker ContentProvider implementation.
 - `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
 - `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
-- `StickerWidgets.kt` – Homescreen widget suite: freely resizable, themeable, reconfigurable widgets with native animations and Canvas visualizations: - [RecentStickersWidget]: 2×2 …
+- `StickerWidgets.kt` – Homescreen widget suite: freely resizable, stackable, themeable, reconfigurable widgets with custom corner radii, accent colors, opacity, brand Magnet vector…
 - `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native.
 - `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
-- `WidgetConfigActivity.kt` – Reconfigurable setup screen for all Instant-Sticker homescreen widgets (style theme + action choice for QuickActionWidget).
+- `WidgetConfigActivity.kt` – Interactive native customization studio for all Instant-Sticker homescreen widgets.
 
 ### `android/app/src/main/java/com/frieb/wasticker/bridge/`
 
@@ -770,6 +770,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/widgets/`
 
+- `WidgetBackground.kt` – Dynamic Canvas renderer for customizable widget cards (corner radius, theme, accent gradient, opacity, subtle border, and optional active magnetic field glow).
 - `WidgetCharts.kt` – Anti-aliased Canvas/Bitmap chart renderers for Android RemoteViews homescreen widgets.
-- `WidgetPrefs.kt` – Per-widget configuration (theme, primary action, optional pinned pack) stored in SharedPreferences.
-- `WidgetStats.kt` – Pure Kotlin statistics and responsive size-class helpers for homescreen widgets.
+- `WidgetPrefs.kt` – Per-widget customization (theme, accent color, corner radius, opacity, quick action, and slideshow/single-sticker showcase source) persisted in SharedPrefere…
+- `WidgetStats.kt` – Pure Kotlin statistics, showcase selection, and responsive size-class helpers for homescreen widgets.
