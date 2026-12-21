@@ -307,8 +307,10 @@ object StickerWidgets {
   ): RemoteViews {
     val cfg = WidgetPrefs.load(context, widgetId)
     val selected = WidgetStats.selectShowcaseStickers(packs, cfg, SHOWCASE_SLIDE_COUNT)
-    val isSingle = cfg.showcaseMode == ShowcaseMode.SINGLE || selected.size <= 1 ||
-      !cfg.slideshowEnabled || !animationsEnabled(context)
+    val isSingle = cfg.showcaseMode == ShowcaseMode.SINGLE ||
+      selected.size <= 1 ||
+      !cfg.slideshowEnabled ||
+      !animationsEnabled(context)
     val isStack = cfg.transition == ShowcaseTransition.STACK
     val layout = when {
       isSingle -> R.layout.widget_showcase_single

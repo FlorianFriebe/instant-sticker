@@ -57,7 +57,9 @@ internal object WidgetStatsPages {
             ((heightDp - 44) * 2).coerceIn(100, 360),
             palette.chart
           )
-        } else null
+        } else {
+          null
+        }
         graphDescription = snapshot.topPacks.joinToString(", ") { "${it.name}: ${it.count} von ${it.capacity}" }
       }
     }

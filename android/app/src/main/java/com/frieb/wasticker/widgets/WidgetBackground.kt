@@ -65,7 +65,13 @@ object WidgetBackground {
     val chartSecondary = ColorUtils.blendARGB(chartAccent, primary, 0.35f)
     val chartTrack = ColorUtils.setAlphaComponent(primary, 54)
     return WidgetPalette(
-      primary, secondary, accent, accentDark, accentLight, onAccent, isLight,
+      primary,
+      secondary,
+      accent,
+      accentDark,
+      accentLight,
+      onAccent,
+      isLight,
       ChartPalette(chartTrack, chartAccent, chartSecondary, primary, secondary)
     )
   }

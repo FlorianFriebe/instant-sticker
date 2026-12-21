@@ -240,12 +240,25 @@ class WidgetConfigActivity : Activity() {
       isFocusableInTouchMode = true
     }
     ViewCompat.setOnApplyWindowInsetsListener(shell) { view, windowInsets ->
-      val insets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      val insets = windowInsets.getInsets(
+        WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+      )
       val keyboard = windowInsets.getInsets(WindowInsetsCompat.Type.ime())
-      view.setPadding(insets.left + dp(16), insets.top + dp(8), insets.right + dp(16), maxOf(insets.bottom, keyboard.bottom) + dp(8))
+      view.setPadding(
+        insets.left + dp(16),
+        insets.top + dp(8),
+        insets.right + dp(16),
+        maxOf(insets.bottom, keyboard.bottom) + dp(8)
+      )
       windowInsets
     }
-    val contentWidth = if (resources.configuration.screenWidthDp >= 620) dp(588) else LinearLayout.LayoutParams.MATCH_PARENT
+    val contentWidth = if (resources.configuration.screenWidthDp >=
+      620
+    ) {
+      dp(588)
+    } else {
+      LinearLayout.LayoutParams.MATCH_PARENT
+    }
     val scroll = ScrollView(this).apply { isFillViewport = true }
     val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val header = if (resources.configuration.screenHeightDp >= 540) shell else root
@@ -261,22 +274,29 @@ class WidgetConfigActivity : Activity() {
       },
       LinearLayout.LayoutParams(headerWidth, LinearLayout.LayoutParams.WRAP_CONTENT)
     )
-    header.addView(buildPreviewStage(), LinearLayout.LayoutParams(headerWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-      bottomMargin = dp(12)
-    })
+    header.addView(
+      buildPreviewStage(),
+      LinearLayout.LayoutParams(headerWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        bottomMargin = dp(12)
+      }
+    )
 
     if (isQuickAction && fixedAction == null) {
       root.addView(buildActionSection(cardColor, textSecondary))
     }
     if (isRecent) {
-      root.addView(buildViewSection(cardColor, textSecondary, RecentWidgetView.entries, { it.label }, { recentViews }) {
-        recentViews = it
-      })
+      root.addView(
+        buildViewSection(cardColor, textSecondary, RecentWidgetView.entries, { it.label }, { recentViews }) {
+          recentViews = it
+        }
+      )
     }
     if (isStats) {
-      root.addView(buildViewSection(cardColor, textSecondary, StatsWidgetView.entries, { it.label }, { statsViews }) {
-        statsViews = it
-      })
+      root.addView(
+        buildViewSection(cardColor, textSecondary, StatsWidgetView.entries, { it.label }, { statsViews }) {
+          statsViews = it
+        }
+      )
     }
     if (isShowcase) {
       root.addView(buildShowcaseModeSection(cardColor, textSecondary))
@@ -304,9 +324,12 @@ class WidgetConfigActivity : Activity() {
     }
     scroll.addView(root)
     shell.addView(scroll, LinearLayout.LayoutParams(contentWidth, 0, 1f))
-    shell.addView(saveButton, LinearLayout.LayoutParams(contentWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-      topMargin = dp(8)
-    })
+    shell.addView(
+      saveButton,
+      LinearLayout.LayoutParams(contentWidth, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+        topMargin = dp(8)
+      }
+    )
     return shell
   }
 
@@ -462,14 +485,20 @@ class WidgetConfigActivity : Activity() {
   private fun buildSurfaceSection(cardColor: Int, labelColor: Int): LinearLayout {
     val card = sectionCard(cardColor, "Hintergrund", labelColor)
     val config = currentConfig()
-    card.addView(WidgetSliderRow(this, "Rundung", MAX_WIDGET_RADIUS_DP, config.resolvedCornerDp.roundToInt(), { "$it" }) {
-      cornerRadiusDp = it
-      schedulePreview()
-    })
-    card.addView(WidgetSliderRow(this, "Deckkraft", 100, (config.resolvedOpacity * 100).roundToInt(), { "$it %" }) {
-      opacityPercent = it
-      schedulePreview()
-    })
+    card.addView(
+      WidgetSliderRow(this, "Rundung", MAX_WIDGET_RADIUS_DP, config.resolvedCornerDp.roundToInt(), {
+        "$it"
+      }) {
+        cornerRadiusDp = it
+        schedulePreview()
+      }
+    )
+    card.addView(
+      WidgetSliderRow(this, "Deckkraft", 100, (config.resolvedOpacity * 100).roundToInt(), { "$it %" }) {
+        opacityPercent = it
+        schedulePreview()
+      }
+    )
     return card
   }
 

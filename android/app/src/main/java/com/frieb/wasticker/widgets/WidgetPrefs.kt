@@ -189,7 +189,9 @@ object WidgetPrefs {
       customAccentHex = normalizeWidgetColor(prefs.getString(key(widgetId, "accent_hex"), null)),
       cornerRadiusDp = prefs.getInt(key(widgetId, "radius_dp"), -1).takeIf { it in 0..MAX_WIDGET_RADIUS_DP },
       opacityPercent = prefs.getInt(key(widgetId, "opacity_percent"), -1).takeIf { it in 0..100 },
-      recentViews = readViews(RecentWidgetView.entries, prefs.getStringSet(key(widgetId, "recent_views"), null)) { it.id },
+      recentViews = readViews(RecentWidgetView.entries, prefs.getStringSet(key(widgetId, "recent_views"), null)) {
+        it.id
+      },
       statsViews = readViews(StatsWidgetView.entries, prefs.getStringSet(key(widgetId, "stats_views"), null)) { it.id },
       slideshowEnabled = prefs.getBoolean(key(widgetId, "slideshow_enabled"), true)
     )
