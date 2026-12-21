@@ -1258,4 +1258,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Solange er an ist, fliegen kleine Teilchen in den Magneten – auch im Widget.',
     ],
   },
+  {
+    id: 179,
+    date: '2026-12-21',
+    items: [
+      'Statistik-Widget: große Zahlen rollen durch, Teilchen fliegen hinein.',
+      'Slideshow wechselt als Magnet oder Stapel, Bruchstücke fliegen mit.',
+      'Knöpfe ziehen Teilchen an, neue Sticker schieben die anderen weiter.',
+    ],
+  },
 ];

@@ -22,6 +22,7 @@ import android.widget.TextView
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.widgets.Config
 import com.frieb.wasticker.widgets.ShowcaseMode
+import com.frieb.wasticker.widgets.ShowcaseTransition
 import com.frieb.wasticker.widgets.SlideshowInterval
 import com.frieb.wasticker.widgets.WidgetAccent
 import com.frieb.wasticker.widgets.WidgetAction
@@ -69,6 +70,7 @@ class WidgetConfigActivity : Activity() {
   private var selectedSinglePackId: String? = null
   private var selectedSingleFileName: String? = null
   private var selectedInterval = SlideshowInterval.NORMAL
+  private var selectedTransition = ShowcaseTransition.MAGNET
   private var showHeader = true
 
   private val themeButtons = mutableMapOf<WidgetTheme, TextView>()
@@ -78,6 +80,7 @@ class WidgetConfigActivity : Activity() {
   private val actionButtons = mutableMapOf<WidgetAction, TextView>()
   private val showcaseModeButtons = mutableMapOf<ShowcaseMode, TextView>()
   private val intervalButtons = mutableMapOf<SlideshowInterval, TextView>()
+  private val transitionButtons = mutableMapOf<ShowcaseTransition, TextView>()
   private val headerButtons = mutableMapOf<Boolean, TextView>()
   private val packChipButtons = mutableMapOf<String, TextView>()
   private val stickerTileFrames = mutableMapOf<Pair<String, String>, FrameLayout>()
@@ -97,6 +100,7 @@ class WidgetConfigActivity : Activity() {
   private var singleSectionCard: LinearLayout? = null
   private var stickerGridContainer: LinearLayout? = null
   private var intervalSectionCard: LinearLayout? = null
+  private var transitionSectionCard: LinearLayout? = null
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -122,6 +126,7 @@ class WidgetConfigActivity : Activity() {
     selectedSinglePackId = existing.singlePackId
     selectedSingleFileName = existing.singleFileName
     selectedInterval = existing.interval
+    selectedTransition = existing.transition
     showHeader = existing.showHeader
 
     val info = AppWidgetManager.getInstance(this).getAppWidgetInfo(widgetId)
@@ -163,7 +168,8 @@ class WidgetConfigActivity : Activity() {
     singlePackId = selectedSinglePackId,
     singleFileName = selectedSingleFileName,
     interval = selectedInterval,
-    showHeader = showHeader
+    showHeader = showHeader,
+    transition = selectedTransition
   )
 
   private fun buildUi(): ScrollView {
@@ -222,6 +228,10 @@ class WidgetConfigActivity : Activity() {
       val intervalCard = buildIntervalSection(cardColor, textSecondary)
       intervalSectionCard = intervalCard
       root.addView(intervalCard)
+
+      val transitionCard = buildTransitionSection(cardColor, textSecondary)
+      transitionSectionCard = transitionCard
+      root.addView(transitionCard)
 
       root.addView(buildShowHeaderSection(cardColor, textSecondary))
     }
@@ -481,6 +491,22 @@ class WidgetConfigActivity : Activity() {
         refreshUi()
       }
       intervalButtons[interval] = btn
+      row.addView(btn)
+    }
+    card.addView(row)
+    return card
+  }
+
+  private fun buildTransitionSection(cardColor: Int, labelColor: Int): LinearLayout {
+    val card = sectionCard(cardColor, "Wechsel", labelColor)
+    val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+    val entries = ShowcaseTransition.entries
+    for ((index, transition) in entries.withIndex()) {
+      val btn = compactPillButton(transition.label, index < entries.lastIndex) {
+        selectedTransition = transition
+        refreshUi()
+      }
+      transitionButtons[transition] = btn
       row.addView(btn)
     }
     card.addView(row)
@@ -775,6 +801,7 @@ class WidgetConfigActivity : Activity() {
     for ((action, btn) in actionButtons) applyPill(btn, action == selectedAction)
     for ((mode, btn) in showcaseModeButtons) applyPill(btn, mode == selectedShowcaseMode)
     for ((interval, btn) in intervalButtons) applyPill(btn, interval == selectedInterval)
+    for ((transition, btn) in transitionButtons) applyPill(btn, transition == selectedTransition)
     for ((flag, btn) in headerButtons) applyPill(btn, flag == showHeader)
     for ((packId, btn) in packChipButtons) applyPill(btn, packId in selectedPackIds)
 
@@ -822,12 +849,9 @@ class WidgetConfigActivity : Activity() {
       if (selectedShowcaseMode == ShowcaseMode.PACKS) View.VISIBLE else View.GONE
     singleSectionCard?.visibility =
       if (selectedShowcaseMode == ShowcaseMode.SINGLE) View.VISIBLE else View.GONE
-    intervalSectionCard?.visibility =
-      if (selectedShowcaseMode == ShowcaseMode.ALL || selectedShowcaseMode == ShowcaseMode.PACKS) {
-        View.VISIBLE
-      } else {
-        View.GONE
-      }
+    val slideshow = selectedShowcaseMode == ShowcaseMode.ALL || selectedShowcaseMode == ShowcaseMode.PACKS
+    intervalSectionCard?.visibility = if (slideshow) View.VISIBLE else View.GONE
+    transitionSectionCard?.visibility = if (slideshow) View.VISIBLE else View.GONE
   }
 
   private fun refreshLivePreview() {

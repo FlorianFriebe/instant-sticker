@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 4x3 Large Sticker-Stats widget with donut gauge, 7-day bars, split bar, and top pack fill bars. -->
+<!-- 4x3 Large Sticker-Stats widget with rolling big numbers and pack ring, 7-day bars, split bar, and top pack fill bars. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
@@ -30,12 +30,10 @@
           android:layout_height="match_parent"
           android:orientation="vertical"
           android:gravity="center">
-        <ImageView
-            android:id="@+id/widget_stats_donut"
+        <include
+            layout="@layout/widget_stats_roll"
             android:layout_width="124dp"
-            android:layout_height="124dp"
-            android:scaleType="fitCenter"
-            android:importantForAccessibility="no"/>
+            android:layout_height="124dp"/>
         <TextView
             android:id="@+id/widget_stats_meta"
             android:layout_width="124dp"
