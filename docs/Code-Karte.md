@@ -657,6 +657,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerExportService.kt` – Keeps the app alive while an animated sticker is being made, so the export goes on when the person leaves the app (Android freezes background apps otherwise).
 - `StickerQuickTileService.kt` – Samsung / Android Quick Settings Toggle Tile ("Sticker-Magnet").
 - `StickerWidgets.kt` – Updates placed home widgets from their settings, stored stickers and the magnet's current state.
+- `SubjectRecognitionService.kt` – Bound by [com.frieb.wasticker.media.SubjectFinder] only while it is needed.
 - `WaStickerPackage.kt` – Registers the app's native modules (WaStickerModule, CrashLogModule, PackBackupModule, DriveSyncModule) with React Native.
 - `WatcherToggleActivity.kt` – Invisible 1-frame foreground trampoline: fallback when Android 14–16 blocks starting StickerCaptureWatcherService from a background Quick Settings Tile, and …
 - `WidgetConfigActivity.kt` – Interactive native customization studio for all Instant-Sticker homescreen widgets.
@@ -753,7 +754,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectContour.kt` – Pure: takes the alpha of a picture and returns its biggest outline as normalized points.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
+- `SubjectFinder.kt` – The recognition crashes on some phones in Google's native code.
 - `SubjectParts.kt` – The single subjects of a photo ("Motiv 1", "Motiv 2" …): sorts them and writes one small PNG for each.
+- `SubjectRecognizer.kt` – Keeps one recognition open and uses it again, instead of building and tearing it down for every picture.
+- `SubjectWire.kt` – One call, [FIND]: the picture goes over, the masks come back.
 - `VideoClip.kt` – Copies only a time range of a video's picture and original audio tracks into a new MP4, without re-encoding.
 - `VideoFramePicker.kt` – Picks which decoded video frames become sticker frames while the video plays through once ([SequentialVideoFrames]): one frame per target time, the frame sho…
 - `YuvToArgb.kt` – Turns one YUV 4:2:0 video frame (the planes a hardware decoder hands out) into ARGB pixels, optionally keeping only every [step]-th pixel to shrink large fra…
@@ -843,6 +847,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/system/`
 
+- `AppProcess.kt` – Tells which of the app's processes the code runs in: the app itself or the helper for the subject recognition.
 - `BackGestureGuard.kt` – Turns off Android's edge back gesture in one horizontal band of the screen, so a control near the left or right edge (the trim handles) gets the finger inste…
 - `CacheJanitor.kt` – Clears old temporary files from the app cache once per app start, on a background thread.
 - `CrashLog.kt` – Local crash log.
@@ -855,6 +860,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerHaptics.kt` – Plays [HapticSpecs] on the vibration motor.
 - `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.
 - `StorageUsage.kt` – "Speicherplatz" in the settings: how much the packs and the cache take, and emptying the cache.
+- `Tombstone.kt` – The record is a protobuf message (`tombstone.proto` in the Android sources).
 
 ### `android/app/src/main/java/com/frieb/wasticker/widgets/`
 

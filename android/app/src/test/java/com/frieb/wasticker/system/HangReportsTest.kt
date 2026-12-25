@@ -72,6 +72,14 @@ class HangReportsTest {
   }
 
   @Test
+  fun theHelpersCrashIsNotTheApps() {
+    val kind = "Motiverkennung abgestürzt (App blieb offen)"
+    assertEquals(kind, HangReports.exitKind(ApplicationExitInfo.REASON_CRASH_NATIVE, true, helper = true))
+    assertEquals(kind, HangReports.exitKind(ApplicationExitInfo.REASON_CRASH, false, helper = true))
+    assertNull(HangReports.exitKind(ApplicationExitInfo.REASON_LOW_MEMORY, true, helper = true))
+  }
+
+  @Test
   fun exitMessageSaysWhatRanAndHowMuchMemoryItTook() {
     assertEquals(
       "crash, dabei: Freistellen, Speicher 700 MB (rss 900 MB)",

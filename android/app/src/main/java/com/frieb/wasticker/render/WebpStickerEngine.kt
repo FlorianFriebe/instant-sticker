@@ -172,7 +172,7 @@ object WebpStickerEngine {
     }
     // "Freistellen" on a video or GIF: each frame is cut out on its own.
     val frames = if (spec.cutout) {
-      SubjectCutout.cutFrames(readFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
+      SubjectCutout.cutFrames(context, readFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {
@@ -331,7 +331,7 @@ object WebpStickerEngine {
 
     // "Freistellen" on a video or GIF: each frame is cut out on its own (part of "read").
     val cutFrames = if (spec.cutout) {
-      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
+      SubjectCutout.cutFrames(context, sourceFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {

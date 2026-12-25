@@ -173,7 +173,7 @@ object CutoutRefiner {
     if (r.width() < 2 || r.height() < 2) return null
     val part = Bitmap.createBitmap(source, r.left, r.top, r.width(), r.height())
     val found = try {
-      SubjectCutout.foregroundOf(part)
+      SubjectCutout.foregroundOf(context, part)
     } catch (e: SubjectCutout.CutoutException) {
       // Not ready yet: use the whole ring now, search again next time.
       return null

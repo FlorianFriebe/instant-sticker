@@ -29,6 +29,17 @@ object SubjectParts {
   }
 
   /**
+   * The separate shapes in [mask], for when the recognition only told what is subject at all. People who
+   * touch each other stay together.
+   */
+  fun apart(mask: Bitmap): List<Part> {
+    val w = mask.width
+    val h = mask.height
+    return MaskCleanup.apart(mask.pixels(0, 0, w, h), w, h, MAX_SUBJECTS, MIN_SHARE)
+      .map { Part(0, 0, Bitmap.createBitmap(it, w, h, Bitmap.Config.ARGB_8888)) }
+  }
+
+  /**
    * [argb] is the cleaned cut-out of everything ([w]×[h]); with one subject it is that subject itself.
    * [scale]: size of the picture the [parts] were found in, compared to [w].
    */
