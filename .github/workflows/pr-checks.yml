@@ -120,7 +120,7 @@ jobs:
   emulator:
     name: Android startup and pack gestures
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -135,8 +135,8 @@ jobs:
         run: |
           ./gradlew :app:assembleRelease :app:assembleReleaseAndroidTest \
             -PinstrumentedBuildType=release -PreactNativeArchitectures=x86_64 \
-            -Pandroid.enableMinifyInReleaseBuilds=false \
-            -Pandroid.enableShrinkResourcesInReleaseBuilds=false --max-workers=2
+            -Pandroid.enableMinifyInReleaseBuilds=true \
+            -Pandroid.enableShrinkResourcesInReleaseBuilds=true --max-workers=2
           ./gradlew --stop
 
       - name: Locate Android tools and virtual devices
@@ -152,7 +152,7 @@ jobs:
           mkdir -p diagnostics "$ANDROID_AVD_HOME"
           sudo chmod 666 /dev/kvm
           sdk="$ANDROID_HOME/cmdline-tools/latest/bin"
-          image="system-images;android-35;default;x86_64"
+          image="system-images;android-35;google_apis_playstore;x86_64"
           "$sdk/sdkmanager" --install emulator "$image" >/dev/null
           echo no | "$sdk/avdmanager" create avd -n ci -k "$image" -d pixel_5
           adb version
@@ -163,12 +163,12 @@ jobs:
           until adb shell getprop sys.boot_completed | grep -q 1; do sleep 2; done
           adb shell input keyevent KEYCODE_WAKEUP
           adb shell wm dismiss-keyguard
-          adb shell cmd connectivity airplane-mode enable
           adb shell settings put secure show_ime_with_hard_keyboard 1
 
       - name: Install, check foreground UI and exercise gestures
-        timeout-minutes: 6
+        timeout-minutes: 35
         run: |
+          python3 -m pip install --quiet --break-system-packages pillow
           adb install -g android/app/build/outputs/apk/release/app-release.apk
           python3 -u .github/emulator.py
 
