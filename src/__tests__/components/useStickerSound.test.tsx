@@ -1,7 +1,7 @@
 /** Verifies restored editor sound recipes and exact preserved attachments. */
 import { afterEach, expect, it, jest } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
-import { DEFAULT_SOUND_EXTRAS, useStickerSound } from '../../components/EditorScreen/sound/useStickerSound';
+import { DEFAULT_SOUND_EXTRAS, soundOptions, useStickerSound } from '../../components/EditorScreen/sound/useStickerSound';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { EditorSoundDraft } from '../../types';
 
@@ -53,4 +53,13 @@ it('falls back to the staged attachment when its original source is missing', as
   expect(await result.current.forSave()).toBe(saved);
   await act(async () => { await result.current.choose('off'); });
   expect(await result.current.forSave()).toBeNull();
+});
+
+it('fills a new sound up to the length of the picture, but leaves a finished sticker sound alone', () => {
+  const placement = { linked: true, shiftMs: 0, fromMs: 0, toMs: 3000 };
+  const animated = { ...input, trimStartMs: 500, trimEndMs: 2750 };
+  const recipe = (extra: object) => soundOptions(original, found, placement, { ...animated, ...extra }, 100, DEFAULT_SOUND_EXTRAS);
+  expect(recipe({})).toMatchObject({ lengthMs: 2250 });
+  expect(recipe({ baked: true })).not.toHaveProperty('lengthMs');
+  expect(recipe({ animated: false })).not.toHaveProperty('lengthMs');
 });

@@ -69,6 +69,21 @@ object SoundMath {
     return input.copyOfRange(from, to)
   }
 
+  /**
+   * Samples of silence missing before a decoded piece that belongs at [timeUs], when [written]
+   * samples are there already: a sound track that starts later than the picture, or a gap in it.
+   * Offsets under [toleranceMs] are normal jitter of the time stamps.
+   */
+  fun silenceBefore(
+    timeUs: Long,
+    written: Long,
+    rate: Int,
+    toleranceMs: Int,
+  ): Int {
+    val missing = timeUs * rate / 1_000_000 - written
+    return if (missing > toleranceMs.toLong() * rate / 1000) missing.toInt() else 0
+  }
+
   /** Plays [input] [speed] times as fast (2 = half as long). */
   fun changeTempo(
     input: FloatArray,

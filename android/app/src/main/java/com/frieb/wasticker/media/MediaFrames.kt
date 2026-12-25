@@ -10,6 +10,7 @@ import android.os.Build
 import androidx.exifinterface.media.ExifInterface
 import com.bumptech.glide.gifdecoder.GifDecoder
 import com.bumptech.glide.gifdecoder.StandardGifDecoder
+import com.frieb.wasticker.render.FrameTiming
 import com.frieb.wasticker.render.StickerGeometry
 import com.frieb.wasticker.render.WebpAnimMuxer
 import java.io.File
@@ -172,7 +173,7 @@ object MediaFrames {
         if (frameEnd > start && elapsedMs < effectiveEnd) {
           val frameBmp = decoder.nextFrame
           if (frameBmp != null) {
-            collected.add(frameBmp to delay)
+            collected.add(frameBmp to FrameTiming.inside(elapsedMs, frameEnd, start, effectiveEnd))
           }
         }
         elapsedMs = frameEnd
@@ -246,7 +247,7 @@ object MediaFrames {
     for (f in all) {
       val nextElapsed = elapsed + f.durationMs
       if (nextElapsed > start && elapsed < effectiveEnd) {
-        out.add(f.bitmap to f.durationMs)
+        out.add(f.bitmap to FrameTiming.inside(elapsed, nextElapsed, start, effectiveEnd))
       } else {
         if (!f.bitmap.isRecycled) f.bitmap.recycle()
       }
@@ -286,11 +287,11 @@ object MediaFrames {
 
       // Up to 30 per second, as many as the sticker can hold (was a fixed 10–14 per second).
       val frameCount = StickerGeometry.videoFrameCount(clipDurationMs, maxFramesCap)
-      val stepMs = (clipDurationMs / frameCount).toInt().coerceAtLeast(33)
+      val stepUs = clipDurationMs * 1000L / frameCount
 
       // One pass through the decoder (fast); the old seek per frame stays as the fallback.
       try {
-        return SequentialVideoFrames.read(context, uri, startMs, stepMs, frameCount, maxDecodeDim, onRead)
+        return SequentialVideoFrames.read(context, uri, startMs, stepUs, frameCount, maxDecodeDim, onRead)
       } catch (_: Exception) {
         onRead(0, frameCount)
       } catch (_: OutOfMemoryError) {
@@ -308,10 +309,9 @@ object MediaFrames {
       val scaledW = (videoW * decodeScale).roundToInt().coerceAtLeast(64)
       val scaledH = (videoH * decodeScale).roundToInt().coerceAtLeast(64)
 
-      val frames = ArrayList<Pair<Bitmap, Int>>(frameCount)
+      val frames = ArrayList<Pair<Bitmap, Long>>(frameCount)
       for (i in 0 until frameCount) {
-        val tMs = startMs + i.toLong() * stepMs
-        val timeUs = tMs * 1000L
+        val timeUs = startMs * 1000L + i * stepUs
         val bmp = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
           retriever.getScaledFrameAtTime(
             timeUs,
@@ -322,12 +322,16 @@ object MediaFrames {
         } else {
           retriever.getFrameAtTime(timeUs, MediaMetadataRetriever.OPTION_CLOSEST)
         }
+        // An unreadable frame leaves its time to the one before.
         if (bmp != null) {
-          frames.add(bmp to stepMs)
+          frames.add(bmp to (i + 1) * stepUs - frames.sumOf { it.second })
+        } else if (frames.isNotEmpty()) {
+          val (last, us) = frames.last()
+          frames[frames.lastIndex] = last to us + stepUs
         }
         onRead(i + 1, frameCount)
       }
-      return frames
+      return frames.map { it.first }.zip(FrameTiming.toMs(frames.map { it.second }))
     } finally {
       try {
         retriever.release()

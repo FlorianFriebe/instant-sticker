@@ -741,6 +741,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `FrameBorder.kt` – Draws the four frame border kinds with deterministic geometry for every animation frame.
 - `FrameDelta.kt` – "Nur bewegte Stellen": the part of an animated sticker frame that changed since the frames before, so the animated WebP stores just that rectangle and keeps …
 - `FrameEdits.kt` – "Trimmen → Frames": single frames taken out or shown twice as long.
+- `FrameTiming.kt` – Frame durations that add up to the clip's exact length, so picture and sound stay together loop after loop.
 - `GifEncoder.kt` – Minimal animated GIF89a encoder for sharing stickers as "GIF".
 - `GifPalette.kt` – The 256 colours of a shared GIF, chosen for that sticker (median cut over all its frames) instead of one fixed palette, plus how each pixel maps to them.
 - `ImageLayers.kt` – "Text → Sticker" with a picture: a photo from the gallery or one of the user's own stickers placed on the sticker like an emoji.

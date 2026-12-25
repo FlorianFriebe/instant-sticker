@@ -3,6 +3,7 @@ package com.frieb.wasticker.media
 import com.frieb.wasticker.packs.StickerSoundRules
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import kotlin.math.PI
@@ -117,6 +118,44 @@ class SoundMathTest {
     val out = SoundRecipe(startMs = 0, endMs = 1_000, padStartMs = 500, normalize = false).apply(tone(1_000))
     assertEquals(rate * 3 / 2, out.size)
     assertTrue(out.copyOfRange(0, rate / 2).all { it == 0f })
+  }
+
+  @Test
+  fun recipeFillsAShortSoundUpToThePicture() {
+    val sound = SoundRecipe(startMs = 0, endMs = 1_000, padStartMs = 500, lengthMs = 4_000, normalize = false)
+    fun silent(s: FloatArray, fromMs: Int, toMs: Int) =
+      s.copyOfRange(fromMs * rate / 1000, toMs * rate / 1000).all { it == 0f }
+
+    val plain = sound.apply(tone(1_000))
+    assertEquals(4 * rate, plain.size)
+    assertTrue(silent(plain, 0, 500) && silent(plain, 1_500, 4_000))
+    assertFalse(silent(plain, 510, 1_490))
+
+    // Backwards and twice as fast: the silence after the sound comes first.
+    val fast = sound.copy(speed = 2.0, reverse = true).apply(tone(1_000))
+    assertEquals(2 * rate, fast.size)
+    assertTrue(silent(fast, 0, 1_249) && silent(fast, 1_751, 2_000))
+
+    assertEquals(8 * rate, sound.copy(bounce = true).apply(tone(1_000)).size)
+  }
+
+  @Test
+  fun fadesBelongToTheSoundNotToTheSilence() {
+    val out = SoundRecipe(startMs = 0, endMs = 1_000, padStartMs = 1_000, lengthMs = 3_000, fadeInMs = 500)
+      .copy(normalize = false)
+      .apply(FloatArray(rate) { 0.5f })
+    assertTrue(out[rate + rate / 20] < 0.2f)
+    assertEquals(0.5f, out[rate + rate * 3 / 4], 0.01f)
+  }
+
+  @Test
+  fun aLateSoundTrackStartsWithSilence() {
+    assertEquals(rate / 2, SoundMath.silenceBefore(500_000, 0, rate, 5))
+    assertEquals(0, SoundMath.silenceBefore(4_000, 0, rate, 5))
+    assertEquals(0, SoundMath.silenceBefore(1_000_000, rate.toLong(), rate, 40))
+    assertEquals(rate, SoundMath.silenceBefore(2_000_000, rate.toLong(), rate, 40))
+    // Encoder delay: time stamps before zero.
+    assertEquals(0, SoundMath.silenceBefore(-21_000, 0, rate, 5))
   }
 
   @Test

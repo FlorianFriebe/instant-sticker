@@ -1293,4 +1293,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Das klappt jetzt auch bei GIF-Dateien mit mehreren Durchläufen.',
     ],
   },
+  {
+    id: 183,
+    date: '2026-12-25',
+    items: [
+      'Bild und Ton sind im Sticker gleich lang und laufen nicht mehr auseinander.',
+      'Ton, der im Video später beginnt, bleibt an seiner Stelle.',
+    ],
+  },
 ];
