@@ -30,3 +30,10 @@ export function withVolumePoints(sound: EditorSoundDraft | undefined, style: Tri
   ];
   return { ...sound, volumePoints, extras: { ...sound.extras, fadeInMs: 0, fadeOutMs: 0 } };
 }
+
+/** The same for a still image, whose sound plays forwards from handle to handle. */
+export function withStillVolumePoints(sound: EditorSoundDraft | undefined): EditorSoundDraft | undefined {
+  if (!sound) return sound;
+  const { fromMs, toMs } = sound.placement;
+  return withVolumePoints(sound, { trimStartMs: fromMs, trimEndMs: toMs, speedMultiplier: 1, playback: 'loop' });
+}

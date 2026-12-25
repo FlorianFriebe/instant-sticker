@@ -1,6 +1,6 @@
 /** Checks the curve calculation (the values also stand in SettingCurveTest.kt) and the points under the finger. */
 import { describe, expect, it } from '@jest/globals';
-import { withVolumePoints } from '../components/EditorScreen/sound/fadePoints';
+import { withStillVolumePoints, withVolumePoints } from '../components/EditorScreen/sound/fadePoints';
 import { DEFAULT_SOUND_EXTRAS } from '../components/EditorScreen/sound/useStickerSound';
 import { type CurvePoint, timeMap, valueAt } from '../components/EditorScreen/trim/curveMath';
 import { addPoint, hitPoint, movePoint, msOf, valueOf, xOf, yOf } from '../components/EditorScreen/trim/curveTouch';
@@ -67,6 +67,13 @@ describe('fades of older projects', () => {
   it('change sides backwards and stand once for "Hin & her"', () => {
     expect(withVolumePoints(sound(500, 0), { ...style, reverse: true })!.volumePoints).toEqual([{ ms: 4000, value: 100 }, { ms: 5000, value: 0 }]);
     expect(withVolumePoints(sound(0, 500), { ...style, playback: 'bounce' })!.volumePoints).toEqual([{ ms: 1000, value: 0 }, { ms: 2000, value: 100 }]);
+  });
+
+  it('follow the window of a still image', () => {
+    const still = { ...sound(500, 250), placement: { linked: true, shiftMs: 0, fromMs: 2000, toMs: 6000 } };
+    expect(withStillVolumePoints(still)!.volumePoints).toEqual([
+      { ms: 2000, value: 0 }, { ms: 2500, value: 100 }, { ms: 5750, value: 100 }, { ms: 6000, value: 0 },
+    ]);
   });
 
   it('leave a sound without fades alone', () => {

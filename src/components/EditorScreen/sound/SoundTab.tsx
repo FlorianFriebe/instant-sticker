@@ -131,7 +131,8 @@ const styles = StyleSheet.create({
   cell: { flexBasis: 0 },
   /** As wide as a cell, whose padding counts too. */
   pair: { flexGrow: 1, flexShrink: 1, flexBasis: 2 * Space.xs, flexDirection: 'row', gap: Control.gap },
-  half: { flex: 1 },
+  /** Without padding, so the trash is exactly as wide as the microphone beside it. */
+  half: { flex: 1, paddingHorizontal: 0 },
   off: { opacity: 0.4 },
   hintWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
   hint: { borderRadius: Radii.control, paddingHorizontal: Space.md, paddingVertical: Space.sm },

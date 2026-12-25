@@ -20,14 +20,17 @@ import { useBackGestureGuard } from './useBackGestureGuard';
 interface CurveViewProps {
   curves: Curves;
   sound: StickerSound;
-  durationMs: number;
   startMs: number;
   endMs: number;
-  thumbnails: string[];
-  playheadMs: number;
-  /** Time the canvas shows while the playhead is dragged (null = play normally). */
-  onScrubChange: (ms: number | null) => void;
-  onPark: (ms: number) => void;
+  /** The clip's pictures and playhead; missing for a still image, whose sound track fills the view. */
+  clip?: {
+    durationMs: number;
+    thumbnails: string[];
+    playheadMs: number;
+    /** Time the canvas shows while the playhead is dragged (null = play normally). */
+    onScrubChange: (ms: number | null) => void;
+    onPark: (ms: number) => void;
+  };
 }
 
 const HEIGHT = 2 * TrimLayout.trackHeight + TrimLayout.trackGap;
@@ -48,7 +51,7 @@ interface Touch {
   moved: boolean;
 }
 
-export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnails, playheadMs, onScrubChange, onPark }: CurveViewProps) {
+export function CurveView({ curves, sound, startMs, endMs, clip }: CurveViewProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const [dragMs, setDragMs] = useState<number | null>(null);
@@ -57,6 +60,8 @@ export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnail
   const axis: CurveAxis = useMemo(() => ({ startMs, endMs, width }), [startMs, endMs, width]);
   const soundOn = sound.source !== 'off';
   const pictureHeight = soundOn ? TrimLayout.trackHeight : HEIGHT;
+  const soundTop = clip ? SOUND_TOP : 0;
+  const soundHeight = clip ? TrimLayout.trackHeight : HEIGHT;
   const touch = useRef<Touch | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const clearTimer = () => {
@@ -70,12 +75,12 @@ export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnail
     return () => clearTimeout(t);
   }, [bubble]);
 
-  const top = (kind: CurveKind) => (kind === 'tempo' ? 0 : SOUND_TOP);
-  const height = (kind: CurveKind) => (kind === 'tempo' ? pictureHeight : TrimLayout.trackHeight);
+  const top = (kind: CurveKind) => (kind === 'tempo' ? 0 : soundTop);
+  const height = (kind: CurveKind) => (kind === 'tempo' ? pictureHeight : soundHeight);
 
   const grant = (e: GestureResponderEvent) => {
     const { locationX: x, locationY: y } = e.nativeEvent;
-    const kind: CurveKind = soundOn && y > SOUND_TOP ? 'volume' : 'tempo';
+    const kind: CurveKind = soundOn && y >= soundTop ? 'volume' : 'tempo';
     const index = hitPoint(kind, curves.points(kind), axis, height(kind), x, y - top(kind));
     touch.current = { kind, index, x, y, held: false, moved: false };
     clearTimer();
@@ -101,8 +106,9 @@ export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnail
     clearTimer();
     const ms = msOf(axis, x);
     if (t.index === null) {
+      if (!clip) return;
       setDragMs(ms);
-      onScrubChange(ms);
+      clip.onScrubChange(ms);
       return;
     }
     const points = curves.points(t.kind);
@@ -116,8 +122,8 @@ export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnail
     const t = touch.current;
     touch.current = null;
     if (dragMs !== null) {
-      if (commit) onPark(dragMs);
-      onScrubChange(null);
+      if (commit) clip?.onPark(dragMs);
+      clip?.onScrubChange(null);
       setDragMs(null);
       return;
     }
@@ -131,7 +137,7 @@ export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnail
   const selected = (kind: CurveKind) => (curves.selected?.kind === kind ? curves.selected.index : null);
   // The wave runs over the same stretch as the curve above it.
   const waveWidth = Math.max(0, width - 2 * TrimLayout.curveInset);
-  const headX = xOf(axis, Math.min(endMs, Math.max(startMs, dragMs ?? playheadMs)));
+  const headX = clip ? xOf(axis, Math.min(endMs, Math.max(startMs, dragMs ?? clip.playheadMs))) : null;
   return (
     <View>
       <View
@@ -150,26 +156,28 @@ export function CurveView({ curves, sound, durationMs, startMs, endMs, thumbnail
       >
         {width > 0 ? (
           <>
-            <View pointerEvents="none" style={[styles.track, { top: 0, height: pictureHeight }]}>
-              <RangePictures thumbnails={thumbnails} durationMs={durationMs} axis={axis} />
-              <View style={styles.shade} />
-              <CurveLine kind="tempo" points={curves.shown.tempo} base={curves.base('tempo')} axis={axis}
-                height={pictureHeight} selected={selected('tempo')} guides={!soundOn} />
-            </View>
+            {clip ? (
+              <View pointerEvents="none" style={[styles.track, { top: 0, height: pictureHeight }]}>
+                <RangePictures thumbnails={clip.thumbnails} durationMs={clip.durationMs} axis={axis} />
+                <View style={styles.shade} />
+                <CurveLine kind="tempo" points={curves.shown.tempo} base={curves.base('tempo')} axis={axis}
+                  height={pictureHeight} selected={selected('tempo')} guides={!soundOn} />
+              </View>
+            ) : null}
             {soundOn ? (
-              <View pointerEvents="none" style={[styles.track, { top: SOUND_TOP, height: TrimLayout.trackHeight, backgroundColor: colors.control }]}>
+              <View pointerEvents="none" style={[styles.track, { top: soundTop, height: soundHeight, backgroundColor: colors.control }]}>
                 <View style={styles.wave}>
                   <SoundWave info={sound.laneInfo} shiftMs={sound.placement.shiftMs - startMs} videoDurationMs={endMs - startMs}
-                    width={waveWidth} height={TrimLayout.trackHeight} silent={sound.silenced}
-                    activeFromMs={sound.placement.linked ? 0 : sound.placement.fromMs - startMs}
-                    activeToMs={sound.placement.linked ? endMs - startMs : sound.placement.toMs - startMs} />
+                    width={waveWidth} height={soundHeight} silent={sound.silenced}
+                    activeFromMs={!clip || sound.placement.linked ? 0 : sound.placement.fromMs - startMs}
+                    activeToMs={!clip || sound.placement.linked ? endMs - startMs : sound.placement.toMs - startMs} />
                 </View>
                 <CurveLine kind="volume" points={curves.shown.volume} base={curves.base('volume')} axis={axis}
-                  height={TrimLayout.trackHeight} selected={selected('volume')} />
+                  height={soundHeight} selected={selected('volume')} />
               </View>
             ) : null}
             <View pointerEvents="none" style={[styles.frame, { borderColor: colors.accent }]} />
-            <View pointerEvents="none" style={[styles.playhead, { left: headX - 1.5 }]} />
+            {headX !== null ? <View pointerEvents="none" style={[styles.playhead, { left: headX - 1.5 }]} /> : null}
           </>
         ) : null}
       </View>

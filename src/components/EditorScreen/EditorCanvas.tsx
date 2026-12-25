@@ -38,10 +38,12 @@ interface EditorCanvasProps {
   autoLoop?: boolean;
   /** Where in the sticker the running video is (ms), null while it stands still: the sound follows. */
   onRunMs?: (ms: number | null) => void;
+  /** Still image: the part of its sound that plays, shown while "Ton" is open. */
+  soundLabel?: string | null;
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, reservedBottom, autoLoop = false, onRunMs }: EditorCanvasProps) {
+export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, reservedBottom, autoLoop = false, onRunMs, soundLabel = null }: EditorCanvasProps) {
   const [loupeActive, setLoupeActive] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const stillCut = s.cutout.active;
@@ -228,6 +230,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
         ) : cropTab && s.cropNotice ? (
           <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} aboveControls={s.canBackToVideo} announce />
         ) : formatTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={s.canBackToVideo} /> : null}
+        {s.mode === 'sound' && !isAnimated && soundLabel ? <TrimBadge label={soundLabel} aboveControls={s.canBackToVideo} /> : null}
         {s.mode === 'trim' && isAnimated ? (
           <TrimBadge
             label={

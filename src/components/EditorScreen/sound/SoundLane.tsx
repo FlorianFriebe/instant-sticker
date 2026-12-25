@@ -63,7 +63,7 @@ interface SoundLaneProps {
   slideFrom?: number;
   /** Lane height; the video's sound track is TrimLayout.trackHeight. */
   height?: number;
-  /** Sits in the flow instead of over the lower part of the strip (still image). */
+  /** The only track (still image): sits in the flow, with the orange handles of the picture track. */
   standalone?: boolean;
   silent?: boolean;
   /** A tap without sliding. */
@@ -75,6 +75,7 @@ const MOVE_SLOP = 4;
 /** Unlinked sound: own dark handles and sliding; sits over the lower part of the strip. */
 export function SoundLane({ info, placement, videoDurationMs, onSlide, onMoveEdge, slideFrom, height = TrimLayout.trackHeight, standalone = false, silent, onTap }: SoundLaneProps) {
   const { colors } = useTheme();
+  const frame = standalone ? colors.accent : colors.controlOn;
   const [width, setWidth] = useState(0);
   const dur = Math.max(1, videoDurationMs);
   const drag = useRef<{ edge: 'start' | 'end' | null; x: number; ms: number; moved: boolean }>({ edge: null, x: 0, ms: 0, moved: false });
@@ -105,7 +106,7 @@ export function SoundLane({ info, placement, videoDurationMs, onSlide, onMoveEdg
       style={[styles.lane, standalone && styles.standalone, { height, backgroundColor: colors.control }]}
       onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       accessibilityLabel="Ton-Spur"
-      accessibilityHint="Ziehen verschiebt den Ton, dunkle Griffe kürzen ihn."
+      accessibilityHint={standalone ? 'Ziehen verschiebt den Ausschnitt, die Griffe kürzen ihn.' : 'Ziehen verschiebt den Ton, dunkle Griffe kürzen ihn.'}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
@@ -117,9 +118,9 @@ export function SoundLane({ info, placement, videoDurationMs, onSlide, onMoveEdg
         <>
           <SoundWave info={info} shiftMs={placement.shiftMs} videoDurationMs={dur} width={width}
             height={height} activeFromMs={placement.fromMs} activeToMs={placement.toMs} silent={silent} />
-          <View pointerEvents="none" style={[styles.window, { left: startX, width: Math.max(0, endX - startX + handle), borderColor: colors.controlOn }]} />
-          <View pointerEvents="none" style={[styles.handle, { left: startX, backgroundColor: colors.controlOn }]} />
-          <View pointerEvents="none" style={[styles.handle, { left: endX, backgroundColor: colors.controlOn }]} />
+          <View pointerEvents="none" style={[styles.window, { left: startX, width: Math.max(0, endX - startX + handle), borderColor: frame }]} />
+          <View pointerEvents="none" style={[styles.handle, { left: startX, backgroundColor: frame }]} />
+          <View pointerEvents="none" style={[styles.handle, { left: endX, backgroundColor: frame }]} />
         </>
       ) : null}
     </View>

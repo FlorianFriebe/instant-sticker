@@ -112,8 +112,10 @@ export function TimelineTracks({ runs, onPickRun, onSelectTrack, curves, notice,
         ) : null}
         <View style={styles.tracks} onLayout={(e) => setLaneWidth(e.nativeEvent.layout.width)}>
           {curves ? (
-            <CurveView curves={curves} sound={sound} durationMs={p.durationMs} startMs={p.trimStartMs} endMs={p.trimEndMs}
-              thumbnails={p.thumbnails} playheadMs={parked ?? p.playheadMs} onScrubChange={p.onScrubChange} onPark={p.onPark} />
+            <CurveView curves={curves} sound={sound} startMs={p.trimStartMs} endMs={p.trimEndMs} clip={{
+              durationMs: p.durationMs, thumbnails: p.thumbnails, playheadMs: parked ?? p.playheadMs,
+              onScrubChange: p.onScrubChange, onPark: p.onPark,
+            }} />
           ) : (
             <>
               <TrimStrip

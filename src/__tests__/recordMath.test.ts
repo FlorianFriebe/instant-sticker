@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { recordGesture, recordRoom, recordTime, recordTrack } from '../components/EditorScreen/sound/recordMath';
+import { recordGesture, recordRoom, recordTrack } from '../components/EditorScreen/sound/recordMath';
 
 describe('recordGesture', () => {
   it('keeps holding for small moves', () => {
@@ -13,14 +13,6 @@ describe('recordGesture', () => {
     expect(recordGesture(-10, -80)).toBe('lock');
     // Mostly sideways wins over a little up.
     expect(recordGesture(-120, -75)).toBe('cancel');
-  });
-});
-
-describe('recordTime', () => {
-  it('shows minutes, seconds and tenths', () => {
-    expect(recordTime(4234)).toBe('0:04,2');
-    expect(recordTime(61_050)).toBe('1:01,0');
-    expect(recordTime(-5)).toBe('0:00,0');
   });
 });
 

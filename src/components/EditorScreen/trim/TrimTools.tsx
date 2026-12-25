@@ -75,7 +75,9 @@ function Timeline({ onOwnSound, ...p }: TrimToolsProps & { onOwnSound: () => voi
   const { loops, sound } = p;
   const [row, setRow] = useState<LowerRow>('direction');
   const [seam, setSeam] = useState(false);
-  const curves = useCurves({ speed: p.speedMultiplier, onSpeed: p.onSelectSpeed, tempoPoints: p.tempoPoints, onTempoPoints: p.onTempoPoints, sound });
+  const curves = useCurves({
+    tempo: { speed: p.speedMultiplier, onSpeed: p.onSelectSpeed, points: p.tempoPoints, onPoints: p.onTempoPoints }, sound,
+  });
   const runs = loops.loop ? runsIn(loops.loop, p.durationMs) : [];
   const found = row === 'runs' && loops.status === 'found';
   const notFound = row === 'runs' && loops.status === 'none';

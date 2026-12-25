@@ -63,3 +63,11 @@ it('fills a new sound up to the length of the picture, but leaves a finished sti
   expect(recipe({ baked: true })).not.toHaveProperty('lengthMs');
   expect(recipe({ animated: false })).not.toHaveProperty('lengthMs');
 });
+
+it('counts the volume points of a still image from the start of its window', () => {
+  const window = { linked: true, shiftMs: 0, fromMs: 1000, toMs: 3000 };
+  const volumePoints = [{ ms: 1500, value: 40 }];
+  const recipe = (extra: object) => soundOptions(original, { ...found, durationMs: 5000 }, window, { ...input, animated: false, volumePoints, ...extra }, 100, DEFAULT_SOUND_EXTRAS);
+  expect(recipe({})).toMatchObject({ startMs: 1000, endMs: 3000, volumePoints: [{ ms: 500, value: 40 }] });
+  expect(recipe({})).not.toHaveProperty('tempoPoints');
+});
