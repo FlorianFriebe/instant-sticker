@@ -106,6 +106,7 @@ export function TabPager<K extends string>({
 
   useEffect(() => {
     if (covered) {
+      following.set(false);
       heading.set(activeIndex);
       position.set(activeIndex);
       finish(activeIndex);
@@ -116,7 +117,11 @@ export function TabPager<K extends string>({
       finish(activeIndex);
       return;
     }
-    if (heading.get() !== activeIndex) slideTo(activeIndex);
+    if (heading.get() !== activeIndex) {
+      // Not a swipe: the overlay moves on its own.
+      following.set(false);
+      slideTo(activeIndex);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- slideTo/finish read refs and shared values only
   }, [activeIndex]);
 

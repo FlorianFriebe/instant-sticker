@@ -14,6 +14,8 @@ interface DragToSelectOptions {
   onSelect: (key: string) => void;
   /** Optional UI-runtime handoff from another gesture driving the indicator. */
   onGrab?: () => void;
+  /** Optional, on the UI runtime: let go, the indicator settles on the item `index`. */
+  onRelease?: (index: number) => void;
 }
 
 /** Index of the item whose centre is closest to `x`. */
@@ -39,7 +41,7 @@ function nearestItem(items: ItemLayout[], x: number): number {
  * item and snaps there on release. A quick flick moves one item further.
  * Taps still go to the items; the pan only activates after `Motion.swipeActivate`.
  */
-export function useDragToSelect({ indicator, keys, activeKey, onSelect, onGrab }: DragToSelectOptions) {
+export function useDragToSelect({ indicator, keys, activeKey, onSelect, onGrab, onRelease }: DragToSelectOptions) {
   const { items, left, right } = indicator;
   const startLeft = useSharedValue(0);
   const activationX = useSharedValue(0);
@@ -99,12 +101,16 @@ export function useDragToSelect({ indicator, keys, activeKey, onSelect, onGrab }
     onDeactivate: (e) => {
       'worklet';
       const list = items.get();
-      if (list.length === 0) return;
+      if (list.length === 0) {
+        onRelease?.(activeIndex);
+        return;
+      }
       let idx = hovered.get();
       const flick = Math.abs(e.velocityX) > Motion.swipeCommitVelocity * 2;
       if (flick && idx === activeIndex) {
         idx = Math.min(list.length - 1, Math.max(0, idx + (e.velocityX > 0 ? 1 : -1)));
       }
+      onRelease?.(e.canceled ? activeIndex : idx);
       scheduleOnRN(finish, idx, e.canceled);
     },
   });

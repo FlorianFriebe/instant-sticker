@@ -12,11 +12,10 @@ import Animated, {
   withSpring,
   type SharedValue,
 } from 'react-native-reanimated';
-import { PlusSquare, Stack } from '../icons';
 import { PressableScale, SlidingPill, useDragToSelect, useSlidingIndicator } from '../motion';
-import { pagerIndicatorEdges } from '../motion/useSlidingIndicator';
+import { pagerIndicatorEdges, type ItemLayout } from '../motion/useSlidingIndicator';
 import { useTheme } from '../ThemeContext';
-import { Elevation, Fonts, FontSize, Radii, SheetLayout, Space } from '../theme';
+import { Elevation, Radii, SheetLayout, Space } from '../theme';
 import { GallerySelectionBar } from './CreateTab/GallerySelectionBar';
 import type { SelectionBarState } from './CreateTab/selectionBarLogic';
 import {
@@ -26,9 +25,12 @@ import {
   NAV_PILL_HEIGHT,
   NAV_PILL_PADDING,
 } from './navMetrics';
-import { Text } from './ui/Text';
+import { hasNavDrop, NavDrop } from './NavDrop';
+import { NAV_DROP_OUTSET, navDropTabs } from './NavDrop/navDropMath';
+import { useNavDrop } from './NavDrop/useNavDrop';
+import { MAIN_TABS, NavTabLabel, type MainTab } from './NavTabLabel';
 
-export type MainTab = 'create' | 'packs';
+export { MAIN_TABS, type MainTab };
 
 interface BottomNavProps {
   active: MainTab;
@@ -45,7 +47,6 @@ interface BottomNavProps {
 }
 
 const ITEM_HEIGHT = NAV_ITEM_HEIGHT;
-const ICON_SIZE = 20;
 const PILL_PADDING = NAV_PILL_PADDING;
 const BAR_PADDING_TOP = Space.sm;
 const BAR_PADDING_BOTTOM = NAV_BAR_BOTTOM;
@@ -68,13 +69,6 @@ export function useBottomBarLift(): number {
   const bottom = useSafeAreaInsets().bottom;
   return bottom > BAR_PADDING_BOTTOM ? bottom - BAR_PADDING_BOTTOM + Space.sm : 0;
 }
-
-const TABS: { id: MainTab; label: string; Icon: typeof PlusSquare }[] = [
-  { id: 'create', label: 'Erstellen', Icon: PlusSquare },
-  { id: 'packs', label: 'Packs', Icon: Stack },
-];
-/** Left-to-right order of the main tabs (also used for the content slide direction). */
-export const MAIN_TABS: MainTab[] = TABS.map((t) => t.id);
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   active,
@@ -158,15 +152,18 @@ export const BottomNav: React.FC<BottomNavProps> = ({
     },
   );
 
+  const drop = useNavDrop({ activeIndex: MAIN_TABS.indexOf(active), indicator: selection, pagerPosition, pagerFollowing });
+  const [slots, setSlots] = useState<Partial<Record<MainTab, ItemLayout>>>({});
+  const dropTabs = hasNavDrop ? navDropTabs(MAIN_TABS.map((id) => slots[id]), ITEM_HEIGHT) : null;
+  const [held, setHeld] = useState<MainTab | null>(null);
+
   const drag = useDragToSelect({
     indicator: selection,
     keys: MAIN_TABS,
     activeKey: active,
     onSelect: (key) => onSelect(key as MainTab),
-    onGrab: () => {
-      'worklet';
-      pagerFollowing?.set(false);
-    },
+    onGrab: drop.grab,
+    onRelease: drop.release,
   });
 
   const selectionContent = selectionBar ?? shownSelection;
@@ -232,26 +229,35 @@ export const BottomNav: React.FC<BottomNavProps> = ({
         >
           <GestureDetector gesture={drag}>
             <View style={styles.tabsInner}>
-              <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
-              {TABS.map(({ id, label, Icon }) => {
+              {!hasNavDrop && (
+                <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
+              )}
+              {MAIN_TABS.map((id, index) => {
                 const on = active === id;
-                const fg = on ? colors.accentOn : colors.navText;
                 return (
                   <PressableScale
                     key={id}
-                    onLayout={selection.onItemLayout(id)}
+                    onLayout={(e) => {
+                      selection.onItemLayout(id)(e);
+                      const { x, width } = e.nativeEvent.layout;
+                      setSlots((prev) => (prev[id]?.x === x && prev[id].width === width ? prev : { ...prev, [id]: { x, width } }));
+                    }}
+                    onPressIn={() => setHeld(id)}
+                    onPressOut={() => setHeld(null)}
                     onPress={() => {
-                      if (on) onReselect?.(id);
-                      else onSelect(id);
+                      if (on) {
+                        onReselect?.(id);
+                        return;
+                      }
+                      drop.tap(index);
+                      onSelect(id);
                     }}
                     accessibilityRole="tab"
                     accessibilityState={{ selected: on }}
                     style={styles.item}
                   >
-                    <Icon size={ICON_SIZE} color={fg} weight={on ? 'bold' : 'regular'} />
-                    <Text style={[styles.label, { color: fg, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>
-                      {label}
-                    </Text>
+                    {/* The native drop brings its own white labels and covers these. */}
+                    <NavTabLabel tab={id} on={on && !hasNavDrop} />
                   </PressableScale>
                 );
               })}
@@ -268,6 +274,22 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           {activeContent}
         </Animated.View>
       </Animated.View>
+
+      {dropTabs && tabsWidth > 0 && (
+        <Animated.View
+          style={[styles.drop, tabsFade]}
+          pointerEvents="none"
+          importantForAccessibility="no-hide-descendants"
+          accessibilityElementsHidden
+        >
+          <NavDrop
+            width={tabsWidth}
+            tabs={dropTabs}
+            position={drop.position}
+            reaching={held !== null && held !== active}
+          />
+        </Animated.View>
+      )}
     </View>
   );
 };
@@ -300,6 +322,8 @@ const styles = StyleSheet.create({
     boxShadow: Elevation.navPill,
     elevation: 12,
   },
+  // Above the capsule's shadow layer, otherwise Android draws it behind; without a background it has no shadow itself.
+  drop: { position: 'absolute', top: BAR_PADDING_TOP - NAV_DROP_OUTSET, elevation: 13 },
   tabsRow: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -328,5 +352,4 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.sm,
   },
-  label: { fontSize: FontSize.lg },
 });

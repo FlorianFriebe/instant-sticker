@@ -1419,4 +1419,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Nach der Aufnahme entscheidest du: anhören, löschen oder übernehmen.',
     ],
   },
+  {
+    id: 198,
+    date: '2026-12-26',
+    items: [
+      'Untere Leiste: Die Auswahl fließt wie ein magnetischer Tropfen zum anderen Tab.',
+      'Beim Aufprall läuft eine leise Welle durch die Leiste, mit spürbarem Klick.',
+    ],
+  },
 ];

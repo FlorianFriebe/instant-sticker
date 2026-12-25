@@ -1,6 +1,7 @@
 """Verify Android startup, pack selection and sound recording on a fresh CI emulator."""
 
 import re
+import struct
 import subprocess
 import time
 import xml.etree.ElementTree as ET
@@ -52,6 +53,45 @@ def center(node, horizontal=0.5):
     return left + int((right - left) * horizontal), (top + bottom) // 2
 
 
+def nav_labels():
+    """Both tabs of the bottom nav: the lowest place their name is shown."""
+    find("Packs")
+    shell("uiautomator", "dump", "/sdcard/window.xml")
+    nodes = list(ET.fromstring(shell("cat", "/sdcard/window.xml")).iter("node"))
+    spots = {}
+    for label in ("Erstellen", "Packs"):
+        boxes = [tuple(map(int, re.findall(r"-?\d+", node.get("bounds")))) for node in nodes if node.get("text") == label]
+        spots[label] = max(boxes, key=lambda box: box[1])
+    return spots
+
+
+def expect_marker(labels, tab):
+    """The orange marker of the bottom nav (drawn in Kotlin) lies behind the open tab and only there."""
+    raw = subprocess.check_output(["adb", "exec-out", "screencap"], timeout=20)
+    width, height = struct.unpack("<II", raw[:8])
+    start = len(raw) - width * height * 4
+    for label, (left, top, right, _) in labels.items():
+        at = start + ((top - 12) * width + (left + right) // 2) * 4
+        red, green, blue = raw[at:at + 3]
+        print("Bottom nav behind", label, (red, green, blue))
+        if (red > 200 and green < 140 and blue < 80) != (label == tab):
+            raise AssertionError(f"Marker should be behind {tab} only, {label} shows {(red, green, blue)}")
+
+
+def nav_marker(labels):
+    """Tap back and forth, then drag the marker: it always ends behind the open tab."""
+    expect_marker(labels, "Packs")
+    spots = {label: ((box[0] + box[2]) // 2, (box[1] + box[3]) // 2) for label, box in labels.items()}
+    for label in ("Erstellen", "Packs", "Erstellen"):
+        shell("input", "tap", *spots[label])
+        time.sleep(2)
+        expect_marker(labels, label)
+    shell("input", "swipe", *spots["Erstellen"], *spots["Packs"], 600)
+    time.sleep(2)
+    expect_marker(labels, "Packs")
+    print("Bottom nav marker passed")
+
+
 def tap(label):
     print("Tap", label)
     shell("input", "tap", *center(find(label)))
@@ -64,8 +104,11 @@ def smoke():
                    if "ResumedActivity" in line and PACKAGE + "/.MainActivity" in line)
     print("Onboarding visible:", resumed, "PID", shell("pidof", PACKAGE))
     tap("Überspringen")
-    shell("input", "tap", *center(find("Packs", retry_skip=True)))
+    packs = find("Packs", retry_skip=True)
+    labels = nav_labels()
+    shell("input", "tap", *center(packs))
     find("Neu erstellen")
+    nav_marker(labels)
     print("Smoke passed: pack navigation ready")
 
 

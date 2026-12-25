@@ -56,6 +56,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CrashNoticeDialog.tsx` – After a crash, asks once on the next start whether to send the report.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs.
 - `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce or once (holds the last frame, then starts again so it can be watched again), f…
+- `NavTabLabel.tsx` – Icon and name of a tab: white and bold inside the marker, grey outside.
 - `SettingsRow.tsx` – One row in a settings card: icon badge, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
@@ -387,6 +388,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `stylePreviewMath.ts` – Sample sticker on the "Mein Stil" page: its size per format and which values it shows.
 - `useSavedMyStyle.ts` – Reloads whenever [visible] turns true (the settings open), so edits from the editor show up.
 
+### `src/components/NavDrop/`
+
+- `index.tsx` – Liquid marker of the bottom nav with the white labels inside it; drawn by Android (NavDropView.kt), nothing elsewhere.
+- `navDropMath.ts` – Pure maths of the bottom nav's drop: where it is between the tabs and when it is felt.
+- `useNavDrop.ts` – Moves the bottom nav's drop: one position for tap, drag and page swipe, plus its haptics.
+
 ### `src/components/Onboarding/`
 
 - `CatchArt.tsx` – Onboarding 3: notification for a new screenshot plus the two quick-settings tiles.
@@ -678,6 +685,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MediaCalls.kt` – Reading media for JS: the newest gallery item and the Sticker-Magnet inbox.
 - `MediaDropTarget.kt` – Split screen and tablets: an image or video dragged from another app (gallery, browser, files) onto Instant-Sticker opens the editor with it, the same way as…
 - `NativeGalleryGridViewManager.kt` – Bridges [GalleryGridView] props and Fabric-compatible direct events with React Native.
+- `NavDropViewManager.kt` – React Native ViewManager of the bottom nav's liquid marker; its children are the white labels.
 - `PackBackupModule.kt` – "Alle Packs sichern" / "Packs wiederherstellen" via the system file dialogs, so the person picks the place (Downloads, Google Drive …).
 - `PackCalls.kt` – Pack list in the shape JS expects (`StickerPackInfo[]`) and the received-pack summary.
 - `PreparedSticker.kt` – "Sticker schon bei Weiter bauen": while the preview is open (pack and emoji still to choose), the real sticker is made in the background.
@@ -770,6 +778,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CutoutStageView.kt` – Native drawing over the photo in "Freistellen": the glow around found subjects, pen strokes that cut live under the finger, and the "Punkte" animation when t…
 - `DotWave.kt` – The wave of docs/design/soll/ablauf-laden.jpg: pulsing dots, an orange level that sways, one ring at each end.
 - `DotWaveView.kt` – Draws the dot matrix behind the sticker while it is being made, frame by frame without React.
+- `NavDrop.kt` – The bottom nav's marker as one magnetic drop between the two tabs.
+- `NavDropView.kt` – Draws the bottom nav's drop with its white labels and the wave through the dock.
+- `NavRipples.kt` – Quiet rings that run through the dock when the drop lands.
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/`
 
