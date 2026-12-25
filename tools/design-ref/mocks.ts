@@ -33,7 +33,28 @@ const gallery = Array.from({ length: 30 }, (_, i) => ({
 }));
 const values: Record<string, string | null> = { 'whatsNew.seenId': '9999' };
 const P = <T,>(v: T) => Promise.resolve(v);
-const media = (i = 0) => ({ uri: `${M}g${i}.jpg`, kind: 'static', width: 540, height: 1100, durationMs: 0, mimeType: 'image/jpeg' });
+// ?photo=duo|coffee: the first gallery picture is a real photo that "Freistellen" can cut out (cut-out PNG beside it).
+const photo = q.get('photo');
+const PHOTO = photo ? { uri: `${M}${photo}.jpg`, width: 1000, height: photo === 'coffee' ? 667 : 1000 } : null;
+if (PHOTO) Object.assign(gallery[0]!, PHOTO);
+const media = (i = 0) => ({ uri: `${M}g${i}.jpg`, kind: 'static', width: 540, height: 1100, durationMs: 0, mimeType: 'image/jpeg', ...(i === 0 ? PHOTO : null) });
+const later = <T,>(v: T, ms: number) => new Promise<T>((r) => setTimeout(() => r(v), ms));
+const picture = (uri: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = uri; });
+/** The strokes of "Freistellen" baked into the cut-out like SubjectCutout.refine does it (without smoothing). */
+async function refineInBrowser(o: any) {
+  const [src, base] = await Promise.all([picture(o.sourceUri), picture(o.baseCutoutUri)]);
+  const c = document.createElement('canvas'); c.width = src.naturalWidth; c.height = src.naturalHeight;
+  const g = c.getContext('2d')!; g.drawImage(base, 0, 0, c.width, c.height);
+  const keep = g.createPattern(src, 'no-repeat')!;
+  for (const s of o.strokes) {
+    g.beginPath();
+    for (let i = 0; i + 1 < s.points.length; i += 2) g.lineTo(s.points[i] * c.width, s.points[i + 1] * c.height);
+    g.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
+    g.fillStyle = g.strokeStyle = keep; g.lineCap = g.lineJoin = 'round'; g.lineWidth = s.radius * 2 * Math.max(c.width, c.height);
+    if (s.mode && s.mode !== 'line') g.fill(); else g.stroke();
+  }
+  return later({ cutoutUri: c.toDataURL('image/png') }, Number(q.get('refine') ?? 50));
+}
 
 const impl: Record<string, (...a: any[]) => any> = {
   getInitialSharedMedia: () => P(null), clearSharedMedia: () => P(true), takeSharedMediaError: () => P(null),
@@ -43,6 +64,13 @@ const impl: Record<string, (...a: any[]) => any> = {
   getGalleryThumbnails: (uris: string[]) => P(uris.map((u) => (u.endsWith('.mp4') ? `${M}g3.jpg` : u))),
   detectSmartCrop: () => P({ x: 0.08, y: 0.3, width: 0.84, height: 0.41, detectedTikTokSheet: false }),
   detectCropAtPoint: () => P(null), detectLoop: () => P(q.get('loop') === '1' ? { startMs: 600, endMs: 2600 } : null),
+  ...(PHOTO ? {
+    detectSmartCrop: () => P({ x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false }),
+    segmentSubject: () => q.get('nosubject') === '1' ? later(null, 900).then(() => { throw new Error('Kein Motiv erkannt.'); })
+      : later({ cutoutUri: `${M}${photo}_cut.png`, width: PHOTO.width, height: PHOTO.height, subjectX: 0, subjectY: 0.2, subjectWidth: 0.95, subjectHeight: 0.8 }, Number(q.get('segment') ?? 900)),
+    createBlankCutout: () => { const c = document.createElement('canvas'); c.width = PHOTO.width; c.height = PHOTO.height; return P({ cutoutUri: c.toDataURL(), width: PHOTO.width, height: PHOTO.height }); },
+    refineCutout: refineInBrowser,
+  } : null),
   getCropLoupeFrame: () => P(`${M}g3.jpg`),
   getCapturedInbox: () => P(q.get('inbox') === '1' ? [media(1), media(2), media(4)] : []),
   removeCapturedItem: () => P(true), clearCapturedInbox: () => P(true),
