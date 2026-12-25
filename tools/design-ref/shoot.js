@@ -21,6 +21,7 @@ fs.mkdirSync(''+(process.env.OUT||'/tmp/shots')+'', { recursive: true });
         if (s.xy) await p.mouse.click(s.xy[0], s.xy[1]);
         if (s.long) { await p.mouse.move(s.long[0], s.long[1]); await p.mouse.down(); await p.waitForTimeout(800); await p.mouse.up(); }
         if (s.drag) { await p.mouse.move(s.drag[0], s.drag[1]); await p.mouse.down(); await p.mouse.move(s.drag[2], s.drag[3], { steps: 12 }); await p.mouse.up(); }
+        if (s.wheel) { await p.mouse.move(195, 450); await p.mouse.wheel(0, s.wheel); }
         if (s.type) await p.keyboard.type(s.type);
         if (s.wait) await p.waitForTimeout(s.wait);
         await p.evaluate(()=>{const h=[...document.querySelectorAll('div')].find(d=>getComputedStyle(d).borderBottomLeftRadius==='28px'&&getComputedStyle(d).position==='absolute'&&getComputedStyle(d).backgroundColor==='rgb(255, 97, 23)'); for(const e of document.querySelectorAll('div')){ if(e.scrollTop>0 && getComputedStyle(e).overflowY==='hidden') e.scrollTop=0; if(e.scrollLeft>0 && getComputedStyle(e).overflowX==='hidden' && e!==h?.parentElement) e.scrollLeft=0; } document.scrollingElement.scrollTop=0;

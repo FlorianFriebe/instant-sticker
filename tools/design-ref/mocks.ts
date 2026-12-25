@@ -21,6 +21,9 @@ const PACKS = packsEmpty ? [] : [
   pack('p4', 'Familie', 4, 14, false, true),
   pack('p5', 'Reaktionen', 12, 5, true, true),
 ];
+// ?gifs=1: the first animated pack is full and its follow-up pack already exists (save flow, wrong pack suggestion).
+if (q.get('gifs') === '1' && !packsEmpty) PACKS.splice(2, 0, pack('g1', 'GIFs', 30, 6, true), pack('g2', 'GIFs 2', 6, 11, true, true, false));
+if (q.get('odd') === '1') PACKS.pop();
 const gallery = Array.from({ length: 30 }, (_, i) => ({
   id: `g${i}`, uri: i % 7 === 3 ? `${M}v.mp4` : `${M}g${i}.jpg`, kind: i % 7 === 3 ? 'video' : i % 9 === 5 ? 'gif' : 'static',
   width: 540, height: 1100, durationMs: i % 7 === 3 ? 8000 : i % 9 === 5 ? 2400 : 0,
@@ -53,7 +56,8 @@ const impl: Record<string, (...a: any[]) => any> = {
   isOnboardingDone: () => P(q.get('onboarding') !== '1'), setOnboardingDone: () => P(true),
   getAppValue: (k: string) => P(values[k] ?? null), setAppValue: (k: string, v: string | null) => { values[k] = v; return P(true); },
   isHapticsEnabled: () => P(true), setHapticsEnabled: () => P(true), haptic: () => undefined, setBackGestureGuard: () => undefined,
-  getPacks: () => P(PACKS), getTrash: () => P([]),
+  getPacks: () => P(PACKS), getTrash: () => P(q.get('trash') === '1' ? [0, 1, 2].map((i) => ({ id: `t${i}`, kind: 'sticker', packId: 'p3', packName: 'Memes', animated: true, daysLeft: 30 - i, stickerCount: 1, previewUri: `${M}st${i}.png`, deletedAt: now - i * 864e5 })) : []),
+  deleteSticker: () => P(PACKS),
   isWatcherRunning: () => P(q.get('magnet') !== '0'), setWatcherRunning: (v: boolean) => P(v),
   isQuickTileAdded: () => P(false), isWhatsAppInstalled: () => P(true),
   getShareTargets: () => P(['whatsapp', 'telegram']), consumePendingTab: () => P(null), getIncomingPack: () => P(null),
@@ -75,7 +79,11 @@ const impl: Record<string, (...a: any[]) => any> = {
   getFrameStrip: (_u: string, _k: string, a: number, b: number) => P(Array.from({ length: 24 }, (_, k) => ({ atMs: a + ((b - a) * k) / 24, uri: `${M}g${[3, 10, 17, 24][Math.floor(k / 6)]}.jpg` }))),
   getTimelineThumbnails: (_u: string, _k: string, n: number) => P(Array.from({ length: n }, (_, k) => `${M}g${[3, 10, 17, 24][Math.floor((k * 4) / n)]}.jpg`)),
   renderStickerPreview: () => P({ frames: [`${M}st0.png`], frameDurationMs: 100 }), prepareSticker: () => P(true),
-  createAndAddSticker: () => new Promise((r) => setTimeout(() => r({ packIdentifier: 'p1', packName: 'Lieblinge', animated: false, stickerFileName: 's0.webp', stickerUri: `${M}st0.png`, sizeBytes: 40000, frameCount: 1, needsWhatsAppActivation: false, whatsAppPromptLaunched: false }), Number(q.get('slow') || 300))),
+  createAndAddSticker: (o: { targetPackIdentifier?: string }) => new Promise((r) => {
+    const target = PACKS.find((p) => p.identifier === o?.targetPackIdentifier) ?? { identifier: 'p1', name: 'Lieblinge', animated: false };
+    setTimeout(() => r({ packIdentifier: target.identifier, packName: target.name, animated: target.animated, stickerFileName: 's0.webp', stickerUri: `${M}st0.png`, sizeBytes: 40000, frameCount: 1, needsWhatsAppActivation: false, whatsAppPromptLaunched: false }), Number(q.get('slow') || 300));
+  }),
+  activatePackInWhatsApp: () => P(true),
   layoutMemeText: (o: { text?: string }) => P({ fontRatio: 0.13, lines: String(o.text ?? '').split('\n') }),
   // #316: two light corners found at the top; no filled picture in the browser.
   previewCornerFill: () => P({ uri: '', sourceUri: null, colors: [], foundCorners: 3, foundSides: false, edgeColor: '#D9CBB8' }),
