@@ -109,6 +109,13 @@ def picture_uri():
     return f"{images}/{max(map(int, re.findall(r'_id=([0-9]+)', rows)))}"
 
 
+def expect_microphone(running):
+    state = shell("cmd", "appops", "get", PACKAGE, "RECORD_AUDIO").strip()
+    print("Microphone:", state)
+    if "time=" not in state or ("running" in state) != running:
+        raise AssertionError(f"Microphone should be {'open' if running else 'closed'}: {state}")
+
+
 def sound_recording():
     """Record with a tap and with a hold: the app answers at once and stays open."""
     shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.SEND",
@@ -116,12 +123,21 @@ def sound_recording():
     find("Fertig")
     before = shell("pidof", PACKAGE)
     tap("Ton")
-    tap("Aufnehmen")
-    tap("Aufnahme beenden")
+    tile = find("Aufnehmen")
+    _, top, right, bottom = map(int, re.findall(r"-?\d+", tile.get("bounds")))
+    print("Tap Aufnehmen")
+    shell("input", "tap", *center(tile))
+    time.sleep(3)
+    expect_microphone(True)
+    # The screen moves all the time while recording, so uiautomator cannot read it: the round stop
+    # button fills the area's height at its right end.
+    shell("input", "tap", right - (bottom - top) // 2, (top + bottom) // 2)
     # The emulator's microphone may be silent; then the two big areas come back instead of the player.
-    mic = find("ufnehmen", anywhere=True)
-    shell("input", "swipe", *center(mic), *center(mic), 1500)
+    mic = center(find("ufnehmen", anywhere=True))
+    expect_microphone(False)
+    shell("input", "swipe", *mic, *mic, 1500)
     find("ufnehmen", anywhere=True)
+    expect_microphone(False)
     if shell("pidof", PACKAGE) != before:
         raise AssertionError("The app closed while recording")
     print("Recording by tap and by hold passed")
