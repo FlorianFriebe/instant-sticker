@@ -1,6 +1,6 @@
 /**
  * "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in
- * every state. "Eigener Ton" without a sound shows two big areas (file, record); while the mic is held
+ * every state. "Eigener Ton" without a sound shows two big areas (file, record); while recording
  * they turn into the recording's track.
  */
 import { useEffect, useState } from 'react';
@@ -31,7 +31,7 @@ interface SoundTabProps {
 }
 
 const ICON = 15;
-const HINT_MS = 3000;
+const HINT_MS = 2000;
 const UNDO_MS = 4000;
 
 export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) {
@@ -41,12 +41,13 @@ export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) 
   const [hint, setHint] = useState<string | null>(null);
   const [undo, setUndo] = useState(false);
   const hold = useHoldToRecord({
-    onRecorded: (uri) => {
+    onRecorded: async (uri) => {
       setUndo(false);
-      onAdding(false);
-      void sound.choose('recording', uri);
+      const result = await sound.choose('recording', uri);
+      if (result === 'silent') setHint('Es war nichts zu hören');
+      else onAdding(false);
     },
-    onHint: setHint,
+    onProblem: setHint,
   });
   useEffect(() => {
     if (!hint) return;

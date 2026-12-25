@@ -81,11 +81,7 @@ it('cancels an active microphone recording when the app goes to background', asy
   jest.spyOn(WaStickerBridge, 'startSoundRecording').mockResolvedValue(undefined);
   const cancel = jest.spyOn(WaStickerBridge, 'cancelSoundRecording').mockResolvedValue(undefined);
 
-  const { result } = await renderHook(() => useRecorder({ onRecorded: jest.fn(), onHint: jest.fn() }));
-  // First press grants permission, second press starts holding/recording.
-  await act(async () => {
-    await result.current.press();
-  });
+  const { result } = await renderHook(() => useRecorder({ onRecorded: async () => {}, onProblem: jest.fn() }));
   await act(async () => {
     await result.current.press();
   });

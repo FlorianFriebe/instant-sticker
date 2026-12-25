@@ -1387,4 +1387,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neu bei Bildern: „Stimme klar“, Echo, Telefon, Roboter und die Lautstärke-Kurve.',
     ],
   },
+  {
+    id: 194,
+    date: '2026-12-25',
+    items: [
+      'Aufnahme startet sofort: kurz tippen für freihändig oder gedrückt halten.',
+      'Das Mikrofon bewegt sich mit deiner Stimme, der Hinweis beim Aufnehmen ist weg.',
+    ],
+  },
 ];

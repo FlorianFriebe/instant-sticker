@@ -12,7 +12,7 @@ import type { LoopSearch } from '../../components/EditorScreen/trim/useAutoLoop'
 import { ControlSizeProvider } from '../../components/ui/controlSize';
 import { ThemeProvider } from '../../ThemeContext';
 import { WaStickerBridge } from '../../native/waSticker';
-import { TrimLayout } from '../../theme';
+import { Motion, TrimLayout } from '../../theme';
 import type { CurvePoint, LoadedMedia, SoundInfo } from '../../types';
 
 const durationMs = 3000;
@@ -144,9 +144,10 @@ it('switches the sound of the sticker off and on at the speaker', async () => {
 
 describe('recording in the sound tab', () => {
   const touch = (pageX = 0, pageY = 0) => ({ nativeEvent: { pageX, pageY } });
-  const mic = () => screen.getByLabelText('Aufnehmen (gedrückt halten)');
+  const mic = () => screen.getByLabelText('Aufnehmen');
   const stop = jest.fn<() => Promise<string>>();
   const cancel = jest.fn<() => Promise<void>>();
+  const heldLongEnough = () => act(() => new Promise<void>((done) => { setTimeout(done, Motion.recordTapMs); }));
   const startRecording = async (elapsedMs: number) => {
     jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(true);
     jest.spyOn(WaStickerBridge, 'startSoundRecording').mockResolvedValue(undefined);
@@ -156,8 +157,6 @@ describe('recording in the sound tab', () => {
     await render(<Timeline />);
     await openTab('Ton');
     await fireEvent.press(button('Eigener Ton'));
-    // The first touch only asks for the permission.
-    await fireEvent(mic(), 'responderGrant', touch());
     await fireEvent(mic(), 'responderGrant', touch());
     stop.mockClear();
     cancel.mockClear();
@@ -168,9 +167,10 @@ describe('recording in the sound tab', () => {
     expect(await screen.findByText('1,2 s')).toBeOnTheScreen();
     expect(screen.getByText('von 3,0 s')).toBeOnTheScreen();
     expect(screen.queryByTestId('sticker-end')).toBeNull();
+    await heldLongEnough();
     await fireEvent(mic(), 'responderRelease');
     expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Neu aufnehmen (gedrückt halten)')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Neu aufnehmen')).toBeOnTheScreen();
     await openTab('Zeitleiste');
     expect(screen.getByLabelText('Ton vom Video lösen')).toBeOnTheScreen();
   });
@@ -201,13 +201,23 @@ describe('recording in the sound tab', () => {
     expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
   });
 
+  it('goes on hands-free after a short tap, without a hint', async () => {
+    await startRecording(1200);
+    await fireEvent(mic(), 'responderRelease');
+    expect(stop).not.toHaveBeenCalled();
+    expect(button('Aufnahme beenden')).toBeOnTheScreen();
+    expect(screen.queryByText(/gedrückt halten/)).toBeNull();
+    await fireEvent.press(button('Aufnahme beenden'));
+    expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
+  });
+
   it('says so when the microphone is not allowed', async () => {
     jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(false);
     await render(<Timeline />);
     await openTab('Ton');
     await fireEvent.press(button('Eigener Ton'));
     await fireEvent(mic(), 'responderGrant', touch());
-    expect(await screen.findByText(/Ohne Mikrofon-Erlaubnis/)).toBeOnTheScreen();
+    expect(await screen.findByText(/Mikrofon in den Android-Einstellungen/)).toBeOnTheScreen();
   });
 });
 
