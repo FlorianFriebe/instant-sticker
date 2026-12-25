@@ -60,7 +60,7 @@ export function FrameCutoutPreviewPage({ preview, once }: FrameCutoutPreviewPage
             <Text accessibilityLiveRegion="polite" style={{ color: colors.danger }}>{error}</Text>
           </View>
         ) : (
-          <PreviewStage frames={result?.frames ?? EMPTY} activeFrameIdx={active} loading={busy} isAnimated showExportInfo={false} />
+          <PreviewStage frames={result?.frames ?? EMPTY} activeFrameIdx={active} loading={busy} isAnimated />
         )}
         <EditorButton grow={false} label="Zurück zum Editor" onPress={close} />
       </SafeAreaView>

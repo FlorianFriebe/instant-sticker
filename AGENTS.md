@@ -33,6 +33,7 @@ android/app/src/main/java/com/frieb/wasticker/
   packs/                     Pack-Speicher (StickerPackStore, Index-JSON), Sichern, Teilen, Empfangen, Telegram
   packs/sync/                Google-Drive-Sync (versteckter App-Ordner im Drive des Nutzers): SyncPlan entscheidet je Pack
   capture/                   „Sticker-Magnet“-Regeln, Express-Magnet, gespeicherte Einstellungen
+  motion/                    Native Zeichnungen in Bewegung: Punktmatrix beim Erstellen (DotWave = Mathe, DotWaveView)
   system/                    Absturz- und Hänger-Protokoll, Cache-Aufräumen, Haptik, Hinweise
 android/app/src/test/…       JVM-Unit-Tests (JUnit, Robolectric), im Paket ihrer Klasse
 docs/                        Nutzer-Doku, wird automatisch ins GitHub-Wiki gespiegelt

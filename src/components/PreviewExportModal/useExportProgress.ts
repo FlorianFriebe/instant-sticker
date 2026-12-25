@@ -16,17 +16,6 @@ export function useExportProgress(): ExportProgressEvent | null {
   return progress;
 }
 
-/** Line under "Sticker wird erstellt …". */
-export function progressText(p: ExportProgressEvent | null, isAnimated: boolean): string {
-  if (!isAnimated) return 'Wird gespeichert …';
-  if (!p || p.total === 0) return 'Bilder werden gelesen …';
-  if (p.phase === 'read') return `Bilder werden gelesen · Frame ${p.done} von ${p.total}`;
-  if (p.phase === 'cutout') return `Freistellen · Frame ${p.done} von ${p.total}`;
-  if (p.phase === 'crop') return `Zuschneiden · Frame ${p.done} von ${p.total}`;
-  if (p.phase === 'shrink') return `Unter 500 KB bringen · Frame ${p.done} von ${p.total}`;
-  return `Frame ${p.done} von ${p.total}`;
-}
-
 /** Line under the preview spinner: only cutting out frames reports progress there. */
 export function previewProgressText(p: ExportProgressEvent | null): string {
   if (p?.phase === 'cutout' && p.total > 0) {

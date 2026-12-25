@@ -1335,4 +1335,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
     ],
   },
+  {
+    id: 188,
+    date: '2026-12-25',
+    items: [
+      'Pack wählen, erstellen und an WhatsApp geben: alles auf einem Bildschirm.',
+      'Beim Erstellen zeigt eine Welle aus Punkten, wie weit der Sticker ist.',
+      'Packs mit großen Bildern, Filter „Mit Platz“ und Suche.',
+    ],
+  },
 ];
