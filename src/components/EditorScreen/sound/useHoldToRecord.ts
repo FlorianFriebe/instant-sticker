@@ -1,4 +1,4 @@
-/** The finger on the microphone (#419): hold records, left throws away, up keeps recording hands-free. */
+/** The finger on the microphone (#419): tap or hold records, left throws away, up goes on hands-free. */
 import { useRef } from 'react';
 import type { GestureResponderEvent } from 'react-native';
 import { useSharedValue } from 'react-native-reanimated';

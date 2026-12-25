@@ -1,10 +1,10 @@
 /**
  * What shows while recording (#419): time, the track that fills up in the time the sticker lasts, and
- * "Verwerfen | Freihändig" in one line. The microphone (HoldMic) lies over its right side.
+ * "Verwerfen | Freihändig" in one line (hands-free only "Verwerfen"). The microphone (HoldMic) lies over its right side.
  */
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
-import { CaretLeft, CaretUp, LockSimple, Trash } from '../../../icons';
+import Animated, { FadeIn, useAnimatedStyle } from 'react-native-reanimated';
+import { CaretLeft, CaretUp, Trash } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize, Motion, Radii, SoundLayout, Space } from '../../../theme';
@@ -27,12 +27,13 @@ export function RecordSurface({ hold, stickerMs, micWidth }: RecordSurfaceProps)
   const { bars, inSticker } = recordTrack(rec.samples, rec.elapsedMs, stickerMs, SoundLayout.trackBars);
   const longer = rec.elapsedMs > stickerMs;
   const locked = rec.phase === 'locked';
+  const holding = rec.phase === 'holding';
   // The word the finger moves towards grows with the way it has gone.
   const away = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.12 * Math.min(1, -dragX.get() / Motion.recordCancelPx) }] }));
   const up = useAnimatedStyle(() => ({ transform: [{ scale: 1 + 0.12 * Math.min(1, -dragY.get() / Motion.recordLockPx) }] }));
   const word = [styles.word, { color: colors.textSecondary }];
   return (
-    <View style={[styles.surface, { backgroundColor: colors.control, paddingRight: micWidth + 2 * Space.lg }]}>
+    <Animated.View entering={FadeIn.duration(Motion.fadeMs)} style={[styles.surface, { backgroundColor: colors.control, paddingRight: micWidth + 2 * Space.lg }]}>
       <View style={styles.line}>
         <Text style={[styles.time, { color: colors.textPrimary }]}>{seconds(rec.elapsedMs)}</Text>
         <Text numberOfLines={1} style={word}>{recordRoom(rec.elapsedMs, stickerMs)}</Text>
@@ -57,17 +58,19 @@ export function RecordSurface({ hold, stickerMs, micWidth }: RecordSurfaceProps)
             <Text style={[styles.word, { color: colors.danger }]}>Verwerfen</Text>
           </PressableScale>
         ) : (
-          <Animated.View style={[styles.hint, away]}>
+          <Animated.View style={[styles.hint, away, holding ? null : styles.done]}>
             <CaretLeft size={ICON} color={colors.textSecondary} weight="bold" />
             <Text style={word}>Verwerfen</Text>
           </Animated.View>
         )}
-        <Animated.View style={[styles.hint, up]}>
-          {locked ? <LockSimple size={ICON} color={colors.accentText} weight="bold" /> : <CaretUp size={ICON} color={colors.textSecondary} weight="bold" />}
-          <Text style={locked ? [styles.word, { color: colors.accentText }] : word}>Freihändig</Text>
-        </Animated.View>
+        {holding ? (
+          <Animated.View style={[styles.hint, up]}>
+            <CaretUp size={ICON} color={colors.textSecondary} weight="bold" />
+            <Text style={word}>Freihändig</Text>
+          </Animated.View>
+        ) : null}
       </View>
-    </View>
+    </Animated.View>
   );
 }
 
@@ -77,6 +80,8 @@ const styles = StyleSheet.create({
   time: { fontFamily: Fonts.bold, fontSize: FontSize.lg, fontVariant: ['tabular-nums'] },
   word: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
   hint: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
+  /** Keeps its room, so nothing jumps while the recording is saved. */
+  done: { opacity: 0 },
   track: { height: SoundLayout.trackHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   bar: { width: SoundLayout.waveBar, borderRadius: Radii.hair },
   end: { position: 'absolute', top: -Space.xs, bottom: -Space.xs, width: SoundLayout.waveGap },

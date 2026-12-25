@@ -272,7 +272,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `HoldMic.tsx` – The microphone of "Trimmen → Ton" (#419): a tile, a big round button while recording, or a small button.
 - `OwnSoundPlayer.tsx` – "Eigener Ton" once there is one: the dark button plays it and shows its wave and length.
-- `RecordSurface.tsx` – What shows while recording (#419): time, the track that fills up in the time the sticker lasts, and "Verwerfen | Freihändig" in one line.
+- `RecordSurface.tsx` – What shows while recording (#419): time, the track that fills up in the time the sticker lasts, and "Verwerfen | Freihändig" in one line (hands-free only "Ve…
 - `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
 - `SoundTab.tsx` – "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in every state.
 - `StillSoundTools.tsx` – "Ton" for a still image (#346): the same two sub-tabs as "Trimmen".
@@ -281,11 +281,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `VoiceRows.tsx` – Volume, "Gleich laut | Rauschen weg | Stimme klar" and the voice effects, in the columns of the Ton tab.
 - `fadePoints.ts` – Turns "Einblenden" and "Ausblenden" of older projects into points on the volume curve (#420).
 - `ownSoundLayout.ts` – Where the microphone stands in "Trimmen → Ton" (#419).
-- `recordMath.ts` – Thresholds of the WhatsApp-like mic gesture (#345) and the timer text.
+- `recordMath.ts` – Rules of the microphone gesture (#345), the timer text and the recording's track.
 - `soundClock.ts` – One clock for the editor's preview (#417): where the sticker's sound has to be while the picture shows a moment of the video, and when the sound player must …
 - `soundTrackMath.ts` – Where the sound sits under the video in "Trimmen" (#344): which part of the sound plays for the trimmed range, how far it may slide, and how the waveform lin…
-- `useHoldToRecord.ts` – The finger on the microphone (#419): hold records, left throws away, up keeps recording hands-free.
-- `useRecorder.ts` – "Aufnahme" like WhatsApp (#345): hold the mic to record, slide left to throw it away, slide up to lock (hands free, then trash or stop), let go to keep it.
+- `useHoldToRecord.ts` – The finger on the microphone (#419): tap or hold records, left throws away, up goes on hands-free.
+- `useRecorder.ts` – "Aufnahme" (#345): answers the finger at once.
 - `useSoundPlayback.ts` – [uri] is the sound to hear, or null for silence.
 - `useStickerSound.ts` – State of the sticker's sound (#344): source (Aus / Original / Datei / Aufnahme), its waveform, where it sits under the video, volume and the finer settings, …
 
@@ -748,7 +748,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SoundMath.kt` – Sound arithmetic for sticker sounds on mono float samples (-1..1): mixing, cutting, tempo, direction, volume, fades, loudness, noise and voice.
 - `SoundPreview.kt` – Plays a built sticker sound while the editor or a pack shows the sticker ("Ton" preview).
 - `SoundRecipe.kt` – How a sticker sound is made from its source, and the order the steps run in.
-- `SoundRecorder.kt` – "Aufnahme" (#345): records the microphone (AAC, mono) into the cache while the mic button is held, at most [MAX_MS]; one recording at a time.
+- `SoundRecorder.kt` – "Aufnahme" (#345): records the microphone (AAC, mono) into the cache, at most [MAX_MS]; one recording at a time.
 - `SoundStretch.kt` – Plays a sound faster or slower without changing its pitch ("Einpassen"): overlapping 40-ms grains, each taken from the spot near its place that continues the…
 - `StickerAacRemux.kt` – Repackages the Android AAC MP4 into a small conventional M4A without changing its audio samples.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
