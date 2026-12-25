@@ -30,7 +30,7 @@ export const EditorSection: React.FC = () => {
       <SettingsRow
         icon={<ArrowsClockwise size={18} color={iconColor} weight="bold" />}
         title="Start und Ende erkennen"
-        subtitle="Setzt bei Bildschirmaufnahmen eines GIFs Start und Ende auf genau eine Schleife."
+        subtitle="Setzt bei GIFs und ihren Bildschirmaufnahmen Start und Ende auf genau eine Schleife."
         right={<SettingsSwitch value={autoLoopOn} onChange={setAutoLoopOn} />}
       />
       <SettingsDivider />

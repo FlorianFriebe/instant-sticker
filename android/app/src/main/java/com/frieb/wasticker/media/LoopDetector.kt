@@ -1,72 +1,102 @@
 package com.frieb.wasticker.media
 
 import android.content.Context
-import android.graphics.Bitmap
 import android.media.MediaMetadataRetriever
 import android.net.Uri
-import kotlin.math.max
+import com.frieb.wasticker.render.StickerGeometry
+import com.frieb.wasticker.render.WebpAnimMuxer
+import java.io.File
 import kotlin.math.min
+import kotlin.math.roundToLong
 
 /**
- * "Start und Ende erkennen": reads a screen recording in the GIF's area and finds one clean
- * run of the loop (see [LoopFinder] for the math).
+ * "Start und Ende erkennen": reads every frame of a screen recording (or of a GIF file) in the
+ * GIF's area and finds one clean run of the loop (see [LoopFinder] for the math).
  */
 object LoopDetector {
 
-  /** Coarse sampling while searching, fine sampling at the loop's seam. */
-  private const val COARSE_MS = 125L
-  private const val FINE_MS = 40L
-  private const val SCAN_LIMIT_MS = 12_000L
-  private const val GRID = 16
+  /** 30 samples per second, as many as a sticker can show. */
+  private const val STEP_US = 33_333L
+  private const val SCAN_LIMIT_US = 12_000_000L
 
-  /** [GRID]×[GRID] pixels inside the crop ([cx], [cy], [cw], [ch] from 0 to 1) of [bmp]. */
-  private fun sample(bmp: Bitmap, cx: Float, cy: Float, cw: Float, ch: Float): IntArray {
-    val out = IntArray(GRID * GRID)
-    for (gy in 0 until GRID) {
-      val y = ((cy + ch * (gy + 0.5f) / GRID) * bmp.height).toInt().coerceIn(0, bmp.height - 1)
-      for (gx in 0 until GRID) {
-        val x = ((cx + cw * (gx + 0.5f) / GRID) * bmp.width).toInt().coerceIn(0, bmp.width - 1)
-        out[gy * GRID + gx] = bmp.getPixel(x, y)
-      }
+  /** Seeking to single frames is slow, so the fallback looks less often. */
+  private const val FALLBACK_STEP_US = 100_000L
+  private const val HEADER_BYTES = 64
+
+  /** Start and end (ms) of one run of the GIF inside the crop, or null when none repeats. */
+  fun detect(context: Context, uri: Uri, cx: Float, cy: Float, cw: Float, ch: Float): Pair<Long, Long>? {
+    val crop = FrameGrid.Crop(cx, cy, cw, ch)
+    if (isImageFile(context, uri)) return detectInFile(context, uri, crop)
+
+    val durationUs = durationMs(context, uri) * 1000L
+    if (durationUs < 1_000_000L) return null
+    val lengthUs = min(durationUs, SCAN_LIMIT_US)
+    val samples = try {
+      SequentialVideoFrames.grids(context, uri, STEP_US, (lengthUs / STEP_US).toInt(), crop)
+    } catch (_: Exception) {
+      return toRange(LoopFinder.findRun(seekSamples(context, uri, lengthUs, crop)), FALLBACK_STEP_US)
     }
-    return out
+    return toRange(LoopFinder.findRun(samples), STEP_US)
   }
 
-  /** Start and end (ms) of one loop of the GIF inside the crop, or null when none repeats. */
-  fun detect(context: Context, uri: Uri, cx: Float, cy: Float, cw: Float, ch: Float): Pair<Long, Long>? {
+  private fun toRange(run: LoopFinder.Run?, stepUs: Long): Pair<Long, Long>? {
+    if (run == null) return null
+    val start = run.start * stepUs / 1000.0
+    return start.roundToLong() to (start + run.period * stepUs / 1000.0).roundToLong()
+  }
+
+  private fun durationMs(context: Context, uri: Uri): Long = withRetriever(context, uri) {
+    it.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
+  }
+
+  private fun <T> withRetriever(context: Context, uri: Uri, block: (MediaMetadataRetriever) -> T): T {
     val retriever = SmartCropDetector.openRetriever(context, uri)
     try {
-      val durMs = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-      if (durMs < 1_000L) return null
-      val read = { ms: Long ->
-        SmartCropDetector.frameAt(retriever, ms)?.let { bmp ->
-          val s = sample(bmp, cx, cy, cw, ch)
-          bmp.recycle()
-          s
-        }
-      }
-      val coarse = ArrayList<IntArray>()
-      var t = 0L
-      while (t < min(durMs, SCAN_LIMIT_MS)) {
-        coarse.add(read(t) ?: return null)
-        t += COARSE_MS
-      }
-      val loop = LoopFinder.findLoop(coarse, minPeriod = 4) ?: return null
-      val startMs = loop.start * COARSE_MS
-      val periodMs = loop.period * COARSE_MS
-      val window = { center: Long ->
-        (-3..3).mapNotNull { i ->
-          val ms = center + i * FINE_MS
-          if (ms < 0 || ms >= durMs) null else read(ms)?.let { ms to it }
-        }
-      }
-      val (s, e) = LoopFinder.refine(window(startMs), window(startMs + periodMs), periodMs, COARSE_MS)
-        ?: (startMs to startMs + periodMs)
-      return max(0L, s) to min(durMs, e)
+      return block(retriever)
     } finally {
       try {
         retriever.release()
       } catch (_: Exception) {}
     }
+  }
+
+  /** Fallback without an own decoder; an unreadable frame counts as "still the one before". */
+  private fun seekSamples(context: Context, uri: Uri, lengthUs: Long, crop: FrameGrid.Crop): List<IntArray> =
+    withRetriever(context, uri) { retriever ->
+      val out = ArrayList<IntArray>()
+      for (us in 0L until lengthUs step FALLBACK_STEP_US) {
+        val bmp = SmartCropDetector.frameAt(retriever, us / 1000L)
+        if (bmp == null) {
+          out.lastOrNull()?.let { out.add(it) }
+        } else {
+          out.add(FrameGrid.cells(bmp.width, bmp.height, 0, crop, bmp::getPixel))
+          bmp.recycle()
+        }
+      }
+      out
+    }
+
+  /** GIF and WebP start with their name; videos do not. */
+  private fun isImageFile(context: Context, uri: Uri): Boolean {
+    val head = ByteArray(HEADER_BYTES)
+    val stream = if (uri.scheme == "file" && uri.path != null) {
+      File(uri.path!!).inputStream()
+    } else {
+      context.contentResolver.openInputStream(uri) ?: return false
+    }
+    val read = stream.use { it.read(head) }
+    return read >= 12 && (StickerGeometry.isGifHeader(head) || WebpAnimMuxer.isWebp(head))
+  }
+
+  /** A GIF or animated WebP that holds the same run several times. */
+  private fun detectInFile(context: Context, uri: Uri, crop: FrameGrid.Crop): Pair<Long, Long>? {
+    val bytes = MediaFrames.openInputBytes(context, uri) ?: return null
+    val grids = ArrayList<IntArray>()
+    val delays = ArrayList<Int>()
+    MediaFrames.forEachAnimationFrame(bytes) { bmp, delayMs ->
+      grids.add(FrameGrid.cells(bmp.width, bmp.height, 0, crop, bmp::getPixel))
+      delays.add(delayMs)
+    }
+    return LoopFinder.exactRun(grids, delays)?.let { 0L to it }
   }
 }

@@ -42,16 +42,25 @@ internal object YuvToArgb {
       var o = oy * outW
       for (ox in 0 until outW) {
         val sx = left + ox * s
-        val yy = (yb.getOrZero(yRow + sx * y.pixelStride) - 16).coerceAtLeast(0) * 1193
-        val cu = ub.getOrZero(uvRowU + (sx shr 1) * u.pixelStride, 128) - 128
-        val cv = vb.getOrZero(uvRowV + (sx shr 1) * v.pixelStride, 128) - 128
-        val r = clamp((yy + 1634 * cv) shr 10)
-        val g = clamp((yy - 833 * cv - 400 * cu) shr 10)
-        val b = clamp((yy + 2066 * cu) shr 10)
-        out[o++] = (0xFF shl 24) or (r shl 16) or (g shl 8) or b
+        out[o++] = argb(
+          yb.getOrZero(yRow + sx * y.pixelStride),
+          ub.getOrZero(uvRowU + (sx shr 1) * u.pixelStride, 128),
+          vb.getOrZero(uvRowV + (sx shr 1) * v.pixelStride, 128)
+        )
       }
     }
     return out
+  }
+
+  /** One pixel from its three samples (0..255 each). */
+  fun argb(y: Int, u: Int, v: Int): Int {
+    val yy = (y - 16).coerceAtLeast(0) * 1193
+    val cu = u - 128
+    val cv = v - 128
+    val r = clamp((yy + 1634 * cv) shr 10)
+    val g = clamp((yy - 833 * cv - 400 * cu) shr 10)
+    val b = clamp((yy + 2066 * cu) shr 10)
+    return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
   }
 
   private fun ByteArray.getOrZero(i: Int, fallback: Int = 0): Int =
