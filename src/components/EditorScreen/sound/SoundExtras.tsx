@@ -35,7 +35,7 @@ export function SoundExtrasHead({ onBack }: { onBack: () => void }) {
 export function SoundExtrasRows({ sound }: { sound: StickerSound }) {
   const { colors } = useTheme();
   const x = sound.extras;
-  const voice = Math.max(0, VOICE_STEPS.findIndex((v) => v.pitch === x.pitch));
+  const voice = Math.max(0, VOICE_STEPS.findIndex((v) => v.pitch === x.pitch && v.effect === x.effect));
   const half = (label: string, value: number, onChange: (v: number) => void, a11y: string) => (
     <View style={styles.half}>
       <Text numberOfLines={1} style={[styles.halfLabel, { color: colors.textSecondary }]}>{label}</Text>
@@ -62,7 +62,10 @@ export function SoundExtrasRows({ sound }: { sound: StickerSound }) {
           onPress={() => sound.setExtras({ denoise: !x.denoise })} />
         <EditorButton accessibilityLabel={`Stimme: ${VOICE_STEPS[voice]!.label}`} states={{ count: VOICE_STEPS.length, index: voice }}
           icon={(c) => <UserSound size={ICON} color={c} weight="bold" />}
-          onPress={() => sound.setExtras({ pitch: VOICE_STEPS[(voice + 1) % VOICE_STEPS.length]!.pitch })} />
+          onPress={() => {
+            const next = VOICE_STEPS[(voice + 1) % VOICE_STEPS.length]!;
+            sound.setExtras({ pitch: next.pitch, effect: next.effect });
+          }} />
       </View>
     </>
   );

@@ -1327,4 +1327,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       '„Einpassen“ macht eigenen Ton genau so lang wie den Sticker.',
     ],
   },
+  {
+    id: 187,
+    date: '2026-12-25',
+    items: [
+      'Der Tab „Ton“ ist neu: große Flächen für Datei und Aufnahme, klare Knöpfe.',
+      'Beim Aufnehmen füllt sich die Tonspur in der Zeit, die dein Sticker dauert.',
+      'Neue Klänge: „Stimme klar“, „Echo“, „Telefon“ und „Roboter“.',
+    ],
+  },
 ];

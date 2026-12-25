@@ -10,6 +10,7 @@ import type {
   MemeTextStyle,
   TextAnim,
   TextShape,
+  VoiceEffect,
 } from '../../types';
 
 /** "Zuschnitt" holds the crop and the sticker style (corners, border). */
@@ -312,12 +313,15 @@ export const FADE_RULER = {
   ],
 };
 
-/** "Ton-Einstellungen → Stimme" (#347): normal, higher, lower (semitones). */
-export const VOICE_STEPS = [
-  { pitch: 0, label: 'Normal' },
-  { pitch: 4, label: 'Hoch' },
-  { pitch: -4, label: 'Tief' },
-] as const;
+/** How the voice sounds (#347, #419), exactly one of them: pitch in semitones or an effect. */
+export const VOICE_STEPS: { label: string; pitch: number; effect?: VoiceEffect }[] = [
+  { label: 'Normal', pitch: 0 },
+  { label: 'Hoch', pitch: 4 },
+  { label: 'Tief', pitch: -4 },
+  { label: 'Echo', pitch: 0, effect: 'echo' },
+  { label: 'Telefon', pitch: 0, effect: 'phone' },
+  { label: 'Roboter', pitch: 0, effect: 'robot' },
+];
 
 /** "Ton-Einstellungen → −0,1 / +0,1": the sound moves this many ms. */
 export const SOUND_NUDGE_MS = 100;

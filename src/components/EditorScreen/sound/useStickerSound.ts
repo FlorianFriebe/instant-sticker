@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppActive } from '../../../app/useAppActive';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
-import type { EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions } from '../../../types';
+import type { EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions, VoiceEffect } from '../../../types';
 import { isBounce } from '../trim/playbackMath';
 import { useSoundPlayback } from './useSoundPlayback';
 import {
@@ -34,6 +34,9 @@ export interface SoundExtras {
   normalize: boolean;
   denoise: boolean;
   pitch: number;
+  /** "Stimme klar". */
+  clear?: boolean;
+  effect?: VoiceEffect;
 }
 
 export const DEFAULT_SOUND_EXTRAS: SoundExtras = { fadeInMs: 0, fadeOutMs: 0, normalize: true, denoise: false, pitch: 0 };
@@ -216,31 +219,40 @@ export function useStickerSound(input: StickerSoundInput) {
   const ready = keepExact ? initialSound ?? null : built && built.key === key ? built.uri : null;
   const followPicture = useSoundPlayback(appActive && input.playing && !muted && !silenced ? ready : null, input.followsPicture === true);
 
-  const choose = async (next: SoundSource, nextUri?: string) => {
+  /** The last own sound, so "Eigener Ton" and "Rückgängig" bring it back as it was. */
+  const [kept, setKept] = useState<{ source: SoundSource; uri: string; info: SoundInfo; placement: SoundPlacement; deleted: boolean } | null>(null);
+  const isOwn = source === 'file' || source === 'recording';
+  const keep = (deleted: boolean) => {
+    if (isOwn && uri && info) setKept({ source, uri, info, placement, deleted });
+  };
+
+  /** 'silent' = there is no sound in the chosen file. */
+  const choose = async (next: SoundSource, nextUri?: string): Promise<'ok' | 'none' | 'silent'> => {
+    if (next === 'off' || next === 'original') keep(false);
     touched.current = true;
     setSilenced(false);
     if (next === 'off') {
       userChose.current = true;
       setChosen(true);
       setSource('off');
-      return;
+      return 'ok';
     }
     if (next === 'original') {
-      if (!ownSoundUri || !ownInfo?.hasSound) return;
+      if (!ownSoundUri || !ownInfo?.hasSound) return 'none';
       userChose.current = true;
       setChosen(true);
       setSource('original');
       setUri(ownSoundUri);
       setInfo(ownInfo);
       setPlacement(animated ? startPlacement(true, trimStartMs, trimEndMs) : stillWindow(ownInfo.durationMs));
-      return;
+      return 'ok';
     }
     const picked = nextUri ?? (next === 'file' ? await WaStickerBridge.pickAudioFile().catch(() => null) : null);
-    if (!picked) return;
+    if (!picked) return 'none';
     const found = await WaStickerBridge.getSoundInfo(picked, WAVE_BUCKETS);
     if (!found.hasSound) {
       setFailed(true);
-      return;
+      return 'silent';
     }
     userChose.current = true;
     setChosen(true);
@@ -248,6 +260,7 @@ export function useStickerSound(input: StickerSoundInput) {
     setUri(picked);
     setInfo(found);
     setPlacement(animated ? startPlacement(false, trimStartMs, trimEndMs) : stillWindow(found.durationMs));
+    return 'ok';
   };
 
   return {
@@ -278,6 +291,25 @@ export function useStickerSound(input: StickerSoundInput) {
     /** Built sound for the current settings, or null while it is made. */
     builtUri: ready,
     choose,
+    /** Trash: the own sound is gone, but can still be brought back with `restoreOwn`. */
+    removeOwn: () => {
+      haptic('snap');
+      void choose('off');
+      keep(true);
+    },
+    /** An own sound chosen before, set aside for "Original" or "Kein Ton". */
+    canRestoreOwn: !isOwn && kept !== null && !kept.deleted,
+    restoreOwn: () => {
+      if (!kept) return;
+      userChose.current = true;
+      setSilenced(false);
+      setChosen(true);
+      setSource(kept.source);
+      setUri(kept.uri);
+      setInfo(kept.info);
+      setPlacement(kept.placement);
+      setKept(null);
+    },
     setVolume: (v: number) => { touched.current = true; setVolume(v); },
     setExtras: (patch: Partial<SoundExtras>) => setExtras((e) => ({ ...e, ...patch })),
     toggleMuted: () => setMuted((m) => !m),

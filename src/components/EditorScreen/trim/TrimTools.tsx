@@ -41,8 +41,10 @@ export function TrimTools(props: TrimToolsProps) {
   const { colors } = useTheme();
   const cards = useToolCards();
   const [tab, setTab] = useState<TrimTab>('timeline');
-  const timeline = <Timeline {...props} onOwnSound={() => setTab('sound')} />;
-  const sound = <SoundTab sound={props.sound} />;
+  /** "Eigener Ton" is open without a sound yet; also asked for from the timeline. */
+  const [adding, setAdding] = useState(false);
+  const timeline = <Timeline {...props} onOwnSound={() => { setAdding(true); setTab('sound'); }} />;
+  const sound = <SoundTab sound={props.sound} stickerMs={props.trimEndMs - props.trimStartMs} adding={adding} onAdding={setAdding} />;
   if (cards) {
     return (
       <ToolCardGrid>

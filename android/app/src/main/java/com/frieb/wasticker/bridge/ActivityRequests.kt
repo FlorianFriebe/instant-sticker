@@ -156,7 +156,8 @@ internal class ActivityRequests(
     pickAudioPromise = promise
     try {
       val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
-        type = "audio/*"
+        type = "*/*"
+        putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("audio/*", "video/*"))
         addCategory(Intent.CATEGORY_OPENABLE)
       }
       act.startActivityForResult(Intent.createChooser(intent, "Ton wählen"), REQ_PICK_AUDIO)
