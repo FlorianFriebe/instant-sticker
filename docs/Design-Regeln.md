@@ -167,9 +167,12 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 ### Zeitleiste und Freistellen
 
-- Beim Trimmen stehen die Zeitleiste, die Farblinie und die Zeitzeile gemeinsam auf drei Rasterreihen.
-  Darunter folgen die Unter-Tabs und eine Bedienreihe. Unter „Frames“ sind die Bilder direkt in
-  der Zeitleiste auswählbar. Die Zeitausgabe zeigt dann die Frame-Nummer.
+- „Trimmen“ hat zwei Unter-Tabs: „Zeitleiste“ und „Ton“ (auf Tablets zwei Karten). Bild- und Ton-Spur sind immer
+  gleich hoch und beide immer da; ohne Ton steht in der unteren „Eigenen Ton hinzufügen“.
+- Unter der Zeitleiste stehen zwei Reihen mit vier gleich breiten Spalten: Länge, „1 Durchlauf“, „Standbild“, „Tempo“,
+  darunter die Richtung und „Endlos“. Die untere Reihe wechselt mit dem, was gewählt ist (Ton-Spur angetippt,
+  Durchläufe, Tempo); die Spalten bleiben gleich.
+- Der Lautsprecher links der Spuren schaltet den Ton des fertigen Stickers aus, die Einstellungen bleiben erhalten.
 - Unter „Freistellen → Rand“ füllt die Karte zur Motiverkennung die vier Bedienreihen, solange noch
   kein Motiv gewählt ist. Die Schere beim Foto sitzt nach der Auswahl neben der Konturdicke.
 

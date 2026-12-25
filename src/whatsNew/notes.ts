@@ -1318,4 +1318,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Beim Ziehen in der Zeitleiste ist der Ton still und setzt danach passend ein.',
     ],
   },
+  {
+    id: 186,
+    date: '2026-12-25',
+    items: [
+      'Trimmen ist neu geordnet: zwei Tabs „Zeitleiste“ und „Ton“ mit größeren Knöpfen.',
+      '„1 Durchlauf“ zeigt alle Wiederholungen eines GIFs, „Naht prüfen“ den Übergang.',
+      '„Einpassen“ macht eigenen Ton genau so lang wie den Sticker.',
+    ],
+  },
 ];

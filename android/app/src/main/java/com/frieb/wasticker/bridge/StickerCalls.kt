@@ -237,7 +237,7 @@ internal object StickerCalls {
   }
 
   /** One loop of the GIF inside [crop] (x, y, width, height from 0 to 1) of a recording. */
-  fun detectLoop(context: Context, uriString: String, crop: ReadableMap): WritableMap? {
+  fun detectLoop(context: Context, uriString: String, crop: ReadableMap, fromMs: Long): WritableMap? {
     val num = { key: String, fallback: Double -> if (crop.hasKey(key)) crop.getDouble(key) else fallback }
     val found = try {
       LoopDetector.detect(
@@ -246,7 +246,8 @@ internal object StickerCalls {
         num("x", 0.0).toFloat(),
         num("y", 0.0).toFloat(),
         num("width", 1.0).toFloat(),
-        num("height", 1.0).toFloat()
+        num("height", 1.0).toFloat(),
+        fromMs
       )
     } catch (_: Exception) {
       null

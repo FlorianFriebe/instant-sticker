@@ -18,6 +18,32 @@ export interface SoundPlacement {
   /** Unlinked only: the part of the video (ms) the sound plays under, its dark handles. */
   fromMs: number;
   toMs: number;
+  /** Own tempo of the sound, set by "Einpassen" (2 = half as long); missing = 1. */
+  tempo?: number;
+}
+
+/** "Einpassen" changes the tempo at most this much; beyond, speech falls apart. */
+const MIN_TEMPO = 0.5;
+const MAX_TEMPO = 2;
+/** Closer than this the sound is as long as the picture. */
+const FIT_TOLERANCE_MS = 20;
+
+/** How long the whole sound runs at its own tempo. */
+export const soundLengthMs = (p: SoundPlacement, soundDurationMs: number) => soundDurationMs / (p.tempo ?? 1);
+
+/** "Einpassen": the whole sound right under the picture's range, its tempo chosen to fill it. */
+export function fitPlacement(soundDurationMs: number, trimStartMs: number, trimEndMs: number): SoundPlacement {
+  const range = Math.max(1, trimEndMs - trimStartMs);
+  const tempo = Math.min(MAX_TEMPO, Math.max(MIN_TEMPO, soundDurationMs / range));
+  return { ...startPlacement(false, trimStartMs, trimEndMs), tempo };
+}
+
+/** Whether "Einpassen" would change anything. */
+export function canFit(p: SoundPlacement, soundDurationMs: number, trimStartMs: number, trimEndMs: number): boolean {
+  if (soundDurationMs <= 0) return false;
+  const fitted = fitPlacement(soundDurationMs, trimStartMs, trimEndMs);
+  const off = Math.abs(soundLengthMs(p, soundDurationMs) - soundLengthMs(fitted, soundDurationMs));
+  return off > FIT_TOLERANCE_MS || Math.abs(p.shiftMs - fitted.shiftMs) > FIT_TOLERANCE_MS;
 }
 
 /** The part of the sound to build, in the sound's own time, and the silence before it. */
@@ -43,9 +69,10 @@ export function soundSegment(
     padMs -= startMs;
     startMs = 0;
   }
-  const endMs = Math.min(soundDurationMs, to - p.shiftMs);
+  const endMs = Math.min(soundLengthMs(p, soundDurationMs), to - p.shiftMs);
   if (endMs - startMs < MIN_SOUND_MS / 3) return null;
-  return { startMs: Math.round(startMs), endMs: Math.round(endMs), padMs: Math.max(0, Math.round(padMs)) };
+  const tempo = p.tempo ?? 1;
+  return { startMs: Math.round(startMs * tempo), endMs: Math.round(endMs * tempo), padMs: Math.max(0, Math.round(padMs)) };
 }
 
 /** Shift kept so at least a little of the sound stays under the video. */

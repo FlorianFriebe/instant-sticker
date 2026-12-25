@@ -6,6 +6,7 @@
  * the sticker plays, the fewer frames per second remain.
  */
 import type { Playback } from '../../../types';
+import { isBounce } from './playbackMath';
 
 /** Frames that fit into 500 KB at good quality (estimate). */
 export const FRAME_BUDGET = 60;
@@ -17,7 +18,7 @@ export const OK_FPS = 12;
 export type Smoothness = 'smooth' | 'ok' | 'choppy';
 
 /** "Hin und her" plays every frame twice (forward and back), so it needs twice the frames. */
-const playbackFactor = (playback: Playback) => (playback === 'bounce' ? 2 : 1);
+const playbackFactor = (playback: Playback) => (isBounce(playback) ? 2 : 1);
 
 /** Estimated frames per second of the finished sticker for a clip of [clipMs] source time. */
 export function estimatedFps(clipMs: number, speed: number, playback: Playback): number {
@@ -37,6 +38,10 @@ export function smoothnessOf(clipMs: number, speed: number, playback: Playback):
 function clipMsForFps(fps: number, speed: number, playback: Playback): number {
   return ((FRAME_BUDGET / fps) * 1000 * speed) / playbackFactor(playback);
 }
+
+/** Seconds the finished sticker runs, in ms. */
+export const playedMs = (clipMs: number, speed: number, playback: Playback) =>
+  (Math.max(0, clipMs) / (speed > 0 ? speed : 1)) * playbackFactor(playback);
 
 /** Clip lengths (source ms) up to which the sticker stays smooth and "geht so". */
 export function smoothLimitsMs(speed: number, playback: Playback): { smoothMs: number; okMs: number } {

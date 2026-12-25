@@ -1,8 +1,11 @@
 import { describe, expect, it } from '@jest/globals';
 import {
+  canFit,
   clampShift,
+  fitPlacement,
   moveSoundEdge,
   moveWindow,
+  soundLengthMs,
   soundSegment,
   stillWindow,
   startPlacement,
@@ -80,5 +83,31 @@ describe('waveBars', () => {
   it('leaves out bars outside the lane', () => {
     expect(waveBars([1, 1], 2000, 5000, 4000, 400)).toEqual([]);
     expect(waveBars([], 2000, 0, 4000, 400)).toEqual([]);
+  });
+});
+
+describe('"Einpassen"', () => {
+  it('changes the tempo so the whole sound fills the range', () => {
+    const p = fitPlacement(3000, 1000, 3000);
+    expect(p).toMatchObject({ linked: true, shiftMs: 1000, tempo: 1.5 });
+    expect(soundLengthMs(p, 3000)).toBe(2000);
+    expect(soundSegment(p, 1000, 3000, 3000)).toEqual({ startMs: 0, endMs: 3000, padMs: 0 });
+    expect(canFit(p, 3000, 1000, 3000)).toBe(false);
+  });
+
+  it('stops at half and double tempo', () => {
+    expect(fitPlacement(9000, 0, 1000).tempo).toBe(2);
+    expect(fitPlacement(500, 0, 4000).tempo).toBe(0.5);
+  });
+
+  it('is offered only when it changes something', () => {
+    expect(canFit(startPlacement(false, 0, 2000), 3000, 0, 2000)).toBe(true);
+    expect(canFit(startPlacement(false, 0, 3000), 3000, 0, 3000)).toBe(false);
+    expect(canFit(startPlacement(false, 0, 3000), 0, 0, 3000)).toBe(false);
+  });
+
+  it('cuts in the time of the source when the tempo is changed', () => {
+    const p = { ...startPlacement(false, 0, 1000), tempo: 2 };
+    expect(soundSegment(p, 0, 1000, 4000)).toEqual({ startMs: 0, endMs: 2000, padMs: 0 });
   });
 });

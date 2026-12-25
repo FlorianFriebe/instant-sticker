@@ -8,6 +8,8 @@ import { FrameCutoutTools } from './cutout/FrameCutoutTools';
 import { LayerPanel } from './text/LayerPanel';
 import { LookTools } from './look/LookTools';
 import { TrimTools } from './trim/TrimTools';
+import { playsOnce } from './trim/playbackMath';
+import type { LoopSearch } from './trim/useAutoLoop';
 import type { StickerSound } from './sound/useStickerSound';
 import { StillSoundTools } from './sound/StillSoundTools';
 import { useCornerOwn } from './crop/useCornerOwn';
@@ -22,10 +24,11 @@ interface EditorToolPanelsProps {
   textOnly: boolean;
   /** The sticker's sound (#344). */
   sound: StickerSound;
+  loops: LoopSearch;
 }
 
 /** The tools of the active editor tab, shown inside the ToolSheet. */
-export function EditorToolPanels({ s, media, isAnimated, textOnly, sound }: EditorToolPanelsProps) {
+export function EditorToolPanels({ s, media, isAnimated, textOnly, sound, loops }: EditorToolPanelsProps) {
   const art = s.art;
   const cornerOwn = useCornerOwn();
   const cutoutPlayback = useCutoutPlayback(media, s.styleConfig);
@@ -111,18 +114,19 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly, sound }: Edit
         />
       )}
 
-      {s.mode === 'cutout' && isAnimated && <FrameCutoutPreviewPage preview={cutoutPlayback} once={s.playback === 'once'} />}
+      {s.mode === 'cutout' && isAnimated && <FrameCutoutPreviewPage preview={cutoutPlayback} once={playsOnce(s.playback)} />}
 
-      {s.mode === 'trim' && isAnimated && <TrimPanel s={s} media={media} sound={sound} />}
+      {s.mode === 'trim' && isAnimated && <TrimPanel s={s} media={media} sound={sound} loops={loops} />}
       {s.mode === 'sound' && !isAnimated && <StillSoundTools sound={sound} fromVideo={sound.hasOwnSound} />}
     </>
   );
 }
 
-/** Loads editable frames only for the Frames tab and gives the timeline access to the selection. */
-function TrimPanel({ s, media, sound }: { s: EditorSettings; media: LoadedMedia; sound: StickerSound }) {
+/** Connects "Trimmen" to the editor's settings. */
+function TrimPanel({ s, media, sound, loops }: { s: EditorSettings; media: LoadedMedia; sound: StickerSound; loops: LoopSearch }) {
   return (
     <TrimTools
+      media={media}
       durationMs={media.durationMs}
       trimStartMs={s.trimStartMs}
       trimEndMs={s.trimEndMs}
@@ -133,9 +137,8 @@ function TrimPanel({ s, media, sound }: { s: EditorSettings; media: LoadedMedia;
       speedMultiplier={s.speedMultiplier}
       onSelectSpeed={s.setSpeedMultiplier}
       playback={s.playback}
-      onSelectPlayback={s.setPlayback}
       reverse={s.reverse}
-      onSelectReverse={s.setReverse}
+      onChangeRun={(run) => { s.setPlayback(run.playback); s.setReverse(run.reverse); }}
       fine={s.trimFine}
       onFineChange={s.setTrimFine}
       parkedMs={s.parkedMs}
@@ -143,6 +146,7 @@ function TrimPanel({ s, media, sound }: { s: EditorSettings; media: LoadedMedia;
       onMakeStill={s.makeStill}
       stillBusy={s.orienting}
       sound={sound}
+      loops={loops}
     />
   );
 }

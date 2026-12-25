@@ -2,7 +2,7 @@
 export type MediaKind = 'static' | 'gif' | 'video';
 
 /** How an animated sticker plays: forever, forward then backward, or once. */
-export type Playback = 'loop' | 'bounce' | 'once';
+export type Playback = 'loop' | 'bounce' | 'once' | 'bounceOnce';
 
 /** Stable packId/fileName keys for stickers with the same WebP bytes. */
 export type StickerDuplicateGroup = string[];
@@ -359,6 +359,8 @@ export interface StickerSoundOptions {
   bounce?: boolean;
   /** Silence before the sound (ms of source time). */
   padStartMs?: number;
+  /** The sound's own tempo with constant pitch ("Einpassen"); 1 or missing = unchanged. */
+  stretch?: number;
   /** Length of the picture's range (ms of source time); a shorter sound ends in silence. */
   lengthMs?: number;
   fadeInMs?: number;
@@ -426,7 +428,9 @@ export interface EditorSoundDraft {
   /** The source already contains rendered speed/direction effects (legacy project fallback). */
   baked?: boolean;
   uri: string | null;
-  placement: { shiftMs: number; linked: boolean; fromMs: number; toMs: number };
+  placement: { shiftMs: number; linked: boolean; fromMs: number; toMs: number; tempo?: number };
+  /** Speaker off in the timeline: the settings stay, the sticker is saved without a sound. */
+  silenced?: boolean;
   volume: number;
   extras: { fadeInMs: number; fadeOutMs: number; normalize: boolean; denoise: boolean; pitch: number };
 }

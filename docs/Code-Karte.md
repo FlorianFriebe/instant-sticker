@@ -258,6 +258,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
 - `SoundRow.tsx` – The sound part of the button row (#344, #345): Aus · Original · Datei · Aufnahme · ⋯; while the mic is held the row turns into the red recording bar (timer, …
 - `SoundSources.tsx` – Where the sound comes from (#344): Aus · Original · Datei, small icon buttons side by side; a tap chooses at once.
+- `SoundTab.tsx` – "Trimmen → Ton": where the sound comes from, its volume and its finer settings, without the tracks.
 - `StillSoundTools.tsx` – "Ton" for a still image (#346): one sound track, hold the mic to record (up to 60 s), then pick the 10 s that play with handles or by dragging the middle; La…
 - `recordMath.ts` – Thresholds of the WhatsApp-like mic gesture (#345) and the timer text.
 - `soundClock.ts` – One clock for the editor's preview (#417): where the sticker's sound has to be while the picture shows a moment of the video, and when the sound player must …
@@ -303,14 +304,20 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/trim/`
 
 - `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
-- `SmoothnessBar.tsx` – Shows the length guide and warns when the current trim is likely to stutter.
+- `RunMarks.tsx` – "1 Durchlauf" on the timeline: a dashed line at every run's edge and its number; a tap takes that run.
+- `SeamCheck.tsx` – "Naht prüfen" (#418): the last and the first picture of the sticker side by side, each moved by exactly one frame with ‹ ›, so the loop closes without a jump.
+- `SmoothnessBar.tsx` – Shows the length guide and says how smoothly the current trim will run.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
+- `TimelineRows.tsx` – The two button rows under the timeline (#418), always in four equal columns: length, 1 Durchlauf, Standbild and Tempo; below them the direction, the tempo ru…
+- `TimelineTracks.tsx` – The timeline of "Trimmen" (#418): play and speaker, picture track and sound track with their handles and chain, the marks of the GIF's runs and the line that…
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – Video trimming with a full-width speed ruler and one track for silent clips, or separate video and sound controls when audio is available.
+- `TrimTools.tsx` – "Trimmen" (#418): the sub-tabs "Zeitleiste" (tracks, length, runs of a GIF, direction, tempo) and "Ton"; on tablets both stand one below the other as cards.
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
+- `loopRuns.ts` – The runs of a looping GIF on the timeline ("1 Durchlauf"): where each one lies and which are chosen.
+- `playbackMath.ts` – "Vorwärts | Rückwärts | Hin & her" and "Endlos" as the timeline shows them, and the saved values behind them (`playback` and `reverse`).
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
 - `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).
 - `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
@@ -684,6 +691,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SoundPreview.kt` – Plays a built sticker sound while the editor or a pack shows the sticker ("Ton" preview).
 - `SoundRecipe.kt` – How a sticker sound is made from its source, and the order the steps run in.
 - `SoundRecorder.kt` – "Aufnahme" (#345): records the microphone (AAC, mono) into the cache while the mic button is held, at most [MAX_MS]; one recording at a time.
+- `SoundStretch.kt` – Plays a sound faster or slower without changing its pitch ("Einpassen"): overlapping 40-ms grains, each taken from the spot near its place that continues the…
 - `StickerAacRemux.kt` – Repackages the Android AAC MP4 into a small conventional M4A without changing its audio samples.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
