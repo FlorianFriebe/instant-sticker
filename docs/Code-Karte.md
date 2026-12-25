@@ -273,12 +273,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `HoldMic.tsx` – The microphone of "Trimmen → Ton" (#419): a tile, a big round button while recording, or a small button.
 - `OwnSoundPlayer.tsx` – "Eigener Ton" once there is one: the dark button plays it and shows its wave and length.
 - `RecordSurface.tsx` – What shows while recording (#419): time, the track that fills up in the time the sticker lasts, and "Verwerfen | Freihändig" in one line.
-- `SoundExtras.tsx` – "⋯ Ton-Einstellungen" (#347), the second page under the tracks: Ein- and Ausblenden side by side, then −0,1 / +0,1 (sound a little earlier or later), Angleic…
 - `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
-- `SoundRow.tsx` – The sound part of the button row (#344, #345): Aus · Original · Datei · Aufnahme · ⋯; while the mic is held the row turns into the red recording bar (timer, …
-- `SoundSources.tsx` – Where the sound comes from (#344): Aus · Original · Datei, small icon buttons side by side; a tap chooses at once.
 - `SoundTab.tsx` – "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in every state.
-- `StillSoundTools.tsx` – "Ton" for a still image (#346): one sound track, hold the mic to record (up to 60 s), then pick the 10 s that play with handles or by dragging the middle; La…
+- `StillSoundTools.tsx` – "Ton" for a still image (#346): the same two sub-tabs as "Trimmen".
+- `StillTimeline.tsx` – "Ton → Zeitleiste" of a still image: like the timeline of "Trimmen", with the sound track as high as both tracks there.
 - `TileFace.tsx` – Face of the two big areas "Datei wählen" and "Aufnehmen": round icon, name and a short hint.
 - `VoiceRows.tsx` – Volume, "Gleich laut | Rauschen weg | Stimme klar" and the voice effects, in the columns of the Ton tab.
 - `fadePoints.ts` – Turns "Einblenden" and "Ausblenden" of older projects into points on the volume curve (#420).

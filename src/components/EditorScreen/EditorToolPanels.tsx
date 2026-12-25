@@ -117,7 +117,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly, sound, loops 
       {s.mode === 'cutout' && isAnimated && <FrameCutoutPreviewPage preview={cutoutPlayback} once={playsOnce(s.playback)} />}
 
       {s.mode === 'trim' && isAnimated && <TrimPanel s={s} media={media} sound={sound} loops={loops} />}
-      {s.mode === 'sound' && !isAnimated && <StillSoundTools sound={sound} fromVideo={sound.hasOwnSound} />}
+      {s.mode === 'sound' && !isAnimated && <StillSoundTools sound={sound} />}
     </>
   );
 }

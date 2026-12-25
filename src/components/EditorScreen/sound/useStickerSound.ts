@@ -79,6 +79,7 @@ type RecipeInput = Pick<StickerSoundInput, 'trimStartMs' | 'trimEndMs' | 'speed'
 
 /** A finished sticker sound runs as it is. */
 function asBaked(input: RecipeInput): RecipeInput {
+  if (!input.animated) return { ...input, baked: true };
   // Its time is the sticker's, so the volume points move to where they play.
   const times = timeMap(input.tempoPoints ?? [], input.speed, input.trimStartMs, input.trimEndMs);
   const volumePoints = input.volumePoints?.map((p) => ({ ...p, ms: input.trimStartMs + times.playedAt(p.ms) }));
@@ -99,7 +100,9 @@ export function soundOptions(
     ? soundSegment(placement, input.trimStartMs, input.trimEndMs, info.durationMs)
     : { startMs: placement.fromMs, endMs: Math.min(placement.toMs, placement.fromMs + MAX_SOUND_MS), padMs: 0 };
   if (!seg) return null;
-  const fromStart = (points: CurvePoint[] = []) => points.map((p) => ({ ...p, ms: p.ms - input.trimStartMs }));
+  // Points stand on the clip, or on the sound itself under a still image.
+  const originMs = input.animated ? input.trimStartMs : seg.startMs;
+  const fromStart = (points: CurvePoint[] = []) => points.map((p) => ({ ...p, ms: p.ms - originMs }));
   return {
     uri,
     startMs: seg.startMs,
@@ -113,7 +116,7 @@ export function soundOptions(
     ...(input.animated && placement.tempo && placement.tempo !== 1 ? { stretch: placement.tempo } : {}),
     ...extras,
     ...(input.animated && input.tempoPoints?.length ? { tempoPoints: fromStart(input.tempoPoints) } : {}),
-    ...(input.animated && input.volumePoints?.length ? { volumePoints: fromStart(input.volumePoints) } : {}),
+    ...(input.volumePoints?.length ? { volumePoints: fromStart(input.volumePoints) } : {}),
   };
 }
 

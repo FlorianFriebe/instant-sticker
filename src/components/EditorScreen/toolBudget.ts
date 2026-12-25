@@ -42,12 +42,6 @@ export function tabletRowHeight(bodyHeight: number, rows: number = ToolGrid.rows
   return Math.min(Control.tabletMaxRow, Math.max(WideControl.height, available));
 }
 
-/** #346: sound track + readout as one block, then Lautst. and the button row. */
-const STILL_SOUND_STACK: ToolStack = {
-  rows: [TrimLayout.timelineHeight, row, row],
-  gap: Control.rowGap,
-};
-
 /** #418: the tab bar, both tracks with the length line, then two rows of four equal columns. */
 const TIMELINE_STACK: ToolStack = {
   rows: [ToolGrid.headHeight, TrimLayout.tracksHeight, row, row],
@@ -108,5 +102,6 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Video-Freistellen → Rand', stack: CUTOUT_BODY_STACK, issue: null },
   { tab: 'Trimmen → Zeitleiste', stack: TIMELINE_STACK, issue: null },
   { tab: 'Trimmen → Ton', stack: GRID_STACK, issue: null },
-  { tab: 'Ton (Standbild)', stack: STILL_SOUND_STACK, issue: null },
+  { tab: 'Ton (Standbild) → Zeitleiste', stack: TIMELINE_STACK, issue: null },
+  { tab: 'Ton (Standbild) → Ton', stack: GRID_STACK, issue: null },
 ];

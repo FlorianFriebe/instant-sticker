@@ -9,10 +9,7 @@ import type { Guides } from '../../components/CropCanvas/DraggableText';
 import { MemeTextLayer } from '../../components/CropCanvas/MemeTextLayer';
 import { EditorTopBar } from '../../components/EditorScreen/EditorTopBar';
 import { ModeBar } from '../../components/EditorScreen/ModeBar';
-import { SoundRow } from '../../components/EditorScreen/sound/SoundRow';
-import { DEFAULT_SOUND_EXTRAS, type StickerSound } from '../../components/EditorScreen/sound/useStickerSound';
 import type { MemeTextBox } from '../../types';
-import { WaStickerBridge } from '../../native/waSticker';
 import { ThemeProvider } from '../../ThemeContext';
 import { Motion } from '../../theme';
 
@@ -76,43 +73,6 @@ async function flushTiming(finished: boolean) {
     for (const cb of cbs) cb(finished);
     await Promise.resolve();
   });
-}
-
-function makeSound(): StickerSound {
-  return {
-    source: 'off',
-    draft: { source: 'off', uri: null, placement: { linked: true, shiftMs: 0, fromMs: 0, toMs: 3000 }, volume: 100, extras: DEFAULT_SOUND_EXTRAS },
-    hasOwnSound: false,
-    checkingOwnSound: false,
-    info: null,
-    laneInfo: null,
-    placement: { linked: true, shiftMs: 0, fromMs: 0, toMs: 3000 },
-    volume: 100,
-    volumePoints: [],
-    setVolumePoints: jest.fn(),
-    extras: DEFAULT_SOUND_EXTRAS,
-    muted: false,
-    silenced: false,
-    failed: false,
-    followPicture: jest.fn(),
-    builtUri: null,
-    choose: jest.fn(async () => 'ok' as const),
-    removeOwn: jest.fn(),
-    canRestoreOwn: false,
-    restoreOwn: jest.fn(),
-    setVolume: jest.fn(),
-    setExtras: jest.fn(),
-    toggleMuted: jest.fn(),
-    toggleSilenced: jest.fn(),
-    canFit: false,
-    fit: jest.fn(),
-    toggleLinked: jest.fn(),
-    slide: jest.fn(),
-    moveEdge: jest.fn(),
-    nudge: jest.fn(),
-    moveWindow: jest.fn(),
-    forSave: jest.fn(async () => null),
-  };
 }
 
 function LayerHost({ editing = true }: { editing?: boolean }) {
@@ -284,60 +244,5 @@ describe('Snap guide pulse & fade (C9)', () => {
 
     await flushTiming(true);
     expect(JSON.stringify(screen.toJSON())).not.toContain('"rotate":"45deg"');
-  });
-});
-
-describe('SoundRow recorder physics & WaveBar (C10)', () => {
-  it('tracks drag on UI thread, rotates trash lid, clicks lock pill, and animates WaveBar', async () => {
-    jest.useFakeTimers();
-    jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(true);
-    jest.spyOn(WaStickerBridge, 'startSoundRecording').mockResolvedValue(undefined);
-    jest.spyOn(WaStickerBridge, 'cancelSoundRecording').mockResolvedValue(undefined);
-    jest.spyOn(WaStickerBridge, 'getRecordingLevel').mockResolvedValue({ level: 0.8, elapsedMs: 600 });
-
-    await wrap(<SoundRow sound={makeSound()} animated={false} />);
-    const mic = screen.getByLabelText('Aufnehmen (gedrückt halten)');
-    await act(async () => { await fireEvent(mic, 'responderGrant', { nativeEvent: { pageX: 200, pageY: 200 } }); });
-    await act(async () => { await fireEvent(mic, 'responderGrant', { nativeEvent: { pageX: 200, pageY: 200 } }); });
-
-    expect(screen.getByText('Weg')).toBeOnTheScreen();
-    await act(async () => { jest.advanceTimersByTime(95); await Promise.resolve(); });
-    expect(mockWithTiming).toHaveBeenCalledWith(expect.any(Number), { duration: 85 });
-
-    await act(async () => {
-      await fireEvent(mic, 'responderMove', { nativeEvent: { pageX: 200 - Motion.recordCancelPx / 2, pageY: 200 } });
-      jest.advanceTimersByTime(95);
-      await Promise.resolve();
-    });
-    expect(WaStickerBridge.cancelSoundRecording).not.toHaveBeenCalled();
-    expect(JSON.stringify(screen.toJSON())).toContain('"-22.5deg"');
-
-    await act(async () => {
-      await fireEvent(mic, 'responderMove', { nativeEvent: { pageX: 200, pageY: 200 - Motion.recordLockPx } });
-    });
-    expect(screen.getByLabelText('Aufnahme verwerfen')).toBeOnTheScreen();
-    expect(mockWithSpring).toHaveBeenCalledWith(1, Motion.snap);
-    jest.useRealTimers();
-  });
-
-  it('disables lock click spring and WaveBar timing under reduced motion', async () => {
-    mockReduceMotion = true;
-    jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(true);
-    jest.spyOn(WaStickerBridge, 'startSoundRecording').mockResolvedValue(undefined);
-    jest.spyOn(WaStickerBridge, 'cancelSoundRecording').mockResolvedValue(undefined);
-
-    await wrap(<SoundRow sound={makeSound()} animated={false} />);
-    const mic = screen.getByLabelText('Aufnehmen (gedrückt halten)');
-    await act(async () => { await fireEvent(mic, 'responderGrant', { nativeEvent: { pageX: 200, pageY: 200 } }); });
-    await act(async () => { await fireEvent(mic, 'responderGrant', { nativeEvent: { pageX: 200, pageY: 200 } }); });
-
-    mockWithTiming.mockClear();
-    mockWithSpring.mockClear();
-    await act(async () => {
-      await fireEvent(mic, 'responderMove', { nativeEvent: { pageX: 200, pageY: 200 - Motion.recordLockPx } });
-    });
-    expect(screen.getByLabelText('Aufnahme beenden')).toBeOnTheScreen();
-    expect(mockWithSpring).not.toHaveBeenCalled();
-    expect(mockWithTiming).not.toHaveBeenCalled();
   });
 });

@@ -11,14 +11,21 @@ export interface CurveSelection {
 }
 
 interface CurvesInput {
-  speed: number;
-  onSpeed: (speed: number) => void;
-  tempoPoints: CurvePoint[];
-  onTempoPoints: (points: CurvePoint[]) => void;
+  /** Missing for a still image: only the volume has a curve. */
+  tempo?: {
+    speed: number;
+    onSpeed: (speed: number) => void;
+    points: CurvePoint[];
+    onPoints: (points: CurvePoint[]) => void;
+  };
   sound: StickerSound;
 }
 
-export function useCurves({ speed, onSpeed, tempoPoints, onTempoPoints, sound }: CurvesInput) {
+const NO_POINTS: CurvePoint[] = [];
+
+export function useCurves({ tempo, sound }: CurvesInput) {
+  const speed = tempo?.speed ?? 1;
+  const tempoPoints = tempo?.points ?? NO_POINTS;
   const [picked, setPicked] = useState<CurveSelection | null>(null);
   // Several finger events may come before the next render, so gestures read the newest points here.
   const latest = useRef({ tempo: tempoPoints, volume: sound.volumePoints });
@@ -30,13 +37,13 @@ export function useCurves({ speed, onSpeed, tempoPoints, onTempoPoints, sound }:
   const base = (kind: CurveKind) => (kind === 'tempo' ? speed : sound.volume);
   // Undo or another sound may have taken the selected point away.
   const selected = picked && shown[picked.kind][picked.index] && (picked.kind === 'tempo' || sound.source !== 'off') ? picked : null;
-  const kind = selected?.kind ?? 'tempo';
+  const kind = selected?.kind ?? (tempo ? 'tempo' : 'volume');
 
   const setPoints = (which: CurveKind, points: CurvePoint[]) => {
     const first = latest.current[which].length === 0 && points.length > 0;
     latest.current = { ...latest.current, [which]: points };
     if (which === 'tempo') {
-      onTempoPoints(points);
+      tempo?.onPoints(points);
       return;
     }
     // The points say how loud it is; the volume of the whole sound would come on top.
@@ -57,7 +64,8 @@ export function useCurves({ speed, onSpeed, tempoPoints, onTempoPoints, sound }:
     needsPoint: !selected && shown[kind].length > 0,
     setValue: (value: number) => {
       if (selected) setPoints(selected.kind, setPointValue(latest.current[selected.kind], selected.index, value));
-      else onSpeed(value);
+      else if (tempo) tempo.onSpeed(value);
+      else sound.setVolume(value);
     },
     removeSelected: () => {
       if (!selected) return;
@@ -71,8 +79,10 @@ export function useCurves({ speed, onSpeed, tempoPoints, onTempoPoints, sound }:
     reset: () => {
       haptic('snap');
       setPicked(null);
-      onSpeed(1);
-      setPoints('tempo', []);
+      if (tempo) {
+        tempo.onSpeed(1);
+        setPoints('tempo', []);
+      }
       if (sound.source !== 'off') {
         sound.setVolume(100);
         setPoints('volume', []);

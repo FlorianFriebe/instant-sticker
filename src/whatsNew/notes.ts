@@ -1379,4 +1379,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sauberere Kanten ohne Farbreste, und der Hintergrund löst sich in Punkte auf.',
     ],
   },
+  {
+    id: 193,
+    date: '2026-12-25',
+    items: [
+      'Ton bei Bildern sieht jetzt aus und funktioniert wie bei Videos und GIFs.',
+      'Neu bei Bildern: „Stimme klar“, Echo, Telefon, Roboter und die Lautstärke-Kurve.',
+    ],
+  },
 ];

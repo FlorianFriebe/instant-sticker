@@ -26,8 +26,9 @@ import { useEditorSettings } from './useEditorSettings';
 import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
 import { useSavedReport } from './useSavedReport';
-import { withVolumePoints } from './sound/fadePoints';
+import { withStillVolumePoints, withVolumePoints } from './sound/fadePoints';
 import { useStickerSound } from './sound/useStickerSound';
+import { rangeLabel } from './trim/trimMath';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection, type WindowRect } from '../../motion';
 import { BackLevels, useBackLayer } from '../../navigation';
@@ -92,7 +93,7 @@ export const EditorScreen = memo(function EditorScreen({
   const [restoredSound] = useState(() =>
     restoredDraft && restoredDraft.settings.picture.source.kind !== 'static'
       ? withVolumePoints(restoredDraft.sound, restoredDraft.settings.style)
-      : restoredDraft?.sound);
+      : withStillVolumePoints(restoredDraft?.sound));
   const s = useEditorSettings(original, restoredDraft?.settings, soundEdit, restoredSound?.volumePoints);
   // The photo as edited: after "Drehen" a turned copy of the original.
   const media = s.source;
@@ -193,6 +194,7 @@ export const EditorScreen = memo(function EditorScreen({
       reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
       autoLoop={loops.auto}
       onRunMs={sound.followPicture}
+      soundLabel={sound.source !== 'off' ? rangeLabel(sound.placement.fromMs, sound.placement.toMs) : null}
     />
   );
 

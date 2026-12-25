@@ -55,7 +55,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Tablet hoch › Text / Stift / Sticker / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-stift.jpg`, `tablet-hoch-sticker.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | #336, #337 |
 | Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | #336, #337 |
 | Tablet quer › Text / Stift / Sticker / Look / Freistellen | `tablet-quer-text.jpg`, `tablet-quer-stift.jpg`, `tablet-quer-sticker.jpg`, `tablet-quer-look.jpg`, `tablet-quer-freistellen.jpg` | 17.12. abends | #336, #337 |
-| Editor › Ton (Standbild) | `standbild-ton.jpg`, `standbild-ton-aufnahme.jpg`, `standbild-ton-kuerzen.jpg`, `standbild-ton-geloescht.jpg` | U1–U4, 17.12. spät | #346 |
+| Editor › Ton (Standbild) | `standbild-ton.jpg`, `standbild-ton-eigener.jpg`, `standbild-ton-zeitleiste.jpg`, `standbild-ton-kurven.jpg` | wie Trimmen, 25.12. | #346 |
 | Packs › Sticker mit Ton (Punkt) | `pack-ton-punkt.jpg` | A, 17.12. spät | #348 |
 | Packs › Großansicht › Ton abspielen | `grossansicht-ton.jpg` | A, 17.12. spät | #348 |
 | Teilen › Video mit Ton / Telegram ohne Ton | `teilen-video-mit-ton.jpg`, `teilen-telegram-ohne-ton.jpg` | A, 17.12. spät | #349 |

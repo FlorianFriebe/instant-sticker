@@ -299,20 +299,6 @@ export const VOLUME_RULER = {
   ],
 };
 
-/** "Ton-Einstellungen → Ein / Aus" (#347): fade in and out in ms. */
-export const FADE_RULER = {
-  min: 0,
-  max: 2000,
-  step: 100,
-  reset: 0,
-  stops: [
-    { value: 0, label: 'Aus' },
-    { value: 500, label: '0,5 s' },
-    { value: 1000, label: '1 s' },
-    { value: 2000, label: '2 s' },
-  ],
-};
-
 /** How the voice sounds (#347, #419), exactly one of them: pitch in semitones or an effect. */
 export const VOICE_STEPS: { label: string; pitch: number; effect?: VoiceEffect }[] = [
   { label: 'Normal', pitch: 0 },
@@ -323,7 +309,7 @@ export const VOICE_STEPS: { label: string; pitch: number; effect?: VoiceEffect }
   { label: 'Roboter', pitch: 0, effect: 'robot' },
 ];
 
-/** "Ton-Einstellungen → −0,1 / +0,1": the sound moves this many ms. */
+/** "−0,1 s | +0,1 s" of a still image: the part that plays moves this many ms. */
 export const SOUND_NUDGE_MS = 100;
 
 /** Element menu "Deckkraft" in percent. */

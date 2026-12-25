@@ -11,13 +11,6 @@ export function recordGesture(dx: number, dy: number): 'hold' | 'cancel' | 'lock
   return 'hold';
 }
 
-/** "0:04,2" for the recording bar and the mini-player. */
-export function recordTime(ms: number): string {
-  const tenths = Math.max(0, Math.floor(ms / 100));
-  const s = Math.floor(tenths / 10);
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')},${tenths % 10}`;
-}
-
 /** "2,4 s". */
 export const seconds = (ms: number) => `${(Math.floor(Math.max(0, ms) / 100) / 10).toFixed(1).replace('.', ',')} s`;
 

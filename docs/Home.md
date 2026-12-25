@@ -35,7 +35,7 @@ vorausgewählt. Tippe auf eine andere Kopie, um diese zu behalten. Die übrigen 
 
 Unter **Trimmen → Zeitleiste** setzt du Anfang und Ende, siehst die Länge des Stickers und wählst die Richtung.
 **1 Durchlauf** kürzt ein GIF auf genau eine Wiederholung, **Naht prüfen** zeigt das letzte und erste Bild nebeneinander.
-**Standbild** macht aus dem Bild unter der weißen Linie einen stehenden Sticker. Den Ton wählst du unter **Trimmen → Ton**.
+**Standbild** macht aus dem Bild unter der weißen Linie einen stehenden Sticker. Den Ton wählst du unter **Trimmen → Ton**. Bei Bildern steht dasselbe unter **Ton**.
 
 Halte einen Sticker in der **Großansicht** gedrückt und ziehe ihn in eine andere App, die Bilder annimmt.
 Im geteilten Fenster geht das auch direkt im Pack-Raster. Übergeben wird die WebP-Datei des Stickers.
