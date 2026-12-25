@@ -166,18 +166,6 @@ jobs:
           adb shell cmd connectivity airplane-mode enable
           adb shell settings put secure show_ime_with_hard_keyboard 1
 
-      - name: Film bottom nav (temporary)
-        timeout-minutes: 5
-        run: |
-          adb install -g android/app/build/outputs/apk/release/app-release.apk
-          python3 -u .github/nav_film.py
-          adb shell pm clear com.frieb.wasticker
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: nav-film
-          path: diagnostics/nav.mp4
-          retention-days: 1
-
       - name: Install, check foreground UI and exercise gestures
         timeout-minutes: 6
         run: |
