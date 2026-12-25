@@ -35,6 +35,7 @@ import { PackDisplaySheet } from './PackDisplaySheet';
 import { PackSortSheet } from './PackSortSheet';
 import { emptyFilterText, type PackKind } from './packFilter';
 import type { PackSort } from './packSort';
+import { hasFreePlace } from './packGridMath';
 import { PackSelectionBar } from './PackSelectionBar';
 import { packsLabel } from './packSelection';
 import { usePackDragSelect } from './usePackDragSelect';
@@ -65,8 +66,8 @@ interface PackListViewProps {
   active: boolean;
   /** Header "+": ways to start a sticker; the sheet adds "Neues Pack" on top. */
   stickerSources: NewStickerSource[];
-  /** Below the packs (the "Mülleimer" row). */
-  footer?: React.ReactNode;
+  /** The "Mülleimer" after the packs: a tile in a free place of the grid, else a row. */
+  footer?: (place: 'tile' | 'row') => React.ReactNode;
   /** Order of the packs (they come sorted) and changing it. */
   sort: PackSort;
   onSort: (sort: PackSort) => void;
@@ -128,6 +129,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   // `columns` cards per row in the grid layout.
   const cardWidth =
     layout === 'grid' && listWidth > 0 ? (listWidth - Space.lg * 2 - Space.md * (columns - 1)) / columns : undefined;
+  const trashTile = cardWidth !== undefined && hasFreePlace(packs.length, columns);
   const { creating, refreshing, toastMsg } = state;
   const [menuPackId, setMenuPackId] = useState<string | null>(null);
   const [sharePackId, setSharePackId] = useState<string | null>(null);
@@ -276,7 +278,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
       ) : allPacks.length === 0 ? (
         <View>
           <EmptyPacks onCreate={state.openCreating} />
-          <View style={styles.list}>{footer}</View>
+          <View style={styles.list}>{footer?.('row')}</View>
         </View>
       ) : showStickers ? (
         <AllStickersView
@@ -369,7 +371,9 @@ export const PackListView: React.FC<PackListViewProps> = ({
                 </Animated.View>
               ))}
             </LayoutAnimationConfig>
-            {footer}
+            <Animated.View layout={listLayout} style={trashTile ? { width: cardWidth } : styles.fullRow}>
+              {footer?.(trashTile ? 'tile' : 'row')}
+            </Animated.View>
           </ScrollView>
         </GestureDetector>
         {active && !selection.selecting && scrubber.maxScroll > Space.md && scrubber.trackHeight > 64 && (

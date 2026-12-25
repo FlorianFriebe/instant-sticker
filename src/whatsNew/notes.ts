@@ -1302,4 +1302,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Die Pack-Auswahl beim Speichern zeigt ruhige Standbilder und ruckelt weniger.',
     ],
   },
+  {
+    id: 184,
+    date: '2026-12-25',
+    items: ['Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.'],
+  },
 ];

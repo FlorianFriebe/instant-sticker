@@ -15,6 +15,7 @@ import { PackDetailView } from './PackDetailView';
 import { PackListView } from './PackListView';
 import { TrashPage } from './TrashPage';
 import { TrashRow } from './TrashRow';
+import { TrashTile } from './TrashTile';
 import { useTrash } from './useTrash';
 import { sortPacks } from './packSort';
 import { usePackSort } from './usePackSort';
@@ -150,9 +151,13 @@ export const PacksTab = memo(function PacksTab({
       allPacks={sorted}
       onToggleLayout={() => setLayoutChoice(packLayout === 'grid' ? 'list' : 'grid')}
       onActionBar={onActionBar}
-      footer={
+      footer={(place) => (
         <>
-          <TrashRow count={trash.items.length} onPress={() => setTrashOpen(true)} />
+          {place === 'tile' && trash.items.length > 0 ? (
+            <TrashTile items={trash.items} onPress={() => setTrashOpen(true)} />
+          ) : (
+            <TrashRow count={trash.items.length} onPress={() => setTrashOpen(true)} />
+          )}
           <TrashPage
             visible={trashOpen}
             items={trash.items}
@@ -162,7 +167,7 @@ export const PacksTab = memo(function PacksTab({
             onEmpty={() => void trash.empty()}
           />
         </>
-      }
+      )}
     />
   );
 

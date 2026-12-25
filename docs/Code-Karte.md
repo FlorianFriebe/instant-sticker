@@ -396,6 +396,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerViewer.tsx` – Full-screen view after a short tap: grows out of the tapped tile, swipe sideways between the stickers, pull down (or back) to close, actions at the bottom.
 - `TrashPage.tsx` – "Mülleimer": full page with every deleted pack and sticker of the last 30 days.
 - `TrashRow.tsx` – "Mülleimer (3)" under the pack overview; only there while something is in the trash.
+- `TrashTile.tsx` – Same build as a tall PackCard: 3 × 3 pictures (in grey), name, one line below.
 - `UndoBar.tsx` – Floating bar after a delete: countdown ring, message and "Rückgängig".
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.

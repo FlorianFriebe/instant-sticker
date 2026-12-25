@@ -1,6 +1,7 @@
 /** "Mülleimer": row texts. */
 import { describe, expect, it } from '@jest/globals';
-import { daysLeftLabel, packDeleteText, trashItemLabel } from '../components/PacksTab/trashLabels';
+import { daysLeftLabel, packDeleteText, trashItemLabel, trashSummary } from '../components/PacksTab/trashLabels';
+import { hasFreePlace } from '../components/PacksTab/packGridMath';
 import type { TrashItem } from '../types';
 
 const base: TrashItem = {
@@ -53,5 +54,21 @@ describe('packDeleteText', () => {
     ]);
     expect(t.title).toBe('2 Packs löschen?');
     expect(t.message).toBe('Die 2 Packs mit zusammen 7 Stickern kommen in den Mülleimer. Im Mülleimer kannst du sie 30 Tage lang zurückholen.');
+  });
+});
+
+describe('trash tile', () => {
+  it('names what is in the trash', () => {
+    const sticker = { kind: 'sticker' as const };
+    const pack = { kind: 'pack' as const };
+    expect(trashSummary([sticker, sticker, sticker])).toBe('3 Sticker, 30 Tage lang');
+    expect(trashSummary([pack])).toBe('1 Pack, 30 Tage lang');
+    expect(trashSummary([pack, pack])).toBe('2 Packs, 30 Tage lang');
+    expect(trashSummary([pack, sticker])).toBe('2 Dinge, 30 Tage lang');
+  });
+
+  it('only fills a place that is free', () => {
+    expect([0, 1, 2, 3].map((n) => hasFreePlace(n, 2))).toEqual([false, true, false, true]);
+    expect([3, 4, 5, 6].map((n) => hasFreePlace(n, 3))).toEqual([false, true, true, false]);
   });
 });

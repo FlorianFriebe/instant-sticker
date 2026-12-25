@@ -225,7 +225,8 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   bis zur nächsten berührten Karte in Leserichtung. Im Auswahlmodus ändert Tippen die Auswahl.
 - Liste, Raster und Seitenleiste nutzen dieselbe Auswahl. Gemessen werden die Kartenflächen in
   beiden Achsen. Nur sichtbare Kartenflächen zählen. Abstände, Aktionsknöpfe und der Mülleimer starten keine Auswahl.
-  Der Mülleimer öffnet sich per Tipp. Ein Tabwechsel oder eine Größenänderung beendet das Ziehen.
+  Der Mülleimer öffnet sich per Tipp. Im Raster füllt er als Kachel (`TrashTile`) den freien Platz der letzten Reihe,
+  sonst bleibt er eine Zeile über die ganze Breite (`TrashRow`). Ein Tabwechsel oder eine Größenänderung beendet das Ziehen.
 - Bei Änderungen an Pack-Gesten auf Android prüfen: schmales Fenster, breites Fenster hochkant und quer
   mit Seitenleiste, nach dem Scrollen und nach einem Wechsel der Fenstergröße. Jeweils die zweite Karte
   halten, auf eine weitere ziehen und bei sichtbarem Mülleimer auch diesen halten.
