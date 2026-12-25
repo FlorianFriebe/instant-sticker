@@ -91,8 +91,13 @@ class SubjectFinderTest {
   }
 
   @Test
-  fun notAvailableIsPassedOn() {
-    assertNull(SubjectFinder(Link { null }).find(context, picture, each = true, timeoutS = 5))
+  fun notAvailableIsPassedOnAndTheNextSearchGetsAFreshHelper() {
+    val finder = SubjectFinder(Link { null })
+    assertNull(finder.find(context, picture, each = true, timeoutS = 5))
     assertEquals(1, starts)
+    assertNull(finder.find(context, picture, each = true, timeoutS = 5))
+    assertEquals(2, starts)
+    // An error is no crash: single subjects are still asked for.
+    assertEquals(listOf(true, true), asked)
   }
 }

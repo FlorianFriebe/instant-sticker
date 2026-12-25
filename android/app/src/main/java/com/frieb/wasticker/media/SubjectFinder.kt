@@ -47,7 +47,10 @@ class SubjectFinder(private val link: HelperLink) {
       val alone = each && !eachCrashes
       val helper = link.connect(context) ?: return null
       try {
-        return ask(helper, SubjectWire.Request(picture, alone, timeoutS))
+        val found = ask(helper, SubjectWire.Request(picture, alone, timeoutS))
+        // After an error Google's code may still crash a moment later: the next search gets a fresh helper.
+        if (found == null) link.disconnect()
+        return found
       } catch (_: RemoteException) {
         link.disconnect()
         if (alone) eachCrashes = true
@@ -83,7 +86,7 @@ class SubjectFinder(private val link: HelperLink) {
 }
 
 /** Binds [SubjectRecognitionService] and lets it go when it was not needed for a while. */
-private object ServiceLink : HelperLink {
+internal object ServiceLink : HelperLink {
   private const val START_TIMEOUT_S = 20L
   private const val IDLE_MS = 45_000L
 
