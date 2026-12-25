@@ -167,7 +167,7 @@ jobs:
           adb shell settings put secure show_ime_with_hard_keyboard 1
 
       - name: Film bottom nav (temporary)
-        timeout-minutes: 4
+        timeout-minutes: 5
         run: |
           adb install -g android/app/build/outputs/apk/release/app-release.apk
           python3 -u .github/nav_film.py

@@ -17,3 +17,10 @@ time.sleep(1.5)
 e.shell("input", "swipe", 200, 1200, 900, 1200, 500)
 film.wait()
 subprocess.check_call(["adb", "pull", "/sdcard/nav.mp4", "diagnostics/nav.mp4"])
+x = (c["Erstellen"][0] + c["Packs"][0]) // 2
+y = c["Packs"][1]
+subprocess.check_call(["sudo", "apt-get", "install", "-y", "-qq", "ffmpeg"], stdout=subprocess.DEVNULL)
+subprocess.check_call(["ffmpeg", "-v", "error", "-i", "diagnostics/nav.mp4", "-vf",
+                       f"crop=860:260:{x - 430}:{y - 130},mpdecimate,scale=330:-2,tile=5x24", "-fps_mode", "vfr",
+                       "-frames:v", "1", "-q:v", "5", "diagnostics/nav.jpg"])
+subprocess.check_call("echo SHEET-BEGIN; base64 -w 4000 diagnostics/nav.jpg; echo SHEET-END", shell=True)
