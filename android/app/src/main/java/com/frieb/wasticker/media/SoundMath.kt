@@ -39,7 +39,7 @@ object SoundMath {
     return out
   }
 
-  /** Linear resampling from [fromRate] to [toRate]; also how tempo is changed (pitch goes with it). */
+  /** Linear resampling from [fromRate] to [toRate]. */
   fun resample(
     input: FloatArray,
     fromRate: Int,
@@ -82,15 +82,6 @@ object SoundMath {
   ): Int {
     val missing = timeUs * rate / 1_000_000 - written
     return if (missing > toleranceMs.toLong() * rate / 1000) missing.toInt() else 0
-  }
-
-  /** Plays [input] [speed] times as fast (2 = half as long). */
-  fun changeTempo(
-    input: FloatArray,
-    speed: Double,
-  ): FloatArray {
-    if (speed <= 0.0 || abs(speed - 1.0) < 1e-3) return input.copyOf()
-    return resample(input, (RATE * speed).roundToInt(), RATE)
   }
 
   /** Direction like the sticker: "forward", "reverse" or "pingpong" (forward, then back). */

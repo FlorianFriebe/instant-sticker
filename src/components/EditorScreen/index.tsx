@@ -1,5 +1,5 @@
 /** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
-import React from 'react';
+import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -24,6 +24,7 @@ import { useAutoLoop } from './trim/useAutoLoop';
 import { useEditorSettings } from './useEditorSettings';
 import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
+import { withVolumePoints } from './sound/fadePoints';
 import { useStickerSound } from './sound/useStickerSound';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection, type WindowRect } from '../../motion';
@@ -79,7 +80,11 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onActivatePack,
 }) => {
   const { colors } = useTheme();
-  const s = useEditorSettings(original, restoredDraft?.settings, soundEdit);
+  const [restoredSound] = useState(() =>
+    restoredDraft && restoredDraft.settings.picture.source.kind !== 'static'
+      ? withVolumePoints(restoredDraft.sound, restoredDraft.settings.style)
+      : restoredDraft?.sound);
+  const s = useEditorSettings(original, restoredDraft?.settings, soundEdit, restoredSound?.volumePoints);
   // The photo as edited: after "Drehen" a turned copy of the original.
   const media = s.source;
   // A moving text ("Text → Effekt") makes even a photo an animated sticker.
@@ -92,11 +97,14 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     savedSoundUri,
     ownSoundUri: original.kind === 'video' ? original.uri : null,
     defaultSoundEnabled: original.defaultStickerSound !== false,
-    restored: restoredDraft?.sound,
+    restored: restoredSound,
     animated: isAnimated,
     trimStartMs: s.trimStartMs,
     trimEndMs: s.trimEndMs,
     speed: s.speedMultiplier,
+    tempoPoints: s.tempoPoints,
+    volumePoints: s.volumePoints,
+    onVolumePoints: s.setVolumePoints,
     playback: s.playback,
     reverse: s.reverse,
     // A still image plays its sound only while "Ton" is open.

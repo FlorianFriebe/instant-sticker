@@ -28,8 +28,6 @@ class SoundMathTest {
   @Test
   fun resamplesAndChangesTempo() {
     assertEquals(48_000, SoundMath.resample(FloatArray(44_100), 44_100, 48_000).size)
-    assertEquals(24_000, SoundMath.changeTempo(FloatArray(48_000), 2.0).size)
-    assertEquals(96_000, SoundMath.changeTempo(FloatArray(48_000), 0.5).size)
   }
 
   @Test

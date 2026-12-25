@@ -328,7 +328,7 @@ object StickerGeometry {
   fun loopCountFor(playback: String?): Int = if (playback == PLAYBACK_ONCE || playback == PLAYBACK_BOUNCE_ONCE) 1 else 0
 
   /** Playback speed accepted by the renderer. */
-  fun clampSpeed(speedMultiplier: Float): Float = speedMultiplier.coerceIn(0.4f, 2.5f)
+  fun clampSpeed(speedMultiplier: Float): Float = speedMultiplier.coerceIn(0.25f, 4f)
 
   /** Uniform frame duration of the in-app preview loop (33..500 ms). */
   fun previewFrameDurationMs(frameDurationsMs: List<Int>, safeSpeed: Float): Int {

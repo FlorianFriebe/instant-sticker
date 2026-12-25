@@ -7,7 +7,7 @@ import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { BackToVideoChip } from './crop/BackToVideoChip';
 import { RemovedChip } from './text/RemovedChip';
 import { CanvasWorking } from './CanvasWorking';
-import { formatSeconds, formatTime, playbackLengthMs } from './crop/editorFormat';
+import { formatSeconds, formatTime } from './crop/editorFormat';
 import { TrimBadge } from './trim/TrimBadge';
 import { frameNumber } from './trim/trimMath';
 import { useGifTrimFrame } from './trim/useGifTrimFrame';
@@ -172,9 +172,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
               ? (box) => (
                   <LoopingVideoPreview
                     uri={media.uri}
-                    startMs={s.trimStartMs}
-                    endMs={s.trimEndMs}
-                    speedMultiplier={s.speedMultiplier}
+                    timing={s.timing}
                     playback={s.playback}
                     reverse={s.reverse}
                     paused={paused || loupeActive || s.cornerFillOpen}
@@ -217,9 +215,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                     s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
                     2
                   )}`
-                : `${autoLoop ? 'Auto · 1 Schleife · ' : ''}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(
-                    playbackLengthMs(s.trimStartMs, s.trimEndMs, s.speedMultiplier)
-                  )}`
+                : `${autoLoop ? 'Auto · 1 Schleife · ' : ''}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(s.timing.totalMs)}`
             }
           />
         ) : null}

@@ -297,8 +297,8 @@ class StickerGeometryTest {
 
   @Test
   fun speedIsClamped() {
-    assertEquals(0.4f, StickerGeometry.clampSpeed(0.1f), 0f)
-    assertEquals(2.5f, StickerGeometry.clampSpeed(9f), 0f)
+    assertEquals(0.25f, StickerGeometry.clampSpeed(0.1f), 0f)
+    assertEquals(4f, StickerGeometry.clampSpeed(9f), 0f)
     assertEquals(1.5f, StickerGeometry.clampSpeed(1.5f), 0f)
   }
 

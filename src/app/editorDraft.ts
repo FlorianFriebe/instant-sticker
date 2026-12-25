@@ -24,6 +24,14 @@ function isMedia(value: unknown): boolean {
     typeof media.height === 'number' && ['static', 'gif', 'video'].includes(String(media.kind)));
 }
 
+/** Points of a tempo or volume curve; missing is fine. */
+function isCurve(value: unknown): boolean {
+  return value === undefined || (Array.isArray(value) && value.every((entry) => {
+    const point = object(entry);
+    return Number.isFinite(point?.ms) && Number.isFinite(point?.value);
+  }));
+}
+
 function isSoundDraft(value: unknown): value is EditorSoundDraft {
   const sound = object(value);
   const placement = object(sound?.placement);
@@ -32,7 +40,7 @@ function isSoundDraft(value: unknown): value is EditorSoundDraft {
   return Boolean(sound && ['off', 'original', 'file', 'recording'].includes(String(sound.source)) &&
     (sound.uri === null || typeof sound.uri === 'string') &&
     (sound.baked === undefined || typeof sound.baked === 'boolean') &&
-    finite(sound.volume) && placement && typeof placement.linked === 'boolean' &&
+    finite(sound.volume) && isCurve(sound.volumePoints) && placement && typeof placement.linked === 'boolean' &&
     finite(placement.shiftMs) && finite(placement.fromMs) && finite(placement.toMs) &&
     extras && finite(extras.fadeInMs) && finite(extras.fadeOutMs) && finite(extras.pitch) &&
     (extras.clear === undefined || typeof extras.clear === 'boolean') &&
@@ -56,5 +64,6 @@ export function parseEditorDraft(raw: string): EditorDraft {
   const parsed = value as EditorDraft;
   // A corrupt optional sound setting must not prevent the original picture project from opening.
   if (parsed.sound !== undefined && !isSoundDraft(parsed.sound)) delete parsed.sound;
+  if (!isCurve(style.tempoPoints)) delete parsed.settings.style.tempoPoints;
   return parsed;
 }

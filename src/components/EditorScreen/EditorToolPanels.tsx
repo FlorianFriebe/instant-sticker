@@ -135,6 +135,9 @@ function TrimPanel({ s, media, sound, loops }: { s: EditorSettings; media: Loade
       onChangeRange={s.setTrimRange}
       onScrubChange={s.setScrubMs}
       speedMultiplier={s.speedMultiplier}
+      meanSpeed={s.timing.speed}
+      tempoPoints={s.tempoPoints}
+      onTempoPoints={s.setTempoPoints}
       onSelectSpeed={s.setSpeedMultiplier}
       playback={s.playback}
       reverse={s.reverse}

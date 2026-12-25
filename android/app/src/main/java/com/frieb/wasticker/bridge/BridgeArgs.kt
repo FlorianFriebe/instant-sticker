@@ -8,6 +8,7 @@ import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.render.CornerFill
+import com.frieb.wasticker.render.CurvePoint
 import com.frieb.wasticker.render.FrameEdits
 import com.frieb.wasticker.render.ImageLayers
 import com.frieb.wasticker.render.LineShape
@@ -204,6 +205,8 @@ internal class TrimOptions(
   val playback: String?,
   val reverse: Boolean,
   val edits: FrameEdits,
+  /** "Kurven": tempo along the clip; empty = [speed] all the way. */
+  val tempo: List<CurvePoint>,
 )
 
 internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
@@ -213,6 +216,7 @@ internal fun ReadableMap.trimOptions(): TrimOptions = TrimOptions(
   playback = optString("playback"),
   reverse = optBool("reverse", false),
   edits = FrameEdits(drops = optTimes("frameDrops"), holds = optTimes("frameHolds"), factors = frameFactors()),
+  tempo = optCurve("tempoPoints"),
 )
 
 private fun ReadableMap.frameFactors(): Map<Long, Double> {
@@ -227,6 +231,15 @@ private fun ReadableMap.frameFactors(): Map<Long, Double> {
       }
     }
   }.toSortedMap()
+}
+
+/** Points of a curve ({ ms, value, hard? }), empty when [key] is missing. */
+internal fun ReadableMap.optCurve(key: String): List<CurvePoint> {
+  if (!hasKey(key) || isNull(key)) return emptyList()
+  val points = getArray(key) ?: return emptyList()
+  return (0 until points.size()).mapNotNull { i ->
+    points.getMap(i)?.let { CurvePoint(it.getDouble("ms"), it.getDouble("value"), it.optBool("hard", false)) }
+  }
 }
 
 /** Frame start times (ms) of "Trimmen → Frames"; empty when missing. */

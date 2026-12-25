@@ -186,6 +186,7 @@ internal object StickerCalls {
         playback = trim.playback,
         reverse = trim.reverse,
         edits = trim.edits,
+        tempo = trim.tempo,
         quality = quality,
         onProgress = onProgress
       )
@@ -225,6 +226,7 @@ internal object StickerCalls {
       playback = trim.playback,
       reverse = trim.reverse,
       edits = trim.edits,
+      tempo = trim.tempo,
       onProgress = onProgress
     )
     val arr = Arguments.createArray()

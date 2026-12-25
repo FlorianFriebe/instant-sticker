@@ -7,7 +7,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useAppActive } from '../../../app/useAppActive';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
-import type { EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions, VoiceEffect } from '../../../types';
+import type { CurvePoint, EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions, VoiceEffect } from '../../../types';
+import { timeMap } from '../trim/curveMath';
 import { isBounce } from '../trim/playbackMath';
 import { useSoundPlayback } from './useSoundPlayback';
 import {
@@ -41,6 +42,8 @@ export interface SoundExtras {
 
 export const DEFAULT_SOUND_EXTRAS: SoundExtras = { fadeInMs: 0, fadeOutMs: 0, normalize: true, denoise: false, pitch: 0 };
 
+const NO_POINTS: CurvePoint[] = [];
+const NOOP = () => {};
 const WAVE_BUCKETS = 96;
 const BUILD_DELAY_MS = 350;
 
@@ -52,6 +55,10 @@ interface StickerSoundInput {
   trimStartMs: number;
   trimEndMs: number;
   speed: number;
+  /** "Kurven": tempo and volume along the clip, kept with the editor's undo steps. */
+  tempoPoints?: CurvePoint[];
+  volumePoints?: CurvePoint[];
+  onVolumePoints?: (points: CurvePoint[]) => void;
   playback: Playback;
   reverse: boolean;
   /** The preview runs (not parked, editor visible): the sound plays along. */
@@ -65,13 +72,18 @@ interface StickerSoundInput {
   restored?: EditorSoundDraft;
 }
 
-type RecipeInput = Pick<StickerSoundInput, 'trimStartMs' | 'trimEndMs' | 'speed' | 'playback' | 'reverse' | 'animated'> & {
+type RecipeInput = Pick<StickerSoundInput, 'trimStartMs' | 'trimEndMs' | 'speed' | 'playback' | 'reverse' | 'animated' | 'tempoPoints' | 'volumePoints'> & {
   /** The sound is a finished sticker sound: tempo, direction and length are already in it. */
   baked?: boolean;
 };
 
 /** A finished sticker sound runs as it is. */
-const asBaked = (input: RecipeInput): RecipeInput => ({ ...input, speed: 1, reverse: false, playback: 'loop', baked: true });
+function asBaked(input: RecipeInput): RecipeInput {
+  // Its time is the sticker's, so the volume points move to where they play.
+  const times = timeMap(input.tempoPoints ?? [], input.speed, input.trimStartMs, input.trimEndMs);
+  const volumePoints = input.volumePoints?.map((p) => ({ ...p, ms: input.trimStartMs + times.playedAt(p.ms) }));
+  return { ...input, speed: 1, tempoPoints: [], volumePoints, reverse: false, playback: 'loop', baked: true };
+}
 
 /** Recipe for the native sound builder, or null when nothing should sound. */
 export function soundOptions(
@@ -87,6 +99,7 @@ export function soundOptions(
     ? soundSegment(placement, input.trimStartMs, input.trimEndMs, info.durationMs)
     : { startMs: placement.fromMs, endMs: Math.min(placement.toMs, placement.fromMs + MAX_SOUND_MS), padMs: 0 };
   if (!seg) return null;
+  const fromStart = (points: CurvePoint[] = []) => points.map((p) => ({ ...p, ms: p.ms - input.trimStartMs }));
   return {
     uri,
     startMs: seg.startMs,
@@ -99,11 +112,13 @@ export function soundOptions(
     bounce: input.animated && isBounce(input.playback),
     ...(input.animated && placement.tempo && placement.tempo !== 1 ? { stretch: placement.tempo } : {}),
     ...extras,
+    ...(input.animated && input.tempoPoints?.length ? { tempoPoints: fromStart(input.tempoPoints) } : {}),
+    ...(input.animated && input.volumePoints?.length ? { volumePoints: fromStart(input.volumePoints) } : {}),
   };
 }
 
 export function useStickerSound(input: StickerSoundInput) {
-  const { animated, trimStartMs, trimEndMs, ownSoundUri, defaultSoundEnabled = true } = input;
+  const { animated, trimStartMs, trimEndMs, ownSoundUri, defaultSoundEnabled = true, volumePoints = NO_POINTS, onVolumePoints = NOOP } = input;
   // The actual pack attachment is authoritative: a removed sound must not come back.
   // On crash recovery there is no pack attachment parameter, so the draft itself is authoritative.
   const [restored] = useState(() => (input.savedSoundUri === null && !input.restored?.silenced) ||
@@ -167,7 +182,9 @@ export function useStickerSound(input: StickerSoundInput) {
       setPlacement(initialPlacement);
       setExtras(bakedExtras);
       setVolume(100);
-      const recipe = soundOptions(initialSound, found, initialPlacement, asBaked(input), 100, bakedExtras);
+      // Its volume curve is in the finished sound already.
+      if (input.volumePoints?.length) onVolumePoints(NO_POINTS);
+      const recipe = soundOptions(initialSound, found, initialPlacement, asBaked({ ...input, volumePoints: [] }), 100, bakedExtras);
       setInitialKey(recipe ? JSON.stringify(recipe) : null);
     })();
     return () => { live = false; };
@@ -220,10 +237,10 @@ export function useStickerSound(input: StickerSoundInput) {
   const followPicture = useSoundPlayback(appActive && input.playing && !muted && !silenced ? ready : null, input.followsPicture === true);
 
   /** The last own sound, so "Eigener Ton" and "Rückgängig" bring it back as it was. */
-  const [kept, setKept] = useState<{ source: SoundSource; uri: string; info: SoundInfo; placement: SoundPlacement; deleted: boolean } | null>(null);
+  const [kept, setKept] = useState<{ source: SoundSource; uri: string; info: SoundInfo; placement: SoundPlacement; volumePoints: CurvePoint[]; deleted: boolean } | null>(null);
   const isOwn = source === 'file' || source === 'recording';
   const keep = (deleted: boolean) => {
-    if (isOwn && uri && info) setKept({ source, uri, info, placement, deleted });
+    if (isOwn && uri && info) setKept({ source, uri, info, placement, volumePoints, deleted });
   };
 
   /** 'silent' = there is no sound in the chosen file. */
@@ -232,6 +249,7 @@ export function useStickerSound(input: StickerSoundInput) {
     touched.current = true;
     setSilenced(false);
     if (next === 'off') {
+      onVolumePoints(NO_POINTS);
       userChose.current = true;
       setChosen(true);
       setSource('off');
@@ -242,6 +260,7 @@ export function useStickerSound(input: StickerSoundInput) {
       userChose.current = true;
       setChosen(true);
       setSource('original');
+      if (source !== 'original') onVolumePoints(NO_POINTS);
       setUri(ownSoundUri);
       setInfo(ownInfo);
       setPlacement(animated ? startPlacement(true, trimStartMs, trimEndMs) : stillWindow(ownInfo.durationMs));
@@ -257,6 +276,7 @@ export function useStickerSound(input: StickerSoundInput) {
     userChose.current = true;
     setChosen(true);
     setSource(next);
+    onVolumePoints(NO_POINTS);
     setUri(picked);
     setInfo(found);
     setPlacement(animated ? startPlacement(false, trimStartMs, trimEndMs) : stillWindow(found.durationMs));
@@ -270,6 +290,7 @@ export function useStickerSound(input: StickerSoundInput) {
       uri: source === 'file' || source === 'recording' ? uri : null,
       placement,
       volume,
+      ...(volumePoints.length > 0 ? { volumePoints } : {}),
       extras,
       ...(baked ? { baked: true } : {}),
       ...(silenced ? { silenced: true } : {}),
@@ -282,6 +303,8 @@ export function useStickerSound(input: StickerSoundInput) {
     laneInfo: source === 'off' || !info ? null : { ...info, durationMs: soundLengthMs(placement, info.durationMs) },
     placement,
     volume,
+    volumePoints,
+    setVolumePoints: (points: CurvePoint[]) => { touched.current = true; onVolumePoints(points); },
     extras,
     muted,
     silenced,
@@ -308,6 +331,7 @@ export function useStickerSound(input: StickerSoundInput) {
       setUri(kept.uri);
       setInfo(kept.info);
       setPlacement(kept.placement);
+      onVolumePoints(kept.volumePoints);
       setKept(null);
     },
     setVolume: (v: number) => { touched.current = true; setVolume(v); },

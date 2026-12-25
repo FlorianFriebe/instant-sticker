@@ -303,7 +303,10 @@ export interface StickerStyleConfig {
   strokes: PaintStroke[];
   trimStartMs: number;
   trimEndMs: number;
+  /** Tempo of the whole clip while there are no `tempoPoints`. */
   speedMultiplier: number;
+  /** "Kurven": the tempo along the clip. Missing or empty = `speedMultiplier` all the way. */
+  tempoPoints?: CurvePoint[];
   /** Animated stickers: repeat, forward-then-backward, or play once. */
   playback: Playback;
   /** "Rückwärts": the frames run backwards (before `playback` is applied). Missing = forwards. */
@@ -313,6 +316,14 @@ export interface StickerStyleConfig {
   /** "Trimmen → Frames": start times (ms) of frames shown twice as long. Missing = none. */
   frameHolds?: number[];
   frameFactors?: FrameDurationEdit[];
+}
+
+/** A point on a curve of the timeline: from [ms] of the media on [value], easing to the next one or jumping there. */
+export interface CurvePoint {
+  ms: number;
+  value: number;
+  /** "Hart": the value stays until the next point. Missing = "Kurve". */
+  hard?: true;
 }
 
 export type FrameDurationFactor = 0.5 | 1 | 2 | 4;
@@ -374,6 +385,9 @@ export interface StickerSoundOptions {
   /** "Stimme klar". */
   clear?: boolean;
   effect?: VoiceEffect;
+  /** "Kurven": tempo and volume (%) along the range, in ms from its start. */
+  tempoPoints?: CurvePoint[];
+  volumePoints?: CurvePoint[];
 }
 
 /** Voice effects besides pitch; the names SoundEffects.kt knows. */
@@ -438,6 +452,8 @@ export interface EditorSoundDraft {
   /** Speaker off in the timeline: the settings stay, the sticker is saved without a sound. */
   silenced?: boolean;
   volume: number;
+  /** "Kurven": volume in percent along the clip (ms of the video). */
+  volumePoints?: CurvePoint[];
   extras: { fadeInMs: number; fadeOutMs: number; normalize: boolean; denoise: boolean; pitch: number; clear?: boolean; effect?: VoiceEffect };
 }
 

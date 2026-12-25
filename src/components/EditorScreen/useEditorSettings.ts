@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
   AspectLock,
   BorderKind,
+  CurvePoint,
   EditorDraftSettings,
   LoadedMedia,
   NormalizedCrop,
@@ -28,6 +29,7 @@ import { useFrameCutoutPreview } from './cutout/useFrameCutoutPreview';
 import { hexWithAlpha } from './color/colorMath';
 import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
+import { timeMap } from './trim/curveMath';
 import type { TrimEdge } from './trim/TrimStrip';
 import { useFrameEdits } from './trim/useFrameEdits';
 import { useCornerRounding } from './crop/useCornerRounding';
@@ -39,12 +41,19 @@ import { withLegacyLines } from './text/lineMath';
 import { useLineLayers } from './text/useLineLayers';
 
 const MAX_RECENT_COLORS = 3;
+const NO_POINTS: CurvePoint[] = [];
 
 /**
  * Everything the user edits on a sticker (crop, style, text, trim, speed),
  * plus smart auto-crop and timeline thumbnails loaded when the media opens.
  */
-export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSettings, soundEdit = false) {
+export function useEditorSettings(
+  media: LoadedMedia,
+  restored?: EditorDraftSettings,
+  soundEdit = false,
+  /** Volume points of the restored sound; they live here so undo covers them. */
+  savedVolumePoints: CurvePoint[] = NO_POINTS
+) {
   const restoredStyle = restored?.style;
   /** Picture being edited: turned copy, still frame, or `media` itself. */
   const pic = useEditorSource(media, restored?.picture);
@@ -100,6 +109,11 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     restoredStyle?.trimEndMs ?? (media.durationMs > 0 ? Math.min(media.durationMs, keepPicture ? 10000 : 6500) : 4000)
   );
   const [speedMultiplier, setSpeedMultiplier] = useState(restoredStyle?.speedMultiplier ?? 1);
+  const [tempoPoints, setTempoPoints] = useState<CurvePoint[]>(restoredStyle?.tempoPoints ?? NO_POINTS);
+  const [volumePoints, setVolumePoints] = useState(savedVolumePoints);
+  /** When each moment of the clip plays in the sticker; the one calculation behind every length and the preview. */
+  const timing = useMemo(() => timeMap(tempoPoints, speedMultiplier, trimStartMs, trimEndMs),
+    [tempoPoints, speedMultiplier, trimStartMs, trimEndMs]);
   const [playback, setPlayback] = useState<Playback>(restoredStyle?.playback ?? 'loop');
   const [reverse, setReverse] = useState(restoredStyle?.reverse === true);
   const frameEdits = useFrameEdits(restoredStyle);
@@ -310,6 +324,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       trimStartMs,
       trimEndMs,
       speedMultiplier,
+      tempoPoints,
+      volumePoints,
       playback,
       reverse,
       frameDrops: frameEdits.drops,
@@ -330,6 +346,8 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
       setTrimStartMs(v.trimStartMs);
       setTrimEndMs(v.trimEndMs);
       setSpeedMultiplier(v.speedMultiplier);
+      setTempoPoints(v.tempoPoints);
+      setVolumePoints(v.volumePoints);
       setPlayback(v.playback);
       setReverse(v.reverse);
       frameEdits.replace({ drops: v.frameDrops, factors: v.frameFactors });
@@ -379,6 +397,7 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     trimStartMs,
     trimEndMs,
     speedMultiplier,
+    ...(tempoPoints.length > 0 ? { tempoPoints } : {}),
     playback,
     reverse,
     frameDrops: frameEdits.drops,
@@ -471,6 +490,11 @@ export function useEditorSettings(media: LoadedMedia, restored?: EditorDraftSett
     },
     speedMultiplier,
     setSpeedMultiplier,
+    tempoPoints,
+    setTempoPoints,
+    volumePoints,
+    setVolumePoints,
+    timing,
     playback,
     setPlayback,
     reverse,

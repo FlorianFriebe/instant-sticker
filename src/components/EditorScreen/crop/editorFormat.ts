@@ -12,11 +12,6 @@ export function formatSeconds(ms: number): string {
   return `${(Math.max(0, ms) / 1000).toFixed(1).replace('.', ',')} s`;
 }
 
-/** Length of the clip after trimming and changing the tempo. */
-export function playbackLengthMs(startMs: number, endMs: number, speed: number): number {
-  return speed > 0 ? Math.max(0, endMs - startMs) / speed : 0;
-}
-
 /** 10.5 → "10,5", 24 → "24" (one decimal at most). */
 export function formatNumber(value: number): string {
   return trimZeros(value.toFixed(1)).replace('.', ',');
