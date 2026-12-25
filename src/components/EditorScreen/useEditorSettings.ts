@@ -222,7 +222,9 @@ export function useEditorSettings(
     setCrop(preset);
   };
 
-  const cutout = useCutout(source, applyCropPreset, restored?.cutout);
+  const photoCutout = useCutout({
+    media: source, crop, onSubjectCrop: applyCropPreset, restored: restored?.cutout, early: autoCropDone && !textOnly,
+  });
 
   /**
    * Turns or mirrors the photo. The copy is always made from the original; the
@@ -236,7 +238,7 @@ export function useEditorSettings(
     if (isAnimated) return;
     void pic.orient(next, (picture) => {
       if (next.turns !== pic.orientation.turns && next.flipH === pic.orientation.flipH) haptic('snap');
-      cutout.reset();
+      photoCutout.reset();
       if ((next.angle ?? 0) !== 0 && next.angle !== pic.orientation.angle && cornerFill.mode !== 'off') {
         corner.changeCornerFill({ ...cornerFill, corners: 15 });
       }
@@ -277,7 +279,7 @@ export function useEditorSettings(
   const canBackToVideo = openedAnimated && !isAnimated;
   const backToVideo = () => {
     if (!canBackToVideo) return;
-    cutout.reset();
+    photoCutout.reset();
     pic.restoreOriginal();
     setMode('trim');
   };
@@ -330,6 +332,7 @@ export function useEditorSettings(
       reverse,
       frameDrops: frameEdits.drops,
       frameFactors: frameEdits.factors,
+      cutout: photoCutout.snapshot,
     },
     (v) => {
       setCrop(v.crop);
@@ -351,9 +354,23 @@ export function useEditorSettings(
       setPlayback(v.playback);
       setReverse(v.reverse);
       frameEdits.replace({ drops: v.frameDrops, factors: v.frameFactors });
+      photoCutout.restore(v.cutout);
     },
     autoCropDone
   );
+
+  /** Quick taps and strokes in a row: each one is its own undo step. */
+  const step = <A extends unknown[]>(change: (...args: A) => void) => (...args: A) => {
+    history.checkpoint();
+    change(...args);
+  };
+  const cutout = {
+    ...photoCutout,
+    addStroke: step(photoCutout.addStroke),
+    tapAt: step(photoCutout.tapAt),
+    toggleSubject: step(photoCutout.toggleSubject),
+    startOver: step(photoCutout.startOver),
+  };
 
   const rememberColor = (hex: string) =>
     setRecentColors((prev) =>
@@ -365,7 +382,8 @@ export function useEditorSettings(
    * outline ("Freistellen → Kontur") travels as border width and colour.
    */
   const frameCut = isAnimated && art.frameCutout;
-  const outline = cutout.active
+  const photoCut = cutout.active && !cutout.empty;
+  const outline = photoCut
     ? { px: cutout.outlinePx, color: cutout.outlineColor }
     : frameCut
       ? { px: art.frameOutlinePx, color: art.frameOutlineColor }
@@ -381,13 +399,13 @@ export function useEditorSettings(
     borderWidthPx: outline ? outline.px : borderWidthPx,
     borderColor: outline ? outline.color : borderColor,
     texts: memeTexts.texts,
-    cutoutUri: cutout.activeUri,
+    cutoutUri: photoCut ? cutout.activeUri : null,
     cutoutFrames: frameCut,
     frameCutoutOptions: art.frameCutoutOptions,
     subjectOutline: outline != null && outline.px > 0,
     cutoutBackground: frameCut
       ? art.frameBackground
-      : cutout.active && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
+      : photoCut && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
         ? hexWithAlpha(cutout.backdropTint, cutout.backdropOpacity)
         : null,
     cutoutClip: frameCut || cutout.clipAtEdge,

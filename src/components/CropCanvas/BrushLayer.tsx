@@ -1,42 +1,64 @@
-import React, { useRef, useState } from 'react';
+/**
+ * Touch layer of the "Freistellen" pen: one finger paints or draws a ring, two fingers zoom.
+ * The stroke itself is drawn by `CutoutStage`, the enlarged spot under the finger by `CutoutLoupe`.
+ */
+import { useEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
-import Svg, { Polygon, Polyline } from 'react-native-svg';
-import { Colors } from '../../theme';
+import { useSharedValue } from 'react-native-reanimated';
 import type { BrushStroke } from '../../types';
 import type { Box } from './cropMath';
+import { CutoutLoupe } from './CutoutLoupe';
+import type { LiveStroke } from './liveStroke';
+import type { LoupePoint } from './loupeMath';
 
 interface BrushLayerProps {
   imgBox: Box;
+  viewport: Pick<Box, 'width' | 'height'>;
   /** Brush diameter on screen (dp). */
   brushSize: number;
   erase: boolean;
-  /** "Kreis": the finger draws a ring; its inside is filled (`area`) or searched for the subject (`subject`). */
-  lasso: 'area' | 'subject' | null;
-  /** Finished strokes not yet baked into the cut-out PNG. */
-  pendingStrokes: BrushStroke[];
+  /** "Umkreisen": the inside counts, or only the subject in it. Null = brush line. */
+  ring: 'area' | 'subject' | null;
+  uri: string;
+  cutoutUri: string | null;
+  scrim: string;
+  live: LiveStroke;
   onStroke: (stroke: BrushStroke) => void;
+  /** Two-finger zoom of the canvas. */
+  pinch: {
+    onResponderGrant: (event: GestureResponderEvent) => void;
+    onResponderMove: (event: GestureResponderEvent) => void;
+    onResponderRelease: () => void;
+    onResponderTerminate: () => void;
+  };
 }
 
 /** Skip points closer than this (dp) to keep strokes small. */
 const MIN_STEP = 2;
-/** Width of the ring line while drawing "Kreis" (dp). */
-const LASSO_LINE = 3;
-const LASSO_DASH = '8 6';
+/** Pen circle in the lens while drawing a ring (dp). */
+const RING_PEN = 4;
+/** x,y values of the shortest line that can be a ring. */
+const RING_VALUES = 6;
 
-/** Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image. */
-export const BrushLayer: React.FC<BrushLayerProps> = ({
-  imgBox,
-  brushSize,
-  erase,
-  lasso,
-  pendingStrokes,
-  onStroke,
-}) => {
-  const [live, setLive] = useState<number[]>([]);
+export function BrushLayer({
+  imgBox, viewport, brushSize, erase, ring, uri, cutoutUri, scrim, live, onStroke, pinch,
+}: BrushLayerProps) {
   const points = useRef<number[]>([]);
   /** Page position of this layer's corner, taken when the finger lands. */
   const origin = useRef({ x: 0, y: 0 });
-  const longSide = Math.max(1, imgBox.width, imgBox.height);
+  const pinching = useRef(false);
+  const [painting, setPainting] = useState(false);
+  const finger = useSharedValue<LoupePoint>({ x: 0, y: 0 });
+  const penSize = ring ? RING_PEN : brushSize;
+
+  useEffect(() => () => live.set(null), [live]);
+
+  const stroke = (): BrushStroke => {
+    const norm = points.current.map((v, i) =>
+      i % 2 === 0 ? (v - imgBox.left) / Math.max(1, imgBox.width) : (v - imgBox.top) / Math.max(1, imgBox.height)
+    );
+    return { erase, radius: penSize / 2 / Math.max(1, imgBox.width, imgBox.height), points: norm, ...(ring ? { mode: ring } : {}) };
+  };
 
   // locationX/Y are relative to whatever view is under the finger right now, so they jump
   // when the finger crosses another view mid-stroke. Page coordinates minus the layer's
@@ -48,92 +70,71 @@ export const BrushLayer: React.FC<BrushLayerProps> = ({
     const n = p.length;
     if (n >= 2 && Math.hypot(x - p[n - 2]!, y - p[n - 1]!) < MIN_STEP) return;
     points.current = [...p, x, y];
-    setLive(points.current);
+    finger.set({ x, y });
+    live.set(stroke());
+  };
+
+  const cancel = () => {
+    points.current = [];
+    live.set(null);
+    setPainting(false);
+  };
+
+  const beginPinch = (e: GestureResponderEvent) => {
+    cancel();
+    pinching.current = true;
+    pinch.onResponderGrant(e);
   };
 
   const finish = () => {
-    const p = points.current;
-    points.current = [];
-    setLive([]);
-    if (p.length < 2) return;
-    const norm = p.map((v, i) =>
-      i % 2 === 0 ? (v - imgBox.left) / Math.max(1, imgBox.width) : (v - imgBox.top) / Math.max(1, imgBox.height)
-    );
-    if (lasso && p.length >= 6) {
-      onStroke({ erase, radius: LASSO_LINE / 2 / longSide, points: norm, mode: lasso });
+    if (pinching.current) {
+      pinching.current = false;
+      pinch.onResponderRelease();
       return;
     }
-    if (lasso) return;
-    onStroke({ erase, radius: brushSize / 2 / longSide, points: norm });
+    const done = points.current.length >= (ring ? RING_VALUES : 2) ? stroke() : null;
+    if (done) onStroke(done);
+    cancel();
   };
-
-  const toScreen = (s: BrushStroke) =>
-    s.points
-      .map((v, i) => (i % 2 === 0 ? imgBox.left + v * imgBox.width : imgBox.top + v * imgBox.height))
-      .join(',');
-
-  const ring = (key: string, pts: string) => (
-    <Polygon
-      key={key}
-      points={pts}
-      fill={Colors.brushKeep}
-      fillOpacity={0.35}
-      stroke={Colors.brushKeep}
-      strokeWidth={LASSO_LINE}
-      strokeDasharray={LASSO_DASH}
-      strokeLinejoin="round"
-    />
-  );
-
-  const line = (key: string, pts: string, width: number, isErase: boolean) => (
-    <Polyline
-      key={key}
-      points={pts}
-      fill="none"
-      stroke={isErase ? Colors.brushErase : Colors.brushKeep}
-      strokeWidth={width}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  );
 
   return (
     <View
+      testID="cutout-brush"
       style={StyleSheet.absoluteFill}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderTerminationRequest={() => false}
       onResponderGrant={(e) => {
+        if (e.nativeEvent.touches.length >= 2) {
+          beginPinch(e);
+          return;
+        }
         points.current = [];
         origin.current = {
           x: e.nativeEvent.pageX - e.nativeEvent.locationX,
           y: e.nativeEvent.pageY - e.nativeEvent.locationY,
         };
+        setPainting(true);
         add(e);
       }}
-      onResponderMove={add}
+      onResponderMove={(e) => {
+        if (pinching.current) pinch.onResponderMove(e);
+        else if (e.nativeEvent.touches.length >= 2) beginPinch(e);
+        else add(e);
+      }}
       onResponderRelease={finish}
-      onResponderTerminate={finish}
+      onResponderTerminate={() => {
+        if (pinching.current) pinch.onResponderTerminate();
+        pinching.current = false;
+        cancel();
+      }}
     >
-      <View style={StyleSheet.absoluteFill} pointerEvents="none">
-        <Svg style={StyleSheet.absoluteFill}>
-        {pendingStrokes.map((s, i) =>
-          s.mode === 'area' || s.mode === 'subject'
-            ? ring(`p${i}`, toScreen(s))
-            : line(`p${i}`, toScreen(s), s.radius * 2 * longSide, s.erase)
-        )}
-        {live.length >= 2 && lasso
-          ? ring('live', live.join(','))
-          : live.length >= 2
-          ? line(
-              'live',
-              live.length === 2 ? `${live[0]},${live[1]} ${live[0]! + 0.1},${live[1]}` : live.join(','),
-              brushSize,
-              erase
-            )
-          : null}
-        </Svg>
-      </View>
+      {painting ? (
+        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+          <CutoutLoupe uri={uri} cutoutUri={cutoutUri} scrim={scrim} imgBox={imgBox} viewport={viewport}
+            point={finger} live={live} penSize={penSize} />
+        </View>
+      ) : null}
     </View>
   );
-};
+}

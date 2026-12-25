@@ -1,9 +1,9 @@
 /** Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures. */
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import type { LayerDraft } from './useLayerGesture';
-import { Colors, Radii } from '../../theme';
+import { Colors, Motion, Radii } from '../../theme';
 import type {
   BrushStroke,
   MemeTextBox,
@@ -19,6 +19,7 @@ import type {
   NormalizedCrop,
   PaintStroke,
 } from '../../types';
+import { useTheme } from '../../ThemeContext';
 import { LookLayer } from '../ui/LookLayer';
 import { PenLayer } from './PaintLayer';
 import type { PenShape } from '../EditorScreen/look/penShapeMath';
@@ -32,7 +33,10 @@ import { HorizonLayer } from './HorizonLayer';
 import type { HorizonPoint } from '../EditorScreen/crop/horizonMath';
 import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
 import { CropMasks } from './CropMasks';
-import { CutoutSubjectLayer, useSubjectLiftGate } from './CutoutSubjectLayer';
+import { CutoutStage, type DotsRun } from './CutoutStage';
+import { CutoutSubjectLayer } from './CutoutSubjectLayer';
+import { createLiveStroke } from './liveStroke';
+import { useSubjectLiftGate } from './useSubjectLiftGate';
 import { MemeTextLayer } from './MemeTextLayer';
 import { ZoomHud } from './ZoomHud';
 import { PipetteLayer } from './PipetteLayer';
@@ -99,13 +103,26 @@ interface CropCanvasProps {
    */
   /** `solid`: the background goes into the sticker as a filled colour, shown the same way here. */
   cutoutBackdrop?: { opacity: number; tint: string | null; solid?: boolean } | null;
-  /** "Freistellen" brush: when set, touches paint instead of cropping. */
+  /** "Freistellen" is open: glowing subjects to tap, strokes over the cut-out, "Punkte" when it is new. */
+  cutoutStage?: {
+    /** Photo or frame the stage works on. */
+    uri: string;
+    glow: number[][];
+    pendingStrokes: BrushStroke[];
+    /** Taps pick subjects (no pen in hand). */
+    onPick?: (x: number, y: number) => void;
+    /** Middle of the subject, where "Punkte" starts; null = painted by hand, nothing lifts. */
+    revealFrom: { x: number; y: number } | null;
+    /** Cutting the same picture out again plays the arrival again. */
+    replay: boolean;
+    onCutoutShown?: (uri: string) => void;
+  } | null;
+  /** "Freistellen" pen: when set, one finger paints and two zoom. */
   brush?: {
     size: number;
     erase: boolean;
-    /** "Kreis": draw a ring instead of a line. */
-    lasso: 'area' | 'subject' | null;
-    pendingStrokes: BrushStroke[];
+    /** "Umkreisen": draw a ring instead of a line. */
+    ring: 'area' | 'subject' | null;
     onStroke: (stroke: BrushStroke) => void;
   } | null;
   /** "Look": colour filter of the picture (React Native `filter`, Android 12+). */
@@ -169,6 +186,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   horizon = null,
   subjectOutline = null,
   cutoutBackdrop = null,
+  cutoutStage = null,
   brush = null,
   look,
   pen = null,
@@ -182,10 +200,20 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
     if (!committed || (committed.x === live.box.x && committed.y === live.box.y && committed.w === live.box.w && committed.h === live.box.h && committed.r === live.box.r)) layerDraft.set(null);
   }, [texts, layerDraft]);
   const { onLayout, containerSize, imgBox, activeCrop, dragging, touching, cropGuides, loupe, responderProps } = useCropGestures({
-    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, frameLocked, pinchOnly: !!horizon, onEmptyTap: textEditing ? onDeselectText : undefined,
+    media, crop, aspectLock, onCommitCrop, fitToCrop, onTapPoint, cropEdges, zoomToCrop, frameLocked, pinchOnly: !!horizon, onEmptyTap: textEditing ? onDeselectText : undefined, onPick: cutoutStage?.onPick,
   });
   const locked = fitToCrop || frameLocked;
-  const liftNonce = useSubjectLiftGate(cutoutUri, cutoutPeeking, cutoutWorking);
+  const { colors } = useTheme();
+  const liftNonce = useSubjectLiftGate(cutoutUri, cutoutPeeking, cutoutWorking, cutoutStage?.replay);
+  const [liveStroke] = useState(createLiveStroke);
+  const [dots, setDots] = useState<DotsRun | null>(null);
+  const revealFrom = cutoutStage?.revealFrom ?? null;
+  // Played once: a stage that opens again later (other tab and back) must not start it again.
+  useEffect(() => {
+    if (!dots) return;
+    const timer = setTimeout(() => setDots(null), Motion.cutoutDots.doneMs);
+    return () => clearTimeout(timer);
+  }, [dots]);
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
   const loupeUri = (cutoutPeeking ? null : cutoutUri) ?? (media.kind === 'static' ? media.uri : frameUri);
   const loupeVisible = loupe.visible;
@@ -230,11 +258,20 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               cutoutUri={cutoutUri}
               cutoutPeeking={cutoutPeeking}
               liftNonce={liftNonce}
+              lifts={!cutoutStage || revealFrom !== null}
+              onReveal={revealFrom ? (id) => setDots({ id, ...revealFrom }) : undefined}
+              onCutoutShown={cutoutStage?.onCutoutShown}
               subjectOutline={subjectOutline}
               stickerPx={stickerPx}
               cutoutBackdrop={cutoutBackdrop}
             />
           )}
+          {cutoutStage ? (
+            <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
+              <CutoutStage uri={cutoutStage.uri} imgBox={imgBox} scrim={colors.cutoutScrim} glow={cutoutStage.glow}
+                pending={cutoutStage.pendingStrokes} live={liveStroke} dots={cutoutUri ? dots : null} />
+            </LookLayer>
+          ) : null}
           </View>
           {loupeVisible && frameUri ? (
             <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds} pointerEvents="none">
@@ -306,11 +343,16 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {brush ? (
             <BrushLayer
               imgBox={imgBox}
+              viewport={containerSize}
               brushSize={brush.size}
               erase={brush.erase}
-              lasso={brush.lasso}
-              pendingStrokes={brush.pendingStrokes}
+              ring={brush.ring}
+              uri={media.uri}
+              cutoutUri={cutoutUri}
+              scrim={colors.cutoutScrim}
+              live={liveStroke}
               onStroke={brush.onStroke}
+              pinch={responderProps}
             />
           ) : null}
 

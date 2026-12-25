@@ -1370,4 +1370,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Nach dem Bearbeiten steht die Galerie wieder dort, wo du warst.',
     ],
   },
+  {
+    id: 192,
+    date: '2026-12-25',
+    items: [
+      'Freistellen neu: Tippe im Bild an, was bleiben soll. Auch einzelne Motive.',
+      '„Behalten“ und „Entfernen“ wirken sofort beim Malen, mit Lupe und Zoom.',
+      'Sauberere Kanten ohne Farbreste, und der Hintergrund löst sich in Punkte auf.',
+    ],
+  },
 ];

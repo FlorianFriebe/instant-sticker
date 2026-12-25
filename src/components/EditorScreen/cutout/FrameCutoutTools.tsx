@@ -1,24 +1,21 @@
 /**
- * "Freistellen" for videos and GIFs, built like the photo tab: "Auswahl" switches automatic
- * subject detection on (with "Vorher" to peek), "Rand" sets outline, its colour and the colour
+ * "Freistellen" for videos and GIFs, built like the photo tab: "Motiv" cuts the subject out with one
+ * button (afterwards: bring the background back, "Vorher" to peek), "Rand" sets outline, its colour and the colour
  * behind the subject (first square = transparent). The canvas shows one cut-out frame right away;
  * every frame is cut out on its own when the preview or the sticker is made. Pen tools stay photo-only.
  */
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Eye, Selection, Sparkle } from '../../../icons';
-import { useTheme } from '../../../ThemeContext';
+import { ArrowCounterClockwise, Eye, Sparkle } from '../../../icons';
 import { Control, ToolGrid } from '../../../theme';
-import { EditorButton, ScrubRuler, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow, ToolRows } from '../../ui';
+import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
 import { useToolCards } from '../../ui/controlSize';
 import { ColorPanel } from '../color/ColorPanel';
 import { CUTOUT_OUTLINE_RULER } from '../editorOptions';
-import { RingIcon } from '../ToolIcons';
 import type { FrameCutoutOptions } from '../../../types';
 import { CutoutPrompt } from './CutoutPrompt';
+import { CutoutTabs, type CutoutTab } from './CutoutTabs';
 import { PeekButton } from './PeekButton';
-
-type FrameTab = 'select' | 'edge';
 
 interface FrameCutoutToolsProps {
   on: boolean;
@@ -62,25 +59,29 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
   working,
   onPeek,
 }) => {
-  const { colors } = useTheme();
-  const [tab, setTab] = useState<FrameTab>('select');
+  const [tab, setTab] = useState<CutoutTab>('subject');
   const cards = useToolCards();
   const pxLabel = (v: number) => (v <= 0 ? 'Aus' : `${v} px`);
 
   useEffect(() => {
-    if (!on || !ready || (!cards && tab !== 'select')) onPeek(false);
+    if (!on || !ready || (!cards && tab !== 'subject')) onPeek(false);
   }, [on, ready, cards, tab, onPeek]);
 
   useEffect(() => () => onPeek(false), [onPeek]);
 
   const selection = (
     <ToolRows>
-      <ToolRow label="Auto">
+      <ToolRow label="Motiv">
         <EditorButton
-          role="switch"
-          selected={on}
-          label={working ? 'Motiv wird erkannt …' : 'Motiv erkennen'}
-          icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
+          label={working ? 'Motiv wird gesucht …' : on ? 'Hintergrund zurückholen' : 'Motiv ausschneiden'}
+          icon={(c) =>
+            on ? (
+              <ArrowCounterClockwise size={ICON} color={c} weight="bold" />
+            ) : (
+              <Sparkle size={ICON} color={c} weight="fill" />
+            )
+          }
+          accent={!on}
           onPress={() => onToggle(!on)}
         />
         {ready ? <PeekButton onPeek={onPeek} /> : null}
@@ -146,50 +147,12 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
         </ToolRow>
       </ToolRows>
     </View>
-  ) : <CutoutPrompt busy={working} onRecognize={() => onToggle(true)} />;
+  ) : <CutoutPrompt busy={working} onCut={() => onToggle(true)} />;
 
-  // Tablet: Auswahl and Rand as two cards side by side.
-  if (cards) {
-    return (
-      <ToolCardGrid>
-        <ToolCard title="Auswahl" icon={(c) => <Selection size={ICON} color={c} weight="bold" />}>
-          {selection}
-        </ToolCard>
-        <ToolCard title="Rand" icon={(c) => <RingIcon size={ICON} color={c} />}>
-          {edge}
-        </ToolCard>
-      </ToolCardGrid>
-    );
-  }
-
-  return (
-    <View style={styles.stack}>
-      <SegmentedTabs<FrameTab>
-        shape="control"
-        height={ToolGrid.headHeight}
-        options={[
-          {
-            value: 'select',
-            label: 'Auswahl',
-            icon: (sel: boolean) => <Selection size={ICON} color={sel ? colors.accent : colors.textSecondary} weight="bold" />,
-          },
-          {
-            value: 'edge',
-            label: 'Rand',
-            icon: (sel: boolean) => <RingIcon size={ICON} color={sel ? colors.accent : colors.textSecondary} />,
-          },
-        ]}
-        value={tab}
-        onChange={setTab}
-      />
-
-      {tab === 'select' ? selection : edge}
-    </View>
-  );
+  return <CutoutTabs tab={tab} onTab={setTab} subject={selection} edge={edge} />;
 };
 
 const styles = StyleSheet.create({
-  stack: { gap: Control.rowGap },
   edge: { minHeight: ToolGrid.bodyHeight },
   wideEdge: { flex: 1 },
 });

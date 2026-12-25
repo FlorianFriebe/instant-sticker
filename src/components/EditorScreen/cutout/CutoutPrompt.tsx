@@ -1,4 +1,4 @@
-/** Explains how to unlock the edge controls and starts automatic subject selection. */
+/** Explains how to unlock the edge controls and cuts the subject out. */
 import { StyleSheet, View } from 'react-native';
 import { Sparkle, UserFocus } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
@@ -9,26 +9,28 @@ import { useToolCards } from '../../ui/controlSize';
 
 interface CutoutPromptProps {
   busy: boolean;
-  onRecognize: () => void;
+  /** Nothing was found: it has to be drawn under "Motiv". */
+  none?: boolean;
+  onCut: () => void;
 }
 
-export function CutoutPrompt({ busy, onRecognize }: CutoutPromptProps) {
+export function CutoutPrompt({ busy, none = false, onCut }: CutoutPromptProps) {
   const { colors } = useTheme();
   const cards = useToolCards();
   return (
     <View style={[styles.card, cards && styles.wide, { backgroundColor: colors.control }]}>
       <UserFocus size={24} color={colors.accent} />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Erst das Motiv wählen</Text>
+      <Text style={[styles.title, { color: colors.textPrimary }]}>Erst das Motiv ausschneiden</Text>
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
-        Dann kannst du hier den Rand und den Hintergrund einstellen.
+        {none ? 'Kein Motiv erkannt. Kreise es unter „Motiv“ selbst ein.' : 'Dann stellst du hier den Rand und den Hintergrund ein.'}
       </Text>
       <EditorButton
         grow={false}
         selected
-        disabled={busy}
-        label={busy ? 'Motiv wird erkannt …' : 'Motiv erkennen'}
+        disabled={busy || none}
+        label={busy ? 'Motiv wird gesucht …' : 'Motiv ausschneiden'}
         icon={(c) => <Sparkle size={15} color={c} weight="fill" />}
-        onPress={onRecognize}
+        onPress={onCut}
       />
     </View>
   );

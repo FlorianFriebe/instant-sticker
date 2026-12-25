@@ -24,8 +24,7 @@ export function placeLoupe(point: LoupePoint, viewport: Pick<Box, 'width' | 'hei
   };
 }
 
-export function magnifyBox(box: Box): Box {
-  const zoom = LoupeLayout.cropScale;
+export function magnifyBox(box: Box, zoom: number = LoupeLayout.cropScale): Box {
   return { left: box.left * zoom, top: box.top * zoom, width: box.width * zoom, height: box.height * zoom };
 }
 

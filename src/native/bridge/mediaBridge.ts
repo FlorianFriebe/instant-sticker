@@ -1,6 +1,5 @@
 /** Media in and out: shared/gallery media, smart crop, cut-out, previews, capture inbox, sticker export. */
 import type {
-  BrushStroke,
   FrameCutoutOptions,
   CreateStickerInput,
   CreateStickerResult,
@@ -20,9 +19,14 @@ import type {
   StickerStyleConfig,
   StripFrame,
   SubjectCutoutResult,
+  CutoutRecipe,
 } from '../../types';
 import { NativeWaSticker, requireNative, type NativeStickerJob } from './nativeModule';
 import { styleOptions, nativeMemeText } from './nativeStyle';
+
+/** Longer side (px) of a cut-out picture while painting and in the sticker (`CutoutSource.FULL_SIDE` in Kotlin). */
+const CUTOUT_QUICK_SIDE = 1024;
+const CUTOUT_FULL_SIDE = 2048;
 
 /** What a sticker looks like and which media it comes from (no pack, no emojis). */
 export type StickerJobInput = Omit<
@@ -139,23 +143,19 @@ export const mediaBridge = {
     return requireNative().layoutMemeText({ ...nativeMemeText(item), aspect, pixelWidth });
   },
 
-  async segmentSubject(uri: string, options?: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null }): Promise<SubjectCutoutResult> {
-    return requireNative().segmentSubject(uri, options ?? null);
+  /** One frame of a video, or a quick search inside `crop`: everything found in one picture. */
+  async segmentSubject(uri: string, options: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null }): Promise<SubjectCutoutResult> {
+    return requireNative().segmentSubject(uri, options);
   },
 
-  /** Transparent cut-out of the image's size, to paint the subject in by hand. */
-  async createBlankCutout(uri: string): Promise<SubjectCutoutResult> {
-    return requireNative().createBlankCutout(uri);
+  /** A photo: every subject on its own, and all of them finished with "Glätte" `smooth`. */
+  async findSubjects(uri: string, smooth: number): Promise<SubjectCutoutResult> {
+    return requireNative().segmentSubject(uri, { smooth });
   },
 
-  /** Replays brush strokes on the ML cut-out, smooths its edge ("Glätte" 0..100) and returns a new PNG. */
-  async refineCutout(
-    sourceUri: string,
-    baseCutoutUri: string,
-    strokes: BrushStroke[],
-    smooth: number
-  ): Promise<string> {
-    const res = await requireNative().refineCutout({ sourceUri, baseCutoutUri, strokes, smooth });
+  /** Builds a cut-out picture (PNG uri): small and quick while editing, `full` for the sticker. */
+  async refineCutout(recipe: CutoutRecipe, full: boolean): Promise<string> {
+    const res = await requireNative().refineCutout({ ...recipe, maxSide: full ? CUTOUT_FULL_SIDE : CUTOUT_QUICK_SIDE });
     return res.cutoutUri;
   },
 

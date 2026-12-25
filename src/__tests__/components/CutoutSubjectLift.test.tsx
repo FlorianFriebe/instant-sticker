@@ -76,6 +76,9 @@ const layoutCrop = () =>
     nativeEvent: { layout: { x: 0, y: 0, width: 320, height: 320 } },
   });
 
+/** The cut-out picture reached the screen; only then it may arrive. */
+const loadCut = () => fireEvent(screen.getByTestId('cutout-result-image'), 'load');
+
 const cropProps = (overrides: Partial<React.ComponentProps<typeof CropCanvas>> = {}) => ({
   media: PHOTO,
   crop: { x: 0, y: 0, width: 1, height: 1 },
@@ -142,14 +145,15 @@ function makeEditorSettings(mode: 'cutout' | 'trim', showOriginal: boolean): Edi
     playheadMs: 500,
     setPlayheadMs: jest.fn(),
     cutout: {
-      available: false, active: false, activeUri: null, status: 'idle', error: null,
+      available: false, on: false, active: false, activeUri: null, error: null, hint: null, glow: [],
       outlinePx: 8, outlineColor: '#FFFFFF', backdropOpacity: 0.3, backdropTint: '#111111',
-      backdropInSticker: false, clipAtEdge: true, showOriginal, brushing: false,
-      brushSize: 28, penKind: 'brush', penAdd: true, lassoKind: 'subject', strokes: [],
-      pendingStrokes: [], addStroke: jest.fn(),
+      backdropInSticker: false, clipAtEdge: true, showOriginal, pen: null, shape: 'brush', ringKind: 'subject',
+      brushSize: 28, subjects: [], chosen: [], searchState: 'found', pendingStrokes: [], addStroke: jest.fn(),
+      smooth: 30,
     },
     frameCutout: {
-      preview: { stillUri: 'file://still.png', cutoutUri: 'file://frame-cut.png', atMs: 1500 },
+      preview: { stillUri: 'file://still.png', cutoutUri: 'file://frame-cut.png', atMs: 1500, center: { x: 0.5, y: 0.5 } },
+      stillUri: 'file://still.png',
       working: false,
       error: null,
     },
@@ -195,6 +199,8 @@ describe('A1 Cutout Subject Lift', () => {
     expect(mockHaptic).not.toHaveBeenCalled();
 
     await rerender(wrap(<CropCanvas {...cropProps({ cutoutUri: 'file://cutout-1.png', cutoutWorking: false })} />, 'light'));
+    expect(mockHaptic).not.toHaveBeenCalled();
+    await loadCut();
     expect(screen.getByTestId('cutout-original-image')).toBeTruthy();
     expect(screen.getByTestId('cutout-result-image')).toBeTruthy();
     expect(screen.getByTestId('cutout-backdrop-layer')).toHaveStyle({ backgroundColor: LightColors.cutoutScrim });
@@ -236,6 +242,7 @@ describe('A1 Cutout Subject Lift', () => {
     const { rerender } = await render(wrap(<CropCanvas {...cropProps({ cutoutUri: null, cutoutWorking: true })} />));
     await layoutCrop();
     await rerender(wrap(<CropCanvas {...cropProps({ cutoutUri: 'file://frame-1.png', cutoutWorking: false })} />));
+    await loadCut();
     expect(mockHaptic).toHaveBeenCalledTimes(1);
 
     mockHaptic.mockClear();
@@ -251,6 +258,7 @@ describe('A1 Cutout Subject Lift', () => {
     const { rerender } = await render(wrap(<CropCanvas {...cropProps({ cutoutUri: null, cutoutWorking: true })} />));
     await layoutCrop();
     await rerender(wrap(<CropCanvas {...cropProps({ cutoutUri: 'file://cutout-rm.png', cutoutWorking: false })} />));
+    await loadCut();
     expect(screen.getByTestId('cutout-result-image')).toBeTruthy();
     expect(mockWithSpring).not.toHaveBeenCalledWith(1, Motion.cutoutLift);
     expect(mockWithSequence).not.toHaveBeenCalled();
@@ -294,9 +302,9 @@ describe('A1 Cutout Subject Lift', () => {
     const setShowOriginal = jest.fn();
     const photoCutout = {
       ...makeEditorSettings('cutout', false).cutout,
+      on: true,
       active: true,
-      method: 'auto',
-      preparePreview: jest.fn(),
+      putPenDown: jest.fn(),
       setShowOriginal,
     } as unknown as CutoutState;
     const photoTools = await render(wrap(<CutoutTools cutout={photoCutout} recentColors={[]} onRememberColor={jest.fn()} />));

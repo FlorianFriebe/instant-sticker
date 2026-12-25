@@ -21,6 +21,7 @@ import { nextLayerTab } from './text/layerCycle';
 import { ToolSheet } from './ToolSheet';
 import { useEditorBack } from './useEditorBack';
 import { useAutoLoop } from './trim/useAutoLoop';
+import { useFinishCutout } from './cutout/useFinishCutout';
 import { useEditorSettings } from './useEditorSettings';
 import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
@@ -142,6 +143,7 @@ export const EditorScreen = memo(function EditorScreen({
     replaceFileName,
     soundForSave: sound.forSave,
   });
+  const finish = useFinishCutout(s.cutout, ex.openPreview);
   useSavedReport(ex.previewOpen && !ex.saving ? ex.saveResult : null, onSaved);
   useEditorCheckpoint({ ...project, packId: ex.selectedPackId }, s.autoCropDone && !ex.saveResult);
 
@@ -187,6 +189,7 @@ export const EditorScreen = memo(function EditorScreen({
       media={media}
       isAnimated={isAnimated}
       paused={ex.previewOpen}
+      finishing={finish.waiting}
       reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
       autoLoop={loops.auto}
       onRunMs={sound.followPicture}
@@ -202,7 +205,7 @@ export const EditorScreen = memo(function EditorScreen({
           <Animated.View style={hero.topBarStyle}>
             <EditorTopBar
               onHome={hero.leaving ? NOOP : back.confirm}
-              onDone={ex.openPreview}
+              onDone={finish.done}
               canUndo={s.history.canUndo}
               canRedo={s.history.canRedo}
               onUndo={s.history.undo}
@@ -229,7 +232,7 @@ export const EditorScreen = memo(function EditorScreen({
               onToggle={wide.togglePanel}
               onSwitchSide={wide.switchSide}
               fill={styleInCard}
-              onDone={ex.openPreview}
+              onDone={finish.done}
               mode={s.mode}
               modes={modes}
               onSelectMode={selectMode}
@@ -273,7 +276,7 @@ export const EditorScreen = memo(function EditorScreen({
                   canRedo={s.history.canRedo}
                   onUndo={s.history.undo}
                   onRedo={s.history.redo}
-                  onDone={ex.openPreview}
+                  onDone={finish.done}
                   mirrored={wide.side === 'left'}
                 />
               ) : undefined

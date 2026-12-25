@@ -1,6 +1,6 @@
-/** Editor preview of the outline around a cut-out subject. */
+/** Editor preview of the outline around a cut-out subject: on Android the exact ring of the sticker, elsewhere stamped copies. */
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, Platform, requireNativeComponent, StyleSheet, View, type ViewProps } from 'react-native';
 import type { Box } from './cropMath';
 
 interface SubjectOutlineProps {
@@ -14,6 +14,11 @@ interface SubjectOutlineProps {
   clipAtEdge: boolean;
 }
 
+const NativeOutline =
+  Platform.OS === 'android'
+    ? requireNativeComponent<ViewProps & { uri: string; area: number[]; look: string[] }>('CutoutOutlineView')
+    : null;
+
 const STEPS = 16;
 const OFFSETS = Array.from({ length: STEPS }, (_, i) => {
   const a = (2 * Math.PI * i) / STEPS;
@@ -25,6 +30,17 @@ const OFFSETS = Array.from({ length: STEPS }, (_, i) => {
  * stamped around a circle, like WebpStickerEngine does on the 512 canvas.
  */
 export const SubjectOutline: React.FC<SubjectOutlineProps> = ({ uri, imgBox, radius, color, clipAtEdge }) => {
+  if (NativeOutline) {
+    return (
+      <NativeOutline
+        pointerEvents="none"
+        style={StyleSheet.absoluteFill}
+        uri={uri}
+        area={[imgBox.left, imgBox.top, imgBox.width, imgBox.height, radius]}
+        look={[color, clipAtEdge ? 'clip' : 'free']}
+      />
+    );
+  }
   // Clipped: the copies sit in a box of the picture's size that cuts off what reaches past it.
   const origin = clipAtEdge ? { left: 0, top: 0 } : { left: imgBox.left, top: imgBox.top };
   const copies = OFFSETS.map(({ dx, dy }, i) => (

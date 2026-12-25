@@ -21,6 +21,7 @@ import { usePipetteSample } from './color/usePipetteSample';
 import { brushLook } from './look/penShapeMath';
 
 const FIRST_CROP_HINT_MS = 4000;
+const NO_GLOW: number[][] = [];
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -29,6 +30,8 @@ interface EditorCanvasProps {
   isAnimated: boolean;
   /** The save sheet is open: the video preview pauses. */
   paused: boolean;
+  /** "Fertig" waits for the last cut-out picture. */
+  finishing?: boolean;
   /** Room kept free for the tool sheet below. */
   reservedBottom: number;
   /** Start and end were set by "Start und Ende erkennen" (one loop) and not changed since. */
@@ -38,7 +41,7 @@ interface EditorCanvasProps {
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false, onRunMs }: EditorCanvasProps) {
+export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, reservedBottom, autoLoop = false, onRunMs }: EditorCanvasProps) {
   const [loupeActive, setLoupeActive] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const stillCut = s.cutout.active;
@@ -53,8 +56,12 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
   const parkedGif = useGifTrimFrame(media, s.mode === 'trim', s.parkedMs, s.setPlayheadMs);
   const repairStill = s.cornerFillOpen && !cutoutShown ? s.cornerRepairPreview?.sourceUri : null;
   const shownMedia: LoadedMedia = repairStill ? { ...media, kind: 'static', uri: repairStill } : frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
-  const working = s.cutout.status === 'loading' || s.frameCutout.working;
+  const working = s.frameCutout.working;
   const cutoutError = s.mode === 'cutout' ? s.cutout.error ?? s.frameCutout.error : null;
+  const hint = s.mode === 'cutout' && s.cutout.available && !finishing ? s.cutout.hint : null;
+  // The stage lies over the photo (or the frame of a clip) while "Freistellen" is open.
+  const stageUri = s.mode !== 'cutout' ? null : s.cutout.available ? media.uri : s.frameCutout.stillUri;
+  const penOn = s.mode === 'cutout' && s.cutout.available && s.cutout.pen !== null;
   const texts = s.memeTexts;
   // Width/height of the cropped image, for the native text layout.
   const cropAspect = (s.crop.width * media.width) / Math.max(1, s.crop.height * media.height);
@@ -117,13 +124,25 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                 }
               : null
           }
+          cutoutStage={
+            stageUri
+              ? {
+                  uri: stageUri,
+                  glow: s.cutout.on || penOn ? NO_GLOW : s.cutout.glow,
+                  pendingStrokes: s.cutout.pendingStrokes,
+                  onPick: s.cutout.available && !penOn && !pipetteOn ? (x, y) => s.cutout.tapAt({ x, y }) : undefined,
+                  revealFrom: s.cutout.available ? s.cutout.revealFrom : frame?.center ?? null,
+                  replay: s.cutout.available,
+                  onCutoutShown: s.cutout.available ? s.cutout.markShown : undefined,
+                }
+              : null
+          }
           brush={
-            s.mode === 'cutout' && s.cutout.brushing
+            penOn
               ? {
                   size: s.cutout.brushSize,
-                  erase: !s.cutout.penAdd,
-                  lasso: s.cutout.penKind === 'ring' ? s.cutout.lassoKind : null,
-                  pendingStrokes: s.cutout.pendingStrokes,
+                  erase: s.cutout.pen === 'erase',
+                  ring: s.cutout.shape === 'ring' ? s.cutout.ringKind : null,
                   onStroke: s.cutout.addStroke,
                 }
               : null
@@ -189,6 +208,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
         {s.mode === 'cutout' && frame && !working && !cutoutError ? (
           <TrimBadge label={`Vorschau: Bild bei ${formatTime(frame.atMs, 1)} · gespeichert wird jedes Bild`} />
         ) : null}
+        {hint && !cutoutError ? <TrimBadge label={hint} announce /> : null}
+        {finishing ? <CanvasWorking label="Wird fertig gemacht …" /> : null}
         {working ? <CanvasWorking label="Hintergrund wird entfernt …" /> : null}
         {s.canBackToVideo && s.mode !== 'cutout' ? <BackToVideoChip onPress={s.backToVideo} /> : null}
         {formatTab && !paused && !hintSeen ? <TapHintChip /> : null}

@@ -1,328 +1,280 @@
-import { useEffect, useRef, useState } from 'react';
-import { WaStickerBridge } from '../../../native/waSticker';
-import type { BrushStroke, EditorDraftSettings, LoadedMedia, NormalizedCrop, SubjectCutoutResult } from '../../../types';
-import { toggledMethod } from './cutoutMath';
-import { BRUSH_RULER, CUTOUT_BACKDROP_RULER, CUTOUT_OUTLINE_RULER, CUTOUT_SMOOTH_RULER } from '../editorOptions';
-
-export type CutoutStatus = 'idle' | 'loading' | 'ready' | 'error';
 /**
- * How the subject is found: "auto" keeps the ML result, "adjust" starts from it
- * with the brush, "manual" starts empty and the subject is painted in.
+ * "Freistellen" for photos: the subjects found by the phone, which of them stay, the pen strokes on
+ * top, the edge settings, and the finished picture. Every step can be undone with the editor's arrows.
  */
-export type CutoutMethod = 'auto' | 'adjust' | 'manual';
-/** "Stift": a brush line, or a ring ("Kreis") whose inside is added or removed. */
-export type PenKind = 'brush' | 'ring';
-/** "Kreis": find the subject inside the ring, or keep the whole area. */
-export type LassoKind = 'subject' | 'area';
+import { useEffect, useState } from 'react';
+import type { BrushStroke, EditorDraftSettings, LoadedMedia, NormalizedCrop } from '../../../types';
+import { Motion } from '../../../theme';
+import { BRUSH_RULER, CUTOUT_SMOOTH_RULER } from '../editorOptions';
+import { allOf, boxOf, centerOf, hitSubject, roundedPoints, subjectsOf, toggled, type Point } from './cutoutMath';
+import type { CutoutJob } from './cutoutQueue';
+import { useCutoutEdge, type CutoutEdge } from './useCutoutEdge';
+import { useCutoutPicture } from './useCutoutPicture';
+import { useSubjectSearch } from './useSubjectSearch';
 
-/**
- * "Freistellen": runs ML Kit subject segmentation once per media (or starts
- * from an empty cut-out for "Selbst"), brush corrections, the outline around the
- * subject and how the removed background shows in the editor.
- */
-export function useCutout(
-  media: LoadedMedia,
-  onSubjectCrop: (crop: NormalizedCrop) => void,
-  restored?: EditorDraftSettings['cutout']
-) {
-  const [mlResult, setMlResult] = useState<SubjectCutoutResult | null>(restored?.mlResult ?? null);
-  const [blankResult, setBlankResult] = useState<SubjectCutoutResult | null>(restored?.blankResult ?? null);
-  const [method, setMethodState] = useState<CutoutMethod | null>(restored?.method ?? null);
-  const [status, setStatus] = useState<CutoutStatus>(restored?.method ? 'ready' : 'idle');
-  const [error, setError] = useState<string | null>(null);
-  /** Outline around the subject in px on the 512 sticker; 0 = none. */
-  const [outlinePx, setOutlinePx] = useState(restored?.outlinePx ?? CUTOUT_OUTLINE_RULER.reset);
-  const [outlineColor, setOutlineColor] = useState(restored?.outlineColor ?? '#FFFFFF');
-  /** Editor only: how visible the removed background is (0..1) and its tint (null = none). */
-  const [backdropOpacity, setBackdropOpacity] = useState(restored?.backdropOpacity ?? CUTOUT_BACKDROP_RULER.reset / 100);
-  const [backdropTint, setBackdropTint] = useState<string | null>(restored ? restored.backdropTint : '#111111');
-  /** The background goes into the sticker too (a filled colour behind the subject). */
-  const [backdropInSticker, setBackdropInStickerState] = useState(restored?.backdropInSticker ?? false);
-  const [showOriginal, setShowOriginal] = useState(false);
-  const [penKind, setPenKind] = useState<PenKind>('brush');
-  /** The small +/- switch: the pen adds to the selection, or takes away. */
-  const [penAdd, setPenAdd] = useState(true);
-  /** "Rand → Glätte" 0..100: smooths the edge, never stair-stepped. */
-  const [smooth, setSmoothState] = useState(restored?.smooth ?? CUTOUT_SMOOTH_RULER.reset);
-  /** "Rand → Schnitt": the outline stops at the picture's edge (default) or runs along it. */
-  const [clipAtEdge, setClipAtEdge] = useState(restored?.clipAtEdge ?? true);
-  const smoothTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const [lassoKind, setLassoKind] = useState<LassoKind>('subject');
-  const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
-  const [strokes, setStrokes] = useState<BrushStroke[]>(restored?.strokes ?? []);
-  /** Strokes already baked into `refinedUri`. */
-  const [appliedCount, setAppliedCount] = useState(restored?.appliedCount ?? 0);
-  const [refinedUri, setRefinedUri] = useState<string | null>(restored?.refinedUri ?? null);
-  const refineRequest = useRef(0);
-  const strokesBase = useRef<'ml' | 'blank' | null>(restored?.method === 'manual' ? 'blank' : restored?.method ? 'ml' : null);
-  /** Running or finished segmentation, shared by the silent preview and "Auto". */
-  const mlRun = useRef<Promise<SubjectCutoutResult> | null>(null);
-  /** The crop moves onto the subject once, when the cut-out is first used (not for the preview). */
-  const subjectCropped = useRef(Boolean(restored?.method));
-  /** The quiet preview failed once; "Auto" still tries again and shows the error. */
-  const previewFailed = useRef(false);
+/** "Behalten" brings the photo back, "Entfernen" takes it away; null = taps pick subjects. */
+export type PenMode = 'keep' | 'erase' | null;
+/** "Form": a brush line, or a ring whose inside counts. */
+export type PenShape = 'brush' | 'ring';
+/** Ring: only the subject inside, or the whole area. */
+export type RingKind = 'subject' | 'area';
 
+/** What undo and redo bring back; strokes are numbers in the stroke log. */
+export interface CutoutSnapshot extends CutoutEdge {
+  /** The photo it belongs to; a turned photo starts again. */
+  photo: string;
+  on: boolean;
+  chosen: number[];
+  strokes: number[];
+}
+
+interface UseCutoutArgs {
+  media: LoadedMedia;
+  crop: NormalizedCrop;
+  /** Moves the crop onto the kept subjects. */
+  onSubjectCrop: (crop: NormalizedCrop) => void;
+  restored?: EditorDraftSettings['cutout'];
+  /** The editor is ready: search the subjects quietly before the tab is opened. */
+  early: boolean;
+}
+
+const sameBox = (a: NormalizedCrop, b: NormalizedCrop) =>
+  Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.width - b.width) + Math.abs(a.height - b.height) < 0.002;
+
+export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCutoutArgs) {
   const available = media.kind === 'static';
-  const base = method === 'manual' ? blankResult : method ? mlResult : null;
+  const search = useSubjectSearch(media.uri, early && available, restored?.mlResult ?? null);
+  const { edge, setEdge, ...edgeSetters } = useCutoutEdge(restored);
+  const subjects = subjectsOf(search.found);
+  const [on, setOn] = useState(Boolean(restored?.method));
+  const [chosen, setChosen] = useState<number[]>(
+    () => restored?.chosen ?? (restored?.method === 'manual' ? [] : allOf(subjectsOf(restored?.mlResult ?? null)))
+  );
+  /** Every stroke of this session; undo only changes which numbers count. */
+  const [log, setLog] = useState<BrushStroke[]>(restored?.strokes ?? []);
+  const [strokes, setStrokes] = useState<number[]>(() => (restored?.strokes ?? []).map((_, i) => i));
+  const [pen, setPen] = useState<PenMode>(null);
+  const [shape, setShape] = useState<PenShape>('brush');
+  const [ringKind, setRingKind] = useState<RingKind>('subject');
+  const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
+  const [showOriginal, setShowOriginal] = useState(false);
+  /** Crop set by the last cut: while the user has not changed it, it follows the kept subjects. */
+  const [autoCrop, setAutoCrop] = useState<NormalizedCrop | null>(null);
+  /** Crop from before the first cut, for "Von vorn anfangen". */
+  const [cropBefore, setCropBefore] = useState<NormalizedCrop | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
-  const fail = (e: unknown, fallback: string) => {
-    setStatus('error');
-    setError(e instanceof Error ? e.message : fallback);
-  };
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(null), Motion.noticeMs);
+    return () => clearTimeout(timer);
+  }, [notice]);
 
-  /** Segments once; later calls get the same result. */
-  const segment = (): Promise<SubjectCutoutResult> => {
-    if (!mlRun.current) {
-      const run = WaStickerBridge.segmentSubject(media.uri);
-      mlRun.current = run;
-      run.then(
-        (res) => {
-          if (mlRun.current === run) setMlResult(res);
+  const everything = subjects.length > 0 && chosen.length === subjects.length;
+  const untouched = everything && strokes.length === 0 && edge.smooth === CUTOUT_SMOOTH_RULER.reset;
+  const job: CutoutJob | null = available && on
+    ? {
+        key: JSON.stringify([media.uri, chosen, strokes, edge.smooth]),
+        recipe: {
+          sourceUri: media.uri,
+          layers: chosen.flatMap((i) => subjects[i] ?? []),
+          strokes: strokes.flatMap((i) => log[i] ?? []),
+          smooth: edge.smooth,
         },
-        () => {
-          if (mlRun.current === run) mlRun.current = null;
+        strokes,
+        // Everything found and nothing changed: that picture came with the search.
+        ready: untouched && search.found?.subjects?.length ? search.found.cutoutUri : null,
+      }
+    : null;
+  const { picture, pending, clear, error, settled, markShown, finish } = useCutoutPicture(
+    job,
+    restored?.method && (restored.refinedUri ?? restored.mlResult)
+      ? {
+          key: '',
+          uri: restored.refinedUri ?? restored.mlResult!.cutoutUri,
+          strokes: restored.strokes.slice(0, restored.appliedCount).map((_, i) => i),
+          full: false,
         }
-      );
-    }
-    return mlRun.current;
+      : null
+  );
+
+  const moveCrop = (box: NormalizedCrop) => {
+    if (!on) setCropBefore(crop);
+    setAutoCrop(box);
+    onSubjectCrop(box);
+  };
+  const cropTo = (kept: number[], force: boolean) => {
+    const box = boxOf(subjects, kept);
+    if (!box || (!force && !(autoCrop && sameBox(crop, autoCrop)))) return;
+    moveCrop(box);
   };
 
-  const cropToSubject = (res: SubjectCutoutResult) => {
-    if (subjectCropped.current) return;
-    subjectCropped.current = true;
-    if (
-      res.subjectX !== undefined &&
-      res.subjectY !== undefined &&
-      res.subjectWidth !== undefined &&
-      res.subjectHeight !== undefined
-    ) {
-      onSubjectCrop({ x: res.subjectX, y: res.subjectY, width: res.subjectWidth, height: res.subjectHeight });
+  const keep = (next: number[]) => {
+    if (next.length === 0 && strokes.length === 0) {
+      startOver();
+      return;
     }
+    setChosen(next);
+    if (!on) setOn(true);
+    cropTo(next, !on);
   };
 
-  const loadMl = async (): Promise<SubjectCutoutResult | null> => {
-    if (mlResult) {
-      cropToSubject(mlResult);
-      return mlResult;
-    }
-    setStatus('loading');
-    setError(null);
-    try {
-      const res = await segment();
-      setMlResult(res);
-      setStatus('ready');
-      cropToSubject(res);
-      return res;
-    } catch (e) {
-      fail(e, 'Freistellen hat nicht geklappt.');
-      return null;
-    }
+  /** Back to the untouched photo ("Von vorn"); found subjects glow again. */
+  const startOver = () => {
+    if (on && cropBefore && autoCrop && sameBox(crop, autoCrop)) onSubjectCrop(cropBefore);
+    putAway();
   };
 
-  /** Empty tab: finds the subject quietly for the preview tiles (errors only hide them). */
-  const preparePreview = () => {
-    if (!available || mlResult || previewFailed.current) return;
-    segment().catch(() => {
-      previewFailed.current = true;
-    });
-  };
-
-  const loadBlank = async (): Promise<SubjectCutoutResult | null> => {
-    if (blankResult) return blankResult;
-    setStatus('loading');
-    setError(null);
-    try {
-      const res = await WaStickerBridge.createBlankCutout(media.uri);
-      setBlankResult(res);
-      setStatus('ready');
-      return res;
-    } catch (e) {
-      fail(e, 'Freistellen hat nicht geklappt.');
-      return null;
-    }
-  };
-
-  const clearStrokes = () => {
-    refineRequest.current += 1;
+  const putAway = () => {
+    setAutoCrop(null);
+    setOn(false);
     setStrokes([]);
-    setAppliedCount(0);
-    setRefinedUri(null);
+    setChosen([]);
+    setPen(null);
+    clear();
   };
 
-  /** Picks a method; picking the active one again (or null) turns cutting out off. */
-  const selectMethod = async (next: CutoutMethod | null): Promise<boolean> => {
-    if (next === null || next === method) {
-      setMethodState(null);
-      return false;
+  /** The big button: keeps everything that was found, searching first if needed. */
+  const cutAll = async () => {
+    const all = subjectsOf(search.found ?? (await search.search()));
+    if (all.length === 0) {
+      if (on) setNotice('Kein Motiv erkannt');
+      return;
     }
-    // Brush strokes belong to their starting picture (ML result or empty). Turning the pen
-    // off ("Auto + Stift" → "Auto") keeps what was painted.
-    const startsEmpty = next === 'manual';
-    const kind = startsEmpty ? 'blank' : 'ml';
-    const keep = strokesBase.current === kind ? strokes : [];
-    if (strokesBase.current !== kind) clearStrokes();
-    strokesBase.current = kind;
-    const res = startsEmpty ? await loadBlank() : await loadMl();
-    if (!res) return false;
-    setMethodState(next);
-    // The starting picture gets its edge smoothed right away.
-    void refine(keep, smooth, res.cutoutUri);
-    return true;
+    setChosen(allOf(all));
+    setPen(null);
+    // Painted by hand before: the crop stays, it may hold more than the subject.
+    const box = on ? null : boxOf(all, allOf(all));
+    setOn(true);
+    if (box) moveCrop(box);
+    setNotice(all.length > 1 ? 'Motiv antippen: dazu oder weg' : 'Fehlt etwas? Male es mit „Behalten“ dazu');
   };
 
-  /** "Auto" and "Stift" are switched on and off on their own; both on = "adjust". */
-  const toggleTool = (tool: 'auto' | 'pen') => selectMethod(toggledMethod(method, tool));
-
-  /** "Rand → Hintergrund": a colour filled behind the subject in the sticker, or null = transparent. */
-  const setBackground = (hex: string | null) => {
-    setBackdropInStickerState(hex !== null);
-    if (hex) {
-      setBackdropTint(hex);
-      setBackdropOpacity(1);
-    } else {
-      setBackdropOpacity(CUTOUT_BACKDROP_RULER.reset / 100);
-    }
+  /** A tap on the picture: takes the subject there in or out. */
+  const tapAt = (p: Point) => {
+    const hit = hitSubject(subjects, p);
+    if (hit >= 0) keep(toggled(on ? chosen : [], hit));
+    else if (!on && subjects.length > 0) setNotice('Hier ist kein Motiv. Tippe auf eine leuchtende Fläche');
   };
 
-  /** Bakes `list` and the smoothing into a new PNG; only the newest request wins. */
-  const refine = async (list: BrushStroke[], smoothing = smooth, baseUri = base?.cutoutUri) => {
-    if (!baseUri) return;
-    const id = ++refineRequest.current;
-    try {
-      const uri = await WaStickerBridge.refineCutout(media.uri, baseUri, list, smoothing);
-      if (id !== refineRequest.current) return;
-      setRefinedUri(uri);
-      setAppliedCount(list.length);
-      setError(null);
-    } catch (e) {
-      if (id !== refineRequest.current) return;
-      setError(e instanceof Error ? e.message : 'Pinsel konnte nicht angewendet werden.');
+  // Nothing found: drawing a ring around the subject is the next best way, so it is ready to use.
+  const ringOffered = search.state === 'none' && !on && pen === null;
+  const activePen: PenMode = ringOffered ? 'keep' : pen;
+  const activeShape: PenShape = ringOffered ? 'ring' : shape;
+
+  const pickPen = (next: Exclude<PenMode, null>, withShape: PenShape = shape) => {
+    const same = pen === next && withShape === shape && on;
+    setShape(withShape);
+    setPen(same ? null : next);
+    setNotice(null);
+    if (!on) {
+      setChosen([]);
+      setOn(true);
     }
   };
 
   const addStroke = (stroke: BrushStroke) => {
-    const next = [...strokes, stroke];
-    setStrokes(next);
-    void refine(next);
-  };
-
-  const undoStroke = () => {
-    const next = strokes.slice(0, -1);
-    setStrokes(next);
-    setAppliedCount((n) => Math.min(n, next.length));
-    void refine(next);
-  };
-
-  useEffect(
-    () => () => {
-      if (smoothTimer.current) clearTimeout(smoothTimer.current);
-    },
-    []
-  );
-
-  useEffect(() => {
-    if (restored && restored.strokes.length > restored.appliedCount) {
-      void refine(restored.strokes);
+    setLog([...log, { ...stroke, points: roundedPoints(stroke.points) }]);
+    setStrokes([...strokes, log.length]);
+    if (!on) {
+      setChosen([]);
+      setOn(true);
+      // The offered ring (nothing found) stays in the hand.
+      setPen(activePen);
+      setShape(activeShape);
     }
-    // The restored checkpoint is fixed for this editor session.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [restored]);
-
-  /** "Glätte": the ruler moves at once, the picture follows when the finger rests. */
-  const setSmooth = (v: number) => {
-    setSmoothState(v);
-    if (smoothTimer.current) clearTimeout(smoothTimer.current);
-    smoothTimer.current = setTimeout(() => void refine(strokes, v), SMOOTH_DELAY_MS);
   };
 
-  /** "Auswahl löschen": every stroke goes and cutting out is off again. */
-  const clearSelection = () => {
-    clearStrokes();
-    strokesBase.current = null;
-    setMethodState(null);
-  };
+  const activeUri = picture?.uri ?? null;
 
-  /** Pinsel or Kreis: picking one switches the pen on, picking the active one again switches it off. */
-  const pickPen = async (kind: PenKind) => {
-    const penOn = method === 'adjust' || method === 'manual';
-    if (penOn && kind === penKind) {
-      await selectMethod(toggledMethod(method, 'pen'));
-      return;
-    }
-    setPenKind(kind);
-    if (!penOn) await selectMethod(toggledMethod(method, 'pen'));
-  };
+  const penHint =
+    activePen === null
+      ? null
+      : activeShape === 'ring'
+        ? activePen === 'keep' ? 'Kreise ein, was bleiben soll' : 'Kreise ein, was weg soll'
+        : activePen === 'keep' ? 'Male über alles, was bleiben soll' : 'Male über alles, was weg soll';
+  const hint = notice ?? (ringOffered
+    ? 'Kein Motiv erkannt. Kreise ein, was bleiben soll'
+    : on ? (strokes.length === 0 ? penHint : null) : search.state === 'found' ? 'Tippe an, was bleiben soll' : null);
 
-  /** Forgets every result, e.g. after the photo was turned. */
-  const reset = () => {
-    clearStrokes();
-    strokesBase.current = null;
-    mlRun.current = null;
-    subjectCropped.current = false;
-    previewFailed.current = false;
-    setMlResult(null);
-    setBlankResult(null);
-    setMethodState(null);
-    setStatus('idle');
-    setError(null);
-    setShowOriginal(false);
+  const snapshot: CutoutSnapshot = { ...edge, photo: media.uri, on, chosen, strokes };
+  const draft: EditorDraftSettings['cutout'] = {
+    ...edge,
+    method: !on ? null : chosen.length === 0 ? 'manual' : strokes.length > 0 ? 'adjust' : 'auto',
+    mlResult: search.found,
+    refinedUri: activeUri,
+    strokes: strokes.flatMap((i) => log[i] ?? []),
+    appliedCount: picture?.strokes.length ?? 0,
+    chosen,
   };
-
-  const activeUri = available && base ? refinedUri ?? base.cutoutUri : null;
 
   return {
-    draft: {
-      method, mlResult, blankResult, refinedUri, strokes, appliedCount, smooth,
-      outlinePx, outlineColor, backdropOpacity, backdropTint, backdropInSticker, clipAtEdge,
+    ...edge,
+    ...edgeSetters,
+    draft,
+    snapshot,
+    /** Undo and redo. */
+    restore: (v: CutoutSnapshot) => {
+      const { photo, on: wasOn, chosen: nextChosen, strokes: nextStrokes, ...nextEdge } = v;
+      setEdge(nextEdge);
+      // Subjects of a photo that was turned since then are gone.
+      const nextOn = wasOn && photo === media.uri && nextChosen.every((i) => i < subjects.length);
+      if (!nextOn) {
+        putAway();
+        return;
+      }
+      setChosen(nextChosen);
+      setStrokes(nextStrokes);
+      setOn(true);
     },
     available,
-    method,
-    selectMethod,
-    toggleTool,
-    /** Picture before cutting out, for the "Original" tile. */
-    sourceUri: media.uri,
-    /** Finds the subject quietly while the tab is open, so "Motiv erkennen" is quick. */
-    preparePreview,
+    on,
+    subjects,
+    /** Outer lines of the subjects, glowing until something is cut out. */
+    glow: subjects.map((m) => m.contour).filter((c) => c.length > 0),
+    chosen,
+    searchState: search.state,
+    search: search.search,
+    cutAll,
+    toggleSubject: (i: number) => keep(toggled(on ? chosen : [], i)),
+    tapAt,
+    startOver,
+    /** The photo changed (turned, other frame): everything starts again. */
+    reset: () => {
+      putAway();
+      search.forget();
+      setCropBefore(null);
+      setShowOriginal(false);
+    },
     active: activeUri !== null,
+    /** The pen is out but nothing is kept yet: the sticker would be empty, so it stays the whole photo. */
+    empty: chosen.length === 0 && strokes.length === 0,
     activeUri,
-    status,
-    error,
-    outlinePx,
-    setOutlinePx,
-    outlineColor,
-    setOutlineColor,
-    backdropOpacity,
-    setBackdropOpacity,
-    backdropTint,
-    setBackdropTint,
-    backdropInSticker,
-    setBackground,
-    smooth,
-    setSmooth,
-    clipAtEdge,
-    setClipAtEdge,
-    clearSelection,
-    pickPen,
+    error: error ?? (search.state === 'failed' ? search.message : null),
+    hint,
+    /** Where "Punkte" starts; null when nothing was recognised (painted by hand). */
+    revealFrom: centerOf(boxOf(subjects, chosen)),
     showOriginal,
     setShowOriginal,
-    penKind,
-    penAdd,
-    setPenAdd,
-    lassoKind,
-    setLassoKind,
-    /** Canvas acts as a brush ("Auto + Pinsel" or "Selbst"). */
-    brushing: activeUri !== null && method !== 'auto',
+    pen: activePen,
+    pickPen,
+    shape: activeShape,
+    /** Without a pen in hand, choosing a shape takes "Behalten". */
+    setShape: (next: PenShape) => {
+      if (pen === null) pickPen('keep', next);
+      else setShape(next);
+    },
+    putPenDown: () => setPen(null),
+    ringKind,
+    setRingKind,
     brushSize,
     setBrushSize,
-    strokes,
-    pendingStrokes: strokes.slice(appliedCount),
+    pendingStrokes: pending.flatMap((i) => log[i] ?? []),
     addStroke,
-    undoStroke,
-    reset,
+    markShown,
+    settled,
+    finish,
   };
 }
 
 export type CutoutState = ReturnType<typeof useCutout>;
-
-/** Pause after the last "Glätte" change before the edge is computed again. */
-const SMOOTH_DELAY_MS = 250;

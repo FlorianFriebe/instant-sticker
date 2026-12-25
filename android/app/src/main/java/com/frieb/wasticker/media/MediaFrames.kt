@@ -339,6 +339,10 @@ object MediaFrames {
     }
   }
 
+  /**
+   * The picture upright, its longer side at most [maxDimension]: exactly that long when the file is
+   * bigger (never half of it, which made tall screenshots blurry).
+   */
   fun decodeOrientedBitmap(context: Context, uri: Uri, maxDimension: Int = 2048): Bitmap? {
     val boundsOpts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     context.contentResolver.openInputStream(uri)?.use {
@@ -348,18 +352,8 @@ object MediaFrames {
     val rawH = boundsOpts.outHeight
     if (rawW <= 0 || rawH <= 0) return null
 
-    var sampleSize = 1
-    while (max(rawW / sampleSize, rawH / sampleSize) > maxDimension) {
-      sampleSize *= 2
-    }
-
-    val decodeOpts = BitmapFactory.Options().apply {
-      inSampleSize = sampleSize
-      inPreferredConfig = Bitmap.Config.ARGB_8888
-    }
-    val bmp = context.contentResolver.openInputStream(uri)?.use {
-      BitmapFactory.decodeStream(it, null, decodeOpts)
-    } ?: return null
+    val decoded = decodeSampled(context, uri, sampleSizeFor(max(rawW, rawH), maxDimension)) ?: return null
+    val bmp = shrinkTo(decoded, maxDimension)
 
     val rotation = try {
       context.contentResolver.openInputStream(uri)?.use { stream ->
@@ -385,5 +379,36 @@ object MediaFrames {
     val rotated = Bitmap.createBitmap(bmp, 0, 0, bmp.width, bmp.height, matrix, true)
     if (rotated !== bmp) bmp.recycle()
     return rotated
+  }
+
+  /** Largest power of two that still leaves a picture of [longSide] px at least [maxDimension] long. */
+  internal fun sampleSizeFor(longSide: Int, maxDimension: Int): Int {
+    var sampleSize = 1
+    while (longSide / (sampleSize * 2) >= maxDimension) sampleSize *= 2
+    return sampleSize
+  }
+
+  /** Reads the file at 1/[sampleSize]; half of that when the phone has no memory for it. */
+  private fun decodeSampled(context: Context, uri: Uri, sampleSize: Int): Bitmap? {
+    val options = BitmapFactory.Options().apply {
+      inSampleSize = sampleSize
+      inPreferredConfig = Bitmap.Config.ARGB_8888
+    }
+    return try {
+      context.contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it, null, options) }
+    } catch (e: OutOfMemoryError) {
+      if (sampleSize >= 16) throw e
+      decodeSampled(context, uri, sampleSize * 2)
+    }
+  }
+
+  private fun shrinkTo(bmp: Bitmap, maxDimension: Int): Bitmap {
+    val long = max(bmp.width, bmp.height)
+    if (long <= maxDimension) return bmp
+    val w = (bmp.width.toLong() * maxDimension / long).toInt().coerceAtLeast(1)
+    val h = (bmp.height.toLong() * maxDimension / long).toInt().coerceAtLeast(1)
+    val small = Bitmap.createScaledBitmap(bmp, w, h, true)
+    if (small !== bmp) bmp.recycle()
+    return small
   }
 }

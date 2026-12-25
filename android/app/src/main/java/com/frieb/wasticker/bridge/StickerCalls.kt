@@ -12,13 +12,11 @@ import com.facebook.react.bridge.WritableMap
 import com.frieb.wasticker.StickerExportService
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.CropEdgeDetector
-import com.frieb.wasticker.media.CutoutGeometry
 import com.frieb.wasticker.media.FrameStrip
 import com.frieb.wasticker.media.LoopDetector
 import com.frieb.wasticker.media.MediaFrames
 import com.frieb.wasticker.media.SmartCropDetector
 import com.frieb.wasticker.media.StillFrame
-import com.frieb.wasticker.media.SubjectCutout
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
 import com.frieb.wasticker.packs.addEncodedSticker
@@ -324,66 +322,6 @@ internal object StickerCalls {
       putArray("x", Arguments.createArray().apply { lines.x.forEach(::pushDouble) })
       putArray("y", Arguments.createArray().apply { lines.y.forEach(::pushDouble) })
     }
-  }
-
-  /** "Freistellen": a PNG of the subject with transparent background. */
-  fun segmentSubject(context: Context, uriString: String, options: ReadableMap?): WritableMap {
-    val crop = options?.getMap("crop")?.let {
-      floatArrayOf(
-        it.getDouble("x").toFloat(),
-        it.getDouble("y").toFloat(),
-        it.getDouble("width").toFloat(),
-        it.getDouble("height").toFloat()
-      )
-    }
-    val res = SubjectCutout.create(context, Uri.parse(uriString), crop, options?.optString("accuracy") == "fast")
-    return Arguments.createMap().apply {
-      putString("cutoutUri", Uri.fromFile(res.file).toString())
-      putInt("width", res.width)
-      putInt("height", res.height)
-      res.bounds?.let {
-        putDouble("subjectX", it.x.toDouble())
-        putDouble("subjectY", it.y.toDouble())
-        putDouble("subjectWidth", it.width.toDouble())
-        putDouble("subjectHeight", it.height.toDouble())
-      }
-    }
-  }
-
-  /** Empty (fully transparent) cut-out for painting the subject in by hand ("Selbst"). */
-  fun createBlankCutout(context: Context, uriString: String): WritableMap {
-    val res = SubjectCutout.blank(context, Uri.parse(uriString))
-    return Arguments.createMap().apply {
-      putString("cutoutUri", Uri.fromFile(res.file).toString())
-      putInt("width", res.width)
-      putInt("height", res.height)
-    }
-  }
-
-  /** Brush corrections and edge smoothing ("Glätte", `smooth` 0..100) on a cut-out; returns a new PNG each time. */
-  fun refineCutout(context: Context, options: ReadableMap): WritableMap {
-    val sourceUri = Uri.parse(options.getString("sourceUri") ?: throw IllegalArgumentException("URI fehlt"))
-    val basePath =
-      Uri.parse(options.getString("baseCutoutUri") ?: throw IllegalArgumentException("Freistellung fehlt")).path
-        ?: throw IllegalArgumentException("Freistellung fehlt")
-    val strokes = mutableListOf<CutoutGeometry.BrushStroke>()
-    options.getArray("strokes")?.let { arr ->
-      for (i in 0 until arr.size()) {
-        val m = arr.getMap(i) ?: continue
-        val pts = m.getArray("points") ?: continue
-        strokes.add(
-          CutoutGeometry.BrushStroke(
-            erase = m.getBoolean("erase"),
-            radius = m.getDouble("radius").toFloat(),
-            points = FloatArray(pts.size()) { j -> pts.getDouble(j).toFloat() },
-            mode = if (m.hasKey("mode")) m.getString("mode") ?: CutoutGeometry.MODE_LINE else CutoutGeometry.MODE_LINE
-          )
-        )
-      }
-    }
-    val smooth = if (options.hasKey("smooth") && !options.isNull("smooth")) options.getInt("smooth") else 0
-    val file = SubjectCutout.refine(context, sourceUri, File(basePath), strokes, smooth)
-    return Arguments.createMap().apply { putString("cutoutUri", Uri.fromFile(file).toString()) }
   }
 
   /** Every frame of the trimmed range for "Trimmen → Frames": [{atMs, uri}]; empty when unreadable. */

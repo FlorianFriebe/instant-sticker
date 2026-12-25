@@ -428,7 +428,6 @@ export interface EditorDraftSettings {
   cutout: {
     method: 'auto' | 'adjust' | 'manual' | null;
     mlResult: SubjectCutoutResult | null;
-    blankResult: SubjectCutoutResult | null;
     refinedUri: string | null;
     strokes: BrushStroke[];
     appliedCount: number;
@@ -439,6 +438,8 @@ export interface EditorDraftSettings {
     backdropTint: string | null;
     backdropInSticker: boolean;
     clipAtEdge: boolean;
+    /** Kept subjects (index into `mlResult.subjects`); missing in drafts from before single subjects. */
+    chosen?: number[];
   };
 }
 
@@ -578,6 +579,25 @@ export interface CreateStickerResult {
   whatsAppPromptLaunched: boolean;
 }
 
+/** One subject of a photo ("Motiv 1"): its PNG covers only the box (0..1), `contour` = outer line as x,y pairs. */
+export interface CutoutSubject {
+  cutoutUri: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  contour: number[];
+}
+
+/** How "Freistellen" builds the picture: the kept subjects, then every stroke in order. */
+export interface CutoutRecipe {
+  sourceUri: string;
+  layers: CutoutSubject[];
+  strokes: BrushStroke[];
+  /** "Glätte" 0..100: the edge is smoothed (always at least a little). */
+  smooth: number;
+}
+
 /** Result of `segmentSubject`; the subject box already includes a small margin. */
 export interface SubjectCutoutResult {
   cutoutUri: string;
@@ -587,6 +607,8 @@ export interface SubjectCutoutResult {
   subjectY?: number;
   subjectWidth?: number;
   subjectHeight?: number;
+  /** Photos: every subject on its own, biggest first. `cutoutUri` holds all of them, finished. */
+  subjects?: CutoutSubject[];
 }
 
 /**

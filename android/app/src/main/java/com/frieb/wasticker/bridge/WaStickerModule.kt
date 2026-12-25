@@ -325,22 +325,16 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
       StickerCalls.detectCropAtPoint(reactContext, uriString, kind, x, y, atMs)
     }
 
-  /** "Freistellen": writes a PNG of the subject with transparent background. */
+  /** "Freistellen": finds the subjects; PNGs with transparent background ([CutoutCalls.segmentSubject]). */
   @ReactMethod
   fun segmentSubject(uriString: String, options: ReadableMap?, promise: Promise) = asyncCutout(promise) {
-    StickerCalls.segmentSubject(reactContext, uriString, options)
+    CutoutCalls.segmentSubject(reactContext, uriString, options)
   }
 
-  /** Empty (fully transparent) cut-out for painting the subject in by hand ("Selbst"). */
-  @ReactMethod
-  fun createBlankCutout(uriString: String, promise: Promise) = asyncCutout(promise) {
-    StickerCalls.createBlankCutout(reactContext, uriString)
-  }
-
-  /** Brush corrections on a cut-out; returns a new PNG each time. */
+  /** Chosen subjects plus pen strokes as one cut-out; returns a new PNG each time. */
   @ReactMethod
   fun refineCutout(options: ReadableMap, promise: Promise) = asyncCutout(promise) {
-    StickerCalls.refineCutout(reactContext, options)
+    CutoutCalls.refineCutout(reactContext, options)
   }
 
   @ReactMethod

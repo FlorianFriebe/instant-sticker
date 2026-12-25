@@ -6,7 +6,6 @@ import type {
   BuiltStickerSound,
   SoundInfo,
   StickerSoundOptions,
-  BrushStroke,
   FrameCutoutOptions,
   CreateStickerResult,
   CurvePoint,
@@ -33,6 +32,7 @@ import type {
   TrashItem,
   StripFrame,
   SubjectCutoutResult,
+  CutoutRecipe,
 } from '../../types';
 import type { NativeMemeText, NativeStyleOptions } from './nativeStyle';
 
@@ -79,16 +79,12 @@ export interface NativeWaStickerModuleType {
   getCropLoupeFrame(uri: string, kind: string, atMs: number): Promise<string | null>;
   detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null>;
   detectLoop(uri: string, crop: NormalizedCrop, fromMs: number): Promise<LoopRange | null>;
-  segmentSubject(uri: string, options: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null } | null): Promise<SubjectCutoutResult>;
-  createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
+  segmentSubject(
+    uri: string,
+    options: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null } | { smooth: number }
+  ): Promise<SubjectCutoutResult>;
   layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;
-  refineCutout(options: {
-    sourceUri: string;
-    baseCutoutUri: string;
-    strokes: BrushStroke[];
-    /** "Glätte" 0..100: the edge is smoothed (always at least a little). */
-    smooth: number;
-  }): Promise<{ cutoutUri: string }>;
+  refineCutout(options: CutoutRecipe & { maxSide: number }): Promise<{ cutoutUri: string }>;
   renderStickerPreview(options: {
     uri: string;
     kind: string;
