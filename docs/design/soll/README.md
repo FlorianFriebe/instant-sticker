@@ -40,9 +40,12 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Freistellen › Auswahl | `freistellen-auswahl.jpg` | F1, 16.12. | #282 |
 | Editor › Freistellen › Rand | `freistellen-rand.jpg` | F4, 16.12. | #282 |
 | Editor › Video-Freistellen | `video-freistellen.jpg` | F1, 16.12. | #283 |
-| Editor › Trimmen › Tempo | `trimmen-tempo.jpg` | R2 + Längen-Leiste | #284 |
-| Editor › Trimmen › Frames | `trimmen-frames.jpg` | R2 + Frames in der Zeitleiste | #284 |
-| Editor › Trimmen › Abspielen | `trimmen-abspielen.jpg` | A (eine Reihe, Wort links), 17.12. abends | #320 (überholt #284) |
+| Editor › Trimmen › Zeitleiste | `trimmen-zeitleiste.jpg` | Runde 3, 25.12. | #418 |
+| Editor › Trimmen › Tonspur gewählt, stumm, zu lang | `trimmen-tonspur.jpg`, `trimmen-tonspur-stumm.jpg`, `trimmen-tonspur-zu-lang.jpg` | Runde 3, 25.12. | #418 |
+| Editor › Trimmen › 1 Durchlauf | `trimmen-durchlauf.jpg`, `trimmen-naht.jpg`, `trimmen-durchlauf-nichts.jpg` | Runde 3, 25.12. | #415, #418 |
+| Editor › Trimmen › Kurven | `trimmen-kurven-tempo.jpg`, `trimmen-kurven-lautstaerke.jpg`, `trimmen-kurven-ohne-ton.jpg` | Runde 3, 25.12. | #420 |
+| Editor › Trimmen › Ton | `trimmen-ton-original.jpg`, `trimmen-ton-eigener.jpg`, `trimmen-ton-aufnahme.jpg`, `trimmen-ton-aufnahme-laenger.jpg`, `trimmen-ton-fertig.jpg` | Runde 3, 25.12. | #419 |
+| Tablet quer › Trimmen | `tablet-quer-trimmen.jpg` | Runde 3, 25.12. | #418, #419 |
 | Packs › Liste | `packs-liste.jpg` | P1 (Umschalter-Fix) | #285 |
 | Packs › Alle Sticker › Doppelte | `bibliothek-doppelte.jpg` | C + Hinweis „orange bleibt“ | #286 |
 | Einstellungen › Editor | `export-qualitaet.jpg` | gebaut (main 42cf64a) | – |
@@ -52,11 +55,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Tablet hoch › Text / Stift / Sticker / Look / Freistellen | `tablet-hoch-text.jpg`, `tablet-hoch-stift.jpg`, `tablet-hoch-sticker.jpg`, `tablet-hoch-look.jpg`, `tablet-hoch-freistellen.jpg` | 17.12. abends | #336, #337 |
 | Tablet quer › Zuschnitt | `tablet-quer-zuschnitt-1.jpg`, `tablet-quer-zuschnitt-2.jpg` | 17.12. abends | #336, #337 |
 | Tablet quer › Text / Stift / Sticker / Look / Freistellen | `tablet-quer-text.jpg`, `tablet-quer-stift.jpg`, `tablet-quer-sticker.jpg`, `tablet-quer-look.jpg`, `tablet-quer-freistellen.jpg` | 17.12. abends | #336, #337 |
-| Editor › Trimmen mit Ton (Video) | `trimmen-ton.jpg` | X1, Reihe Aus · Original · Datei · Aufnahme · ⋯, 17.12. spät | #344 |
-| Editor › Trimmen › Mikro halten / festgestellt | `trimmen-ton-halten.jpg`, `trimmen-ton-festgestellt.jpg` | X2, X3 (wie WhatsApp), 17.12. spät | #345 |
-| Editor › Trimmen › Aufnahme fertig | `trimmen-ton-aufnahme-fertig.jpg` | X4, Mini-Player A, 17.12. spät | #345 |
 | Editor › Ton (Standbild) | `standbild-ton.jpg`, `standbild-ton-aufnahme.jpg`, `standbild-ton-kuerzen.jpg`, `standbild-ton-geloescht.jpg` | U1–U4, 17.12. spät | #346 |
-| Editor › Ton › ⋯ Ton-Einstellungen | `ton-einstellungen-p1.jpg`, `ton-einstellungen-p2.jpg`, `ton-einstellungen-p3.jpg` | **noch offen** (P1/P2/P3 zur Wahl) | #347 |
 | Packs › Sticker mit Ton (Punkt) | `pack-ton-punkt.jpg` | A, 17.12. spät | #348 |
 | Packs › Großansicht › Ton abspielen | `grossansicht-ton.jpg` | A, 17.12. spät | #348 |
 | Teilen › Video mit Ton / Telegram ohne Ton | `teilen-video-mit-ton.jpg`, `teilen-telegram-ohne-ton.jpg` | A, 17.12. spät | #349 |

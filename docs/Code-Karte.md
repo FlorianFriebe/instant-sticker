@@ -312,7 +312,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
 - `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).
 - `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
-- `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim handles to…
+- `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording or a GIF opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim h…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
 - `useFrameEdits.ts` – State of removed frames, per-frame duration, and compatibility with older projects.
 - `useGifTrimFrame.ts` – Tracks a looping GIF's source time and decodes the still chosen in the trim strip.
@@ -662,11 +662,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
 - `EdgeRefine.kt` – Finds the end of thin, flat borders around a coarse crop in source pixels.
 - `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.
+- `FrameGrid.kt` – Shrinks the crop of one frame to a small grid of average colours, the fingerprint [LoopFinder] compares.
 - `FrameStrip.kt` – Frame strip of "Trimmen → Frames": every frame the sticker will be made from, read exactly as the export reads it, each as a small picture with its start tim…
 - `GalleryMediaQuery.kt` – Paged MediaStore query behind the in-app gallery (filters: all, screenshots, animated, favorites).
 - `GalleryThumbnails.kt` – Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once as JPEG in the cache, so the grid never decodes full camera photos.
-- `LoopDetector.kt` – "Start und Ende erkennen": reads a screen recording in the GIF's area and finds one clean run of the loop (see [LoopFinder] for the math).
-- `LoopFinder.kt` – Finds one clean run of a looping GIF in a screen recording ("Start und Ende erkennen").
+- `LoopDetector.kt` – "Start und Ende erkennen": reads every frame of a screen recording (or of a GIF file) in the GIF's area and finds one clean run of the loop (see [LoopFinder]…
+- `LoopFinder.kt` – Finds one clean run of a looping GIF ("Start und Ende erkennen"): in a screen recording read frame by frame ([findRun]) or in a GIF file that holds several r…
 - `MediaFrames.kt` – Reads source media into bitmaps: photos (EXIF-rotated), GIF / animated WebP / video frames, trim thumbnails.
 - `MediaInspector.kt` – What a picked or shared file is: static image, GIF, animated WebP or video, with size and duration.
 - `NewStickerSources.kt` – Sources for a new sticker besides the gallery: an empty canvas ("Nur Text") and the clipboard.

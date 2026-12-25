@@ -167,8 +167,7 @@ object MediaFrames {
       for (i in 0 until totalCount) {
         onRead(i + 1, totalCount)
         decoder.advance()
-        val rawDelay = decoder.nextDelay
-        val delay = if (rawDelay < 20) 80 else rawDelay
+        val delay = gifDelayMs(decoder.nextDelay)
         val frameEnd = elapsedMs + delay
         if (frameEnd > start && elapsedMs < effectiveEnd) {
           val frameBmp = decoder.nextFrame
@@ -196,6 +195,37 @@ object MediaFrames {
     }
     return collected
   }
+
+  /** Hands every frame of a GIF or animated WebP to [use], one at a time; the bitmap is recycled after it. */
+  internal fun forEachAnimationFrame(bytes: ByteArray, use: (frame: Bitmap, delayMs: Int) -> Unit) {
+    if (!StickerGeometry.isGifHeader(bytes)) {
+      val frames = WebpAnimMuxer.decodeAnimatedWebpFrames(bytes)
+      try {
+        frames.forEach { use(it.bitmap, it.durationMs) }
+      } finally {
+        frames.forEach { if (!it.bitmap.isRecycled) it.bitmap.recycle() }
+      }
+      return
+    }
+    val decoder = StandardGifDecoder(SimpleGifBitmapProvider())
+    try {
+      decoder.read(bytes)
+      for (i in 0 until decoder.frameCount) {
+        decoder.advance()
+        val frame = decoder.nextFrame ?: continue
+        try {
+          use(frame, gifDelayMs(decoder.nextDelay))
+        } finally {
+          frame.recycle()
+        }
+      }
+    } finally {
+      decoder.clear()
+    }
+  }
+
+  /** Browsers show very short GIF delays slower; the sticker does the same. */
+  private fun gifDelayMs(rawDelay: Int): Int = if (rawDelay < 20) 80 else rawDelay
 
   internal fun extractAnimatedWebpFrames(
     webpBytes: ByteArray,
