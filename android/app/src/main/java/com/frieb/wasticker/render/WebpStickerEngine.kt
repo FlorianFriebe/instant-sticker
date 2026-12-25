@@ -132,7 +132,7 @@ object WebpStickerEngine {
 
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
     val maxPreviewFrames = 24
-    val sourceFrames: List<Pair<Bitmap, Int>> = if (kind == "gif") {
+    val readFrames: List<Pair<Bitmap, Int>> = if (kind == "gif") {
       val rawBytes = MediaFrames.openInputBytes(context, uri)
       val decoded = withEdits(
         when {
@@ -148,7 +148,7 @@ object WebpStickerEngine {
       val kept = StickerGeometry.subsampleFrames(decoded, maxPreviewFrames)
       val keptSet = kept.map { it.first }.toSet()
       decoded.forEach { (b, _) -> if (b !in keptSet && !b.isRecycled) b.recycle() }
-      kept
+      withSpeed(kept, safeSpeed)
     } else {
       withEdits(
         MediaFrames.extractVideoFrames(
@@ -164,16 +164,16 @@ object WebpStickerEngine {
       )
     }
 
-    if (sourceFrames.isEmpty()) {
+    if (readFrames.isEmpty()) {
       throw IllegalArgumentException("Vorschau konnte nicht geladen werden.")
     }
     // "Freistellen" on a video or GIF: each frame is cut out on its own.
     val frames = if (spec.cutout) {
-      SubjectCutout.cutFrames(sourceFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
+      SubjectCutout.cutFrames(readFrames, spec.cutoutCrop(), spec.cutoutFast) { done, total ->
         onProgress.report(ExportProgress.readFraction(done, total), "cutout", done, total)
       }
     } else {
-      sourceFrames
+      readFrames
     }
 
     val durations = frames.map { it.second }
@@ -190,10 +190,10 @@ object WebpStickerEngine {
     }
 
     val playedFiles = StickerGeometry.playbackFrames(outFiles, playback, reverse)
-    val perFrameMs = StickerGeometry.previewFrameDurationMs(durations, safeSpeed)
+    // GIF frames already run at the chosen speed.
+    val perFrameMs = StickerGeometry.previewFrameDurationMs(durations, if (kind == "gif") 1f else safeSpeed)
     val gifTimings = if (kind == "gif") {
-      val adjusted = durations.map { StickerGeometry.speedAdjustedDurationMs(it, safeSpeed) }
-      StickerGeometry.playbackFrames(adjusted, playback, reverse)
+      StickerGeometry.playbackFrames(durations, playback, reverse)
     } else {
       emptyList()
     }
@@ -205,6 +205,13 @@ object WebpStickerEngine {
     val applied = edits.apply(frames, startMs)
     applied.dropped.forEach { if (!it.isRecycled) it.recycle() }
     return applied.kept
+  }
+
+  /** [frames] at [speed]; frames that would be too short to show are recycled. */
+  private fun withSpeed(frames: List<Pair<Bitmap, Int>>, speed: Float): List<Pair<Bitmap, Int>> {
+    val timed = FrameTiming.atSpeed(frames, speed)
+    timed.dropped.forEach { if (!it.isRecycled) it.recycle() }
+    return timed.kept
   }
 
   /** Small WebP of a rendered frame for the preview sheet; recycles [full512]. */
@@ -309,7 +316,8 @@ object WebpStickerEngine {
         MediaFrames.extractVideoFrames(context, uri, trimStartMs, trimEndMs, onRead = onRead)
     }
     // "Trimmen → Frames": take frames out or show them longer before anything else is done.
-    val sourceFrames = withEdits(read, edits, trimStartMs)
+    // The tempo comes with it, so frames too short to show are not cut out or rendered.
+    val sourceFrames = withSpeed(withEdits(read, edits, trimStartMs), safeSpeed)
 
     if (sourceFrames.isEmpty()) {
       throw IllegalArgumentException("Keine animierten Frames im gewählten Zeitraum gefunden.")
@@ -324,18 +332,14 @@ object WebpStickerEngine {
       sourceFrames
     }
 
-    // Apply playback speed multiplier cleanly to frame durations
-    val speedAdjusted = cutFrames.map { (bmp, dur) ->
-      bmp to StickerGeometry.speedAdjustedDurationMs(dur, safeSpeed)
-    }
-
     // Ensure at least 2 frames so WhatsApp always treats it as animated
-    val normalizedSource = if (speedAdjusted.size == 1) {
-      val first = speedAdjusted[0]
-      val clone = first.first.copy(Bitmap.Config.ARGB_8888, false)
-      listOf(first.first to 200, clone to 200)
+    val normalizedSource = if (cutFrames.size == 1) {
+      val (only, duration) = cutFrames[0]
+      val clone = only.copy(Bitmap.Config.ARGB_8888, false)
+      val half = (duration / 2).coerceAtLeast(200)
+      listOf(only to half, clone to maxOf(200, duration - half))
     } else {
-      speedAdjusted
+      cutFrames
     }
 
     // Render all extracted frames to 512x512 cropped sticker bitmaps
@@ -361,16 +365,20 @@ object WebpStickerEngine {
       }
     }
 
-    return encodeAnimated(stickerFrames, playback, reverse, quality, onProgress)
+    return encodeAnimated(stickerFrames, playback, reverse, quality, onProgress, mirrorTime = kind == "video")
   }
 
-  /** Encodes rendered 512×512 frames as animated WebP under WhatsApp's limit; recycles them. */
+  /**
+   * Encodes rendered 512×512 frames as animated WebP under WhatsApp's limit; recycles them.
+   * [mirrorTime]: "Hin und her" lasts exactly twice the clip, like the video's sound.
+   */
   private fun encodeAnimated(
     stickerFrames: List<Pair<Bitmap, Int>>,
     playback: String?,
     reverse: Boolean,
     quality: ExportQuality,
-    onProgress: ExportProgress
+    onProgress: ExportProgress,
+    mirrorTime: Boolean = false
   ): EncodedStickerOutput {
     // Frames that look the same (GIF pauses, a recording repeating GIF frames) become one longer
     // frame: same look, fewer bytes, so more real motion fits under the limit.
@@ -383,7 +391,12 @@ object WebpStickerEngine {
     }
 
     // "Rückwärts" turns the order round, "Hin und her" repeats it backwards; "Einmal" stops after one run.
-    val played = StickerGeometry.playbackFrames(merged, playback, reverse)
+    val inOrder = StickerGeometry.playbackFrames(merged, playback, reverse)
+    val played = if (mirrorTime && playback == StickerGeometry.PLAYBACK_BOUNCE) {
+      FrameTiming.stretchTo(inOrder, merged.sumOf { it.second } * 2)
+    } else {
+      inOrder
+    }
     val loopCount = StickerGeometry.loopCountFor(playback)
     val presets = quality.animatedPresets(played.sumOf { it.second })
     val target = quality.animatedTargetBytes

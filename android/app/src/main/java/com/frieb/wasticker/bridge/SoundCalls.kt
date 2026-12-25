@@ -58,6 +58,7 @@ internal object SoundCalls {
       reverse = options.optBool("reverse", false),
       bounce = options.optBool("bounce", false),
       padStartMs = options.optFloat("padStartMs", 0f).toLong(),
+      lengthMs = options.optFloat("lengthMs", 0f).toLong(),
       fadeInMs = options.optFloat("fadeInMs", 0f).toLong(),
       fadeOutMs = options.optFloat("fadeOutMs", 0f).toLong(),
       normalize = options.optBool("normalize", true),

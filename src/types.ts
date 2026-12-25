@@ -359,6 +359,8 @@ export interface StickerSoundOptions {
   bounce?: boolean;
   /** Silence before the sound (ms of source time). */
   padStartMs?: number;
+  /** Length of the picture's range (ms of source time); a shorter sound ends in silence. */
+  lengthMs?: number;
   fadeInMs?: number;
   fadeOutMs?: number;
   /** "Angleichen": even loudness (default on). */

@@ -20,6 +20,10 @@ import java.nio.ByteOrder
 object SoundCodec {
   private const val TIMEOUT_US = 10_000L
 
+  /** Time stamps may jitter this much before a gap in the sound counts as silence. */
+  private const val START_JITTER_MS = 5
+  private const val GAP_JITTER_MS = 40
+
   /** Longest source read (a recording may be 60 s; a little room for longer files). */
   const val MAX_SOURCE_MS = 70_000L
 
@@ -30,7 +34,10 @@ object SoundCodec {
     val durationMs: Long,
   )
 
-  /** Mono samples of the first audio track in [uri], or null when it has no sound. */
+  /**
+   * Mono samples of the first audio track in [uri], or null when it has no sound. In a video the
+   * samples keep their place under the picture: a track that starts later begins with silence.
+   */
   fun decode(
     context: Context,
     uri: Uri,
@@ -45,7 +52,10 @@ object SoundCodec {
         } ?: return null
       extractor.selectTrack(track)
       val format = extractor.getTrackFormat(track)
-      return decodeTrack(extractor, format, maxMs * 1000)
+      val underPicture = (0 until extractor.trackCount).any {
+        extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("video/") == true
+      }
+      return decodeTrack(extractor, format, maxMs * 1000, underPicture)
     } finally {
       extractor.release()
     }
@@ -55,6 +65,7 @@ object SoundCodec {
     extractor: MediaExtractor,
     format: MediaFormat,
     limitUs: Long,
+    keepGaps: Boolean,
   ): FloatArray {
     val codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
     var rate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE)
@@ -63,6 +74,9 @@ object SoundCodec {
     val chunks = ArrayList<FloatArray>()
     var chunkRate = rate
     val parts = ArrayList<FloatArray>()
+    // Samples in [chunks], and the time of the finished [parts] before them.
+    var written = 0L
+    var partsUs = 0L
     try {
       codec.configure(format, null, null, 0)
       codec.start()
@@ -114,9 +128,21 @@ object SoundCodec {
           if (rate != chunkRate && chunks.isNotEmpty()) {
             parts.add(SoundMath.resample(join(chunks), chunkRate, SoundMath.RATE))
             chunks.clear()
+            partsUs += written * 1_000_000 / chunkRate
+            written = 0
           }
           chunkRate = rate
-          if (mono.isNotEmpty()) chunks.add(mono)
+          if (mono.isNotEmpty()) {
+            if (keepGaps) {
+              val jitter = if (written == 0L && partsUs == 0L) START_JITTER_MS else GAP_JITTER_MS
+              val timeUs = info.presentationTimeUs.coerceAtMost(limitUs) - partsUs
+              val silence = SoundMath.silenceBefore(timeUs, written, rate, jitter)
+              if (silence > 0) chunks.add(FloatArray(silence))
+              written += silence
+            }
+            chunks.add(mono)
+            written += mono.size
+          }
           if (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) outputDone = true
         }
       }

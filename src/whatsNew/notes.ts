@@ -1306,6 +1306,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 184,
     date: '2026-12-25',
     items: [
+      'Bild und Ton sind im Sticker gleich lang und laufen nicht mehr auseinander.',
+      'Ton, der im Video später beginnt, bleibt an seiner Stelle.',
+    ],
+  },
+  {
+    id: 185,
+    date: '2026-12-25',
+    items: [
       'Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.',
       'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
     ],

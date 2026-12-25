@@ -181,6 +181,7 @@ object StickerGeometry {
 
   /** Shortest frame duration the app writes (WhatsApp allows 8 ms, players stutter below ~20). */
   const val MIN_FRAME_MS = 20
+  const val MAX_FRAME_MS = 10_000
 
   /**
    * Picks at most [maxFrames] frames spread evenly over time, keeping the original timing:
@@ -324,10 +325,6 @@ object StickerGeometry {
 
   /** Playback speed accepted by the renderer. */
   fun clampSpeed(speedMultiplier: Float): Float = speedMultiplier.coerceIn(0.4f, 2.5f)
-
-  /** Frame duration after applying an already clamped speed (20..10 000 ms). */
-  fun speedAdjustedDurationMs(durationMs: Int, safeSpeed: Float): Int =
-    (durationMs / safeSpeed).roundToInt().coerceIn(20, 10_000)
 
   /** Uniform frame duration of the in-app preview loop (33..500 ms). */
   fun previewFrameDurationMs(frameDurationsMs: List<Int>, safeSpeed: Float): Int {

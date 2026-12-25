@@ -303,14 +303,6 @@ class StickerGeometryTest {
   }
 
   @Test
-  fun speedAdjustedDurationScalesAndClamps() {
-    assertEquals(50, StickerGeometry.speedAdjustedDurationMs(100, 2f))
-    assertEquals(200, StickerGeometry.speedAdjustedDurationMs(100, 0.5f))
-    assertEquals(20, StickerGeometry.speedAdjustedDurationMs(10, 2.5f))
-    assertEquals(10_000, StickerGeometry.speedAdjustedDurationMs(9_000, 0.4f))
-  }
-
-  @Test
   fun previewFrameDurationAveragesAndClamps() {
     assertEquals(100, StickerGeometry.previewFrameDurationMs(listOf(100, 100, 100, 100), 1f))
     assertEquals(50, StickerGeometry.previewFrameDurationMs(listOf(100, 100, 100, 100), 2f))
