@@ -15,6 +15,14 @@ export function trashItemLabel(item: TrashItem): { title: string; subtitle: stri
   return { title: 'Sticker', subtitle: `aus „${item.packName}“ · ${daysLeftLabel(item.daysLeft)}` };
 }
 
+/** Line on the trash tile: "3 Sticker, 30 Tage lang"; "2 Packs …" or "4 Dinge …" when packs are in it. */
+export function trashSummary(items: Pick<TrashItem, 'kind'>[]): string {
+  const n = items.length;
+  const packs = items.filter((i) => i.kind === 'pack').length;
+  const what = packs === 0 ? 'Sticker' : packs < n ? 'Dinge' : n === 1 ? 'Pack' : 'Packs';
+  return `${n} ${what}, 30 Tage lang`;
+}
+
 /** Title, text and button of the "delete packs" question: packs go to the trash, not away for good. */
 export function packDeleteText(packs: { name: string; realStickerCount: number }[]): {
   title: string;

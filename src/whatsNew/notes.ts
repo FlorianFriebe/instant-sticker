@@ -1327,4 +1327,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       '„Einpassen“ macht eigenen Ton genau so lang wie den Sticker.',
     ],
   },
+  {
+    id: 187,
+    date: '2026-12-25',
+    items: [
+      'Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.',
+      'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
+    ],
+  },
 ];

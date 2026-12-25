@@ -44,7 +44,8 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale` (`glide()`), zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
 | Ganze Seite öffnet / schließt (Einstellungen, Mein Stil, Mülleimer, Pack empfangen, Vorschau) ⚙ | gleitet von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `PageModal` | – |
 | Sheet öffnet / schließt | von unten (`glide()`), rastet auf/zu (`Motion.snap`) | `SheetModal` + `BottomSheet` | `snap` |
-| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Rückgängig, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`) | `barIn` / `barOut` aus `src/motion` | – |
+| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`) | `barIn` / `barOut` aus `src/motion` | – |
+| Sticker gelöscht, Ton entfernt | die untere Leiste verwandelt sich 3 s in „Rückgängig“ und zurück; Wisch zur Seite oder nach unten beendet den Hinweis sofort | `undoOverlay` im `BottomNav` | – |
 | Element kommt in eine Liste / geht | wächst an seinem Platz (`popIn`), schrumpft weg (`shrinkOut`), Nachbarn gleiten (`listLayout`) | `listMotion` | – |
 | Raster baut sich auf | diagonal von oben links (`diagonalIn`) | `listMotion` | – |
 | Liste oder Raster lädt | graue Platzhalter atmen (`Skeleton`); ein kleiner Kreisel nur in einem Knopf oder einer Zeile | `SkeletonGrid`, `Button loading` | – |
@@ -228,7 +229,8 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   bis zur nächsten berührten Karte in Leserichtung. Im Auswahlmodus ändert Tippen die Auswahl.
 - Liste, Raster und Seitenleiste nutzen dieselbe Auswahl. Gemessen werden die Kartenflächen in
   beiden Achsen. Nur sichtbare Kartenflächen zählen. Abstände, Aktionsknöpfe und der Mülleimer starten keine Auswahl.
-  Der Mülleimer öffnet sich per Tipp. Ein Tabwechsel oder eine Größenänderung beendet das Ziehen.
+  Der Mülleimer öffnet sich per Tipp. Im Raster füllt er als Kachel (`TrashTile`) den freien Platz der letzten Reihe,
+  sonst bleibt er eine Zeile über die ganze Breite (`TrashRow`). Ein Tabwechsel oder eine Größenänderung beendet das Ziehen.
 - Bei Änderungen an Pack-Gesten auf Android prüfen: schmales Fenster, breites Fenster hochkant und quer
   mit Seitenleiste, nach dem Scrollen und nach einem Wechsel der Fenstergröße. Jeweils die zweite Karte
   halten, auf eine weitere ziehen und bei sichtbarem Mülleimer auch diesen halten.

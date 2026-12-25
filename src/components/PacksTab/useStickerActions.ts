@@ -173,6 +173,7 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     soundMenu,
     soundUndo,
     undoSound,
+    dismissSoundUndo: () => setSoundUndo(null),
     busy,
   };
 }
