@@ -42,6 +42,7 @@ import com.frieb.wasticker.render.ImageOrientation
 import com.frieb.wasticker.render.StraightenAngle
 import com.frieb.wasticker.system.BackGestureGuard
 import com.frieb.wasticker.system.EmojiGlyphs
+import com.frieb.wasticker.system.HangWatchdog
 import com.frieb.wasticker.system.StickerHaptics
 import com.frieb.wasticker.system.StorageUsage
 import java.util.concurrent.Executors
@@ -92,11 +93,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   private fun asyncCutout(promise: Promise, block: () -> Any?) {
     worker.execute {
       try {
+        HangWatchdog.markBusy(reactContext, "Freistellen")
         promise.resolve(block())
       } catch (e: SubjectCutout.CutoutException) {
         promise.reject(e.code, e.message, e)
       } catch (e: Throwable) {
         promise.reject("CUTOUT_ERR", e.message, e)
+      } finally {
+        HangWatchdog.markBusy(reactContext, null)
       }
     }
   }

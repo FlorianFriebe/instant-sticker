@@ -40,7 +40,9 @@ object CutoutRefiner {
    * takes it away), then the edge ([CutoutEdge]). Always from scratch, so undo is just a shorter
    * list. Blocking.
    */
-  fun refine(context: Context, request: Request): File {
+  fun refine(context: Context, request: Request): File = CutoutTurn.take { build(context, request) }
+
+  private fun build(context: Context, request: Request): File {
     val full = request.maxSide >= CutoutSource.FULL_SIDE
     val source = if (full) {
       CutoutSource.read(context, request.source)

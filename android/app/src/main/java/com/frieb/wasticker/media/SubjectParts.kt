@@ -3,7 +3,9 @@ package com.frieb.wasticker.media
 
 import android.graphics.Bitmap
 import java.io.File
+import kotlin.math.floor
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 /** One subject: its PNG covers only [box] (normalized), [contour] is its outer line (x,y pairs, 0..1). */
 class FoundSubject(val file: File, val box: CutoutGeometry.SubjectBounds, val contour: FloatArray)
@@ -26,8 +28,19 @@ object SubjectParts {
     return if (kept.size > 1) kept else emptyList()
   }
 
-  /** [argb] is the cleaned cut-out of everything ([w]×[h]); with one subject it is that subject itself. */
-  fun write(dir: File, key: String, argb: IntArray, w: Int, h: Int, parts: List<Part>): List<FoundSubject> {
+  /**
+   * [argb] is the cleaned cut-out of everything ([w]×[h]); with one subject it is that subject itself.
+   * [scale]: size of the picture the [parts] were found in, compared to [w].
+   */
+  fun write(
+    dir: File,
+    key: String,
+    argb: IntArray,
+    w: Int,
+    h: Int,
+    parts: List<Part>,
+    scale: Float = 1f
+  ): List<FoundSubject> {
     val masks = parts.map { it.mask.pixels(0, 0, it.mask.width, it.mask.height) }
     val order = offered(masks.map { m -> m.count { (it ushr 24) >= 128 } })
     if (order.isEmpty()) return listOfNotNull(one(dir, "${key}_0", argb, w, h) { _, _, alpha -> alpha })
@@ -36,11 +49,24 @@ object SubjectParts {
       val mask = masks[i]
       val mw = part.mask.width
       one(dir, "${key}_$n", argb, w, h) { x, y, alpha ->
-        val mx = x - part.left
-        val my = y - part.top
-        if (mx in 0 until mw && my in 0 until part.mask.height) min(alpha, mask[my * mw + mx] ushr 24) else 0
+        val mx = (x + 0.5f) * scale - 0.5f - part.left
+        val my = (y + 0.5f) * scale - 0.5f - part.top
+        min(alpha, alphaBetween(mask, mw, part.mask.height, mx, my))
       }
     }
+  }
+
+  /** Alpha of [mask] at a spot between its pixels, so an enlarged edge has no steps; 0 outside. */
+  internal fun alphaBetween(mask: IntArray, w: Int, h: Int, x: Float, y: Float): Int {
+    if (x <= -1f || y <= -1f || x >= w || y >= h) return 0
+    val x0 = floor(x).toInt()
+    val y0 = floor(y).toInt()
+    val fx = x - x0
+    val fy = y - y0
+    fun at(cx: Int, cy: Int) = if (cx in 0 until w && cy in 0 until h) mask[cy * w + cx] ushr 24 else 0
+    val top = at(x0, y0) * (1f - fx) + at(x0 + 1, y0) * fx
+    val low = at(x0, y0 + 1) * (1f - fx) + at(x0 + 1, y0 + 1) * fx
+    return (top * (1f - fy) + low * fy).roundToInt()
   }
 
   private inline fun one(

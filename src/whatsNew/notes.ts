@@ -1391,6 +1391,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 194,
     date: '2026-12-25',
     items: [
+      'Die App braucht beim Bearbeiten von Bildern deutlich weniger Speicher.',
+      'Der Fehlerbericht hält jetzt auch fest, wenn sich die App plötzlich schließt.',
+    ],
+  },
+  {
+    id: 195,
+    date: '2026-12-25',
+    items: [
       'Aufnahme startet sofort: kurz tippen für freihändig oder gedrückt halten.',
       'Das Mikrofon bewegt sich mit deiner Stimme, der Hinweis beim Aufnehmen ist weg.',
     ],

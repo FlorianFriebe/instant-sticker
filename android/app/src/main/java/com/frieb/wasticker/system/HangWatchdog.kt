@@ -7,13 +7,15 @@ import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import androidx.annotation.RequiresApi
 import com.frieb.wasticker.R
 import java.io.File
 
 /**
  * Notes hangs in the local crash log (nothing leaves the phone):
  * - a watchdog thread sees when the main thread stops answering for 2 s or more and keeps its stack;
- * - on the next start, Android's own "App reagiert nicht" (ANR) records are copied in (Android 11+).
+ * - on the next start, Android's own records are copied in (Android 11+): "App reagiert nicht" (ANR), and
+ *   ends no code of ours can see, a crash in native code or a kill for lack of memory.
  * Stalls are logged without the "zuletzt abgestürzt" hint; a real ANR kill shows it like a crash.
  */
 object HangWatchdog {
@@ -39,7 +41,7 @@ object HangWatchdog {
       priority = Thread.MIN_PRIORITY
       start()
     }
-    Thread({ runCatching { copyAnrs(app) } }, "anr-history").apply { isDaemon = true }.start()
+    Thread({ runCatching { copyExits(app) } }, "exit-history").apply { isDaemon = true }.start()
   }
 
   private fun watch(app: Context) {
@@ -65,25 +67,49 @@ object HangWatchdog {
     }
   }
 
-  /** Copies ANR exits newer than the last one copied (Android 11+ keeps them for us). */
-  private fun copyAnrs(app: Context) {
+  /** Leaves a word for the next start about what the app was doing ([what], null = nothing special). */
+  fun markBusy(
+    context: Context,
+    what: String?,
+  ) {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+    runCatching {
+      context.getSystemService(ActivityManager::class.java)?.setProcessStateSummary(what?.encodeToByteArray())
+    }
+  }
+
+  /** Copies exits newer than the last one copied (Android 11+ keeps them for us). */
+  private fun copyExits(app: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
     val am = app.getSystemService(ActivityManager::class.java) ?: return
     val seenFile = File(app.filesDir, ANR_SEEN_FILE)
     val seen = seenFile.takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
-    val anrs =
+    val exits =
       am
         .getHistoricalProcessExitReasons(app.packageName, 0, 10)
-        .filter { it.reason == ApplicationExitInfo.REASON_ANR && it.timestamp > seen }
+        .filter { it.timestamp > seen && kindOf(it) != null }
         .sortedBy { it.timestamp }
-    if (anrs.isEmpty()) return
-    for (info in anrs) {
+    if (exits.isEmpty()) return
+    for (info in exits) {
       val trace =
-        runCatching { info.traceInputStream?.bufferedReader()?.use { it.readText() } }
-          .getOrNull()
-          ?.let { HangReports.mainThreadSection(it) }
-      CrashLog.record(app, "Hänger (App reagiert nicht)", info.description ?: "Android hat die App beendet", trace)
+        runCatching { info.traceInputStream?.use { it.readBytes() } }.getOrNull()?.let {
+          if (info.reason == ApplicationExitInfo.REASON_ANR) {
+            HangReports.mainThreadSection(it.decodeToString())
+          } else {
+            HangReports.nativeFrames(it)
+          }
+        }
+      val busy = info.processStateSummary?.decodeToString()?.ifEmpty { null }
+      val message = HangReports.exitMessage(info.description, busy, info.pss, info.rss)
+      CrashLog.record(app, kindOf(info)!!, message, trace)
     }
-    seenFile.writeText(anrs.last().timestamp.toString())
+    seenFile.writeText(exits.last().timestamp.toString())
   }
+
+  @RequiresApi(Build.VERSION_CODES.R)
+  private fun kindOf(info: ApplicationExitInfo): String? =
+    HangReports.exitKind(
+      info.reason,
+      inFront = info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    )
 }

@@ -38,15 +38,20 @@ object SubjectCutout {
    * Finds the subjects of a photo, each one on its own ([FoundSubject]), and writes the finished cut-out of all
    * of them (edge smoothed with [smooth], [CutoutEdge]). Blocking; call from a worker thread.
    */
-  fun create(context: Context, uri: Uri, smooth: Int): Result {
+  fun create(context: Context, uri: Uri, smooth: Int): Result = CutoutTurn.take { find(context, uri, smooth) }
+
+  private fun find(context: Context, uri: Uri, smooth: Int): Result {
     val source = CutoutSource.read(context, uri)
     val w = source.width
     val h = source.height
     try {
       val found = process(multiOptions(), source, CREATE_TIMEOUT_S)
-      val foreground = found.foregroundBitmap ?: throw nothingFound()
+      val small = found.foregroundBitmap ?: throw nothingFound()
+      val scale = small.width.toFloat() / w
+      val foreground = Bitmap.createScaledBitmap(small, w, h, true)
       val argb = source.pixels(0, 0, w, h)
       withAlphaOf(argb, foreground)
+      if (foreground !== small) foreground.recycle()
       MaskCleanup.apply(argb, w, h)
       val bounds = CutoutGeometry.alphaBounds(argb, w, h) ?: throw nothingFound()
       val dir = cutoutDir(context)
@@ -54,7 +59,7 @@ object SubjectCutout {
       val parts = found.subjects.mapNotNull { s ->
         s.bitmap?.let { SubjectParts.Part(s.startX, s.startY, it) }
       }
-      val subjects = SubjectParts.write(dir, key, argb, w, h, parts)
+      val subjects = SubjectParts.write(dir, key, argb, w, h, parts, scale)
       CutoutEdge.finish(argb, w, h, smooth)
       val out = File(dir, "cutout_$key.png")
       writePng(argb, w, h, out)
@@ -65,11 +70,14 @@ object SubjectCutout {
   }
 
   /** Cuts out [crop] (or everything) of one frame in one piece, as every frame of a video is cut. Blocking. */
-  fun createFrame(context: Context, uri: Uri, crop: FloatArray?, fast: Boolean): Result {
+  fun createFrame(context: Context, uri: Uri, crop: FloatArray?, fast: Boolean): Result =
+    CutoutTurn.take { findInFrame(context, uri, crop, fast) }
+
+  private fun findInFrame(context: Context, uri: Uri, crop: FloatArray?, fast: Boolean): Result {
     val source = MediaFrames.decodeOrientedBitmap(context, uri)
       ?: throw CutoutException("CUTOUT_READ", "Bild konnte nicht gelesen werden.")
     try {
-      val segmenter = client(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
+      val segmenter = client(foregroundOptions())
       val foreground = try {
         segmentPart(segmenter, source, segmentBox(source, crop), fast, CREATE_TIMEOUT_S)
           ?.let { finishFrame(it, source) } ?: throw nothingFound()
@@ -111,6 +119,9 @@ object SubjectCutout {
     return SubjectSegmenterOptions.Builder().enableForegroundBitmap().enableMultipleSubjects(each).build()
   }
 
+  private fun foregroundOptions(): SubjectSegmenterOptions =
+    SubjectSegmenterOptions.Builder().enableForegroundBitmap().build()
+
   private fun client(options: SubjectSegmenterOptions): SubjectSegmenter = try {
     SubjectSegmentation.getClient(options)
   } catch (e: Exception) {
@@ -120,10 +131,11 @@ object SubjectCutout {
     )
   }
 
+  /** What is in [bmp]; the masks have the size of [CutoutGeometry.segmentInputSize]. */
   private fun process(options: SubjectSegmenterOptions, bmp: Bitmap, timeout: Long): SubjectSegmentationResult {
     val segmenter = client(options)
     return try {
-      Tasks.await(segmenter.process(InputImage.fromBitmap(bmp, 0)), timeout, TimeUnit.SECONDS)
+      recognise(segmenter, inputOf(bmp, fast = false), timeout)
     } catch (e: Exception) {
       throw notReady()
     } finally {
@@ -131,9 +143,30 @@ object SubjectCutout {
     }
   }
 
+  /** A copy of [bmp] for the recognition, never [bmp] itself. */
+  private fun inputOf(bmp: Bitmap, fast: Boolean): Bitmap {
+    val (w, h) = CutoutGeometry.segmentInputSize(bmp.width, bmp.height, fast)
+    val scaled = Bitmap.createScaledBitmap(bmp, w, h, true)
+    return if (scaled === bmp) bmp.copy(Bitmap.Config.ARGB_8888, false) else scaled
+  }
+
+  /**
+   * Runs [segmenter] on [input] and frees [input] afterwards. When it takes too long the recognition
+   * still reads the picture in native code, so then it is left to the garbage collector: freeing
+   * it could crash the app.
+   */
+  private fun recognise(segmenter: SubjectSegmenter, input: Bitmap, timeout: Long): SubjectSegmentationResult {
+    val task = segmenter.process(InputImage.fromBitmap(input, 0))
+    try {
+      return Tasks.await(task, timeout, TimeUnit.SECONDS)
+    } finally {
+      if (task.isComplete) input.recycle()
+    }
+  }
+
   /** The subject of [part] on its own (alpha = subject), or null; for "Umkreisen → Nur Motiv". Blocking. */
   fun foregroundOf(part: Bitmap): Bitmap? =
-    process(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build(), part, RING_TIMEOUT_S).foregroundBitmap
+    CutoutTurn.take { process(foregroundOptions(), part, RING_TIMEOUT_S).foregroundBitmap }
 
   private const val RING_TIMEOUT_S = 30L
 
@@ -161,9 +194,16 @@ object SubjectCutout {
     crop: FloatArray? = null,
     fast: Boolean = false,
     onFrame: (Int, Int) -> Unit = { _, _ -> }
+  ): List<Pair<Bitmap, Int>> = CutoutTurn.take { cutAll(frames, crop, fast, onFrame) }
+
+  private fun cutAll(
+    frames: List<Pair<Bitmap, Int>>,
+    crop: FloatArray?,
+    fast: Boolean,
+    onFrame: (Int, Int) -> Unit
   ): List<Pair<Bitmap, Int>> {
     val segmenter = try {
-      SubjectSegmentation.getClient(SubjectSegmenterOptions.Builder().enableForegroundBitmap().build())
+      SubjectSegmentation.getClient(foregroundOptions())
     } catch (e: Exception) {
       frames.forEach { (bmp, _) -> if (!bmp.isRecycled) bmp.recycle() }
       throw CutoutException("CUTOUT_UNAVAILABLE", "Freistellen ist auf diesem Gerät gerade nicht verfügbar.")
@@ -233,19 +273,11 @@ object SubjectCutout {
     timeout: Long = FRAME_TIMEOUT_S
   ): Bitmap? {
     val part = if (box != null) Bitmap.createBitmap(bmp, box.left, box.top, box.width, box.height) else bmp
-    val (width, height) = CutoutGeometry.segmentInputSize(part.width, part.height, fast)
-    val input = if (width == part.width && height == part.height) {
-      part
-    } else {
-      Bitmap.createScaledBitmap(part, width, height, true)
-    }
     try {
-      val cut = Tasks.await(segmenter.process(InputImage.fromBitmap(input, 0)), timeout, TimeUnit.SECONDS)
-        .foregroundBitmap ?: return null
-      val dest = box ?: if (input === part) return cut else CutoutGeometry.PixelBox(0, 0, bmp.width, bmp.height)
-      return placeInFrame(cut, dest, bmp.width, bmp.height)
+      val cut = recognise(segmenter, inputOf(part, fast), timeout).foregroundBitmap ?: return null
+      if (box == null && cut.width == bmp.width && cut.height == bmp.height) return cut
+      return placeInFrame(cut, box ?: CutoutGeometry.PixelBox(0, 0, bmp.width, bmp.height), bmp.width, bmp.height)
     } finally {
-      if (input !== part && !input.isRecycled) input.recycle()
       if (part !== bmp && !part.isRecycled) part.recycle()
     }
   }
