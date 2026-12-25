@@ -44,7 +44,8 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale` (`glide()`), zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
 | Ganze Seite öffnet / schließt (Einstellungen, Mein Stil, Mülleimer, Pack empfangen, Vorschau) ⚙ | gleitet von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `PageModal` | – |
 | Sheet öffnet / schließt | von unten (`glide()`), rastet auf/zu (`Motion.snap`) | `SheetModal` + `BottomSheet` | `snap` |
-| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Rückgängig, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`) | `barIn` / `barOut` aus `src/motion` | – |
+| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`) | `barIn` / `barOut` aus `src/motion` | – |
+| Sticker gelöscht, Ton entfernt | die untere Leiste verwandelt sich 3 s in „Rückgängig“ und zurück; Wisch zur Seite oder nach unten beendet den Hinweis sofort | `undoOverlay` im `BottomNav` | – |
 | Element kommt in eine Liste / geht | wächst an seinem Platz (`popIn`), schrumpft weg (`shrinkOut`), Nachbarn gleiten (`listLayout`) | `listMotion` | – |
 | Raster baut sich auf | diagonal von oben links (`diagonalIn`) | `listMotion` | – |
 | Liste oder Raster lädt | graue Platzhalter atmen (`Skeleton`); ein kleiner Kreisel nur in einem Knopf oder einer Zeile | `SkeletonGrid`, `Button loading` | – |

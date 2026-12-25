@@ -1305,6 +1305,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   {
     id: 184,
     date: '2026-12-25',
-    items: ['Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.'],
+    items: [
+      'Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.',
+      'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
+    ],
   },
 ];

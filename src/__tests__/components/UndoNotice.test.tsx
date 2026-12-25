@@ -1,0 +1,54 @@
+/** Undo after a delete lives in the bottom bar for 3 s (#425). */
+import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { undoOverlay } from '../../components/PacksTab/UndoBar';
+import { UNDO_MS, usePendingDelete } from '../../components/PacksTab/usePendingDelete';
+import { ThemeProvider } from '../../ThemeContext';
+
+beforeEach(() => { jest.useFakeTimers(); });
+afterEach(() => { jest.useRealTimers(); });
+
+const hook = async () => {
+  const onDelete = jest.fn<(packId: string, fileName: string) => void>();
+  const { result } = await renderHook(() => usePendingDelete(onDelete));
+  return { onDelete, result };
+};
+
+it('deletes for good after three seconds', async () => {
+  expect(UNDO_MS).toBe(3000);
+  const { onDelete, result } = await hook();
+  await act(async () => result.current.schedule('p', ['a']));
+  await act(async () => void jest.advanceTimersByTime(2900));
+  expect(onDelete).not.toHaveBeenCalled();
+  await act(async () => void jest.advanceTimersByTime(200));
+  expect(onDelete).toHaveBeenCalledWith('p', 'a');
+  expect(result.current.pending).toBeNull();
+});
+
+it('undo keeps the sticker', async () => {
+  const { onDelete, result } = await hook();
+  await act(async () => result.current.schedule('p', ['a']));
+  await act(async () => result.current.undo());
+  await act(async () => void jest.advanceTimersByTime(UNDO_MS * 2));
+  expect(onDelete).not.toHaveBeenCalled();
+});
+
+it('a second delete finishes the first one, a swipe finishes at once', async () => {
+  const { onDelete, result } = await hook();
+  await act(async () => result.current.schedule('p', ['a']));
+  await act(async () => result.current.schedule('p', ['b']));
+  expect(onDelete.mock.calls).toEqual([['p', 'a']]);
+  expect(result.current.pending?.fileNames).toEqual(['b']);
+  await act(async () => result.current.commit());
+  expect(onDelete.mock.calls).toEqual([['p', 'a'], ['p', 'b']]);
+});
+
+it('shows message and button as bar content', async () => {
+  const onUndo = jest.fn();
+  const bar = undoOverlay('k', { message: '3 Sticker gelöscht', onUndo, onDismiss: jest.fn() });
+  await render(<ThemeProvider><GestureHandlerRootView>{bar.content}</GestureHandlerRootView></ThemeProvider>);
+  expect(screen.getByText('3 Sticker gelöscht')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Rückgängig' }));
+  expect(onUndo).toHaveBeenCalledTimes(1);
+});

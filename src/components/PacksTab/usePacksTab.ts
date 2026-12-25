@@ -275,6 +275,7 @@ export function usePacksTab({
     deleteStickers,
     pendingDelete: pendingDelete.pending,
     undoDelete: pendingDelete.undo,
+    finishDelete: pendingDelete.commit,
   };
 }
 
