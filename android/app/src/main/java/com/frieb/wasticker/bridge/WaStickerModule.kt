@@ -313,8 +313,10 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   /** "Start und Ende erkennen": one loop of the GIF inside the crop of a recording; null when none. */
   @ReactMethod
-  fun detectLoop(uriString: String, crop: ReadableMap, promise: Promise) =
-    analysis.runAsync(promise, "DETECT_ERR") { StickerCalls.detectLoop(reactContext, uriString, crop) }
+  fun detectLoop(uriString: String, crop: ReadableMap, fromMs: Double, promise: Promise) =
+    analysis.runAsync(promise, "DETECT_ERR") {
+      StickerCalls.detectLoop(reactContext, uriString, crop, fromMs.toLong())
+    }
 
   /** "Tippe aufs GIF": the frame around a tapped point (0..1 on the media); null when none is found. */
   @ReactMethod

@@ -3,6 +3,7 @@
  * shows a moment of the video, and when the sound player must be told so. No React.
  */
 import type { Playback } from '../../../types';
+import { isBounce } from '../trim/playbackMath';
 
 /** The part of a run the picture is in: "forward" goes from the range's start to its end. */
 export type RunLeg = 'forward' | 'backward';
@@ -22,7 +23,7 @@ export function soundPositionMs(videoMs: number, leg: RunLeg, range: RunRange): 
   const fromStart = Math.min(length, Math.max(0, videoMs - range.startMs));
   const into = leg === 'forward' ? fromStart : length - fromStart;
   // "Hin und her": the second leg follows after a whole first one.
-  const second = range.playback === 'bounce' && (leg === 'forward') === range.reverse;
+  const second = isBounce(range.playback) && (leg === 'forward') === range.reverse;
   return Math.round((into + (second ? length : 0)) / speed);
 }
 

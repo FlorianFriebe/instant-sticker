@@ -287,8 +287,8 @@ export function SoundRow({ sound, animated, onOpenExtras }: SoundRowProps) {
     <>
       {body}
       {mic}
-      <EditorButton accessibilityLabel="Ton-Einstellungen" disabled={!onOpenExtras || sound.source === 'off' || recording}
-        icon={(c) => <DotsThree size={ICON} color={c} weight="bold" />} onPress={onOpenExtras} />
+      {onOpenExtras ? <EditorButton accessibilityLabel="Ton-Einstellungen" disabled={sound.source === 'off' || recording}
+        icon={(c) => <DotsThree size={ICON} color={c} weight="bold" />} onPress={onOpenExtras} /> : null}
     </>
   );
 }

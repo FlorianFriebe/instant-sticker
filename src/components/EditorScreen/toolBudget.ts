@@ -36,18 +36,21 @@ const CUTOUT_BODY_STACK: ToolStack = {
   rows: [ToolGrid.headHeight, ToolGrid.bodyHeight],
   gap: Control.rowGap,
 };
-/** Ablauf shares its row in the ratio 2 : 2 : 2 : 6 on the twelve-column grid. */
-export const PLAYBACK_GRID_SPANS = [2, 2, 2, 6] as const;
-
 /** Evenly distributed tablet rows, with larger excess space kept between the controls. */
 export function tabletRowHeight(bodyHeight: number, rows: number = ToolGrid.rows): number {
   const available = (bodyHeight - (rows - 1) * WideControl.rowGap) / rows;
   return Math.min(Control.tabletMaxRow, Math.max(WideControl.height, available));
 }
 
-/** #344: tracks + readout as one block, then Tempo | Lautst. and the button row. */
-const TRIM_STACK: ToolStack = {
+/** #346: sound track + readout as one block, then Lautst. and the button row. */
+const STILL_SOUND_STACK: ToolStack = {
   rows: [TrimLayout.timelineHeight, row, row],
+  gap: Control.rowGap,
+};
+
+/** #418: the tab bar, both tracks with the length line, then two rows of four equal columns. */
+const TIMELINE_STACK: ToolStack = {
+  rows: [ToolGrid.headHeight, TrimLayout.tracksHeight, row, row],
   gap: Control.rowGap,
 };
 
@@ -103,6 +106,7 @@ export const GRID_TABS: { tab: string; stack: ToolStack | null; issue: number | 
   { tab: 'Video-Freistellen → Auswahl', stack: GRID_STACK, issue: null },
   { tab: 'Video-Freistellen → Rand (ohne Motiv)', stack: CUTOUT_BODY_STACK, issue: null },
   { tab: 'Video-Freistellen → Rand', stack: CUTOUT_BODY_STACK, issue: null },
-  { tab: 'Trimmen (mit Ton)', stack: TRIM_STACK, issue: null },
-  { tab: 'Ton (Standbild)', stack: TRIM_STACK, issue: null },
+  { tab: 'Trimmen → Zeitleiste', stack: TIMELINE_STACK, issue: null },
+  { tab: 'Trimmen → Ton', stack: GRID_STACK, issue: null },
+  { tab: 'Ton (Standbild)', stack: STILL_SOUND_STACK, issue: null },
 ];

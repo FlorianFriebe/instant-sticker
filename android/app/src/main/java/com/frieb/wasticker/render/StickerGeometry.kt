@@ -305,6 +305,10 @@ object StickerGeometry {
   const val PLAYBACK_LOOP = "loop"
   const val PLAYBACK_BOUNCE = "bounce"
   const val PLAYBACK_ONCE = "once"
+  const val PLAYBACK_BOUNCE_ONCE = "bounceOnce"
+
+  /** "Hin & her", endless or once. */
+  fun isBounce(playback: String?): Boolean = playback == PLAYBACK_BOUNCE || playback == PLAYBACK_BOUNCE_ONCE
 
   /**
    * Frame order for [playback]: [reverse] ("Rückwärts") turns [frames] round first; "bounce" then
@@ -313,7 +317,7 @@ object StickerGeometry {
    */
   fun <T> playbackFrames(frames: List<T>, playback: String?, reverse: Boolean = false): List<T> {
     val ordered = if (reverse) frames.asReversed() else frames
-    return if (playback == PLAYBACK_BOUNCE && ordered.size > 2) {
+    return if (isBounce(playback) && ordered.size > 2) {
       ordered + ordered.subList(1, ordered.size - 1).asReversed()
     } else {
       ordered
@@ -321,7 +325,7 @@ object StickerGeometry {
   }
 
   /** Loop count of the animated WebP: 1 plays once, 0 repeats forever. */
-  fun loopCountFor(playback: String?): Int = if (playback == PLAYBACK_ONCE) 1 else 0
+  fun loopCountFor(playback: String?): Int = if (playback == PLAYBACK_ONCE || playback == PLAYBACK_BOUNCE_ONCE) 1 else 0
 
   /** Playback speed accepted by the renderer. */
   fun clampSpeed(speedMultiplier: Float): Float = speedMultiplier.coerceIn(0.4f, 2.5f)

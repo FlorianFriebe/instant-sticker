@@ -1,4 +1,4 @@
-/** Shows the length guide and warns when the current trim is likely to stutter. */
+/** Shows the length guide and says how smoothly the current trim will run. */
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../../ui/Text';
 import { useTheme } from '../../../ThemeContext';
@@ -6,6 +6,8 @@ import { Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 import type { Playback } from '../../../types';
 import { formatSeconds } from '../crop/editorFormat';
 import { smoothLimitsMs, smoothnessOf, smoothSegments } from './smoothMath';
+
+const WORDS = { smooth: 'flüssig', ok: 'geht so', choppy: 'ruckelt' };
 
 interface SmoothnessProps {
   startMs: number;
@@ -30,11 +32,12 @@ export function SmoothnessLine({ durationMs, startMs, speed, playback }: Omit<Sm
 
 export function SmoothnessBadge({ startMs, endMs, speed, playback }: SmoothnessProps) {
   const { colors } = useTheme();
-  if (smoothnessOf(endMs - startMs, speed, playback) !== 'choppy') return null;
+  const level = smoothnessOf(endMs - startMs, speed, playback);
+  const tone = { smooth: colors.success, ok: colors.warning, choppy: colors.danger }[level];
   return (
     <View style={styles.now}>
-      <View style={[styles.dot, { backgroundColor: colors.danger }]} />
-      <Text style={[styles.text, { color: colors.textPrimary }]}>ruckelt</Text>
+      <View style={[styles.dot, { backgroundColor: tone }]} />
+      <Text numberOfLines={1} style={[styles.text, { color: colors.textSecondary }]}>{WORDS[level]}</Text>
     </View>
   );
 }
@@ -44,5 +47,5 @@ const styles = StyleSheet.create({
   piece: { position: 'absolute', top: 0, bottom: 0 },
   now: { flexDirection: 'row', alignItems: 'center', gap: Space.xs },
   dot: { width: Space.sm, height: Space.sm, borderRadius: Radii.pill },
-  text: { fontFamily: Fonts.semibold, fontSize: FontSize.xs },
+  text: { flexShrink: 1, fontFamily: Fonts.medium, fontSize: FontSize.xs },
 });

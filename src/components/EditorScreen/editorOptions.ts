@@ -8,7 +8,6 @@ import type {
   MemeFont,
   MemeTextItem,
   MemeTextStyle,
-  Playback,
   TextAnim,
   TextShape,
 } from '../../types';
@@ -344,13 +343,6 @@ export const ELEMENT_ANGLE_RULER = { min: -180, max: 180, step: 1, resetValue: 0
 
 /** Element width or height as a percentage of the crop dimension. */
 export const ELEMENT_SIZE_RULER = { min: TEXT_BOX_MIN * 100, max: TEXT_BOX_MAX * 100, step: 1, stops: [] };
-
-/** "Trimmen → Abspielen". */
-export const PLAYBACK_OPTIONS: { value: Playback; label: string }[] = [
-  { value: 'loop', label: 'Schleife' },
-  { value: 'bounce', label: 'Hin und her' },
-  { value: 'once', label: 'Einmal' },
-];
 
 /** "Text → Effekt" choices. */
 export const TEXT_ANIMS: { value: TextAnim; label: string; short: string }[] = [

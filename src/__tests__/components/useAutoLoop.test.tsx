@@ -24,7 +24,7 @@ it.each<MediaKind>(['video', 'gif'])('sets one run for a %s', async (kind) => {
   const detect = jest.spyOn(WaStickerBridge, 'detectLoop').mockResolvedValue(loop);
   await renderHook(() => useAutoLoop(settings(), media(kind)));
   await waitFor(() => expect(setTrimRange).toHaveBeenCalledWith(700, 2300));
-  expect(detect).toHaveBeenCalledWith(`file:///${kind}`, crop);
+  expect(detect).toHaveBeenCalledWith(`file:///${kind}`, crop, 0);
 });
 
 it('leaves images, reopened stickers and the switched-off setting alone', async () => {
@@ -47,4 +47,19 @@ it('keeps a trim that was changed while searching', async () => {
   await rerender({ end: 1500 });
   await act(async () => finish(loop));
   expect(setTrimRange).not.toHaveBeenCalled();
+});
+
+it('searches by hand from the line on, sets the handles and says when nothing is there', async () => {
+  const detect = jest.spyOn(WaStickerBridge, 'detectLoop').mockResolvedValue(null);
+  const { result } = await renderHook(() => useAutoLoop(settings(), media('gif')));
+  await waitFor(() => expect(detect).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(result.current.status).toBe('idle'));
+
+  await act(async () => result.current.search());
+  expect(result.current.status).toBe('none');
+  detect.mockResolvedValue(loop);
+  await act(async () => result.current.search(1200));
+  expect(detect).toHaveBeenLastCalledWith('file:///gif', crop, 1200);
+  expect(result.current.status).toBe('found');
+  expect(setTrimRange).toHaveBeenCalledWith(700, 2300);
 });

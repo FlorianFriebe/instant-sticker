@@ -8,13 +8,17 @@ import { useAppActive } from '../../../app/useAppActive';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions } from '../../../types';
+import { isBounce } from '../trim/playbackMath';
 import { useSoundPlayback } from './useSoundPlayback';
 import {
+  canFit,
   clampShift,
+  fitPlacement,
   MAX_SOUND_MS,
   moveSoundEdge,
   moveWindow,
   stillWindow,
+  soundLengthMs,
   soundSegment,
   startPlacement,
   unlink,
@@ -89,7 +93,8 @@ export function soundOptions(
     volume,
     speed: input.animated ? input.speed : 1,
     reverse: input.animated && input.reverse,
-    bounce: input.animated && input.playback === 'bounce',
+    bounce: input.animated && isBounce(input.playback),
+    ...(input.animated && placement.tempo && placement.tempo !== 1 ? { stretch: placement.tempo } : {}),
     ...extras,
   };
 }
@@ -98,7 +103,7 @@ export function useStickerSound(input: StickerSoundInput) {
   const { animated, trimStartMs, trimEndMs, ownSoundUri, defaultSoundEnabled = true } = input;
   // The actual pack attachment is authoritative: a removed sound must not come back.
   // On crash recovery there is no pack attachment parameter, so the draft itself is authoritative.
-  const [restored] = useState(() => input.savedSoundUri === null ||
+  const [restored] = useState(() => (input.savedSoundUri === null && !input.restored?.silenced) ||
     (input.savedSoundUri && input.restored?.source === 'off') ? undefined : input.restored);
   const [initialSourceUri] = useState(() => restored?.source === 'original' ? ownSoundUri : restored?.uri ?? null);
   const [source, setSource] = useState<SoundSource>(restored?.source ?? 'off');
@@ -111,6 +116,8 @@ export function useStickerSound(input: StickerSoundInput) {
   const [extras, setExtras] = useState<SoundExtras>(restored?.extras ?? DEFAULT_SOUND_EXTRAS);
   /** Preview stays quiet (speaker button); the sticker still gets its sound. */
   const [muted, setMuted] = useState(false);
+  /** Speaker of the timeline: the sticker itself gets no sound, the settings stay. */
+  const [silenced, setSilenced] = useState(restored?.silenced === true);
   const [built, setBuilt] = useState<{ key: string; uri: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const touched = useRef(input.savedSoundUri !== undefined || restored !== undefined);
@@ -207,10 +214,11 @@ export function useStickerSound(input: StickerSoundInput) {
   const appActive = useAppActive();
   const keepExact = !chosen && initialSound !== undefined && initialSound !== null && key !== null && key === initialKey;
   const ready = keepExact ? initialSound ?? null : built && built.key === key ? built.uri : null;
-  const followPicture = useSoundPlayback(appActive && input.playing && !muted ? ready : null, input.followsPicture === true);
+  const followPicture = useSoundPlayback(appActive && input.playing && !muted && !silenced ? ready : null, input.followsPicture === true);
 
   const choose = async (next: SoundSource, nextUri?: string) => {
     touched.current = true;
+    setSilenced(false);
     if (next === 'off') {
       userChose.current = true;
       setChosen(true);
@@ -251,15 +259,19 @@ export function useStickerSound(input: StickerSoundInput) {
       volume,
       extras,
       ...(baked ? { baked: true } : {}),
+      ...(silenced ? { silenced: true } : {}),
     } satisfies EditorSoundDraft,
     /** Has the video a sound of its own ("Original" possible). */
     hasOwnSound: ownInfo?.hasSound === true,
     checkingOwnSound: ownSoundUri !== null && ownInfo === null,
     info: source === 'off' ? null : info,
+    /** The same for the timeline: as long as the sound runs at its own tempo. */
+    laneInfo: source === 'off' || !info ? null : { ...info, durationMs: soundLengthMs(placement, info.durationMs) },
     placement,
     volume,
     extras,
     muted,
+    silenced,
     failed,
     /** For the video preview: where in the sticker the picture is (ms), null while it stands still. */
     followPicture,
@@ -269,13 +281,22 @@ export function useStickerSound(input: StickerSoundInput) {
     setVolume: (v: number) => { touched.current = true; setVolume(v); },
     setExtras: (patch: Partial<SoundExtras>) => setExtras((e) => ({ ...e, ...patch })),
     toggleMuted: () => setMuted((m) => !m),
+    toggleSilenced: () => { touched.current = true; setSilenced((m) => !m); },
+    /** "Einpassen" would change the sound's length (never for the video's own sound). */
+    canFit: animated && !baked && info !== null && (source === 'file' || source === 'recording') &&
+      canFit(placement, info.durationMs, trimStartMs, trimEndMs),
+    fit: () => {
+      if (!info) return;
+      haptic('snap');
+      setPlacement(fitPlacement(info.durationMs, trimStartMs, trimEndMs));
+    },
     toggleLinked: () => {
       haptic('snap');
       setPlacement((p) => (p.linked ? unlink(p, trimStartMs, trimEndMs) : { ...p, linked: true }));
     },
     /** Slides the unlinked sound so its time 0 sits at video time [shiftMs]. */
     slide: (shiftMs: number) =>
-      setPlacement((p) => ({ ...p, shiftMs: clampShift(shiftMs, info?.durationMs ?? 0, input.videoDurationMs) })),
+      setPlacement((p) => ({ ...p, shiftMs: clampShift(shiftMs, soundLengthMs(p, info?.durationMs ?? 0), input.videoDurationMs) })),
     moveEdge: (edge: 'start' | 'end', ms: number) =>
       setPlacement((p) => animated
         ? moveSoundEdge(p, edge, ms, input.videoDurationMs)
@@ -284,13 +305,14 @@ export function useStickerSound(input: StickerSoundInput) {
     nudge: (deltaMs: number) => {
       haptic('tick');
       setPlacement((p) => animated
-        ? { ...p, shiftMs: clampShift(p.shiftMs + deltaMs, info?.durationMs ?? 0, input.videoDurationMs) }
+        ? { ...p, shiftMs: clampShift(p.shiftMs + deltaMs, soundLengthMs(p, info?.durationMs ?? 0), input.videoDurationMs) }
         : moveWindow(p, p.fromMs - deltaMs, info?.durationMs ?? 0));
     },
     /** Still image (#346): drags the 10-s window inside a longer recording to start at [fromMs]. */
     moveWindow: (fromMs: number) => setPlacement((p) => moveWindow(p, fromMs, info?.durationMs ?? 0)),
     /** The sound for "Speichern": built now if the preview has not finished; null = none. */
     async forSave(): Promise<string | null> {
+      if (silenced) return null;
       if (!userChose.current && (readingSaved || (source === 'off' && initialSound))) {
         return initialSound ?? null;
       }

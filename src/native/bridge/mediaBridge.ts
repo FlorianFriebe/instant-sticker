@@ -114,10 +114,10 @@ export const mediaBridge = {
     return NativeWaSticker?.getCropLoupeFrame(uri, kind, atMs) ?? null;
   },
 
-  /** "Start und Ende erkennen": one loop of the GIF inside `crop` of a screen recording or GIF file, or null. */
-  async detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null> {
+  /** "Start und Ende erkennen": one loop of the GIF inside `crop` of a screen recording or GIF file from `fromMs` on, or null. */
+  async detectLoop(uri: string, crop: NormalizedCrop, fromMs = 0): Promise<LoopRange | null> {
     if (!NativeWaSticker) return null;
-    return NativeWaSticker.detectLoop(uri, crop);
+    return NativeWaSticker.detectLoop(uri, crop, fromMs);
   },
 
   /**

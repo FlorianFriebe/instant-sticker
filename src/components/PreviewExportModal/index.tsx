@@ -5,6 +5,7 @@ import { useTheme } from '../../ThemeContext';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
+import { playsOnce } from '../EditorScreen/trim/playbackMath';
 import { BottomSheet } from '../ui';
 import { DiscardDialog } from './DiscardDialog';
 import { EmojiPicker } from './EmojiPicker';
@@ -128,7 +129,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     setLeaving(true);
     requestAnimationFrame(go);
   };
-  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playback === 'once', previewFrameDurationsMs);
+  const activeFrameIdx = useFrameLoop(visible, previewFrames, previewFrameDurationMs, playsOnce(playback), previewFrameDurationsMs);
 
   const matchingPacks = packs.filter((p) => p.animated === isAnimated);
 

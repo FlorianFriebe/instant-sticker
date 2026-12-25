@@ -20,6 +20,8 @@ data class SoundRecipe(
   val bounce: Boolean = false,
   /** Silence before the sound (unlinked sound starting later than the range), in source time. */
   val padStartMs: Long = 0,
+  /** "Einpassen": the sound's own tempo with constant pitch (2 = half as long). */
+  val stretch: Double = 1.0,
   /** Length of the picture's range in source time: the sound is filled with silence up to it; 0 = as it is. */
   val lengthMs: Long = 0,
   val fadeInMs: Long = 0,
@@ -38,6 +40,7 @@ data class SoundRecipe(
     if (denoise) s = SoundMath.denoise(s, rate)
     if (normalize) s = SoundMath.normalize(s)
     if (pitch != 0) s = SoundMath.shiftPitch(s, rate, pitch)
+    s = SoundStretch.stretch(s, rate, stretch)
     // Silence around the sound, so it is exactly as long as the picture.
     val before = (padStartMs * rate / 1000).toInt().coerceAtLeast(0)
     val after = ((lengthMs * rate / 1000).toInt() - before - s.size).coerceAtLeast(0)
