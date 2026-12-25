@@ -1,18 +1,34 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { LoadedMedia, LoopRange } from '../../../types';
 import { loadAutoLoopEnabled } from './autoLoopSetting';
 import type { EditorSettings } from '../useEditorSettings';
 
+/** The search for the GIF's loop: not started, running, done with or without a result. */
+export type LoopStatus = 'idle' | 'searching' | 'found' | 'none';
+
+export interface LoopSearch {
+  status: LoopStatus;
+  /** One run of the GIF, or null. */
+  loop: LoopRange | null;
+  /** The handles still stand where "Start und Ende erkennen" put them (for the "Auto" label). */
+  auto: boolean;
+  /** "1 Durchlauf": looks (again), from [fromMs] on, and sets the handles to what it finds. */
+  search: (fromMs?: number) => void;
+}
+
 /**
  * "Start und Ende erkennen": when a screen recording or a GIF opens and the crop
  * has been found, look for one clean loop of the GIF in it and preset the trim handles to it.
- * Skipped when switched off in Einstellungen or when the trim was already changed.
- * Returns the range it set (for the "Auto" label) while the trim still matches it.
+ * Skipped when switched off in Einstellungen or when the trim was already changed;
+ * "1 Durchlauf" in the timeline starts the same search by hand.
  */
-export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = false): LoopRange | null {
-  const [found, setFound] = useState<LoopRange | null>(null);
+export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = false): LoopSearch {
+  const [status, setStatus] = useState<LoopStatus>('idle');
+  const [loop, setLoop] = useState<LoopRange | null>(null);
+  const [byItself, setByItself] = useState(false);
   const started = useRef(false);
+  const run = useRef(0);
   // The trim the editor opened with; a change before the result arrives wins.
   const initial = useRef({ start: s.trimStartMs, end: s.trimEndMs });
   const trimRef = useRef({ start: s.trimStartMs, end: s.trimEndMs });
@@ -22,26 +38,33 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = fa
     trimRef.current = { start: s.trimStartMs, end: s.trimEndMs };
     latest.current = { crop: s.crop, setTrimRange: s.setTrimRange };
   });
+  useEffect(() => () => { run.current = -1; }, []);
   const { autoCropDone } = s;
+
+  const look = useCallback(async (fromMs: number, automatic: boolean) => {
+    const mine = ++run.current;
+    setStatus('searching');
+    const found = await WaStickerBridge.detectLoop(media.uri, latest.current.crop, fromMs).catch(() => null);
+    if (run.current !== mine) return;
+    setLoop(found);
+    // Nobody asked for the automatic search, so it stays quiet when it finds nothing.
+    setStatus(found ? 'found' : automatic ? 'idle' : 'none');
+    if (!found) return;
+    const t = trimRef.current;
+    if (automatic && (t.start !== initial.current.start || t.end !== initial.current.end)) return;
+    latest.current.setTrimRange(found.startMs, found.endMs);
+    setByItself(automatic);
+  }, [media.uri]);
 
   useEffect(() => {
     if (restored || (media.kind !== 'video' && media.kind !== 'gif') || !autoCropDone || started.current) return;
     started.current = true;
-    let active = true;
-    void (async () => {
-      if (!(await loadAutoLoopEnabled())) return;
-      const loop = await WaStickerBridge.detectLoop(media.uri, latest.current.crop).catch(() => null);
-      const t = trimRef.current;
-      const untouched = t.start === initial.current.start && t.end === initial.current.end;
-      if (!active || !loop || !untouched) return;
-      latest.current.setTrimRange(loop.startMs, loop.endMs);
-      setFound(loop);
-    })();
-    return () => {
-      active = false;
-    };
-  }, [media.kind, media.uri, autoCropDone, restored]);
+    void loadAutoLoopEnabled().then((on) => {
+      if (on && run.current === 0) void look(0, true);
+    });
+  }, [media.kind, autoCropDone, restored, look]);
 
-  const matches = found && s.trimStartMs === found.startMs && s.trimEndMs === found.endMs;
-  return matches ? found : null;
+  const search = useCallback((fromMs = 0) => { void look(fromMs, false); }, [look]);
+  const matches = loop !== null && s.trimStartMs === loop.startMs && s.trimEndMs === loop.endMs;
+  return { status, loop, auto: byItself && matches, search };
 }

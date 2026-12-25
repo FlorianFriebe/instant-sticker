@@ -19,7 +19,7 @@ import {
 } from './trimMath';
 import { FrameHead, TrimTimeBubble } from './TrimReadout';
 import { CutButtons } from './CutButtons';
-import { Grip, PlayheadZoom, RangeFrames, StepButton, ZoomedFrames } from './StripFrames';
+import { EdgeZoom, PlayheadZoom, RangeFrames, StepButton } from './StripFrames';
 import { useBackGestureGuard } from './useBackGestureGuard';
 
 export type TrimEdge = Edge;
@@ -46,7 +46,12 @@ interface TrimStripProps {
   /** Sound track in the lower part of the strip (#344). */
   lane?: { linked: boolean; node?: React.ReactNode };
   soundTrackProgress: SharedValue<number>;
+  /** A tap on a track (not a drag): its settings show under the timeline. */
+  onSelectTrack: (track: TimelineTrack) => void;
 }
+
+/** The two tracks of the timeline. */
+export type TimelineTrack = 'picture' | 'sound';
 
 const MOVE_SLOP = 6;
 const LONG_PRESS_MS = 350;
@@ -73,6 +78,7 @@ export function TrimStrip({
   onCut,
   lane,
   soundTrackProgress,
+  onSelectTrack,
 }: TrimStripProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
@@ -87,7 +93,7 @@ export function TrimStrip({
   const scrubbing = useRef(false);
   const dur = Math.max(1, durationMs);
   const canTrim = durationMs > MIN_CLIP_MS;
-  const drag = useRef<{ edge: Edge | null; x: number; ms: number; lastX: number; moved: boolean; fine: boolean }>({
+  const drag = useRef<{ edge: Edge | null; x: number; ms: number; lastX: number; moved: boolean; fine: boolean; onLane?: boolean }>({
     edge: null,
     x: 0,
     ms: 0,
@@ -150,6 +156,11 @@ export function TrimStrip({
       TrimLayout.handleGrabOuter
     ) : null;
     drag.current = { edge, x, ms: edge ? edgeMs(edge) : 0, lastX: x, moved: false, fine: false };
+    if (!edge && lane && e.nativeEvent.locationY > TrimLayout.trackHeight) {
+      // The sound track: a tap selects it, only a drag moves the playhead.
+      drag.current.onLane = true;
+      return;
+    }
     if (!edge) {
       // Anywhere else on the strip: drag the playhead; hold still to go frame by frame.
       scrubPlayhead(x);
@@ -191,6 +202,13 @@ export function TrimStrip({
   const move = (e: GestureResponderEvent) => {
     const d = drag.current;
     const x = e.nativeEvent.locationX;
+    if (d.onLane) {
+      if (Math.abs(x - d.x) <= MOVE_SLOP) return;
+      d.onLane = false;
+      d.moved = true;
+      scrubPlayhead(x);
+      return;
+    }
     if (!d.edge && scrubbing.current) {
       d.lastX = x;
       if (d.fine) {
@@ -226,6 +244,12 @@ export function TrimStrip({
     const d = drag.current;
     setHeld(null);
     snapped.current = false;
+    if (d.onLane) {
+      drag.current = { ...d, onLane: false };
+      if (commit) onSelectTrack('sound');
+      return;
+    }
+    if (commit && !d.edge && !d.moved && !d.fine) onSelectTrack('picture');
     const wasPlayhead = !d.edge && scrubbing.current;
     drag.current = { ...d, edge: null, fine: wasPlayhead ? false : d.fine };
     if (commit && scrubbing.current && dragMsRef.current !== null) {
@@ -251,27 +275,7 @@ export function TrimStrip({
 
   let content: React.ReactNode = null;
   if (width > 0 && fine) {
-    const contentW = width * zoom;
-    const center = width / 2;
-    const offset = center - (snapToFrame(shownMs(fine)) / dur) * contentW;
-    content = (
-      <>
-        <ZoomedFrames thumbnails={thumbnails} width={width} contentW={contentW} offset={offset} durationMs={dur} />
-        <View
-          pointerEvents="none"
-          style={[styles.dim, fine === 'start' ? { left: 0, width: center } : { left: center, right: 0 }]}
-        />
-        <View
-          pointerEvents="none"
-          style={[
-            styles.selection,
-            { borderColor: colors.accent },
-            fine === 'start' ? { left: center, right: 0 } : { left: 0, width: center },
-          ]}
-        />
-        <Grip held left={center - HANDLE / 2} ring />
-      </>
-    );
+    content = <EdgeZoom thumbnails={thumbnails} width={width} zoom={zoom} durationMs={dur} edge={fine} atMs={shownMs(fine)} />;
   } else if (width > 0 && playFine && dragMs !== null) {
     content = <PlayheadZoom thumbnails={thumbnails} width={width} contentW={width * zoom}
       durationMs={dur} startMs={startMs} endMs={endMs} atMs={dragMs} />;

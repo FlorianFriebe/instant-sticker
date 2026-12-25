@@ -85,7 +85,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   // A moving text ("Text → Effekt") makes even a photo an animated sticker.
   const exportAnimated = s.isAnimated || hasMovingText(s.memeTexts.texts);
   const isAnimated = s.isAnimated;
-  const autoLoop = useAutoLoop(s, original, restoredDraft !== null || soundEdit === true);
+  const loops = useAutoLoop(s, original, restoredDraft !== null || soundEdit === true);
   // The sticker's sound (#344): plays along with the preview, goes with the sticker when saved.
   const sound = useStickerSound({
     videoDurationMs: media.durationMs,
@@ -161,7 +161,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   const tools = styleInCard ? (
     <MyStylePanel state={s.myStyle} recentColors={s.recentColors} onRememberColor={s.rememberColor} />
   ) : (
-    <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} sound={sound} />
+    <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} sound={sound} loops={loops} />
   );
   const side = wide.frame === 'side';
   const canvas = (
@@ -171,7 +171,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       isAnimated={isAnimated}
       paused={ex.previewOpen}
       reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
-      autoLoop={autoLoop != null}
+      autoLoop={loops.auto}
       onRunMs={sound.followPicture}
     />
   );

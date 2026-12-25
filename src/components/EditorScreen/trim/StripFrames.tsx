@@ -8,7 +8,7 @@ import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Space, TrimLayout } from '../../../theme';
 import { HANDLE, styles } from './trimStripStyles';
-import { FRAME_MS, type Edge } from './trimMath';
+import { FRAME_MS, snapToFrame, type Edge } from './trimMath';
 
 interface StripThumbsProps {
   thumbnails: string[];
@@ -189,5 +189,33 @@ export function StepButton({ dir, onPress }: StepButtonProps) {
         <CaretRight size={18} color={colors.textPrimary} weight="bold" />
       )}
     </PressableScale>
+  );
+}
+
+interface EdgeZoomProps {
+  thumbnails: string[];
+  width: number;
+  zoom: number;
+  durationMs: number;
+  /** Handle being set frame by frame, always in the middle. */
+  edge: Edge;
+  atMs: number;
+}
+
+/** Zoomed strip while a handle is set frame by frame. */
+export function EdgeZoom({ thumbnails, width, zoom, durationMs, edge, atMs }: EdgeZoomProps) {
+  const { colors } = useTheme();
+  const contentW = width * zoom;
+  const center = width / 2;
+  const offset = center - (snapToFrame(atMs) / durationMs) * contentW;
+  const before = { left: 0, width: center };
+  const after = { left: center, right: 0 };
+  return (
+    <>
+      <ZoomedFrames thumbnails={thumbnails} width={width} contentW={contentW} offset={offset} durationMs={durationMs} />
+      <View pointerEvents="none" style={[styles.dim, edge === 'start' ? before : after]} />
+      <View pointerEvents="none" style={[styles.selection, { borderColor: colors.accent }, edge === 'start' ? after : before]} />
+      <Grip held left={center - HANDLE / 2} ring />
+    </>
   );
 }

@@ -2,7 +2,6 @@ import { describe, expect, it } from '@jest/globals';
 import { Control, EditorLayout, WideControl } from '../theme';
 import {
   GRID_STACK,
-  PLAYBACK_GRID_SPANS,
   tabletRowHeight,
   GRID_TABS,
   LAYER_CARD_STACK,
@@ -57,11 +56,10 @@ describe('toolBudget', () => {
     expect(panelHeight(stack)).toBe(EditorLayout.toolsHeight);
   });
 
-  it('fits the equal tablet cards and playback row', () => {
+  it('fits the equal tablet cards', () => {
     expect(tabletRowHeight(200)).toBe(WideControl.height);
     expect(tabletRowHeight(240)).toBe(54);
     expect(tabletRowHeight(400)).toBe(Control.tabletMaxRow);
-    expect(PLAYBACK_GRID_SPANS.reduce((total, span) => total + span, 0)).toBe(12);
   });
 
   it('puts the layer card on the grid too', () => {

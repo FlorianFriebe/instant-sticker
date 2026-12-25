@@ -33,9 +33,9 @@ Kette bleibt das Seitenverhältnis erhalten.
 Unter **Packs → Alle Sticker → Doppelte** kannst du identische Kopien aufräumen. Die älteste Kopie ist
 vorausgewählt. Tippe auf eine andere Kopie, um diese zu behalten. Die übrigen kommen in den Papierkorb.
 
-Unter **Trimmen → Frames** wählst du Bilder direkt in der Zeitleiste. Tippe auf ein Bild oder halte es für die Mehrfachauswahl gedrückt. Weitere Tipps ergänzen die Auswahl.
-Mit **½×**, **1×**, **2×** und **4×** änderst du ihre Dauer. Der Stern übernimmt das zuletzt ausgewählte
-Bild als Standbild. Ein Stern an der Kachel markiert das gewählte Standbild beim erneuten Bearbeiten.
+Unter **Trimmen → Zeitleiste** setzt du Anfang und Ende, siehst die Länge des Stickers und wählst die Richtung.
+**1 Durchlauf** kürzt ein GIF auf genau eine Wiederholung, **Naht prüfen** zeigt das letzte und erste Bild nebeneinander.
+**Standbild** macht aus dem Bild unter der weißen Linie einen stehenden Sticker. Den Ton wählst du unter **Trimmen → Ton**.
 
 Halte einen Sticker in der **Großansicht** gedrückt und ziehe ihn in eine andere App, die Bilder annimmt.
 Im geteilten Fenster geht das auch direkt im Pack-Raster. Übergeben wird die WebP-Datei des Stickers.

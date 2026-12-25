@@ -23,25 +23,37 @@ object LoopDetector {
   private const val FALLBACK_STEP_US = 100_000L
   private const val HEADER_BYTES = 64
 
-  /** Start and end (ms) of one run of the GIF inside the crop, or null when none repeats. */
-  fun detect(context: Context, uri: Uri, cx: Float, cy: Float, cw: Float, ch: Float): Pair<Long, Long>? {
+  /**
+   * Start and end (ms) of one run of the GIF inside the crop, or null when none repeats. A recording
+   * is searched from [fromMs] on.
+   */
+  fun detect(
+    context: Context,
+    uri: Uri,
+    cx: Float,
+    cy: Float,
+    cw: Float,
+    ch: Float,
+    fromMs: Long = 0
+  ): Pair<Long, Long>? {
     val crop = FrameGrid.Crop(cx, cy, cw, ch)
     if (isImageFile(context, uri)) return detectInFile(context, uri, crop)
 
-    val durationUs = durationMs(context, uri) * 1000L
+    val fromUs = fromMs.coerceAtLeast(0) * 1000L
+    val durationUs = durationMs(context, uri) * 1000L - fromUs
     if (durationUs < 1_000_000L) return null
     val lengthUs = min(durationUs, SCAN_LIMIT_US)
     val samples = try {
-      SequentialVideoFrames.grids(context, uri, STEP_US, (lengthUs / STEP_US).toInt(), crop)
+      SequentialVideoFrames.grids(context, uri, fromUs, STEP_US, (lengthUs / STEP_US).toInt(), crop)
     } catch (_: Exception) {
-      return toRange(LoopFinder.findRun(seekSamples(context, uri, lengthUs, crop)), FALLBACK_STEP_US)
+      return toRange(LoopFinder.findRun(seekSamples(context, uri, fromUs, lengthUs, crop)), fromUs, FALLBACK_STEP_US)
     }
-    return toRange(LoopFinder.findRun(samples), STEP_US)
+    return toRange(LoopFinder.findRun(samples), fromUs, STEP_US)
   }
 
-  private fun toRange(run: LoopFinder.Run?, stepUs: Long): Pair<Long, Long>? {
+  private fun toRange(run: LoopFinder.Run?, fromUs: Long, stepUs: Long): Pair<Long, Long>? {
     if (run == null) return null
-    val start = run.start * stepUs / 1000.0
+    val start = (fromUs + run.start * stepUs) / 1000.0
     return start.roundToLong() to (start + run.period * stepUs / 1000.0).roundToLong()
   }
 
@@ -61,10 +73,16 @@ object LoopDetector {
   }
 
   /** Fallback without an own decoder; an unreadable frame counts as "still the one before". */
-  private fun seekSamples(context: Context, uri: Uri, lengthUs: Long, crop: FrameGrid.Crop): List<IntArray> =
+  private fun seekSamples(
+    context: Context,
+    uri: Uri,
+    fromUs: Long,
+    lengthUs: Long,
+    crop: FrameGrid.Crop
+  ): List<IntArray> =
     withRetriever(context, uri) { retriever ->
       val out = ArrayList<IntArray>()
-      for (us in 0L until lengthUs step FALLBACK_STEP_US) {
+      for (us in fromUs until fromUs + lengthUs step FALLBACK_STEP_US) {
         val bmp = SmartCropDetector.frameAt(retriever, us / 1000L)
         if (bmp == null) {
           out.lastOrNull()?.let { out.add(it) }

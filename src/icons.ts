@@ -155,3 +155,4 @@ export { Stop } from 'phosphor-react-native/src/icons/Stop';
 export { Equalizer } from 'phosphor-react-native/src/icons/Equalizer';
 export { UserSound } from 'phosphor-react-native/src/icons/UserSound';
 export { Waveform } from 'phosphor-react-native/src/icons/Waveform';
+export { Repeat } from 'phosphor-react-native/src/icons/Repeat';

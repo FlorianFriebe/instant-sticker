@@ -4,6 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useAppActive } from '../app/useAppActive';
 import { Motion } from '../theme';
 import type { Playback } from '../types';
+import { playsOnce } from './EditorScreen/trim/playbackMath';
 import { soundPositionMs, type RunLeg } from './EditorScreen/sound/soundClock';
 
 interface LoopingVideoPreviewProps {
@@ -131,6 +132,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       scrubbing(true);
     };
     const hold = () => {
+      if (phase === 'backward') scrubbing(false);
       player.pause();
       phase = 'hold';
       onRunMs?.(null);
@@ -147,6 +149,9 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       else backward(at);
     };
 
+    /** The way back of "Hin & her" is done as well. */
+    const bothEnded = () => (playsOnce(playback) ? hold() : restart());
+
     const tick = () => {
       try {
         if (phase === 'backward') {
@@ -154,7 +159,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
           const next = backFrom - ((Date.now() - backStartedAt) / 1000) * speedMultiplier;
           if (next <= startSec) {
             if (reverse) runEnded(startSec);
-            else restart();
+            else bothEnded();
           } else {
             onProgressMs?.(next * 1000);
             report(next, 'backward');
@@ -178,7 +183,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       }
     };
     // Forwards is the sticker's own run, or (backwards + bounce) the way back.
-    const atForwardEnd = () => (reverse ? restart() : runEnded(Math.min(player.currentTime, endSec)));
+    const atForwardEnd = () => (reverse ? bothEnded() : runEnded(Math.min(player.currentTime, endSec)));
 
     if (reverse) restart();
 

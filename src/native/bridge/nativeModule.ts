@@ -76,7 +76,7 @@ export interface NativeWaStickerModuleType {
   findCropEdges(uri: string, kind: string, atMs: number): Promise<CropEdgeLines>;
   getCropLoupeFrame(uri: string, kind: string, atMs: number): Promise<string | null>;
   detectCropAtPoint(uri: string, kind: string, x: number, y: number, atMs: number): Promise<SmartCropResult | null>;
-  detectLoop(uri: string, crop: NormalizedCrop): Promise<LoopRange | null>;
+  detectLoop(uri: string, crop: NormalizedCrop, fromMs: number): Promise<LoopRange | null>;
   segmentSubject(uri: string, options: { accuracy: FrameCutoutOptions['accuracy']; crop: NormalizedCrop | null } | null): Promise<SubjectCutoutResult>;
   createBlankCutout(uri: string): Promise<SubjectCutoutResult>;
   layoutMemeText(options: NativeMemeText & { aspect: number; pixelWidth: number }): Promise<MemeTextLayout>;

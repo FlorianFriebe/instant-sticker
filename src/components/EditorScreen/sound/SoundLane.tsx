@@ -21,10 +21,12 @@ interface SoundWaveProps {
   /** Ms of the video that sound (bright bars); the rest is dimmed. */
   activeFromMs: number;
   activeToMs: number;
+  /** Speaker off: all bars grey. */
+  silent?: boolean;
 }
 
 /** Orange waveform bars; "Kein Ton" when there is none. */
-export function SoundWave({ info, shiftMs, videoDurationMs, width, height, activeFromMs, activeToMs }: SoundWaveProps) {
+export function SoundWave({ info, shiftMs, videoDurationMs, width, height, activeFromMs, activeToMs, silent = false }: SoundWaveProps) {
   const { colors } = useTheme();
   if (!info?.hasSound) {
     return (
@@ -38,7 +40,7 @@ export function SoundWave({ info, shiftMs, videoDurationMs, width, height, activ
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       {waveBars(info.peaks, info.durationMs, shiftMs, videoDurationMs, width).map((bar, i) => {
         const mid = bar.left / pxPerMs;
-        const on = mid >= activeFromMs && mid <= activeToMs;
+        const on = !silent && mid >= activeFromMs && mid <= activeToMs;
         const h = Math.max(2, bar.peak * (height - 8));
         return (
           <View key={i} style={[styles.bar, {
@@ -63,12 +65,15 @@ interface SoundLaneProps {
   height?: number;
   /** Sits in the flow instead of over the lower part of the strip (still image). */
   standalone?: boolean;
+  silent?: boolean;
+  /** A tap without sliding. */
+  onTap?: () => void;
 }
 
 const MOVE_SLOP = 4;
 
 /** Unlinked sound: own dark handles and sliding; sits over the lower part of the strip. */
-export function SoundLane({ info, placement, videoDurationMs, onSlide, onMoveEdge, slideFrom, height = TrimLayout.trackHeight, standalone = false }: SoundLaneProps) {
+export function SoundLane({ info, placement, videoDurationMs, onSlide, onMoveEdge, slideFrom, height = TrimLayout.trackHeight, standalone = false, silent, onTap }: SoundLaneProps) {
   const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const dur = Math.max(1, videoDurationMs);
@@ -106,12 +111,12 @@ export function SoundLane({ info, placement, videoDurationMs, onSlide, onMoveEdg
       onResponderTerminationRequest={() => false}
       onResponderGrant={grant}
       onResponderMove={move}
-      onResponderRelease={() => { if (drag.current.moved) haptic('snap'); }}
+      onResponderRelease={() => { if (drag.current.moved) haptic('snap'); else onTap?.(); }}
     >
       {width > 0 ? (
         <>
           <SoundWave info={info} shiftMs={placement.shiftMs} videoDurationMs={dur} width={width}
-            height={height} activeFromMs={placement.fromMs} activeToMs={placement.toMs} />
+            height={height} activeFromMs={placement.fromMs} activeToMs={placement.toMs} silent={silent} />
           <View pointerEvents="none" style={[styles.window, { left: startX, width: Math.max(0, endX - startX + handle), borderColor: colors.controlOn }]} />
           <View pointerEvents="none" style={[styles.handle, { left: startX, backgroundColor: colors.controlOn }]} />
           <View pointerEvents="none" style={[styles.handle, { left: endX, backgroundColor: colors.controlOn }]} />

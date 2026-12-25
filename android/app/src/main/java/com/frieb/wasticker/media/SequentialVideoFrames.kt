@@ -45,11 +45,18 @@ internal object SequentialVideoFrames {
     }.let { frames -> frames.map { it.first }.zip(FrameTiming.toMs(frames.map { it.second * stepUs })) }
 
   /**
-   * The colour grid ([FrameGrid]) of [crop] at [count] moments from the start, [stepUs] apart.
+   * The colour grid ([FrameGrid]) of [crop] at [count] moments from [startUs] on, [stepUs] apart.
    * Reads single pixels straight from the decoder's output, without building bitmaps.
    */
-  fun grids(context: Context, uri: Uri, stepUs: Long, count: Int, crop: FrameGrid.Crop): List<IntArray> =
-    decode(context, uri, 0L, stepUs, count, { _, _ -> }, {}) { image, rotation -> toGrid(image, crop, rotation) }
+  fun grids(
+    context: Context,
+    uri: Uri,
+    startUs: Long,
+    stepUs: Long,
+    count: Int,
+    crop: FrameGrid.Crop
+  ): List<IntArray> =
+    decode(context, uri, startUs, stepUs, count, { _, _ -> }, {}) { image, rotation -> toGrid(image, crop, rotation) }
       .flatMap { (grid, steps) -> List(steps) { grid } }
 
   /** Runs the decoder once; each kept frame goes through [convert], with the number of steps it covers. */

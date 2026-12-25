@@ -38,7 +38,7 @@ So startet jede Entscheidung vom letzten Stand der App und nicht von alten Entw�
 Flow-Optionen: `"q"` (URL-Parameter für die Mocks), `"vp"` (Viewport, Standard 390×795 dp = Floris Handy).
 
 URL-Parameter der Mocks: `empty=1`, `nogallery=1`, `inbox=1`, `magnet=0`, `onboarding=1`, `drive=1`,
-`update=1`, `slow=<ms>` (Speichern dauert so lange).
+`update=1`, `slow=<ms>` (Speichern dauert so lange), `loop=1` (Durchlauf gefunden).
 
 ## Stolpersteine
 

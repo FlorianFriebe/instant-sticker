@@ -392,7 +392,7 @@ object WebpStickerEngine {
 
     // "Rückwärts" turns the order round, "Hin und her" repeats it backwards; "Einmal" stops after one run.
     val inOrder = StickerGeometry.playbackFrames(merged, playback, reverse)
-    val played = if (mirrorTime && playback == StickerGeometry.PLAYBACK_BOUNCE) {
+    val played = if (mirrorTime && StickerGeometry.isBounce(playback)) {
       FrameTiming.stretchTo(inOrder, merged.sumOf { it.second } * 2)
     } else {
       inOrder

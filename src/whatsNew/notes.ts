@@ -1322,6 +1322,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 186,
     date: '2026-12-25',
     items: [
+      'Trimmen ist neu geordnet: zwei Tabs „Zeitleiste“ und „Ton“ mit größeren Knöpfen.',
+      '„1 Durchlauf“ zeigt alle Wiederholungen eines GIFs, „Naht prüfen“ den Übergang.',
+      '„Einpassen“ macht eigenen Ton genau so lang wie den Sticker.',
+    ],
+  },
+  {
+    id: 187,
+    date: '2026-12-25',
+    items: [
       'Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.',
       'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
     ],

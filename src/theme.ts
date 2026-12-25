@@ -127,6 +127,8 @@ export const TrimLayout = {
    * grid with two rows under it (= ToolGrid.threeRows + headHeight − one row; toolBudget test).
    */
   timelineHeight: 128,
+  /** "Zeitleiste" (#418): both tracks and the length line under them, two grid rows and their gap. */
+  tracksHeight: 78,
   /** Picture track and sound track, each this high (#344). */
   trackHeight: 36,
   trackGap: 2,
