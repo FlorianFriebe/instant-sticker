@@ -38,10 +38,33 @@ internal object SequentialVideoFrames {
     count: Int,
     maxDecodeDim: Int,
     onRead: (done: Int, total: Int) -> Unit
-  ): List<Pair<Bitmap, Int>> {
+  ): List<Pair<Bitmap, Int>> =
+    decode(context, uri, startMs * 1000L, stepMs * 1000L, count, onRead, Bitmap::recycle) { image, rotation ->
+      toBitmap(image, maxDecodeDim, rotation)
+    }.map { (bmp, steps) -> bmp to steps * stepMs }
+
+  /**
+   * The colour grid ([FrameGrid]) of [crop] at [count] moments from the start, [stepUs] apart.
+   * Reads single pixels straight from the decoder's output, without building bitmaps.
+   */
+  fun grids(context: Context, uri: Uri, stepUs: Long, count: Int, crop: FrameGrid.Crop): List<IntArray> =
+    decode(context, uri, 0L, stepUs, count, { _, _ -> }, {}) { image, rotation -> toGrid(image, crop, rotation) }
+      .flatMap { (grid, steps) -> List(steps) { grid } }
+
+  /** Runs the decoder once; each kept frame goes through [convert], with the number of steps it covers. */
+  private fun <T> decode(
+    context: Context,
+    uri: Uri,
+    startUs: Long,
+    stepUs: Long,
+    count: Int,
+    onRead: (done: Int, total: Int) -> Unit,
+    release: (T) -> Unit,
+    convert: (image: Image, rotation: Int) -> T
+  ): List<Pair<T, Int>> {
     val extractor = MediaExtractor()
     var codec: MediaCodec? = null
-    val kept = ArrayList<Bitmap>(count)
+    val kept = ArrayList<T>(count)
     var ok = false
     try {
       if (uri.scheme == "file" && uri.path != null) {
@@ -73,8 +96,7 @@ internal object SequentialVideoFrames {
       decoder.configure(format, null, null, 0)
       decoder.start()
 
-      val startUs = startMs * 1000L
-      val picker = VideoFramePicker(startUs, stepMs * 1000L, count)
+      val picker = VideoFramePicker(startUs, stepUs, count)
       extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
 
       val info = MediaCodec.BufferInfo()
@@ -105,12 +127,12 @@ internal object SequentialVideoFrames {
           val eos = (info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0
           if (info.size > 0 && picker.offer(info.presentationTimeUs)) {
             val image = decoder.getOutputImage(outIdx) ?: throw IllegalStateException("no image")
-            val bmp = try {
-              toBitmap(image, maxDecodeDim, rotation)
+            val frame = try {
+              convert(image, rotation)
             } finally {
               image.close()
             }
-            kept.add(bmp)
+            kept.add(frame)
             onRead(kept.size.coerceAtMost(count), count)
           }
           decoder.releaseOutputBuffer(outIdx, false)
@@ -123,9 +145,9 @@ internal object SequentialVideoFrames {
       val counts = picker.finish()
       if (counts.size != kept.size || kept.isEmpty()) throw IllegalStateException("no frames")
       ok = true
-      return kept.mapIndexed { i, bmp -> bmp to counts[i] * stepMs }
+      return kept.mapIndexed { i, frame -> frame to counts[i] }
     } finally {
-      if (!ok) kept.forEach { if (!it.isRecycled) it.recycle() }
+      if (!ok) kept.forEach(release)
       try {
         codec?.stop()
       } catch (_: Exception) {}
@@ -133,6 +155,21 @@ internal object SequentialVideoFrames {
         codec?.release()
       } catch (_: Exception) {}
       extractor.release()
+    }
+  }
+
+  private fun toGrid(image: Image, crop: FrameGrid.Crop, rotation: Int): IntArray {
+    val visible = image.cropRect
+    val planes = image.planes
+    val buffers = planes.map { it.buffer }
+    fun sample(plane: Int, x: Int, y: Int): Int {
+      val at = y * planes[plane].rowStride + x * planes[plane].pixelStride
+      return buffers[plane].get(at.coerceAtMost(buffers[plane].limit() - 1)).toInt() and 0xFF
+    }
+    return FrameGrid.cells(visible.width(), visible.height(), rotation, crop) { x, y ->
+      val px = visible.left + x
+      val py = visible.top + y
+      YuvToArgb.argb(sample(0, px, py), sample(1, px shr 1, py shr 1), sample(2, px shr 1, py shr 1))
     }
   }
 

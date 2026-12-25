@@ -1285,4 +1285,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sticker-Stapel fächern auf, Ton-Schloss und WhatsApp-Schritte reagieren weich.',
     ],
   },
+  {
+    id: 182,
+    date: '2026-12-25',
+    items: [
+      'Trimmen findet genau einen Durchlauf eines GIFs viel zuverlässiger.',
+      'Das klappt jetzt auch bei GIF-Dateien mit mehreren Durchläufen.',
+    ],
+  },
 ];

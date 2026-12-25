@@ -5,8 +5,8 @@ import { loadAutoLoopEnabled } from './autoLoopSetting';
 import type { EditorSettings } from '../useEditorSettings';
 
 /**
- * "Start und Ende erkennen": when a screen recording opens and the crop has been
- * found, look for one clean loop of the GIF in it and preset the trim handles to it.
+ * "Start und Ende erkennen": when a screen recording or a GIF opens and the crop
+ * has been found, look for one clean loop of the GIF in it and preset the trim handles to it.
  * Skipped when switched off in Einstellungen or when the trim was already changed.
  * Returns the range it set (for the "Auto" label) while the trim still matches it.
  */
@@ -25,7 +25,7 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = fa
   const { autoCropDone } = s;
 
   useEffect(() => {
-    if (restored || media.kind !== 'video' || !autoCropDone || started.current) return;
+    if (restored || (media.kind !== 'video' && media.kind !== 'gif') || !autoCropDone || started.current) return;
     started.current = true;
     let active = true;
     void (async () => {
