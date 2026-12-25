@@ -51,6 +51,8 @@ interface ScrubRulerProps {
    * with the value on its right, without caption, stop names or accessory.
    */
   compact?: boolean;
+  /** Compact only: name and value stand inside the grey field, which takes the whole row. */
+  fieldLabel?: string;
   /** Track dimensions for constrained editor overlays. */
   compactHeight?: number;
   compactValueWidth?: number;
@@ -103,6 +105,7 @@ export function ScrubRuler({
   accessory,
   accessibilityLabel,
   compact = false,
+  fieldLabel,
   compactHeight,
   compactValueWidth = COMPACT_VALUE_WIDTH,
   compactRadius = Radii.control,
@@ -343,7 +346,8 @@ export function ScrubRuler({
 
   if (compact) {
     return (
-      <View style={styles.compactRow}>
+      <View style={fieldLabel ? [styles.field, { height: ch, borderRadius: compactRadius, backgroundColor: colors.control }] : styles.compactRow}>
+        {fieldLabel ? <Text numberOfLines={1} style={[styles.fieldLabel, { color: colors.textPrimary }]}>{fieldLabel}</Text> : null}
         {ruler}
         {valueView ? (
           <View style={[styles.compactValueView, { height: ch }]} accessible accessibilityLabel={format(value)}>
@@ -387,6 +391,8 @@ const styles = StyleSheet.create({
   tick: { position: 'absolute', width: TICK_WIDTH, borderRadius: 1 },
   tickBottom: { bottom: LABEL_HEIGHT },
   compactRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: Space.sm },
+  field: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, paddingHorizontal: Space.md },
+  fieldLabel: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
   track: { flex: 1, height: Control.height, borderRadius: Radii.control, overflow: 'hidden' },
   needleCompact: { top: COMPACT_NEEDLE_INSET, height: Control.height - 2 * COMPACT_NEEDLE_INSET },
   compactValueView: { width: COMPACT_VALUE_WIDTH, height: Control.height, alignItems: 'center', justifyContent: 'center' },

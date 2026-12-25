@@ -65,6 +65,8 @@ internal object SoundCalls {
       normalize = options.optBool("normalize", true),
       denoise = options.optBool("denoise", false),
       pitch = options.optFloat("pitch", 0f).toInt(),
+      clear = options.optBool("clear", false),
+      effect = options.optString("effect"),
     )
 
   /** Copies a picked audio file into the cache (the picker's permission ends later); its file uri. */

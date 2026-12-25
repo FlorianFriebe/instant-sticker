@@ -371,7 +371,13 @@ export interface StickerSoundOptions {
   denoise?: boolean;
   /** "Stimme": semitones, -12..12. */
   pitch?: number;
+  /** "Stimme klar". */
+  clear?: boolean;
+  effect?: VoiceEffect;
 }
+
+/** Voice effects besides pitch; the names SoundEffects.kt knows. */
+export type VoiceEffect = 'echo' | 'phone' | 'robot';
 
 /** A built sticker sound in the app cache (Ogg Opus, or m4a before Android 10). */
 export interface BuiltStickerSound {
@@ -432,7 +438,7 @@ export interface EditorSoundDraft {
   /** Speaker off in the timeline: the settings stay, the sticker is saved without a sound. */
   silenced?: boolean;
   volume: number;
-  extras: { fadeInMs: number; fadeOutMs: number; normalize: boolean; denoise: boolean; pitch: number };
+  extras: { fadeInMs: number; fadeOutMs: number; normalize: boolean; denoise: boolean; pitch: number; clear?: boolean; effect?: VoiceEffect };
 }
 
 /** A single temporary session. Preview sheets and undo history are transient. */

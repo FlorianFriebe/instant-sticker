@@ -14,6 +14,12 @@ const MIN_RECORD_MS = 500;
 const MAX_RECORD_MS = 60_000;
 const LEVELS = 14;
 
+/** Level 0..1 at a time since the start. */
+export interface LevelSample {
+  ms: number;
+  level: number;
+}
+
 export interface RecorderEvents {
   /** A kept recording (its file uri). */
   onRecorded: (uri: string) => void;
@@ -25,6 +31,8 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
   const [phase, setPhase] = useState<RecordPhase>('idle');
   const [elapsedMs, setElapsedMs] = useState(0);
   const [levels, setLevels] = useState<number[]>(() => Array(LEVELS).fill(0));
+  /** Every level of the running recording. */
+  const [samples, setSamples] = useState<LevelSample[]>([]);
   const phaseRef = useRef<RecordPhase>('idle');
   const allowed = useRef(false);
   const elapsedRef = useRef(0);
@@ -71,6 +79,7 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
         elapsedRef.current = ms;
         setElapsedMs(ms);
         setLevels((l) => [...l.slice(1), level]);
+        setSamples((all) => [...all, { ms, level }]);
         if (ms >= MAX_RECORD_MS && phaseRef.current !== 'idle') void finish();
       }).catch(() => {});
     }, POLL_MS);
@@ -83,6 +92,7 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
     phase,
     elapsedMs,
     levels,
+    samples,
     /** Finger down on the mic. */
     async press() {
       if (!allowed.current) {
@@ -100,6 +110,7 @@ export function useRecorder({ onRecorded, onHint }: RecorderEvents) {
         elapsedRef.current = 0;
         setElapsedMs(0);
         setLevels(Array(LEVELS).fill(0));
+        setSamples([]);
         haptic('dragStart');
         set('holding');
       } catch {

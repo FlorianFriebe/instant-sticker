@@ -1,30 +1,139 @@
-/** "Trimmen → Ton": where the sound comes from, its volume and its finer settings, without the tracks. */
+/**
+ * "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in
+ * every state. "Eigener Ton" without a sound shows two big areas (file, record); while the mic is held
+ * they turn into the recording's track.
+ */
+import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Control } from '../../../theme';
-import { ScrubRuler, ToolRow } from '../../ui';
-import { VOLUME_RULER } from '../editorOptions';
-import { SoundExtrasRows } from './SoundExtras';
-import { SoundRow } from './SoundRow';
+import { ArrowCounterClockwise, FileAudio, FilmStrip, Microphone, SpeakerSlash, Trash } from '../../../icons';
+import { PressableScale } from '../../../motion';
+import { useTheme } from '../../../ThemeContext';
+import { Control, Fonts, FontSize, Radii, SoundLayout, Space } from '../../../theme';
+import { EditorButton } from '../../ui';
+import { useControl } from '../../ui/controlSize';
+import { Text } from '../../ui/Text';
+import { HoldMic } from './HoldMic';
+import { OwnSoundPlayer } from './OwnSoundPlayer';
+import { columnWidth, micRect, surfaceHeight, type MicPlace } from './ownSoundLayout';
+import { RecordSurface } from './RecordSurface';
+import { TileFace } from './TileFace';
+import { useHoldToRecord } from './useHoldToRecord';
 import type { StickerSound } from './useStickerSound';
+import { VoiceRows } from './VoiceRows';
 
-export function SoundTab({ sound }: { sound: StickerSound }) {
-  const on = sound.source !== 'off';
+interface SoundTabProps {
+  sound: StickerSound;
+  /** Length of the trimmed range: the recording's track is this long. */
+  stickerMs: number;
+  /** "Eigener Ton" was tapped and there is none yet. */
+  adding: boolean;
+  onAdding: (adding: boolean) => void;
+}
+
+const ICON = 15;
+const HINT_MS = 3000;
+const UNDO_MS = 4000;
+
+export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) {
+  const { colors } = useTheme();
+  const c = useControl();
+  const [width, setWidth] = useState(0);
+  const [hint, setHint] = useState<string | null>(null);
+  const [undo, setUndo] = useState(false);
+  const hold = useHoldToRecord({
+    onRecorded: (uri) => {
+      setUndo(false);
+      onAdding(false);
+      void sound.choose('recording', uri);
+    },
+    onHint: setHint,
+  });
+  useEffect(() => {
+    if (!hint) return;
+    const t = setTimeout(() => setHint(null), HINT_MS);
+    return () => clearTimeout(t);
+  }, [hint]);
+  useEffect(() => {
+    if (!undo) return;
+    const t = setTimeout(() => setUndo(false), UNDO_MS);
+    return () => clearTimeout(t);
+  }, [undo]);
+
+  const own = sound.source === 'file' || sound.source === 'recording';
+  const recording = hold.rec.phase !== 'idle';
+  const picking = adding && !own;
+  const place: MicPlace | null = recording ? 'recording' : own ? 'ready' : picking ? 'tiles' : null;
+  const grid = { width, row: c.height, gap: Control.gap, rowGap: c.rowGap };
+  const mic = place ? micRect(place, grid) : null;
+
+  const pickFile = async () => {
+    const result = await sound.choose('file');
+    if (result === 'ok') onAdding(false);
+    if (result === 'silent') setHint('In dieser Datei ist kein Ton');
+  };
+  const choose = (source: 'original' | 'off') => {
+    onAdding(false);
+    void sound.choose(source);
+  };
+  const chooseOwn = () => {
+    if (sound.canRestoreOwn) sound.restoreOwn();
+    else onAdding(true);
+  };
+
   return (
-    <View style={styles.stack}>
-      <View style={styles.row}><SoundRow sound={sound} animated /></View>
-      <View style={[styles.stack, !on && styles.off]} pointerEvents={on ? 'auto' : 'none'}>
-        <ToolRow label="Lautst.">
-          <ScrubRuler compact {...VOLUME_RULER} value={sound.volume} resetValue={VOLUME_RULER.reset}
-            onChange={sound.setVolume} format={(v) => `${Math.round(v)} %`} accessibilityLabel="Lautstärke" />
-        </ToolRow>
-        <SoundExtrasRows sound={sound} />
+    <View style={{ height: c.height + c.rowGap + surfaceHeight(grid), gap: c.rowGap }} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={[styles.row, recording && styles.off]} pointerEvents={recording ? 'none' : 'auto'}>
+        <EditorButton style={styles.cell} label="Original" accessibilityLabel="Ton aus dem Video"
+          selected={sound.source === 'original' && !picking} disabled={!sound.hasOwnSound}
+          icon={(color) => <FilmStrip size={ICON} color={color} weight="bold" />} onPress={() => choose('original')} />
+        {own && !recording ? <OwnSoundPlayer sound={sound} /> : (
+          <EditorButton style={styles.cell} label="Eigener Ton" selected={picking || recording}
+            icon={(color) => <Microphone size={ICON} color={color} weight="bold" />} onPress={chooseOwn} />
+        )}
+        {own && !recording ? (
+          <View style={styles.pair}>
+            <View style={styles.half} />
+            <EditorButton style={styles.half} accessibilityLabel="Eigenen Ton löschen"
+              icon={() => <Trash size={ICON} color={colors.danger} weight="bold" />}
+              onPress={() => { sound.removeOwn(); setUndo(true); onAdding(true); }} />
+          </View>
+        ) : undo ? (
+          <EditorButton style={styles.cell} label="Rückgängig" accessibilityLabel="Löschen rückgängig machen"
+            icon={(color) => <ArrowCounterClockwise size={ICON} color={color} weight="bold" />}
+            onPress={() => { setUndo(false); onAdding(false); sound.restoreOwn(); }} />
+        ) : (
+          <EditorButton style={styles.cell} label="Kein Ton" selected={sound.source === 'off' && !picking}
+            icon={(color) => <SpeakerSlash size={ICON} color={color} weight="bold" />} onPress={() => choose('off')} />
+        )}
       </View>
+      {recording ? <RecordSurface hold={hold} stickerMs={stickerMs} micWidth={mic?.width ?? 0} />
+        : picking ? (
+          <PressableScale accessibilityRole="button" accessibilityLabel="Ton aus einer Datei" onPress={() => void pickFile()}
+            style={{ width: Math.max(0, (width - Control.gap) / 2), height: surfaceHeight(grid) }}>
+            <TileFace title="Datei wählen" hint="Musik, Sound, Video" color={colors.card}
+              icon={<FileAudio size={SoundLayout.tileIcon / 2} color={colors.textPrimary} weight="bold" />} />
+          </PressableScale>
+        ) : <VoiceRows sound={sound} />}
+      {place && mic ? <HoldMic hold={hold} place={place} rect={mic} /> : null}
+      {hint ? (
+        <View pointerEvents="none" style={styles.hintWrap}>
+          <View accessibilityLiveRegion="polite" style={[styles.hint, { backgroundColor: colors.inverse, maxWidth: columnWidth(grid) * 3 }]}>
+            <Text numberOfLines={3} style={[styles.hintText, { color: colors.inverseText }]}>{hint}</Text>
+          </View>
+        </View>
+      ) : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: Control.rowGap },
   row: { flexDirection: 'row', alignItems: 'center', gap: Control.gap },
+  cell: { flexBasis: 0 },
+  /** As wide as a cell, whose padding counts too. */
+  pair: { flexGrow: 1, flexShrink: 1, flexBasis: 2 * Space.xs, flexDirection: 'row', gap: Control.gap },
+  half: { flex: 1 },
   off: { opacity: 0.4 },
+  hintWrap: { ...StyleSheet.absoluteFill, alignItems: 'center', justifyContent: 'center' },
+  hint: { borderRadius: Radii.control, paddingHorizontal: Space.md, paddingVertical: Space.sm },
+  hintText: { textAlign: 'center', fontFamily: Fonts.semibold, fontSize: FontSize.sm },
 });

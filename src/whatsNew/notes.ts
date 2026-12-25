@@ -1348,6 +1348,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 189,
     date: '2026-12-25',
     items: [
+      'Der Tab „Ton“ ist neu: große Flächen für Datei und Aufnahme, klare Knöpfe.',
+      'Beim Aufnehmen füllt sich die Tonspur in der Zeit, die dein Sticker dauert.',
+      'Neue Klänge: „Stimme klar“, „Echo“, „Telefon“ und „Roboter“.',
+    ],
+  },
+  {
+    id: 190,
+    date: '2026-12-25',
+    items: [
       '„Zum Pack“ ohne Ruckler: Der neue Sticker fliegt direkt auf seinen Platz.',
       'Nach dem Bearbeiten steht die Galerie wieder dort, wo du warst.',
     ],

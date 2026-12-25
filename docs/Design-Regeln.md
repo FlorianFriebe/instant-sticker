@@ -179,6 +179,12 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
   darunter die Richtung und „Endlos“. Die untere Reihe wechselt mit dem, was gewählt ist (Ton-Spur angetippt,
   Durchläufe, Tempo); die Spalten bleiben gleich.
 - Der Lautsprecher links der Spuren schaltet den Ton des fertigen Stickers aus, die Einstellungen bleiben erhalten.
+- „Trimmen → Ton“ steht in jedem Zustand auf drei gleich breiten Spalten: „Original“, „Eigener Ton“, „Kein Ton“, dann
+  Lautstärke über die volle Breite (`ScrubRuler` mit `fieldLabel`), drei Klang-Schalter und sechs halbe Spalten für die
+  Stimme. Ohne eigenen Ton stehen dort zwei große Flächen: links Datei, rechts Aufnehmen.
+- Beim Aufnehmen ist die Tonspur immer gleich breit und füllt sich in der Länge des Stickers. Eine längere Aufnahme
+  bleibt erlaubt, ein Strich zeigt dann das Ende des Stickers. Das Mikrofon ist eine einzige Fläche, die nie
+  ausgetauscht wird (`HoldMic`), sonst bricht die Aufnahme unter dem Finger ab.
 - Unter „Freistellen → Rand“ füllt die Karte zur Motiverkennung die vier Bedienreihen, solange noch
   kein Motiv gewählt ist. Die Schere beim Foto sitzt nach der Auswahl neben der Konturdicke.
 

@@ -32,18 +32,30 @@ data class SoundRecipe(
   val denoise: Boolean = false,
   /** "Stimme": semitones up or down. */
   val pitch: Int = 0,
+  /** "Stimme klar". */
+  val clear: Boolean = false,
+  /** "Echo", "Telefon" or "Roboter" ([SoundEffects]); null = none. */
+  val effect: String? = null,
 ) {
   /** The finished sound, at most [StickerSoundRules.MAX_DURATION_MS] long. */
   fun apply(source: FloatArray): FloatArray {
     val rate = SoundMath.RATE
     var s = SoundMath.cut(source, rate, startMs, endMs)
     if (denoise) s = SoundMath.denoise(s, rate)
+    if (clear) s = SoundEffects.clearVoice(s, rate)
     if (normalize) s = SoundMath.normalize(s)
     if (pitch != 0) s = SoundMath.shiftPitch(s, rate, pitch)
     s = SoundStretch.stretch(s, rate, stretch)
     // Silence around the sound, so it is exactly as long as the picture.
     val before = (padStartMs * rate / 1000).toInt().coerceAtLeast(0)
-    val after = ((lengthMs * rate / 1000).toInt() - before - s.size).coerceAtLeast(0)
+    var after = ((lengthMs * rate / 1000).toInt() - before - s.size).coerceAtLeast(0)
+    if (effect == SoundEffects.ECHO && after > 0) {
+      // The last word may ring on where nothing else sounds.
+      val tail = minOf(after, (SoundEffects.ECHO_TAIL_MS * rate / 1000).toInt())
+      s = s.copyOf(s.size + tail)
+      after -= tail
+    }
+    s = SoundEffects.apply(s, rate, effect)
     if (before > 0 || after > 0) s = FloatArray(before) + s + FloatArray(after)
     s = SoundMath.changeTempo(s, speed)
     if (reverse) s = SoundMath.direction(s, "reverse")
