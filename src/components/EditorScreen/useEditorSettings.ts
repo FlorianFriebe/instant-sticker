@@ -382,7 +382,8 @@ export function useEditorSettings(
    * outline ("Freistellen → Kontur") travels as border width and colour.
    */
   const frameCut = isAnimated && art.frameCutout;
-  const outline = cutout.active
+  const photoCut = cutout.active && !cutout.empty;
+  const outline = photoCut
     ? { px: cutout.outlinePx, color: cutout.outlineColor }
     : frameCut
       ? { px: art.frameOutlinePx, color: art.frameOutlineColor }
@@ -398,13 +399,13 @@ export function useEditorSettings(
     borderWidthPx: outline ? outline.px : borderWidthPx,
     borderColor: outline ? outline.color : borderColor,
     texts: memeTexts.texts,
-    cutoutUri: cutout.activeUri,
+    cutoutUri: photoCut ? cutout.activeUri : null,
     cutoutFrames: frameCut,
     frameCutoutOptions: art.frameCutoutOptions,
     subjectOutline: outline != null && outline.px > 0,
     cutoutBackground: frameCut
       ? art.frameBackground
-      : cutout.active && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
+      : photoCut && cutout.backdropInSticker && cutout.backdropTint && cutout.backdropOpacity > 0
         ? hexWithAlpha(cutout.backdropTint, cutout.backdropOpacity)
         : null,
     cutoutClip: frameCut || cutout.clipAtEdge,

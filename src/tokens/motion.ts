@@ -152,7 +152,7 @@ export const Motion = {
    * "Punkte" (the removed background goes in shrinking dots, 1300 ms, `CutoutDots.kt`): the cut-out appears
    * under the dots, the subject lifts when they are past it, its outline comes last.
    */
-  cutoutDots: { underMs: 80, liftMs: 715, outlineMs: 936 },
+  cutoutDots: { underMs: 80, liftMs: 715, outlineMs: 936, doneMs: 1500 },
   /** One picture crosses over into the next one (cut-out after a change). */
   swapMs: 300,
   /** A3: Sticker stack fan angle (deg), target pack hover scale, and drop settle (ms). */

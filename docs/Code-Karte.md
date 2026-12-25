@@ -116,14 +116,16 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/CropCanvas/`
 
 - `BorderPreview.tsx` – Live outline drawn outside a rectangular picture, matching the native frame geometry.
-- `BrushLayer.tsx` – Full-canvas brush for "Behalten"/"Entfernen" and the "Kreis" ring; strokes are sent normalized to the image.
+- `BrushLayer.tsx` – Touch layer of the "Freistellen" pen: one finger paints or draws a ring, two fingers zoom.
 - `CanvasLoupe.tsx` – Shared circular loupe frame for sampling colours and magnifying the crop.
 - `CropEdgeGuides.tsx` – Draws the nearby image-edge guides during a free-crop drag.
 - `CropFramePreview.tsx` – Live preview of the sticker frame: corners, border and thirds grid.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
 - `CropLoupe.tsx` – Shows the picture and its actual crop line at three times the current canvas scale.
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
-- `CutoutSubjectLayer.tsx` – Renders the editor picture, cutout subject layer, peek crossfade, and subject-lift animation.
+- `CutoutLoupe.tsx` – The lens while painting in "Freistellen": the spot under the finger, enlarged, with the pen's size.
+- `CutoutStage.tsx` – Drawings over the photo in "Freistellen": glowing outlines of the found subjects, strokes that cut live under the finger, and "Punkte".
+- `CutoutSubjectLayer.tsx` – The editor picture and, on top of the dimmed photo, the cut-out subject with its outline.
 - `DraggableText.tsx` – Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke.
 - `HorizonLayer.tsx` – Interactive image-space horizon line, with endpoint and whole-line dragging.
 - `LineDrawing.tsx` – Fills its (turned, mirrored) box; the drawing is a bit bigger than the box so the round ends never get cut when the box was squeezed.
@@ -131,6 +133,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PaintLayer.tsx` – "Text → Stift" on the canvas: turns touches into new strokes (the lines themselves are layers, #307).
 - `PipetteLayer.tsx` – Covers the canvas while the pipette is on.
 - `SubjectOutline.tsx` – Preview of the sticker outline: the cut-out tinted in the outline colour and stamped around a circle, like WebpStickerEngine does on the 512 canvas.
+- `SwapImage.tsx` – A picture that changes without a flash: the old one stays until the new one is loaded, then they cross over.
 - `TextContent.tsx` – The drawn text, sticker, picture or line of one layer at its box (no touch handling).
 - `TextMotion.tsx` – Plays "Text → Effekt" on the drawn text in the editor, like the sticker will.
 - `ZoomHud.tsx` – Floating top-left badge with the crop size in pixels.
@@ -139,6 +142,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `cropMagnetMath.ts` – Aligns the dragged free-crop edges with nearby image edges in screen coordinates.
 - `cropMath.ts` – Pure crop geometry: crop box, drag modes, aspect lock, view zoom and pan limits.
 - `index.tsx` – Editor canvas: the media with crop frame, handles, texts, pen and cut-out preview, plus its gestures.
+- `liveStroke.ts` – The pen stroke under the finger, outside React state so only its drawing follows the finger, not the whole canvas.
 - `loupeMath.ts` – Places a crop loupe away from the finger and inside the visible canvas.
 - `memeTextMath.ts` – Pure math of meme text boxes (size limits, drag, pinch, rotate), matching MemeTextStyle.kt.
 - `snapMath.ts` – Snapping of a moved text or sticker: its edges or middle catch on the middle and the edges of the picture and on the other elements.
@@ -147,8 +151,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useBoxGlide.ts` – Lets the picture glide from its old box to the new one (tool sheet folds or opens) instead of jumping.
 - `useCropGestures.ts` – Layout, viewport zoom/pan and touch handling of the crop canvas.
 - `useCropLoupeGesture.ts` – Shows the crop loupe on the second touch of a handle double tap.
+- `useCutoutArrival.ts` – Shared values of the cut-out layer: arrival (fade or "Punkte" with lift), "Vorher" crossfade, reduced motion.
 - `useLayerGesture.ts` – Continuous layer manipulation on the UI thread; editor state is committed on release.
 - `useLoupeFrame.ts` – Takes one animated source frame per loupe drag without touching the editor's still caches.
+- `useSubjectLiftGate.ts` – Tracks cutout URIs across tab switches so Subject Lift only fires once when a genuinely new cutout result arrives while not peeking (never on restored drafts…
 - `useTapTracker.ts` – Tells a short tap from a drag: `start` on touch down, `move` on every move, `end` returns where the tap began (container coordinates) or null.
 - `useTextAnimClock.ts` – Loop position (0..1) for the effect preview of the texts.
 - `useViewGlide.ts` – Glides the crop canvas view: to the crop outside the crop tab (it fills `FIT_FILL`), close to the crop for "Zoom" (#301; again when the canvas changes size, …
@@ -227,16 +233,23 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/cutout/`
 
-- `CutoutPrompt.tsx` – Explains how to unlock the edge controls and starts automatic subject selection.
-- `CutoutTools.tsx` – "Freistellen" for photos: two sub-tabs.
+- `CutButton.tsx` – The big orange button of "Freistellen": one tap cuts out what was found.
+- `CutoutPrompt.tsx` – Explains how to unlock the edge controls and cuts the subject out.
+- `CutoutTabs.tsx` – Frame of "Freistellen" for photos and clips: sub-tabs "Motiv" and "Rand", on tablets two cards side by side.
+- `CutoutTools.tsx` – "Freistellen" for photos: "Motiv" cuts out and changes what stays, "Rand" sets outline, smoothness, background and the scissor.
 - `EdgeTools.tsx` – "Freistellen → Rand": outline around the subject, how smooth the cut edge is, the colour behind the subject (first square = transparent) and the scissor: the…
 - `FrameCutoutPreviewPage.tsx` – Plays the rendered video cut-out in a preview page without opening the save flow.
-- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs, built like the photo tab: "Auswahl" switches automatic subject detection on (with "Vorher" to peek), "Rand" sets outline, …
+- `FrameCutoutTools.tsx` – "Freistellen" for videos and GIFs, built like the photo tab: "Motiv" cuts the subject out with one button (afterwards: bring the background back, "Vorher" to…
 - `PeekButton.tsx` – Lies in the sheet, never on the picture.
-- `SelectionTools.tsx` – "Freistellen → Auswahl": find the subject automatically and/or pick it with the pen, both at any time.
-- `cutoutMath.ts` – Pure helpers for "Freistellen" (no React).
-- `useCutout.ts` – "Freistellen": runs ML Kit subject segmentation once per media (or starts from an empty cut-out for "Selbst"), brush corrections, the outline around the subj…
+- `SubjectTools.tsx` – "Freistellen → Motiv": first one big button (or painting yourself), afterwards the found subjects to switch on and off, and the pen with "Behalten" and "Entf…
+- `cutoutMath.ts` – Pure helpers for "Freistellen" (no React): which subject was tapped, what is kept, which strokes are new.
+- `cutoutQueue.ts` – Orders the making of cut-out pictures: one at a time, only the newest wish counts, first a small quick one for the screen and, once the user pauses, the full…
+- `useCutout.ts` – "Freistellen" for photos: the subjects found by the phone, which of them stay, the pen strokes on top, the edge settings, and the finished picture.
+- `useCutoutEdge.ts` – "Freistellen → Rand": outline, smoothness and what lies behind the subject.
+- `useCutoutPicture.ts` – `job` null = nothing is cut out.
+- `useFinishCutout.ts` – "Fertig" in the editor: waits until the cut-out picture has every change in full size, then goes on.
 - `useFrameCutoutPreview.ts` – "Freistellen" on a video or GIF, already in the editor: cuts out the middle frame of the trimmed clip (ML Kit, on device), so the removed background shows on…
+- `useSubjectSearch.ts` – Finds the subjects of the photo once, quietly in the background, so cutting out is instant.
 
 ### `src/components/EditorScreen/look/`
 
@@ -656,6 +669,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BridgeArgs.kt` – Reading the option maps JS sends to WaStickerModule and converting plain maps back.
 - `CameraCapture.kt` – "Foto aufnehmen": opens the phone's camera app, which writes the photo into our cache (shared through the FileProvider), then resolves it inspected like any …
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
+- `CutoutCalls.kt` – Work behind the "Freistellen" bridge methods: finding subjects and building the cut-out from the strokes.
+- `CutoutViewManagers.kt` – React Native ViewManagers of the native drawings in "Freistellen": glow, live strokes, dots and outline.
 - `DotWaveViewManager.kt` – React Native ViewManager of the dot matrix behind the sticker while it is being made.
 - `DriveSyncModule.kt` – "Mit Google Drive abgleichen" in the settings: connect (Google's consent dialog), switch off, status and one sync run.
 - `EditorDraftStore.kt` – Stores one recoverable editor session and the media it needs in private app storage.
@@ -706,7 +721,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ColorSampler.kt` – Editor pipette: the colour of a photo at a point, averaged over a few pixels so a single noisy pixel does not decide.
 - `CropEdgeDetector.kt` – Finds strong horizontal and vertical luminance transitions across most of an image.
+- `CutoutEdge.kt` – Last step of every cut-out: a smooth edge without the old background's colour.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
+- `CutoutRefiner.kt` – Builds a cut-out from the chosen subjects and the pen strokes ("Freistellen" on photos).
+- `CutoutSource.kt` – Reads the photo behind a cut-out and holds the small file helpers all cut-out steps share.
+- `EdgeColors.kt` – A half-transparent edge pixel of a photo mixes subject and background.
 - `EdgeRefine.kt` – Finds the end of thin, flat borders around a coarse crop in source pixels.
 - `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.
 - `FrameGrid.kt` – Shrinks the crop of one frame to a small grid of average colours, the fingerprint [LoopFinder] compares.
@@ -715,6 +734,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryThumbnails.kt` – Small gallery tiles from Android's own thumbnails (MediaStore keeps them ready), saved once as JPEG in the cache, so the grid never decodes full camera photos.
 - `LoopDetector.kt` – "Start und Ende erkennen": reads every frame of a screen recording (or of a GIF file) in the GIF's area and finds one clean run of the loop (see [LoopFinder]…
 - `LoopFinder.kt` – Finds one clean run of a looping GIF ("Start und Ende erkennen"): in a screen recording read frame by frame ([findRun]) or in a GIF file that holds several r…
+- `MaskCleanup.kt` – Works on blocks of a few pixels (at most [GRID] per side), so it stays quick on full-size photos.
 - `MediaFrames.kt` – Reads source media into bitmaps: photos (EXIF-rotated), GIF / animated WebP / video frames, trim thumbnails.
 - `MediaInspector.kt` – What a picked or shared file is: static image, GIF, animated WebP or video, with size and duration.
 - `NewStickerSources.kt` – Sources for a new sticker besides the gallery: an empty canvas ("Nur Text") and the clipboard.
@@ -732,13 +752,18 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SoundStretch.kt` – Plays a sound faster or slower without changing its pitch ("Einpassen"): overlapping 40-ms grains, each taken from the spot near its place that continues the…
 - `StickerAacRemux.kt` – Repackages the Android AAC MP4 into a small conventional M4A without changing its audio samples.
 - `StillFrame.kt` – "Als Standbild": one frame of a video, GIF or animated WebP as a PNG, for a static sticker.
+- `SubjectContour.kt` – Pure: takes the alpha of a picture and returns its biggest outline as normalized points.
 - `SubjectCutout.kt` – "Freistellen": removes the background of a still image with ML Kit Subject Segmentation.
+- `SubjectParts.kt` – The single subjects of a photo ("Motiv 1", "Motiv 2" …): sorts them and writes one small PNG for each.
 - `VideoClip.kt` – Copies only a time range of a video's picture and original audio tracks into a new MP4, without re-encoding.
 - `VideoFramePicker.kt` – Picks which decoded video frames become sticker frames while the video plays through once ([SequentialVideoFrames]): one frame per target time, the frame sho…
 - `YuvToArgb.kt` – Turns one YUV 4:2:0 video frame (the planes a hardware decoder hands out) into ARGB pixels, optionally keeping only every [step]-th pixel to shrink large fra…
 
 ### `android/app/src/main/java/com/frieb/wasticker/motion/`
 
+- `CutoutDots.kt` – Pure.
+- `CutoutOutlineView.kt` – The outline around a cut-out in the editor, computed exactly like in the finished sticker ([OutlineField]).
+- `CutoutStageView.kt` – Native drawing over the photo in "Freistellen": the glow around found subjects, pen strokes that cut live under the finger, and the "Punkte" animation when t…
 - `DotWave.kt` – The wave of docs/design/soll/ablauf-laden.jpg: pulsing dots, an orange level that sways, one ring at each end.
 - `DotWaveView.kt` – Draws the dot matrix behind the sticker while it is being made, frame by frame without React.
 

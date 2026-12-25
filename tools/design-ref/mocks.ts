@@ -72,6 +72,7 @@ const impl: Record<string, (...a: any[]) => any> = {
       ? later(null, 900).then(() => { throw Object.assign(new Error('Kein Motiv erkannt.'), { code: 'CUTOUT_EMPTY' }); })
       : later({ cutoutUri: `${M}${photo}_cut.png`, width: PHOTO.width, height: PHOTO.height, subjectX: 0, subjectY: 0.2, subjectWidth: 0.95, subjectHeight: 0.8, subjects: SUBJECTS[photo as 'duo' | 'coffee'] }, Number(q.get('segment') ?? 900)),
     refineCutout: refineInBrowser,
+    extractStillFrame: () => P({ ...PHOTO, kind: 'static', durationMs: 0, mimeType: 'image/jpeg' }),
   } : null),
   getCropLoupeFrame: () => P(`${M}g3.jpg`),
   getCapturedInbox: () => P(q.get('inbox') === '1' ? [media(1), media(2), media(4)] : []),

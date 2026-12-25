@@ -21,12 +21,16 @@ interface CutoutLoupeProps {
   penSize: number;
 }
 
+const MIN_SCALE = 1.2;
+/** The pen circle takes at most this share of the lens. */
+const PEN_SHARE = 0.5;
 const NO_GLOW: number[][] = [];
 
 export function CutoutLoupe({ uri, cutoutUri, scrim, imgBox, viewport, point, live, penSize }: CutoutLoupeProps) {
   const { colors } = useTheme();
-  const scale = LoupeLayout.cropScale;
   const size = Math.max(0, Math.min(LoupeLayout.cropSize, viewport.width - 2 * Space.xs, viewport.height - 2 * Space.xs));
+  // A wide pen is enlarged less, so its surroundings stay visible.
+  const scale = Math.max(MIN_SCALE, Math.min(LoupeLayout.cropScale, (size * PEN_SHARE) / penSize));
   const lens = useAnimatedStyle(() => {
     const { x, y } = placeLoupe(point.get(), viewport, size);
     return { transform: [{ translateX: x }, { translateY: y }] };
@@ -35,7 +39,7 @@ export function CutoutLoupe({ uri, cutoutUri, scrim, imgBox, viewport, point, li
     const at = point.get();
     return { transform: [{ translateX: size / 2 - at.x * scale }, { translateY: size / 2 - at.y * scale }] };
   });
-  const image = magnifyBox(imgBox);
+  const image = magnifyBox(imgBox, scale);
   const pen = Math.min(size, penSize * scale);
   return (
     <CanvasLoupe size={size} style={lens}>

@@ -56,7 +56,10 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | `dragStart` beim Erscheinen |
 | Sticker-Magnet an / aus (Pille oben) | Magnet dreht federnd um 45° (`Motion.magnetTurn`, einzige Feder mit Überschwingen) und rastet ein; eine weiße Füllwelle läuft von rechts nach links hinter dem Magneten herein, die Schrift wird Buchstabe für Buchstabe in die Pole gezogen, „AN“ gleitet herein, Teilchen fliegen dauernd zu den Polen. Aus: zurückdrehen, Schrift wird losgelassen | `StickerFangToggle` (`useMagnetAttract`) | `toggleOn` + `snap` beim Einrasten / `toggleOff` |
 | „Zum Pack“ nach dem Speichern | Sticker fliegt auf seinen Platz im Raster, Karte gleitet nach unten weg (`quickGlide()`) | `useFlowExit` | – |
-| Freistellen | Scan-Welle beim Erkennen (`Motion.cutoutScanMs`), Motiv hebt sich beim Ergebnis leicht an (`Motion.cutoutLiftScale`, `Motion.cutoutLift`); Vorher-Ansicht blendet über `quickGlide()` um | `CanvasWorking`, `CutoutSubjectLayer` | `snap` beim Ergebnis |
+| Freistellen: Motive erkannt | Die Umrisse leuchten (weiße Linie, ein oranges Licht läuft herum), bis etwas ausgeschnitten ist | `CutoutStage` (`CutoutStageView.kt`) | – |
+| Freistellen: Motiv ausgeschnitten („Punkte“) | Der Hintergrund löst sich vom Motiv nach außen in schrumpfende Punkte auf (1300 ms), dann hebt sich das Motiv leicht (`Motion.cutoutLiftScale`, `Motion.cutoutLift`), zuletzt kommt die Kontur. Zeitpunkte: `Motion.cutoutDots`. Selbst gemalt: nur weiches Abdunkeln (`quickGlide()`). Reduzierte Bewegung: nur Einblenden | `CutoutStage`, `useCutoutArrival` | `snap`, wenn sich das Motiv hebt |
+| Freistellen: Ergebnis ändert sich | Altes und neues Bild blenden über (`Motion.swapMs`), nie ein leeres Bild dazwischen; „Vorher“ blendet mit `quickGlide()` um | `SwapImage` | – |
+| Freistellen: Video oder GIF wird erkannt | Scan-Welle (`Motion.cutoutScanMs`), danach „Punkte“ wie beim Foto | `CanvasWorking` | – |
 | Galerie → Editor | Medium wächst aus seiner Kachel (`quickGlide()`), Werkzeuge laufen parallel ein; Verwerfen kehrt in die Kachel zurück | `EditorHeroWrap` | – |
 | Sticker-Stapel verschieben | Stapel fächert auf (`±Motion.stackFanDeg`), Ziel-Pack wächst entgegen (`Motion.stackTargetScale`); Abbruch gleitet zurück | `PackMoveLayer`, `MoveTraySlot` | `tick` beim Zielwechsel |
 | Export-Vorschau neigen | 3D-Tilt (`±Motion.previewTiltMaxDeg`) mit Glanzreflex am Finger, federt beim Loslassen zurück (`Motion.previewTiltSettle`) | `StickerStage` | – |
@@ -171,7 +174,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 - Vier Reihen: Vorlage (Eckig, TikTok, eigene Rundung), Ecken (Alle oder einzelne Ecken), Rundungs-Regler und Hilfe („Ecken füllen“). Vorlagen und Regler gelten für die gewählten Ecken. Bei unterschiedlichen Werten steht am Regler ein Strich. Die Rundung, Kontur und abgeschnittenen Ebenen folgen jeder Ecke einzeln, auch beim Export.
 
-### Zeitleiste und Freistellen
+### Zeitleiste
 
 - „Trimmen“ hat zwei Unter-Tabs: „Zeitleiste“ und „Ton“ (auf Tablets zwei Karten). Bild- und Ton-Spur sind immer
   gleich hoch und beide immer da; ohne Ton steht in der unteren „Eigenen Ton hinzufügen“.
@@ -189,8 +192,20 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Beim Aufnehmen ist die Tonspur immer gleich breit und füllt sich in der Länge des Stickers. Eine längere Aufnahme
   bleibt erlaubt, ein Strich zeigt dann das Ende des Stickers. Das Mikrofon ist eine einzige Fläche, die nie
   ausgetauscht wird (`HoldMic`), sonst bricht die Aufnahme unter dem Finger ab.
-- Unter „Freistellen → Rand“ füllt die Karte zur Motiverkennung die vier Bedienreihen, solange noch
-  kein Motiv gewählt ist. Die Schere beim Foto sitzt nach der Auswahl neben der Konturdicke.
+
+### Freistellen
+
+- Zwei Unter-Tabs: „Motiv“ (was bleibt) und „Rand“ (wie die Kante aussieht). Tablets zeigen beide als Karten.
+- Vor dem ersten Schnitt gibt es genau eine große Taste in Orange über drei Reihen: „Motiv ausschneiden“, bei mehreren
+  „Beide Motive …“ oder „Alle Motive …“. Darunter „Selbst“: Ausmalen, Umkreisen. Im Bild leuchtet, was man antippen kann.
+- Danach vier Reihen: „Motive“ (je Motiv ein Knopf mit Bildchen, Auge „Vorher“, Mülleimer „Von vorn anfangen“), „Stift“
+  (Behalten, Entfernen), „Form“ (Pinsel, Umkreisen) und „Größe“ oder beim Umkreisen „Innen“ (Nur Motiv, Ganze Fläche).
+- Ohne Stift in der Hand nimmt ein Tipp aufs Bild das Motiv dort dazu oder weg. Das letzte Motiv weg = zurück zum Foto.
+- Der Stift wirkt sofort unter dem Finger: Behalten zeigt das Foto, Entfernen das abgedunkelte Foto, nie eine Farbe
+  darüber. Eine Lupe zeigt die Stelle und die Stiftgröße. Zwei Finger zoomen, ein angefangener Strich verfällt dabei.
+- Jeder Strich und jedes Motiv ist ein Schritt für die Pfeile oben. Einen eigenen „Zurück“-Knopf gibt es nicht.
+- Wird nichts erkannt, ist „Umkreisen“ schon gewählt und ein Hinweis im Bild sagt, was zu tun ist.
+- „Rand“ zeigt vor dem ersten Schnitt eine Karte mit derselben Taste. Die Schere beim Foto sitzt neben der Konturdicke.
 
 ### BottomSheet
 
@@ -313,7 +328,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   = 340 dp). Jede graue **Karte** (`ToolCard` in `ToolCardGrid`: orangenes Icon, Name, Wert rechts) hat dieselbe
   Höhe: Kopf, vier Reihen mit mindestens 44 dp, 8 dp Abstand und Rand. Hochkant stehen zwei Karten nebeneinander, quer untereinander. Der Kartenbereich füllt bei allen Tabs dieselbe Höhe einschließlich der Ebenenleiste bei Text/Stift/Sticker. Die Karten teilen sich den verfügbaren Platz, die Reihen wachsen gleichmäßig bis zur maximalen Knopfhöhe von 64 dp.
   Zuschnitt blättert zwischen Zuschnitt/Rundung und Drehen/Kontur; erneuter Tipp auf den Haupt-Tab oder Wischen wechselt
-  die Seite. Beim Wischen folgen die Karten dem Finger und die Seiten laufen in beide Richtungen im Kreis. Punkte zeigen die Seite an, auch bei Text/Stift/Sticker. Look zeigt Filter und Licht, Freistellen Auswahl
+  die Seite. Beim Wischen folgen die Karten dem Finger und die Seiten laufen in beide Richtungen im Kreis. Punkte zeigen die Seite an, auch bei Text/Stift/Sticker. Look zeigt Filter und Licht, Freistellen Motiv
   und Rand. Handy und Tablet haben dieselben Einstellungen, Farben und Filter. Am Handy zeigt `ToolCard` nur ihren Inhalt. Text / Stift / Sticker
   (`LayerCards`): oben die Leiste „Auf dem Sticker“, darunter der offene Teil als große Karte, die anderen zwei als kleine
   Karten in einer 152-dp-Spalte rechts mit ein paar Live-Einstellungen (`LayerMinis`); Tipp auf ihren Kopf macht sie groß.

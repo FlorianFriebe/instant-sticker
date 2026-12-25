@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { useSharedValue } from 'react-native-reanimated';
 import type { LayerDraft } from './useLayerGesture';
-import { Colors, Radii } from '../../theme';
+import { Colors, Motion, Radii } from '../../theme';
 import type {
   BrushStroke,
   MemeTextBox,
@@ -208,6 +208,12 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   const [liveStroke] = useState(createLiveStroke);
   const [dots, setDots] = useState<DotsRun | null>(null);
   const revealFrom = cutoutStage?.revealFrom ?? null;
+  // Played once: a stage that opens again later (other tab and back) must not start it again.
+  useEffect(() => {
+    if (!dots) return;
+    const timer = setTimeout(() => setDots(null), Motion.cutoutDots.doneMs);
+    return () => clearTimeout(timer);
+  }, [dots]);
   const frameUri = useLoupeFrame(media, loupeFrameMs, loupe.visible, loupe.session);
   const loupeUri = (cutoutPeeking ? null : cutoutUri) ?? (media.kind === 'static' ? media.uri : frameUri);
   const loupeVisible = loupe.visible;
@@ -263,7 +269,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {cutoutStage ? (
             <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
               <CutoutStage uri={cutoutStage.uri} imgBox={imgBox} scrim={colors.cutoutScrim} glow={cutoutStage.glow}
-                pending={cutoutStage.pendingStrokes} live={liveStroke} dots={cutoutUri && !cutoutPeeking ? dots : null} />
+                pending={cutoutStage.pendingStrokes} live={liveStroke} dots={cutoutUri ? dots : null} />
             </LookLayer>
           ) : null}
           </View>

@@ -37,9 +37,9 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Sticker | `sticker.jpg` | K1, 16.12. | #279, #280 |
 | Editor › Look › Filter | `look-filter.jpg` | L1, 16.12. | #281 |
 | Editor › Look › Licht | `look-licht.jpg` | L4, 16.12. | #281 |
-| Editor › Freistellen › Auswahl | `freistellen-auswahl.jpg` | F1, 16.12. | #282 |
-| Editor › Freistellen › Rand | `freistellen-rand.jpg` | F4, 16.12. | #282 |
-| Editor › Video-Freistellen | `video-freistellen.jpg` | F1, 16.12. | #283 |
+| Editor › Freistellen › Motiv | `freistellen-motiv.jpg` (vorher), `freistellen-motiv-fertig.jpg`, `freistellen-stift.jpg` | A „Antippen“ + „Punkte“, 25.12. | – (überholt #282) |
+| Editor › Freistellen › Rand | `freistellen-rand.jpg` | 25.12. | – (überholt #282) |
+| Editor › Video-Freistellen | `video-freistellen.jpg` | wie Foto, 25.12. | – (überholt #283) |
 | Editor › Trimmen › Zeitleiste | `trimmen-zeitleiste.jpg` | Runde 3, 25.12. | #418 |
 | Editor › Trimmen › Tonspur gewählt, stumm, zu lang | `trimmen-tonspur.jpg`, `trimmen-tonspur-stumm.jpg`, `trimmen-tonspur-zu-lang.jpg` | Runde 3, 25.12. | #418 |
 | Editor › Trimmen › 1 Durchlauf | `trimmen-durchlauf.jpg`, `trimmen-naht.jpg`, `trimmen-durchlauf-nichts.jpg` | Runde 3, 25.12. | #415, #418 |

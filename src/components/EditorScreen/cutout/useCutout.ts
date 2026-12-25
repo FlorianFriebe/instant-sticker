@@ -60,6 +60,8 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
   const [showOriginal, setShowOriginal] = useState(false);
   /** Crop set by the last cut: while the user has not changed it, it follows the kept subjects. */
   const [autoCrop, setAutoCrop] = useState<NormalizedCrop | null>(null);
+  /** Crop from before the first cut, for "Von vorn anfangen". */
+  const [cropBefore, setCropBefore] = useState<NormalizedCrop | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,11 +98,15 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
       : null
   );
 
+  const moveCrop = (box: NormalizedCrop) => {
+    if (!on) setCropBefore(crop);
+    setAutoCrop(box);
+    onSubjectCrop(box);
+  };
   const cropTo = (kept: number[], force: boolean) => {
     const box = boxOf(subjects, kept);
     if (!box || (!force && !(autoCrop && sameBox(crop, autoCrop)))) return;
-    setAutoCrop(box);
-    onSubjectCrop(box);
+    moveCrop(box);
   };
 
   const keep = (next: number[]) => {
@@ -115,6 +121,12 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
 
   /** Back to the untouched photo ("Von vorn"); found subjects glow again. */
   const startOver = () => {
+    if (on && cropBefore && autoCrop && sameBox(crop, autoCrop)) onSubjectCrop(cropBefore);
+    putAway();
+  };
+
+  const putAway = () => {
+    setAutoCrop(null);
     setOn(false);
     setStrokes([]);
     setChosen([]);
@@ -134,10 +146,7 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
     // Painted by hand before: the crop stays, it may hold more than the subject.
     const box = on ? null : boxOf(all, allOf(all));
     setOn(true);
-    if (box) {
-      setAutoCrop(box);
-      onSubjectCrop(box);
-    }
+    if (box) moveCrop(box);
     setNotice(all.length > 1 ? 'Motiv antippen: dazu oder weg' : 'Fehlt etwas? Male es mit „Behalten“ dazu');
   };
 
@@ -157,6 +166,7 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
     const same = pen === next && withShape === shape && on;
     setShape(withShape);
     setPen(same ? null : next);
+    setNotice(null);
     if (!on) {
       setChosen([]);
       setOn(true);
@@ -210,7 +220,7 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
       // Subjects of a photo that was turned since then are gone.
       const nextOn = wasOn && photo === media.uri && nextChosen.every((i) => i < subjects.length);
       if (!nextOn) {
-        startOver();
+        putAway();
         return;
       }
       setChosen(nextChosen);
@@ -231,12 +241,14 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
     startOver,
     /** The photo changed (turned, other frame): everything starts again. */
     reset: () => {
-      startOver();
+      putAway();
       search.forget();
-      setAutoCrop(null);
+      setCropBefore(null);
       setShowOriginal(false);
     },
     active: activeUri !== null,
+    /** The pen is out but nothing is kept yet: the sticker would be empty, so it stays the whole photo. */
+    empty: chosen.length === 0 && strokes.length === 0,
     activeUri,
     error: error ?? (search.state === 'failed' ? search.message : null),
     hint,
@@ -248,7 +260,10 @@ export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCu
     pickPen,
     shape: activeShape,
     /** Without a pen in hand, choosing a shape takes "Behalten". */
-    setShape: (next: PenShape) => (pen === null ? pickPen('keep', next) : setShape(next)),
+    setShape: (next: PenShape) => {
+      if (pen === null) pickPen('keep', next);
+      else setShape(next);
+    },
     putPenDown: () => setPen(null),
     ringKind,
     setRingKind,

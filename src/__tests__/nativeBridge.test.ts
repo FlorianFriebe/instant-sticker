@@ -55,6 +55,9 @@ async function callAll(bridge: Bridge) {
   return outcomes;
 }
 
+/** Wrappers around a method with another name. */
+const OTHER_NAME = ['findSubjects'];
+
 /** Wrappers that build their native options from a full style object; dummy args cannot fill them. */
 const NEEDS_FULL_OPTIONS = ['createAndAddSticker', 'layoutMemeText', 'prepareSticker', 'refineCutout', 'renderStickerPreview'];
 
@@ -64,7 +67,7 @@ describe('WaStickerBridge on a native module', () => {
     const bridge = loadBridge(fake);
     expect(bridge.isAvailable).toBe(true);
     const outcomes = await callAll(bridge);
-    const names = Object.keys(outcomes).filter((n) => !NEEDS_FULL_OPTIONS.includes(n));
+    const names = Object.keys(outcomes).filter((n) => !NEEDS_FULL_OPTIONS.includes(n) && !OTHER_NAME.includes(n));
     expect(names.length).toBeGreaterThan(50);
     expect(names.filter((n) => !calls.includes(n))).toEqual([]);
   });
