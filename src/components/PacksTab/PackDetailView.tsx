@@ -22,8 +22,7 @@ import { PackEditView } from './PackEditView';
 import { PackDetailOverlays } from './PackDetailOverlays';
 import { StickerActionBar } from './StickerActionBar';
 import { StickerGrid } from './StickerGrid';
-import { UndoBar } from './UndoBar';
-import { UNDO_MS } from './usePendingDelete';
+import { undoOverlay } from './UndoBar';
 import { sharedStyles } from './sharedStyles';
 import type { PacksTabState } from './usePacksTab';
 import { usePackGridFit } from './usePackGridFit';
@@ -174,8 +173,28 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   useEffect(() => {
     if (!onActionBar) return;
     if (state.renaming || !multiSelectMode || showTray || selected.length === 0) {
-      onActionBar(null);
-      return;
+      const { soundUndo } = actions;
+      if (pending) {
+        const n = pending.fileNames.length;
+        onActionBar(
+          undoOverlay(`undo-${pending.startedAt}`, {
+            message: n === 1 ? 'Sticker gelöscht' : `${n} Sticker gelöscht`,
+            onUndo: state.undoDelete,
+            onDismiss: () => void state.finishDelete(),
+          })
+        );
+      } else if (soundUndo) {
+        onActionBar(
+          undoOverlay(`undo-sound-${soundUndo.startedAt}`, {
+            message: 'Ton entfernt',
+            onUndo: () => void actions.undoSound(),
+            onDismiss: actions.dismissSoundUndo,
+          })
+        );
+      } else {
+        onActionBar(null);
+      }
+      return () => onActionBar(null);
     }
     const single = selected.length === 1;
     onActionBar({
@@ -194,7 +213,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       ),
     });
     return () => onActionBar(null);
-  }, [onActionBar, state, pack.identifier, multiSelectMode, showTray, selected, selectedNames, actions]);
+  }, [onActionBar, state, pack.identifier, multiSelectMode, showTray, selected, selectedNames, actions, pending]);
 
   if (state.renaming) {
     return (
@@ -438,23 +457,6 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         settle={move.drag.settle}
         onSettleComplete={move.drag.clearSettle}
       />
-      {pending && (
-        <UndoBar
-          key={pending.startedAt}
-          message={
-            pending.fileNames.length === 1
-              ? 'Sticker gelöscht'
-              : `${pending.fileNames.length} Sticker gelöscht`
-          }
-          startedAt={pending.startedAt}
-          durationMs={UNDO_MS}
-          onUndo={state.undoDelete}
-        />
-      )}
-      {actions.soundUndo && !pending && (
-        <UndoBar key={actions.soundUndo.startedAt} message="Ton entfernt"
-          startedAt={actions.soundUndo.startedAt} durationMs={UNDO_MS} onUndo={() => void actions.undoSound()} />
-      )}
       {actions.share.message && !pending && !actions.soundUndo && (
         <View style={styles.toast} pointerEvents="none">
           <Toast message={actions.share.message} />

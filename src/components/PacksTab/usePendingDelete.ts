@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 
 /** How long "Rückgängig" stays available before stickers are really deleted. */
-export const UNDO_MS = 5000;
+export const UNDO_MS = 3000;
 
 export interface PendingDelete {
   packId: string;

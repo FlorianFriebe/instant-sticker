@@ -43,3 +43,8 @@ export function pinchColumns(columns: number, scale: number): number {
 export function phoneTile(width: number, columns: number, pad: number, gap: number): number {
   return Math.floor((width - pad * 2 - gap * (columns - 1)) / columns);
 }
+
+/** True when the last row of the pack grid has a free place, which the "Mülleimer" tile then fills. */
+export function hasFreePlace(packs: number, columns: number): boolean {
+  return packs % columns !== 0;
+}

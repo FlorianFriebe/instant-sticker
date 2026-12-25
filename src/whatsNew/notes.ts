@@ -1331,6 +1331,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 187,
     date: '2026-12-25',
     items: [
+      'Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.',
+      'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
+    ],
+  },
+  {
+    id: 188,
+    date: '2026-12-25',
+    items: [
       'Der Tab „Ton“ ist neu: große Flächen für Datei und Aufnahme, klare Knöpfe.',
       'Beim Aufnehmen füllt sich die Tonspur in der Zeit, die dein Sticker dauert.',
       'Neue Klänge: „Stimme klar“, „Echo“, „Telefon“ und „Roboter“.',
