@@ -1353,4 +1353,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neue Klänge: „Stimme klar“, „Echo“, „Telefon“ und „Roboter“.',
     ],
   },
+  {
+    id: 190,
+    date: '2026-12-25',
+    items: [
+      'Neu unter Trimmen: „Kurven“ macht Teile des Stickers schneller oder langsamer.',
+      'Auf der Tonspur stellst du die Lautstärke für jede Stelle einzeln ein.',
+      'Tippen setzt einen Punkt, lange drücken wechselt zwischen weich und hart.',
+    ],
+  },
 ];

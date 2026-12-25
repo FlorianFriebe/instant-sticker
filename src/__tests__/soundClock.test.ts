@@ -1,7 +1,9 @@
 import { describe, expect, it } from '@jest/globals';
+import { type CurvePoint, timeMap } from '../components/EditorScreen/trim/curveMath';
 import { needsSync, soundPositionMs, type RunRange } from '../components/EditorScreen/sound/soundClock';
 
-const range: RunRange = { startMs: 1000, endMs: 3000, speed: 1, playback: 'loop', reverse: false };
+const at = (speed: number, points: CurvePoint[] = []) => timeMap(points, speed, 1000, 3000);
+const range: RunRange = { timing: at(1), playback: 'loop', reverse: false };
 
 describe('soundPositionMs', () => {
   it('runs with the picture from the start of the range', () => {
@@ -12,8 +14,15 @@ describe('soundPositionMs', () => {
   });
 
   it('counts in sticker time when the tempo changes', () => {
-    expect(soundPositionMs(2000, 'forward', { ...range, speed: 2 })).toBe(500);
-    expect(soundPositionMs(2000, 'forward', { ...range, speed: 0.5, playback: 'once' })).toBe(2000);
+    expect(soundPositionMs(2000, 'forward', { ...range, timing: at(2) })).toBe(500);
+    expect(soundPositionMs(2000, 'forward', { ...range, timing: at(0.5), playback: 'once' })).toBe(2000);
+  });
+
+  it('follows a tempo curve', () => {
+    const jump = { ...range, timing: at(1, [{ ms: 1000, value: 2, hard: true }, { ms: 2000, value: 0.5 }]) };
+    expect(soundPositionMs(2000, 'forward', jump)).toBe(500);
+    expect(soundPositionMs(2500, 'forward', jump)).toBe(1500);
+    expect(soundPositionMs(2500, 'backward', { ...jump, reverse: true })).toBe(1000);
   });
 
   it('starts at the end of the range when it plays backwards', () => {
@@ -26,7 +35,7 @@ describe('soundPositionMs', () => {
     const bounce: RunRange = { ...range, playback: 'bounce' };
     expect(soundPositionMs(1500, 'forward', bounce)).toBe(500);
     expect(soundPositionMs(2500, 'backward', bounce)).toBe(2500);
-    const reversed = { ...bounce, reverse: true, speed: 2 };
+    const reversed = { ...bounce, reverse: true, timing: at(2) };
     expect(soundPositionMs(2500, 'backward', reversed)).toBe(250);
     expect(soundPositionMs(1500, 'forward', reversed)).toBe(1250);
   });

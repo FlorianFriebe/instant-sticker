@@ -88,6 +88,8 @@ function makeSound(): StickerSound {
     laneInfo: null,
     placement: { linked: true, shiftMs: 0, fromMs: 0, toMs: 3000 },
     volume: 100,
+    volumePoints: [],
+    setVolumePoints: jest.fn(),
     extras: DEFAULT_SOUND_EXTRAS,
     muted: false,
     silenced: false,

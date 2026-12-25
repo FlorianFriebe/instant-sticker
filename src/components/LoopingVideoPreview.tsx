@@ -4,14 +4,14 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useAppActive } from '../app/useAppActive';
 import { Motion } from '../theme';
 import type { Playback } from '../types';
+import type { TimeMap } from './EditorScreen/trim/curveMath';
 import { playsOnce } from './EditorScreen/trim/playbackMath';
 import { soundPositionMs, type RunLeg } from './EditorScreen/sound/soundClock';
 
 interface LoopingVideoPreviewProps {
   uri: string;
-  startMs: number;
-  endMs: number;
-  speedMultiplier?: number;
+  /** The trimmed range and its tempo, also along a curve (#420). */
+  timing: TimeMap;
   /** "Immer wieder", "Hin und her" or "Einmal", as the sticker will play. */
   playback?: Playback;
   /** "Rückwärts": every run goes from the end to the start. */
@@ -33,6 +33,8 @@ interface LoopingVideoPreviewProps {
 
 /** How often the range is checked and, for "Hin und her", how often a backward frame is shown. */
 const TICK_MS = 33;
+/** Along a tempo curve the player hears about a new tempo from this change on (share). */
+const RATE_STEP = 0.03;
 
 /**
  * Video of the trimmed range, played the way the sticker will run: loop,
@@ -42,9 +44,7 @@ const TICK_MS = 33;
  */
 export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   uri,
-  startMs,
-  endMs,
-  speedMultiplier = 1,
+  timing,
   playback = 'loop',
   reverse = false,
   paused = false,
@@ -53,24 +53,25 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   onRunMs,
   box,
 }) => {
+  const { startMs, endMs } = timing;
   const player = useVideoPlayer(uri, (p) => {
     // We manage looping strictly within [startMs..endMs] ourselves so native loop never jumps to 0s
     p.loop = false;
     p.muted = true;
     p.timeUpdateEventInterval = 0.05;
-    p.playbackRate = speedMultiplier;
+    p.playbackRate = timing.tempoAt(startMs);
     p.play();
   });
 
-  // Keep playback speed in sync with the Tempo ruler.
+  // Start with the right tempo; along a curve the tick below follows it.
   useEffect(() => {
     try {
       // eslint-disable-next-line react-hooks/immutability
-      player.playbackRate = speedMultiplier;
+      player.playbackRate = timing.tempoAt(player.currentTime * 1000);
     } catch {
       // ignore if player not ready
     }
-  }, [player, speedMultiplier]);
+  }, [player, timing]);
 
   const appActive = useAppActive();
   const effectivePaused = paused || !appActive;
@@ -107,11 +108,11 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     if (endSec <= startSec + 0.05) return;
     let phase: 'forward' | 'backward' | 'hold' = 'forward';
     let holdUntil = 0;
-    /** Backward run: when it started and from which time (seconds). */
+    /** Backward run: when it started and from which time of the sticker (ms). */
     let backStartedAt = 0;
-    let backFrom = endSec;
+    let backFrom = timing.totalMs;
 
-    const range = { startMs, endMs, speed: speedMultiplier, playback, reverse };
+    const range = { timing, playback, reverse };
     const report = (sec: number, leg: RunLeg) => onRunMs?.(soundPositionMs(sec * 1000, leg, range));
 
     const scrubbing = (on: boolean) => {
@@ -128,7 +129,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       player.pause();
       phase = 'backward';
       backStartedAt = Date.now();
-      backFrom = from;
+      backFrom = timing.playedAt(from * 1000);
       scrubbing(true);
     };
     const hold = () => {
@@ -156,7 +157,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       try {
         if (phase === 'backward') {
           // Own clock: the player's time trails the seeks, so stepping from it stutters.
-          const next = backFrom - ((Date.now() - backStartedAt) / 1000) * speedMultiplier;
+          const next = timing.sourceAt(backFrom - (Date.now() - backStartedAt)) / 1000;
           if (next <= startSec) {
             if (reverse) runEnded(startSec);
             else bothEnded();
@@ -176,6 +177,8 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         } else if (t >= endSec - 0.03) {
           atForwardEnd();
         } else if (player.playing) {
+          const rate = timing.tempoAt(t * 1000);
+          if (Math.abs(rate / player.playbackRate - 1) > RATE_STEP) player.playbackRate = rate;
           report(t, 'forward');
         }
       } catch {
@@ -208,7 +211,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         }
       }
     };
-  }, [player, startMs, endMs, effectivePaused, scrubMs, onProgressMs, onRunMs, playback, reverse, speedMultiplier]);
+  }, [player, timing, startMs, endMs, effectivePaused, scrubMs, onProgressMs, onRunMs, playback, reverse]);
 
   return (
     <View

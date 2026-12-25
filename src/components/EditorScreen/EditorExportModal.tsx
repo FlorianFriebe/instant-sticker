@@ -54,7 +54,7 @@ export function EditorExportModal({
       onReplace={ex.replaceAndSave}
       onCancelSave={ex.cancelSave}
       tooLargeKb={ex.tooLargeKb}
-      playbackMs={(s.trimEndMs - s.trimStartMs) / s.speedMultiplier}
+      playbackMs={s.timing.totalMs}
       onShorten={(ratio) => {
         const length = Math.round((s.trimEndMs - s.trimStartMs) * ratio);
         s.setTrimRange(s.trimStartMs, s.trimStartMs + length);

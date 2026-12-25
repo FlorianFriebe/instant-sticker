@@ -29,11 +29,15 @@ object FrameTiming {
   fun inside(frameStart: Long, frameEnd: Long, start: Long, end: Long): Int =
     (min(frameEnd, end) - max(frameStart, start)).coerceAtLeast(0L).toInt()
 
+  /** [frames] played [speed] times as fast. */
+  fun <T> atSpeed(frames: List<Pair<T, Int>>, speed: Float): Timed<T> = atTempo(frames) { it / speed.toDouble() }
+
   /**
-   * [frames] played [speed] times as fast. Where frames would be shorter than
+   * [frames] at a tempo that may change: [playedAt] gives the sticker time of a moment, both in ms
+   * from the first frame on. Where frames would be shorter than
    * [StickerGeometry.MIN_FRAME_MS], some are left out and their neighbours take over their time.
    */
-  fun <T> atSpeed(frames: List<Pair<T, Int>>, speed: Float): Timed<T> {
+  fun <T> atTempo(frames: List<Pair<T, Int>>, playedAt: (Double) -> Double): Timed<T> {
     if (frames.isEmpty()) return Timed(frames, emptyList())
     val minMs = StickerGeometry.MIN_FRAME_MS
     val kept = ArrayList<T>(frames.size)
@@ -42,7 +46,7 @@ object FrameTiming {
     var raw = 0L
     var keptRaw = 0
     for ((frame, duration) in frames) {
-      val start = (raw / speed.toDouble()).roundToLong()
+      val start = playedAt(raw.toDouble()).roundToLong()
       raw += duration
       if (starts.isEmpty() || start - starts.last() >= minMs) {
         kept.add(frame)
@@ -57,7 +61,7 @@ object FrameTiming {
         dropped.add(frame)
       }
     }
-    val end = (raw / speed.toDouble()).roundToLong()
+    val end = playedAt(raw.toDouble()).roundToLong()
     if (kept.size > 1 && end - starts.last() < minMs) {
       dropped.add(kept.removeAt(kept.lastIndex))
       starts.removeAt(starts.lastIndex)

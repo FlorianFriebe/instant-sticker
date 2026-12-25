@@ -24,15 +24,29 @@ object SoundStretch {
     tempo: Double,
   ): FloatArray {
     if (tempo <= 0.0 || abs(tempo - 1.0) < 1e-3 || input.isEmpty()) return input
-    val out = FloatArray((input.size / tempo).roundToInt())
+    return follow(input, rate, (input.size / tempo).roundToInt()) { it * tempo }
+  }
+
+  /**
+   * [size] samples of [input] at a tempo that may change, with constant pitch ("Tempo", #420):
+   * [sourceAt] says which sample of [input] belongs at a sample of the result.
+   */
+  fun follow(
+    input: FloatArray,
+    rate: Int,
+    size: Int,
+    sourceAt: (Int) -> Double,
+  ): FloatArray {
+    val out = FloatArray(size.coerceAtLeast(0))
+    if (input.isEmpty() || out.isEmpty()) return out
     val hop = rate / 50
     val grain = hop * 2
-    if (input.size < grain * 2) return SoundMath.resample(input, (rate * tempo).roundToInt(), rate).copyOf(out.size)
+    if (input.size < grain * 2) return SoundMath.resample(input, input.size, out.size).copyOf(out.size)
     val window = FloatArray(grain) { (0.5 - 0.5 * cos(2 * PI * it / grain)).toFloat() }
     var previous = -1
     var at = 0
     while (at < out.size) {
-      val wanted = (at * tempo).roundToInt().coerceAtMost(input.size - 1)
+      val wanted = sourceAt(at).roundToInt().coerceAtMost(input.size - 1)
       val from = if (previous < 0) 0 else bestStart(input, wanted, previous + hop, hop, grain / SEARCH_PART)
       for (i in 0 until grain) {
         val o = at + i

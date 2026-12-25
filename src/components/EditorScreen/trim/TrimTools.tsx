@@ -1,5 +1,5 @@
 /**
- * "Trimmen" (#418): the sub-tabs "Zeitleiste" (tracks, length, runs of a GIF, direction, tempo)
+ * "Trimmen" (#418): the sub-tabs "Zeitleiste" (tracks, length, runs of a GIF, direction, curves)
  * and "Ton"; on tablets both stand one below the other as cards.
  */
 import { useEffect, useState } from 'react';
@@ -8,21 +8,27 @@ import { FilmStrip, SpeakerHigh } from '../../../icons';
 import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Control, ToolGrid } from '../../../theme';
-import type { LoadedMedia, LoopRange } from '../../../types';
+import type { CurvePoint, LoadedMedia, LoopRange } from '../../../types';
 import { EditorButton, SegmentedTabs, ToolCard, ToolCardGrid, ToolRow } from '../../ui';
 import { useToolCards } from '../../ui/controlSize';
 import { SoundTab } from '../sound/SoundTab';
 import { chosenRuns, runAt, runsIn, takeRuns } from './loopRuns';
 import type { Run } from './playbackMath';
+import { CurveRow } from './CurveRow';
 import { SeamCheck } from './SeamCheck';
-import { DirectionRow, NoRunsRow, RunsRow, SoundTrackRow, TempoRow, UpperRow, type LowerRow } from './TimelineRows';
+import { DirectionRow, NoRunsRow, RunsRow, SoundTrackRow, UpperRow, type LowerRow } from './TimelineRows';
 import { TimelineTracks, type TimelineProps } from './TimelineTracks';
+import { useCurves } from './useCurves';
 import type { TimelineTrack } from './TrimStrip';
 import type { LoopSearch } from './useAutoLoop';
 
 interface TrimToolsProps extends TimelineProps {
   media: LoadedMedia;
+  /** Tempo of the whole clip, and its points in "Kurven". */
+  speedMultiplier: number;
   onSelectSpeed: (speed: number) => void;
+  tempoPoints: CurvePoint[];
+  onTempoPoints: (points: CurvePoint[]) => void;
   /** "Rückwärts": the frames run backwards. */
   reverse: boolean;
   onChangeRun: (run: Run) => void;
@@ -69,17 +75,19 @@ function Timeline({ onOwnSound, ...p }: TrimToolsProps & { onOwnSound: () => voi
   const { loops, sound } = p;
   const [row, setRow] = useState<LowerRow>('direction');
   const [seam, setSeam] = useState(false);
+  const curves = useCurves({ speed: p.speedMultiplier, onSpeed: p.onSelectSpeed, tempoPoints: p.tempoPoints, onTempoPoints: p.onTempoPoints, sound });
   const runs = loops.loop ? runsIn(loops.loop, p.durationMs) : [];
   const found = row === 'runs' && loops.status === 'found';
   const notFound = row === 'runs' && loops.status === 'none';
   const chosen = chosenRuns(runs, p.trimStartMs, p.trimEndMs);
 
+  const inviting = row === 'curves' && !curves.marked;
   const [noticeGone, setNoticeGone] = useState(false);
   useEffect(() => {
-    if (!notFound) return;
+    if (!notFound && !inviting) return;
     const t = setTimeout(() => setNoticeGone(true), NOTICE_MS);
     return () => { clearTimeout(t); setNoticeGone(false); };
-  }, [notFound]);
+  }, [notFound, inviting]);
 
   const take = (range: LoopRange | null) => {
     if (!range) return;
@@ -105,7 +113,7 @@ function Timeline({ onOwnSound, ...p }: TrimToolsProps & { onOwnSound: () => voi
 
   const run = { playback: p.playback, reverse: p.reverse };
   let lower;
-  if (row === 'tempo') lower = <TempoRow speed={p.speedMultiplier} onChange={p.onSelectSpeed} />;
+  if (row === 'curves') lower = <CurveRow curves={curves} />;
   else if (row === 'sound' && sound.source !== 'off') {
     lower = <SoundTrackRow sound={sound} onOwnSound={onOwnSound} onRemoved={() => setRow('direction')} />;
   } else if (found) {
@@ -117,7 +125,8 @@ function Timeline({ onOwnSound, ...p }: TrimToolsProps & { onOwnSound: () => voi
   return (
     <View style={styles.stack}>
       <TimelineTracks {...p} runs={found ? runs : []} onPickRun={(i) => take(takeRuns(runs, i, 1))}
-        onSelectTrack={selectTrack} notice={notFound && !noticeGone ? 'Keine Wiederholung gefunden' : null} />
+        onSelectTrack={selectTrack} curves={row === 'curves' ? curves : null}
+        notice={noticeGone ? null : notFound ? 'Keine Wiederholung gefunden' : inviting ? 'Tippen setzt einen Punkt' : null} />
       {p.fine ? (
         <ToolRow label="30 fps">
           <EditorButton label="Fertig" onPress={() => { p.onScrubChange(null); p.onFineChange(null); }} />
@@ -127,7 +136,7 @@ function Timeline({ onOwnSound, ...p }: TrimToolsProps & { onOwnSound: () => voi
           onChangeRange={p.onChangeRange} onDone={() => setSeam(false)} />
       ) : (
         <>
-          <UpperRow startMs={p.trimStartMs} endMs={p.trimEndMs} speed={p.speedMultiplier} playback={p.playback}
+          <UpperRow startMs={p.trimStartMs} endMs={p.trimEndMs} speed={p.meanSpeed} curves={curves} playback={p.playback}
             row={row} onRow={setRow} loops={loops} onRuns={toggleRuns}
             onStill={() => p.onMakeStill(p.parkedMs ?? p.playheadMs)} stillBusy={p.stillBusy} />
           {lower}

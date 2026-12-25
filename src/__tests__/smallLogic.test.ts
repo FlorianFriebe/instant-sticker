@@ -6,7 +6,6 @@ import {
   formatSeconds,
   formatSpeed,
   formatTime,
-  playbackLengthMs,
 } from '../components/EditorScreen/crop/editorFormat';
 
 describe('parseWidgetRequest', () => {
@@ -37,9 +36,4 @@ describe('editorFormat', () => {
     expect(formatTime(61500, 1)).toBe('1:01,5');
   });
 
-  it('computes the clip length after trimming and tempo', () => {
-    expect(playbackLengthMs(1000, 5000, 2)).toBe(2000);
-    expect(playbackLengthMs(5000, 1000, 1)).toBe(0);
-    expect(playbackLengthMs(0, 1000, 0)).toBe(0);
-  });
 });
