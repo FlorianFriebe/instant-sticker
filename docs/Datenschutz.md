@@ -25,7 +25,7 @@ E-Mail: [Kontakt-E-Mail eintragen]
 | Fehlerbericht nach einem Absturz | Fehler finden und beheben | nur auf dem Handy, bis du ihn teilst |
 
 Ein **Fehlerbericht** enthält Zeitpunkt, App-Version, Gerätehersteller und -modell, Android-Version und
-die technische Fehlermeldung. Er enthält keine Bilder, Sticker, Texte aus deinen Stickern oder Kontakte.
+die technische Fehlermeldung, nach einem plötzlichen Ende auch den Speicherverbrauch der App. Er enthält keine Bilder, Sticker, Texte aus deinen Stickern oder Kontakte.
 Er wird nur gesendet, wenn du in der App auf „Bericht senden“ oder „Fehlerbericht senden“ tippst und
 dann selbst eine App und einen Empfänger auswählst.
 

@@ -1,4 +1,4 @@
-/** Finds the subjects of the photo once, quietly in the background, so cutting out is instant. */
+/** Finds the subjects of the photo once, as soon as "Freistellen" opens. */
 import { useEffect, useRef, useState } from 'react';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { SubjectCutoutResult } from '../../../types';
@@ -7,10 +7,10 @@ import { CUTOUT_SMOOTH_RULER } from '../editorOptions';
 /** `none` = nothing found in the picture; `failed` = the recognition is not ready (yet). */
 export type SearchState = 'idle' | 'busy' | 'found' | 'none' | 'failed';
 
-/** Wait after the photo opened, so the editor's first moments stay smooth. */
-const EARLY_MS = 700;
+/** Wait after the tab opened, so its switch stays smooth and passing by starts nothing. */
+const OPEN_MS = 250;
 
-export function useSubjectSearch(uri: string, early: boolean, restored: SubjectCutoutResult | null) {
+export function useSubjectSearch(uri: string, open: boolean, restored: SubjectCutoutResult | null) {
   const [found, setFound] = useState<SubjectCutoutResult | null>(restored);
   const [state, setState] = useState<SearchState>(restored ? 'found' : 'idle');
   const [message, setMessage] = useState<string | null>(null);
@@ -43,12 +43,12 @@ export function useSubjectSearch(uri: string, early: boolean, restored: SubjectC
   };
 
   useEffect(() => {
-    if (!early || state !== 'idle') return;
-    const timer = setTimeout(() => void search(), EARLY_MS);
+    if (!open || state !== 'idle') return;
+    const timer = setTimeout(() => void search(), OPEN_MS);
     return () => clearTimeout(timer);
     // `search` only depends on what is listed here.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [early, uri, state]);
+  }, [open, uri, state]);
 
   return {
     found,

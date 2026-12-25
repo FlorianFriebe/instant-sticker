@@ -6,12 +6,17 @@ import kotlin.math.roundToInt
 
 /** Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit. */
 object CutoutGeometry {
-  /** Fast video segmentation uses at most 256 pixels on the long side of the selected area. */
+  /** Longest side the recognition gets; more only costs memory, its own mask is much coarser. */
+  const val SEGMENT_SIDE = 1024
+  private const val SEGMENT_SIDE_FAST = 256
+
+  /** Size of the picture handed to the recognition: at most [SEGMENT_SIDE], for fast videos 256 pixels long. */
   fun segmentInputSize(w: Int, h: Int, fast: Boolean): Pair<Int, Int> {
     val longSide = maxOf(w, h)
-    if (!fast || longSide <= 256) return w to h
-    return (w * 256f / longSide).roundToInt().coerceAtLeast(1) to
-      (h * 256f / longSide).roundToInt().coerceAtLeast(1)
+    val most = if (fast) SEGMENT_SIDE_FAST else SEGMENT_SIDE
+    if (longSide <= most) return w to h
+    return (w * most.toFloat() / longSide).roundToInt().coerceAtLeast(1) to
+      (h * most.toFloat() / longSide).roundToInt().coerceAtLeast(1)
   }
 
   /** Normalized (0..1) box around the visible subject. */

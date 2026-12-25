@@ -11,6 +11,8 @@ class CutoutGeometryTest {
     assertEquals(64 to 256, CutoutGeometry.segmentInputSize(270, 1080, true))
     assertEquals(200 to 120, CutoutGeometry.segmentInputSize(200, 120, true))
     assertEquals(540 to 270, CutoutGeometry.segmentInputSize(540, 270, false))
+    // Full photos too: more pixels cost memory and make no finer mask.
+    assertEquals(1024 to 768, CutoutGeometry.segmentInputSize(4000, 3000, false))
   }
 
   @Test

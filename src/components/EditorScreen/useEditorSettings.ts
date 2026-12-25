@@ -223,7 +223,7 @@ export function useEditorSettings(
   };
 
   const photoCutout = useCutout({
-    media: source, crop, onSubjectCrop: applyCropPreset, restored: restored?.cutout, early: autoCropDone && !textOnly,
+    media: source, crop, onSubjectCrop: applyCropPreset, restored: restored?.cutout, open: mode === 'cutout' && autoCropDone,
   });
 
   /**

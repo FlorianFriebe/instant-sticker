@@ -352,7 +352,7 @@ object MediaFrames {
     val rawH = boundsOpts.outHeight
     if (rawW <= 0 || rawH <= 0) return null
 
-    val decoded = decodeSampled(context, uri, sampleSizeFor(max(rawW, rawH), maxDimension)) ?: return null
+    val decoded = decodeSampled(context, uri, sampleSizeFor(rawW, rawH, maxDimension)) ?: return null
     val bmp = shrinkTo(decoded, maxDimension)
 
     val rotation = try {
@@ -381,12 +381,20 @@ object MediaFrames {
     return rotated
   }
 
-  /** Largest power of two that still leaves a picture of [longSide] px at least [maxDimension] long. */
-  internal fun sampleSizeFor(longSide: Int, maxDimension: Int): Int {
+  /**
+   * Largest power of two that still leaves a [width]×[height] picture at least [maxDimension] long; more
+   * when it would not fit in [MAX_PIXELS], because a 50 or 108 megapixel photo alone fills the phone's memory.
+   */
+  internal fun sampleSizeFor(width: Int, height: Int, maxDimension: Int): Int {
+    val longSide = max(width, height)
     var sampleSize = 1
     while (longSide / (sampleSize * 2) >= maxDimension) sampleSize *= 2
+    while ((width / sampleSize).toLong() * (height / sampleSize) > MAX_PIXELS) sampleSize *= 2
     return sampleSize
   }
+
+  /** Most pixels read from a file at once (80 MB). */
+  private const val MAX_PIXELS = 20_000_000L
 
   /** Reads the file at 1/[sampleSize]; half of that when the phone has no memory for it. */
   private fun decodeSampled(context: Context, uri: Uri, sampleSize: Int): Bitmap? {
