@@ -17,7 +17,7 @@ src/
   ThemeContext.tsx           ThemeProvider + useTheme(): aktive Palette (Hell/Dunkel/System)
   types.ts                   Gemeinsame Typen für UI und Native-Bridge
   icons.ts                   Alle genutzten Phosphor-Icons, einzeln importiert (nie aus 'phosphor-react-native')
-  app/                       App-weiter State aus App.tsx: usePacks, useStickerCatch, useEditorLauncher, useAppBootstrap
+  app/                       App-weiter State aus App.tsx: usePacks, useMainTabs, usePackArrival, useStickerCatch, useEditorLauncher, useAppBootstrap
   whatsNew/                  Neuigkeiten-Notiz nach Update: notes.ts (Stichpunkte je PR), Logik, Hook
   native/                    Bridge zum Kotlin-Code: waSticker.ts setzt bridge/*Bridge.ts zusammen, nativeModule.ts = Signaturen
   motion/                    Bewegung und Haptik: haptic(), glide(), quickGlide(), PressableScale, TabContent …

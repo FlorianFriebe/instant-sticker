@@ -319,6 +319,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   override fun onDetachedFromWindow() {
+    rememberPlace()
     cancelPendingLongPress()
     stopDragSelection()
     removeCallbacks(delayedSkeleton)
@@ -456,6 +457,16 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     if (token > 0 && permissionGranted) reloadFromStart(showSkeletonIfSlow = false, resetScroll = false)
   }
 
+  // ---- Place in the gallery across the editor ----
+
+  private fun rememberPlace() {
+    val index = gridLayoutManager.findFirstVisibleItemPosition()
+    val item = adapter.itemAt(index) ?: return
+    val row = gridLayoutManager.findViewByPosition(index) ?: return
+    lastPlace =
+      GalleryPlace(query, item.id, index, row.top - recyclerView.paddingTop, columns, adapter.currentItems().size)
+  }
+
   // ---- MediaStore loading ----
 
   private fun reloadFromStart(
@@ -464,9 +475,11 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   ) {
     val gen = queryGen.incrementAndGet()
     val snapshotQuery = query
+    // A new view (the editor was open in between) starts where the last one stood.
+    val place = lastPlace?.takeIf { resetScroll && adapter.currentItems().isEmpty() && it.query == snapshotQuery }
     val pageLimit =
       if (resetScroll) {
-        GalleryMediaStore.PAGE_SIZE
+        max(GalleryMediaStore.PAGE_SIZE, place?.loadedCount ?: 0)
       } else {
         max(GalleryMediaStore.PAGE_SIZE, adapter.currentItems().size)
       }
@@ -490,7 +503,10 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
         swipeRefresh.isRefreshing = false
         hasMore = page.hasMore
         adapter.setItems(page.items)
-        if (resetScroll) recyclerView.scrollToPosition(0)
+        if (resetScroll) {
+          val (index, offset) = place?.resolve(page.items.map { it.id }, columns) ?: (0 to 0)
+          gridLayoutManager.scrollToPositionWithOffset(index, offset)
+        }
         post(measureAndLayout)
         updateScrubber()
         listener?.onStateChange(loading = false, count = page.items.size)
@@ -880,6 +896,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   companion object {
     private const val LONG_PRESS_MS = 400L
     private const val SKELETON_DELAY_MS = 45L
+
+    /** Where the last gallery view stood when it left the screen; only touched on the main thread. */
+    private var lastPlace: GalleryPlace? = null
 
     private val queryExecutor =
       Executors.newSingleThreadExecutor { runnable ->

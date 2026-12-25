@@ -8,6 +8,7 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { BottomBarOverlay } from '../navMetrics';
+import type { ArrivingSticker } from '../../app/usePackArrival';
 import type { LoadedMedia, StickerItemInfo, StickerOpenRequest, StickerPackInfo } from '../../types';
 import { GrowFromCard } from './GrowFromCard';
 import { PackDeleteDialog } from './PackDeleteDialog';
@@ -26,6 +27,8 @@ import { usePacksTab } from './usePacksTab';
 interface PacksTabProps {
   /** The tab is on screen (it stays mounted beside "Erstellen"). */
   active?: boolean;
+  /** Laid out under the finished sticker: pictures stand still, this sticker's tile stays empty until it lands. */
+  arriving?: ArrivingSticker;
   onActionBar?: (bar: BottomBarOverlay | null) => void;
   onHideBottomNav?: (hidden: boolean) => void;
   packs: StickerPackInfo[];
@@ -70,6 +73,7 @@ export const PacksTab = memo(function PacksTab({
   stickerSources,
   onOpenSettings,
   active = true,
+  arriving,
   onActionBar,
   onHideBottomNav,
   ...actions
@@ -190,6 +194,7 @@ export const PacksTab = memo(function PacksTab({
               packs={packs}
               onRefresh={actions.onRefresh}
               state={state}
+              arriving={arriving}
               onActivatePack={onActivatePack}
               onNewSticker={onNewSticker}
               onAdjustSticker={onAdjustSticker}

@@ -1362,4 +1362,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Tippen setzt einen Punkt, lange drücken wechselt zwischen weich und hart.',
     ],
   },
+  {
+    id: 191,
+    date: '2026-12-25',
+    items: [
+      '„Zum Pack“ ohne Ruckler: Der neue Sticker fliegt direkt auf seinen Platz.',
+      'Nach dem Bearbeiten steht die Galerie wieder dort, wo du warst.',
+    ],
+  },
 ];

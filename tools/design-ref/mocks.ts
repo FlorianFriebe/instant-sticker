@@ -84,7 +84,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   renderStickerPreview: () => P({ frames: [`${M}st0.png`], frameDurationMs: 100 }), prepareSticker: () => P(true),
   createAndAddSticker: (o: { targetPackIdentifier?: string }) => new Promise((r) => {
     const target = PACKS.find((p) => p.identifier === o?.targetPackIdentifier) ?? { identifier: 'p1', name: 'Lieblinge', animated: false };
-    setTimeout(() => r({ packIdentifier: target.identifier, packName: target.name, animated: target.animated, stickerFileName: 's0.webp', stickerUri: `${M}st0.png`, sizeBytes: 40000, frameCount: 1, needsWhatsAppActivation: false, whatsAppPromptLaunched: false }), Number(q.get('slow') || 300));
+    setTimeout(() => r({ packIdentifier: target.identifier, packName: target.name, animated: target.animated, stickerFileName: 'stickers' in target ? target.stickers[target.stickers.length - 1]!.fileName : 's0.webp', stickerUri: `${M}st0.png`, sizeBytes: 40000, frameCount: 1, needsWhatsAppActivation: false, whatsAppPromptLaunched: false }), Number(q.get('slow') || 300));
   }),
   activatePackInWhatsApp: () => P(true),
   layoutMemeText: (o: { text?: string }) => P({ fontRatio: 0.13, lines: String(o.text ?? '').split('\n') }),

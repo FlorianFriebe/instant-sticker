@@ -6,6 +6,7 @@ import Animated from 'react-native-reanimated';
 import { PressableScale, listLayout, measureRect, type ViewHandle, type WindowRect } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, GridLayout, gridTileRadius, Motion, Radii, Space } from '../../theme';
+import type { ArrivingSticker } from '../../app/usePackArrival';
 import type { StickerItemInfo } from '../../types';
 import { StickerTile } from '../ui';
 
@@ -31,6 +32,8 @@ interface StickerGridProps {
   columns?: number;
   /** Stickers being dragged: their place becomes an empty gap while the others glide aside. */
   lifted?: string[];
+  /** The new sticker that flies in from the save flow: its tile stays empty and is measured from outside. */
+  arriving?: ArrivingSticker;
   /** True while reordering in-pack so neighbours glide smoothly without colliding with mount/rotation layout. */
   animateLayout?: boolean;
   /** True to animate GIF stickers; false shows their cached static first frame. */
@@ -49,6 +52,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   fit = null,
   columns: phoneColumns = PACK_COLUMNS.start,
   lifted,
+  arriving,
   animateLayout = false,
   playAnimated = true,
 }) => {
@@ -84,7 +88,8 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
       )}
       {stickers.map((st) => {
         const isSel = multiSelectMode && selectedFileNames.includes(st.fileName);
-        const isLifted = lifted?.includes(st.fileName) ?? false;
+        const arrives = arriving?.fileName === st.fileName;
+        const isLifted = arrives || (lifted?.includes(st.fileName) ?? false);
         // No Reanimated entering/exiting here: on Android Fabric, entering starts every tile at
         // opacity 0 (cloneViewWithoutOpacity) and collides with tablet fitGrid/rotation layout
         // updates, leaving tiles permanently invisible. GrowFromCard handles the pack open motion.
@@ -99,6 +104,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
               ref={(v) => {
                 if (v) tiles.current.set(st.fileName, v);
                 else tiles.current.delete(st.fileName);
+                if (arrives) arriving.tile.current = v;
               }}
             >
               <StickerTile
