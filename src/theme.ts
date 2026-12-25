@@ -147,6 +147,11 @@ export const SoundLayout = {
   waveBar: 3,
   waveGap: 2,
   play: 22,
+  /** Bars of the recording's track (#419), always the same number. */
+  trackBars: 44,
+  trackHeight: 28,
+  /** Round face on the "Datei wählen" and "Aufnehmen" tiles. */
+  tileIcon: 56,
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */

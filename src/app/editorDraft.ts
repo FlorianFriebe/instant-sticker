@@ -35,6 +35,8 @@ function isSoundDraft(value: unknown): value is EditorSoundDraft {
     finite(sound.volume) && placement && typeof placement.linked === 'boolean' &&
     finite(placement.shiftMs) && finite(placement.fromMs) && finite(placement.toMs) &&
     extras && finite(extras.fadeInMs) && finite(extras.fadeOutMs) && finite(extras.pitch) &&
+    (extras.clear === undefined || typeof extras.clear === 'boolean') &&
+    (extras.effect === undefined || ['echo', 'phone', 'robot'].includes(String(extras.effect))) &&
     typeof extras.normalize === 'boolean' && typeof extras.denoise === 'boolean');
 }
 

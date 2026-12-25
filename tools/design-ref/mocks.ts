@@ -13,6 +13,7 @@ const pack = (id: string, name: string, n: number, off: number, animated = false
   realStickerCount: n, totalStickerCount: Math.max(n, 3), trayUri: `${M}st${off % 24}.png`,
   stickers: Array.from({ length: n }, (_, k) => sticker(off + k)),
 });
+let recordingSince = 0;
 const packsEmpty = q.get('empty') === '1';
 const PACKS = packsEmpty ? [] : [
   pack('p1', 'Lieblinge', 18, 0, false, true),
@@ -76,8 +77,8 @@ const impl: Record<string, (...a: any[]) => any> = {
   playSoundPreview: () => P(true),
   followSoundPreview: () => P(true),
   stopSoundPreview: () => P(true),
-  requestMicPermission: () => P(true), startSoundRecording: () => P(true), cancelSoundRecording: () => P(true),
-  getRecordingLevel: () => P({ level: 0.4 + 0.5 * Math.random(), elapsedMs: 3000 }), stopSoundRecording: () => P(`${M}rec.m4a`),
+  requestMicPermission: () => P(true), startSoundRecording: () => { recordingSince = Date.now(); return P(true); }, cancelSoundRecording: () => P(true),
+  getRecordingLevel: () => P({ level: 0.4 + 0.5 * Math.random(), elapsedMs: Date.now() - recordingSince }), stopSoundRecording: () => P(`${M}rec.m4a`),
   getFrameStrip: (_u: string, _k: string, a: number, b: number) => P(Array.from({ length: 24 }, (_, k) => ({ atMs: a + ((b - a) * k) / 24, uri: `${M}g${[3, 10, 17, 24][Math.floor(k / 6)]}.jpg` }))),
   getTimelineThumbnails: (_u: string, _k: string, n: number) => P(Array.from({ length: n }, (_, k) => `${M}g${[3, 10, 17, 24][Math.floor((k * 4) / n)]}.jpg`)),
   renderStickerPreview: () => P({ frames: [`${M}st0.png`], frameDurationMs: 100 }), prepareSticker: () => P(true),

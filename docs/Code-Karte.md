@@ -254,15 +254,22 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/sound/`
 
+- `HoldMic.tsx` – The microphone of "Trimmen → Ton" (#419): a tile, a big round button while recording, or a small button.
+- `OwnSoundPlayer.tsx` – "Eigener Ton" once there is one: the dark button plays it and shows its wave and length.
+- `RecordSurface.tsx` – What shows while recording (#419): time, the track that fills up in the time the sticker lasts, and "Verwerfen | Freihändig" in one line.
 - `SoundExtras.tsx` – "⋯ Ton-Einstellungen" (#347), the second page under the tracks: Ein- and Ausblenden side by side, then −0,1 / +0,1 (sound a little earlier or later), Angleic…
 - `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
 - `SoundRow.tsx` – The sound part of the button row (#344, #345): Aus · Original · Datei · Aufnahme · ⋯; while the mic is held the row turns into the red recording bar (timer, …
 - `SoundSources.tsx` – Where the sound comes from (#344): Aus · Original · Datei, small icon buttons side by side; a tap chooses at once.
-- `SoundTab.tsx` – "Trimmen → Ton": where the sound comes from, its volume and its finer settings, without the tracks.
+- `SoundTab.tsx` – "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in every state.
 - `StillSoundTools.tsx` – "Ton" for a still image (#346): one sound track, hold the mic to record (up to 60 s), then pick the 10 s that play with handles or by dragging the middle; La…
+- `TileFace.tsx` – Face of the two big areas "Datei wählen" and "Aufnehmen": round icon, name and a short hint.
+- `VoiceRows.tsx` – Volume, "Gleich laut | Rauschen weg | Stimme klar" and the voice effects, in the columns of the Ton tab.
+- `ownSoundLayout.ts` – Where the microphone stands in "Trimmen → Ton" (#419).
 - `recordMath.ts` – Thresholds of the WhatsApp-like mic gesture (#345) and the timer text.
 - `soundClock.ts` – One clock for the editor's preview (#417): where the sticker's sound has to be while the picture shows a moment of the video, and when the sound player must …
 - `soundTrackMath.ts` – Where the sound sits under the video in "Trimmen" (#344): which part of the sound plays for the trimmed range, how far it may slide, and how the waveform lin…
+- `useHoldToRecord.ts` – The finger on the microphone (#419): hold records, left throws away, up keeps recording hands-free.
 - `useRecorder.ts` – "Aufnahme" like WhatsApp (#345): hold the mic to record, slide left to throw it away, slide up to lock (hands free, then trash or stop), let go to keep it.
 - `useSoundPlayback.ts` – [uri] is the sound to hear, or null for silence.
 - `useStickerSound.ts` – State of the sticker's sound (#344): source (Aus / Original / Datei / Aufnahme), its waveform, where it sits under the video, volume and the finer settings, …
@@ -703,6 +710,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `Slideshow.kt` – "Als Animation": several photos become one animated WebP (a flip book), which the editor then opens like a GIF (crop, text, tempo in "Trimmen").
 - `SmartCropDetector.kt` – Fast (< 15ms) local computer-vision crop detector tuned for: 1) TikTok comment sticker/GIF preview bottom sheets (Light & Dark mode) 2) Letterboxed screensho…
 - `SoundCodec.kt` – Reads the sound of a video, recording or audio file into mono samples at [SoundMath.RATE], and writes samples as a WhatsApp sticker sound: AAC in a normalize…
+- `SoundEffects.kt` – The sounds of "Trimmen → Ton" beyond pitch: "Stimme klar", "Echo", "Telefon" and "Roboter".
 - `SoundMath.kt` – Sound arithmetic for sticker sounds on mono float samples (-1..1): mixing, cutting, tempo, direction, volume, fades, loudness, noise and voice.
 - `SoundPreview.kt` – Plays a built sticker sound while the editor or a pack shows the sticker ("Ton" preview).
 - `SoundRecipe.kt` – How a sticker sound is made from its source, and the order the steps run in.

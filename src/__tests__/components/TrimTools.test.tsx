@@ -1,6 +1,6 @@
 /** Checks the two trim tabs: tracks, sound source, direction, the runs of a GIF and the seam check. */
 import { useState } from 'react';
-import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useStickerSound } from '../../components/EditorScreen/sound/useStickerSound';
@@ -85,7 +85,9 @@ it('keeps the tracks the same size with and without sound', async () => {
   await openTab('Ton');
   expect(screen.queryByLabelText('Ausschnitt')).toBeNull();
   expect(screen.getByLabelText('Ton aus dem Video')).toBeDisabled();
-  await fireEvent.press(screen.getByLabelText('Ton aus einer Datei'));
+  await fireEvent.press(button('Eigener Ton'));
+  await fireEvent.press(button('Ton aus einer Datei'));
+  expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
 
   await openTab('Zeitleiste');
   expect(await screen.findByLabelText('Ton vom Video lösen')).toBeOnTheScreen();
@@ -95,7 +97,7 @@ it('keeps the tracks the same size with and without sound', async () => {
 it('shows both parts as cards on a tablet', async () => {
   await render(<Timeline tablet />);
   expect(screen.getByLabelText('Ausschnitt')).toBeOnTheScreen();
-  expect(screen.getByLabelText('Ton aus einer Datei')).toBeOnTheScreen();
+  expect(button('Eigener Ton')).toBeOnTheScreen();
 });
 
 it('opens the sound tab from the empty sound track', async () => {
@@ -132,24 +134,114 @@ it('switches the sound of the sticker off and on at the speaker', async () => {
   expect(screen.getByLabelText('Ton vom Video lösen')).toBeOnTheScreen();
 });
 
-it('takes a recording over into the timeline', async () => {
-  jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(true);
-  jest.spyOn(WaStickerBridge, 'startSoundRecording').mockResolvedValue(undefined);
-  const level = jest.spyOn(WaStickerBridge, 'getRecordingLevel').mockResolvedValue({ level: 0.25, elapsedMs: 1200 });
-  jest.spyOn(WaStickerBridge, 'stopSoundRecording').mockResolvedValue('file:///recording.m4a');
+describe('recording in the sound tab', () => {
+  const touch = (pageX = 0, pageY = 0) => ({ nativeEvent: { pageX, pageY } });
+  const mic = () => screen.getByLabelText('Aufnehmen (gedrückt halten)');
+  const stop = jest.fn<() => Promise<string>>();
+  const cancel = jest.fn<() => Promise<void>>();
+  const startRecording = async (elapsedMs: number) => {
+    jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(true);
+    jest.spyOn(WaStickerBridge, 'startSoundRecording').mockResolvedValue(undefined);
+    jest.spyOn(WaStickerBridge, 'getRecordingLevel').mockResolvedValue({ level: 0.25, elapsedMs });
+    jest.spyOn(WaStickerBridge, 'stopSoundRecording').mockImplementation(stop.mockResolvedValue('file:///recording.m4a'));
+    jest.spyOn(WaStickerBridge, 'cancelSoundRecording').mockImplementation(cancel.mockResolvedValue(undefined));
+    await render(<Timeline />);
+    await openTab('Ton');
+    await fireEvent.press(button('Eigener Ton'));
+    // The first touch only asks for the permission.
+    await fireEvent(mic(), 'responderGrant', touch());
+    await fireEvent(mic(), 'responderGrant', touch());
+    stop.mockClear();
+    cancel.mockClear();
+  };
+
+  it('fills the track while holding and keeps the sound', async () => {
+    await startRecording(1200);
+    expect(await screen.findByText('1,2 s')).toBeOnTheScreen();
+    expect(screen.getByText('von 3,0 s')).toBeOnTheScreen();
+    expect(screen.queryByTestId('sticker-end')).toBeNull();
+    await fireEvent(mic(), 'responderRelease');
+    expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Neu aufnehmen (gedrückt halten)')).toBeOnTheScreen();
+    await openTab('Zeitleiste');
+    expect(screen.getByLabelText('Ton vom Video lösen')).toBeOnTheScreen();
+  });
+
+  it('may be longer than the sticker and marks its end', async () => {
+    await startRecording(4400);
+    expect(await screen.findByText('1,4 s länger')).toBeOnTheScreen();
+    expect(screen.getByTestId('sticker-end')).toBeOnTheScreen();
+  });
+
+  it('throws the recording away on a slide to the left', async () => {
+    await startRecording(1200);
+    await fireEvent(mic(), 'responderMove', touch(-140, 0));
+    expect(cancel).toHaveBeenCalled();
+    await fireEvent(mic(), 'responderRelease');
+    expect(stop).not.toHaveBeenCalled();
+    expect(button('Ton aus einer Datei')).toBeOnTheScreen();
+  });
+
+  it('keeps recording hands-free after a slide up until "Stopp"', async () => {
+    await startRecording(1200);
+    await fireEvent(mic(), 'responderMove', touch(0, -140));
+    await fireEvent(mic(), 'responderRelease');
+    expect(stop).not.toHaveBeenCalled();
+    expect(button('Aufnahme verwerfen')).toBeOnTheScreen();
+    await waitFor(() => expect(screen.getByText('1,2 s')).toBeOnTheScreen());
+    await fireEvent.press(button('Aufnahme beenden'));
+    expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
+  });
+
+  it('says so when the microphone is not allowed', async () => {
+    jest.spyOn(WaStickerBridge, 'requestMicPermission').mockResolvedValue(false);
+    await render(<Timeline />);
+    await openTab('Ton');
+    await fireEvent.press(button('Eigener Ton'));
+    await fireEvent(mic(), 'responderGrant', touch());
+    expect(await screen.findByText(/Ohne Mikrofon-Erlaubnis/)).toBeOnTheScreen();
+  });
+});
+
+it('deletes an own sound, brings it back and keeps it while "Original" plays', async () => {
+  jest.spyOn(WaStickerBridge, 'pickAudioFile').mockResolvedValue('file:///test.wav');
+  await render(<Timeline ownSoundUri="file:///video.mp4" />);
+  await openTab('Ton');
+  await fireEvent.press(button('Eigener Ton'));
+  await fireEvent.press(button('Ton aus einer Datei'));
+  await fireEvent.press(await screen.findByLabelText('Eigenen Ton löschen'));
+  expect(button('Ton aus einer Datei')).toBeOnTheScreen();
+  await fireEvent.press(button('Löschen rückgängig machen'));
+  expect(button('Eigenen Ton anhören')).toBeOnTheScreen();
+
+  await fireEvent.press(button('Ton aus dem Video'));
+  await fireEvent.press(button('Eigener Ton'));
+  expect(button('Eigenen Ton anhören')).toBeOnTheScreen();
+  await fireEvent.press(button('Eigenen Ton löschen'));
+  await fireEvent.press(button('Ton aus dem Video'));
+  await fireEvent.press(button('Eigener Ton'));
+  expect(button('Ton aus einer Datei')).toBeOnTheScreen();
+});
+
+it('says when a chosen file has no sound', async () => {
+  jest.spyOn(WaStickerBridge, 'pickAudioFile').mockResolvedValue('file:///silent.mp4');
+  jest.spyOn(WaStickerBridge, 'getSoundInfo').mockResolvedValue({ hasSound: false, durationMs: 0, peaks: [] });
   await render(<Timeline />);
   await openTab('Ton');
+  await fireEvent.press(button('Eigener Ton'));
+  await fireEvent.press(button('Ton aus einer Datei'));
+  expect(await screen.findByText('In dieser Datei ist kein Ton')).toBeOnTheScreen();
+});
 
-  const microphone = screen.getByLabelText('Aufnehmen (gedrückt halten)');
-  const touch = { nativeEvent: { pageX: 0, pageY: 0 } };
-  await fireEvent(microphone, 'responderGrant', touch);
-  await fireEvent(microphone, 'responderGrant', touch);
-  await waitFor(() => expect(level).toHaveBeenCalled());
-  await fireEvent(microphone, 'responderRelease');
-  await waitFor(() => expect(WaStickerBridge.getSoundInfo).toHaveBeenCalled());
-
-  await openTab('Zeitleiste');
-  expect(await screen.findByLabelText('Ton vom Video lösen')).toBeOnTheScreen();
+it('sets exactly one voice effect and the clear voice on its own', async () => {
+  const build = jest.spyOn(WaStickerBridge, 'buildStickerSound').mockResolvedValue(null);
+  await render(<Timeline ownSoundUri="file:///video.mp4" />);
+  await openTab('Ton');
+  await fireEvent.press(button('Hoch'));
+  await fireEvent.press(button('Telefon'));
+  await fireEvent.press(screen.getByRole('switch', { name: 'Stimme klar' }));
+  await waitFor(() => expect(build).toHaveBeenCalledWith(expect.objectContaining({ pitch: 0, effect: 'phone', clear: true })));
+  expect(button('Hoch')).not.toBeSelected();
 });
 
 it('sets direction and "Endlos" on their own', async () => {

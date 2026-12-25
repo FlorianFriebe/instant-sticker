@@ -1344,4 +1344,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Packs mit großen Bildern, Filter „Mit Platz“ und Suche.',
     ],
   },
+  {
+    id: 189,
+    date: '2026-12-25',
+    items: [
+      'Der Tab „Ton“ ist neu: große Flächen für Datei und Aufnahme, klare Knöpfe.',
+      'Beim Aufnehmen füllt sich die Tonspur in der Zeit, die dein Sticker dauert.',
+      'Neue Klänge: „Stimme klar“, „Echo“, „Telefon“ und „Roboter“.',
+    ],
+  },
 ];
