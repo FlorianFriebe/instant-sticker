@@ -55,6 +55,30 @@ object MaskCleanup {
     }
   }
 
+  /**
+   * The connected shapes in [argb], biggest first, at most [most] and none below [share] of the biggest:
+   * one picture as big as [argb] each. Empty when it is one shape anyway.
+   */
+  fun apart(argb: IntArray, width: Int, height: Int, most: Int, share: Float): List<IntArray> {
+    val step = (max(width, height) + GRID - 1) / GRID
+    val w = (width + step - 1) / step
+    val h = (height + step - 1) / step
+    val inside = BooleanArray(w * h)
+    for (i in 0 until width * height) {
+      if ((argb[i] ushr 24) > CutoutGeometry.ALPHA_THRESHOLD) inside[i / width / step * w + i % width / step] = true
+    }
+    val parts = label(inside, w, h, value = true)
+    val biggest = parts.sizes.maxOrNull() ?: return emptyList()
+    val kept = parts.sizes.indices.filter { parts.sizes[it] >= biggest * share }
+      .sortedByDescending { parts.sizes[it] }
+      .take(most)
+    if (kept.size < 2) return emptyList()
+    return kept.map { id ->
+      val own = grow(BooleanArray(w * h) { parts.ids[it] == id }, w, h)
+      IntArray(width * height) { i -> if (own[i / width / step * w + i % width / step]) argb[i] else 0 }
+    }
+  }
+
   /** Connected parts: [ids] per cell (-1 = none), [sizes] and whether a part touches the border ([open]). */
   private class Parts(val ids: IntArray, val sizes: List<Int>, val open: List<Boolean>)
 

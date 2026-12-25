@@ -185,13 +185,13 @@ jobs:
           path: diagnostics/motion/
           retention-days: 7
 
-      - name: Verify native sticker video picture and sound
+      - name: Verify sticker video, and that a crash in the recognition process leaves the app running
         timeout-minutes: 5
         run: |
           adb install -g android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk
-          adb shell am instrument -w -e class com.frieb.wasticker.packs.StickerVideoShareDeviceTest \
+          adb shell am instrument -w -e class com.frieb.wasticker.packs.StickerVideoShareDeviceTest,com.frieb.wasticker.media.SubjectHelperDeviceTest \
             com.frieb.wasticker.test/androidx.test.runner.AndroidJUnitRunner | tee diagnostics/media-tests.txt
-          grep -F 'OK (2 tests)' diagnostics/media-tests.txt
+          grep -F 'OK (3 tests)' diagnostics/media-tests.txt
 
       - name: Capture emulator failure
         if: failure()

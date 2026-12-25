@@ -76,6 +76,12 @@
       android:exported="false"
       android:foregroundServiceType="shortService"/>
 
+    <!-- Google's subject recognition in a process of its own: when it crashes, the app stays open. -->
+    <service
+      android:name=".SubjectRecognitionService"
+      android:exported="false"
+      android:process=":motiv"/>
+
     <service
       android:name=".StickerCaptureWatcherService"
       android:exported="false"

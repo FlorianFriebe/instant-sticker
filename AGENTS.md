@@ -147,6 +147,9 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
   `cutoutQueue.ts` die Aufträge: einer zur Zeit, nur der neueste zählt; die Kontur endet mit `cutoutClip` am Bildrand (`StickerGeometry.pictureRect`).
 - Video-Freistellen (`SubjectCutout.cutFrames`) schneidet nur den Zuschnitt plus Rand aus (`CutoutGeometry.segmentBox`);
   die Hintergrundfarbe dahinter kommt als `cutoutBackground` im Stil.
+- Googles Motiverkennung (ML Kit) stürzt auf manchen Handys nativ ab. Sie läuft deshalb nur im Hilfsprozess `:motiv`
+  (`SubjectRecognitionService`), gefragt über `SubjectFinder`; ML Kit nie im App-Prozess aufrufen. `MainApplication` startet
+  dort nichts von der App.
 - Neue Logik möglichst als reine Funktionen/Klassen ohne `Context`, damit sie in `src/test` per JUnit testbar ist.
 - Vor Umbauten an `WebpStickerEngine` / `StickerFrameRenderer` / `WebpAnimMuxer` zuerst Tests ergänzen.
   Pixel-Tests mit echtem Bitmap/Canvas laufen über Robolectric (`WebpStickerEngineRenderTest`).

@@ -20,7 +20,9 @@ import java.io.File
  */
 object HangWatchdog {
   private const val BEAT_MS = 500L
-  private const val ANR_SEEN_FILE = "anr-seen"
+
+  /** New name since crashes name their place: what Android still keeps is copied once more, now readable. */
+  private const val EXITS_SEEN_FILE = "exits-seen"
 
   @Volatile private var lastBeat = 0L
 
@@ -82,12 +84,12 @@ object HangWatchdog {
   private fun copyExits(app: Context) {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
     val am = app.getSystemService(ActivityManager::class.java) ?: return
-    val seenFile = File(app.filesDir, ANR_SEEN_FILE)
+    val seenFile = File(app.filesDir, EXITS_SEEN_FILE)
     val seen = seenFile.takeIf { it.exists() }?.readText()?.trim()?.toLongOrNull() ?: 0L
     val exits =
       am
         .getHistoricalProcessExitReasons(app.packageName, 0, 10)
-        .filter { it.timestamp > seen && kindOf(it) != null }
+        .filter { it.timestamp > seen && kindOf(app, it) != null }
         .sortedBy { it.timestamp }
     if (exits.isEmpty()) return
     for (info in exits) {
@@ -96,20 +98,25 @@ object HangWatchdog {
           if (info.reason == ApplicationExitInfo.REASON_ANR) {
             HangReports.mainThreadSection(it.decodeToString())
           } else {
-            HangReports.nativeFrames(it)
+            Tombstone.crashedThread(it) ?: HangReports.nativeFrames(it)
           }
         }
       val busy = info.processStateSummary?.decodeToString()?.ifEmpty { null }
-      val message = HangReports.exitMessage(info.description, busy, info.pss, info.rss)
-      CrashLog.record(app, kindOf(info)!!, message, trace)
+      val message = HangReports.exitMessage(info.description, busy, info.pss, info.rss, info.timestamp)
+      CrashLog.record(app, kindOf(app, info)!!, message, trace, markUnseen = !isHelper(app, info))
     }
     seenFile.writeText(exits.last().timestamp.toString())
   }
 
   @RequiresApi(Build.VERSION_CODES.R)
-  private fun kindOf(info: ApplicationExitInfo): String? =
+  private fun kindOf(app: Context, info: ApplicationExitInfo): String? =
     HangReports.exitKind(
       info.reason,
-      inFront = info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+      inFront = info.importance <= ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND,
+      helper = isHelper(app, info)
     )
+
+  /** The process of the subject recognition ended; the app itself stayed open. */
+  @RequiresApi(Build.VERSION_CODES.R)
+  private fun isHelper(app: Context, info: ApplicationExitInfo) = info.processName != app.packageName
 }

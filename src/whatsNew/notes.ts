@@ -1395,4 +1395,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Der Fehlerbericht hält jetzt auch fest, wenn sich die App plötzlich schließt.',
     ],
   },
+  {
+    id: 195,
+    date: '2026-12-25',
+    items: [
+      'Stürzt beim Freistellen die Motiverkennung ab, bleibt die App jetzt offen.',
+      'Die Motiverkennung versucht es dann von selbst noch einmal.',
+    ],
+  },
 ];

@@ -1,6 +1,9 @@
 package com.frieb.wasticker.system
 
 import android.app.ApplicationExitInfo
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 /**
  * Pure logic for logging hangs into the local crash log: when a stall of the main thread counts,
@@ -29,7 +32,7 @@ object HangReports {
     }
 
   fun message(lagMs: Long): String = "Die App hat ${"%.1f".format(
-    java.util.Locale.GERMANY,
+    Locale.GERMANY,
     lagMs / 1000.0
   )} s nicht reagiert"
 
@@ -53,28 +56,37 @@ object HangReports {
   /**
    * Crash-log kind for how Android says the app ended (`ApplicationExitInfo.reason`), null when it is
    * nothing to report. Without memory Android clears apps in the background all the time, so that
-   * only counts when the app was [inFront].
+   * only counts when the app was [inFront]. [helper]: only the process of the subject recognition ended.
    */
   fun exitKind(
     reason: Int,
     inFront: Boolean,
+    helper: Boolean = false,
   ): String? =
     when (reason) {
+      ApplicationExitInfo.REASON_CRASH -> if (helper) HELPER_CRASH else null
       ApplicationExitInfo.REASON_ANR -> "Hänger (App reagiert nicht)"
-      ApplicationExitInfo.REASON_CRASH_NATIVE -> "Absturz (nativer Code)"
-      ApplicationExitInfo.REASON_LOW_MEMORY -> if (inFront) "Abbruch (zu wenig Speicher)" else null
-      ApplicationExitInfo.REASON_SIGNALED -> if (inFront) "Abbruch (vom System beendet)" else null
+      ApplicationExitInfo.REASON_CRASH_NATIVE -> if (helper) HELPER_CRASH else "Absturz (nativer Code)"
+      ApplicationExitInfo.REASON_LOW_MEMORY -> if (inFront && !helper) "Abbruch (zu wenig Speicher)" else null
+      ApplicationExitInfo.REASON_SIGNALED -> if (inFront && !helper) "Abbruch (vom System beendet)" else null
       else -> null
     }
 
-  /** Android's own words, what the app was [busy] with, and its memory at the end ([pssKb], [rssKb]; 0 = unknown). */
+  private const val HELPER_CRASH = "Motiverkennung abgestürzt (App blieb offen)"
+
+  /**
+   * When it was ([atMs], the entry itself is written later), Android's own words, what the app was
+   * [busy] with, and its memory at the end ([pssKb], [rssKb]; 0 = unknown).
+   */
   fun exitMessage(
     description: String?,
     busy: String?,
     pssKb: Long,
     rssKb: Long,
+    atMs: Long = 0,
   ): String =
     listOfNotNull(
+      if (atMs > 0) "um ${SimpleDateFormat("dd.MM. HH:mm:ss", Locale.GERMANY).format(Date(atMs))} Uhr" else null,
       description?.takeIf { it.isNotBlank() } ?: "Android hat die App beendet",
       busy?.let { "dabei: $it" },
       if (pssKb > 0 || rssKb > 0) "Speicher ${pssKb / 1024} MB (rss ${rssKb / 1024} MB)" else null,
