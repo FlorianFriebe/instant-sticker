@@ -4,6 +4,9 @@ import type { StickerPackInfo } from '../../types';
 /** WhatsApp allows at most 30 stickers per pack (StickerPackStore.MAX_STICKERS). */
 export const MAX_STICKERS_PER_PACK = 30;
 
+/** Longest pack name (StickerPackStore cuts longer ones, which would lose the number). */
+const MAX_NAME = 32;
+
 export const isPackFull = (pack: StickerPackInfo): boolean =>
   pack.realStickerCount >= MAX_STICKERS_PER_PACK;
 
@@ -13,9 +16,10 @@ export const isPackFull = (pack: StickerPackInfo): boolean =>
  */
 export function nextPackName(name: string, existing: string[]): string {
   const m = /^(.*?)\s+(\d+)$/.exec(name.trim());
-  const base = m ? m[1] : name.trim();
+  const base = (m ? m[1] : undefined) ?? name.trim();
   let n = m ? Number(m[2]) + 1 : 2;
   const taken = new Set(existing.map((e) => e.trim()));
-  while (taken.has(`${base} ${n}`)) n += 1;
-  return `${base} ${n}`;
+  const named = () => `${base.slice(0, MAX_NAME - 1 - String(n).length).trimEnd()} ${n}`;
+  while (taken.has(named())) n += 1;
+  return named();
 }

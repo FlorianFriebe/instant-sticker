@@ -5,6 +5,7 @@ import { ArrowsLeftRight, CaretRight, Plus, Stack } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
+import { stickerStillUri } from '../PacksTab/stickerUri';
 import { BottomSheet, Button } from '../ui';
 import { MAX_STICKERS_PER_PACK } from './packLimits';
 
@@ -91,7 +92,7 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
                   on && { borderColor: colors.accent, borderWidth: 3 },
                 ]}
               >
-                <Image source={{ uri: s.fileUri }} style={styles.tileImg} />
+                <Image source={{ uri: stickerStillUri(s) }} style={styles.tileImg} />
                 {on ? (
                   <View style={[styles.badge, { backgroundColor: colors.accent }]}>
                     <ArrowsLeftRight size={10} color={colors.accentOn} weight="bold" />
