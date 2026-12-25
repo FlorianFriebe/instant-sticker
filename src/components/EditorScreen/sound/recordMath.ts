@@ -1,8 +1,9 @@
-/** Thresholds of the WhatsApp-like mic gesture (#345) and the timer text. No React. */
+/** Rules of the microphone gesture (#345), the timer text and the recording's track. No React. */
 import { Motion } from '../../../theme';
 import type { LevelSample } from './useRecorder';
 
-export type RecordPhase = 'idle' | 'holding' | 'locked';
+/** saving = the finger is done, the sound is being closed and read. */
+export type RecordPhase = 'idle' | 'holding' | 'locked' | 'saving';
 
 /** What a finger offset while holding means: keep holding, throw away (left) or lock (up). */
 export function recordGesture(dx: number, dy: number): 'hold' | 'cancel' | 'lock' {
@@ -10,6 +11,14 @@ export function recordGesture(dx: number, dy: number): 'hold' | 'cancel' | 'lock
   if (dy <= -Motion.recordLockPx && Math.abs(dy) >= Math.abs(dx)) return 'lock';
   return 'hold';
 }
+
+/** Finger up after `heldMs`: a short tap goes on hands-free, a longer press was the recording. */
+export function releaseMeans(heldMs: number): 'lock' | 'finish' {
+  return heldMs < Motion.recordTapMs ? 'lock' : 'finish';
+}
+
+/** What an amplitude 0..1 looks like: speech is quiet in numbers, so it is lifted like the ear does. */
+export const loudness = (amplitude: number) => Math.sqrt(Math.min(1, Math.max(0, amplitude)));
 
 /** "2,4 s". */
 export const seconds = (ms: number) => `${(Math.floor(Math.max(0, ms) / 100) / 10).toFixed(1).replace('.', ',')} s`;

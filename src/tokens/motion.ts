@@ -133,6 +133,11 @@ export const Motion = {
   /** "Aufnahme" (#345): slide this far left to throw the recording away, this far up to lock it. */
   recordCancelPx: 90,
   recordLockPx: 70,
+  /** … let go sooner than this (ms) was a tap: the recording goes on hands-free. */
+  recordTapMs: 350,
+  /** … the level is read this often (ms); the ring around the microphone grows by this share at full level. */
+  recordPollMs: 60,
+  recordRing: 0.3,
   /** Measure the trim strip again after the tool sheet has settled, for the back-gesture guard. */
   gestureGuardSettleMs: 450,
   /** "Einmal" in the preview: how long the last frame stays before it starts again. */

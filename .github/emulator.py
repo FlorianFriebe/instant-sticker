@@ -1,4 +1,4 @@
-"""Verify Android startup and pack selection on a fresh CI emulator."""
+"""Verify Android startup, pack selection and sound recording on a fresh CI emulator."""
 
 import re
 import subprocess
@@ -12,7 +12,7 @@ def shell(*args):
     return subprocess.check_output(["adb", "shell", *map(str, args)], encoding="utf-8", timeout=20)
 
 
-def find(label, *, retry_skip=False, prefix=False):
+def find(label, *, retry_skip=False, prefix=False, anywhere=False):
     start = time.monotonic()
     deadline = start + 45
     while time.monotonic() < deadline:
@@ -33,6 +33,8 @@ def find(label, *, retry_skip=False, prefix=False):
                 continue
             fields = (node.get("text", ""), node.get("content-desc", ""), node.get("class", ""))
             matches = any(field.startswith(label) for field in fields) if prefix else label in fields
+            if anywhere:
+                matches = any(label in field for field in fields)
             if matches:
                 return node
             if node.get("content-desc") == "Überspringen" and node.get("clickable") == "true":
@@ -99,6 +101,49 @@ def pack_gestures():
     select_second_pack(names)
 
 
+def picture_uri():
+    subprocess.check_call(["adb", "push", "tools/design-ref/mock/coffee.jpg", "/sdcard/Pictures/probe.jpg"], timeout=30)
+    shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+    images = "content://media/external/images/media"
+    rows = shell("content", "query", "--uri", images, "--projection", "_id")
+    return f"{images}/{max(map(int, re.findall(r'_id=([0-9]+)', rows)))}"
+
+
+def expect_microphone(running):
+    state = shell("cmd", "appops", "get", PACKAGE, "RECORD_AUDIO").strip()
+    print("Microphone:", state)
+    if "time=" not in state or ("running" in state) != running:
+        raise AssertionError(f"Microphone should be {'open' if running else 'closed'}: {state}")
+
+
+def sound_recording():
+    """Record with a tap and with a hold: the app answers at once and stays open."""
+    shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.SEND",
+          "-t", "image/jpeg", "--eu", "android.intent.extra.STREAM", picture_uri(), "--grant-read-uri-permission")
+    find("Fertig")
+    before = shell("pidof", PACKAGE)
+    tap("Ton")
+    tile = find("Aufnehmen")
+    _, top, right, bottom = map(int, re.findall(r"-?\d+", tile.get("bounds")))
+    print("Tap Aufnehmen")
+    shell("input", "tap", *center(tile))
+    time.sleep(3)
+    expect_microphone(True)
+    # The screen moves all the time while recording, so uiautomator cannot read it: the round stop
+    # button fills the area's height at its right end.
+    shell("input", "tap", right - (bottom - top) // 2, (top + bottom) // 2)
+    # The emulator's microphone may be silent; then the two big areas come back instead of the player.
+    mic = center(find("ufnehmen", anywhere=True))
+    expect_microphone(False)
+    shell("input", "swipe", *mic, *mic, 1500)
+    find("ufnehmen", anywhere=True)
+    expect_microphone(False)
+    if shell("pidof", PACKAGE) != before:
+        raise AssertionError("The app closed while recording")
+    print("Recording by tap and by hold passed")
+
+
 if __name__ == "__main__":
     smoke()
     pack_gestures()
+    sound_recording()
