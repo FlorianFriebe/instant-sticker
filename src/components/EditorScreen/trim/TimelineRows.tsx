@@ -1,33 +1,36 @@
 /**
  * The two button rows under the timeline (#418), always in four equal columns: length, 1 Durchlauf,
- * Standbild and Tempo; below them the direction, the tempo ruler, the sound track or the GIF's runs.
+ * Standbild and Kurven; below them the direction, the sound track or the GIF's runs.
  */
 import { StyleSheet, View, type ViewStyle } from 'react-native';
-import { Gauge, MagnifyingGlass, Microphone, Repeat, Star, Trash } from '../../../icons';
+import { ArrowCounterClockwise, MagnifyingGlass, Microphone, Repeat, Star, Trash } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize } from '../../../theme';
 import type { LoopRange, Playback } from '../../../types';
-import { EditorButton, ScrubRuler } from '../../ui';
+import { EditorButton } from '../../ui';
 import { Text } from '../../ui/Text';
-import { formatSpeed } from '../crop/editorFormat';
-import { SPEED_RULER } from '../editorOptions';
+import { CurveIcon } from '../ToolIcons';
 import type { StickerSound } from '../sound/useStickerSound';
 import { canTake, chosenRuns, RUN_COUNTS, takeRuns } from './loopRuns';
 import { DIRECTION_OPTIONS, directionOf, playsOnce, toggleEndless, withDirection, type Run } from './playbackMath';
+import type { Curves } from './useCurves';
 import { SmoothnessBadge } from './SmoothnessBar';
 import { playedMs } from './smoothMath';
 import type { LoopSearch } from './useAutoLoop';
 
 /** What the lower row shows. */
-export type LowerRow = 'direction' | 'tempo' | 'sound' | 'runs';
+export type LowerRow = 'direction' | 'curves' | 'sound' | 'runs';
 
 const ICON = 15;
+const CURVE_ICON = 18;
 const seconds = (ms: number, decimals = 1) => (ms / 1000).toFixed(decimals).replace('.', ',');
 
 interface UpperRowProps {
   startMs: number;
   endMs: number;
+  /** Mean tempo of the range. */
   speed: number;
+  curves: Curves;
   playback: Playback;
   row: LowerRow;
   onRow: (row: LowerRow) => void;
@@ -37,7 +40,7 @@ interface UpperRowProps {
   stillBusy: boolean;
 }
 
-export function UpperRow({ startMs, endMs, speed, playback, row, onRow, loops, onRuns, onStill, stillBusy }: UpperRowProps) {
+export function UpperRow({ startMs, endMs, speed, curves, playback, row, onRow, loops, onRuns, onStill, stillBusy }: UpperRowProps) {
   const { colors } = useTheme();
   // A run of a GIF is measured to the frame, so its length shows two decimals.
   const decimals = row === 'runs' ? 2 : 1;
@@ -54,12 +57,19 @@ export function UpperRow({ startMs, endMs, speed, playback, row, onRow, loops, o
           <SmoothnessBadge startMs={startMs} endMs={endMs} speed={speed} playback={playback} />
         </View>
       </View>
-      <EditorButton style={styles.cell} label={searching ? 'Sucht …' : '1 Durchlauf'} selected={row === 'runs'} marked={loops.auto && row !== 'runs'}
-        disabled={searching} accessibilityLabel={searching ? 'Durchlauf wird gesucht' : '1 Durchlauf'} onPress={onRuns} />
-      <EditorButton style={styles.cell} label="Standbild" accessibilityLabel="Dieses Bild als Standbild" disabled={stillBusy}
-        icon={(c) => <Star size={ICON} color={c} />} onPress={onStill} />
-      <EditorButton style={styles.cell} label="Tempo" selected={row === 'tempo'} marked={speed !== 1 && row !== 'tempo'}
-        icon={(c) => <Gauge size={ICON} color={c} weight="bold" />} onPress={() => onRow(row === 'tempo' ? 'direction' : 'tempo')} />
+      {row === 'curves' ? (
+        <EditorButton style={styles.two} label="Zurücksetzen" accessibilityLabel="Tempo und Lautstärke zurücksetzen" disabled={!curves.changed}
+          icon={(c) => <ArrowCounterClockwise size={ICON} color={c} weight="bold" />} onPress={curves.reset} />
+      ) : (
+        <>
+          <EditorButton style={styles.cell} label={searching ? 'Sucht …' : '1 Durchlauf'} selected={row === 'runs'} marked={loops.auto && row !== 'runs'}
+            disabled={searching} accessibilityLabel={searching ? 'Durchlauf wird gesucht' : '1 Durchlauf'} onPress={onRuns} />
+          <EditorButton style={styles.cell} label="Standbild" accessibilityLabel="Dieses Bild als Standbild" disabled={stillBusy}
+            icon={(c) => <Star size={ICON} color={c} />} onPress={onStill} />
+        </>
+      )}
+      <EditorButton style={styles.cell} label="Kurven" selected={row === 'curves'} marked={curves.marked && row !== 'curves'}
+        icon={(c) => <CurveIcon size={CURVE_ICON} color={c} />} onPress={() => onRow(row === 'curves' ? 'direction' : 'curves')} />
     </View>
   );
 }
@@ -74,15 +84,6 @@ export function DirectionRow({ run, onChange }: { run: Run; onChange: (run: Run)
       ))}
       <EditorButton style={styles.cell} role="switch" label="Endlos" selected={!playsOnce(run.playback)}
         icon={(c) => <Repeat size={ICON} color={c} weight="bold" />} onPress={() => onChange(toggleEndless(run))} />
-    </View>
-  );
-}
-
-export function TempoRow({ speed, onChange }: { speed: number; onChange: (speed: number) => void }) {
-  return (
-    <View style={styles.ruler}>
-      <ScrubRuler compact {...SPEED_RULER} value={speed} resetValue={SPEED_RULER.reset}
-        onChange={onChange} format={formatSpeed} accessibilityLabel="Tempo" />
     </View>
   );
 }
@@ -152,5 +153,4 @@ const styles = StyleSheet.create({
   two: { ...cell, flexGrow: 2, flexBasis: 5 * Control.gap },
   length: { marginHorizontal: -Control.gap, height: Control.height, justifyContent: 'center' },
   seconds: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
-  ruler: { height: Control.height, justifyContent: 'center' },
 });

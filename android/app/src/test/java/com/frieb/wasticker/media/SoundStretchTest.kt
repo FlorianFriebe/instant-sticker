@@ -1,5 +1,8 @@
 package com.frieb.wasticker.media
 
+import com.frieb.wasticker.render.CurvePoint
+import com.frieb.wasticker.render.FrameTiming
+import com.frieb.wasticker.render.TimeMap
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
@@ -49,5 +52,27 @@ class SoundStretchTest {
       speed = 2.0
     ).apply(tone(300, 3_000))
     assertEquals(rate, out.size)
+  }
+
+  @Test
+  fun soundOnATempoCurveIsAsLongAsThePictureAndKeepsItsPitch() {
+    val tempo = listOf(CurvePoint(400.0, 0.5), CurvePoint(1_500.0, 2.0, hard = true), CurvePoint(2_200.0, 1.0))
+    val sound = SoundRecipe(startMs = 0, endMs = 3_000, lengthMs = 3_000, tempo = tempo, normalize = false)
+    val out = sound.apply(tone(440, 3_000))
+    val times = TimeMap.of(tempo, 1.0, 0.0, 3_000.0)
+    val frames = FrameTiming.atTempo(List(90) { it to if (it % 3 == 2) 34 else 33 }) { times.playedAt(it) }
+    val pictureMs = frames.kept.sumOf { it.second }
+    assertEquals(pictureMs.toDouble(), out.size * 1000.0 / rate, 1.0)
+    assertEquals(440.0, crossings(out) * rate / out.size.toDouble(), 9.0)
+  }
+
+  @Test
+  fun volumePointsTurnTheSoundDownAndUp() {
+    val levels = listOf(CurvePoint(0.0, 0.0), CurvePoint(1_000.0, 100.0, hard = true), CurvePoint(2_000.0, 25.0))
+    val out = SoundRecipe(startMs = 0, endMs = 3_000, levels = levels, normalize = false).apply(tone(440, 3_000))
+    val db = { ms: Int -> SoundMath.rmsDb(out.copyOfRange(rate * ms / 1000, rate * (ms + 200) / 1000)) }
+    assertTrue(db(0) < db(1_400) - 20)
+    assertEquals(db(1_100), db(1_700), 0.1)
+    assertEquals(db(1_400) - 12.04, db(2_400), 0.1)
   }
 }

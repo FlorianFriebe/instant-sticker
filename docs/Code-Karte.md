@@ -162,7 +162,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
 - `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
-- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon) and the "Schere" switch (ScissorIcon, plain or crossed out).
+- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon), "Kurven" (CurveIcon) and the "Schere" switch (ScissorIcon, plain or cross…
 - `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
@@ -268,6 +268,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StillSoundTools.tsx` – "Ton" for a still image (#346): one sound track, hold the mic to record (up to 60 s), then pick the 10 s that play with handles or by dragging the middle; La…
 - `TileFace.tsx` – Face of the two big areas "Datei wählen" and "Aufnehmen": round icon, name and a short hint.
 - `VoiceRows.tsx` – Volume, "Gleich laut | Rauschen weg | Stimme klar" and the voice effects, in the columns of the Ton tab.
+- `fadePoints.ts` – Turns "Einblenden" and "Ausblenden" of older projects into points on the volume curve (#420).
 - `ownSoundLayout.ts` – Where the microphone stands in "Trimmen → Ton" (#419).
 - `recordMath.ts` – Thresholds of the WhatsApp-like mic gesture (#345) and the timer text.
 - `soundClock.ts` – One clock for the editor's preview (#417): where the sticker's sound has to be while the picture shows a moment of the video, and when the sound player must …
@@ -313,18 +314,23 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/trim/`
 
+- `CurveLines.tsx` – What the curve view draws (#420): pictures of the trimmed range, guide lines, both curves and their points.
+- `CurveRow.tsx` – The row under the curves (#420): ruler and trash for the selected point, or the ruler for the whole clip.
+- `CurveView.tsx` – "Kurven" (#420): the timeline zoomed to the trimmed range, with the tempo as a white line on the pictures and the volume as a dark line on the sound.
 - `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
 - `RunMarks.tsx` – "1 Durchlauf" on the timeline: a dashed line at every run's edge and its number; a tap takes that run.
 - `SeamCheck.tsx` – "Naht prüfen" (#418): the last and the first picture of the sticker side by side, each moved by exactly one frame with ‹ ›, so the loop closes without a jump.
 - `SmoothnessBar.tsx` – Shows the length guide and says how smoothly the current trim will run.
 - `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
-- `TimelineRows.tsx` – The two button rows under the timeline (#418), always in four equal columns: length, 1 Durchlauf, Standbild and Tempo; below them the direction, the tempo ru…
+- `TimelineRows.tsx` – The two button rows under the timeline (#418), always in four equal columns: length, 1 Durchlauf, Standbild and Kurven; below them the direction, the sound t…
 - `TimelineTracks.tsx` – The timeline of "Trimmen" (#418): play and speaker, picture track and sound track with their handles and chain, the marks of the GIF's runs and the line that…
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
 - `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
 - `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen" (#418): the sub-tabs "Zeitleiste" (tracks, length, runs of a GIF, direction, tempo) and "Ton"; on tablets both stand one below the other as cards.
+- `TrimTools.tsx` – "Trimmen" (#418): the sub-tabs "Zeitleiste" (tracks, length, runs of a GIF, direction, curves) and "Ton"; on tablets both stand one below the other as cards.
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
+- `curveMath.ts` – Tempo and volume that change over the clip ("Kurven", #420): the value at a moment, and when each moment plays in the sticker.
+- `curveTouch.ts` – Points of the curve view under the finger (#420): where a value sits on its track, which point is hit, and how points are set, moved and switched between "Ku…
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `loopRuns.ts` – The runs of a looping GIF on the timeline ("1 Durchlauf"): where each one lies and which are chosen.
 - `playbackMath.ts` – "Vorwärts | Rückwärts | Hin & her" and "Endlos" as the timeline shows them, and the saved values behind them (`playback` and `reverse`).
@@ -333,6 +339,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
 - `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording or a GIF opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim h…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
+- `useCurves.ts` – Both curves of the timeline (#420) behind one door: their points, the selected one, and what the ruler sets.
 - `useFrameEdits.ts` – State of removed frames, per-frame duration, and compatibility with older projects.
 - `useGifTrimFrame.ts` – Tracks a looping GIF's source time and decodes the still chosen in the trim strip.
 
@@ -799,6 +806,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `MemeTextStyle.kt` – Look of the meme text, independent of Android so it can be unit tested.
 - `OutlineField.kt` – Smooth outline around a cut-out subject ("Freistellen → Kontur"), free of Android types.
 - `PaintStrokes.kt` – Draws "Malen" lines onto the sticker the way the editor shows them.
+- `SettingCurve.kt` – A setting that changes over the clip ("Kurven", #420).
 - `StickerFonts.kt` – Typefaces for meme text, loaded once from assets/fonts (the same files React Native uses for the live preview).
 - `StickerFrameRenderer.kt` – Draws one 512×512 sticker frame: crop, corners, frame or cut-out outline, and meme texts.
 - `StickerGeometry.kt` – Pure sticker math used by [WebpStickerEngine]: crop/layout geometry, meme text wrapping, frame subsampling and timing.

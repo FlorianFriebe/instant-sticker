@@ -59,6 +59,17 @@ it('preserves editable sound settings and ignores a malformed optional sound', (
   expect(parseEditorDraft(raw).sound).toBeUndefined();
 });
 
+it('keeps tempo points and drops broken ones', () => {
+  const withPoints = (tempoPoints: unknown) => {
+    const draft = JSON.parse(raw);
+    draft.settings.style.tempoPoints = tempoPoints;
+    return parseEditorDraft(JSON.stringify(draft)).settings.style.tempoPoints;
+  };
+  const points = [{ ms: 500, value: 2, hard: true }];
+  expect(withPoints(points)).toEqual(points);
+  expect(withPoints([{ ms: 'x' }])).toBeUndefined();
+});
+
 it('restores a session and acknowledges discard before leaving it', async () => {
   jest.mocked(WaStickerBridge.loadEditorDraft).mockResolvedValue(raw);
   const { result } = await renderHook(() => useEditorLauncher(jest.fn()));

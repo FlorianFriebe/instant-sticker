@@ -103,7 +103,7 @@ Text, Freistellen und Trimmen gleich aussehen und sich gleich bedienen lassen:
 - **Elemente auf dem Sticker:** `ElementStrip` (Texte, Emoji-Sticker, jede Linie) steht in Text, Stift und Sticker;
   das gewählte Element hat ein ×, Texte und Sticker daneben die Kette (Seitenverhältnis) und die Schere
   (`MemeTextItem.clip`: an der Bildkante samt Rundung abschneiden; neu = ganz, darf in die freie Sticker-Fläche ragen).
-- **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`), „Kontur“ (`RingIcon`) und „Schere“ (`ScissorIcon`) aus `ToolIcons.tsx`.
+- **Icons:** Phosphor, außer „Rundung“ (`CornerIcon`), „Kontur“ (`RingIcon`), „Kurven“ (`CurveIcon`) und „Schere“ (`ScissorIcon`) aus `ToolIcons.tsx`.
 - **Höhe:** der Werkzeugbereich ist bei jedem Tab **genau** `EditorLayout.toolsHeight` hoch (so hoch wie „Text“),
   damit beim Tab-Wechsel nichts springt. Alles muss hineinpassen; nur die Emoji- und Bilderliste unter „Sticker“
   scrollt darin. `ToolSheet` setzt `height`, nie `minHeight` (Test `ToolSheet.test.tsx`).

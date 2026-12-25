@@ -94,6 +94,7 @@ object WebpStickerEngine {
     playback: String? = null,
     reverse: Boolean = false,
     edits: FrameEdits = FrameEdits(),
+    tempo: List<CurvePoint> = emptyList(),
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): PreviewRenderResult {
     val previewDir = File(context.cacheDir, "sticker_preview_frames").apply {
@@ -131,6 +132,7 @@ object WebpStickerEngine {
     }
 
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
+    val times = TimeMap.of(tempo, safeSpeed.toDouble(), trimStartMs.toDouble(), trimEndMs.toDouble())
     val maxPreviewFrames = 24
     val readFrames: List<Pair<Bitmap, Int>> = if (kind == "gif") {
       val rawBytes = MediaFrames.openInputBytes(context, uri)
@@ -148,9 +150,9 @@ object WebpStickerEngine {
       val kept = StickerGeometry.subsampleFrames(decoded, maxPreviewFrames)
       val keptSet = kept.map { it.first }.toSet()
       decoded.forEach { (b, _) -> if (b !in keptSet && !b.isRecycled) b.recycle() }
-      withSpeed(kept, safeSpeed)
+      withSpeed(kept, times, trimStartMs)
     } else {
-      withEdits(
+      val decoded = withEdits(
         MediaFrames.extractVideoFrames(
           context,
           uri,
@@ -162,6 +164,7 @@ object WebpStickerEngine {
         edits,
         trimStartMs
       )
+      if (tempo.isEmpty()) decoded else withSpeed(decoded, times, trimStartMs)
     }
 
     if (readFrames.isEmpty()) {
@@ -190,14 +193,15 @@ object WebpStickerEngine {
     }
 
     val playedFiles = StickerGeometry.playbackFrames(outFiles, playback, reverse)
-    // GIF frames already run at the chosen speed.
-    val perFrameMs = StickerGeometry.previewFrameDurationMs(durations, if (kind == "gif") 1f else safeSpeed)
-    val gifTimings = if (kind == "gif") {
+    // GIF frames, and all with a tempo curve, already run at the chosen speed, each for its own time.
+    val timed = kind == "gif" || tempo.isNotEmpty()
+    val perFrameMs = StickerGeometry.previewFrameDurationMs(durations, if (timed) 1f else safeSpeed)
+    val timings = if (timed) {
       StickerGeometry.playbackFrames(durations, playback, reverse)
     } else {
       emptyList()
     }
-    return PreviewRenderResult(playedFiles, perFrameMs, gifTimings)
+    return PreviewRenderResult(playedFiles, perFrameMs, timings)
   }
 
   /** [frames] with the frame edits applied; dropped bitmaps are recycled. */
@@ -207,9 +211,9 @@ object WebpStickerEngine {
     return applied.kept
   }
 
-  /** [frames] at [speed]; frames that would be too short to show are recycled. */
-  private fun withSpeed(frames: List<Pair<Bitmap, Int>>, speed: Float): List<Pair<Bitmap, Int>> {
-    val timed = FrameTiming.atSpeed(frames, speed)
+  /** [frames] of the clip from [startMs] on at the tempo of [times]; frames too short to show are recycled. */
+  private fun withSpeed(frames: List<Pair<Bitmap, Int>>, times: TimeMap, startMs: Long): List<Pair<Bitmap, Int>> {
+    val timed = FrameTiming.atTempo(frames) { times.playedOn(startMs + it) }
     timed.dropped.forEach { if (!it.isRecycled) it.recycle() }
     return timed.kept
   }
@@ -293,10 +297,12 @@ object WebpStickerEngine {
     playback: String? = null,
     reverse: Boolean = false,
     edits: FrameEdits = FrameEdits(),
+    tempo: List<CurvePoint> = emptyList(),
     quality: ExportQuality = ExportQuality.BALANCED,
     onProgress: ExportProgress = ExportProgress { _, _, _, _ -> }
   ): EncodedStickerOutput {
     val safeSpeed = StickerGeometry.clampSpeed(speedMultiplier)
+    val times = TimeMap.of(tempo, safeSpeed.toDouble(), trimStartMs.toDouble(), trimEndMs.toDouble())
     onProgress.report(0f, "read", 0, 0)
     val onRead = { done: Int, total: Int ->
       onProgress.report(ExportProgress.readFraction(done, total), "read", done, total)
@@ -317,7 +323,7 @@ object WebpStickerEngine {
     }
     // "Trimmen → Frames": take frames out or show them longer before anything else is done.
     // The tempo comes with it, so frames too short to show are not cut out or rendered.
-    val sourceFrames = withSpeed(withEdits(read, edits, trimStartMs), safeSpeed)
+    val sourceFrames = withSpeed(withEdits(read, edits, trimStartMs), times, trimStartMs)
 
     if (sourceFrames.isEmpty()) {
       throw IllegalArgumentException("Keine animierten Frames im gewählten Zeitraum gefunden.")

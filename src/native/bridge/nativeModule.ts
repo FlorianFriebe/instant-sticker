@@ -9,6 +9,7 @@ import type {
   BrushStroke,
   FrameCutoutOptions,
   CreateStickerResult,
+  CurvePoint,
   FrameDurationEdit,
   GalleryPageResult,
   IncomingPackInfo,
@@ -50,6 +51,7 @@ export type NativeStickerJob = {
   trimStartMs: number;
   trimEndMs: number;
   speedMultiplier: number;
+  tempoPoints: CurvePoint[];
   playback: string;
   reverse: boolean;
   frameDrops: number[];
@@ -101,6 +103,7 @@ export interface NativeWaStickerModuleType {
     trimStartMs: number;
     trimEndMs: number;
     speedMultiplier: number;
+    tempoPoints: CurvePoint[];
     playback: string;
     reverse: boolean;
     frameDrops: number[];

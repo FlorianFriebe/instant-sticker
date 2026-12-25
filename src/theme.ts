@@ -134,6 +134,12 @@ export const TrimLayout = {
   trackGap: 2,
   /** Chain between picture and sound track. */
   chain: 22,
+  /** "Kurven" (#420): slim edge marks, room beside and above the lines, point size and how near a finger grabs one. */
+  curveEdge: 6,
+  curveInset: 8,
+  curvePoint: 14,
+  curvePointOn: 18,
+  curveGrab: 24,
   /** Grey word in a half-width row ("Tempo", "Lautst."). */
   halfLabel: 46,
 } as const;

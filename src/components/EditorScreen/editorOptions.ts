@@ -275,8 +275,8 @@ export const ANGLE_RULER = {
 
 /** "Trimmen → Tempo" ruler; double tap resets to 1×. */
 export const SPEED_RULER = {
-  min: 0.5,
-  max: 2,
+  min: 0.25,
+  max: 4,
   step: 0.05,
   reset: 1,
   stops: [

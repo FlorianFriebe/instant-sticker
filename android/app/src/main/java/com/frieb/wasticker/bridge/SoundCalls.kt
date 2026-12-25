@@ -55,6 +55,8 @@ internal object SoundCalls {
       endMs = options.optFloat("endMs", 10_000f).toLong(),
       volume = options.optFloat("volume", 100f).toInt(),
       speed = options.optFloat("speed", 1f).toDouble(),
+      tempo = options.optCurve("tempoPoints"),
+      levels = options.optCurve("volumePoints"),
       reverse = options.optBool("reverse", false),
       bounce = options.optBool("bounce", false),
       padStartMs = options.optFloat("padStartMs", 0f).toLong(),

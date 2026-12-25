@@ -1,9 +1,11 @@
 /** Checks the two trim tabs: tracks, sound source, direction, the runs of a GIF and the seam check. */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useStickerSound } from '../../components/EditorScreen/sound/useStickerSound';
+import { timeMap } from '../../components/EditorScreen/trim/curveMath';
+import { xOf, yOf } from '../../components/EditorScreen/trim/curveTouch';
 import type { Run } from '../../components/EditorScreen/trim/playbackMath';
 import { TrimTools } from '../../components/EditorScreen/trim/TrimTools';
 import type { LoopSearch } from '../../components/EditorScreen/trim/useAutoLoop';
@@ -11,7 +13,7 @@ import { ControlSizeProvider } from '../../components/ui/controlSize';
 import { ThemeProvider } from '../../ThemeContext';
 import { WaStickerBridge } from '../../native/waSticker';
 import { TrimLayout } from '../../theme';
-import type { LoadedMedia, SoundInfo } from '../../types';
+import type { CurvePoint, LoadedMedia, SoundInfo } from '../../types';
 
 const durationMs = 3000;
 const audio = { hasSound: true, durationMs, peaks: [0.5] };
@@ -20,6 +22,8 @@ const media = { kind: 'video', uri: 'file:///clip.mp4', durationMs } as LoadedMe
 const search = jest.fn();
 const onRange = jest.fn();
 const onRun = jest.fn();
+const onPark = jest.fn();
+const onPoints = jest.fn<(points: { tempo: CurvePoint[]; volume: CurvePoint[] }) => void>();
 const noop = () => {};
 const loops = (patch: Partial<LoopSearch> = {}): LoopSearch => ({ status: 'idle', loop: null, auto: false, search, ...patch });
 const found = loops({ status: 'found', loop: { startMs: 0, endMs: 1000 } });
@@ -35,9 +39,12 @@ function Timeline({ ownSoundUri = null, tablet = false, loopSearch = loops(), st
   const [trim, setTrim] = useState(start);
   const [run, setRun] = useState<Run>({ playback: 'loop', reverse: false });
   const [speed, setSpeed] = useState(1);
+  const [tempoPoints, setTempoPoints] = useState<CurvePoint[]>([]);
+  const [volumePoints, setVolumePoints] = useState<CurvePoint[]>([]);
+  useEffect(() => { onPoints({ tempo: tempoPoints, volume: volumePoints }); }, [tempoPoints, volumePoints]);
   const sound = useStickerSound({
     videoDurationMs: durationMs, animated: true, trimStartMs: trim.from, trimEndMs: trim.to,
-    speed, ...run, playing: false, ownSoundUri,
+    speed, tempoPoints, volumePoints, onVolumePoints: setVolumePoints, ...run, playing: false, ownSoundUri,
   });
   return (
     <GestureHandlerRootView>
@@ -45,8 +52,9 @@ function Timeline({ ownSoundUri = null, tablet = false, loopSearch = loops(), st
         <ControlSizeProvider wide={tablet} cards={tablet}>
           <TrimTools media={media} durationMs={durationMs} trimStartMs={trim.from} trimEndMs={trim.to} playheadMs={1200}
             thumbnails={[]} onChangeRange={(from, to) => { onRange(from, to); setTrim({ from, to }); }} onScrubChange={noop}
-            speedMultiplier={speed} onSelectSpeed={setSpeed} playback={run.playback} reverse={run.reverse}
-            onChangeRun={(next) => { onRun(next); setRun(next); }} fine={null} onFineChange={noop} parkedMs={null} onPark={noop}
+            speedMultiplier={speed} onSelectSpeed={setSpeed} meanSpeed={timeMap(tempoPoints, speed, trim.from, trim.to).speed}
+            tempoPoints={tempoPoints} onTempoPoints={setTempoPoints} playback={run.playback} reverse={run.reverse}
+            onChangeRun={(next) => { onRun(next); setRun(next); }} fine={null} onFineChange={noop} parkedMs={null} onPark={onPark}
             onMakeStill={noop} stillBusy={false} loops={loopSearch} sound={sound} />
         </ControlSizeProvider>
       </ThemeProvider>
@@ -255,12 +263,96 @@ it('sets direction and "Endlos" on their own', async () => {
   expect(onRun).toHaveBeenLastCalledWith({ playback: 'once', reverse: true });
 });
 
-it('swaps the lower row for the tempo ruler and back', async () => {
-  await render(<Timeline />);
-  await fireEvent.press(screen.getByText('Tempo'));
-  expect(screen.getByRole('adjustable', { name: 'Tempo' })).toBeOnTheScreen();
-  await fireEvent.press(button('Tempo'));
-  expect(screen.getByText('Vorwärts')).toBeOnTheScreen();
+describe('Kurven', () => {
+  const axis = { startMs: 0, endMs: durationMs, width: 320 };
+  const height = TrimLayout.trackHeight;
+  const soundTop = TrimLayout.trackHeight + TrimLayout.trackGap;
+  const at = (ms: number, y: number) => ({ nativeEvent: { locationX: xOf(axis, ms), locationY: y } });
+  const strip = () => screen.getByHintText(/Tippen setzt einen Punkt/);
+  const tap = async (ms: number, y: number) => {
+    await fireEvent(strip(), 'responderGrant', at(ms, y));
+    await fireEvent(strip(), 'responderRelease', at(ms, y));
+  };
+  const points = () => onPoints.mock.lastCall![0];
+  const open = async (ownSoundUri: string | null = 'file:///video.mp4') => {
+    await render(<Timeline ownSoundUri={ownSoundUri} />);
+    if (ownSoundUri) await screen.findByLabelText('Ton vom Video lösen');
+    await fireEvent.press(button('Kurven'));
+    await fireEvent(strip(), 'layout', { nativeEvent: { layout: { width: 320 } } });
+  };
+
+  it('shows the tempo of the whole clip first and goes back to the direction', async () => {
+    await open();
+    expect(screen.getByRole('adjustable', { name: 'Tempo' })).toBeOnTheScreen();
+    expect(screen.getByText('Tippen setzt einen Punkt')).toBeOnTheScreen();
+    expect(screen.queryByText('Standbild')).toBeNull();
+    expect(button('Tempo und Lautstärke zurücksetzen')).toBeDisabled();
+    await fireEvent.press(button('Kurven'));
+    expect(screen.getByText('Vorwärts')).toBeOnTheScreen();
+  });
+
+  it('sets a tempo point on the pictures and a volume point on the sound', async () => {
+    await open();
+    await tap(1000, yOf('tempo', 2, height));
+    expect(points()).toEqual({ tempo: [{ ms: 1000, value: 2 }], volume: [] });
+    expect(screen.getByText('3,0 → 1,5 s')).toBeOnTheScreen();
+    await tap(2000, soundTop + yOf('volume', 50, height));
+    expect(points().volume).toEqual([{ ms: 2000, value: 50 }]);
+    expect(screen.getByRole('adjustable', { name: 'Lautstärke' })).toBeOnTheScreen();
+  });
+
+  it('moves a point with the finger and deletes it', async () => {
+    await open();
+    await tap(1000, yOf('tempo', 2, height));
+    await fireEvent(strip(), 'responderGrant', at(1000, yOf('tempo', 2, height)));
+    await fireEvent(strip(), 'responderMove', at(1500, yOf('tempo', 0.5, height)));
+    await fireEvent(strip(), 'responderRelease', at(1500, yOf('tempo', 0.5, height)));
+    expect(points().tempo).toEqual([{ ms: 1500, value: 0.5 }]);
+    await fireEvent.press(button('Punkt löschen'));
+    expect(points().tempo).toEqual([]);
+    expect(screen.queryByLabelText('Punkt löschen')).toBeNull();
+  });
+
+  it('switches between "Kurve" and "Hart" on a long press', async () => {
+    await open();
+    const y = yOf('tempo', 2, height);
+    await tap(1000, y);
+    for (const [text, hard] of [['Hart', true], ['Kurve', undefined]] as const) {
+      await fireEvent(strip(), 'responderGrant', at(1000, y));
+      expect(await screen.findByText(text)).toBeOnTheScreen();
+      await fireEvent(strip(), 'responderMove', at(2000, y));
+      await fireEvent(strip(), 'responderRelease', at(2000, y));
+      expect(points().tempo).toEqual([{ ms: 1000, value: 2, ...(hard ? { hard } : {}) }]);
+    }
+  });
+
+  it('only moves the playhead when dragged beside the points', async () => {
+    await open();
+    await fireEvent(strip(), 'responderGrant', at(500, 5));
+    await fireEvent(strip(), 'responderMove', at(1500, 5));
+    await fireEvent(strip(), 'responderRelease', at(1500, 5));
+    expect(onPark).toHaveBeenLastCalledWith(1500);
+    expect(points().tempo).toEqual([]);
+  });
+
+  it('gives the pictures the whole height when there is no sound, and resets', async () => {
+    await open(null);
+    expect(screen.queryByLabelText(/Ton im Sticker/)).toBeNull();
+    expect(screen.getByText('0,5×')).toBeOnTheScreen();
+    await tap(1000, yOf('tempo', 0.5, trackHeight));
+    expect(points().tempo).toEqual([{ ms: 1000, value: 0.5 }]);
+    await fireEvent.press(button('Tempo und Lautstärke zurücksetzen'));
+    expect(points().tempo).toEqual([]);
+    expect(screen.getByText('3,0 s')).toBeOnTheScreen();
+  });
+
+  it('drops the volume points with the sound', async () => {
+    await open();
+    await tap(2000, soundTop + yOf('volume', 50, height));
+    await openTab('Ton');
+    await fireEvent.press(button('Kein Ton'));
+    expect(points().volume).toEqual([]);
+  });
 });
 
 it('sets the handles to one, two or three runs', async () => {

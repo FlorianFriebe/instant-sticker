@@ -1,6 +1,6 @@
 /**
- * Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon) and the
- * "Schere" switch (ScissorIcon, plain or crossed out).
+ * Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon), "Kurven" (CurveIcon)
+ * and the "Schere" switch (ScissorIcon, plain or crossed out).
  */
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
@@ -27,6 +27,15 @@ export function RingIcon({ size, color }: ToolIconProps) {
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
       <Circle cx={12} cy={12} r={8} stroke={color} strokeWidth={STROKE} />
       <Circle cx={12} cy={12} r={4} stroke={color} strokeWidth={STROKE} />
+    </Svg>
+  );
+}
+
+/** "Kurven": a line that rises softly. */
+export function CurveIcon({ size, color }: ToolIconProps) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d="M3 18c10 0 8-12 18-12" stroke={color} strokeWidth={STROKE} strokeLinecap="round" />
     </Svg>
   );
 }

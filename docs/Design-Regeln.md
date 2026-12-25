@@ -175,9 +175,13 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 - „Trimmen“ hat zwei Unter-Tabs: „Zeitleiste“ und „Ton“ (auf Tablets zwei Karten). Bild- und Ton-Spur sind immer
   gleich hoch und beide immer da; ohne Ton steht in der unteren „Eigenen Ton hinzufügen“.
-- Unter der Zeitleiste stehen zwei Reihen mit vier gleich breiten Spalten: Länge, „1 Durchlauf“, „Standbild“, „Tempo“,
+- Unter der Zeitleiste stehen zwei Reihen mit vier gleich breiten Spalten: Länge, „1 Durchlauf“, „Standbild“, „Kurven“,
   darunter die Richtung und „Endlos“. Die untere Reihe wechselt mit dem, was gewählt ist (Ton-Spur angetippt,
-  Durchläufe, Tempo); die Spalten bleiben gleich.
+  Durchläufe, Punkt der Kurve); die Spalten bleiben gleich.
+- „Kurven“ zoomt die Zeitleiste auf den Ausschnitt: Tempo als weiße Linie auf der Bildspur, Lautstärke als dunkle Linie
+  auf der Tonspur. Tipp auf eine leere Stelle setzt einen Punkt, Ziehen verschiebt ihn (`snap` bei 0,5×, 1×, 2× und
+  100 %), langes Drücken wechselt mit `dragStart` zwischen Kurve (rund) und Hart (eckig), Ziehen daneben bewegt die
+  Abspielstelle. Ohne Ton nimmt die Bildspur die Höhe beider Spuren ein. Ein- und Ausblenden sind Punkte der Lautstärke.
 - Der Lautsprecher links der Spuren schaltet den Ton des fertigen Stickers aus, die Einstellungen bleiben erhalten.
 - „Trimmen → Ton“ steht in jedem Zustand auf drei gleich breiten Spalten: „Original“, „Eigener Ton“, „Kein Ton“, dann
   Lautstärke über die volle Breite (`ScrubRuler` mit `fieldLabel`), drei Klang-Schalter und sechs halbe Spalten für die

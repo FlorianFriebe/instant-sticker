@@ -3,28 +3,26 @@
  * shows a moment of the video, and when the sound player must be told so. No React.
  */
 import type { Playback } from '../../../types';
+import type { TimeMap } from '../trim/curveMath';
 import { isBounce } from '../trim/playbackMath';
 
 /** The part of a run the picture is in: "forward" goes from the range's start to its end. */
 export type RunLeg = 'forward' | 'backward';
 
 export interface RunRange {
-  startMs: number;
-  endMs: number;
-  speed: number;
+  timing: TimeMap;
   playback: Playback;
   reverse: boolean;
 }
 
 /** Position (ms) in the finished sticker's sound while the picture shows [videoMs] on its way [leg]. */
 export function soundPositionMs(videoMs: number, leg: RunLeg, range: RunRange): number {
-  const length = Math.max(0, range.endMs - range.startMs);
-  const speed = range.speed > 0 ? range.speed : 1;
-  const fromStart = Math.min(length, Math.max(0, videoMs - range.startMs));
-  const into = leg === 'forward' ? fromStart : length - fromStart;
+  const { timing, playback, reverse } = range;
+  const fromStart = timing.playedAt(videoMs);
+  const into = leg === 'forward' ? fromStart : timing.totalMs - fromStart;
   // "Hin und her": the second leg follows after a whole first one.
-  const second = isBounce(range.playback) && (leg === 'forward') === range.reverse;
-  return Math.round((into + (second ? length : 0)) / speed);
+  const second = isBounce(playback) && (leg === 'forward') === reverse;
+  return Math.round(into + (second ? timing.totalMs : 0));
 }
 
 /** Between these checks the player runs on its own. */
