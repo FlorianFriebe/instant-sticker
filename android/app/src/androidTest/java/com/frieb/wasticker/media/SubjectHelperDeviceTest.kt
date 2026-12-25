@@ -4,9 +4,11 @@ import android.app.ActivityManager
 import android.graphics.Bitmap
 import android.os.Process
 import androidx.test.platform.app.InstrumentationRegistry
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertTrue
+import org.junit.Assert.assertNotNull
 import org.junit.Test
+import java.io.File
 
 /** The subject recognition really runs in its own process, and the app survives a native crash in there. */
 class SubjectHelperDeviceTest {
@@ -15,30 +17,34 @@ class SubjectHelperDeviceTest {
   private fun helperPid(): Int? = context.getSystemService(ActivityManager::class.java)
     .runningAppProcesses.firstOrNull { it.processName == "${context.packageName}:motiv" }?.pid
 
-  /** Without Google Play services the answer is null; what counts is that there is one. */
-  private fun search() {
-    val picture = Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888)
-    try {
-      SubjectFinder.shared.find(context, picture, each = true, timeoutS = 5)
-    } finally {
-      picture.recycle()
-    }
+  private fun startHelper(): Int {
+    assertNotNull("no helper process", ServiceLink.connect(context))
+    return checkNotNull(helperPid()) { "helper is not in the list" }
   }
 
   @Test
   fun aNativeCrashInTheHelperLeavesTheAppRunning() {
-    search()
-    val first = checkNotNull(helperPid()) { "no helper process" }
-    assertNotEquals(Process.myPid(), first)
+    var pid = startHelper()
+    assertNotEquals(Process.myPid(), pid)
     repeat(2) {
-      val pid = checkNotNull(helperPid())
       Process.sendSignal(pid, SIGSEGV)
-      val end = System.currentTimeMillis() + 10_000
-      while (helperPid() == pid && System.currentTimeMillis() < end) Thread.sleep(50)
-      search()
-      val next = checkNotNull(helperPid()) { "helper did not come back" }
-      assertTrue("same helper after the crash", next != pid)
+      // Not the list of running processes: Android drops a crashing one from it while it still answers.
+      val end = System.currentTimeMillis() + 20_000
+      while (File("/proc/$pid").exists() && System.currentTimeMillis() < end) Thread.sleep(50)
+      assertFalse("the crashed helper is still there", File("/proc/$pid").exists())
+      val next = startHelper()
+      assertNotEquals("same helper after the crash", pid, next)
+      pid = next
     }
+    ServiceLink.disconnect()
+  }
+
+  /** Without Google Play services the answer is null; what counts is that there is one, twice. */
+  @Test
+  fun aSearchAlwaysGetsAnAnswer() {
+    val picture = Bitmap.createBitmap(640, 480, Bitmap.Config.ARGB_8888)
+    repeat(2) { SubjectFinder.shared.find(context, picture, each = true, timeoutS = 5) }
+    picture.recycle()
   }
 
   private companion object {
