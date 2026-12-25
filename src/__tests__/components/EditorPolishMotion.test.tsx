@@ -90,6 +90,7 @@ function makeSound(): StickerSound {
     extras: DEFAULT_SOUND_EXTRAS,
     muted: false,
     failed: false,
+    followPicture: jest.fn(),
     builtUri: null,
     choose: jest.fn(async () => {}),
     setVolume: jest.fn(),

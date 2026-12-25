@@ -100,6 +100,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     playback: s.playback,
     reverse: s.reverse,
     // A still image plays its sound only while "Ton" is open.
+    followsPicture: media.kind === 'video',
     playing: isAnimated ? s.parkedMs === null && s.scrubMs === null : s.mode === 'sound',
   });
   // The whole editor state: checkpoint against crashes, and kept with the saved sticker ("Bearbeiten").
@@ -171,6 +172,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       paused={ex.previewOpen}
       reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
       autoLoop={autoLoop != null}
+      onRunMs={sound.followPicture}
     />
   );
 

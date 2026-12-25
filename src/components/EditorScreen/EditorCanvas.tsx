@@ -33,10 +33,12 @@ interface EditorCanvasProps {
   reservedBottom: number;
   /** Start and end were set by "Start und Ende erkennen" (one loop) and not changed since. */
   autoLoop?: boolean;
+  /** Where in the sticker the running video is (ms), null while it stands still: the sound follows. */
+  onRunMs?: (ms: number | null) => void;
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false }: EditorCanvasProps) {
+export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, autoLoop = false, onRunMs }: EditorCanvasProps) {
   const [loupeActive, setLoupeActive] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const stillCut = s.cutout.active;
@@ -178,6 +180,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, reservedBottom, aut
                     paused={paused || loupeActive || s.cornerFillOpen}
                     scrubMs={s.scrubMs ?? s.parkedMs}
                     onProgressMs={s.setPlayheadMs}
+                    onRunMs={onRunMs}
                     box={box}
                   />
                 )
