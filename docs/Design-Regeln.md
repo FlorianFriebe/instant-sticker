@@ -37,7 +37,8 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | --- | --- | --- | --- |
 | Tipp auf Knopf, Chip, Tab, Zeile, Menüpunkt ⚙ | gibt kaum nach (`pressScale`), etwas dunkler | `PressableScale` (in `Button`, `SettingsRow` …) | – |
 | Tipp auf Kachel, Karte, großen Knopf | tief eindrücken (`pressScaleDeep`) | `PressableScale pressedScale={Motion.pressScaleDeep}` | – |
-| Auswahl wechselt (Tab, Segment, untere Leiste) | Pille gleitet und streckt sich (`glide()`) | `useSlidingIndicator`, `SlidingPill` | – |
+| Auswahl wechselt (Tab, Segment) | Pille gleitet und streckt sich (`glide()`) | `useSlidingIndicator`, `SlidingPill` | – |
+| Untere Leiste wechselt zwischen Erstellen und Packs („Knackig“) | Die orange Pille wird ein magnetischer Tropfen: Er bleibt immer ein Stück, streckt weiche Zacken zum anderen Tab, schlägt dort auf (Welle um den eigenen Rand, leise Schockwelle durch die Leiste) und wird wieder zur Pille (`Motion.navDrop`). Schrift und Icon sind nur im Tropfen weiß. Ziehen und Seite wischen steuern denselben Tropfen. Reduzierte Bewegung: nur die Pille | `NavDrop` (`NavDrop.kt`, `NavDropView.kt`), `useNavDrop` | `tick` beim Antippen, `snap` beim Aufprall, `tick` beim Ausruhen |
 | Untere Auswahl- und Aktionsleiste | Kapsel passt Breite federnd an, Auswahl-Inhalt und „⋯“ blenden weich um | `BottomNav`, `GallerySelectionBar` | – |
 | Wischen zwischen Erstellen und Packs | Seiten folgen dem Finger, Gummiband am Rand, `glide()` beim Loslassen | `TabPager` | `threshold` über der Schwelle |
 | An / Aus ⚙ | Pille wechselt Farbe und gibt nach | `SettingsSwitch` | `toggleOn` / `toggleOff` |
@@ -98,7 +99,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 
 Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Dezent: Es vibrieren nur
 „körperliche“ Momente. Ein normaler Tipp auf Tab, Chip, Segment oder Knopf vibriert nicht, die Animation
-antwortet schon. Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.kt`, Stärken in
+antwortet schon. Einzige Ausnahme ist der Tab-Wechsel in der unteren Leiste (Tropfen „Knackig“, Flori 26.12.). Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.kt`, Stärken in
 `HapticSpecs.kt`), unabhängig von Androids Berührungs-Vibration: es gilt nur der App-Schalter. Ein Ereignis = eine Haptik:
 
 | Ereignis | Haptik |
@@ -107,6 +108,7 @@ antwortet schon. Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.
 | Slider rastet auf benannter Stufe ein, Sheet rastet auf/zu, Rahmen per Antippen gefunden | `snap` (straffer Klick) |
 | Geste über Schwelle (Sheet schließt gleich, Slider-Ende) | `threshold` |
 | Lange drücken startet Auswahl / Ziehen | `dragStart` |
+| Untere Leiste: Tropfen löst sich / schlägt auf / kommt zur Ruhe | `tick` / `snap` / `tick` |
 | Sticker zum Pack hinzugefügt | `add` |
 | Sticker wird erstellt | Karte gleitet einmal nach unten, der Sticker wächst dabei an seinen festen Platz (`glide()`). Dahinter pulsiert die Punktmatrix: ein Ring läuft vom Sticker nach außen, Orange steigt mit dem echten Fortschritt, ein zweiter Ring räumt auf (`Motion.progressClearMs`). Prozent und „Abbrechen“ erst nach `Motion.progressDetailsMs`. Reduzierte Bewegung: die Welle steht, nur der Füllstand steigt | `FlowCard`, `FlowSticker`, `DotMatrix` (`DotWaveView.kt`) | – |
 | Sticker gespeichert | Zahl rollt weiter, Balken wächst, Knöpfe blenden ein; Konfetti beim ersten und 30. Sticker | `PackLine`, `SavedPanel` | `success` |

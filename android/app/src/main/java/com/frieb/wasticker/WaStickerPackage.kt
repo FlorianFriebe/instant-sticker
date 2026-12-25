@@ -10,6 +10,7 @@ import com.frieb.wasticker.bridge.CutoutStageViewManager
 import com.frieb.wasticker.bridge.DotWaveViewManager
 import com.frieb.wasticker.bridge.DriveSyncModule
 import com.frieb.wasticker.bridge.NativeGalleryGridViewManager
+import com.frieb.wasticker.bridge.NavDropViewManager
 import com.frieb.wasticker.bridge.PackBackupModule
 import com.frieb.wasticker.bridge.StickerLookViewManager
 import com.frieb.wasticker.bridge.WaStickerModule
@@ -31,5 +32,6 @@ class WaStickerPackage : ReactPackage {
       DotWaveViewManager(),
       CutoutStageViewManager(),
       CutoutOutlineViewManager(),
+      NavDropViewManager(),
     )
 }
