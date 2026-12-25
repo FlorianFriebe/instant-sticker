@@ -1302,4 +1302,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Die Pack-Auswahl beim Speichern zeigt ruhige Standbilder und ruckelt weniger.',
     ],
   },
+  {
+    id: 184,
+    date: '2026-12-25',
+    items: [
+      'Bild und Ton sind im Sticker gleich lang und laufen nicht mehr auseinander.',
+      'Ton, der im Video später beginnt, bleibt an seiner Stelle.',
+    ],
+  },
 ];

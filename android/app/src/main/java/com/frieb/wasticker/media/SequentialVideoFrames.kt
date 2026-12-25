@@ -9,6 +9,7 @@ import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import com.frieb.wasticker.render.FrameTiming
 
 /**
  * Reads the frames of a video clip in one pass through the decoder ("am Stück"), instead of
@@ -26,22 +27,22 @@ internal object SequentialVideoFrames {
   private const val FEED_PAST_END_US = 500_000L
 
   /**
-   * Frames from [startMs] in steps of [stepMs] ([count] of them), each at most [maxDecodeDim]
+   * Frames from [startMs] in steps of [stepUs] ([count] of them), each at most [maxDecodeDim]
    * on its longer side and turned like the video plays. Durations follow the video: a frame that
-   * stays on screen for several steps lasts that long.
+   * stays on screen for several steps lasts that long, and together they last [count] steps.
    */
   fun read(
     context: Context,
     uri: Uri,
     startMs: Long,
-    stepMs: Int,
+    stepUs: Long,
     count: Int,
     maxDecodeDim: Int,
     onRead: (done: Int, total: Int) -> Unit
   ): List<Pair<Bitmap, Int>> =
-    decode(context, uri, startMs * 1000L, stepMs * 1000L, count, onRead, Bitmap::recycle) { image, rotation ->
+    decode(context, uri, startMs * 1000L, stepUs, count, onRead, Bitmap::recycle) { image, rotation ->
       toBitmap(image, maxDecodeDim, rotation)
-    }.map { (bmp, steps) -> bmp to steps * stepMs }
+    }.let { frames -> frames.map { it.first }.zip(FrameTiming.toMs(frames.map { it.second * stepUs })) }
 
   /**
    * The colour grid ([FrameGrid]) of [crop] at [count] moments from the start, [stepUs] apart.

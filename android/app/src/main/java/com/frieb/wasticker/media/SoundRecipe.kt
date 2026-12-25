@@ -20,6 +20,8 @@ data class SoundRecipe(
   val bounce: Boolean = false,
   /** Silence before the sound (unlinked sound starting later than the range), in source time. */
   val padStartMs: Long = 0,
+  /** Length of the picture's range in source time: the sound is filled with silence up to it; 0 = as it is. */
+  val lengthMs: Long = 0,
   val fadeInMs: Long = 0,
   val fadeOutMs: Long = 0,
   /** "Angleichen": even loudness (on by default). */
@@ -36,15 +38,25 @@ data class SoundRecipe(
     if (denoise) s = SoundMath.denoise(s, rate)
     if (normalize) s = SoundMath.normalize(s)
     if (pitch != 0) s = SoundMath.shiftPitch(s, rate, pitch)
-    if (padStartMs > 0) s = FloatArray((padStartMs * rate / 1000).toInt()) + s
+    // Silence around the sound, so it is exactly as long as the picture.
+    val before = (padStartMs * rate / 1000).toInt().coerceAtLeast(0)
+    val after = ((lengthMs * rate / 1000).toInt() - before - s.size).coerceAtLeast(0)
+    if (before > 0 || after > 0) s = FloatArray(before) + s + FloatArray(after)
     s = SoundMath.changeTempo(s, speed)
     if (reverse) s = SoundMath.direction(s, "reverse")
     if (bounce) s = SoundMath.direction(s, "pingpong")
     if (volume != 100) s = SoundMath.gain(s, volume)
     s = SoundMath.limit(s)
+    val full = s.size
     val maxSamples = (StickerSoundRules.MAX_DURATION_MS * rate / 1000).toInt()
     if (s.size > maxSamples) s = s.copyOf(maxSamples)
+    // Fades belong to the sound itself, not to the silence around it.
+    val lead = (if (reverse) after else before) / speed
+    val tail = if (bounce) lead else (if (reverse) before else after) / speed
+    val from = lead.toInt().coerceIn(0, s.size)
+    val to = (full - tail.toInt()).coerceIn(from, s.size)
     // A short fade always, so the loop does not click; longer when asked.
-    return SoundMath.fades(s, rate, maxOf(fadeInMs, 5), maxOf(fadeOutMs, 15))
+    SoundMath.fades(s.copyOfRange(from, to), rate, maxOf(fadeInMs, 5), maxOf(fadeOutMs, 15)).copyInto(s, from)
+    return s
   }
 }

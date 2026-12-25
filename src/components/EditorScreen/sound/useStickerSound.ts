@@ -55,12 +55,20 @@ interface StickerSoundInput {
   restored?: EditorSoundDraft;
 }
 
+type RecipeInput = Pick<StickerSoundInput, 'trimStartMs' | 'trimEndMs' | 'speed' | 'playback' | 'reverse' | 'animated'> & {
+  /** The sound is a finished sticker sound: tempo, direction and length are already in it. */
+  baked?: boolean;
+};
+
+/** A finished sticker sound runs as it is. */
+const asBaked = (input: RecipeInput): RecipeInput => ({ ...input, speed: 1, reverse: false, playback: 'loop', baked: true });
+
 /** Recipe for the native sound builder, or null when nothing should sound. */
 export function soundOptions(
   uri: string | null,
   info: SoundInfo | null,
   placement: SoundPlacement,
-  input: Pick<StickerSoundInput, 'trimStartMs' | 'trimEndMs' | 'speed' | 'playback' | 'reverse' | 'animated'>,
+  input: RecipeInput,
   volume: number,
   extras: SoundExtras
 ): StickerSoundOptions | null {
@@ -74,6 +82,7 @@ export function soundOptions(
     startMs: seg.startMs,
     endMs: seg.endMs,
     padStartMs: seg.padMs,
+    ...(input.animated && !input.baked ? { lengthMs: Math.round(input.trimEndMs - input.trimStartMs) } : {}),
     volume,
     speed: input.animated ? input.speed : 1,
     reverse: input.animated && input.reverse,
@@ -119,7 +128,7 @@ export function useStickerSound(input: StickerSoundInput) {
         if (!live || userChose.current) return;
         if (found.hasSound) {
           setInfo(found);
-          const recipeInput = restored.baked ? { ...input, speed: 1, reverse: false, playback: 'loop' as const } : input;
+          const recipeInput = restored.baked ? asBaked(input) : input;
           const recipe = soundOptions(initialSourceUri, found, restored.placement, recipeInput, restored.volume, restored.extras);
           setInitialKey(recipe ? JSON.stringify(recipe) : null);
           setReadingSaved(false);
@@ -145,7 +154,7 @@ export function useStickerSound(input: StickerSoundInput) {
       setPlacement(initialPlacement);
       setExtras(bakedExtras);
       setVolume(100);
-      const recipe = soundOptions(initialSound, found, initialPlacement, { ...input, speed: 1, reverse: false, playback: 'loop' }, 100, bakedExtras);
+      const recipe = soundOptions(initialSound, found, initialPlacement, asBaked(input), 100, bakedExtras);
       setInitialKey(recipe ? JSON.stringify(recipe) : null);
     })();
     return () => { live = false; };
@@ -170,7 +179,7 @@ export function useStickerSound(input: StickerSoundInput) {
   }, [ownSoundUri, animated, defaultSoundEnabled]);
 
   const baked = uri !== null && (uri === initialSound || (restored?.baked === true && uri === initialSourceUri));
-  const recipeInput = baked ? { ...input, speed: 1, reverse: false, playback: 'loop' as const } : input;
+  const recipeInput = baked ? asBaked(input) : input;
   const options = source === 'off' ? null : soundOptions(uri, info, placement, recipeInput, volume, extras);
   const key = options ? JSON.stringify(options) : null;
 
