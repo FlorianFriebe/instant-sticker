@@ -54,8 +54,8 @@ object CutoutGeometry {
    */
   fun outlineRadius(borderWidthPx: Int): Float = borderWidthPx.coerceIn(0, MAX_OUTLINE_PX).toFloat()
 
-  /** Bounds of all pixels whose alpha is above [ALPHA_THRESHOLD]; null when none. */
-  fun alphaBounds(argb: IntArray, width: Int, height: Int): SubjectBounds? {
+  /** Bounds of all pixels whose alpha is above [threshold]; null when none. */
+  fun alphaBounds(argb: IntArray, width: Int, height: Int, threshold: Int = ALPHA_THRESHOLD): SubjectBounds? {
     if (width <= 0 || height <= 0 || argb.size < width * height) return null
     var minX = width
     var minY = height
@@ -64,7 +64,7 @@ object CutoutGeometry {
     for (y in 0 until height) {
       val row = y * width
       for (x in 0 until width) {
-        if ((argb[row + x] ushr 24) > ALPHA_THRESHOLD) {
+        if ((argb[row + x] ushr 24) > threshold) {
           if (x < minX) minX = x
           if (x > maxX) maxX = x
           if (y < minY) minY = y
@@ -97,27 +97,15 @@ object CutoutGeometry {
   const val MODE_AREA = "area"
   const val MODE_SUBJECT = "subject"
 
-  /** Pixel box around a ring's points ([px] in pixels), grown by [margin] px, clamped; null below 3 points. */
-  fun ringBox(px: FloatArray, width: Int, height: Int, margin: Int = 4): IntArray? {
-    if (px.size < 6 || width <= 0 || height <= 0) return null
-    var minX = Float.MAX_VALUE
-    var minY = Float.MAX_VALUE
-    var maxX = -Float.MAX_VALUE
-    var maxY = -Float.MAX_VALUE
-    var i = 0
-    while (i + 1 < px.size) {
-      minX = min(minX, px[i])
-      maxX = max(maxX, px[i])
-      minY = min(minY, px[i + 1])
-      maxY = max(maxY, px[i + 1])
-      i += 2
-    }
-    val left = max(0, minX.toInt() - margin)
-    val top = max(0, minY.toInt() - margin)
-    val right = min(width, maxX.toInt() + margin + 1)
-    val bottom = min(height, maxY.toInt() + margin + 1)
-    if (right - left < 2 || bottom - top < 2) return null
-    return intArrayOf(left, top, right, bottom)
+  /** Normalized box around a ring's [points] with a little room, clamped to the picture. */
+  fun ringBounds(points: FloatArray, margin: Float = 0.005f): SubjectBounds {
+    val xs = points.filterIndexed { i, _ -> i % 2 == 0 }
+    val ys = points.filterIndexed { i, _ -> i % 2 == 1 }
+    val left = ((xs.minOrNull() ?: 0f) - margin).coerceIn(0f, 1f)
+    val top = ((ys.minOrNull() ?: 0f) - margin).coerceIn(0f, 1f)
+    val right = ((xs.maxOrNull() ?: 0f) + margin).coerceIn(left, 1f)
+    val bottom = ((ys.maxOrNull() ?: 0f) + margin).coerceIn(top, 1f)
+    return SubjectBounds(left, top, right - left, bottom - top)
   }
 
   /** Converts a stroke's normalized points to pixels of a [width]×[height] image. */

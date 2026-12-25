@@ -1,5 +1,6 @@
 /** fake native modules so the real UI renders in a browser. */
 import { NativeModules } from 'react-native';
+import SUBJECTS from './subjects.json';
 
 const q = new URLSearchParams(typeof location !== 'undefined' ? location.search : '');
 const M = '/mock/';
@@ -40,11 +41,12 @@ if (PHOTO) Object.assign(gallery[0]!, PHOTO);
 const media = (i = 0) => ({ uri: `${M}g${i}.jpg`, kind: 'static', width: 540, height: 1100, durationMs: 0, mimeType: 'image/jpeg', ...(i === 0 ? PHOTO : null) });
 const later = <T,>(v: T, ms: number) => new Promise<T>((r) => setTimeout(() => r(v), ms));
 const picture = (uri: string) => new Promise<HTMLImageElement>((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = uri; });
-/** The strokes of "Freistellen" baked into the cut-out like SubjectCutout.refine does it (without smoothing). */
+/** Kept subjects and strokes as one cut-out, like CutoutRefiner does it (without smoothing). */
 async function refineInBrowser(o: any) {
-  const [src, base] = await Promise.all([picture(o.sourceUri), picture(o.baseCutoutUri)]);
+  const src = await picture(o.sourceUri);
   const c = document.createElement('canvas'); c.width = src.naturalWidth; c.height = src.naturalHeight;
-  const g = c.getContext('2d')!; g.drawImage(base, 0, 0, c.width, c.height);
+  const g = c.getContext('2d')!;
+  for (const l of o.layers) g.drawImage(await picture(l.cutoutUri), l.x * c.width, l.y * c.height, l.width * c.width, l.height * c.height);
   const keep = g.createPattern(src, 'no-repeat')!;
   for (const s of o.strokes) {
     g.beginPath();
@@ -66,9 +68,9 @@ const impl: Record<string, (...a: any[]) => any> = {
   detectCropAtPoint: () => P(null), detectLoop: () => P(q.get('loop') === '1' ? { startMs: 600, endMs: 2600 } : null),
   ...(PHOTO ? {
     detectSmartCrop: () => P({ x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false }),
-    segmentSubject: () => q.get('nosubject') === '1' ? later(null, 900).then(() => { throw new Error('Kein Motiv erkannt.'); })
-      : later({ cutoutUri: `${M}${photo}_cut.png`, width: PHOTO.width, height: PHOTO.height, subjectX: 0, subjectY: 0.2, subjectWidth: 0.95, subjectHeight: 0.8 }, Number(q.get('segment') ?? 900)),
-    createBlankCutout: () => { const c = document.createElement('canvas'); c.width = PHOTO.width; c.height = PHOTO.height; return P({ cutoutUri: c.toDataURL(), width: PHOTO.width, height: PHOTO.height }); },
+    segmentSubject: () => q.get('nosubject') === '1'
+      ? later(null, 900).then(() => { throw Object.assign(new Error('Kein Motiv erkannt.'), { code: 'CUTOUT_EMPTY' }); })
+      : later({ cutoutUri: `${M}${photo}_cut.png`, width: PHOTO.width, height: PHOTO.height, subjectX: 0, subjectY: 0.2, subjectWidth: 0.95, subjectHeight: 0.8, subjects: SUBJECTS[photo as 'duo' | 'coffee'] }, Number(q.get('segment') ?? 900)),
     refineCutout: refineInBrowser,
   } : null),
   getCropLoupeFrame: () => P(`${M}g3.jpg`),

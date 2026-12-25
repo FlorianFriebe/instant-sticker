@@ -4,7 +4,7 @@ import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from
 import { CaretDown } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Control, Fonts, FontSize, LayerLayout, Radii, Space } from '../../theme';
+import { Colors, Control, Fonts, FontSize, LayerLayout, Radii, Space } from '../../theme';
 import { useControl } from './controlSize';
 import { Text } from './Text';
 
@@ -18,6 +18,8 @@ interface EditorButtonProps {
   value?: string;
   /** Selected choice, a switch that is on, or a drop button that is open. */
   selected?: boolean;
+  /** The one main action of a tab ("Motiv ausschneiden"): orange. */
+  accent?: boolean;
   /** Drop button: a small caret after the content; `selected` = open. */
   drop?: boolean;
   /** Icon-only button: a square of `Control.height`. */
@@ -57,6 +59,7 @@ export function EditorButton({
   swatch,
   value,
   selected = false,
+  accent = false,
   drop = false,
   square = false,
   stacked = false,
@@ -76,7 +79,7 @@ export function EditorButton({
 }: EditorButtonProps) {
   const { colors } = useTheme();
   const c = useControl();
-  const fg = selected ? colors.controlOnText : colors.textPrimary;
+  const fg = accent ? Colors.white : selected ? colors.controlOnText : colors.textPrimary;
   return (
     <PressableScale
       onPress={onPress}
@@ -93,7 +96,7 @@ export function EditorButton({
         stacked || preview ? styles.stacked : null,
         { height: stacked ? c.tallHeight : c.height },
         square ? { width: c.height } : null,
-        { backgroundColor: selected ? colors.controlOn : colors.control, opacity: disabled ? 0.4 : 1 },
+        { backgroundColor: accent ? colors.accent : selected ? colors.controlOn : colors.control, opacity: disabled ? 0.4 : 1 },
         style,
       ]}
     >

@@ -9,6 +9,15 @@ export function hexWithAlpha(hex: string, opacity: number): string {
   return `#${a}${hex.replace('#', '').toUpperCase()}`;
 }
 
+/** "#RRGGBB" or "rgba(r, g, b, a)" (theme tokens) as "#AARRGGBB" for native views. */
+export function argbOf(color: string): string {
+  const m = /^rgba?\(([^)]+)\)$/.exec(color);
+  if (!m) return hexWithAlpha(color, 1);
+  const [r = 0, g = 0, b = 0, a = 1] = m[1]!.split(',').map(Number);
+  const hex = [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+  return hexWithAlpha(`#${hex}`, a);
+}
+
 export function clamp01(v: number): number {
   return Math.min(1, Math.max(0, v));
 }

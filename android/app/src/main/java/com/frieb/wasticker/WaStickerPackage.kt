@@ -5,6 +5,8 @@ import com.facebook.react.bridge.NativeModule
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.uimanager.ViewManager
 import com.frieb.wasticker.bridge.CrashLogModule
+import com.frieb.wasticker.bridge.CutoutOutlineViewManager
+import com.frieb.wasticker.bridge.CutoutStageViewManager
 import com.frieb.wasticker.bridge.DotWaveViewManager
 import com.frieb.wasticker.bridge.DriveSyncModule
 import com.frieb.wasticker.bridge.NativeGalleryGridViewManager
@@ -27,5 +29,7 @@ class WaStickerPackage : ReactPackage {
       StickerLookViewManager(),
       NativeGalleryGridViewManager(),
       DotWaveViewManager(),
+      CutoutStageViewManager(),
+      CutoutOutlineViewManager(),
     )
 }

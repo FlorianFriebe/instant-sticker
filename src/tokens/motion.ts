@@ -142,12 +142,19 @@ export const Motion = {
    * focused window read the clipboard; one more try after the same time if it came back empty.
    */
   clipboardFocusMs: 350,
-  /** A short notice (Toast) stays this long. */
+  /** A short notice (Toast, hint on the picture) stays this long. */
   noticeMs: 3500,
   /** A1: Cutout scan beam sweep duration (ms), peak lift scale, and spring settle. */
   cutoutScanMs: 1100,
   cutoutLiftScale: 1.035,
   cutoutLift: { damping: 14, stiffness: 280, mass: 0.9 },
+  /**
+   * "Punkte" (the removed background goes in shrinking dots, 1300 ms, `CutoutDots.kt`): the cut-out appears
+   * under the dots, the subject lifts when they are past it, its outline comes last.
+   */
+  cutoutDots: { underMs: 80, liftMs: 715, outlineMs: 936 },
+  /** One picture crosses over into the next one (cut-out after a change). */
+  swapMs: 300,
   /** A3: Sticker stack fan angle (deg), target pack hover scale, and drop settle (ms). */
   stackFanDeg: 4,
   stackTargetScale: 1.06,

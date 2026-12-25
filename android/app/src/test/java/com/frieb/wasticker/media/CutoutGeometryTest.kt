@@ -93,12 +93,11 @@ class CutoutGeometryTest {
   }
 
   @Test
-  fun ringBoxPadsAndClamps() {
-    val box = CutoutGeometry.ringBox(floatArrayOf(10f, 20f, 50f, 5f, 30f, 90f), 60, 80)!!
-    assertEquals(6, box[0])
-    assertEquals(1, box[1])
-    assertEquals(55, box[2])
-    assertEquals(80, box[3])
-    assertEquals(null, CutoutGeometry.ringBox(floatArrayOf(1f, 1f, 2f, 2f), 60, 80))
+  fun ringBoundsHaveRoomAndStayInThePicture() {
+    val box = CutoutGeometry.ringBounds(floatArrayOf(0.2f, 0.5f, 0.6f, 0f, 0.4f, 0.9f), margin = 0.05f)
+    assertEquals(0.15f, box.x, 1e-4f)
+    assertEquals(0f, box.y, 1e-4f)
+    assertEquals(0.5f, box.width, 1e-4f)
+    assertEquals(0.95f, box.height, 1e-4f)
   }
 }

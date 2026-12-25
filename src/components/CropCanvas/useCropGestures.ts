@@ -31,6 +31,8 @@ interface UseCropGesturesArgs {
   fitToCrop: boolean;
   /** Text mode: a short tap on an empty canvas deselects the layer. */
   onEmptyTap?: () => void;
+  /** "Freistellen": a short tap picks the subject at x/y from 0 to 1; no double tap, the view still zooms and pans. */
+  onPick?: (x: number, y: number) => void;
   /** Crop tab: a short tap on the picture, at x/y from 0 to 1 on the media. */
   onTapPoint?: (x: number, y: number) => void;
   cropEdges?: CropEdgeLines | null;
@@ -55,6 +57,7 @@ export function useCropGestures({
   fitToCrop,
   onTapPoint,
   onEmptyTap,
+  onPick,
   cropEdges,
   zoomToCrop = false,
   frameLocked = false,
@@ -210,7 +213,7 @@ export function useCropGestures({
     if (touches && touches.length >= 2) return true;
     if (pinchOnly) return false;
     const { locationX, locationY } = evt.nativeEvent;
-    if (onEmptyTap && locked) return true;
+    if ((onEmptyTap || onPick) && locked) return true;
     if (onTapPoint && !locked && insideImage(locationX, locationY)) return true;
     return detectMode(locationX, locationY) !== 'NONE';
   };
@@ -227,7 +230,7 @@ export function useCropGestures({
     const mode = pinchOnly ? 'NONE' : detectMode(locationX, locationY);
     loupe.begin(mode, { x: pageX, y: pageY }, { x: locationX, y: locationY });
     // Handle taps activate the loupe and are routed separately from taps on the picture.
-    if (pinchOnly || mode === 'PAN_VIEW' && !onEmptyTap) tap.cancel();
+    if (pinchOnly || mode === 'PAN_VIEW' && !onEmptyTap && !onPick) tap.cancel();
     else tap.start(locationX, locationY, pageX, pageY);
     dragRef.current = {
       mode,
@@ -303,7 +306,7 @@ export function useCropGestures({
     loupe.end(mode, tapped);
     const at = isCropHandle(mode) ? null : tapped;
     // Double tap: back to the whole picture (there is no zoom button any more).
-    if (at) {
+    if (at && !onPick) {
       const now = Date.now();
       if (now - lastTapAt.current < Motion.doubleTapMs && viewTfRef.current.zoom > 1.01) {
         lastTapAt.current = 0;
@@ -313,6 +316,7 @@ export function useCropGestures({
       }
     }
     if (at && locked) onEmptyTap?.();
+    if (at && onPick && insideImage(at.x, at.y)) onPick((at.x - imgBox.left) / imgBox.width, (at.y - imgBox.top) / imgBox.height);
     if (at && onTapPoint && !locked && imgBox.width > 0 && imgBox.height > 0) {
       onTapPoint(clamp((at.x - imgBox.left) / imgBox.width, 0, 1), clamp((at.y - imgBox.top) / imgBox.height, 0, 1));
     }

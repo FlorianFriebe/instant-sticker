@@ -142,7 +142,7 @@ export const LightColors: ThemeColors = {
   controlOnText: Brand.white,
   selection: Brand.orange,
   glint: 'rgba(255, 255, 255, 0.28)',
-  cutoutScrim: 'rgba(0, 0, 0, 0.35)',
+  cutoutScrim: 'rgba(0, 0, 0, 0.6)',
 };
 
 export const DarkColors: ThemeColors = {
@@ -194,7 +194,7 @@ export const DarkColors: ThemeColors = {
   controlOnText: '#141414',
   selection: Brand.orange,
   glint: 'rgba(255, 255, 255, 0.16)',
-  cutoutScrim: 'rgba(0, 0, 0, 0.45)',
+  cutoutScrim: 'rgba(0, 0, 0, 0.66)',
 };
 
 /**
