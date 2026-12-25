@@ -33,6 +33,17 @@ class MaskCleanupTest {
   }
 
   @Test
+  fun takesSeparateShapesApartBiggestFirst() {
+    val px = picture { x, y -> x in 70..85 && y in 10..30 || x in 10..59 && y in 10..59 || x == 95 && y == 95 }
+    val parts = MaskCleanup.apart(px, w, h, most = 5, share = 0.03f)
+    assertEquals(2, parts.size)
+    assertEquals(listOf(255, 0), listOf(alpha(parts[0], 30, 30), alpha(parts[0], 75, 20)))
+    assertEquals(listOf(0, 255), listOf(alpha(parts[1], 30, 30), alpha(parts[1], 75, 20)))
+    val one = picture { x, y -> x in 10..59 && y in 10..59 }
+    assertEquals("one shape needs no parts", 0, MaskCleanup.apart(one, w, h, most = 5, share = 0.03f).size)
+  }
+
+  @Test
   fun leavesAnEmptyMaskAlone() {
     val px = picture { _, _ -> false }
     MaskCleanup.apply(px, w, h)

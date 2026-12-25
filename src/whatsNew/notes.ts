@@ -1399,6 +1399,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 195,
     date: '2026-12-25',
     items: [
+      'Stürzt beim Freistellen die Motiverkennung ab, bleibt die App jetzt offen.',
+      'Die Motiverkennung versucht es dann von selbst noch einmal.',
+    ],
+  },
+  {
+    id: 196,
+    date: '2026-12-25',
+    items: [
       'Aufnahme startet sofort: kurz tippen für freihändig oder gedrückt halten.',
       'Das Mikrofon bewegt sich mit deiner Stimme, der Hinweis beim Aufnehmen ist weg.',
     ],
