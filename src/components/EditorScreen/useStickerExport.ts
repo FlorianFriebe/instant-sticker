@@ -6,6 +6,8 @@ import { Motion } from '../../theme';
 import { WaStickerBridge } from '../../native/waSticker';
 import { suggestEmojis } from '../../emoji/emojiKeywords';
 import { isPackFull, nextPackName } from '../PreviewExportModal/packLimits';
+import { lastUsedPack, targetPack } from '../PreviewExportModal/targetPack';
+import { findNewPack } from '../PacksTab/packSelection';
 import type {
   CreateStickerResult,
   EditorDraft,
@@ -112,12 +114,19 @@ export function useStickerExport({
   const [whatsAppMissing, setWhatsAppMissing] = useState(false);
   /** Set when the chosen pack already holds 30 stickers ("Pack voll"). */
   const [fullPack, setFullPack] = useState<StickerPackInfo | null>(null);
-  const [selectedPackId, setSelectedPackId] = useState<string | null>(
-    () =>
-      packs.find((p) => p.identifier === preferredPackId && p.animated === isAnimated)?.identifier ??
-      packs.find((p) => p.animated === isAnimated)?.identifier ??
-      null
-  );
+  /** Pack the user tapped (or the last save went into); until then the suggested one (#422). */
+  const [pickedPackId, setPickedPackId] = useState<string | null>(null);
+  const ofKind = (id: string | null | undefined) =>
+    packs.find((p) => p.identifier === id && p.animated === isAnimated);
+  const selectedPackId =
+    (
+      ofKind(pickedPackId) ??
+      // "Bearbeiten": the sticker goes back into its own place, even in a full pack.
+      (replaceFileName ? ofKind(preferredPackId) : undefined) ??
+      targetPack(packs, { animated: isAnimated, preferredId: preferredPackId }) ??
+      // Every pack is full: saving then offers to replace a sticker or start a new pack.
+      lastUsedPack(packs, isAnimated)
+    )?.identifier ?? null;
 
   // Leaving the editor stops a sticker still being prepared in the background.
   useEffect(() => () => {
@@ -157,10 +166,7 @@ export function useStickerExport({
     setSaving(true);
     const startedAt = Date.now();
     try {
-      const targetId =
-        opts.targetId ??
-        selectedPackId ??
-        packs.find((p) => p.animated === isAnimated)?.identifier;
+      const targetId = opts.targetId ?? selectedPackId ?? undefined;
       // Do not replace a saved sticker with a silent one if making its selected sound fails.
       const soundUri = (await soundForSave?.()) ?? undefined;
       const res = await WaStickerBridge.createAndAddSticker({
@@ -179,7 +185,7 @@ export function useStickerExport({
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       setSaveResult(res);
       haptic('success');
-      setSelectedPackId(res.packIdentifier);
+      setPickedPackId(res.packIdentifier);
       await onPacksUpdated();
       if (soundUri) await warnAboutStickerSound(res.packIdentifier);
       if (!(await WaStickerBridge.isWhatsAppInstalled())) setWhatsAppMissing(true);
@@ -234,16 +240,45 @@ export function useStickerExport({
     ? nextPackName(fullPack.name, packs.map((p) => p.name))
     : '';
 
+  /** Pack with room to go on in instead of the full one. */
+  const followUpPack = fullPack
+    ? (targetPack(packs, { animated: isAnimated, preferredId: fullPack.identifier }) ?? null)
+    : null;
+
+  /** "Pack voll" → "Weiter in …": saves into the pack that still has room. */
+  const saveInFollowUp = async () => {
+    if (!followUpPack) return;
+    setFullPack(null);
+    setPickedPackId(followUpPack.identifier);
+    await save({ targetId: followUpPack.identifier });
+  };
+
+  /** Creates a pack for this kind of sticker and selects it. */
+  const createPack = async (name: string): Promise<StickerPackInfo | undefined> => {
+    const created = findNewPack(packs, await WaStickerBridge.createPack(name, isAnimated), name, isAnimated);
+    await onPacksUpdated();
+    if (created) setPickedPackId(created.identifier);
+    return created;
+  };
+
+  /** "Neues Pack" in the pack choice. */
+  const addPack = async (name: string) => {
+    try {
+      await createPack(name);
+    } catch (err: unknown) {
+      showError('Pack anlegen fehlgeschlagen', err);
+    }
+  };
+
   /** "Pack voll" → new pack "<Name> 2" that starts with this sticker. */
   const newPackAndSave = async () => {
     if (!fullPack) return;
     const name = followUpPackName;
     setFullPack(null);
     try {
-      const list = await WaStickerBridge.createPack(name, isAnimated);
-      const created = [...list].reverse().find((p) => p.name === name && p.animated === isAnimated);
-      if (created) setSelectedPackId(created.identifier);
-      await save({ targetId: created?.identifier });
+      const created = await createPack(name);
+      if (!created) throw new Error('Das neue Pack wurde nicht gefunden.');
+      await save({ targetId: created.identifier });
     } catch (err: unknown) {
       showError('Pack anlegen fehlgeschlagen', err);
     }
@@ -285,13 +320,16 @@ export function useStickerExport({
     suggestedEmojis,
     setSelectedEmoji: setPickedEmoji,
     selectedPackId,
-    setSelectedPackId,
+    setSelectedPackId: setPickedPackId,
+    addPack,
     tooLargeKb,
     closeTooLarge: () => setTooLargeKb(null),
     whatsAppMissing,
     closeWhatsAppMissing: () => setWhatsAppMissing(false),
     fullPack,
     followUpPackName,
+    followUpPack,
+    saveInFollowUp,
     closeFullPack: () => setFullPack(null),
     replaceAndSave,
     newPackAndSave,

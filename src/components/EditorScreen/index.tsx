@@ -55,7 +55,6 @@ interface EditorScreenProps {
   /** Pack chosen when the editor was opened from a pack's "+ Neu" tile. */
   preferredPackId?: string | null;
   onPacksUpdated: () => Promise<void>;
-  onCreatePack: (name: string, animated: boolean) => Promise<void>;
   onOpenWhatsApp: () => void;
   /** Opens WhatsApp's "add / update pack" dialog for this pack. */
   /** Resolves true once WhatsApp confirms the pack. */
@@ -76,7 +75,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   onOpenPack,
   preferredPackId,
   onPacksUpdated,
-  onCreatePack,
   onOpenWhatsApp,
   onActivatePack,
 }) => {
@@ -292,7 +290,6 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         ex={ex}
         packs={packs}
         exportAnimated={exportAnimated}
-        onCreatePack={onCreatePack}
         onOpenWhatsApp={onOpenWhatsApp}
         onActivatePack={onActivatePack}
         onHome={onHome}

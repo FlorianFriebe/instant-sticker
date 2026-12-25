@@ -12,7 +12,10 @@ interface PackFullSheetProps {
   pack: StickerPackInfo;
   /** Suggested follow-up pack, e.g. "Montag-Mood 2". */
   newPackName: string;
+  /** Pack that still has room; offered instead of a new one. */
+  nextPack: StickerPackInfo | null;
   onReplace: (fileName: string) => void;
+  /** Goes on in `nextPack`, or in a new pack. */
   onNewPack: () => void;
   onOtherPack: () => void;
 }
@@ -26,6 +29,7 @@ const GAP = 6;
 export const PackFullSheet: React.FC<PackFullSheetProps> = ({
   pack,
   newPackName,
+  nextPack,
   onReplace,
   onNewPack,
   onOtherPack,
@@ -107,14 +111,20 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
       >
         <View style={styles.row}>
           <View style={[styles.rowIcon, { backgroundColor: colors.card }]}>
-            <Plus size={20} color={colors.textPrimary} />
+            {nextPack ? (
+              <Stack size={20} color={colors.textPrimary} />
+            ) : (
+              <Plus size={20} color={colors.textPrimary} />
+            )}
           </View>
           <View style={styles.headText}>
             <Text style={[styles.optionTitle, { color: colors.textPrimary }]}>
-              Neues Pack „{newPackName}“
+              {nextPack ? `Weiter in „${nextPack.name}“` : `Neues Pack „${newPackName}“`}
             </Text>
             <Text style={[styles.small, { color: colors.textSecondary }]}>
-              Gleicher Stil, startet mit diesem Sticker
+              {nextPack
+                ? `${nextPack.realStickerCount} von ${MAX_STICKERS_PER_PACK} belegt`
+                : 'Gleicher Stil, startet mit diesem Sticker'}
             </Text>
           </View>
         </View>
@@ -139,7 +149,10 @@ export const PackFullSheet: React.FC<PackFullSheetProps> = ({
           onPress={() => picked && onReplace(picked)}
         />
       ) : (
-        <Button label="Pack anlegen und speichern" onPress={onNewPack} />
+        <Button
+          label={nextPack ? `In „${nextPack.name}“ speichern` : 'Pack anlegen und speichern'}
+          onPress={onNewPack}
+        />
       )}
     </BottomSheet>
   );

@@ -1285,4 +1285,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Sticker-Stapel fächern auf, Ton-Schloss und WhatsApp-Schritte reagieren weich.',
     ],
   },
+  {
+    id: 182,
+    date: '2026-12-25',
+    items: [
+      'Ist ein Pack voll, geht es automatisch im Folge-Pack weiter, etwa „GIFs 2“.',
+      'Ein neues Pack ist nach dem Anlegen gleich ausgewählt.',
+    ],
+  },
 ];

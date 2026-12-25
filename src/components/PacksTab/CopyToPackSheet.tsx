@@ -6,6 +6,7 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { MAX_STICKERS_PER_PACK, nextPackName } from '../PreviewExportModal/packLimits';
+import { targetPack } from '../PreviewExportModal/targetPack';
 import { BottomSheet, SegmentedTabs, SheetModal } from '../ui';
 import { PressableScale } from '../../motion';
 
@@ -46,6 +47,39 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
     packs.map((p) => p.name)
   );
   const targets = packs.filter((p) => p.identifier !== pack.identifier && p.animated === pack.animated);
+  // The follow-up or last used pack with room for all of them stands first.
+  const suggested = targetPack(packs, {
+    animated: pack.animated,
+    preferredId: pack.identifier,
+    excludeId: pack.identifier,
+    count,
+  });
+  const others = targets.filter((p) => p !== suggested);
+  const row = (p: StickerPackInfo) => {
+    const free = MAX_STICKERS_PER_PACK - p.realStickerCount;
+    const fits = free >= count;
+    return (
+      <PressableScale
+        key={p.identifier}
+        onPress={() => onPick(p, move)}
+        disabled={!fits || busy}
+        accessibilityRole="button"
+        style={[
+          styles.row,
+          { backgroundColor: colors.segment, opacity: !fits ? 0.45 : 1 },
+        ]}
+      >
+        <View style={styles.grow}>
+          <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{p.name}</Text>
+          <Text style={[styles.small, { color: colors.textSecondary }]}>
+            {fits ? `${p.realStickerCount} Sticker` : `Voll (${p.realStickerCount} von ${MAX_STICKERS_PER_PACK})`}
+          </Text>
+        </View>
+        <CaretRight size={18} color={colors.textSecondary} />
+      </PressableScale>
+    );
+  };
+
   return (
     <SheetModal visible={fileNames != null} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
@@ -64,6 +98,7 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
         <Text style={[styles.sub, { color: colors.textSecondary }]}>
           {move ? `In welches Pack? Wird aus „${pack.name}“ entfernt.` : `In welches Pack? Bleibt auch in „${pack.name}“.`}
         </Text>
+        {suggested ? row(suggested) : null}
         <PressableScale
           onPress={() => onPickNew(newName, move)}
           disabled={busy}
@@ -76,30 +111,7 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
           </View>
           <Plus size={18} color={colors.textSecondary} weight="bold" />
         </PressableScale>
-        {targets.map((p) => {
-          const free = MAX_STICKERS_PER_PACK - p.realStickerCount;
-          const fits = free >= count;
-          return (
-            <PressableScale
-              key={p.identifier}
-              onPress={() => onPick(p, move)}
-              disabled={!fits || busy}
-              accessibilityRole="button"
-              style={[
-                styles.row,
-                { backgroundColor: colors.segment, opacity: !fits ? 0.45 : 1 },
-              ]}
-            >
-              <View style={styles.grow}>
-                <Text style={[styles.rowTitle, { color: colors.textPrimary }]}>{p.name}</Text>
-                <Text style={[styles.small, { color: colors.textSecondary }]}>
-                  {fits ? `${p.realStickerCount} Sticker` : `Voll (${p.realStickerCount} von ${MAX_STICKERS_PER_PACK})`}
-                </Text>
-              </View>
-              <CaretRight size={18} color={colors.textSecondary} />
-            </PressableScale>
-          );
-        })}
+        {others.map(row)}
       </BottomSheet>
     </SheetModal>
   );
