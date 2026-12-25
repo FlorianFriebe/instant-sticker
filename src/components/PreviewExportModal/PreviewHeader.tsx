@@ -17,11 +17,13 @@ export function PreviewStatusBackdrop() {
 }
 
 interface PreviewHeaderProps {
+  title: string;
   onBack: () => void;
-  onHome: () => void;
+  /** Left out once the sticker is being made. */
+  onHome?: () => void;
 }
 
-export function PreviewHeader({ onBack, onHome }: PreviewHeaderProps) {
+export function PreviewHeader({ title, onBack, onHome }: PreviewHeaderProps) {
   const { colors } = useTheme();
   const { top } = useSafeAreaInsets();
   return (
@@ -29,16 +31,22 @@ export function PreviewHeader({ onBack, onHome }: PreviewHeaderProps) {
       <GlassButton
         icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
         onPress={onBack}
-        accessibilityLabel="Zurück zum Bearbeiten"
+        accessibilityLabel="Zurück"
         size={HEADER_BTN}
       />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Vorschau</Text>
-      <GlassButton
-        icon={<House size={20} color={colors.textPrimary} weight="bold" />}
-        onPress={onHome}
-        accessibilityLabel="Zur Startseite"
-        size={HEADER_BTN}
-      />
+      <Text accessibilityLiveRegion="polite" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+        {title}
+      </Text>
+      {onHome ? (
+        <GlassButton
+          icon={<House size={20} color={colors.textPrimary} weight="bold" />}
+          onPress={onHome}
+          accessibilityLabel="Zur Startseite"
+          size={HEADER_BTN}
+        />
+      ) : (
+        <View style={styles.noHome} />
+      )}
     </View>
   );
 }
@@ -58,6 +66,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: Space.lg,
     paddingBottom: Space.md,
   },
+  noHome: { width: HEADER_BTN },
   title: {
     flex: 1,
     textAlign: 'center',

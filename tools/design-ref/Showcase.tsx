@@ -11,7 +11,7 @@ import {
 } from '../../src/components/ui';
 import { ControlSizeProvider } from '../../src/components/ui/controlSize';
 import { SkeletonGrid, SkeletonPackCards } from '../../src/components/ui/Skeleton';
-import { ProgressRing } from '../../src/components/PreviewExportModal/ProgressRing';
+import { PackLine } from '../../src/components/PreviewExportModal/PackLine';
 import { StatusPill } from '../../src/components/PacksTab/StatusPill';
 import { UndoBar } from '../../src/components/PacksTab/UndoBar';
 import { SettingsRow } from '../../src/components/SettingsRow';
@@ -147,11 +147,8 @@ function Blocks() {
         </ToolCardGrid></ControlSizeProvider>
       </S>
       <S id="progress" bg={c.sheet}>
-        <Row>
-          <ProgressRing size={96} progress={0.35} durationMs={1}><Text style={st.h}>35 %</Text></ProgressRing>
-          <ProgressRing size={96} progress={0.8} durationMs={1}><Text style={st.h}>80 %</Text></ProgressRing>
-          <ProgressRing size={96} progress={1} durationMs={1}><Icons.Check size={32} color={c.accent} weight="bold" /></ProgressRing>
-        </Row>
+        <PackLine pack={null} name="GIFs 2" countBefore={6} countAfter={7} saved={false} />
+        <PackLine pack={null} name="GIFs 2" countBefore={6} countAfter={7} saved />
       </S>
       <S id="skeleton">
         <SkeletonGrid columns={4} rows={2} tileSize={80} gap={6} />

@@ -54,7 +54,6 @@ jest.mock('react-native-gesture-handler', () => ({
 }));
 
 const STATIC_FRAMES = ['file:///sticker.webp'];
-const ANIM_FRAMES = ['file:///f1.webp', 'file:///f2.webp'];
 const WRAP_WIDTH = 300;
 const WRAP_HEIGHT = 400;
 const EXPECTED_STAGE = WRAP_WIDTH - 2 * Space.lg;
@@ -110,16 +109,6 @@ describe('PreviewStage 3D tilt and glint', () => {
     mockCancelAnimation.mockClear();
     mockWithSpring.mockClear();
     mockWithTiming.mockClear();
-  });
-
-  it('renders static and animated preview badges without mutating frames', async () => {
-    const { rerenderWith } = await renderStage({ frames: STATIC_FRAMES, isAnimated: false });
-    expect(screen.getByText('Statisch')).toBeOnTheScreen();
-    expect(screen.getByText('512×512 WebP · ≤100 KB')).toBeOnTheScreen();
-
-    await rerenderWith({ frames: ANIM_FRAMES, activeFrameIdx: 1, isAnimated: true });
-    expect(screen.getByText('▶ Animiert')).toBeOnTheScreen();
-    expect(screen.getByText('512×512 WebP · ≤500 KB')).toBeOnTheScreen();
   });
 
   it('configures RNGH v3 pan gesture and updates 3D tilt and glint on UI thread', async () => {

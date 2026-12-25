@@ -155,7 +155,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CanvasWorking.tsx` – Pill in the middle of the editor picture while native code works on it (e.g.
 - `EditorCanvas.tsx` – The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges.
-- `EditorExportModal.tsx` – The 512×512 preview and save sheet of the editor, wired to the export state.
+- `EditorExportModal.tsx` – The 512×512 preview and save flow of the editor, wired to the export state.
 - `EditorHeroWrap.tsx` – Gallery-to-editor hero transition hook and canvas/chrome animated wrappers.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
 - `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
@@ -440,27 +440,41 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/PreviewExportModal/`
 
+- `ChoosePanel.tsx` – "Wohin damit?": filter, packs, emoji tag and the big save button.
+- `CreatingPanel.tsx` – Lower part of the card while the sticker is made: percent and "Abbrechen", only when it takes longer.
 - `DiscardDialog.tsx` – "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving with the home button.
+- `DotMatrix.tsx` – Dot matrix behind the sticker while it is being made; drawn by Android (DotWaveView.kt), nothing elsewhere.
 - `EmojiPicker.tsx` – Emoji tag that WhatsApp uses for sticker search; suggestions from the text come first.
-- `ExportProgressContent.tsx` – Step 1 of the save sheet: the sticker inside a ring that shows real progress.
-- `PackCard.tsx` – Selectable pack tile: 2×2 mosaic of its first stickers, name and count.
-- `PackFullSheet.tsx` – "Pack voll": replace one sticker, start a follow-up pack, or pick another pack.
-- `PackPicker.tsx` – "Ziel-Pack" cards with an inline "Neues Pack" form.
+- `FlowButton.tsx` – Big button at the bottom of the save card ("In … speichern", "Ersetzen").
+- `FlowCard.tsx` – White card of the save flow with exactly two heights; it slides, its content cross-fades.
+- `FlowNotice.tsx` – Dark pill just above the card: a full pack with "Ersetzen", or that WhatsApp said no.
+- `FlowSticker.tsx` – The sticker of the save flow: one element that glides from its small place to its large one.
+- `OriginalPill.tsx` – "Original löschen" under the finished sticker; afterwards it says that it is gone.
+- `PackCard.tsx` – Pack in "Wohin damit?": four large still pictures fill the card, name and count below.
+- `PackFilterRow.tsx` – Top row of "Wohin damit?": filter chips, or in their place the search or the name of a new pack.
+- `PackLine.tsx` – The pack the sticker goes into: picture, name, "7 von 30" and, once saved, a filling bar.
+- `PackStrip.tsx` – Packs side by side to swipe through; one orange frame glides to the chosen pack.
 - `PreviewHeader.tsx` – Preview navigation and contrast under Android's light status bar icons.
-- `PreviewStage.tsx` – Large 512×512 preview with two info pills underneath; grows into the free space.
-- `ProgressRing.tsx` – Orange ring that fills clockwise from the top, with content in the middle.
-- `SaveButton.tsx` – "Sticker speichern" (U1): on tap the pill narrows into a round progress ring while saving starts immediately; when saving stops without a result (pack full, …
-- `SaveSuccessContent.tsx` – Steps 2 and 3 of the save sheet: the sticker large, then two numbered buttons.
-- `SavedHero.tsx` – Top of the success sheet (E3): the sticker large, then a small copy of it flies into the pack chip below, whose counter rolls up by one.
+- `PreviewStage.tsx` – Large sticker preview that grows into the free space (freestanding preview of a cutout).
+- `ReplacePanel.tsx` – "Sticker ersetzen": all stickers of the full pack as stills; the chosen one makes room.
+- `SaveFlow.tsx` – The one screen of the save flow: sticker, dot matrix and the card with its steps.
+- `SavedPanel.tsx` – Lower part of the card once the sticker is saved: the pack goes to WhatsApp, then Home, Zum Pack, WhatsApp.
 - `StickerFrames.tsx` – Sticker frames stacked on top of each other; only the active one is opaque.
+- `StickerStage.tsx` – Square with the finished sticker that tilts under the finger and catches the light.
+- `TooLargeOverlay.tsx` – Dims the save flow and shows "Zu groß für WhatsApp" on top.
 - `TooLargeSheet.tsx` – "Zu groß für WhatsApp": size bar against the 500 KB limit and a one-tap fix.
-- `index.tsx` – The modal draws under the status bar (edge to edge).
+- `index.tsx` – "Fertig" in the editor: choose a pack, watch the sticker being made, pass it on, all on one screen (#426).
+- `packFilter.ts` – Which packs "Wohin damit?" shows and in which order: "Mit Platz", "Zuletzt", "Alle" or a search.
 - `packLimits.ts` – Pack limits when saving: is a pack full, and the name for the next pack.
-- `previewStageMath.ts` – Fits the square preview into the measured area above the export controls.
+- `previewStageMath.ts` – Fits the square preview into the measured area.
+- `saveFlowLayout.ts` – Places sticker and card of the save flow on any screen; the card only has two heights (#426).
 - `targetPack.ts` – The pack to suggest, always one with enough room; undefined when a new one is needed.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
+- `useFlowArea.ts` – Size of the save flow's window, unmoved by the keyboard, and the layout that follows from it.
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms) or each GIF frame's own duration.
+- `useSaveFlow.ts` – Steps of the save flow and when each one shows (#426).
+- `useWhatsAppStep.ts` – [activate] opens WhatsApp's dialog and resolves true once WhatsApp confirms.
 
 ### `src/components/RestorePreview/`
 
@@ -622,6 +636,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `BridgeArgs.kt` – Reading the option maps JS sends to WaStickerModule and converting plain maps back.
 - `CameraCapture.kt` – "Foto aufnehmen": opens the phone's camera app, which writes the photo into our cache (shared through the FileProvider), then resolves it inspected like any …
 - `CrashLogModule.kt` – Bridge for the local crash log; typed wrapper in src/native/crashLog.ts.
+- `DotWaveViewManager.kt` – React Native ViewManager of the dot matrix behind the sticker while it is being made.
 - `DriveSyncModule.kt` – "Mit Google Drive abgleichen" in the settings: connect (Google's consent dialog), switch off, status and one sync run.
 - `EditorDraftStore.kt` – Stores one recoverable editor session and the media it needs in private app storage.
 - `JsEvents.kt` – Events from WaStickerModule to JS (DeviceEventEmitter); dropped while no JS instance runs.
@@ -699,6 +714,11 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `VideoClip.kt` – Copies only a time range of a video's picture and original audio tracks into a new MP4, without re-encoding.
 - `VideoFramePicker.kt` – Picks which decoded video frames become sticker frames while the video plays through once ([SequentialVideoFrames]): one frame per target time, the frame sho…
 - `YuvToArgb.kt` – Turns one YUV 4:2:0 video frame (the planes a hardware decoder hands out) into ARGB pixels, optionally keeping only every [step]-th pixel to shrink large fra…
+
+### `android/app/src/main/java/com/frieb/wasticker/motion/`
+
+- `DotWave.kt` – The wave of docs/design/soll/ablauf-laden.jpg: pulsing dots, an orange level that sways, one ring at each end.
+- `DotWaveView.kt` – Draws the dot matrix behind the sticker while it is being made, frame by frame without React.
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/`
 

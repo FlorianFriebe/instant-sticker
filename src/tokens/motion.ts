@@ -112,24 +112,22 @@ export const Motion = {
   listStaggerMax: 18,
   /** Grid/list entering and leaving items (C3, C4, C6) take this long (ms). */
   listItemMs: 300,
-  /** E3: the saved sticker flies into its pack this long (ms) … */
-  flightMs: 650,
-  /** … after the success sheet had this long to settle (ms). */
-  flightDelayMs: 250,
   /** E5: confetti bursts out for this long (ms). */
   confettiMs: 900,
-  /** U1: the save button turns into a ring this long before saving starts (ms). */
-  saveMorphMs: 320,
   /** A dialog grows from this scale to full size while it fades in (and back while it closes). */
   dialogFromScale: 0.94,
   /** Distance (dp) new tab content slides in from. */
   contentShift: 24,
   /** Cross-fade of tab content and colours (ms). */
   fadeMs: 180,
-  /** "Sticker wird erstellt" stays at least this long, so it never just flashes. */
-  minProgressMs: 400,
-  /** Each step of the progress ring glides this long. */
-  progressStepMs: 150,
+  /** "Wird erstellt" stays at least this long, so the first ring of the dot matrix reaches the edge … */
+  minProgressMs: 450,
+  /** … then the second ring clears the dots this long before the buttons come (ms). */
+  progressClearMs: 240,
+  /** Percent and "Abbrechen" only appear when making the sticker takes longer than this (ms). */
+  progressDetailsMs: 600,
+  /** The dot matrix is gone this long after the sticker was finished (ms; DotWave.CLEAR_SECONDS). */
+  dotWaveClearMs: 750,
   /** A trim handle closer than this to the parked playhead jumps onto it. */
   trimSnapMs: 150,
   /** "Aufnahme" (#345): slide this far left to throw the recording away, this far up to lock it. */

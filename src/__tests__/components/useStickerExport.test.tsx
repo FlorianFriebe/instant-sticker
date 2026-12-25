@@ -46,12 +46,34 @@ describe('useStickerExport pack choice', () => {
     expect(result.current.selectedPackId).toBe('id-GIFs');
   });
 
-  it('offers the pack with room when a full one is tapped', async () => {
+  it('goes on in the pack with room when a full one is tapped', async () => {
+    const save = jest.spyOn(WaStickerBridge, 'createAndAddSticker').mockRejectedValue({ code: 'EXPORT_CANCELLED' });
     const { result } = await renderHook(() => useStickerExport(args([FULL, NEXT])));
-    await act(async () => result.current.setSelectedPackId('id-GIFs'));
+    await act(async () => result.current.pickPack('id-GIFs'));
+    expect(result.current.target.fullPack?.name).toBe('GIFs');
     await act(async () => result.current.saveSticker());
-    expect(result.current.fullPack?.name).toBe('GIFs');
-    expect(result.current.followUpPack?.name).toBe('GIFs 2');
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ targetPackIdentifier: 'id-GIFs 2' }));
+  });
+
+  it('replaces a sticker of the full pack', async () => {
+    const save = jest.spyOn(WaStickerBridge, 'createAndAddSticker').mockRejectedValue({ code: 'EXPORT_CANCELLED' });
+    const { result } = await renderHook(() => useStickerExport(args([FULL, NEXT])));
+    await act(async () => result.current.pickPack('id-GIFs'));
+    await act(async () => result.current.replaceAndSave('GIFs.webp'));
+    expect(save).toHaveBeenCalledWith(
+      expect.objectContaining({ targetPackIdentifier: 'id-GIFs', replaceFileName: 'GIFs.webp' })
+    );
+    expect(result.current.savingInto).toMatchObject({ countBefore: 30, replaces: true });
+  });
+
+  it('makes the follow-up pack while saving when none has room', async () => {
+    const made = pack('GIFs 2', 0);
+    const create = jest.spyOn(WaStickerBridge, 'createPack').mockResolvedValue([FULL, made]);
+    const save = jest.spyOn(WaStickerBridge, 'createAndAddSticker').mockRejectedValue({ code: 'EXPORT_CANCELLED' });
+    const { result } = await renderHook(() => useStickerExport(args([FULL])));
+    await act(async () => result.current.saveSticker());
+    expect(create).toHaveBeenCalledWith('GIFs 2', true);
+    expect(save).toHaveBeenCalledWith(expect.objectContaining({ targetPackIdentifier: 'id-GIFs 2' }));
   });
 
   it('selects a pack right after creating it', async () => {

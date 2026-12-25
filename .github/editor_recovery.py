@@ -40,7 +40,7 @@ def run():
     assert find(f"{pack}, 0 von 30").get("selected") == "true"
     print("New process restored the text and target pack")
 
-    tap("Sticker speichern")
+    tap(f"In „{pack}“ speichern")
     # The disposable emulator has no WhatsApp installed.
     tap("Nur in App speichern")
     find("Zum Pack")

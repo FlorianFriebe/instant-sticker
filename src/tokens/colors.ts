@@ -49,6 +49,8 @@ export interface ThemeColors {
   /** Inverted surfaces (snackbar, tooltips). */
   inverse: string;
   inverseText: string;
+  /** Button on an inverted surface. */
+  inverseAction: string;
   backdrop: string;
   /** Floating bottom navigation pill, its inactive labels and crisp rim border. */
   nav: string;
@@ -119,6 +121,7 @@ export const LightColors: ThemeColors = {
   danger: '#C5221F',
   inverse: Brand.anthracite,
   inverseText: Brand.white,
+  inverseAction: 'rgba(255, 255, 255, 0.16)',
   backdrop: 'rgba(0, 0, 0, 0.45)',
   nav: Brand.anthracite,
   navText: '#BDBDBD',
@@ -170,6 +173,7 @@ export const DarkColors: ThemeColors = {
   danger: '#F87171',
   inverse: '#F2F2F2',
   inverseText: '#141414',
+  inverseAction: 'rgba(0, 0, 0, 0.1)',
   backdrop: 'rgba(0, 0, 0, 0.6)',
   nav: '#2E2E2E',
   navText: '#BDBDBD',

@@ -1,7 +1,7 @@
 /** Which pack a sticker should go into: the started one, the last used, its follow-up, the emptiest. */
 import type { StickerPackInfo } from '../../types';
 import { lastEdited } from '../PacksTab/packSort';
-import { MAX_STICKERS_PER_PACK } from './packLimits';
+import { isPackFull, MAX_STICKERS_PER_PACK, nextPackName } from './packLimits';
 
 interface TargetPackOptions {
   /** Kind of the sticker; a pack holds only one kind. */
@@ -54,4 +54,40 @@ export function targetPack(
       undefined
     )
   );
+}
+
+interface SaveTargetOptions {
+  animated: boolean;
+  /** Pack the user tapped, full or not. */
+  pickedId: string | null;
+  /** Pack the sticker was started from. */
+  preferredId?: string | null;
+  /** Pack the edited sticker already lives in; it takes the sticker even when full. */
+  ownPackId: string | null;
+}
+
+export interface SaveTarget {
+  /** Null when a new pack has to be made. */
+  pack: StickerPackInfo | null;
+  /** Name of the pack, also of the new one. */
+  name: string;
+  /** Full pack the sticker cannot go into ("… ist voll"), so `pack` or a new one is used instead. */
+  fullPack: StickerPackInfo | null;
+}
+
+/** Where "speichern" puts the sticker right now, and which full pack is in the way. */
+export function saveTarget(
+  packs: StickerPackInfo[],
+  { animated, pickedId, preferredId, ownPackId }: SaveTargetOptions
+): SaveTarget {
+  const ofKind = (id: string | null | undefined) => packs.find((p) => p.identifier === id && p.animated === animated);
+  const picked = ofKind(pickedId) ?? ofKind(ownPackId);
+  if (picked && (!isPackFull(picked) || picked.identifier === ownPackId)) {
+    return { pack: picked, name: picked.name, fullPack: null };
+  }
+  const pack = targetPack(packs, { animated, preferredId: picked?.identifier ?? preferredId });
+  if (pack) return { pack, name: pack.name, fullPack: picked ?? null };
+  const full = picked ?? lastUsedPack(packs, animated);
+  if (full) return { pack: null, name: nextPackName(full.name, packs.map((p) => p.name)), fullPack: full };
+  return { pack: null, name: animated ? 'Schnell-GIFs' : 'Schnell-Sticker', fullPack: null };
 }
