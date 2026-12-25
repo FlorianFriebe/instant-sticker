@@ -1,0 +1,67 @@
+/** Which pack the save sheet selects (#422): suggested, tapped, freshly created. */
+import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { act, renderHook } from '@testing-library/react-native';
+import { useStickerExport } from '../../components/EditorScreen/useStickerExport';
+import { WaStickerBridge } from '../../native/waSticker';
+import type { StickerPackInfo } from '../../types';
+
+const pack = (name: string, count: number, usedAt = 0) =>
+  ({
+    identifier: `id-${name}`,
+    name,
+    animated: true,
+    realStickerCount: count,
+    stickers: [{ fileName: `${name}.webp`, createdAt: usedAt, isPlaceholder: false }],
+  }) as StickerPackInfo;
+
+type Args = Parameters<typeof useStickerExport>[0];
+const args = (packs: StickerPackInfo[], more: Partial<Args> = {}): Args =>
+  ({
+    media: { uri: 'file:///a.gif', kind: 'gif' },
+    originalUri: 'file:///a.gif',
+    editorId: 'e',
+    packs,
+    isAnimated: true,
+    styleConfig: { texts: [] },
+    onPacksUpdated: async () => {},
+    project: {},
+    ...more,
+  }) as unknown as Args;
+
+const FULL = pack('GIFs', 30, 9);
+const NEXT = pack('GIFs 2', 6, 1);
+
+afterEach(() => { jest.restoreAllMocks(); });
+
+describe('useStickerExport pack choice', () => {
+  it('starts in the follow-up of a full pack', async () => {
+    const { result } = await renderHook(() => useStickerExport(args([FULL, NEXT])));
+    expect(result.current.selectedPackId).toBe('id-GIFs 2');
+  });
+
+  it('keeps the full pack of a sticker that is edited again', async () => {
+    const { result } = await renderHook(() =>
+      useStickerExport(args([FULL, NEXT], { preferredPackId: 'id-GIFs', replaceFileName: 'GIFs.webp' }))
+    );
+    expect(result.current.selectedPackId).toBe('id-GIFs');
+  });
+
+  it('offers the pack with room when a full one is tapped', async () => {
+    const { result } = await renderHook(() => useStickerExport(args([FULL, NEXT])));
+    await act(async () => result.current.setSelectedPackId('id-GIFs'));
+    await act(async () => result.current.saveSticker());
+    expect(result.current.fullPack?.name).toBe('GIFs');
+    expect(result.current.followUpPack?.name).toBe('GIFs 2');
+  });
+
+  it('selects a pack right after creating it', async () => {
+    const created = pack('Neu', 0);
+    let packs = [NEXT];
+    jest.spyOn(WaStickerBridge, 'createPack').mockImplementation(async () => [NEXT, created]);
+    const { result } = await renderHook(() =>
+      useStickerExport(args(packs, { onPacksUpdated: async () => void (packs = [NEXT, created]) }))
+    );
+    await act(async () => result.current.addPack('Neu'));
+    expect(result.current.selectedPackId).toBe('id-Neu');
+  });
+});

@@ -8,6 +8,7 @@ describe('packLimits', () => {
     expect(nextPackName('Montag-Mood', [])).toBe('Montag-Mood 2');
     expect(nextPackName('Montag-Mood 2', [])).toBe('Montag-Mood 3');
     expect(nextPackName('Mood', ['Mood 2', ' Mood 3 '])).toBe('Mood 4');
+    expect(nextPackName('Ein Name mit zweiunddreißig Zeic', [])).toBe('Ein Name mit zweiunddreißig Ze 2');
   });
 
   it('treats 30 stickers as full', () => {

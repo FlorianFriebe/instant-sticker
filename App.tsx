@@ -217,7 +217,6 @@ function AppContent() {
             refreshPacks();
           }}
           onPacksUpdated={refreshPacks}
-          onCreatePack={packs.createPack}
           onOpenWhatsApp={() => WaStickerBridge.openWhatsApp()}
           onActivatePack={packs.activatePack}
         />

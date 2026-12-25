@@ -33,7 +33,7 @@ So startet jede Entscheidung vom letzten Stand der App und nicht von alten Entw�
 ## Flow-Schritte
 
 `{"click": "Text"}` (sichtbarer Text), `{"label": "Barrierefreiheits-Name"}`, `{"xy": [x, y]}`,
-`{"long": [x, y]}`, `{"drag": [x1, y1, x2, y2]}`, `{"type": "Text"}`, `{"wait": ms}`, `{"shot": "name"}`,
+`{"long": [x, y]}`, `{"wheel": px}` (scrollen), `{"drag": [x1, y1, x2, y2]}`, `{"type": "Text"}`, `{"wait": ms}`, `{"shot": "name"}`,
 `{"dump": 1}` (gibt alle Accessibility-Namen aus). `"after"` = Wartezeit danach (Standard 700 ms).
 Flow-Optionen: `"q"` (URL-Parameter für die Mocks), `"vp"` (Viewport, Standard 390×795 dp = Floris Handy).
 

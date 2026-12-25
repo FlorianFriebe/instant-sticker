@@ -1293,4 +1293,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Das klappt jetzt auch bei GIF-Dateien mit mehreren Durchläufen.',
     ],
   },
+  {
+    id: 183,
+    date: '2026-12-25',
+    items: [
+      'Ist ein Pack voll, geht es automatisch im Folge-Pack weiter, etwa „GIFs 2“.',
+      'Ein neues Pack ist nach dem Anlegen gleich ausgewählt.',
+      'Die Pack-Auswahl beim Speichern zeigt ruhige Standbilder und ruckelt weniger.',
+    ],
+  },
 ];

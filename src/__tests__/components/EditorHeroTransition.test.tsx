@@ -118,7 +118,6 @@ function editorProps(overrides: Partial<ReactType.ComponentProps<typeof EditorSc
     onHome: jest.fn(),
     onOpenPack: jest.fn(),
     onPacksUpdated: jest.fn(async () => {}),
-    onCreatePack: jest.fn(async () => {}),
     onOpenWhatsApp: jest.fn(),
     onActivatePack: jest.fn(async () => true),
     ...overrides,
