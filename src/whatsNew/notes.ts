@@ -1310,4 +1310,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ton, der im Video später beginnt, bleibt an seiner Stelle.',
     ],
   },
+  {
+    id: 185,
+    date: '2026-12-25',
+    items: [
+      'Die Vorschau spielt Bild und Ton gemeinsam ab, auch rückwärts und hin und her.',
+      'Beim Ziehen in der Zeitleiste ist der Ton still und setzt danach passend ein.',
+    ],
+  },
 ];

@@ -35,6 +35,12 @@ export const soundBridge = {
     await NativeWaSticker.playSoundPreview(uri, loop, Math.max(0, Math.min(1, volume)));
   },
 
+  /** Keeps the preview sound at [positionMs] of the running picture; null = the picture stands still. */
+  async followSoundPreview(uri: string, positionMs: number | null): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.followSoundPreview(uri, positionMs ?? -1);
+  },
+
   async stopSoundPreview(): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.stopSoundPreview();

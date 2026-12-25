@@ -49,6 +49,10 @@ object SoundRecorder {
     startedAt = System.currentTimeMillis()
   }
 
+  /** While the mic runs, the preview has to stay quiet or it lands in the recording. */
+  @Synchronized
+  fun isRecording(): Boolean = recorder != null
+
   /** Level 0..1 of the last moment, for the wave; 0 when nothing records. */
   @Synchronized
   fun level(): Double {

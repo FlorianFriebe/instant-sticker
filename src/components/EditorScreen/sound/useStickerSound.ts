@@ -8,6 +8,7 @@ import { useAppActive } from '../../../app/useAppActive';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { EditorSoundDraft, Playback, SoundInfo, StickerSoundOptions } from '../../../types';
+import { useSoundPlayback } from './useSoundPlayback';
 import {
   clampShift,
   MAX_SOUND_MS,
@@ -48,6 +49,8 @@ interface StickerSoundInput {
   reverse: boolean;
   /** The preview runs (not parked, editor visible): the sound plays along. */
   playing: boolean;
+  /** A video preview runs: the sound follows its clock (`followPicture`) instead of its own loop. */
+  followsPicture?: boolean;
   /** Video whose own sound "Original" offers (the video itself, or the one a still frame came from). */
   ownSoundUri: string | null;
   defaultSoundEnabled?: boolean;
@@ -204,12 +207,7 @@ export function useStickerSound(input: StickerSoundInput) {
   const appActive = useAppActive();
   const keepExact = !chosen && initialSound !== undefined && initialSound !== null && key !== null && key === initialKey;
   const ready = keepExact ? initialSound ?? null : built && built.key === key ? built.uri : null;
-  const audible = appActive && input.playing && !muted && ready !== null;
-  useEffect(() => {
-    if (audible && ready) void WaStickerBridge.playSoundPreview(ready, true, 1).catch(() => {});
-    else void WaStickerBridge.stopSoundPreview().catch(() => {});
-  }, [audible, ready]);
-  useEffect(() => () => { void WaStickerBridge.stopSoundPreview().catch(() => {}); }, []);
+  const followPicture = useSoundPlayback(appActive && input.playing && !muted ? ready : null, input.followsPicture === true);
 
   const choose = async (next: SoundSource, nextUri?: string) => {
     touched.current = true;
@@ -263,6 +261,8 @@ export function useStickerSound(input: StickerSoundInput) {
     extras,
     muted,
     failed,
+    /** For the video preview: where in the sticker the picture is (ms), null while it stands still. */
+    followPicture,
     /** Built sound for the current settings, or null while it is made. */
     builtUri: ready,
     choose,

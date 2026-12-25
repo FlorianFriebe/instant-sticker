@@ -73,6 +73,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   setStickerSound: () => P(true),
   pickAudioFile: () => P(null),
   playSoundPreview: () => P(true),
+  followSoundPreview: () => P(true),
   stopSoundPreview: () => P(true),
   requestMicPermission: () => P(true), startSoundRecording: () => P(true), cancelSoundRecording: () => P(true),
   getRecordingLevel: () => P({ level: 0.4 + 0.5 * Math.random(), elapsedMs: 3000 }), stopSoundRecording: () => P(`${M}rec.m4a`),
