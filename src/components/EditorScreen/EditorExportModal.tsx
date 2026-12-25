@@ -8,7 +8,6 @@ interface EditorExportModalProps {
   ex: StickerExport;
   packs: StickerPackInfo[];
   exportAnimated: boolean;
-  onCreatePack: (name: string, animated: boolean) => Promise<void>;
   onOpenWhatsApp: () => void;
   onActivatePack: (packId: string) => Promise<boolean>;
   onHome: () => void;
@@ -22,7 +21,6 @@ export function EditorExportModal({
   ex,
   packs,
   exportAnimated,
-  onCreatePack,
   onOpenWhatsApp,
   onActivatePack,
   onHome,
@@ -46,9 +44,7 @@ export function EditorExportModal({
       canDeleteOriginal={ex.canDeleteOriginal}
       originalDeleted={ex.originalDeleted}
       onSelectPack={ex.setSelectedPackId}
-      onCreatePack={async (name, animated) => {
-        await onCreatePack(name, animated);
-      }}
+      onCreatePack={ex.addPack}
       onSelectEmoji={ex.setSelectedEmoji}
       onBackToEdit={ex.closePreview}
       onSave={ex.saveSticker}
@@ -57,6 +53,8 @@ export function EditorExportModal({
       followUpPackName={ex.followUpPackName}
       onReplaceInFullPack={ex.replaceAndSave}
       onNewPackFromFull={ex.newPackAndSave}
+      followUpPack={ex.followUpPack}
+      onSaveInFollowUp={ex.saveInFollowUp}
       onCloseFullPack={ex.closeFullPack}
       tooLargeKb={ex.tooLargeKb}
       playbackMs={(s.trimEndMs - s.trimStartMs) / s.speedMultiplier}

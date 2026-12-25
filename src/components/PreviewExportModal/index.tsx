@@ -40,7 +40,8 @@ interface PreviewExportModalProps {
   canDeleteOriginal: boolean;
   originalDeleted: boolean;
   onSelectPack: (packId: string) => void;
-  onCreatePack: (name: string, animated: boolean) => void;
+  /** Creates a pack of the sticker's kind and selects it. */
+  onCreatePack: (name: string) => void;
   onSelectEmoji: (emoji: string) => void;
   onBackToEdit: () => void;
   onSave: () => void | Promise<void>;
@@ -56,6 +57,9 @@ interface PreviewExportModalProps {
   /** Chosen pack is full: show "Pack voll" with these actions. */
   fullPack: StickerPackInfo | null;
   followUpPackName: string;
+  /** Pack with room to go on in; null when a new one is needed. */
+  followUpPack: StickerPackInfo | null;
+  onSaveInFollowUp: () => void;
   onReplaceInFullPack: (fileName: string) => void;
   onNewPackFromFull: () => void;
   onCloseFullPack: () => void;
@@ -100,6 +104,8 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   onDoneOpenPack,
   fullPack,
   followUpPackName,
+  followUpPack,
+  onSaveInFollowUp,
   onReplaceInFullPack,
   onNewPackFromFull,
   onCloseFullPack,
@@ -138,7 +144,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   const handleCreate = () => {
     const clean = newPackName.trim();
     if (!clean) return;
-    onCreatePack(clean, isAnimated);
+    onCreatePack(clean);
     setNewPackName('');
     setCreatingPack(false);
   };
@@ -198,8 +204,9 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                 key={fullPack.identifier}
                 pack={fullPack}
                 newPackName={followUpPackName}
+                nextPack={followUpPack}
                 onReplace={onReplaceInFullPack}
-                onNewPack={onNewPackFromFull}
+                onNewPack={followUpPack ? onSaveInFollowUp : onNewPackFromFull}
                 onOtherPack={onCloseFullPack}
               />
             </View>

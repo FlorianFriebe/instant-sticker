@@ -447,6 +447,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `index.tsx` – The modal draws under the status bar (edge to edge).
 - `packLimits.ts` – Pack limits when saving: is a pack full, and the name for the next pack.
 - `previewStageMath.ts` – Fits the square preview into the measured area above the export controls.
+- `targetPack.ts` – The pack to suggest, always one with enough room; undefined when a new one is needed.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms) or each GIF frame's own duration.

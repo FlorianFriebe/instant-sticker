@@ -5,6 +5,7 @@ import { Check } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerItemInfo } from '../../types';
+import { stickerStillUri } from '../PacksTab/stickerUri';
 
 interface PackCardProps {
   name: string;
@@ -47,7 +48,7 @@ export const PackCard: React.FC<PackCardProps> = ({
           return st ? (
             <Image
               key={i}
-              source={{ uri: `${st.fileUri}?v=${st.createdAt}` }}
+              source={{ uri: stickerStillUri(st) }}
               style={[styles.tile, { backgroundColor: colors.segmentOn }]}
             />
           ) : (
