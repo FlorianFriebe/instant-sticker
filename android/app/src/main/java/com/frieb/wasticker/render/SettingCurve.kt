@@ -41,6 +41,7 @@ class TimeMap(tempo: SettingCurve, private val startMs: Double, private val endM
   /** Moments of the clip and the sticker time that has passed there; straight in between. */
   private val source: DoubleArray
   private val played: DoubleArray
+  private val endTempo = tempo.valueAt(max(startMs, endMs))
 
   /** Length in the sticker (ms). */
   val totalMs: Double
@@ -66,6 +67,9 @@ class TimeMap(tempo: SettingCurve, private val startMs: Double, private val endM
 
   /** Sticker time (ms) at which [ms] of the clip shows; held at both ends. */
   fun playedAt(ms: Double): Double = between(source, played, ms)
+
+  /** Like [playedAt], but runs on at the last tempo after the end: frames shown longer reach past the clip. */
+  fun playedOn(ms: Double): Double = playedAt(ms) + max(0.0, ms - source.last()) / endTempo
 
   /** Moment of the clip (ms) that shows at [playedMs] of the sticker. */
   fun sourceAt(playedMs: Double): Double = between(played, source, playedMs)

@@ -213,7 +213,7 @@ object WebpStickerEngine {
 
   /** [frames] of the clip from [startMs] on at the tempo of [times]; frames too short to show are recycled. */
   private fun withSpeed(frames: List<Pair<Bitmap, Int>>, times: TimeMap, startMs: Long): List<Pair<Bitmap, Int>> {
-    val timed = FrameTiming.atTempo(frames) { times.playedAt(startMs + it) }
+    val timed = FrameTiming.atTempo(frames) { times.playedOn(startMs + it) }
     timed.dropped.forEach { if (!it.isRecycled) it.recycle() }
     return timed.kept
   }

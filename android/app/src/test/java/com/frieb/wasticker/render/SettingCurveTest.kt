@@ -42,6 +42,16 @@ class SettingCurveTest {
     assertEquals(500.0, TimeMap.of(emptyList(), 9.0, 1_000.0, 3_000.0).totalMs, 1e-6)
   }
 
+  @Test
+  fun framesShownLongerThanTheClipKeepTheirTime() {
+    // 100 + 200 (held, so 400) + 300 ms at 2x, read from a clip of 600 ms.
+    val times = TimeMap.of(emptyList(), 2.0, 0.0, 600.0)
+    val timed = FrameTiming.atTempo(listOf("a" to 100, "b" to 400, "c" to 300)) { times.playedOn(it) }
+    assertEquals(listOf(50, 200, 150), timed.kept.map { it.second })
+    assertEquals(map.totalMs + 25.0, map.playedOn(4_100.0), 1e-6)
+    assertEquals(map.playedAt(2_500.0), map.playedOn(2_500.0), 0.0)
+  }
+
   private companion object {
     const val EXPECTED_TOTAL = 6_990.3773
     const val EXPECTED_AT_2500 = 4_740.3773
