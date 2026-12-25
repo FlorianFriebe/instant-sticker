@@ -184,7 +184,7 @@ def early(probe):
     probe.check("crop taps during search")
     for i in range(3):
         try:
-            probe.press("Motiv")
+            probe.press("Motiv: eng", prefix=True)
         except AssertionError as error:
             print("  ", error)
             break
