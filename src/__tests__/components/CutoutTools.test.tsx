@@ -22,12 +22,13 @@ const FOUND: SubjectCutoutResult = {
 const LINE: BrushStroke = { erase: true, radius: 0.05, points: [0.123456, 0.5, 0.3, 0.5] };
 
 let cutout: CutoutState;
+let tabOpen = true;
 const crops: NormalizedCrop[] = [];
 
 function Harness() {
   const [crop, setCrop] = React.useState<NormalizedCrop>({ x: 0, y: 0, width: 1, height: 1 });
   const state = useCutout({
-    media: PHOTO, crop, early: true,
+    media: PHOTO, crop, open: tabOpen,
     onSubjectCrop: (next) => { crops.push(next); setCrop(next); },
   });
   React.useEffect(() => { cutout = state; });
@@ -44,11 +45,19 @@ describe('Freistellen', () => {
     jest.restoreAllMocks();
     jest.clearAllMocks();
     crops.length = 0;
+    tabOpen = true;
     jest.spyOn(WaStickerBridge, 'refineCutout').mockImplementation(refine);
     jest.spyOn(WaStickerBridge, 'findSubjects').mockImplementation(find);
   });
 
-  it('finds the subjects early and cuts both out with one tap, without computing again', async () => {
+  it('recognises nothing while another tab is open', async () => {
+    tabOpen = false;
+    await show();
+    await act(async () => { await new Promise((done) => setTimeout(done, 1000)); });
+    expect(find).not.toHaveBeenCalled();
+  });
+
+  it('finds the subjects when the tab opens and cuts both out with one tap, without computing again', async () => {
     await show();
     const button = await screen.findByLabelText('Beide Motive ausschneiden', undefined, { timeout: 3000 });
     expect(cutout.glow).toHaveLength(2);

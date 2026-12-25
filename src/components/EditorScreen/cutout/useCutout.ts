@@ -34,16 +34,16 @@ interface UseCutoutArgs {
   /** Moves the crop onto the kept subjects. */
   onSubjectCrop: (crop: NormalizedCrop) => void;
   restored?: EditorDraftSettings['cutout'];
-  /** The editor is ready: search the subjects quietly before the tab is opened. */
-  early: boolean;
+  /** "Freistellen" is open: only then the subjects are searched, the recognition needs a lot of memory. */
+  open: boolean;
 }
 
 const sameBox = (a: NormalizedCrop, b: NormalizedCrop) =>
   Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.width - b.width) + Math.abs(a.height - b.height) < 0.002;
 
-export function useCutout({ media, crop, onSubjectCrop, restored, early }: UseCutoutArgs) {
+export function useCutout({ media, crop, onSubjectCrop, restored, open }: UseCutoutArgs) {
   const available = media.kind === 'static';
-  const search = useSubjectSearch(media.uri, early && available, restored?.mlResult ?? null);
+  const search = useSubjectSearch(media.uri, open && available, restored?.mlResult ?? null);
   const { edge, setEdge, ...edgeSetters } = useCutoutEdge(restored);
   const subjects = subjectsOf(search.found);
   const [on, setOn] = useState(Boolean(restored?.method));

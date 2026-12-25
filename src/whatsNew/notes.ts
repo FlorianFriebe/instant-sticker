@@ -1387,4 +1387,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Neu bei Bildern: „Stimme klar“, Echo, Telefon, Roboter und die Lautstärke-Kurve.',
     ],
   },
+  {
+    id: 194,
+    date: '2026-12-25',
+    items: [
+      'Die App braucht beim Bearbeiten von Bildern deutlich weniger Speicher.',
+      'Der Fehlerbericht hält jetzt auch fest, wenn sich die App plötzlich schließt.',
+    ],
+  },
 ];

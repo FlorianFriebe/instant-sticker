@@ -1,5 +1,7 @@
 package com.frieb.wasticker.system
 
+import android.app.ApplicationExitInfo
+
 /**
  * Pure logic for logging hangs into the local crash log: when a stall of the main thread counts,
  * and which part of an Android ANR trace to keep. No Context, so it is covered by JVM tests;
@@ -47,6 +49,62 @@ object HangReports {
     }
     return out.joinToString("\n")
   }
+
+  /**
+   * Crash-log kind for how Android says the app ended (`ApplicationExitInfo.reason`), null when it is
+   * nothing to report. Without memory Android clears apps in the background all the time, so that
+   * only counts when the app was [inFront].
+   */
+  fun exitKind(
+    reason: Int,
+    inFront: Boolean,
+  ): String? =
+    when (reason) {
+      ApplicationExitInfo.REASON_ANR -> "Hänger (App reagiert nicht)"
+      ApplicationExitInfo.REASON_CRASH_NATIVE -> "Absturz (nativer Code)"
+      ApplicationExitInfo.REASON_LOW_MEMORY -> if (inFront) "Abbruch (zu wenig Speicher)" else null
+      ApplicationExitInfo.REASON_SIGNALED -> if (inFront) "Abbruch (vom System beendet)" else null
+      else -> null
+    }
+
+  /** Android's own words, what the app was [busy] with, and its memory at the end ([pssKb], [rssKb]; 0 = unknown). */
+  fun exitMessage(
+    description: String?,
+    busy: String?,
+    pssKb: Long,
+    rssKb: Long,
+  ): String =
+    listOfNotNull(
+      description?.takeIf { it.isNotBlank() } ?: "Android hat die App beendet",
+      busy?.let { "dabei: $it" },
+      if (pssKb > 0 || rssKb > 0) "Speicher ${pssKb / 1024} MB (rss ${rssKb / 1024} MB)" else null,
+    ).joinToString(", ")
+
+  /**
+   * The readable lines of a native crash record that say where it happened: libraries, functions and
+   * the signal. The record is binary and also holds memory contents, which stay out.
+   */
+  fun nativeFrames(
+    record: ByteArray,
+    maxLines: Int = TRACE_LINES,
+  ): String? {
+    val lines = LinkedHashSet<String>()
+    val run = StringBuilder()
+    for (byte in record + 0) {
+      val c = byte.toInt()
+      if (c in 0x20..0x7E) {
+        run.append(c.toChar())
+        continue
+      }
+      val text = run.toString().trim()
+      run.setLength(0)
+      if (text.length in 5..200 && NATIVE_LINE.containsMatchIn(text)) lines.add(text)
+      if (lines.size >= maxLines) break
+    }
+    return lines.joinToString("\n").ifEmpty { null }
+  }
+
+  private val NATIVE_LINE = Regex("""\.so\b|^SIG[A-Z]+$|^_Z\w+|\w::\w""")
 
   /**
    * Follows one stall of the main thread from watchdog samples. Feed it the current lag on every

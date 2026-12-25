@@ -1,5 +1,6 @@
 package com.frieb.wasticker.system
 
+import android.app.ApplicationExitInfo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -58,5 +59,36 @@ class HangReportsTest {
       HangReports.mainThreadSection(trace)
     )
     assertNull(HangReports.mainThreadSection("no threads"))
+  }
+
+  @Test
+  fun endsWithoutAReportOfOurOwnAreNamed() {
+    assertEquals("Absturz (nativer Code)", HangReports.exitKind(ApplicationExitInfo.REASON_CRASH_NATIVE, false))
+    assertEquals("Abbruch (zu wenig Speicher)", HangReports.exitKind(ApplicationExitInfo.REASON_LOW_MEMORY, true))
+    // Cleared in the background, closed by the person, or a crash already in the log.
+    assertNull(HangReports.exitKind(ApplicationExitInfo.REASON_LOW_MEMORY, false))
+    assertNull(HangReports.exitKind(ApplicationExitInfo.REASON_USER_REQUESTED, true))
+    assertNull(HangReports.exitKind(ApplicationExitInfo.REASON_CRASH, true))
+  }
+
+  @Test
+  fun exitMessageSaysWhatRanAndHowMuchMemoryItTook() {
+    assertEquals(
+      "crash, dabei: Freistellen, Speicher 700 MB (rss 900 MB)",
+      HangReports.exitMessage("crash", "Freistellen", 700L * 1024, 900L * 1024)
+    )
+    assertEquals("Android hat die App beendet", HangReports.exitMessage(null, null, 0, 0))
+  }
+
+  @Test
+  fun nativeFramesKeepsLibrariesAndLeavesMemoryOut() {
+    val zero = "\u0000"
+    val parts = listOf("SIGSEGV", "/system/lib64/libhwui.so", "my private text", "_ZN7android4View", "ab", "libhwui.so")
+    val record = parts.joinToString(zero).encodeToByteArray()
+    assertEquals(
+      "SIGSEGV\n/system/lib64/libhwui.so\n_ZN7android4View\nlibhwui.so",
+      HangReports.nativeFrames(record)
+    )
+    assertNull(HangReports.nativeFrames("nothing here".encodeToByteArray()))
   }
 }

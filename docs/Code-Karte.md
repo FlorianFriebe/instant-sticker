@@ -249,7 +249,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useCutoutPicture.ts` – `job` null = nothing is cut out.
 - `useFinishCutout.ts` – "Fertig" in the editor: waits until the cut-out picture has every change in full size, then goes on.
 - `useFrameCutoutPreview.ts` – "Freistellen" on a video or GIF, already in the editor: cuts out the middle frame of the trimmed clip (ML Kit, on device), so the removed background shows on…
-- `useSubjectSearch.ts` – Finds the subjects of the photo once, quietly in the background, so cutting out is instant.
+- `useSubjectSearch.ts` – Finds the subjects of the photo once, as soon as "Freistellen" opens.
 
 ### `src/components/EditorScreen/look/`
 
@@ -723,6 +723,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CutoutGeometry.kt` – Pure helpers for "Freistellen" (subject cut-out), kept free of Android types for JUnit.
 - `CutoutRefiner.kt` – Builds a cut-out from the chosen subjects and the pen strokes ("Freistellen" on photos).
 - `CutoutSource.kt` – Reads the photo behind a cut-out and holds the small file helpers all cut-out steps share.
+- `CutoutTurn.kt` – Two recognitions at once mean two graphics pipelines and twice the memory inside the app's own process, and a crash in there closes the whole app.
 - `EdgeColors.kt` – A half-transparent edge pixel of a photo mixes subject and background.
 - `EdgeRefine.kt` – Finds the end of thin, flat borders around a coarse crop in source pixels.
 - `EdgeSmooth.kt` – "Freistellen → Glätte": smooths the edge of a cut-out so it is never stair-stepped.

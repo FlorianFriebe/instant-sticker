@@ -198,6 +198,8 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 ### Freistellen
 
+- Die Motiverkennung startet erst, wenn „Freistellen“ offen ist, nie im Hintergrund anderer Tabs: Sie läuft im Prozess
+  der App, und ein Absturz dort schließt alles. Es läuft immer nur eine zur Zeit (`CutoutTurn.kt`).
 - Zwei Unter-Tabs: „Motiv“ (was bleibt) und „Rand“ (wie die Kante aussieht). Tablets zeigen beide als Karten.
 - Vor dem ersten Schnitt gibt es genau eine große Taste in Orange über drei Reihen: „Motiv ausschneiden“, bei mehreren
   „Beide Motive …“ oder „Alle Motive …“. Darunter „Selbst“: Ausmalen, Umkreisen. Im Bild leuchtet, was man antippen kann.

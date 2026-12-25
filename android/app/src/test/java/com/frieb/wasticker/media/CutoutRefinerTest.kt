@@ -110,8 +110,10 @@ class CutoutRefinerTest {
     val bmp = MediaFrames.decodeOrientedBitmap(context, tall)!!
     assertEquals(2048, bmp.height)
     assertEquals(921, bmp.width)
-    assertEquals(1, MediaFrames.sampleSizeFor(4000, 2048))
-    assertEquals(2, MediaFrames.sampleSizeFor(4096, 2048))
-    assertEquals(4, MediaFrames.sampleSizeFor(9000, 2048))
+    assertEquals(1, MediaFrames.sampleSizeFor(4000, 3000, 2048))
+    assertEquals(2, MediaFrames.sampleSizeFor(4096, 3072, 2048))
+    assertEquals(4, MediaFrames.sampleSizeFor(9000, 1000, 2048))
+    // Asked for in full: a 108 megapixel photo would take 430 MB.
+    assertEquals(4, MediaFrames.sampleSizeFor(12000, 9000, Int.MAX_VALUE))
   }
 }
