@@ -5,11 +5,13 @@ import type { LevelSample } from './useRecorder';
 /** saving = the finger is done, the sound is being closed and read. */
 export type RecordPhase = 'idle' | 'holding' | 'locked' | 'saving';
 
-/** What a finger offset while holding means: keep holding, throw away (left) or lock (up). */
-export function recordGesture(dx: number, dy: number): 'hold' | 'cancel' | 'lock' {
-  if (dx <= -Motion.recordCancelPx && Math.abs(dx) > Math.abs(dy)) return 'cancel';
-  if (dy <= -Motion.recordLockPx && Math.abs(dy) >= Math.abs(dx)) return 'lock';
-  return 'hold';
+/** Where the held microphone is: free, over the trash (left) or over the lock (right; up works too, like in chats). */
+export type RecordZone = 'hold' | 'cancel' | 'lock';
+
+export function recordZone(dx: number, dy: number): RecordZone {
+  if (dx <= -Motion.recordTargetPx) return 'cancel';
+  if (dx >= Motion.recordTargetPx) return 'lock';
+  return dy <= -Motion.recordUpPx && Math.abs(dy) > Math.abs(dx) ? 'lock' : 'hold';
 }
 
 /** Finger up after `heldMs`: a short tap goes on hands-free, a longer press was the recording. */

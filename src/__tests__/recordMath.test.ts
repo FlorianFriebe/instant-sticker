@@ -1,18 +1,20 @@
 import { describe, expect, it } from '@jest/globals';
-import { recordGesture, recordRoom, recordTrack } from '../components/EditorScreen/sound/recordMath';
+import { recordZone, recordRoom, recordTrack } from '../components/EditorScreen/sound/recordMath';
 
-describe('recordGesture', () => {
+describe('recordZone', () => {
   it('keeps holding for small moves', () => {
-    expect(recordGesture(-30, -20)).toBe('hold');
-    expect(recordGesture(40, 10)).toBe('hold');
+    expect(recordZone(-40, -20)).toBe('hold');
+    expect(recordZone(40, 10)).toBe('hold');
   });
-  it('throws away on a slide to the left', () => {
-    expect(recordGesture(-100, -10)).toBe('cancel');
+  it('is over the trash at the left and over the lock at the right', () => {
+    expect(recordZone(-80, -10)).toBe('cancel');
+    expect(recordZone(80, 10)).toBe('lock');
+    // Sideways wins over a little up.
+    expect(recordZone(-90, -85)).toBe('cancel');
   });
-  it('locks on a slide up', () => {
-    expect(recordGesture(-10, -80)).toBe('lock');
-    // Mostly sideways wins over a little up.
-    expect(recordGesture(-120, -75)).toBe('cancel');
+  it('takes a slide up for the lock too, like in chats', () => {
+    expect(recordZone(-10, -80)).toBe('lock');
+    expect(recordZone(-70, -65)).toBe('hold');
   });
 });
 

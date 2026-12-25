@@ -111,7 +111,7 @@ und Videos:
 > eingeschaltetem Sticker-Magnet neue Screenshots automatisch. Der System-Fotoauswahldialog kann neue
 > Aufnahmen nicht im Hintergrund erkennen.
 
-**Mikrofon (`RECORD_AUDIO`)**: optional, wird erst beim ersten Halten des Aufnahme-Knopfs im Tab „Ton“
+**Mikrofon (`RECORD_AUDIO`)**: optional, wird erst beim ersten Tippen oder Halten des Aufnahme-Knopfs im Tab „Ton“
 bzw. „Trimmen“ abgefragt. Die Aufnahme wird nur als Ton des Stickers gespeichert und nicht übertragen.
 Im Formular zur Datensicherheit: Audio wird nicht erhoben (bleibt auf dem Gerät).
 

@@ -1,6 +1,7 @@
 /**
  * "Aufnahme" (#345): answers the finger at once. A short tap records hands-free, a longer press
- * records while it is held; left throws away, up lets go of the finger. Native calls run one after
+ * records while it is held; what sliding means is decided in
+ * `useHoldToRecord`. Native calls run one after
  * the other, so a start that is still on its way can never leave the microphone open.
  */
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +10,7 @@ import { useSharedValue, withTiming } from 'react-native-reanimated';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import { Motion } from '../../../theme';
-import { loudness, recordGesture, releaseMeans, type RecordPhase } from './recordMath';
+import { loudness, releaseMeans, type RecordPhase } from './recordMath';
 
 const MAX_RECORD_MS = 60_000;
 
@@ -84,7 +85,7 @@ export function useRecorder({ onRecorded, onProblem }: RecorderEvents) {
       const uri = await inOrder(() => WaStickerBridge.stopSoundRecording());
       if (session.current !== mine) return;
       if (uri) {
-        haptic('success');
+        haptic('snap');
         await onRecorded(uri);
       }
     } catch {
@@ -156,15 +157,11 @@ export function useRecorder({ onRecorded, onProblem }: RecorderEvents) {
         onProblem('Das Mikrofon ist gerade nicht frei');
       }
     },
-    /** Finger moved while holding: past the thresholds it throws away or goes on hands-free. */
-    move(dx: number, dy: number) {
+    /** Goes on hands-free. */
+    lock() {
       if (phaseRef.current !== 'holding') return;
-      const next = recordGesture(dx, dy);
-      if (next === 'cancel') cancel();
-      if (next === 'lock') {
-        haptic('snap');
-        set('locked');
-      }
+      haptic('snap');
+      set('locked');
     },
     /** Finger up: a short tap goes on hands-free, a longer press ends the recording. */
     release() {

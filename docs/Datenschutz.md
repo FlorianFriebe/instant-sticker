@@ -65,7 +65,7 @@ Darüber hinaus gibt die App keine Daten an Dritte weiter und verkauft keine Dat
 | Berechtigung | Wofür |
 | :--- | :--- |
 | Fotos und Videos | Galerie in der App, Vorlagen für Sticker, Sticker-Magnet |
-| Mikrofon (optional) | eigene Aufnahme als Sticker-Ton, nur solange du den Aufnahme-Knopf hältst; die Aufnahme bleibt auf dem Gerät |
+| Mikrofon (optional) | eigene Aufnahme als Sticker-Ton, nur solange du den Aufnahme-Knopf hältst oder eine freihändige Aufnahme läuft; die Aufnahme bleibt auf dem Gerät |
 | Mitteilungen | Hinweis „Sticker-Magnet an“ und „Tippen zum Zuschneiden“ |
 | Vordergrund-Dienst | Sticker-Magnet läuft im Hintergrund, solange du ihn eingeschaltet hast; ein bewegter Sticker wird fertig gespeichert, auch wenn du die App verlässt |
 | Über anderen Apps einblenden (optional) | neue Aufnahme sofort im Editor öffnen, wenn du das in den Einstellungen einschaltest |

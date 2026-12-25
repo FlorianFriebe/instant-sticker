@@ -130,9 +130,11 @@ export const Motion = {
   dotWaveClearMs: 750,
   /** A trim handle closer than this to the parked playhead jumps onto it. */
   trimSnapMs: 150,
-  /** "Aufnahme" (#345): slide this far left to throw the recording away, this far up to lock it. */
-  recordCancelPx: 90,
-  recordLockPx: 70,
+  /** "Aufnahme": slid this far left or right, the microphone clicks onto the trash or the lock; up this far is the lock too. */
+  recordTargetPx: 75,
+  recordUpPx: 60,
+  /** … the arrows towards both targets light up one after the other, one round this long (ms). */
+  recordArrowsMs: 1200,
   /** … let go sooner than this (ms) was a tap: the recording goes on hands-free. */
   recordTapMs: 350,
   /** … the level is read this often (ms); the ring around the microphone grows by this share at full level. */

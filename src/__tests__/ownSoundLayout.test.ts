@@ -1,18 +1,26 @@
-/** Checks that the microphone always stands on the grid of the "Ton" tab. */
+/** Checks that the microphone and the buttons beside it fit into the "Ton" tab at every width. */
 import { expect, it } from '@jest/globals';
-import { micRect, surfaceHeight } from '../components/EditorScreen/sound/ownSoundLayout';
+import { micRect, sideReach, sideSize, surfaceHeight } from '../components/EditorScreen/sound/ownSoundLayout';
 
 const grid = { width: 358, row: 34, gap: 4, rowGap: 10 };
+const tablet = { width: 600, row: 44, gap: 4, rowGap: 10 };
 
-it('is the right half while nothing is recorded yet', () => {
-  expect(micRect('tiles', grid)).toEqual({ left: 181, top: 44, width: 177, height: surfaceHeight(grid) });
+it('is round, in the middle and inside the recorder', () => {
+  for (const g of [grid, tablet]) {
+    const r = micRect('big', g);
+    expect(r.width).toBe(r.height);
+    expect(r.left).toBe(g.width - r.left - r.width);
+    expect(r.top).toBeGreaterThan(g.row + g.rowGap);
+    expect(r.top + r.height).toBeLessThan(g.row + g.rowGap + surfaceHeight(g));
+  }
 });
 
-it('is round and in the vertical middle of the surface while recording', () => {
-  const r = micRect('recording', grid);
-  expect(r.width).toBe(r.height);
-  expect(r.top - 44).toBe(44 + surfaceHeight(grid) - (r.top + r.height));
-  expect(r.left + r.width).toBe(grid.width - 16);
+it('leaves room between the microphone and both targets, also on a narrow phone', () => {
+  for (const g of [grid, tablet, { ...grid, width: 288 }]) {
+    const reach = sideReach(g);
+    expect(reach - sideSize(g) / 2 - micRect('big', g).width / 2).toBeGreaterThan(0);
+    expect(reach + sideSize(g) / 2).toBeLessThanOrEqual(g.width / 2);
+  }
 });
 
 it('takes the first half of the third column once there is a sound', () => {
@@ -23,5 +31,13 @@ it('takes the first half of the third column once there is a sound', () => {
 });
 
 it('never gets a negative size before the first layout', () => {
-  for (const place of ['tiles', 'recording', 'ready'] as const) expect(micRect(place, { ...grid, width: 0 }).left).toBeGreaterThanOrEqual(0);
+  const none = { ...grid, width: 0 };
+  for (const place of ['big', 'ready'] as const) expect(micRect(place, none).left).toBeGreaterThanOrEqual(0);
+  expect(sideReach(none)).toBe(0);
+});
+
+it('leaves the arrows room beside the microphone', () => {
+  for (const g of [grid, tablet, { ...grid, width: 288 }]) {
+    expect(sideReach(g) - sideSize(g) / 2 - micRect('big', g).width / 2).toBeGreaterThan(38);
+  }
 });

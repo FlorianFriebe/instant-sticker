@@ -137,16 +137,21 @@ export const TrimLayout = {
   curveGrab: 24,
 } as const;
 
-/** "Ton" (#344, #345, #419): small wave of the own sound, recording track and the two big tiles. */
+/** "Ton" (#344, #345, #419): small wave of the own sound, recording track and the recorder's round buttons. */
 export const SoundLayout = {
   waveHeight: 18,
   waveBar: 3,
   waveGap: 2,
   /** Bars of the recording's track (#419), always the same number. */
   trackBars: 44,
-  trackHeight: 28,
-  /** Round face on the "Datei wählen" and "Aufnehmen" tiles. */
-  tileIcon: 56,
+  /** Recorder: room above the microphone (time and track) and below it … */
+  recordLine: 30,
+  recordBottom: 12,
+  /** The microphone's size as a share of the width, so the way to both targets stays free on every screen. */
+  recordShare: 0.225,
+  /** … width of the columns with a round button left and right, and how far those sit from the middle at most. */
+  sideColumn: 96,
+  sideReach: 131,
 } as const;
 
 /** Bottom sheets (src/components/ui/BottomSheet). */

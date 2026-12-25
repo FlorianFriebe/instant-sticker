@@ -1411,4 +1411,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Das Mikrofon bewegt sich mit deiner Stimme, der Hinweis beim Aufnehmen ist weg.',
     ],
   },
+  {
+    id: 197,
+    date: '2026-12-25',
+    items: [
+      'Ton aufnehmen: beim Halten nach links zum Löschen, nach rechts für freihändig.',
+      'Nach der Aufnahme entscheidest du: anhören, löschen oder übernehmen.',
+    ],
+  },
 ];

@@ -1,12 +1,11 @@
-/** The microphone of "Trimmen → Ton" (#419): a tile, a big round button while recording, or a small button. */
+/** The microphone of "Trimmen → Ton" (#419): big in the middle of the recorder, or a small button beside the finished sound. */
 import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, useAnimatedStyle, useReducedMotion, ZoomIn } from 'react-native-reanimated';
-import { Microphone, Stop } from '../../../icons';
+import { Lock, Microphone, Stop, Trash } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Motion, Radii, SoundLayout } from '../../../theme';
+import { Motion, Radii } from '../../../theme';
 import type { MicPlace, Rect } from './ownSoundLayout';
-import { TileFace } from './TileFace';
 import type { HoldToRecord } from './useHoldToRecord';
 
 interface HoldMicProps {
@@ -20,37 +19,38 @@ const BIG_ICON = 34;
 
 export function HoldMic({ hold, place, rect }: HoldMicProps) {
   const { colors } = useTheme();
-  const { rec, dragX, dragY } = hold;
-  const recording = place === 'recording';
-  const follow = useAnimatedStyle(() => ({ transform: [{ translateX: dragX.get() }, { translateY: dragY.get() }] }));
+  const { rec, dragX, zone } = hold;
+  const recording = rec.phase !== 'idle';
   const still = useReducedMotion();
   const { level } = rec;
+  const follow = useAnimatedStyle(() => ({ transform: [{ translateX: dragX.get() }] }));
   // The ring breathes with the voice; it moves along with the finger.
   const voice = useAnimatedStyle(() => ({
-    transform: [{ translateX: dragX.get() }, { translateY: dragY.get() }, { scale: still ? 1 : 1 + Motion.recordRing * level.get() }],
+    transform: [{ translateX: dragX.get() }, { scale: 1 + (still ? 0 : Motion.recordRing * level.get()) }],
   }));
+  const [back, front, Icon] = zone === 'cancel' ? [colors.danger, colors.sheet, Trash]
+    : zone === 'lock' ? [colors.controlOn, colors.controlOnText, Lock]
+      : [colors.accent, colors.accentOn, Microphone];
+  // Pressed as a small button, it grows into the middle; there it already has its size.
   const grow = still ? FadeIn.duration(Motion.fadeMs) : ZoomIn.duration(Motion.quickGlideMs);
   return (
     <>
       {recording ? (
-        <Animated.View pointerEvents="none" style={[styles.mic, styles.ring, rect, { backgroundColor: colors.accent }, voice]} />
+        <Animated.View pointerEvents="none" style={[styles.mic, styles.ring, rect, { backgroundColor: back }, voice]} />
       ) : null}
       <View
         style={[styles.mic, rect]}
         accessible accessibilityRole="button" accessibilityHint="Tippen nimmt freihändig auf, Halten nur solange du hältst"
         accessibilityLabel={place === 'ready' ? 'Neu aufnehmen' : 'Aufnehmen'}
         onStartShouldSetResponder={() => true} onMoveShouldSetResponder={() => true} onResponderTerminationRequest={() => false}
-        onResponderGrant={hold.grant} onResponderMove={hold.move} onResponderRelease={hold.release} onResponderTerminate={hold.release}
+        onResponderGrant={hold.grant} onResponderMove={hold.move} onResponderRelease={hold.release} onResponderTerminate={hold.interrupted}
       >
-        {recording ? (
+        {place === 'big' ? (
           <Animated.View pointerEvents="none" style={[styles.fill, follow]}>
-            <Animated.View entering={grow} style={[styles.big, { backgroundColor: colors.accent }]}>
-              <Microphone size={BIG_ICON} color={colors.accentOn} weight="fill" />
+            <Animated.View entering={recording ? grow : undefined} style={[styles.big, { backgroundColor: back }]}>
+              <Icon size={BIG_ICON} color={front} weight="fill" />
             </Animated.View>
           </Animated.View>
-        ) : place === 'tiles' ? (
-          <TileFace title="Aufnehmen" hint="Tippen oder halten" color={colors.accent}
-            icon={<Microphone size={SoundLayout.tileIcon / 2} color={colors.accentOn} weight="fill" />} />
         ) : (
           <View pointerEvents="none" style={[styles.small, { backgroundColor: colors.control }]}>
             <Microphone size={ICON} color={colors.accent} weight="bold" />
