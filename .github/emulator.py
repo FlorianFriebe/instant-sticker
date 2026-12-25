@@ -12,7 +12,7 @@ def shell(*args):
     return subprocess.check_output(["adb", "shell", *map(str, args)], encoding="utf-8", timeout=20)
 
 
-def find(label, *, retry_skip=False, prefix=False, anywhere=False):
+def find(label, *, retry_skip=False, prefix=False, either=False):
     start = time.monotonic()
     deadline = start + 45
     while time.monotonic() < deadline:
@@ -33,8 +33,8 @@ def find(label, *, retry_skip=False, prefix=False, anywhere=False):
                 continue
             fields = (node.get("text", ""), node.get("content-desc", ""), node.get("class", ""))
             matches = any(field.startswith(label) for field in fields) if prefix else label in fields
-            if anywhere:
-                matches = any(label in field for field in fields)
+            if either:
+                matches = any(field in label.split("|") for field in fields if field)
             if matches:
                 return node
             if node.get("content-desc") == "Überspringen" and node.get("clickable") == "true":
@@ -116,6 +116,14 @@ def expect_microphone(running):
         raise AssertionError(f"Microphone should be {'open' if running else 'closed'}: {state}")
 
 
+def recorder_ready():
+    """A finished recording waits for a decision and is deleted. A silent microphone leaves nothing to decide."""
+    if find("Aufnahme löschen|Aufnehmen", either=True).get("content-desc") == "Aufnahme löschen":
+        print("Recording finished, deleting it")
+        tap("Aufnahme löschen")
+    find("Aufnehmen")
+
+
 def sound_recording():
     """Record with a tap and with a hold: the app answers at once and stays open."""
     shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity", "-a", "android.intent.action.SEND",
@@ -123,20 +131,18 @@ def sound_recording():
     find("Fertig")
     before = shell("pidof", PACKAGE)
     tap("Ton")
-    tile = find("Aufnehmen")
-    _, top, right, bottom = map(int, re.findall(r"-?\d+", tile.get("bounds")))
+    mic = center(find("Aufnehmen"))
     print("Tap Aufnehmen")
-    shell("input", "tap", *center(tile))
+    shell("input", "tap", *mic)
     time.sleep(3)
     expect_microphone(True)
-    # The screen moves all the time while recording, so uiautomator cannot read it: the round stop
-    # button fills the area's height at its right end.
-    shell("input", "tap", right - (bottom - top) // 2, (top + bottom) // 2)
-    # The emulator's microphone may be silent; then the two big areas come back instead of the player.
-    mic = center(find("ufnehmen", anywhere=True))
+    # The screen moves all the time while recording, so uiautomator cannot read it: the stop button
+    # lies exactly where the microphone was.
+    shell("input", "tap", *mic)
+    recorder_ready()
     expect_microphone(False)
     shell("input", "swipe", *mic, *mic, 1500)
-    find("ufnehmen", anywhere=True)
+    recorder_ready()
     expect_microphone(False)
     if shell("pidof", PACKAGE) != before:
         raise AssertionError("The app closed while recording")

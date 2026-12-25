@@ -246,6 +246,9 @@ export function useStickerSound(input: StickerSoundInput) {
     if (isOwn && uri && info) setKept({ source, uri, info, placement, volumePoints, deleted });
   };
 
+  /** What was there before the last recording, until that is kept. */
+  const [before, setBefore] = useState<{ source: SoundSource; uri: string | null; info: SoundInfo | null; placement: SoundPlacement; volumePoints: CurvePoint[] } | null>(null);
+
   /** 'silent' = there is no sound in the chosen file. */
   const choose = async (next: SoundSource, nextUri?: string): Promise<'ok' | 'none' | 'silent'> => {
     if (next === 'off' || next === 'original') keep(false);
@@ -276,6 +279,7 @@ export function useStickerSound(input: StickerSoundInput) {
       setFailed(true);
       return 'silent';
     }
+    if (next === 'recording') setBefore({ source, uri, info, placement, volumePoints });
     userChose.current = true;
     setChosen(true);
     setSource(next);
@@ -322,6 +326,18 @@ export function useStickerSound(input: StickerSoundInput) {
       haptic('snap');
       void choose('off');
       keep(true);
+    },
+    /** The new recording is not wanted: what was there before comes back. True when that is an own sound. */
+    takeBackRecording: (): boolean => {
+      haptic('snap');
+      if (!before) return false;
+      setSource(before.source);
+      setUri(before.uri);
+      setInfo(before.info);
+      setPlacement(before.placement);
+      onVolumePoints(before.volumePoints);
+      setBefore(null);
+      return before.source === 'file' || before.source === 'recording';
     },
     /** An own sound chosen before, set aside for "Original" or "Kein Ton". */
     canRestoreOwn: !isOwn && kept !== null && !kept.deleted,

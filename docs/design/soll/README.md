@@ -44,7 +44,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Trimmen › Tonspur gewählt, stumm, zu lang | `trimmen-tonspur.jpg`, `trimmen-tonspur-stumm.jpg`, `trimmen-tonspur-zu-lang.jpg` | Runde 3, 25.12. | #418 |
 | Editor › Trimmen › 1 Durchlauf | `trimmen-durchlauf.jpg`, `trimmen-naht.jpg`, `trimmen-durchlauf-nichts.jpg` | Runde 3, 25.12. | #415, #418 |
 | Editor › Trimmen › Kurven | `trimmen-kurven-tempo.jpg`, `trimmen-kurven-lautstaerke.jpg`, `trimmen-kurven-ohne-ton.jpg` | Runde 3, 25.12. | #420 |
-| Editor › Trimmen › Ton | `trimmen-ton-original.jpg`, `trimmen-ton-eigener.jpg`, `trimmen-ton-aufnahme.jpg`, `trimmen-ton-aufnahme-laenger.jpg`, `trimmen-ton-fertig.jpg` | Runde 3, 25.12. | #419 |
+| Editor › Trimmen › Ton | `trimmen-ton-original.jpg`, `trimmen-ton-eigener.jpg`, `trimmen-ton-aufnahme.jpg`, `trimmen-ton-aufnahme-loeschen.jpg`, `trimmen-ton-aufnahme-laenger.jpg`, `trimmen-ton-aufnahme-fertig.jpg`, `trimmen-ton-fertig.jpg` | Runde 3, Rekorder „Zwei Ziele“ aus Runde 4 (25.12. nachts) | #419 |
 | Tablet quer › Trimmen | `tablet-quer-trimmen.jpg` | Runde 3, 25.12. | #418, #419 |
 | Packs › Liste | `packs-liste.jpg` | P1 (Umschalter-Fix) | #285 |
 | Packs › Alle Sticker › Doppelte | `bibliothek-doppelte.jpg` | C + Hinweis „orange bleibt“ | #286 |

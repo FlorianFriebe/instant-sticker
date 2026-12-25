@@ -64,8 +64,9 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Sticker-Stapel verschieben | Stapel fächert auf (`±Motion.stackFanDeg`), Ziel-Pack wächst entgegen (`Motion.stackTargetScale`); Abbruch gleitet zurück | `PackMoveLayer`, `MoveTraySlot` | `tick` beim Zielwechsel |
 | Export-Vorschau neigen | 3D-Tilt (`±Motion.previewTiltMaxDeg`) mit Glanzreflex am Finger, federt beim Loslassen zurück (`Motion.previewTiltSettle`) | `StickerStage` | – |
 | WhatsApp-Fortschritt & Hinweise | Großer Knopf wird grün, „WhatsApp“ daneben orange (`quickGlide()`), Toast-Pille morpht Breite und Icon, Undo-Chip läuft mit Linie ab | `SavedPanel`, `PackDetailHero`, `Toast`, `RemovedChip` | – |
-| Editor-Feinschliff | Rückgängig/Wiederholen nicken (`±Motion.iconNudgeDeg`), Stern pulst (`Motion.iconPulseScale`), Tab-Icons tauschen weich; bei der Ton-Aufnahme wächst das Wort, auf das der Finger zieht | `EditorTopBar`, `ModeBar`, `RecordSurface` | `snap` beim Freihändig-Stellen |
-| Ton-Aufnahme beginnt | Mikrofon wächst sofort zum runden Knopf (`ZoomIn`, `Motion.quickGlideMs`), ein Ring darum folgt der Stimme (`Motion.recordRing`), die Tonspur blendet ein. Reduzierte Bewegung: Ring steht | `HoldMic`, `RecordSurface` | `dragStart` beim Berühren, `success` beim Behalten |
+| Editor-Feinschliff | Rückgängig/Wiederholen nicken (`±Motion.iconNudgeDeg`), Stern pulst (`Motion.iconPulseScale`), Tab-Icons tauschen weich | `EditorTopBar`, `ModeBar` | – |
+| Ton-Aufnahme beginnt | Das Mikrofon bleibt an seinem Platz, ein Ring darum folgt der Stimme (`Motion.recordRing`), die Tonspur blendet ein, Pfeile zu Mülleimer und Schloss leuchten nacheinander auf (`Motion.recordArrowsMs`). Reduzierte Bewegung: Ring und Pfeile stehen | `HoldMic`, `RecordSurface`, `SlideArrows` | `dragStart` beim Berühren, `snap` beim Ende |
+| Aufnahme schieben | Das Mikrofon folgt dem Finger und rastet ab `Motion.recordTargetPx` mit `quickGlide()` auf dem Ziel ein; zurückschieben löst es wieder | `HoldMic`, `useHoldToRecord` | `snap` beim Einrasten, `success` bei „Übernehmen“ |
 | QuickTiles & Inbox | Design-Icon dreht sich, kurzes Rütteln bei Vibration an (`Motion.tileShakeDp`), Sync-Symbol dreht (`Motion.syncSpinMs`); neue Aufnahmen lassen sich wegwischen | `QuickTiles`, `CaptureInbox` | `threshold` beim Wegwischen |
 | Homescreen-Widgets | Magnet dreht beim Schalten. Im aktiven Zustand ziehen zwei Teilchenströme aus den rechten Ecken zu seinen Polen. Gewählte Ansichten wechseln weich, die Slideshow nutzt Magnet oder Stapel und neue Sticker rücken im Raster nach. Feste Ansichten bleiben sichtbar. Bei reduzierter Bewegung bleibt die erste gewählte Ansicht stehen. Werte und Bahnen stehen in `tools/widget-motion/generate.py` | `StickerWidgets`, `WidgetMotion` | keine |
 | Sticker wird erstellt | Karte gleitet einmal nach unten, der Sticker wächst dabei an seinen festen Platz (`glide()`). Dahinter pulsiert die Punktmatrix: ein Ring läuft vom Sticker nach außen, Orange steigt mit dem echten Fortschritt, ein zweiter Ring räumt auf (`Motion.progressClearMs`). Prozent und „Abbrechen“ erst nach `Motion.progressDetailsMs`. Reduzierte Bewegung: die Welle steht, nur der Füllstand steigt | `FlowCard`, `FlowSticker`, `DotMatrix` (`DotWaveView.kt`) | – |
@@ -189,16 +190,22 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Der Lautsprecher links der Spuren schaltet den Ton des fertigen Stickers aus, die Einstellungen bleiben erhalten.
 - „Trimmen → Ton“ steht in jedem Zustand auf drei gleich breiten Spalten: „Original“, „Eigener Ton“, „Kein Ton“, dann
   Lautstärke über die volle Breite (`ScrubRuler` mit `fieldLabel`), drei Klang-Schalter und sechs halbe Spalten für die
-  Stimme. Ohne eigenen Ton stehen dort zwei große Flächen: links Datei, rechts Aufnehmen.
+  Stimme. Ohne eigenen Ton steht dort der Rekorder: Datei, Mikrofon in der Mitte, Freihändig.
 - Beim Aufnehmen ist die Tonspur immer gleich breit und füllt sich in der Länge des Stickers. Eine längere Aufnahme
   bleibt erlaubt, ein Strich zeigt dann das Ende des Stickers. Das Mikrofon ist eine einzige Fläche, die nie
   ausgetauscht wird (`HoldMic`), sonst bricht die Aufnahme unter dem Finger ab.
 - Die Aufnahme antwortet beim Berühren, das Mikrofon öffnet dahinter. Kurz tippen (`Motion.recordTapMs`) nimmt
-  freihändig weiter auf, Halten nur solange der Finger liegt. Kein Hinweis erklärt das; ein Text erscheint nur, wenn
-  das Mikrofon nicht erlaubt oder belegt ist. Alle Aufrufe ans Mikrofon laufen in `useRecorder` nacheinander.
+  freihändig weiter auf, Halten nur solange der Finger liegt. Ein Hinweis erscheint nur, wenn
+  das Mikrofon nicht erlaubt oder belegt ist, und zwar an der Stelle der Überschrift. Alle Aufrufe ans Mikrofon laufen in `useRecorder` nacheinander.
+- Mikrofon und Knöpfe daneben springen nie: Beim Halten wird aus „Datei“ der Mülleimer, rechts bleibt das Schloss.
+  Man schiebt das Mikrofon darauf (Schloss auch nach oben), in der Mitte steht dann, was Loslassen tut. Erst das
+  Loslassen zählt.
+- Eine fertige Aufnahme bleibt groß im Rekorder stehen: „Löschen“, „Übernehmen“, „Anhören“. Sie läuft schon im Sticker
+  mit. „Übernehmen“ führt zu Lautstärke und Stimme, „Löschen“ holt zurück, was vorher da war. Wer den Tab wechselt,
+  behält sie.
 - „Ton“ bei einem Bild hat dieselben zwei Unter-Tabs und Reihen (`StillSoundTools`). In der Zeitleiste ist die Ton-Spur
   so hoch wie beide Spuren zusammen, die orangen Griffe wählen höchstens 10 s, „−0,1 s | +0,1 s“ schieben den
-  Ausschnitt, „Kurven“ zeigt nur die Lautstärke. Ohne Ton öffnet sich gleich „Datei wählen | Aufnehmen“.
+  Ausschnitt, „Kurven“ zeigt nur die Lautstärke. Ohne Ton öffnet sich gleich der Rekorder.
 
 ### Freistellen
 

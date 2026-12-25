@@ -270,21 +270,22 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/sound/`
 
-- `HoldMic.tsx` – The microphone of "Trimmen → Ton" (#419): a tile, a big round button while recording, or a small button.
+- `HoldMic.tsx` – The microphone of "Trimmen → Ton" (#419): big in the middle of the recorder, or a small button beside the finished sound.
 - `OwnSoundPlayer.tsx` – "Eigener Ton" once there is one: the dark button plays it and shows its wave and length.
-- `RecordSurface.tsx` – What shows while recording (#419): time, the track that fills up in the time the sticker lasts, and "Verwerfen | Freihändig" in one line (hands-free only "Ve…
+- `RecordSurface.tsx` – The recorder of "Trimmen → Ton" (#419).
+- `SideButton.tsx` – Round button with its word below, left and right of the microphone; the held microphone can be slid onto it.
+- `SlideArrows.tsx` – Three arrows beside the held microphone that light up one after the other: it can be slid this way.
 - `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
 - `SoundTab.tsx` – "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in every state.
 - `StillSoundTools.tsx` – "Ton" for a still image (#346): the same two sub-tabs as "Trimmen".
 - `StillTimeline.tsx` – "Ton → Zeitleiste" of a still image: like the timeline of "Trimmen", with the sound track as high as both tracks there.
-- `TileFace.tsx` – Face of the two big areas "Datei wählen" and "Aufnehmen": round icon, name and a short hint.
 - `VoiceRows.tsx` – Volume, "Gleich laut | Rauschen weg | Stimme klar" and the voice effects, in the columns of the Ton tab.
 - `fadePoints.ts` – Turns "Einblenden" and "Ausblenden" of older projects into points on the volume curve (#420).
-- `ownSoundLayout.ts` – Where the microphone stands in "Trimmen → Ton" (#419).
+- `ownSoundLayout.ts` – Where the microphone and the round buttons beside it stand in "Trimmen → Ton" (#419).
 - `recordMath.ts` – Rules of the microphone gesture (#345), the timer text and the recording's track.
 - `soundClock.ts` – One clock for the editor's preview (#417): where the sticker's sound has to be while the picture shows a moment of the video, and when the sound player must …
 - `soundTrackMath.ts` – Where the sound sits under the video in "Trimmen" (#344): which part of the sound plays for the trimmed range, how far it may slide, and how the waveform lin…
-- `useHoldToRecord.ts` – The finger on the microphone (#419): tap or hold records, left throws away, up goes on hands-free.
+- `useHoldToRecord.ts` – [reach]: distance from the microphone to the trash and the lock.
 - `useRecorder.ts` – "Aufnahme" (#345): answers the finger at once.
 - `useSoundPlayback.ts` – [uri] is the sound to hear, or null for silence.
 - `useStickerSound.ts` – State of the sticker's sound (#344): source (Aus / Original / Datei / Aufnahme), its waveform, where it sits under the video, volume and the finer settings, …

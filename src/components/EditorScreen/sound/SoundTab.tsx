@@ -1,22 +1,22 @@
 /**
  * "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in
- * every state. "Eigener Ton" without a sound shows two big areas (file, record); while recording
- * they turn into the recording's track.
+ * every state. "Eigener Ton" without a sound shows the recorder. A finished recording stays in it, already
+ * playing in the sticker, until "Übernehmen" leads to its settings or "Löschen" brings back what was there.
  */
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowCounterClockwise, FileAudio, FilmStrip, Microphone, SpeakerSlash, Trash } from '../../../icons';
-import { PressableScale } from '../../../motion';
+import { ArrowCounterClockwise, FilmStrip, Microphone, SpeakerSlash, Trash } from '../../../icons';
+import { haptic } from '../../../motion';
+import { WaStickerBridge } from '../../../native/waSticker';
 import { useTheme } from '../../../ThemeContext';
-import { Control, Fonts, FontSize, Radii, SoundLayout, Space } from '../../../theme';
+import { Control, Fonts, FontSize, Radii, Space } from '../../../theme';
 import { EditorButton } from '../../ui';
 import { useControl } from '../../ui/controlSize';
 import { Text } from '../../ui/Text';
 import { HoldMic } from './HoldMic';
 import { OwnSoundPlayer } from './OwnSoundPlayer';
-import { columnWidth, micRect, surfaceHeight, type MicPlace } from './ownSoundLayout';
+import { columnWidth, micMiddle, micRect, sideReach, sideSize, surfaceHeight, type MicPlace } from './ownSoundLayout';
 import { RecordSurface } from './RecordSurface';
-import { TileFace } from './TileFace';
 import { useHoldToRecord } from './useHoldToRecord';
 import type { StickerSound } from './useStickerSound';
 import { VoiceRows } from './VoiceRows';
@@ -40,15 +40,20 @@ export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) 
   const [width, setWidth] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
   const [undo, setUndo] = useState(false);
+  const [reviewing, setReviewing] = useState(false);
+  const grid = { width, row: c.height, gap: Control.gap, rowGap: c.rowGap };
   const hold = useHoldToRecord({
     onRecorded: async (uri) => {
       setUndo(false);
       const result = await sound.choose('recording', uri);
       if (result === 'silent') setHint('Es war nichts zu hören');
-      else onAdding(false);
+      else {
+        setReviewing(true);
+        onAdding(false);
+      }
     },
     onProblem: setHint,
-  });
+  }, sideReach(grid));
   useEffect(() => {
     if (!hint) return;
     const t = setTimeout(() => setHint(null), HINT_MS);
@@ -61,10 +66,10 @@ export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) 
   }, [undo]);
 
   const own = sound.source === 'file' || sound.source === 'recording';
-  const recording = hold.rec.phase !== 'idle';
+  /** The recorder is busy: the row above waits. */
+  const recording = hold.rec.phase !== 'idle' || reviewing;
   const picking = adding && !own;
-  const place: MicPlace | null = recording ? 'recording' : own ? 'ready' : picking ? 'tiles' : null;
-  const grid = { width, row: c.height, gap: Control.gap, rowGap: c.rowGap };
+  const place: MicPlace | null = reviewing ? null : recording || picking ? 'big' : own ? 'ready' : null;
   const mic = place ? micRect(place, grid) : null;
 
   const pickFile = async () => {
@@ -79,6 +84,18 @@ export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) 
   const chooseOwn = () => {
     if (sound.canRestoreOwn) sound.restoreOwn();
     else onAdding(true);
+  };
+
+  const listen = () => {
+    if (sound.draft.uri) void WaStickerBridge.playSoundPreview(sound.draft.uri, false, 1).catch(() => {});
+  };
+  const keepRecording = () => {
+    haptic('success');
+    setReviewing(false);
+  };
+  const deleteRecording = () => {
+    setReviewing(false);
+    onAdding(!sound.takeBackRecording());
   };
 
   return (
@@ -107,16 +124,12 @@ export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) 
             icon={(color) => <SpeakerSlash size={ICON} color={color} weight="bold" />} onPress={() => choose('off')} />
         )}
       </View>
-      {recording ? <RecordSurface hold={hold} stickerMs={stickerMs} micWidth={mic?.width ?? 0} />
-        : picking ? (
-          <PressableScale accessibilityRole="button" accessibilityLabel="Ton aus einer Datei" onPress={() => void pickFile()}
-            style={{ width: Math.max(0, (width - Control.gap) / 2), height: surfaceHeight(grid) }}>
-            <TileFace title="Datei wählen" hint="Musik, Sound, Video" color={colors.card}
-              icon={<FileAudio size={SoundLayout.tileIcon / 2} color={colors.textPrimary} weight="bold" />} />
-          </PressableScale>
-        ) : <VoiceRows sound={sound} />}
+      {recording || picking ? (
+        <RecordSurface hold={hold} reviewing={reviewing} stickerMs={stickerMs} sideSize={sideSize(grid)} reach={sideReach(grid)} middle={micMiddle(grid)} hint={hint}
+          onFile={() => void pickFile()} onDelete={deleteRecording} onListen={listen} onKeep={keepRecording} />
+      ) : <VoiceRows sound={sound} />}
       {place && mic ? <HoldMic hold={hold} place={place} rect={mic} /> : null}
-      {hint ? (
+      {hint && !picking ? (
         <View pointerEvents="none" style={styles.hintWrap}>
           <View accessibilityLiveRegion="polite" style={[styles.hint, { backgroundColor: colors.inverse, maxWidth: columnWidth(grid) * 3 }]}>
             <Text numberOfLines={3} style={[styles.hintText, { color: colors.inverseText }]}>{hint}</Text>

@@ -162,17 +162,52 @@ describe('recording in the sound tab', () => {
     cancel.mockClear();
   };
 
-  it('fills the track while holding and keeps the sound', async () => {
+  it('fills the track while holding, then waits for "Übernehmen"', async () => {
     await startRecording(1200);
     expect(await screen.findByText('1,2 s')).toBeOnTheScreen();
     expect(screen.getByText('von 3,0 s')).toBeOnTheScreen();
     expect(screen.queryByTestId('sticker-end')).toBeNull();
     await heldLongEnough();
     await fireEvent(mic(), 'responderRelease');
-    expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
+    const play = jest.spyOn(WaStickerBridge, 'playSoundPreview').mockResolvedValue(undefined);
+    await fireEvent.press(await screen.findByLabelText('Aufnahme anhören'));
+    expect(play).toHaveBeenCalledWith('file:///recording.m4a', false, 1);
+    // The recording stays big, its settings come with "Übernehmen".
+    expect(screen.getByText('1,2 s')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Eigenen Ton anhören')).toBeNull();
+    await fireEvent.press(button('Aufnahme übernehmen'));
+    expect(button('Eigenen Ton anhören')).toBeOnTheScreen();
     expect(screen.getByLabelText('Neu aufnehmen')).toBeOnTheScreen();
     await openTab('Zeitleiste');
     expect(screen.getByLabelText('Ton vom Video lösen')).toBeOnTheScreen();
+  });
+
+  it('deletes a finished recording and is ready for the next one', async () => {
+    await startRecording(1200);
+    await heldLongEnough();
+    await fireEvent(mic(), 'responderRelease');
+    await fireEvent.press(await screen.findByLabelText('Aufnahme löschen'));
+    expect(screen.getByText('Gedrückt halten und sprechen')).toBeOnTheScreen();
+    expect(button('Ton aus einer Datei')).toBeOnTheScreen();
+    // The video's own sound is back.
+    await openTab('Zeitleiste');
+    expect(screen.getByLabelText('Ton im Sticker aus')).toBeOnTheScreen();
+    expect(screen.queryByLabelText('Ton vom Video lösen')).toBeNull();
+  });
+
+  it('brings the sound from before back when a new recording is deleted', async () => {
+    await startRecording(1200);
+    await heldLongEnough();
+    await fireEvent(mic(), 'responderRelease');
+    await fireEvent.press(await screen.findByLabelText('Aufnahme übernehmen'));
+    stop.mockResolvedValue('file:///second.m4a');
+    await fireEvent(screen.getByLabelText('Neu aufnehmen'), 'responderGrant', touch());
+    await heldLongEnough();
+    await fireEvent(mic(), 'responderRelease');
+    await fireEvent.press(await screen.findByLabelText('Aufnahme löschen'));
+    const play = jest.spyOn(WaStickerBridge, 'playSoundPreview').mockResolvedValue(undefined);
+    await fireEvent.press(button('Eigenen Ton anhören'));
+    expect(play).toHaveBeenCalledWith('file:///recording.m4a', false, 1);
   });
 
   it('may be longer than the sticker and marks its end', async () => {
@@ -181,34 +216,49 @@ describe('recording in the sound tab', () => {
     expect(screen.getByTestId('sticker-end')).toBeOnTheScreen();
   });
 
-  it('throws the recording away on a slide to the left', async () => {
+  it('throws the recording away only when it is let go over the trash', async () => {
     await startRecording(1200);
     await fireEvent(mic(), 'responderMove', touch(-140, 0));
-    expect(cancel).toHaveBeenCalled();
+    expect(screen.getByText('Loslassen löscht')).toBeOnTheScreen();
+    expect(cancel).not.toHaveBeenCalled();
+    await fireEvent(mic(), 'responderMove', touch(-20, 0));
+    expect(screen.queryByText('Loslassen löscht')).toBeNull();
+    await fireEvent(mic(), 'responderMove', touch(-140, 0));
     await fireEvent(mic(), 'responderRelease');
+    expect(cancel).toHaveBeenCalled();
     expect(stop).not.toHaveBeenCalled();
     expect(button('Ton aus einer Datei')).toBeOnTheScreen();
   });
 
-  it('keeps recording hands-free after a slide up until "Stopp"', async () => {
+  it('keeps the recording when Android takes the finger away over the trash', async () => {
     await startRecording(1200);
-    await fireEvent(mic(), 'responderMove', touch(0, -140));
+    await fireEvent(mic(), 'responderMove', touch(-140, 0));
+    await fireEvent(mic(), 'responderTerminate');
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it.each([['right', touch(140, 0)], ['up', touch(0, -140)]])('keeps recording hands-free after a slide %s until "Stopp"', async (_way, to) => {
+    await startRecording(1200);
+    await fireEvent(mic(), 'responderMove', to);
+    expect(screen.getByText('Loslassen: läuft weiter')).toBeOnTheScreen();
+    await heldLongEnough();
     await fireEvent(mic(), 'responderRelease');
     expect(stop).not.toHaveBeenCalled();
     expect(button('Aufnahme verwerfen')).toBeOnTheScreen();
     await waitFor(() => expect(screen.getByText('1,2 s')).toBeOnTheScreen());
     await fireEvent.press(button('Aufnahme beenden'));
-    expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Aufnahme übernehmen')).toBeOnTheScreen();
   });
 
-  it('goes on hands-free after a short tap, without a hint', async () => {
+  it('goes on hands-free after a short tap or with its own button', async () => {
     await startRecording(1200);
     await fireEvent(mic(), 'responderRelease');
     expect(stop).not.toHaveBeenCalled();
-    expect(button('Aufnahme beenden')).toBeOnTheScreen();
-    expect(screen.queryByText(/gedrückt halten/)).toBeNull();
+    await fireEvent.press(button('Aufnahme verwerfen'));
+    await fireEvent.press(button('Freihändig aufnehmen'));
+    expect(button('Freihändig aufnehmen')).toBeSelected();
     await fireEvent.press(button('Aufnahme beenden'));
-    expect(await screen.findByLabelText('Eigenen Ton anhören')).toBeOnTheScreen();
+    expect(await screen.findByLabelText('Aufnahme übernehmen')).toBeOnTheScreen();
   });
 
   it('says so when the microphone is not allowed', async () => {

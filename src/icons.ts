@@ -150,7 +150,6 @@ export { FileAudio } from 'phosphor-react-native/src/icons/FileAudio';
 export { Microphone } from 'phosphor-react-native/src/icons/Microphone';
 export { SpeakerHigh } from 'phosphor-react-native/src/icons/SpeakerHigh';
 export { SpeakerSlash } from 'phosphor-react-native/src/icons/SpeakerSlash';
-export { LockSimple } from 'phosphor-react-native/src/icons/LockSimple';
 export { Stop } from 'phosphor-react-native/src/icons/Stop';
 export { Equalizer } from 'phosphor-react-native/src/icons/Equalizer';
 export { UserSound } from 'phosphor-react-native/src/icons/UserSound';
