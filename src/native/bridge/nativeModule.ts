@@ -172,6 +172,7 @@ export interface NativeWaStickerModuleType {
   setStickerSound(packId: string, fileName: string, soundUri: string | null): Promise<boolean>;
   pickAudioFile(): Promise<string | null>;
   playSoundPreview(uri: string, loop: boolean, volume: number): Promise<boolean>;
+  followSoundPreview(uri: string, positionMs: number): Promise<boolean>;
   stopSoundPreview(): Promise<boolean>;
   requestMicPermission(): Promise<boolean>;
   startSoundRecording(): Promise<boolean>;

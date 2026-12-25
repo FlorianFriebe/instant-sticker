@@ -1314,6 +1314,14 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 185,
     date: '2026-12-25',
     items: [
+      'Die Vorschau spielt Bild und Ton gemeinsam ab, auch rückwärts und hin und her.',
+      'Beim Ziehen in der Zeitleiste ist der Ton still und setzt danach passend ein.',
+    ],
+  },
+  {
+    id: 186,
+    date: '2026-12-25',
+    items: [
       'Im Raster füllt der Mülleimer den freien Platz neben dem letzten Pack.',
       'Nach dem Löschen wird die untere Leiste kurz zu „Rückgängig“.',
     ],

@@ -4,6 +4,7 @@ import { useVideoPlayer, VideoView } from 'expo-video';
 import { useAppActive } from '../app/useAppActive';
 import { Motion } from '../theme';
 import type { Playback } from '../types';
+import { soundPositionMs, type RunLeg } from './EditorScreen/sound/soundClock';
 
 interface LoopingVideoPreviewProps {
   uri: string;
@@ -19,6 +20,8 @@ interface LoopingVideoPreviewProps {
   /** When non-null (handle held, playhead dragged or parked), pause and show this time. */
   scrubMs?: number | null;
   onProgressMs?: (ms: number) => void;
+  /** Where in the sticker the picture is (ms), or null while it stands still; the sound follows it. */
+  onRunMs?: (ms: number | null) => void;
   box: {
     left: number;
     top: number;
@@ -46,6 +49,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
   paused = false,
   scrubMs = null,
   onProgressMs,
+  onRunMs,
   box,
 }) => {
   const player = useVideoPlayer(uri, (p) => {
@@ -106,6 +110,9 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     let backStartedAt = 0;
     let backFrom = endSec;
 
+    const range = { startMs, endMs, speed: speedMultiplier, playback, reverse };
+    const report = (sec: number, leg: RunLeg) => onRunMs?.(soundPositionMs(sec * 1000, leg, range));
+
     const scrubbing = (on: boolean) => {
       player.scrubbingModeOptions = { scrubbingModeEnabled: on };
     };
@@ -126,6 +133,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
     const hold = () => {
       player.pause();
       phase = 'hold';
+      onRunMs?.(null);
       holdUntil = Date.now() + Motion.playbackHoldMs;
     };
     /** A new run: from the start, or from the end when it plays backwards. */
@@ -149,6 +157,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
             else restart();
           } else {
             onProgressMs?.(next * 1000);
+            report(next, 'backward');
             player.currentTime = next;
           }
           return;
@@ -161,6 +170,8 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
           restart();
         } else if (t >= endSec - 0.03) {
           atForwardEnd();
+        } else if (player.playing) {
+          report(t, 'forward');
         }
       } catch {
         // ignore transient seek before ready
@@ -183,6 +194,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
       timeSub.remove();
       endSub.remove();
       clearInterval(guard);
+      onRunMs?.(null);
       if (phase === 'backward') {
         try {
           scrubbing(false);
@@ -191,7 +203,7 @@ export const LoopingVideoPreview: React.FC<LoopingVideoPreviewProps> = ({
         }
       }
     };
-  }, [player, startMs, endMs, effectivePaused, scrubMs, onProgressMs, playback, reverse, speedMultiplier]);
+  }, [player, startMs, endMs, effectivePaused, scrubMs, onProgressMs, onRunMs, playback, reverse, speedMultiplier]);
 
   return (
     <View

@@ -382,6 +382,17 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   fun playSoundPreview(uriString: String, loop: Boolean, volume: Double, promise: Promise) =
     async(promise, "SOUND_ERR") { SoundCalls.playPreview(reactContext, uriString, loop, volume.toFloat()) }
 
+  /** Keeps the preview sound at the picture's position; below 0 = pause. Same thread as stop, so in order. */
+  @ReactMethod
+  fun followSoundPreview(uriString: String, positionMs: Double, promise: Promise) {
+    try {
+      SoundPreview.follow(reactContext, Uri.parse(uriString), positionMs.toLong())
+      promise.resolve(true)
+    } catch (e: Exception) {
+      promise.reject("SOUND_ERR", e.message, e)
+    }
+  }
+
   @ReactMethod
   fun stopSoundPreview(promise: Promise) = resolveTrue(promise) { SoundPreview.stop() }
 
@@ -394,6 +405,8 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     async(promise, "RECORD_ERR") {
       SoundPreview.stop()
       SoundRecorder.start(reactContext)
+      // The running picture may have started it again in between.
+      SoundPreview.stop()
       true
     }
 
