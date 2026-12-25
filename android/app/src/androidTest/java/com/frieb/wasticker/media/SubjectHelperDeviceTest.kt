@@ -6,9 +6,7 @@ import android.os.Process
 import androidx.test.platform.app.InstrumentationRegistry
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Test
-import java.io.File
 
 /** The subject recognition really runs in its own process, and the app survives a native crash in there. */
 class SubjectHelperDeviceTest {
@@ -17,22 +15,20 @@ class SubjectHelperDeviceTest {
   private fun helperPid(): Int? = context.getSystemService(ActivityManager::class.java)
     .runningAppProcesses.firstOrNull { it.processName == "${context.packageName}:motiv" }?.pid
 
-  private fun startHelper(): Int {
-    assertNotNull("no helper process", ServiceLink.connect(context))
-    return checkNotNull(helperPid()) { "helper is not in the list" }
-  }
-
   @Test
   fun aNativeCrashInTheHelperLeavesTheAppRunning() {
-    var pid = startHelper()
+    var helper = checkNotNull(ServiceLink.connect(context)) { "no helper process" }
+    var pid = checkNotNull(helperPid()) { "helper is not in the list" }
     assertNotEquals(Process.myPid(), pid)
     repeat(2) {
       Process.sendSignal(pid, SIGSEGV)
-      // Not the list of running processes: Android drops a crashing one from it while it still answers.
+      // It still answers while Android writes down the crash, and neither the list of running
+      // processes nor /proc shows it any more by then. Only its own answer says when it is gone.
       val end = System.currentTimeMillis() + 20_000
-      while (File("/proc/$pid").exists() && System.currentTimeMillis() < end) Thread.sleep(50)
-      assertFalse("the crashed helper is still there", File("/proc/$pid").exists())
-      val next = startHelper()
+      while (helper.pingBinder() && System.currentTimeMillis() < end) Thread.sleep(50)
+      assertFalse("the crashed helper still answers", helper.pingBinder())
+      helper = checkNotNull(ServiceLink.connect(context)) { "helper did not come back" }
+      val next = checkNotNull(helperPid()) { "new helper is not in the list" }
       assertNotEquals("same helper after the crash", pid, next)
       pid = next
     }
