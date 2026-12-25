@@ -62,3 +62,29 @@ export function measureRect(view: ViewHandle | null, done: (rect: WindowRect | n
   const fallback = setTimeout(() => answer(null), MEASURE_TIMEOUT_MS);
   view.measureInWindow((x, y, width, height) => answer(width > 0 && height > 0 ? { x, y, width, height } : null));
 }
+
+/** How long a page may take to lay out before going on without the place of a view on it. */
+const LAYOUT_TIMEOUT_MS = 700;
+
+/**
+ * Place of `view` inside `page`, as soon as both are laid out (a page that was only just mounted
+ * needs a few frames); null when that never happens.
+ */
+export function measureTogether(
+  view: React.RefObject<ViewHandle | null>,
+  page: React.RefObject<ViewHandle | null>
+): Promise<WindowRect | null> {
+  const giveUpAt = Date.now() + LAYOUT_TIMEOUT_MS;
+  return new Promise((resolve) => {
+    const attempt = () => {
+      measureRect(view.current, (rect) => {
+        measureRect(page.current, (frame) => {
+          if (rect && frame) resolve(relativeRect(rect, frame));
+          else if (Date.now() > giveUpAt) resolve(null);
+          else requestAnimationFrame(attempt);
+        });
+      });
+    };
+    attempt();
+  });
+}

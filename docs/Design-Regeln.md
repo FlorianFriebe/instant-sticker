@@ -55,6 +55,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Foto um 90° drehen | Bild rastet im neuen Winkel ein | `TurnTools` | `snap` |
 | Lupe am Zuschnitt | Folgt beim Ziehen direkt, blendet beim Loslassen mit `glide()` aus | `CanvasLoupe` | `dragStart` beim Erscheinen |
 | Sticker-Magnet an / aus (Pille oben) | Magnet dreht federnd um 45° (`Motion.magnetTurn`, einzige Feder mit Überschwingen) und rastet ein; eine weiße Füllwelle läuft von rechts nach links hinter dem Magneten herein, die Schrift wird Buchstabe für Buchstabe in die Pole gezogen, „AN“ gleitet herein, Teilchen fliegen dauernd zu den Polen. Aus: zurückdrehen, Schrift wird losgelassen | `StickerFangToggle` (`useMagnetAttract`) | `toggleOn` + `snap` beim Einrasten / `toggleOff` |
+| „Zum Pack“ nach dem Speichern | Sticker fliegt auf seinen Platz im Raster, Karte gleitet nach unten weg (`quickGlide()`) | `useFlowExit` | – |
 | Freistellen | Scan-Welle beim Erkennen (`Motion.cutoutScanMs`), Motiv hebt sich beim Ergebnis leicht an (`Motion.cutoutLiftScale`, `Motion.cutoutLift`); Vorher-Ansicht blendet über `quickGlide()` um | `CanvasWorking`, `CutoutSubjectLayer` | `snap` beim Ergebnis |
 | Galerie → Editor | Medium wächst aus seiner Kachel (`quickGlide()`), Werkzeuge laufen parallel ein; Verwerfen kehrt in die Kachel zurück | `EditorHeroWrap` | – |
 | Sticker-Stapel verschieben | Stapel fächert auf (`±Motion.stackFanDeg`), Ziel-Pack wächst entgegen (`Motion.stackTargetScale`); Abbruch gleitet zurück | `PackMoveLayer`, `MoveTraySlot` | `tick` beim Zielwechsel |
@@ -259,8 +260,11 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - **„Gespeichert“:** groß „Pack aktualisieren“ (neues Pack: „In WhatsApp hinzufügen“), auch wenn WhatsApp das Pack schon hat;
   darunter gleich groß „Home“, „Zum Pack“ und „WhatsApp“ (blass, bis WhatsApp bestätigt). „Original löschen“ ist eine Pille unter dem Sticker.
 - Keine KB- oder Frame-Angaben.
-- „Home“ und „Zum Pack“ leeren erst das Modal und schließen den Editor ein Bild später
-  (sonst bleibt beim Schließen ein grauer Geist stehen).
+- **„Zum Pack“:** Die Pack-Seite liegt schon fertig unter dem Bildschirm (`usePackArrival`, nach der Punktmatrix, Galerie einen
+  Moment später), mit Standbildern und leerer Kachel für den neuen Sticker. Der Sticker fliegt mit `quickGlide()` auf diese Kachel,
+  die Karte gleitet nach unten, der Rest blendet weg (`useFlowExit`). Animationen und Neuladen starten erst nach der Landung.
+  Bei reduzierter Bewegung blendet nur alles in `Motion.fadeMs` über.
+- „Home“ leert erst das Modal und schließt den Editor ein Bild später (sonst bleibt beim Schließen ein grauer Geist stehen).
 
 ### Untere Leiste und Filter
 

@@ -1,12 +1,12 @@
 /** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
-import React from 'react';
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WideEditor } from '../../theme';
 import { ControlSizeProvider } from '../ui/controlSize';
 import { useTheme } from '../../ThemeContext';
-import type { EditorDraft, LoadedMedia, StickerPackInfo } from '../../types';
+import type { CreateStickerResult, EditorDraft, LoadedMedia, StickerPackInfo } from '../../types';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { EditorCanvas } from './EditorCanvas';
 import { EditorExportModal } from './EditorExportModal';
@@ -24,6 +24,7 @@ import { useAutoLoop } from './trim/useAutoLoop';
 import { useEditorSettings } from './useEditorSettings';
 import { useEditorCheckpoint } from './useEditorCheckpoint';
 import { useStickerExport } from './useStickerExport';
+import { useSavedReport } from './useSavedReport';
 import { useStickerSound } from './sound/useStickerSound';
 import { useToolSheet } from './useToolSheet';
 import { useTabDirection, type WindowRect } from '../../motion';
@@ -48,10 +49,14 @@ interface EditorScreenProps {
   /** Tapped gallery tile bounds in window dp for the hero enter/exit transition. */
   origin?: WindowRect | null;
   onBack: () => void;
+  /** The finished sticker is on screen (time to prepare its pack page), or null: no longer. */
+  onSaved: (result: CreateStickerResult | null) => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
   onHome: () => void;
-  /** Closes the editor and opens this pack on the Packs tab. */
-  onOpenPack: (packId: string) => void;
+  /** "Zum Pack": shows the pack page behind the save flow; resolves with the new sticker's place on it. */
+  onRevealPack: (result: CreateStickerResult) => Promise<WindowRect | null>;
+  /** Closes the editor on top of the pack page. */
+  onOpenPack: () => void;
   /** Pack chosen when the editor was opened from a pack's "+ Neu" tile. */
   preferredPackId?: string | null;
   onPacksUpdated: () => Promise<void>;
@@ -61,7 +66,8 @@ interface EditorScreenProps {
   onActivatePack: (packId: string) => Promise<boolean>;
 }
 
-export const EditorScreen: React.FC<EditorScreenProps> = ({
+/** Memoised: App passes stable callbacks, so bringing up the pack page underneath does not redraw it. */
+export const EditorScreen = memo(function EditorScreen({
   media: original,
   editorId,
   restoredDraft,
@@ -71,13 +77,15 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
   packs,
   origin = null,
   onBack,
+  onSaved,
   onHome,
+  onRevealPack,
   onOpenPack,
   preferredPackId,
   onPacksUpdated,
   onOpenWhatsApp,
   onActivatePack,
-}) => {
+}: EditorScreenProps) {
   const { colors } = useTheme();
   const s = useEditorSettings(original, restoredDraft?.settings, soundEdit);
   // The photo as edited: after "Drehen" a turned copy of the original.
@@ -126,6 +134,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
     replaceFileName,
     soundForSave: sound.forSave,
   });
+  useSavedReport(ex.previewOpen && !ex.saving ? ex.saveResult : null, onSaved);
   useEditorCheckpoint({ ...project, packId: ex.selectedPackId }, s.autoCropDone && !ex.saveResult);
 
   const sheet = useToolSheet();
@@ -295,6 +304,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
         onOpenWhatsApp={onOpenWhatsApp}
         onActivatePack={onActivatePack}
         onHome={onHome}
+        onRevealPack={onRevealPack}
         onOpenPack={onOpenPack}
       />
       <DiscardDialog
@@ -307,7 +317,7 @@ export const EditorScreen: React.FC<EditorScreenProps> = ({
       />
     </EditorHeroRoot>
   );
-};
+});
 
 const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row' },

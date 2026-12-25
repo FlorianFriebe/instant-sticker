@@ -1,4 +1,5 @@
-import type { StickerPackInfo } from '../../types';
+import type { WindowRect } from '../../motion';
+import type { CreateStickerResult, StickerPackInfo } from '../../types';
 import { PreviewExportModal } from '../PreviewExportModal';
 import type { EditorSettings } from './useEditorSettings';
 import type { StickerExport } from './useStickerExport';
@@ -11,8 +12,9 @@ interface EditorExportModalProps {
   onOpenWhatsApp: () => void;
   onActivatePack: (packId: string) => Promise<boolean>;
   onHome: () => void;
-  /** Closes the editor and opens this pack on the Packs tab. */
-  onOpenPack: (packId: string) => void;
+  /** See EditorScreen. */
+  onRevealPack: (result: CreateStickerResult) => Promise<WindowRect | null>;
+  onOpenPack: () => void;
 }
 
 /** The 512×512 preview and save flow of the editor, wired to the export state. */
@@ -24,6 +26,7 @@ export function EditorExportModal({
   onOpenWhatsApp,
   onActivatePack,
   onHome,
+  onRevealPack,
   onOpenPack,
 }: EditorExportModalProps) {
   return (
@@ -77,9 +80,10 @@ export function EditorExportModal({
         ex.closePreview();
         onHome();
       }}
-      onDoneOpenPack={(packId) => {
+      onRevealPack={onRevealPack}
+      onDoneOpenPack={() => {
         ex.closePreview();
-        onOpenPack(packId);
+        onOpenPack();
       }}
     />
   );

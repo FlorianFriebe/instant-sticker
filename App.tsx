@@ -1,8 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BottomNav, MAIN_TABS, type MainTab, useBottomBarLift } from './src/components/BottomNav';
+import { BottomNav, MAIN_TABS, useBottomBarLift } from './src/components/BottomNav';
 import type { BottomBarOverlay } from './src/components/navMetrics';
 import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
@@ -18,13 +18,14 @@ import { PacksTab } from './src/components/PacksTab';
 import { newStickerSources } from './src/components/CreateTab/NewStickerSheet';
 import { SettingsModal } from './src/components/Settings';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
-import type { WidgetRequest } from './src/components/widgetRequest';
 import { DialogHost, Toast } from './src/components/ui';
 import { UpdateDialog } from './src/components/UpdateDialog';
 import { WhatsNewDialog } from './src/components/WhatsNewDialog';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { useAppBootstrap } from './src/app/useAppBootstrap';
 import { useEditorLauncher } from './src/app/useEditorLauncher';
+import { useMainTabs } from './src/app/useMainTabs';
+import { usePackArrival } from './src/app/usePackArrival';
 import { usePacks } from './src/app/usePacks';
 import { useDriveSync } from './src/app/useDriveSync';
 import { useStickerCatch } from './src/app/useStickerCatch';
@@ -38,7 +39,7 @@ import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
 import { Colors, Space } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
-import type { LoadedMedia, StickerOpenRequest } from './src/types';
+import type { LoadedMedia } from './src/types';
 
 installJsErrorLogging();
 
@@ -47,24 +48,31 @@ const HEADER_HEIGHTS = MAIN_TABS.map((tab) => (tab === 'create' ? MAIN_HEADER_HE
 
 function AppContent() {
   const { colors, isDark } = useTheme();
-  const [activeTab, setActiveTab] = useState<MainTab>('create');
   const navLift = useBottomBarLift();
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Gallery selection reported by CreateTab; the bottom nav morphs into its action bar while set. */
   const [gallerySelection, setGallerySelection] = useState<SelectionBarState | null>(null);
   const [packActionBar, setPackActionBar] = useState<BottomBarOverlay | null>(null);
   const [hideBottomNav, setHideBottomNav] = useState(false);
+  const packs = usePacks();
+  const { refreshPacks } = packs;
+  const tabs = useMainTabs(refreshPacks);
+  const { activeTab, requests, selectTab } = tabs;
   const navSelection = activeTab === 'create' ? gallerySelection : null;
   const navActionBar = activeTab === 'packs' ? packActionBar : null;
   const bottomHidden = activeTab === 'packs' && hideBottomNav;
-
-  const packs = usePacks();
-  const { refreshPacks } = packs;
   const driveSync = useDriveSync(packs.packs, refreshPacks);
   const capture = useStickerCatch();
   const { refreshInboxAndSettings } = capture;
   const editor = useEditorLauncher(refreshInboxAndSettings);
   const { editorMedia } = editor;
+  const { arrival, shellRef, ...toPack } = usePackArrival({
+    activeTab,
+    openPack: tabs.openPack,
+    resetTo: tabs.resetTo,
+    closeEditor: editor.closeEditor,
+    refreshPacks,
+  });
   const { showOnboarding, finishOnboarding, replayOnboarding } = useAppBootstrap({
     refreshPacks,
     refreshInboxAndSettings,
@@ -81,47 +89,15 @@ function AppContent() {
   const whatsNew = useWhatsNew(showOnboarding);
   const whatsNewOpen = whatsNew.note !== null && !editorMedia;
 
-  /** Pack (and maybe a sticker large) to open on the Packs tab: widget tap or "Zum Pack"; `at` tells repeated taps apart. */
-  const [widgetSticker, setWidgetSticker] = useState<StickerOpenRequest | null>(null);
-  /** Home "+" → "Neues Pack": time stamp the Packs tab reacts to with its new-pack sheet. */
-  const [createPackAt, setCreatePackAt] = useState<number | null>(null);
-  /** Tap on the bottom-nav tab that is already open: "Erstellen" scrolls up, "Packs" shows all packs. */
-  const [reselectAt, setReselectAt] = useState<Record<MainTab, number | null>>({ create: null, packs: null });
-  const openTabFromWidget = useCallback(
-    (request: WidgetRequest) => {
-      if (request.kind === 'sticker') {
-        setWidgetSticker({
-          packId: request.packId,
-          fileName: request.fileName,
-          at: Date.now(),
-        });
-        setActiveTab('packs');
-        refreshPacks();
-        return;
-      }
-      setActiveTab(request.tab);
-      if (request.tab === 'packs') refreshPacks();
-    },
-    [refreshPacks]
-  );
-  useWidgetTabRequests(openTabFromWidget);
-
-  // Reloading the packs waits until the pages have finished sliding (TabPager onSettled).
-  const selectTab = useCallback((tab: MainTab) => setActiveTab(tab), []);
-  const onTabSettled = useCallback(
-    (tab: MainTab) => {
-      if (tab === 'packs') refreshPacks();
-    },
-    [refreshPacks]
-  );
+  useWidgetTabRequests(tabs.openFromWidget);
 
   // System back on the Packs tab returns to "Erstellen"; there it leaves the app.
-  useBackLayer(activeTab === 'packs' && !editorMedia, () => setActiveTab('create'), BackLevels.tab);
+  useBackLayer(activeTab === 'packs' && !editorMedia, () => selectTab('create'), BackLevels.tab);
 
   const incomingPack = useIncomingPack({
     onImported: async (packId, addToWhatsApp) => {
       await refreshPacks();
-      setActiveTab('packs');
+      selectTab('packs');
       if (addToWhatsApp) packs.activatePack(packId);
     },
   });
@@ -140,10 +116,7 @@ function AppContent() {
     onRemoveInboxItem: capture.removeInboxItem,
     onClearInbox: capture.clearInbox,
     onSelectionBar: setGallerySelection,
-    onNewPack: () => {
-      setCreatePackAt(Date.now());
-      selectTab('packs');
-    },
+    onNewPack: tabs.requestNewPack,
   });
   const packsTabHandlers = useStableHandlers({
     onRefresh: refreshPacks,
@@ -163,6 +136,16 @@ function AppContent() {
     onClipboard: editor.openClipboard,
     onGallery: () => selectTab('create'),
   });
+  const editorHandlers = useStableHandlers({
+    onBack: () => void editor.closeEditor(),
+    onSaved: toPack.onSaved,
+    onHome: () => void toPack.closeToHome(),
+    onRevealPack: toPack.reveal,
+    onOpenPack: () => void toPack.close(),
+    onPacksUpdated: refreshPacks,
+    onOpenWhatsApp: () => void WaStickerBridge.openWhatsApp(),
+    onActivatePack: packs.activatePack,
+  });
   const stickerSources = useMemo(
     () =>
       newStickerSources({
@@ -178,66 +161,52 @@ function AppContent() {
   // The main view and the Packs tab draw their headers behind the status bar
   // themselves; the editor still gets the top inset from here.
   const onboarding = showOnboarding === true && !editorMedia;
-  const headerUnderStatusBar = !editorMedia && !onboarding;
-  const lightStatusBar = Boolean(editorMedia) || isDark || (activeTab === 'create' && !onboarding);
+  // After saving, the pages already stand under the finished sticker ("Zum Pack", usePackArrival).
+  const covered = editorMedia !== null;
+  const showShell = covered ? arrival !== null : showOnboarding === false;
+  const galleryDue = !covered || arrival?.galleryDue === true;
+  const editorSeen = covered && !arrival?.revealed;
+  const headerUnderStatusBar = !covered && !onboarding;
+  const lightStatusBar = editorSeen || isDark || (activeTab === 'create' && !onboarding);
 
   return (
     <SafeAreaView
       style={[
         styles.safe,
-        { backgroundColor: editorMedia ? Colors.bg : colors.bg },
+        { backgroundColor: editorSeen ? Colors.bg : colors.bg },
         headerUnderStatusBar && styles.safeNoInset,
       ]}
     >
       <StatusBar barStyle={lightStatusBar ? 'light-content' : 'dark-content'} />
 
-      {showOnboarding === null && !editorMedia ? null : onboarding ? (
-        <Onboarding onDone={finishOnboarding} onWatcherChanged={capture.setWatcherRunning} />
-      ) : editorMedia ? (
-        <EditorScreen
-          key={editor.editorId}
-          media={editorMedia}
-          editorId={editor.editorId}
-          restoredDraft={editor.restoredDraft}
-          soundEdit={editor.soundEdit}
-          savedSoundUri={editor.savedSoundUri}
-          replaceFileName={editor.replaceFileName}
-          packs={packs.packs}
-          preferredPackId={editor.editorPackId}
-          origin={editor.editorOrigin}
-          onBack={editor.closeEditor}
-          onHome={() => {
-            editor.closeEditor();
-            setActiveTab('create');
-          }}
-          onOpenPack={(packId) => {
-            editor.closeEditor();
-            setWidgetSticker({ packId, fileName: null, at: Date.now() });
-            setActiveTab('packs');
-            refreshPacks();
-          }}
-          onPacksUpdated={refreshPacks}
-          onOpenWhatsApp={() => WaStickerBridge.openWhatsApp()}
-          onActivatePack={packs.activatePack}
-        />
-      ) : (
-        // Above a tablet's taskbar the tabs and the nav end where the taskbar starts.
-        <View style={[styles.shell, { marginBottom: navLift }]}>
+      {onboarding && <Onboarding onDone={finishOnboarding} onWatcherChanged={capture.setWatcherRunning} />}
+
+      {/* Fills the window also while the editor, which needs the top inset, is on top.
+          Above a tablet's taskbar the tabs and the nav end where the taskbar starts. */}
+      {showShell && (
+        <View
+          ref={shellRef}
+          collapsable={false}
+          pointerEvents={covered ? 'none' : 'auto'}
+          importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
+          style={[StyleSheet.absoluteFill, { marginBottom: navLift }]}
+        >
           <TabPager
             keys={MAIN_TABS}
             active={activeTab}
             onSelect={selectTab}
-            onSettled={onTabSettled}
+            onSettled={tabs.onTabSettled}
+            covered={covered}
             swipeEnabled={navSelection === null && navActionBar === null && !bottomHidden}
             style={styles.body}
             renderBackdrop={(position) => <HeaderMorph position={position} heights={HEADER_HEIGHTS} />}
             renderPage={(tab, isActive) =>
               tab === 'create' ? (
-                <CreateTab
+                galleryDue && <CreateTab
                   {...createTabHandlers}
                   capturedInbox={capture.capturedInbox}
                   watcherRunning={capture.watcherRunning}
-                  scrollTopRequest={reselectAt.create}
+                  scrollTopRequest={requests.reselectAt.create}
                 />
               ) : (
                 <PacksTab
@@ -252,14 +221,15 @@ function AppContent() {
                   onAdjustSticker={packsTabHandlers.onAdjustSticker}
                   onOpenSettings={packsTabHandlers.onOpenSettings}
                   onStartSticker={packsTabHandlers.onStartSticker}
-                  active={isActive}
+                  active={isActive && !covered}
+                  arriving={covered ? arrival?.sticker : undefined}
                   onActionBar={setPackActionBar}
                   onHideBottomNav={setHideBottomNav}
                   packs={packs.packs}
                   packsLoaded={packs.loaded}
-                  openRequest={widgetSticker}
-                  createPackRequest={createPackAt}
-                  overviewRequest={reselectAt.packs}
+                  openRequest={requests.open}
+                  createPackRequest={requests.createPackAt}
+                  overviewRequest={requests.reselectAt.packs}
                   stickerSources={stickerSources}
                 />
               )
@@ -272,7 +242,7 @@ function AppContent() {
                 selection={navSelection}
                 actionBar={navActionBar}
                 onSelect={selectTab}
-                onReselect={(tab) => setReselectAt((prev) => ({ ...prev, [tab]: Date.now() }))}
+                onReselect={tabs.reselect}
               />
             )}
           />
@@ -282,6 +252,24 @@ function AppContent() {
               <Toast message={editor.clipboardNotice} />
             </View>
           ) : null}
+        </View>
+      )}
+
+      {editorMedia && (
+        <View style={[styles.editor, !editorSeen && styles.unseen]} pointerEvents={editorSeen ? 'auto' : 'none'}>
+          <EditorScreen
+            key={editor.editorId}
+            media={editorMedia}
+            editorId={editor.editorId}
+            restoredDraft={editor.restoredDraft}
+            soundEdit={editor.soundEdit}
+            savedSoundUri={editor.savedSoundUri}
+            replaceFileName={editor.replaceFileName}
+            packs={packs.packs}
+            preferredPackId={editor.editorPackId}
+            origin={editor.editorOrigin}
+            {...editorHandlers}
+          />
         </View>
       )}
 
@@ -362,8 +350,11 @@ const styles = StyleSheet.create({
   safeNoInset: {
     paddingTop: 0,
   },
-  shell: {
+  editor: {
     flex: 1,
+  },
+  unseen: {
+    opacity: 0,
   },
   body: {
     flex: 1,

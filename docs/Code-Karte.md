@@ -30,6 +30,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
 - `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…
 - `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
+- `useMainTabs.ts` – The open main tab and what the app asks its pages to do (open a pack, scroll up, new pack …).
+- `usePackArrival.ts` – "Zum Pack" without a hard cut: the pack page is laid out under the finished sticker first (#427).
 - `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
 - `useStableHandlers.ts` – Returns an object with the same functions as `handlers`, but each one keeps its identity for the whole life of the component and always calls the latest vers…
 - `useStickerCatch.ts` – "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile.
@@ -164,13 +166,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
-- `index.tsx` – Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow.
+- `index.tsx` – Memoised: App passes stable callbacks, so bringing up the pack page underneath does not redraw it.
 - `toolBudget.ts` – Height budget of the editor tool tabs: which rows each tab stacks, so a test can check that every tab fills the fixed `EditorLayout.toolsHeight` exactly on t…
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
 - `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" before leaving (the preview is a Modal and handles back itself).
 - `useEditorCheckpoint.ts` – Saves the latest editor state periodically and flushes it as the app goes to the background.
 - `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
 - `useEditorSource.ts` – The picture the editor works on.
+- `useSavedReport.ts` – Reports after the dot matrix has cleared: laying out the pages must not disturb that motion.
 - `useStickerExport.ts` – State of the 512×512 preview sheet: rendering, target pack, emoji, saving.
 - `useToolSheet.ts` – State and gesture for the editor's tool sheet.
 
@@ -407,6 +410,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `TrashRow.tsx` – "Mülleimer (3)" under the pack overview; only there while something is in the trash.
 - `TrashTile.tsx` – Same build as a tall PackCard: 3 × 3 pictures (in grey), name, one line below.
 - `UndoBar.tsx` – "Sticker gelöscht · Rückgängig" inside the bottom bar, which morphs into it for a moment (#425).
+- `arrivalScrollMath.ts` – How far a pack page has to be scrolled so that the tile of a new sticker is in view.
 - `emojiTags.ts` – Emoji tags offered in "Bearbeiten"; WhatsApp search uses 1–3 per sticker.
 - `format.ts` – Sticker file size in whole KB, never below 1.
 - `index.tsx` – Memoised: App passes stable callbacks, so the tab redraws only when its own data changes.
@@ -420,6 +424,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
 - `stickerUri.ts` – Sticker image URIs: still first frame (for calm lists/paused packs) vs live animated file.
 - `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
+- `useArrivalScroll.ts` – Scrolls the pack page to the new sticker's tile while the page is still hidden under the save flow.
 - `useMoveStickers.ts` – Moves stickers of the open pack into another pack or a new one ("Auf ein Pack ziehen").
 - `usePackDragSelect.ts` – Long press on a pack card starts selecting it; dragging on over other cards without lifting the finger selects every pack between the first and the current o…
 - `usePackGridFit.ts` – Tablets and wide windows: measures the free space below the pack header so all 30 places of a pack fit as large as possible without scrolling.
@@ -472,6 +477,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
 - `useFlowArea.ts` – Size of the save flow's window, unmoved by the keyboard, and the layout that follows from it.
+- `useFlowExit.ts` – `reveal` brings up the page underneath and says where the sticker belongs; `onGone` runs after the motion.
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms) or each GIF frame's own duration.
 - `useSaveFlow.ts` – Steps of the save flow and when each one shows (#426).
 - `useWhatsAppStep.ts` – [activate] opens WhatsApp's dialog and resolves true once WhatsApp confirms.
@@ -677,6 +683,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `GalleryLayoutMath.kt` – Pure geometry, pinch-zoom, drag-select and formatting rules for [GalleryGridView].
 - `GalleryMediaStore.kt` – Reads paged MediaStore metadata directly into Kotlin [GalleryItem] instances.
 - `GalleryMonthScrubberView.kt` – Slim handle on the right edge that follows scroll position natively and lets the user drag across the entire gallery while displaying the German month/year p…
+- `GalleryPlace.kt` – First visible picture ([itemId] at [index]) and how far its row was scrolled ([offsetPx], 0 or less).
 - `GalleryThemePalette.kt` – Parsed Android ARGB colours matching `useTheme().colors`.
 - `GalleryThumbLoader.kt` – Single-decode RAM-first thumbnail pipeline for [GalleryGridView]: - Decodes directly via `ContentResolver.loadThumbnail` into an in-memory [LruCache] (no JPE…
 - `GalleryTileView.kt` – Lightweight native tile recycled across the entire gallery grid.

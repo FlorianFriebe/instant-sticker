@@ -39,6 +39,7 @@ export function usePackScrubber(ref: RefObject<ScrollViewInstance | null>, topIn
     scrollY,
     maxScroll,
     top: topInset,
+    height,
     trackHeight: Math.max(0, height - topInset - NAV_BAR_BOTTOM),
     setHeight,
     onContentSizeChange,

@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { makeMutable } from 'react-native-reanimated';
 import { SaveFlow } from '../../components/PreviewExportModal/SaveFlow';
 import { ThemeProvider } from '../../ThemeContext';
 import { Motion } from '../../theme';
@@ -52,7 +53,8 @@ const props = (over: Partial<Props> = {}): Props => ({
   onOpenWhatsApp: jest.fn(),
   onActivatePack: jest.fn(async () => true),
   onDoneHome: jest.fn(),
-  onDoneOpenPack: jest.fn(),
+  onOpenPack: jest.fn(),
+  exit: { progress: makeMutable(0), active: false, place: null, flying: true },
   onAskHome: jest.fn(),
   onBack: jest.fn(),
   ...over,
@@ -170,7 +172,7 @@ describe('after saving', () => {
     const { p } = await saved({ saveResult: { ...RESULT, needsWhatsAppActivation: true } });
     expect(screen.getByLabelText('In WhatsApp hinzufügen')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText('Zum Pack'));
-    expect(p.onDoneOpenPack).toHaveBeenCalledWith('GIFs 2');
+    expect(p.onOpenPack).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByText('Original löschen'));
     expect(p.onDeleteOriginal).toHaveBeenCalledTimes(1);
   });

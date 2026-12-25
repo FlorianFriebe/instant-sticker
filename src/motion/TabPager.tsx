@@ -37,6 +37,8 @@ interface TabPagerProps<K extends string> {
   renderOverlay?: (position: SharedValue<number>, following: SharedValue<boolean>) => React.ReactNode;
   /** false = the page swipe is off (e.g. while a selection is open); tapping a tab still works. Default true. */
   swipeEnabled?: boolean;
+  /** Nobody sees the pages (the editor covers them): a new `active` page is there at once, without a slide. */
+  covered?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -56,6 +58,7 @@ export function TabPager<K extends string>({
   renderBackdrop,
   renderOverlay,
   swipeEnabled = true,
+  covered = false,
   style,
 }: TabPagerProps<K>) {
   const activeIndex = Math.max(0, keys.indexOf(active));
@@ -102,6 +105,12 @@ export function TabPager<K extends string>({
   };
 
   useEffect(() => {
+    if (covered) {
+      heading.set(activeIndex);
+      position.set(activeIndex);
+      finish(activeIndex);
+      return;
+    }
     // A released swipe already glides there: starting again would restart the curve.
     if (heading.get() === activeIndex && position.get() === activeIndex) {
       finish(activeIndex);

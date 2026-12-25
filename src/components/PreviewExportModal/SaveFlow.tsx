@@ -1,5 +1,6 @@
 /** The one screen of the save flow: sticker, dot matrix and the card with its steps. */
 import { StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { Space } from '../../theme';
 import type { CreateStickerResult, Playback, StickerPackInfo } from '../../types';
 import { playsOnce } from '../EditorScreen/trim/playbackMath';
@@ -19,6 +20,7 @@ import { SavedPanel } from './SavedPanel';
 import { packMosaic } from './saveFlowLayout';
 import type { SaveTarget } from './targetPack';
 import { useFlowArea } from './useFlowArea';
+import type { FlowExit } from './useFlowExit';
 import { useFrameLoop } from './useFrameLoop';
 import { useSaveFlow } from './useSaveFlow';
 import { useWhatsAppStep } from './useWhatsAppStep';
@@ -60,8 +62,10 @@ export interface SaveFlowProps {
   /** Resolves true once WhatsApp confirms the pack. */
   onActivatePack: (packId: string) => Promise<boolean>;
   onDoneHome: () => void;
-  /** "Zum Pack": closes the editor and opens the pack the sticker went into. */
-  onDoneOpenPack: (packId: string) => void;
+  /** "Zum Pack". */
+  onOpenPack: () => void;
+  /** The way out to the pack page (useFlowExit). */
+  exit: FlowExit;
   onAskHome: () => void;
 }
 
@@ -95,6 +99,15 @@ export function SaveFlow({ onBack, ...p }: SaveFlowProps & { onBack: () => void 
     saved: wa.state === 'added' ? 'Fertig' : 'Gespeichert',
   }[step];
 
+  const { progress, flying } = p.exit;
+  const cardTravel = layout?.low.height ?? 0;
+  const cardOut = useAnimatedStyle(() => ({
+    opacity: flying ? 1 : 1 - progress.get(),
+    transform: [{ translateY: flying ? progress.get() * cardTravel : 0 }],
+  }));
+  // Gone early, so the title never crosses the buttons of the pack page.
+  const fadeOut = useAnimatedStyle(() => ({ opacity: Math.max(0, 1 - progress.get() * 2) }));
+
   return (
     <View testID="save-flow" style={StyleSheet.absoluteFill} onLayout={onLayout}>
       {layout && (
@@ -108,7 +121,9 @@ export function SaveFlow({ onBack, ...p }: SaveFlowProps & { onBack: () => void 
             loading={p.loadingPreview}
             isAnimated={p.isAnimated}
             confetti={saved && special ? 1 : 0}
+            exit={p.exit}
           />
+          <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, cardOut]}>
           <FlowCard layout={layout} low={low}>
             {step === 'choose' && (
               <FlowPanel height={layout.tall.content}>
@@ -156,7 +171,7 @@ export function SaveFlow({ onBack, ...p }: SaveFlowProps & { onBack: () => void 
                       isNewPack={saveResult.needsWhatsAppActivation}
                       onSendToWhatsApp={wa.send}
                       onHome={p.onDoneHome}
-                      onOpenPack={() => p.onDoneOpenPack(saveResult.packIdentifier)}
+                      onOpenPack={p.onOpenPack}
                       onOpenWhatsApp={p.onOpenWhatsApp}
                     />
                   ) : (
@@ -166,6 +181,8 @@ export function SaveFlow({ onBack, ...p }: SaveFlowProps & { onBack: () => void 
               </FlowPanel>
             )}
           </FlowCard>
+          </Animated.View>
+          <Animated.View pointerEvents="box-none" style={[StyleSheet.absoluteFill, fadeOut]}>
           {step === 'choose' && fullPack && (
             <FlowNotice
               key={fullPack.identifier}
@@ -180,9 +197,12 @@ export function SaveFlow({ onBack, ...p }: SaveFlowProps & { onBack: () => void 
           {saved && wa.state === 'declined' && (
             <FlowNotice cardTop={layout.low.top} text="WhatsApp hat das Pack nicht übernommen." />
           )}
+          </Animated.View>
         </>
       )}
-      <PreviewHeader title={title} onBack={onBack} onHome={low ? undefined : p.onAskHome} />
+      <Animated.View style={fadeOut}>
+        <PreviewHeader title={title} onBack={onBack} onHome={low ? undefined : p.onAskHome} />
+      </Animated.View>
     </View>
   );
 }

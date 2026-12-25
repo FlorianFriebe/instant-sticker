@@ -54,3 +54,17 @@ it('shows only the resting page until the pager width is known (no Packs flash a
   expect(opacityOf('page-create')).not.toBe(0);
   expect(opacityOf('page-packs')).toBe(0);
 });
+
+it('is on the new page at once while the editor covers the pages', async () => {
+  let position: SharedValue<number> | undefined;
+  const settled = jest.fn();
+  const pager = (active: string) => (
+    <TabPager covered keys={['create', 'packs']} active={active} onSelect={jest.fn()} onSettled={settled}
+      renderBackdrop={(p) => { position = p; return null; }}
+      renderPage={() => null} />
+  );
+  const { rerender } = await render(pager('packs'));
+  await rerender(pager('create'));
+  expect(position?.get()).toBe(0);
+  expect(settled).toHaveBeenCalledWith('create');
+});

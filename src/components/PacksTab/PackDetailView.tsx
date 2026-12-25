@@ -10,8 +10,10 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, GridLayout, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { type BottomBarOverlay, NAV_BAR_BOTTOM } from '../navMetrics';
+import type { ArrivingSticker } from '../../app/usePackArrival';
 import type { LoadedMedia, StickerItemInfo, StickerPackInfo } from '../../types';
 import { GalleryScrubber } from '../CreateTab/GalleryScrubber';
+import { useArrivalScroll } from './useArrivalScroll';
 import { usePackScrubber } from './usePackScrubber';
 import { GalleryPickerSheet } from '../CreateTab/GalleryPickerSheet';
 import { Card, GlassButton, Toast } from '../ui';
@@ -44,6 +46,8 @@ interface PackDetailViewProps {
   packs: StickerPackInfo[];
   onRefresh: () => Promise<void> | void;
   state: PacksTabState;
+  /** See PacksTab: the page is being prepared under the finished sticker. */
+  arriving?: ArrivingSticker;
   onActivatePack: (packIdentifier: string) => void;
   /** "Dateien": Android's picker, then the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;
@@ -62,6 +66,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   packs,
   onRefresh,
   state,
+  arriving,
   onActivatePack,
   onNewSticker,
   onAdjustSticker,
@@ -156,7 +161,19 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
 
   // Pause GIF playback automatically while sorting/dragging so movement stays silky smooth.
   const userPlays = playChoice === 'on';
-  const playAnimated = pack.animated && userPlays && !showTray && move.drag.drag == null;
+  const playAnimated = pack.animated && userPlays && !arriving && !showTray && move.drag.drag == null;
+  useArrivalScroll({
+    arriving: arriving !== undefined,
+    ready: scrubber.maxScroll > 0 && (infoColumn || headerHeight > 0),
+    index: realStickers.findIndex((s) => s.fileName === arriving?.fileName) + (canAddSticker ? 1 : 0),
+    columns: gridFit.fit?.columns ?? zoom.columns,
+    tile: move.tile,
+    gap: GridLayout.gap,
+    gridTop: scrubberTop,
+    viewport: scrubber.height,
+    covered: BOTTOM_NAV_SPACE,
+    scrollTo: scrubber.onScrollTo,
+  });
   const gridWidth = gridFit.fit
     ? gridFit.fit.columns * gridFit.fit.tile + (gridFit.fit.columns - 1) * GridLayout.gap
     : null;
@@ -396,6 +413,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 dragPackId={dragOutside ? pack.identifier : undefined}
                 columns={zoom.columns}
                 stickers={shownStickers}
+                arriving={arriving}
                 lifted={move.drag.drag?.files}
                 animateLayout={move.drag.drag != null || move.drag.preview != null}
                 playAnimated={playAnimated}

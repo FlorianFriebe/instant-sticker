@@ -1344,4 +1344,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Packs mit großen Bildern, Filter „Mit Platz“ und Suche.',
     ],
   },
+  {
+    id: 189,
+    date: '2026-12-25',
+    items: [
+      '„Zum Pack“ ohne Ruckler: Der neue Sticker fliegt direkt auf seinen Platz.',
+      'Nach dem Bearbeiten steht die Galerie wieder dort, wo du warst.',
+    ],
+  },
 ];
