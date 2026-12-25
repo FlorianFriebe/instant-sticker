@@ -172,6 +172,15 @@ jobs:
           adb install -g android/app/build/outputs/apk/release/app-release.apk
           python3 -u .github/emulator.py
 
+      - name: Film bottom nav (temporary)
+        timeout-minutes: 4
+        run: python3 -u .github/nav_film.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nav-film
+          path: diagnostics/nav.mp4
+          retention-days: 1
+
       # Collect comparable native baseline and candidate traces only on motion audit PRs.
       - name: Motion audit (native frame timings)
         if: startsWith(github.head_ref, 'codex/motion-')
