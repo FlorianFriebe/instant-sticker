@@ -1339,6 +1339,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 188,
     date: '2026-12-25',
     items: [
+      'Pack wählen, erstellen und an WhatsApp geben: alles auf einem Bildschirm.',
+      'Beim Erstellen zeigt eine Welle aus Punkten, wie weit der Sticker ist.',
+      'Packs mit großen Bildern, Filter „Mit Platz“ und Suche.',
+    ],
+  },
+  {
+    id: 189,
+    date: '2026-12-25',
+    items: [
       'Der Tab „Ton“ ist neu: große Flächen für Datei und Aufnahme, klare Knöpfe.',
       'Beim Aufnehmen füllt sich die Tonspur in der Zeit, die dein Sticker dauert.',
       'Neue Klänge: „Stimme klar“, „Echo“, „Telefon“ und „Roboter“.',

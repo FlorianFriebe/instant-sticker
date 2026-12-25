@@ -374,6 +374,8 @@ export const FontSize = {
   headline: 26,
   /** Big onboarding titles. */
   hero: 30,
+  /** Percent while a sticker is being made. */
+  progress: 34,
 } as const;
 
 /**

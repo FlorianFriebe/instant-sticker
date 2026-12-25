@@ -58,12 +58,14 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Freistellen | Scan-Welle beim Erkennen (`Motion.cutoutScanMs`), Motiv hebt sich beim Ergebnis leicht an (`Motion.cutoutLiftScale`, `Motion.cutoutLift`); Vorher-Ansicht blendet über `quickGlide()` um | `CanvasWorking`, `CutoutSubjectLayer` | `snap` beim Ergebnis |
 | Galerie → Editor | Medium wächst aus seiner Kachel (`quickGlide()`), Werkzeuge laufen parallel ein; Verwerfen kehrt in die Kachel zurück | `EditorHeroWrap` | – |
 | Sticker-Stapel verschieben | Stapel fächert auf (`±Motion.stackFanDeg`), Ziel-Pack wächst entgegen (`Motion.stackTargetScale`); Abbruch gleitet zurück | `PackMoveLayer`, `MoveTraySlot` | `tick` beim Zielwechsel |
-| Export-Vorschau neigen | 3D-Tilt (`±Motion.previewTiltMaxDeg`) mit Glanzreflex am Finger, federt beim Loslassen zurück (`Motion.previewTiltSettle`) | `PreviewStage` | – |
-| WhatsApp-Fortschritt & Hinweise | ① morpht zu ② (`quickGlide()`), Toast-Pille morpht Breite und Icon, Undo-Chip läuft mit Linie ab | `SaveSuccessContent`, `PackDetailHero`, `Toast`, `RemovedChip` | – |
+| Export-Vorschau neigen | 3D-Tilt (`±Motion.previewTiltMaxDeg`) mit Glanzreflex am Finger, federt beim Loslassen zurück (`Motion.previewTiltSettle`) | `StickerStage` | – |
+| WhatsApp-Fortschritt & Hinweise | Großer Knopf wird grün, „WhatsApp“ daneben orange (`quickGlide()`), Toast-Pille morpht Breite und Icon, Undo-Chip läuft mit Linie ab | `SavedPanel`, `PackDetailHero`, `Toast`, `RemovedChip` | – |
 | Editor-Feinschliff | Rückgängig/Wiederholen nicken (`±Motion.iconNudgeDeg`), Stern pulst (`Motion.iconPulseScale`), Tab-Icons tauschen weich; Mülleimer-Deckel, Schloss (`Motion.snap`) und Pegelbalken bei Ton-Aufnahme | `EditorTopBar`, `ModeBar`, `SoundRow` | `snap` beim Schloss |
 | QuickTiles & Inbox | Design-Icon dreht sich, kurzes Rütteln bei Vibration an (`Motion.tileShakeDp`), Sync-Symbol dreht (`Motion.syncSpinMs`); neue Aufnahmen lassen sich wegwischen | `QuickTiles`, `CaptureInbox` | `threshold` beim Wegwischen |
 | Homescreen-Widgets | Magnet dreht beim Schalten. Im aktiven Zustand ziehen zwei Teilchenströme aus den rechten Ecken zu seinen Polen. Gewählte Ansichten wechseln weich, die Slideshow nutzt Magnet oder Stapel und neue Sticker rücken im Raster nach. Feste Ansichten bleiben sichtbar. Bei reduzierter Bewegung bleibt die erste gewählte Ansicht stehen. Werte und Bahnen stehen in `tools/widget-motion/generate.py` | `StickerWidgets`, `WidgetMotion` | keine |
-| Sticker gespeichert | Knopf wird Ring (`saveMorphMs`), Sticker fliegt ins Pack | `SaveButton`, `SavedHero` | `success` |
+| Sticker wird erstellt | Karte gleitet einmal nach unten, der Sticker wächst dabei an seinen festen Platz (`glide()`). Dahinter pulsiert die Punktmatrix: ein Ring läuft vom Sticker nach außen, Orange steigt mit dem echten Fortschritt, ein zweiter Ring räumt auf (`Motion.progressClearMs`). Prozent und „Abbrechen“ erst nach `Motion.progressDetailsMs`. Reduzierte Bewegung: die Welle steht, nur der Füllstand steigt | `FlowCard`, `FlowSticker`, `DotMatrix` (`DotWaveView.kt`) | – |
+| Sticker gespeichert | Zahl rollt weiter, Balken wächst, Knöpfe blenden ein; Konfetti beim ersten und 30. Sticker | `PackLine`, `SavedPanel` | `success` |
+| Pack wählen | Ein oranger Rahmen gleitet zum Pack (`glide()`), kein Haken | `PackStrip` | – |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 
 - Übergänge schwingen nicht über (Ausnahme: der Magnet der Sticker-Magnet-Pille). Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
@@ -100,7 +102,9 @@ antwortet schon. Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.
 | Geste über Schwelle (Sheet schließt gleich, Slider-Ende) | `threshold` |
 | Lange drücken startet Auswahl / Ziehen | `dragStart` |
 | Sticker zum Pack hinzugefügt | `add` |
-| Sticker gespeichert | `success` |
+| Sticker wird erstellt | Karte gleitet einmal nach unten, der Sticker wächst dabei an seinen festen Platz (`glide()`). Dahinter pulsiert die Punktmatrix: ein Ring läuft vom Sticker nach außen, Orange steigt mit dem echten Fortschritt, ein zweiter Ring räumt auf (`Motion.progressClearMs`). Prozent und „Abbrechen“ erst nach `Motion.progressDetailsMs`. Reduzierte Bewegung: die Welle steht, nur der Füllstand steigt | `FlowCard`, `FlowSticker`, `DotMatrix` (`DotWaveView.kt`) | – |
+| Sticker gespeichert | Zahl rollt weiter, Balken wächst, Knöpfe blenden ein; Konfetti beim ersten und 30. Sticker | `PackLine`, `SavedPanel` | `success` |
+| Pack wählen | Ein oranger Rahmen gleitet zum Pack (`glide()`), kein Haken | `PackStrip` | – |
 | Schalter an / aus | `toggleOn` / `toggleOff` (aus leiser), über `toggleHaptic(v)` |
 
 Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`.
@@ -249,15 +253,20 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 - Animierte Packs zeigen in der Pack-Übersicht und in der Sortieren-Leiste ruhige Standbilder (erstes Bild, `StickerStillCache`). Im geöffneten GIF-Pack pausiert/startet ein runder Knopf in der Kopfzeile bzw. Infospalte alle Animationen (beim Sortieren/Ziehen automatisch pausiert). Emojis und „Als Pack-Symbol“ stehen in der Großansicht (Sticker antippen) über der Leiste.
   Bei mehreren nur Teilen, Kopieren, Sortieren, Löschen.
 
-### Nach dem Speichern
+### Vom Editor ins Pack
 
-- Ein Sheet, drei Schritte: Ring mit echtem Fortschritt (mindestens `Motion.minProgressMs`),
-  dann Sticker groß mit zwei nummerierten Knöpfen: ① „Pack aktualisieren“ (neues Pack: „In WhatsApp hinzufügen“)
-  kommt immer zuerst, auch wenn WhatsApp das Pack schon hat; ② „Zu WhatsApp“ ist grau, bis WhatsApp bestätigt,
-  dann wird ① ein grüner Haken. Darunter „Home“ und „Zum Pack“, „Original löschen“ als Text-Knopf.
+- Ein Bildschirm (`SaveFlow`), nie Karten übereinander. Die Karte hat nur zwei Höhen (`saveFlowLayout`):
+  hoch beim Wählen und Ersetzen, niedrig ab „Wird erstellt …“. Auf kleinen Handys werden die Pack-Bilder kleiner, gescrollt wird nie.
+- **„Wohin damit?“:** Filter „Mit Platz“, „Zuletzt“, „Alle“ und Suche; Packs mit vier großen Standbildern, zuerst das vorgeschlagene.
+  Volle Packs sind blass. Ein Tipp darauf wählt das nächste Pack mit Platz (`saveTarget`), der dunkle Hinweis bietet „Ersetzen“ an.
+  Der große Knopf nennt immer das Ziel.
+- **„Wird erstellt …“:** Punktmatrix statt Ring oder Balken, mindestens `Motion.minProgressMs`. Gespeichert wird sofort.
+  Zurück fragt nach, bevor es abbricht.
+- **„Gespeichert“:** groß „Pack aktualisieren“ (neues Pack: „In WhatsApp hinzufügen“), auch wenn WhatsApp das Pack schon hat;
+  darunter gleich groß „Home“, „Zum Pack“ und „WhatsApp“ (blass, bis WhatsApp bestätigt). „Original löschen“ ist eine Pille unter dem Sticker.
 - Keine KB- oder Frame-Angaben.
-- „Home“ und „Zum Pack“ leeren erst das Vorschau-Modal und schließen den Editor ein Bild später
-  (sonst bleibt beim Schließen ein grauer Geist der Pack-Pille stehen).
+- „Home“ und „Zum Pack“ leeren erst das Modal und schließen den Editor ein Bild später
+  (sonst bleibt beim Schließen ein grauer Geist stehen).
 
 ### Untere Leiste und Filter
 

@@ -173,7 +173,7 @@ def audit_editor():
     find("Fertig")
     tap("Fertig")
     tap("Alpha, 0 von 30")
-    save = center(find("Sticker speichern"))
+    save = center(find("In „Alpha“ speichern"))
     measure("save-start", lambda: at(save), lambda: find("Nur in App speichern"))
     tap("Nur in App speichern")
     find("Zum Pack")

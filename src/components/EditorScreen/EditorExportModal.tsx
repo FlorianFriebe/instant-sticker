@@ -15,7 +15,7 @@ interface EditorExportModalProps {
   onOpenPack: (packId: string) => void;
 }
 
-/** The 512×512 preview and save sheet of the editor, wired to the export state. */
+/** The 512×512 preview and save flow of the editor, wired to the export state. */
 export function EditorExportModal({
   s,
   ex,
@@ -36,26 +36,23 @@ export function EditorExportModal({
       loadingPreview={ex.loadingPreview}
       isAnimated={exportAnimated}
       packs={packs}
-      selectedPackId={ex.selectedPackId}
+      target={ex.target}
+      suggestedPackId={ex.suggestedPackId}
+      ownPackId={ex.ownPackId}
+      savingInto={ex.savingInto}
       selectedEmoji={ex.selectedEmoji}
       suggestedEmojis={ex.suggestedEmojis}
       saving={ex.saving}
       saveResult={ex.saveResult}
       canDeleteOriginal={ex.canDeleteOriginal}
       originalDeleted={ex.originalDeleted}
-      onSelectPack={ex.setSelectedPackId}
+      onPickPack={ex.pickPack}
       onCreatePack={ex.addPack}
       onSelectEmoji={ex.setSelectedEmoji}
       onBackToEdit={ex.closePreview}
       onSave={ex.saveSticker}
+      onReplace={ex.replaceAndSave}
       onCancelSave={ex.cancelSave}
-      fullPack={ex.fullPack}
-      followUpPackName={ex.followUpPackName}
-      onReplaceInFullPack={ex.replaceAndSave}
-      onNewPackFromFull={ex.newPackAndSave}
-      followUpPack={ex.followUpPack}
-      onSaveInFollowUp={ex.saveInFollowUp}
-      onCloseFullPack={ex.closeFullPack}
       tooLargeKb={ex.tooLargeKb}
       playbackMs={(s.trimEndMs - s.trimStartMs) / s.speedMultiplier}
       onShorten={(ratio) => {
