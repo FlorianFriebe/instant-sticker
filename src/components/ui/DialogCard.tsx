@@ -1,9 +1,9 @@
-/** Centred dialog card over a dimmed screen that grows in and out on the app's glide curve. */
+/** Centred dialog card over a dimmed screen that grows in and out on the app's base curve. */
 import React, { useEffect } from 'react';
 import { Modal, StyleSheet } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
-import { glide, quickGlide } from '../../motion';
+import { quickGlide } from '../../motion';
 import { useModalPresence } from '../../motion/useModalPresence';
 import { useTheme } from '../../ThemeContext';
 import { ContentLayout, Motion, Radii, Space } from '../../theme';
@@ -17,7 +17,7 @@ interface DialogCardProps {
 
 /**
  * The one frame of every dialog (ConfirmDialog, DialogHost): the backdrop fades in while the card
- * grows from `Motion.dialogFromScale`; closing runs the same way back, a little quicker.
+ * grows from `Motion.dialogFromScale` (`quickGlide()`); closing runs the same way back.
  */
 export function DialogCard({ visible, onRequestClose, children }: DialogCardProps) {
   const { colors } = useTheme();
@@ -27,7 +27,7 @@ export function DialogCard({ visible, onRequestClose, children }: DialogCardProp
   useEffect(() => {
     const version = begin();
     if (visible) {
-      shown.set(glide(1));
+      shown.set(quickGlide(1));
     } else {
       shown.set(
         quickGlide(0, (finished) => {

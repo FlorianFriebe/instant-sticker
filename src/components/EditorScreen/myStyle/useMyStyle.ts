@@ -87,7 +87,6 @@ export function useMyStyle({ current, apply }: UseMyStyleArgs) {
     },
     /** "Auf diesen Sticker anwenden". */
     applyPanel: (style: MyStyle) => {
-      haptic('snap');
       leavePanel(false);
       apply(style);
     },

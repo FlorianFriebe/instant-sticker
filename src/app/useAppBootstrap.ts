@@ -6,6 +6,7 @@ import { showDialog } from '../components/ui/appDialog';
 import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge, waStickerEmitter } from '../native/waSticker';
 import type { LoadedMedia } from '../types';
+import { loadNoticeTimes } from './noticeTime';
 
 interface AppBootstrapArgs {
   refreshPacks: () => Promise<void>;
@@ -44,6 +45,7 @@ export function useAppBootstrap({
 
     const bootstrap = async () => {
       loadHapticsSetting();
+      void loadNoticeTimes();
       const win = Dimensions.get('window');
       // Resolve onboarding, saved gallery columns, and inbox/magnet state together so the first
       // visible frame of CreateTab already has its final column count, header state and filter Y.
@@ -104,6 +106,7 @@ export function useAppBootstrap({
     // and stop any playing sound preview as soon as the app leaves the foreground.
     const appStateSub = AppState.addEventListener('change', (state) => {
       if (state === 'active') {
+        void loadNoticeTimes();
         refreshPacks();
         refreshInboxAndSettings();
       } else {

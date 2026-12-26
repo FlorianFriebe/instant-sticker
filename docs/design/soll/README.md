@@ -71,6 +71,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Weiter › Gespeichert / In WhatsApp aktuell | `ablauf-gespeichert.jpg`, `ablauf-whatsapp-aktuell.jpg` | A, 25.12.; seit Paket 3 (26.12.) heißt es „In WhatsApp aktualisieren“ und „Startseite“ | #426 |
 | Weiter › Zum Pack | `ablauf-zum-pack.jpg` | A, Sticker fliegt ins Raster, 25.12. | #427 |
 | Packs › Hinweis nach dem Löschen | `hinweis-geloescht.jpg` | B, untere Leiste, 25.12. | #425 |
+| Kurze Hinweise (alle Screens) | `hinweis-ueber-leiste.jpg` | Paket 5 „Ein Bewegungsgefühl“, 26.12.: immer über der unteren Leiste | – |
 | Packs › Mülleimer als Kachel / Zeile | `packs-muelleimer-kachel.jpg`, `packs-muelleimer-zeile.jpg` | A, 25.12. | #424 |
 | Packs › Sortieren (Auswahl dunkel) | `packs-sortieren.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
 | Packs › Pack löschen (rot) | `pack-loeschen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |

@@ -475,12 +475,14 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         liftedStyle={move.drag.liftedStyle}
         settle={move.drag.settle}
         onSettleComplete={move.drag.clearSettle}
+        notice={
+          actions.share.message && !pending && !actions.soundUndo ? (
+            <View style={styles.toast} pointerEvents="none">
+              <Toast message={actions.share.message} />
+            </View>
+          ) : null
+        }
       />
-      {actions.share.message && !pending && !actions.soundUndo && (
-        <View style={styles.toast} pointerEvents="none">
-          <Toast message={actions.share.message} />
-        </View>
-      )}
       <GalleryPickerSheet
         visible={picking}
         title={`Neuer Sticker für „${pack.name}“`}
@@ -522,13 +524,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   barFull: { width: '100%' },
-  toast: {
-    position: 'absolute',
-    left: Space.lg,
-    right: Space.lg,
-    top: Space.xl + Space.lg,
-    alignItems: 'center',
-  },
+  toast: { maxWidth: '100%', marginBottom: Space.sm },
   content: {
     paddingHorizontal: GridLayout.edgeInset,
     paddingBottom: BOTTOM_NAV_SPACE + Space.md,

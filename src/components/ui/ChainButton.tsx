@@ -2,7 +2,6 @@ import { Brand } from '../../theme';
 import React from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { LinkSimple, LinkSimpleBreak } from '../../icons';
-import { haptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 
 interface ChainButtonProps {
@@ -23,10 +22,7 @@ export const ChainButton: React.FC<ChainButtonProps> = ({ locked, onToggle, size
   const Glyph = locked ? LinkSimple : LinkSimpleBreak;
   return (
     <Pressable
-      onPress={() => {
-        haptic('tick');
-        onToggle();
-      }}
+      onPress={onToggle}
       hitSlop={10}
       accessibilityRole="switch"
       accessibilityLabel={accessibilityLabel}

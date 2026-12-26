@@ -9,10 +9,9 @@ import Animated, {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
   type SharedValue,
 } from 'react-native-reanimated';
-import { PressableScale, SlidingPill, useDragToSelect, useSlidingIndicator } from '../motion';
+import { glide, PressableScale, SlidingPill, useDragToSelect, useSlidingIndicator } from '../motion';
 import { pagerIndicatorEdges, type ItemLayout } from '../motion/useSlidingIndicator';
 import { useTheme } from '../ThemeContext';
 import { Elevation, Radii, SheetLayout, Space } from '../theme';
@@ -50,7 +49,6 @@ const ITEM_HEIGHT = NAV_ITEM_HEIGHT;
 const PILL_PADDING = NAV_PILL_PADDING;
 const BAR_PADDING_TOP = Space.sm;
 const BAR_PADDING_BOTTOM = NAV_BAR_BOTTOM;
-const FLUID_SPRING = { damping: 16, stiffness: 210, mass: 0.85 };
 
 /**
  * Height the floating nav covers at the bottom of the tab screens.
@@ -111,13 +109,13 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   useEffect(() => {
     const to = hasOverlay ? 1 : 0;
-    mode.set(reduceMotion ? to : withSpring(to, FLUID_SPRING));
+    mode.set(reduceMotion ? to : glide(to));
     if (tabsWidth <= 0) return;
     const nextW = hasOverlay ? targetOverlayWidth : tabsWidth;
     if (capsuleWidth.get() <= 0 || reduceMotion) {
       capsuleWidth.set(nextW);
     } else {
-      capsuleWidth.set(withSpring(nextW, FLUID_SPRING));
+      capsuleWidth.set(glide(nextW));
     }
   }, [hasOverlay, targetOverlayWidth, tabsWidth, reduceMotion, mode, capsuleWidth]);
 

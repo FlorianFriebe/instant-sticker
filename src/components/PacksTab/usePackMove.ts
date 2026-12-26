@@ -1,5 +1,6 @@
 /** Moving stickers in the open pack: dragging to a new place, and "Auf ein Pack ziehen" (targets, tray rows, the drag). */
 import { useWindowDimensions } from 'react-native';
+import { type NoticeKind } from '../../app/noticeTime';
 import { createAppChoice } from '../../app/appChoice';
 import { WaStickerBridge } from '../../native/waSticker';
 import { haptic } from '../../motion';
@@ -29,7 +30,7 @@ interface UsePackMoveArgs {
   /** "Sortieren" is open: the tray shows and takes drops. */
   trayOn: boolean;
   onRefresh: () => Promise<void> | void;
-  toast: (message: string) => void;
+  toast: (message: string, kind?: NoticeKind) => void;
   onLift: (sticker: StickerItemInfo) => void;
   onDone: () => void;
   onMeasureOrigin?: () => void;
@@ -60,7 +61,8 @@ export function usePackMove(a: UsePackMoveArgs) {
       a.toast(
         t.pack.animated !== a.pack.animated
           ? 'Animierte und statische Sticker passen nicht in dasselbe Pack.'
-          : `„${t.pack.name}“ hat keinen Platz mehr.`
+          : `„${t.pack.name}“ hat keinen Platz mehr.`,
+        'long'
       );
       return;
     }

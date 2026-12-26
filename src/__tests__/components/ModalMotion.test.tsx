@@ -20,7 +20,7 @@ it.each([
   ['page', PageModal],
   ['dialog', DialogCard],
   ['sheet', (p: React.ComponentProps<typeof DialogCard>) => (
-    <SheetModal visible={p.visible} onClose={p.onRequestClose} animationType="slide">{p.children}</SheetModal>
+    <SheetModal visible={p.visible} onClose={p.onRequestClose}>{p.children}</SheetModal>
   )],
 ] as const)('ignores a stale %s exit after a reopen and a second close', async (_, Component) => {
   mockCompletions.length = 0;
@@ -40,4 +40,21 @@ it.each([
   expect(screen.getByTestId('content')).toBeTruthy();
   await act(() => second(true));
   expect(screen.queryByTestId('content')).toBeNull();
+});
+
+it('keeps the last sheet content until the sheet has sunk away', async () => {
+  mockCompletions.length = 0;
+  const ui = (name: string | null) => (
+    <ThemeProvider>
+      <SheetModal visible={name !== null} onClose={() => {}}>{name !== null ? <View testID={name} /> : null}</SheetModal>
+    </ThemeProvider>
+  );
+  const { rerender } = await render(ui('one'));
+  await rerender(ui('two'));
+  expect(screen.getByTestId('two')).toBeTruthy();
+  await rerender(ui(null));
+  // Still there while it sinks, but no longer open to touches.
+  expect(screen.getByTestId('two')).toBeTruthy();
+  await act(() => mockCompletions.at(-1)!(true));
+  expect(screen.queryByTestId('two')).toBeNull();
 });

@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, renderHook } from '@testing-library/react-native';
 import { useInboxClear } from '../app/useInboxClear';
-import { UNDO_MS } from '../components/PacksTab/usePendingDelete';
+import { noticeMs } from '../app/noticeTime';
 import { showError } from '../components/ui/appDialog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia } from '../types';
@@ -42,7 +42,7 @@ it('hides at once and removes after the undo time', async () => {
   await act(async () => result.current.clear([A, B]));
   expect(result.current.visible([A, B])).toEqual([]);
   expect(clearAll).not.toHaveBeenCalled();
-  await act(async () => { await jest.advanceTimersByTimeAsync(UNDO_MS); });
+  await act(async () => { await jest.advanceTimersByTimeAsync(noticeMs('long')); });
   expect(clearAll).toHaveBeenCalledTimes(1);
   expect(reload).toHaveBeenCalledTimes(1);
   expect(result.current.pending).toBeNull();
@@ -53,7 +53,7 @@ it('undo brings everything back and removes nothing', async () => {
   const inbox = [A, B];
   await act(async () => result.current.clear(inbox));
   await act(async () => result.current.undo());
-  await act(async () => { await jest.advanceTimersByTimeAsync(UNDO_MS * 2); });
+  await act(async () => { await jest.advanceTimersByTimeAsync(noticeMs('long') * 2); });
   expect(clearAll).not.toHaveBeenCalled();
   expect(removeOne).not.toHaveBeenCalled();
   expect(result.current.visible(inbox)).toBe(inbox);
@@ -64,7 +64,7 @@ it('keeps a capture that arrived after "Leeren"', async () => {
   await act(async () => result.current.clear([A, B]));
   native = [NEW, A, B];
   expect(result.current.visible(native)).toEqual([NEW]);
-  await act(async () => { await jest.advanceTimersByTimeAsync(UNDO_MS); });
+  await act(async () => { await jest.advanceTimersByTimeAsync(noticeMs('long')); });
   expect(clearAll).not.toHaveBeenCalled();
   expect(removeOne.mock.calls).toEqual([['a'], ['b']]);
 });

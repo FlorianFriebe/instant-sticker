@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { BottomNav, MAIN_TABS, useBottomBarLift } from './src/components/BottomNav';
+import { BOTTOM_NAV_SPACE, BottomNav, MAIN_TABS, useBottomBarLift } from './src/components/BottomNav';
 import type { BottomBarOverlay } from './src/components/navMetrics';
 import { CrashNoticeDialog } from './src/components/CrashNoticeDialog';
 import { CreateTab } from './src/components/CreateTab';
@@ -259,7 +259,7 @@ function AppContent() {
 
           {editor.clipboardNotice ? (
             <View style={styles.notice} pointerEvents="none">
-              <Toast message={editor.clipboardNotice} />
+              <Toast tone="info" message={editor.clipboardNotice} />
             </View>
           ) : null}
         </View>
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    top: Space.md,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
     alignItems: 'center',
   },
 });

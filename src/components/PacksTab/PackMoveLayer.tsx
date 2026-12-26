@@ -1,5 +1,5 @@
 /** The open pack's move layer: the dark "Auf ein Pack ziehen" tray (in the action bar's place) and the lifted sticker(s). */
-import { useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { Image, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   cancelAnimation,
@@ -15,6 +15,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { barIn, barOut, quickGlide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Elevation, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { NAV_PILL_HEIGHT } from '../navMetrics';
 import { Text } from '../ui/Text';
 import { MoveTray } from './MoveTray';
 import type { MoveTarget, TrayLayout } from './packMoveMath';
@@ -60,6 +61,8 @@ interface PackMoveLayerProps {
   trayStyle: StyleProp<ViewStyle>;
   /** Width of the tray box itself (matches the sticker grid width on tablets). */
   trayBoxStyle: StyleProp<ViewStyle>;
+  /** Short notice (Toast) right above the tray, or above the bottom bar while the tray is closed. */
+  notice?: ReactNode;
   targets: MoveTarget[];
   rows: number;
   onRows: (rows: number) => void;
@@ -205,8 +208,9 @@ export function PackMoveLayer(p: PackMoveLayerProps) {
 
   return (
     <>
-      {p.showTray ? (
-        <View pointerEvents="box-none" style={p.trayStyle}>
+      <View pointerEvents="box-none" style={p.trayStyle}>
+        {p.notice}
+        {p.showTray ? (
           <Animated.View
             entering={reduceMotion ? undefined : barIn}
             exiting={reduceMotion ? undefined : barOut}
@@ -224,8 +228,10 @@ export function PackMoveLayer(p: PackMoveLayerProps) {
               onClose={p.onClose}
             />
           </Animated.View>
-        </View>
-      ) : null}
+        ) : (
+          <View pointerEvents="none" style={styles.navSpace} />
+        )}
+      </View>
       {showStack && displayUris.length > 0 ? (
         <Animated.View
           pointerEvents="none"
@@ -260,6 +266,7 @@ export function PackMoveLayer(p: PackMoveLayerProps) {
 }
 
 const styles = StyleSheet.create({
+  navSpace: { height: NAV_PILL_HEIGHT },
   lifted: { position: 'absolute', left: 0, top: 0 },
   card: {
     position: 'absolute',

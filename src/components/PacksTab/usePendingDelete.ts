@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-
-/** How long "Rückgängig" stays available before stickers are really deleted. */
-export const UNDO_MS = 3000;
+import { noticeMs } from '../../app/noticeTime';
 
 export interface PendingDelete {
   packId: string;
@@ -12,7 +10,7 @@ export interface PendingDelete {
 /**
  * Deletes stickers with a delay so the user can undo. Stickers in `pending`
  * are hidden right away and until they are really gone; the native delete runs after
- * UNDO_MS, when another delete starts, or when the Packs tab goes away.
+ * the notice's time, when another delete starts, or when the Packs tab goes away.
  */
 export function usePendingDelete(
   onDeleteSticker: (packId: string, fileName: string) => Promise<boolean> | boolean
@@ -52,7 +50,7 @@ export function usePendingDelete(
     const next = { packId, fileNames, startedAt: Date.now() };
     current.current = next;
     setPending(next);
-    timer.current = setTimeout(() => void commit(), UNDO_MS);
+    timer.current = setTimeout(() => void commit(), noticeMs('long'));
   };
 
   const undo = () => {

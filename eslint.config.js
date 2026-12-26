@@ -87,13 +87,14 @@ module.exports = defineConfig([
     },
   },
   {
-    // Motion: one press, and modals only on the app curve (docs/Design-Regeln.md, "2 · Bewegung").
-    files: ['src/**/*.tsx', 'App.tsx'],
+    // Motion: one press, modals only on the app curve, no own springs (docs/Design-Regeln.md, "2 · Bewegung").
+    files: ['src/**/*.{ts,tsx}', 'App.tsx'],
     ignores: ['src/motion/**'],
     plugins: { motion: motionRules },
     rules: {
       'motion/press-scale': 'error',
       'motion/no-native-modal-animation': 'error',
+      'motion/no-own-spring': 'error',
     },
   },
 ]);

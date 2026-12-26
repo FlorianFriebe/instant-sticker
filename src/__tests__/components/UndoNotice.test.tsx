@@ -3,7 +3,8 @@ import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
 import { act, fireEvent, render, renderHook, screen } from '@testing-library/react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { undoOverlay } from '../../components/PacksTab/UndoBar';
-import { UNDO_MS, usePendingDelete } from '../../components/PacksTab/usePendingDelete';
+import { noticeMs } from '../../app/noticeTime';
+import { usePendingDelete } from '../../components/PacksTab/usePendingDelete';
 import { ThemeProvider } from '../../ThemeContext';
 
 beforeEach(() => { jest.useFakeTimers(); });
@@ -15,11 +16,11 @@ const hook = async () => {
   return { onDelete, result };
 };
 
-it('deletes for good after three seconds', async () => {
-  expect(UNDO_MS).toBe(3000);
+it('deletes for good after four seconds', async () => {
+  expect(noticeMs('long')).toBe(4000);
   const { onDelete, result } = await hook();
   await act(async () => result.current.schedule('p', ['a']));
-  await act(async () => void jest.advanceTimersByTime(2900));
+  await act(async () => void jest.advanceTimersByTime(3900));
   expect(onDelete).not.toHaveBeenCalled();
   await act(async () => void jest.advanceTimersByTime(200));
   expect(onDelete).toHaveBeenCalledWith('p', 'a');
@@ -30,7 +31,7 @@ it('undo keeps the sticker', async () => {
   const { onDelete, result } = await hook();
   await act(async () => result.current.schedule('p', ['a']));
   await act(async () => result.current.undo());
-  await act(async () => void jest.advanceTimersByTime(UNDO_MS * 2));
+  await act(async () => void jest.advanceTimersByTime(noticeMs('long') * 2));
   expect(onDelete).not.toHaveBeenCalled();
 });
 
@@ -49,7 +50,7 @@ it('keeps stickers hidden until they are gone, and stops at the first that stays
   let answer: (ok: boolean) => void = () => {};
   onDelete.mockImplementation(() => new Promise<boolean>((resolve) => { answer = resolve; }));
   await act(async () => result.current.schedule('p', ['a', 'b']));
-  await act(async () => void jest.advanceTimersByTime(UNDO_MS));
+  await act(async () => void jest.advanceTimersByTime(noticeMs('long')));
   expect(result.current.pending).toBeNull();
   expect(result.current.hidden('p')).toEqual(['a', 'b']);
   expect(result.current.hidden('other')).toEqual([]);

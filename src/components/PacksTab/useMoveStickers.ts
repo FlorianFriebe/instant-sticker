@@ -1,5 +1,6 @@
 /** Moves stickers of the open pack into another pack or a new one ("Auf ein Pack ziehen"). */
 import { useState } from 'react';
+import { type NoticeKind } from '../../app/noticeTime';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerPackInfo } from '../../types';
@@ -11,7 +12,7 @@ interface UseMoveStickersArgs {
   pack: StickerPackInfo;
   packs: StickerPackInfo[];
   onRefresh: () => Promise<void> | void;
-  toast: (message: string) => void;
+  toast: (message: string, kind?: NoticeKind) => void;
   /** After a move: leave the selection. */
   onDone: () => void;
 }
@@ -30,7 +31,7 @@ export function useMoveStickers({ pack, packs, onRefresh, toast, onDone }: UseMo
       toast(copyToast(files.length, to.name, true));
       onDone();
     } catch (e) {
-      toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.');
+      toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.', 'long');
     } finally {
       setBusy(false);
     }

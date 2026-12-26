@@ -20,7 +20,7 @@ export const Motion = {
    * src/motion, which applies it with `withTiming`.
    */
   glide: { duration: 420, bezier: [0.2, 0.8, 0.2, 1] as const },
-  /** `quickGlide()`: the base curve for a page that should feel instant (opening a pack). */
+  /** `quickGlide()`: the base curve for what should feel instant (sheets, dialogs, opening a pack). */
   quickGlideMs: 260,
   /** One breath of a loading placeholder (grey tiles fade between `skeletonDim` and full). */
   skeletonPulseMs: 900,
@@ -152,11 +152,15 @@ export const Motion = {
   playbackHoldMs: 1200,
   /**
    * "Aus Zwischenablage": wait this long after the sheet closes, because Android only lets the
-   * focused window read the clipboard; one more try after the same time if it came back empty.
+   * focused window read the clipboard and the sheet slides away first (`quickGlideMs`); one more try after the same time if it came back empty.
    */
-  clipboardFocusMs: 350,
-  /** A short notice (Toast, hint on the picture) stays this long. */
-  noticeMs: 3500,
+  clipboardFocusMs: 450,
+  /** Notices stay for one of two times (`noticeMs()` in src/app/noticeTime.ts): a confirmation … */
+  noticeMs: 2500,
+  /** … and everything with a button, an error or an instruction. */
+  noticeLongMs: 4000,
+  /** One run of the working bar on the Google Drive page (ms). */
+  workingBarMs: 1100,
   /** A1: Cutout scan beam sweep duration (ms), peak lift scale, and spring settle. */
   cutoutScanMs: 1100,
   cutoutLiftScale: 1.035,

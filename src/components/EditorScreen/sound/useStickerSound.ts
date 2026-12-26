@@ -323,7 +323,6 @@ export function useStickerSound(input: StickerSoundInput) {
     choose,
     /** Trash: the own sound is gone, but can still be brought back with `restoreOwn`. */
     removeOwn: () => {
-      haptic('snap');
       void choose('off');
       keep(true);
     },

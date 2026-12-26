@@ -1,9 +1,9 @@
 /** "Leeren" of the new captures with "Rückgängig": they hide at once and are removed a moment later. */
 import { useEffect, useRef, useState } from 'react';
-import { UNDO_MS } from '../components/PacksTab/usePendingDelete';
 import { showError } from '../components/ui/appDialog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia } from '../types';
+import { noticeMs } from './noticeTime';
 
 export interface InboxClear {
   uris: string[];
@@ -59,7 +59,7 @@ export function useInboxClear(reload: () => Promise<void>) {
     const next = { uris: items.map((item) => item.uri), startedAt: Date.now() };
     current.current = next;
     setPending(next);
-    timer.current = setTimeout(() => void commit(), UNDO_MS);
+    timer.current = setTimeout(() => void commit(), noticeMs('long'));
   };
 
   // Nothing is lost when the app closes before the time is up: the captures are simply still there.

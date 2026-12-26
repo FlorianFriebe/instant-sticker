@@ -19,7 +19,7 @@ import { EmptyState } from './EmptyState';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryGridFallback } from './GalleryGridFallback';
-import { MAIN_HEADER_HEIGHT, MainHeader } from './MainHeader';
+import { MainHeader } from './MainHeader';
 import { isNativeGalleryAvailable, NativeGalleryGrid } from './NativeGalleryGrid';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { NoAccessCard } from './NoAccessCard';
@@ -408,7 +408,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
-    top: MAIN_HEADER_HEIGHT + Space.sm,
+    bottom: BOTTOM_NAV_SPACE + Space.sm,
     alignItems: 'center',
   },
 });

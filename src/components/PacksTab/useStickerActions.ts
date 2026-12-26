@@ -1,11 +1,11 @@
 /** Actions on selected stickers of a pack: copy, move, delete, emojis, tray icon, adjust. */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useNoticeTimeout } from '../../app/noticeTime';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
 import { useShareSheet } from '../share';
 import { showDialog } from '../ui/appDialog';
-import { UNDO_MS } from './usePendingDelete';
 import { findNewPack } from './packSelection';
 
 interface UseStickerActionsArgs {
@@ -34,13 +34,9 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
   const [editing, setEditing] = useState<StickerItemInfo | null>(null);
   const [busy, setBusy] = useState(false);
   const [soundUndo, setSoundUndo] = useState<{ uri: string; fileName: string; startedAt: number } | null>(null);
-  useEffect(() => {
-    if (!soundUndo) return;
-    const id = setTimeout(() => setSoundUndo(null), UNDO_MS);
-    return () => clearTimeout(id);
-  }, [soundUndo]);
+  useNoticeTimeout(soundUndo, () => setSoundUndo(null), 'long');
 
-  const fail = (e: unknown) => share.toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.');
+  const fail = (e: unknown) => share.toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.', 'long');
 
   const shareStickers = (fileNames: string[]) => {
     const [first] = fileNames;

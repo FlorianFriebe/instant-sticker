@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useNoticeTimeout } from '../../../app/noticeTime';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { LoadedMedia, NormalizedCrop } from '../../../types';
@@ -13,9 +14,6 @@ const LABEL: Record<TapState, string | null> = {
   idle: null,
 };
 
-/** How long "Kein Rahmen gefunden" stays on the canvas. */
-const NONE_MS = 2200;
-
 /**
  * "Tippe aufs GIF" in the crop tab: a tap on the picture asks native code for the
  * frame around that point and puts the crop there (still adjustable by hand).
@@ -29,11 +27,7 @@ export function useTapToFrame(
   const [state, setState] = useState<TapState>('hint');
   const busy = useRef(false);
 
-  useEffect(() => {
-    if (state !== 'none') return;
-    const t = setTimeout(() => setState('idle'), NONE_MS);
-    return () => clearTimeout(t);
-  }, [state]);
+  useNoticeTimeout(state === 'none', () => setState('idle'), 'long');
 
   const onTapPoint = (x: number, y: number) => {
     if (busy.current) return;

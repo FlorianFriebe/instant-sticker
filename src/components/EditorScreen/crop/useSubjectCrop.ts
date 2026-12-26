@@ -2,7 +2,8 @@
  * "Zuschnitt → Motiv" (#300): finds the subject (person, animal, thing) inside the current frame
  * with the same on-device recognition as "Freistellen" and puts the crop tightly around it.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useNoticeTimeout } from '../../../app/noticeTime';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
 import type { AspectLock, LoadedMedia, NormalizedCrop } from '../../../types';
@@ -14,8 +15,6 @@ const LABEL: Record<Exclude<SubjectState, null>, string> = {
   busy: 'Motiv wird gesucht …',
   none: 'Kein Motiv gefunden',
 };
-/** How long "Kein Motiv gefunden" stays on the canvas. */
-const NONE_MS = 2200;
 /** A frame covering (almost) the whole picture is not passed on: the whole picture is searched. */
 const WHOLE = 0.98;
 
@@ -45,11 +44,7 @@ interface SubjectCropArgs {
 export function useSubjectCrop({ source, crop, aspectLock, atMs, begin, isCurrent, apply }: SubjectCropArgs) {
   const [state, setState] = useState<SubjectState>(null);
 
-  useEffect(() => {
-    if (state !== 'none') return;
-    const t = setTimeout(() => setState(null), NONE_MS);
-    return () => clearTimeout(t);
-  }, [state]);
+  useNoticeTimeout(state === 'none', () => setState(null), 'long');
 
   const run = () => {
     const request = begin();

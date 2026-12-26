@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useNoticeTimeout } from '../../app/noticeTime';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type {
@@ -153,11 +154,7 @@ export function useEditorSettings(
     };
   }, [media.uri, media.kind, media.width, media.height, textOnly, restored, keepPicture, setCrop]);
 
-  useEffect(() => {
-    if (!cropNotice) return;
-    const timer = setTimeout(() => setCropNotice(null), 2200);
-    return () => clearTimeout(timer);
-  }, [cropNotice]);
+  useNoticeTimeout(cropNotice, () => setCropNotice(null), 'short');
 
   // Load filmstrip thumbnails for video/gif trimming
   useEffect(() => {

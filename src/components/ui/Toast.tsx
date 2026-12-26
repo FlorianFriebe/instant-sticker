@@ -1,19 +1,16 @@
-/** Floating top status pill with accent icon badge (confirmations, refresh feedback, short notices). */
+/** Floating status pill above the bottom bar with accent icon badge (confirmations, refresh feedback, short notices). */
 import { useEffect, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, {
   cancelAnimation,
-  Easing,
-  FadeInUp,
-  FadeOutUp,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
 import { CheckCircle, Info } from '../../icons';
-import { IconSwap, listLayout, quickGlide } from '../../motion';
+import { barIn, barOut, IconSwap, listLayout, quickGlide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Elevation, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 import { Text } from './Text';
 
 interface ToastProps {
@@ -24,11 +21,6 @@ interface ToastProps {
   actionLabel?: string;
   onAction?: () => void;
 }
-
-const [X1, Y1, X2, Y2] = Motion.glide.bezier;
-const EASE = Easing.bezier(X1, Y1, X2, Y2);
-const ENTER = FadeInUp.duration(Motion.fadeMs).easing(EASE);
-const EXIT = FadeOutUp.duration(140).easing(EASE);
 
 export function Toast({ message, tone = 'success', actionLabel, onAction }: ToastProps) {
   const { colors } = useTheme();
@@ -55,8 +47,8 @@ export function Toast({ message, tone = 'success', actionLabel, onAction }: Toas
 
   return (
     <Animated.View
-      entering={reduceMotion ? undefined : ENTER}
-      exiting={reduceMotion ? undefined : EXIT}
+      entering={reduceMotion ? undefined : barIn}
+      exiting={reduceMotion ? undefined : barOut}
       layout={reduceMotion ? undefined : listLayout}
       style={[styles.pill, { backgroundColor: colors.card, borderColor: colors.line }]}
       accessibilityLiveRegion="polite"

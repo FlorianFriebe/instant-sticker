@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { noticeMs } from '../../../app/noticeTime';
 import { FilmStrip, SpeakerHigh } from '../../../icons';
 import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
@@ -41,7 +42,6 @@ interface TrimToolsProps extends TimelineProps {
 type TrimTab = 'timeline' | 'sound';
 
 const ICON = 15;
-const NOTICE_MS = 2200;
 
 export function TrimTools(props: TrimToolsProps) {
   const { colors } = useTheme();
@@ -87,7 +87,7 @@ function Timeline({ onOwnSound, ...p }: TrimToolsProps & { onOwnSound: () => voi
   const [noticeGone, setNoticeGone] = useState(false);
   useEffect(() => {
     if (!notFound && !inviting) return;
-    const t = setTimeout(() => setNoticeGone(true), NOTICE_MS);
+    const t = setTimeout(() => setNoticeGone(true), noticeMs('long'));
     return () => { clearTimeout(t); setNoticeGone(false); };
   }, [notFound, inviting]);
 
