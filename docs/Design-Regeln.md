@@ -67,6 +67,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | „Zum Pack“ nach dem Speichern | Sticker fliegt auf seinen Platz im Raster, Karte gleitet nach unten weg (`quickGlide()`) | `useFlowExit` | – |
 | Freistellen: Motive erkannt | Die Umrisse leuchten (weiße Linie, ein oranges Licht läuft herum), bis etwas ausgeschnitten ist | `CutoutStage` (`CutoutStageView.kt`) | – |
 | Freistellen: Motiv ausgeschnitten („Punkte“) | Der Hintergrund löst sich vom Motiv nach außen in schrumpfende Punkte auf (1300 ms), dann hebt sich das Motiv leicht (`Motion.cutoutLiftScale`, `Motion.cutoutLift`), zuletzt kommt die Kontur. Zeitpunkte: `Motion.cutoutDots`. Selbst gemalt: nur weiches Abdunkeln (`quickGlide()`). Reduzierte Bewegung: nur Einblenden | `CutoutStage`, `useCutoutArrival` | `snap`, wenn sich das Motiv hebt |
+| Freistellen: Strich losgelassen, Stiftgröße eingestellt | Strichfarbe bzw. Kreis in der Mitte blenden aus (`quickGlide()`, der Kreis nach `Motion.penSizeHoldMs`) | `CutoutStage`, `PenSizeHint` | – |
 | Freistellen: Ergebnis ändert sich | Altes und neues Bild blenden über (`Motion.swapMs`), nie ein leeres Bild dazwischen; „Vorher“ blendet mit `quickGlide()` um | `SwapImage` | – |
 | Freistellen: Video oder GIF wird erkannt | Scan-Welle (`Motion.cutoutScanMs`), danach „Punkte“ wie beim Foto | `CanvasWorking` | – |
 | Galerie → Editor | Medium wächst aus seiner Kachel (`quickGlide()`), Werkzeuge laufen parallel ein; Verwerfen kehrt in die Kachel zurück | `EditorHeroWrap` | – |
@@ -238,8 +239,14 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Danach vier Reihen: „Motive“ (je Motiv ein Knopf mit Bildchen, Auge „Vorher“, Mülleimer „Von vorn anfangen“), „Stift“
   (Behalten, Entfernen), „Form“ (Pinsel, Umkreisen) und „Größe“ oder beim Umkreisen „Innen“ (Nur Motiv, Ganze Fläche).
 - Ohne Stift in der Hand nimmt ein Tipp aufs Bild das Motiv dort dazu oder weg. Das letzte Motiv weg = zurück zum Foto.
-- Der Stift wirkt sofort unter dem Finger: Behalten zeigt das Foto, Entfernen das abgedunkelte Foto, nie eine Farbe
-  darüber. Eine Lupe zeigt die Stelle und die Stiftgröße. Zwei Finger zoomen, ein angefangener Strich verfällt dabei.
+- Der Stift wirkt sofort am Finger (Flori 26.12.): Behalten zeigt das Foto, Entfernen das abgedunkelte Foto, die Kontur
+  läuft live mit. Darüber liegt der Strich als leichte Farbe mit klarem Rand (`Colors.brushKeep` bleibt, `brushErase`
+  kommt weg), damit man ihn auch sieht, wo sich nichts ändert; beim Loslassen verblasst sie. Bei „Nur Motiv“ bleibt die
+  Farbe stehen, bis das Ergebnis da ist.
+- **Keine Lupe beim Malen.** Am Finger steht nur der Kreis des Stifts (`PenRing`). Für die Kante zoomen zwei Finger, der
+  Strich wird dabei im Bild feiner; ein angefangener Strich verfällt beim Zoomen.
+- „Größe“ zeigt beim Verstellen den Stift in echter Größe in der Mitte der Arbeitsfläche (`PenSizeHint`), nach dem
+  Loslassen steht er noch `Motion.penSizeHoldMs` und blendet dann aus.
 - Jeder Strich und jedes Motiv ist ein Schritt für die Pfeile oben. Einen eigenen „Zurück“-Knopf gibt es nicht.
 - Wird nichts erkannt, ist „Umkreisen“ schon gewählt und ein Hinweis im Bild sagt, was zu tun ist.
 - „Rand“ zeigt vor dem ersten Schnitt eine Karte mit derselben Taste. Die Schere beim Foto sitzt neben der Konturdicke.

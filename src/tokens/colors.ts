@@ -257,9 +257,9 @@ export const Colors = {
   overlayDense: 'rgba(20, 20, 20, 0.88)',
   overlayOpaque: 'rgba(20, 20, 20, 0.9)',
 
-  /** "Freistellen" brush trail on the canvas: keep (orange) and erase (dark). */
-  brushKeep: 'rgba(255, 97, 23, 0.5)',
-  brushErase: 'rgba(20, 20, 20, 0.6)',
+  /** "Freistellen" pen on the canvas: what stays (orange) and what goes (red); drawn see-through. */
+  brushKeep: Brand.orange,
+  brushErase: '#E5322D',
 
   /** Black backdrop behind modals. */
   backdrop: 'rgba(0, 0, 0, 0.72)',

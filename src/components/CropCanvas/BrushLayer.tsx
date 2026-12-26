@@ -1,29 +1,26 @@
 /**
  * Touch layer of the "Freistellen" pen: one finger paints or draws a ring, two fingers zoom.
- * The stroke itself is drawn by `CutoutStage`, the enlarged spot under the finger by `CutoutLoupe`.
+ * The stroke itself is drawn by `CutoutStage`, here only the pen's circle under the finger.
  */
 import { useEffect, useRef, useState } from 'react';
 import { type GestureResponderEvent, StyleSheet, View } from 'react-native';
-import { useSharedValue } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import type { BrushStroke } from '../../types';
 import type { Box } from './cropMath';
-import { CutoutLoupe } from './CutoutLoupe';
 import type { LiveStroke } from './liveStroke';
-import type { LoupePoint } from './loupeMath';
+import { PenRing } from './PenSizeHint';
 
 interface BrushLayerProps {
   imgBox: Box;
-  viewport: Pick<Box, 'width' | 'height'>;
   /** Brush diameter on screen (dp). */
   brushSize: number;
   erase: boolean;
   /** "Umkreisen": the inside counts, or only the subject in it. Null = brush line. */
   ring: 'area' | 'subject' | null;
-  uri: string;
-  cutoutUri: string | null;
-  scrim: string;
   live: LiveStroke;
   onStroke: (stroke: BrushStroke) => void;
+  /** A finger starts or stops painting. */
+  onPainting?: (painting: boolean) => void;
   /** Two-finger zoom of the canvas. */
   pinch: {
     onResponderGrant: (event: GestureResponderEvent) => void;
@@ -35,23 +32,32 @@ interface BrushLayerProps {
 
 /** Skip points closer than this (dp) to keep strokes small. */
 const MIN_STEP = 2;
-/** Pen circle in the lens while drawing a ring (dp). */
-const RING_PEN = 4;
+/** Pen circle while drawing a ring (dp). */
+const RING_PEN = 6;
 /** x,y values of the shortest line that can be a ring. */
 const RING_VALUES = 6;
 
 export function BrushLayer({
-  imgBox, viewport, brushSize, erase, ring, uri, cutoutUri, scrim, live, onStroke, pinch,
+  imgBox, brushSize, erase, ring, live, onStroke, onPainting, pinch,
 }: BrushLayerProps) {
   const points = useRef<number[]>([]);
   /** Page position of this layer's corner, taken when the finger lands. */
   const origin = useRef({ x: 0, y: 0 });
   const pinching = useRef(false);
   const [painting, setPainting] = useState(false);
-  const finger = useSharedValue<LoupePoint>({ x: 0, y: 0 });
+  const finger = useSharedValue({ x: 0, y: 0 });
   const penSize = ring ? RING_PEN : brushSize;
 
+  const atFinger = useAnimatedStyle(() => {
+    const { x, y } = finger.get();
+    return { transform: [{ translateX: x - penSize / 2 }, { translateY: y - penSize / 2 }] };
+  });
+
   useEffect(() => () => live.set(null), [live]);
+  useEffect(() => {
+    onPainting?.(painting);
+    return () => onPainting?.(false);
+  }, [painting, onPainting]);
 
   const stroke = (): BrushStroke => {
     const norm = points.current.map((v, i) =>
@@ -130,11 +136,12 @@ export function BrushLayer({
       }}
     >
       {painting ? (
-        <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-          <CutoutLoupe uri={uri} cutoutUri={cutoutUri} scrim={scrim} imgBox={imgBox} viewport={viewport}
-            point={finger} live={live} penSize={penSize} />
-        </View>
+        <Animated.View pointerEvents="none" testID="cutout-pen" style={[styles.pen, atFinger]}>
+          <PenRing size={penSize} />
+        </Animated.View>
       ) : null}
     </View>
   );
 }
+
+const styles = StyleSheet.create({ pen: { position: 'absolute', left: 0, top: 0 } });

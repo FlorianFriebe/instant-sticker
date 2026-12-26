@@ -62,6 +62,8 @@ export const Motion = {
   cropStepHoldMs: 400,
   /** The crop size pill stays this long after the finger lifts, then fades (#315). */
   sizePillHoldMs: 1000,
+  /** "Freistellen": the pen size in the middle of the canvas stays this long after the ruler, then fades. */
+  penSizeHoldMs: 500,
   cropStepRepeatMs: 90,
   /** Crop edge candidates appear, latch and release at these distances in dp. */
   cropGuideDistance: 19,

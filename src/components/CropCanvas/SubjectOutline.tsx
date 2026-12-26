@@ -1,7 +1,9 @@
 /** Editor preview of the outline around a cut-out subject: on Android the exact ring of the sticker, elsewhere stamped copies. */
 import React from 'react';
 import { Image, Platform, requireNativeComponent, StyleSheet, View, type ViewProps } from 'react-native';
+import type { BrushStroke } from '../../types';
 import type { Box } from './cropMath';
+import { useLiveStroke, type LiveStroke } from './liveStroke';
 
 interface SubjectOutlineProps {
   /** Cut-out PNG (transparent background). */
@@ -12,13 +14,19 @@ interface SubjectOutlineProps {
   color: string;
   /** "Schnitt": the outline stops at the picture's edge, as the sticker does it. */
   clipAtEdge: boolean;
+  /** Finished strokes not yet in the cut-out, and the one under the finger: the outline already follows them. */
+  pending?: BrushStroke[];
+  live: LiveStroke;
+  /** Lies above the strokes and draws only the new edge inside what is being erased. */
+  above?: boolean;
 }
 
 const NativeOutline =
   Platform.OS === 'android'
-    ? requireNativeComponent<ViewProps & { uri: string; area: number[]; look: string[] }>('CutoutOutlineView')
+    ? requireNativeComponent<ViewProps & { uri: string; area: number[]; look: string[]; strokes: BrushStroke[]; above: boolean }>('CutoutOutlineView')
     : null;
 
+const NONE: BrushStroke[] = [];
 const STEPS = 16;
 const OFFSETS = Array.from({ length: STEPS }, (_, i) => {
   const a = (2 * Math.PI * i) / STEPS;
@@ -29,7 +37,12 @@ const OFFSETS = Array.from({ length: STEPS }, (_, i) => {
  * Preview of the sticker outline: the cut-out tinted in the outline colour and
  * stamped around a circle, like WebpStickerEngine does on the 512 canvas.
  */
-export const SubjectOutline: React.FC<SubjectOutlineProps> = ({ uri, imgBox, radius, color, clipAtEdge }) => {
+export const SubjectOutline: React.FC<SubjectOutlineProps> = ({
+  uri, imgBox, radius, color, clipAtEdge, pending = NONE, live, above = false,
+}) => {
+  const now = useLiveStroke(live);
+  const strokes = now ? [...pending, now] : pending;
+  if (above && (!NativeOutline || !strokes.some((s) => s.erase))) return null;
   if (NativeOutline) {
     return (
       <NativeOutline
@@ -38,6 +51,8 @@ export const SubjectOutline: React.FC<SubjectOutlineProps> = ({ uri, imgBox, rad
         uri={uri}
         area={[imgBox.left, imgBox.top, imgBox.width, imgBox.height, radius]}
         look={[color, clipAtEdge ? 'clip' : 'free']}
+        strokes={strokes}
+        above={above}
       />
     );
   }

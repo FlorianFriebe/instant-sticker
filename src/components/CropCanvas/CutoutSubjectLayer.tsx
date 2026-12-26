@@ -4,9 +4,10 @@ import { Image, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
 import { Elevation } from '../../theme';
-import type { LoadedMedia, LookSettings } from '../../types';
+import type { BrushStroke, LoadedMedia, LookSettings } from '../../types';
 import { LookLayer } from '../ui/LookLayer';
 import type { Box } from './cropMath';
+import type { LiveStroke } from './liveStroke';
 import { SubjectOutline } from './SubjectOutline';
 import { SwapImage } from './SwapImage';
 import { useCutoutArrival } from './useCutoutArrival';
@@ -23,7 +24,10 @@ interface CutoutSubjectLayerProps {
   /** A subject was recognised (it lifts off); false when everything is painted by hand. */
   lifts: boolean;
   onReveal?: (run: number) => void;
-  /** This cut-out picture is on the screen now. */
+  /** Pen strokes the cut-out does not have yet; the outline follows them. */
+  pendingStrokes?: BrushStroke[];
+  live: LiveStroke;
+  /** This cut-out picture has fully replaced the one before. */
   onCutoutShown?: (uri: string) => void;
   subjectOutline: { color: string; radius512: number; clipAtEdge: boolean } | null;
   stickerPx: number;
@@ -41,6 +45,8 @@ export const CutoutSubjectLayer: React.FC<CutoutSubjectLayerProps> = ({
   liftNonce,
   lifts,
   onReveal,
+  pendingStrokes,
+  live,
   onCutoutShown,
   subjectOutline,
   stickerPx,
@@ -49,10 +55,6 @@ export const CutoutSubjectLayer: React.FC<CutoutSubjectLayerProps> = ({
   const { colors } = useTheme();
   const arrival = useCutoutArrival({ cutoutUri, peeking: cutoutPeeking, liftNonce, lifts, onReveal });
   const { opacity, outline, lift } = arrival;
-  const shown = (uri: string) => {
-    arrival.onShown(uri);
-    onCutoutShown?.(uri);
-  };
 
   const cutoutOpacityStyle = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   const outlineStyle = useAnimatedStyle(() => ({ opacity: outline.get() }));
@@ -101,13 +103,15 @@ export const CutoutSubjectLayer: React.FC<CutoutSubjectLayerProps> = ({
                   radius={subjectOutline.radius512 * stickerPx}
                   color={subjectOutline.color}
                   clipAtEdge={subjectOutline.clipAtEdge}
+                  pending={pendingStrokes}
+                  live={live}
                 />
               </Animated.View>
             ) : null}
             <LookLayer style={StyleSheet.absoluteFill} look={look} lookBounds={lookBounds}>
               <Animated.View style={[styles.media, imgBox, liftShadowStyle]}>
                 <View style={[StyleSheet.absoluteFill, styles.clip]}>
-                  <SwapImage uri={cutoutUri} testID="cutout-result-image" style={[styles.media, imageBox, tiltStyle]} onShown={shown} />
+                  <SwapImage uri={cutoutUri} testID="cutout-result-image" style={[styles.media, imageBox, tiltStyle]} onShown={arrival.onShown} onSettled={onCutoutShown} />
                 </View>
               </Animated.View>
             </LookLayer>

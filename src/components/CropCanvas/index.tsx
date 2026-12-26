@@ -39,7 +39,9 @@ import { createLiveStroke } from './liveStroke';
 import { useSubjectLiftGate } from './useSubjectLiftGate';
 import { MemeTextLayer } from './MemeTextLayer';
 import { ZoomHud } from './ZoomHud';
+import { PenSizeHint } from './PenSizeHint';
 import { PipetteLayer } from './PipetteLayer';
+import { SubjectOutline } from './SubjectOutline';
 import { useCropGestures } from './useCropGestures';
 import { useLoupeFrame } from './useLoupeFrame';
 
@@ -124,6 +126,10 @@ interface CropCanvasProps {
     /** "Umkreisen": draw a ring instead of a line. */
     ring: 'area' | 'subject' | null;
     onStroke: (stroke: BrushStroke) => void;
+    /** A finger starts or stops painting. */
+    onPainting?: (painting: boolean) => void;
+    /** "Größe" is being changed: shows the pen in the middle. */
+    sizing: boolean;
   } | null;
   /** "Look": colour filter of the picture (React Native `filter`, Android 12+). */
   look?: LookSettings;
@@ -260,6 +266,8 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               liftNonce={liftNonce}
               lifts={!cutoutStage || revealFrom !== null}
               onReveal={revealFrom ? (id) => setDots({ id, ...revealFrom }) : undefined}
+              pendingStrokes={cutoutStage?.pendingStrokes}
+              live={liveStroke}
               onCutoutShown={cutoutStage?.onCutoutShown}
               subjectOutline={subjectOutline}
               stickerPx={stickerPx}
@@ -271,6 +279,10 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
               <CutoutStage uri={cutoutStage.uri} imgBox={imgBox} scrim={colors.cutoutScrim} glow={cutoutStage.glow}
                 pending={cutoutStage.pendingStrokes} live={liveStroke} dots={cutoutUri ? dots : null} />
             </LookLayer>
+          ) : null}
+          {cutoutStage && cutoutUri && subjectOutline ? (
+            <SubjectOutline above uri={cutoutUri} imgBox={imgBox} radius={subjectOutline.radius512 * stickerPx} color={subjectOutline.color}
+              clipAtEdge={subjectOutline.clipAtEdge} pending={cutoutStage.pendingStrokes} live={liveStroke} />
           ) : null}
           </View>
           {loupeVisible && frameUri ? (
@@ -343,15 +355,12 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           {brush ? (
             <BrushLayer
               imgBox={imgBox}
-              viewport={containerSize}
               brushSize={brush.size}
               erase={brush.erase}
               ring={brush.ring}
-              uri={media.uri}
-              cutoutUri={cutoutUri}
-              scrim={colors.cutoutScrim}
               live={liveStroke}
               onStroke={brush.onStroke}
+              onPainting={brush.onPainting}
               pinch={responderProps}
             />
           ) : null}
@@ -371,6 +380,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
           />
         </Animated.View>
       )}
+      {brush && !brush.ring ? <PenSizeHint size={brush.size} erase={brush.erase} visible={brush.sizing} /> : null}
     </View>
   );
 };

@@ -2,7 +2,7 @@
  * "Freistellen → Motiv": first one big button (or painting yourself), afterwards the found subjects
  * to switch on and off, and the pen with "Behalten" and "Entfernen".
  */
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import { Eraser, Lasso, PaintBrush, Plus, Sparkle, Trash } from '../../../icons';
 import { Control } from '../../../theme';
@@ -133,22 +133,36 @@ function ChangeTools({ cutout, waiting, onSearch }: { cutout: CutoutState; waiti
           <EditorButton label="Ganze Fläche" selected={ringKind === 'area'} onPress={() => cutout.setRingKind('area')} />
         </ToolRow>
       ) : (
-        <ToolRow label="Größe">
-          <ScrubRuler
-            compact
-            value={cutout.brushSize}
-            min={BRUSH_RULER.min}
-            max={BRUSH_RULER.max}
-            step={BRUSH_RULER.step}
-            stops={BRUSH_RULER.stops}
-            resetValue={BRUSH_RULER.reset}
-            onChange={cutout.setBrushSize}
-            format={(v) => `${v} px`}
-            accessibilityLabel="Pinselgröße"
-          />
-        </ToolRow>
+        <SizeRow cutout={cutout} />
       )}
     </ToolRows>
+  );
+}
+
+/** Pen size; while it changes the canvas shows how big that is. */
+function SizeRow({ cutout }: { cutout: CutoutState }) {
+  const { brushSize, setBrushSize, setSizing } = cutout;
+  // Gone in the middle of a drag (other tab, "Umkreisen"): the ruler can no longer say that it stopped.
+  useEffect(() => () => setSizing(false), [setSizing]);
+  return (
+    <ToolRow label="Größe">
+      <ScrubRuler
+        compact
+        value={brushSize}
+        min={BRUSH_RULER.min}
+        max={BRUSH_RULER.max}
+        step={BRUSH_RULER.step}
+        stops={BRUSH_RULER.stops}
+        resetValue={BRUSH_RULER.reset}
+        onChange={(v) => {
+          setSizing(true);
+          setBrushSize(v);
+        }}
+        onChangeEnd={() => setSizing(false)}
+        format={(v) => `${v} px`}
+        accessibilityLabel="Pinselgröße"
+      />
+    </ToolRow>
   );
 }
 
