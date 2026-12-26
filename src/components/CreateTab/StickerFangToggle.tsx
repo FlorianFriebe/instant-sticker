@@ -105,7 +105,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
         <Animated.View style={iconStyle}>
           <StickerFangIcon
             size={ICON}
-            color={running ? colors.accentOn : colors.headerIcon}
+            color={running ? colors.headerIconOn : colors.headerIcon}
           />
         </Animated.View>
       </Animated.View>
