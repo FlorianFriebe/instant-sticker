@@ -16,6 +16,7 @@ def shell(*args):
 def find(label, *, retry_skip=False, prefix=False, either=False):
     start = time.monotonic()
     deadline = start + 45
+    next_skip = start + 5
     while time.monotonic() < deadline:
         try:
             dumped = shell("uiautomator", "dump", "/sdcard/window.xml")
@@ -40,10 +41,10 @@ def find(label, *, retry_skip=False, prefix=False, either=False):
                 return node
             if node.get("content-desc") == "Überspringen" and node.get("clickable") == "true":
                 skip = node
-        # A cold emulator can miss the first tap. Only retry on the same screen.
-        if retry_skip and skip is not None and time.monotonic() - start >= 5:
-            retry_skip = False
-            print("Onboarding still visible, retrying skip once")
+        # A cold emulator can miss taps, sometimes two in a row. Only retry on the same screen.
+        if retry_skip and skip is not None and time.monotonic() >= next_skip:
+            next_skip = time.monotonic() + 5
+            print("Onboarding still visible, retrying skip")
             shell("input", "tap", *center(skip))
     raise AssertionError(f"Missing app element: {label}")
 
