@@ -37,7 +37,7 @@ So startet jede Entscheidung vom letzten Stand der App und nicht von alten Entw�
 `{"dump": 1}` (gibt alle Accessibility-Namen aus). `"after"` = Wartezeit danach (Standard 700 ms).
 Flow-Optionen: `"q"` (URL-Parameter für die Mocks), `"vp"` (Viewport, Standard 390×795 dp = Floris Handy).
 
-URL-Parameter der Mocks: `empty=1`, `nogallery=1`, `inbox=1`, `magnet=0`, `onboarding=1`, `drive=1`,
+URL-Parameter der Mocks: `empty=1`, `nogallery=1`, `access=partial` (nur einzelne Fotos freigegeben), `inbox=1`, `states=1` (alle WhatsApp-Zustände eines Packs), `magnet=0`, `onboarding=1`, `drive=1`,
 `update=1`, `photo=duo|coffee` (echtes Foto, Freistellen funktioniert samt Pinsel; dazu `segment=<ms>`,
 `refine=<ms>` für die Rechenzeit und `nosubject=1`), `slow=<ms>` (Speichern dauert so lange), `loop=1` (Durchlauf gefunden).
 

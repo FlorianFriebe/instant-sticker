@@ -1,5 +1,6 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { usePackChanges } from '../../app/waSynced';
 import { Text } from '../ui/Text';
 import { Lock, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -32,6 +33,9 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
   onDelete,
 }) => {
   const { colors } = useTheme();
+  const changes = usePackChanges(pack);
+  /** In WhatsApp, but not with the stickers the pack has now. */
+  const behind = pack.addedToWhatsApp && changes !== null && changes.added + changes.removed > 0;
   return (
     <View style={[sharedStyles.root, { backgroundColor: colors.bg }]}>
       <View style={sharedStyles.topBar}>
@@ -75,7 +79,11 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
           <View style={[styles.divider, { backgroundColor: colors.line }]} />
           <View style={styles.infoRow}>
             <Text style={[styles.infoLabel, { color: colors.textPrimary }]}>In WhatsApp</Text>
-            <StatusPill active={pack.addedToWhatsApp} activeLabel="aktiv" pendingLabel="ausstehend" />
+            <StatusPill
+              active={pack.addedToWhatsApp && !behind}
+              activeLabel="aktiv"
+              pendingLabel={behind ? 'nicht aktuell' : 'ausstehend'}
+            />
           </View>
         </Card>
 

@@ -1,11 +1,9 @@
 package com.frieb.wasticker.capture
 
-import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import com.frieb.wasticker.StickerCaptureWatcherService
+import com.frieb.wasticker.system.MediaAccess
 
 /**
  * Brings the Sticker-Magnet back when it was on: after the phone restarted, after an app update,
@@ -49,17 +47,5 @@ object MagnetRestart {
   }
 
   /** Same rule as ActivityRequests.requestMediaPermissions: any visual media access counts. */
-  fun hasMediaAccess(context: Context): Boolean {
-    fun granted(permission: String) = context.checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      granted(Manifest.permission.READ_MEDIA_IMAGES) ||
-        granted(Manifest.permission.READ_MEDIA_VIDEO) ||
-        (
-          Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-            granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
-          )
-    } else {
-      granted(Manifest.permission.READ_EXTERNAL_STORAGE)
-    }
-  }
+  fun hasMediaAccess(context: Context): Boolean = MediaAccess.of(context) != MediaAccess.NONE
 }

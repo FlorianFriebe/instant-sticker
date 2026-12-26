@@ -13,6 +13,7 @@ import type {
   GalleryPageResult,
   IncomingPackInfo,
   LoadedMedia,
+  MediaAccess,
   MemeTextLayout,
   OverlaySettings,
   StorageUsage,
@@ -238,6 +239,8 @@ export interface NativeWaStickerModuleType {
     target: ShareTarget
   ): Promise<boolean>;
   requestMediaPermissions(): Promise<boolean>;
+  getMediaAccess(): Promise<MediaAccess>;
+  requestAllMedia(): Promise<MediaAccess>;
 }
 export const NativeWaSticker: NativeWaStickerModuleType | undefined =
   NativeModules.WaStickerModule;

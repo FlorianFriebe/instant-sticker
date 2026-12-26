@@ -1,3 +1,4 @@
+import { warnAboutSinglePhotos } from '../../app/photoAccess';
 import { WaStickerBridge } from '../../native/waSticker';
 import { showError, showInfo } from '../ui/appDialog';
 
@@ -13,7 +14,9 @@ export function useOnboardingActions(onWatcherChanged: (running: boolean) => voi
 
   const enableWatcher = async () => {
     try {
-      onWatcherChanged(await WaStickerBridge.setWatcherRunning(true));
+      const running = await WaStickerBridge.setWatcherRunning(true);
+      onWatcherChanged(running);
+      if (running) await warnAboutSinglePhotos();
     } catch (err) {
       showError('Sticker-Magnet nicht umgeschaltet', err, 'Prüf, ob die App Fotos lesen und Mitteilungen zeigen darf.');
     }

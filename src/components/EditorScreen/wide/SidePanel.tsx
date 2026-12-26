@@ -1,7 +1,7 @@
 /**
  * Editor on a tablet across: one side panel with everything on the control side (right, or left
  * for left-handers): tab rail at the outer edge, settings column (the tab's settings as cards
- * below each other (`ToolCard`), "Weiter" at the bottom) and the handle fixed to its inner edge. Drag
+ * below each other (`ToolCard`), "Fertig" at the bottom) and the handle fixed to its inner edge. Drag
  * the handle toward the edge and the panel slides away with the finger (let go past a third, or
  * tap: it folds in and only the image and the floating handle show); drag it across to move the
  * panel to the other side.
@@ -24,7 +24,7 @@ interface SidePanelProps extends React.ComponentProps<typeof SideRail> {
   collapsed: boolean;
   onToggle: () => void;
   onSwitchSide: () => void;
-  /** Orange "Weiter" at the bottom of the column. */
+  /** Orange "Fertig" at the bottom of the column. */
   onDone: () => void;
   /** The children fill the column (Mein Stil), instead of growing from the bottom. */
   fill?: boolean;
@@ -95,7 +95,7 @@ export function SidePanel({
         accessibilityRole="button"
         style={[styles.done, { backgroundColor: colors.accent }]}
       >
-        <Text style={[styles.doneText, { color: colors.accentOn }]}>Weiter</Text>
+        <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
       </PressableScale>
     </View>
   );

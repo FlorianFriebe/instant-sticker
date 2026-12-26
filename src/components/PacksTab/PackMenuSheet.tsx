@@ -130,11 +130,13 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
               onPress={onSplit}
             />
           ) : null}
-          <MenuRow
-            icon={<ArrowsClockwise size={18} color={colors.textPrimary} weight="bold" />}
-            label={pack.addedToWhatsApp ? 'In WhatsApp aktualisieren' : 'Zu WhatsApp hinzufügen'}
-            onPress={onUpdateWhatsApp}
-          />
+          {hasStickers ? (
+            <MenuRow
+              icon={<ArrowsClockwise size={18} color={colors.textPrimary} weight="bold" />}
+              label={pack.addedToWhatsApp ? 'In WhatsApp aktualisieren' : 'Zu WhatsApp hinzufügen'}
+              onPress={onUpdateWhatsApp}
+            />
+          ) : null}
           <MenuRow
             icon={<Trash size={18} color={colors.danger} />}
             label="Löschen"

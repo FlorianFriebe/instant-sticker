@@ -29,7 +29,7 @@ interface EditorTopBarProps {
   onStyle: () => void;
   /** Left-handed (tablet upright): home on the right, the star on the left. */
   mirrored?: boolean;
-  /** Tablet upright: undo and "Weiter" sit at the bottom of the sheet; only home and the star stay here. */
+  /** Tablet upright: undo and "Fertig" sit at the bottom of the sheet; only home and the star stay here. */
   slim?: boolean;
 }
 

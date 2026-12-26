@@ -15,7 +15,7 @@ export function packFill(count: number): { share: number; label: string } {
   return { share, label: `${count}/${PACK_MAX}` };
 }
 
-/** Second line of a pack card: "Animiert · In WhatsApp" or "Statisch · Noch nicht in WhatsApp". */
-export function packSubline(animated: boolean, inWhatsApp: boolean): string {
-  return `${animated ? 'Animiert' : 'Statisch'} · ${inWhatsApp ? 'In WhatsApp' : 'Noch nicht in WhatsApp'}`;
+/** Second line of a pack card: "Animiert · In WhatsApp" or "Statisch · 3 neue fehlen in WhatsApp". */
+export function packSubline(animated: boolean, whatsApp: string): string {
+  return `${animated ? 'Animiert' : 'Statisch'} · ${whatsApp}`;
 }

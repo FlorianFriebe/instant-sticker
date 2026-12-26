@@ -155,6 +155,9 @@ export interface GalleryPageResult {
 /** "Erscheinungsbild" setting: follow the system or force light/dark. */
 export type AppearanceMode = 'system' | 'light' | 'dark';
 
+/** How much of the gallery Android lets the app see; "partial" = only photos picked in its dialog. */
+export type MediaAccess = 'full' | 'partial' | 'none';
+
 export interface OverlaySettings {
   autoOpenEnabled: boolean;
 }

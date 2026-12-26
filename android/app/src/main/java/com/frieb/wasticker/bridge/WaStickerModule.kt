@@ -43,6 +43,7 @@ import com.frieb.wasticker.render.StraightenAngle
 import com.frieb.wasticker.system.BackGestureGuard
 import com.frieb.wasticker.system.EmojiGlyphs
 import com.frieb.wasticker.system.HangWatchdog
+import com.frieb.wasticker.system.MediaAccess
 import com.frieb.wasticker.system.StickerHaptics
 import com.frieb.wasticker.system.StorageUsage
 import java.util.concurrent.Executors
@@ -147,6 +148,14 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
 
   @ReactMethod
   fun requestMediaPermissions(promise: Promise) = requests.requestMediaPermissions(promise)
+
+  /** "full", "partial" (only photos picked in Android's dialog) or "none"; never asks. */
+  @ReactMethod
+  fun getMediaAccess(promise: Promise) = promise.resolve(MediaAccess.of(reactContext).key)
+
+  /** Android's photo dialog again, to get from single photos to all; resolves like getMediaAccess. */
+  @ReactMethod
+  fun requestAllMedia(promise: Promise) = requests.requestAllMedia(promise)
 
   @ReactMethod
   fun pickMedia(promise: Promise) = requests.pickMedia(promise)

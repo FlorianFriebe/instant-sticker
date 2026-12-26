@@ -1,10 +1,11 @@
-/** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
+/** Sticker editor screen: canvas, tool sheet with the tabs and the "Fertig" export flow. */
 import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { WideEditor } from '../../theme';
 import { ControlSizeProvider } from '../ui/controlSize';
+import { CaretLeft } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import type { CreateStickerResult, EditorDraft, LoadedMedia, StickerPackInfo } from '../../types';
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
@@ -352,6 +353,7 @@ export const EditorScreen = memo(function EditorScreen({
         visible={back.confirmVisible && !hero.leaving}
         onCancel={back.cancel}
         onDiscard={hero.leaving ? NOOP : back.discard}
+        icon={<CaretLeft size={30} color={colors.accent} weight="bold" />}
         title="Bearbeitung verlassen?"
         message="Deine Änderungen an diesem Sticker gehen verloren."
         discardLabel="Verlassen"

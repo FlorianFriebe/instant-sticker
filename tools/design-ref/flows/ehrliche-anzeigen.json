@@ -1,0 +1,9 @@
+[
+  {"name": "liste", "q": "?states=1", "steps": [{"xy": [277, 753], "after": 2000}, {"shot": "liste"}]},
+  {"name": "neu", "q": "?states=1", "steps": [{"xy": [277, 753], "after": 2000}, {"label": "Pack Lieblinge öffnen", "after": 1500}, {"shot": "pack-neue"}, {"label": "Pack bearbeiten", "after": 1200}, {"shot": "pack-bearbeiten"}]},
+  {"name": "leer", "q": "?states=1", "steps": [{"xy": [277, 753], "after": 2000}, {"label": "Pack Ganz neu öffnen", "after": 1500}, {"shot": "pack-leer"}]},
+  {"name": "einer", "q": "?states=1", "steps": [{"xy": [277, 753], "after": 2000}, {"label": "Pack Nur einer öffnen", "after": 1500}, {"shot": "pack-einer"}]},
+  {"name": "fotos", "q": "?access=partial", "steps": [{"shot": "fotos-einzeln"}]},
+  {"name": "magnet", "q": "?access=partial&magnet=0", "steps": [{"wait": 500, "dump": 1}, {"xy": [195, 60], "after": 1500}, {"shot": "magnet-warnung"}]},
+  {"name": "tablet", "q": "?states=1", "vp": {"width": 1280, "height": 800}, "steps": [{"xy": [760, 760], "after": 2000}, {"shot": "tablet-packs"}]}
+]

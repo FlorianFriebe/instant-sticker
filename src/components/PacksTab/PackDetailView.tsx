@@ -345,7 +345,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       >
         {infoColumn ? null : (
           <View style={styles.heroHeader} onLayout={(e) => setHeaderHeight(e.nativeEvent.layout.height)}>
-            <PackDetailHero pack={pack} onActivate={() => onActivatePack(pack.identifier)} />
+            <PackDetailHero pack={pack} count={realStickers.length} onActivate={() => onActivatePack(pack.identifier)} />
             {realStickers.length > 0 && (
               <View style={[styles.selectionRow, gridWidth != null && { width: gridWidth, alignSelf: 'center' }]}>
                 <AnimatedCount
@@ -500,6 +500,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       {infoColumn ? (
         <PackInfoColumn
           pack={pack}
+          count={realStickers.length}
           onActivate={() => onActivatePack(pack.identifier)}
           onBack={state.closePack}
           buttons={headerButtons}

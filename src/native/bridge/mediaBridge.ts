@@ -7,6 +7,7 @@ import type {
   GalleryFilter,
   GalleryPageResult,
   LoadedMedia,
+  MediaAccess,
   MemeTextItem,
   MemeTextLayout,
   PreviewRenderResult,
@@ -79,6 +80,18 @@ export const mediaBridge = {
   async requestMediaPermissions(): Promise<boolean> {
     if (!NativeWaSticker) return false;
     return NativeWaSticker.requestMediaPermissions();
+  },
+
+  /** What Android allows right now, without asking. */
+  async getMediaAccess(): Promise<MediaAccess> {
+    if (!NativeWaSticker) return 'none';
+    return NativeWaSticker.getMediaAccess();
+  },
+
+  /** Shows Android's photo dialog again, to get from single photos to all. */
+  async requestAllMedia(): Promise<MediaAccess> {
+    if (!NativeWaSticker) return 'none';
+    return NativeWaSticker.requestAllMedia();
   },
 
   async getLatestGalleryMedia(): Promise<LoadedMedia | null> {
