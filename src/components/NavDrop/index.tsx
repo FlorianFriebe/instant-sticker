@@ -1,4 +1,4 @@
-/** Liquid marker of the bottom nav with the white labels inside it; drawn by Android (NavDropView.kt), nothing elsewhere. */
+/** Smooth drop behind the open tab of the bottom nav with the dark labels inside it; drawn by Android (NavDropView.kt), nothing elsewhere. */
 import { Platform, requireNativeComponent, StyleSheet, View, type ColorValue, type ViewProps } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
@@ -11,9 +11,6 @@ interface NativeNavDropProps extends ViewProps {
   /** [left x, left width, right x, right width, row width, tab height] (dp). */
   tabs: number[];
   fill: ColorValue;
-  dock: ColorValue;
-  dockBorder: ColorValue;
-  reaching: boolean;
   still: boolean;
 }
 
@@ -27,11 +24,9 @@ interface NavDropProps {
   width: number;
   tabs: number[];
   position: SharedValue<number>;
-  /** The finger rests on the tab that is not open. */
-  reaching: boolean;
 }
 
-export function NavDrop({ width, tabs, position, reaching }: NavDropProps) {
+export function NavDrop({ width, tabs, position }: NavDropProps) {
   const { colors } = useTheme();
   const still = useReducedMotion();
   const probe = useAnimatedStyle(() => ({ transform: [{ translateX: position.get() * NAV_DROP_PROBE }] }));
@@ -47,13 +42,10 @@ export function NavDrop({ width, tabs, position, reaching }: NavDropProps) {
       style={{ width: width + NAV_DROP_OUTSET * 2, height: NAV_PILL_HEIGHT + NAV_DROP_OUTSET * 2 }}
       tabs={tabs}
       fill={colors.accent}
-      dock={colors.nav}
-      dockBorder={colors.navBorder}
-      reaching={reaching}
       still={still}
     >
       <Animated.View collapsable={false} style={[styles.probe, probe]} />
-      {/* White labels, shown only where the drop covers them. */}
+      {/* Dark labels, shown only where the drop covers them. */}
       {MAIN_TABS.map((tab, index) => (
         <View key={tab} style={[styles.slot, slots[index]]}>
           <NavTabLabel tab={tab} on />

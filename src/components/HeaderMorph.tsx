@@ -11,7 +11,8 @@ interface HeaderMorphProps {
 }
 
 /**
- * One orange header surface behind the main tabs. It stays in place while the
+ * One orange header surface behind the main tabs, seen where no page covers it (pulling past the first or last tab);
+ * on the pages themselves HeaderShield draws the same bar above the lists. It stays in place while the
  * pages slide over it and only changes its height with the pager position, so
  * the two headers read as one bar that changes shape (also mid-swipe). The surface keeps one
  * fixed height and only moves up and down (a transform), so no frame of a swipe needs a new layout.

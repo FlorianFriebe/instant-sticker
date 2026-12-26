@@ -8,14 +8,14 @@ interface GlassButtonProps {
   icon: React.ReactNode;
   onPress: () => void;
   accessibilityLabel: string;
-  /** Use the variant for the orange header. */
+  /** On the orange header: a white circle for an orange, solid icon (`colors.headerIcon`). */
   onAccent?: boolean;
   size?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
-/** Round translucent icon button ("glass") used in headers and on media. */
+/** Round icon button: translucent ("glass") on media and pages, a solid white circle on the orange header. */
 export function GlassButton({
   icon,
   onPress,
@@ -38,8 +38,8 @@ export function GlassButton({
         {
           width: size,
           height: size,
-          backgroundColor: onAccent ? colors.glassOnAccent : colors.glass,
-          borderColor: onAccent ? colors.glassOnAccentBorder : colors.glassBorder,
+          backgroundColor: onAccent ? colors.headerIconSurface : colors.glass,
+          borderColor: onAccent ? colors.headerIconBorder : colors.glassBorder,
           opacity: disabled ? 0.4 : 1,
         },
         style,

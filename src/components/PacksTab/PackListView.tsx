@@ -19,8 +19,9 @@ import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { type BottomBarOverlay } from '../navMetrics';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
-import { GlassButton, SegmentedTabs, SheetModal, Toast } from '../ui';
+import { GlassButton, SheetModal, Toast } from '../ui';
 import { AllStickersView } from '../AllStickers';
+import { HeaderShield } from '../HeaderShield';
 import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
 import { CreatePackSheet } from './CreatePackSheet';
 import { GalleryScrubber } from '../CreateTab/GalleryScrubber';
@@ -28,6 +29,7 @@ import { usePackScrubber } from './usePackScrubber';
 import { EmptyPacks } from './EmptyPacks';
 import { SkeletonPackCards } from '../ui/Skeleton';
 import { PackCard } from './PackCard';
+import { PackViewPanes, PackViewSwitch, usePackViews } from './PackViews';
 import { PackMenuSheet } from './PackMenuSheet';
 import { PackFilterBar } from './PackFilterBar';
 import { PackDisplaySheet } from './PackDisplaySheet';
@@ -46,9 +48,13 @@ import type { PacksTabState } from './usePacksTab';
 
 /** Round icon button in the header, same as on the home screen. */
 const ICON_BTN = 44;
-/** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
+/** Full height of the header, status bar included; HeaderShield draws its orange surface. */
 export const PACKS_HEADER_HEIGHT = STATUS_BAR_INSET + Space.lg * 2 + HeaderLayout.row;
 const ICON_SIZE = 20;
+/** Solid icons on the header's white buttons. */
+const HEADER_ICON = 22;
+/** Does nothing: "Alle Sticker" on its way out no longer changes the bottom bar. */
+const ignoreBar = () => {};
 /** Grey cards while the packs load. */
 const SKELETON_CARDS = 4;
 
@@ -134,22 +140,12 @@ export const PackListView: React.FC<PackListViewProps> = ({
   const [sharePackId, setSharePackId] = useState<string | null>(null);
   const [newOpen, setNewOpen] = useState(false);
   /** #218: the pack cards or every sticker of every pack in one grid. */
-  const [view, setView] = useState<'packs' | 'stickers'>('packs');
   const hasStickers = allPacks.some((p) => p.realStickerCount > 0);
-  const viewSwitch =
-    inCard || !hasStickers ? null : (
-      <SegmentedTabs
-        shape="control"
-        options={[
-          { value: 'packs' as const, label: 'Pack-Liste' },
-          { value: 'stickers' as const, label: 'Alle Sticker' },
-        ]}
-        value={view}
-        onChange={setView}
-        height={36}
-      />
-    );
-  const showStickers = view === 'stickers' && viewSwitch !== null;
+  const canSwitch = !inCard && hasStickers;
+  const views = usePackViews(canSwitch);
+  const showStickers = views.view === 'stickers';
+  /** The orange header covers the top of the lists; the floating card has none. */
+  const covered = inCard ? 0 : HeaderLayout.overlap;
   const menuPack = packs.find((p) => p.identifier === menuPackId) ?? null;
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
   const packShare = useShareSheet(sharePack);
@@ -172,9 +168,10 @@ export const PackListView: React.FC<PackListViewProps> = ({
   });
   // Long press selects a pack; dragging on selects the packs the finger passes over.
   const listRef = useRef<ScrollViewInstance>(null);
-  const scrubber = usePackScrubber(listRef);
+  const scrubber = usePackScrubber(listRef, covered);
   const dragSelect = usePackDragSelect({
-    active,
+    active: active && !showStickers,
+    coveredTop: covered,
     ids: packs.map((p) => p.identifier),
     selected: selection.selected,
     onChange: selection.set,
@@ -209,8 +206,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
   }, [onActionBar, showStickers, active, selection]);
 
   return (
-    // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
-    <View style={sharedStyles.root} onStartShouldSetResponderCapture={dragSelect.onTouchCapture}>
+    <View style={sharedStyles.root} collapsable={false} onStartShouldSetResponderCapture={dragSelect.onTouchCapture}>
       {inCard ? (
         <View style={styles.cardHeader}>
           <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.textPrimary }]}>Alle Packs</Text>
@@ -228,6 +224,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
           />
         </View>
       ) : null}
+      {inCard ? null : <HeaderShield height={PACKS_HEADER_HEIGHT} />}
       <View style={[styles.header, inCard ? styles.hidden : null]}>
         {selection.selecting ? (
           <>
@@ -236,7 +233,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               size={ICON_BTN}
               accessibilityLabel="Auswahl beenden"
               onPress={selection.clear}
-              icon={<X size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+              icon={<X size={ICON_SIZE} color={colors.headerIcon} weight="bold" />}
             />
             <View style={styles.titleWrap}>
               <AnimatedCount
@@ -254,7 +251,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               size={ICON_BTN}
               accessibilityLabel="Neu erstellen"
               onPress={() => setNewOpen(true)}
-              icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
+              icon={<Plus size={HEADER_ICON} color={colors.headerIcon} weight="bold" />}
             />
             <Text accessibilityRole="header" style={[styles.title, { color: colors.headerText }]}>Packs</Text>
             <GlassButton
@@ -262,7 +259,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               size={ICON_BTN}
               accessibilityLabel="Einstellungen"
               onPress={onOpenSettings}
-              icon={<GearSix size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+              icon={<GearSix size={HEADER_ICON} color={colors.headerIcon} weight="fill" />}
             />
           </>
         )}
@@ -277,17 +274,23 @@ export const PackListView: React.FC<PackListViewProps> = ({
           <EmptyPacks onCreate={state.openCreating} />
           <View style={styles.list}>{footer?.('row')}</View>
         </View>
-      ) : showStickers ? (
-        <AllStickersView
-          packs={allPacks}
-          viewSwitch={viewSwitch}
-          onOpenSticker={state.openSticker}
-          onRefresh={onRefresh}
-          showToast={state.showToast}
-          onActionBar={activeBarReport}
-        />
       ) : (
-        <View style={styles.scrollViewport}>
+        <View style={[styles.lists, { marginTop: -covered }]}>
+        <PackViewPanes views={views} stickers={views.stickersMounted ? (
+          <AllStickersView
+            packs={allPacks}
+            viewSwitch={(offset) => (
+              <PackViewSwitch views={views} of="stickers" onChange={(next) => views.choose(next, offset(), listRef)} />
+            )}
+            coveredTop={covered}
+            startOffset={views.startOffset}
+            onOpenSticker={state.openSticker}
+            onRefresh={onRefresh}
+            showToast={state.showToast}
+            onActionBar={showStickers ? activeBarReport : ignoreBar}
+          />
+        ) : null} packs={
+        <>
         <GestureDetector gesture={dragSelect.gesture}>
           <ScrollView
             ref={listRef}
@@ -307,10 +310,11 @@ export const PackListView: React.FC<PackListViewProps> = ({
               setListWidth(e.nativeEvent.layout.width);
               scrubber.setHeight(e.nativeEvent.layout.height);
             }}
-            contentContainerStyle={[styles.list, layout === 'grid' && styles.grid]}
+            contentContainerStyle={[styles.list, { paddingTop: covered + Space.md }, layout === 'grid' && styles.grid]}
             refreshControl={
               <RefreshControl
                 refreshing={refreshing}
+                progressViewOffset={covered}
                 onRefresh={state.handleManualRefresh}
                 colors={[colors.accent]}
                 progressBackgroundColor={colors.card}
@@ -318,10 +322,12 @@ export const PackListView: React.FC<PackListViewProps> = ({
             }
           >
             {/* #285: own full-width row, the grid's row wrap would shrink it to a sliver. */}
-            {viewSwitch ? (
-              <View testID="pack-view-switch" style={styles.fullRow}>
-                {viewSwitch}
-              </View>
+            {canSwitch ? (
+              <PackViewSwitch
+                views={views}
+                of="packs"
+                onChange={(next) => views.choose(next, scrubber.scrollY.get(), listRef)}
+              />
             ) : null}
             {inCard ? null : (
               <PackFilterBar
@@ -373,11 +379,13 @@ export const PackListView: React.FC<PackListViewProps> = ({
             </Animated.View>
           </ScrollView>
         </GestureDetector>
-        {active && !selection.selecting && scrubber.maxScroll > Space.md && scrubber.trackHeight > 64 && (
-          <GalleryScrubber compact accessibilityLabel="Pack-Liste schnell scrollen" top={0}
+        {active && !showStickers && !selection.selecting && scrubber.maxScroll > Space.md && scrubber.trackHeight > 64 && (
+          <GalleryScrubber compact accessibilityLabel="Pack-Liste schnell scrollen" top={scrubber.top}
             scrollY={scrubber.scrollY} maxScroll={scrubber.maxScroll}
             trackHeight={scrubber.trackHeight} onScrollTo={scrubber.onScrollTo} />
         )}
+        </>
+        } />
         </View>
       )}
 
@@ -471,7 +479,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
 };
 
 const styles = StyleSheet.create({
-  scrollViewport: { flex: 1 },
+  lists: { flex: 1 },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -481,6 +489,8 @@ const styles = StyleSheet.create({
     paddingBottom: Space.lg,
     // As tall as the home header, so the orange bar keeps its size between tabs.
     minHeight: PACKS_HEADER_HEIGHT,
+    // Above the lists and the orange surface (HeaderShield).
+    zIndex: 2,
     // Wide screens too: the buttons sit at the left and right edge of the screen.
   },
   cardHeader: {

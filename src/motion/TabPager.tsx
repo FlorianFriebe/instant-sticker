@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { GestureDetector, usePanGesture, type PanGesture } from 'react-native-gesture-handler';
 import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, type SharedValue } from 'react-native-reanimated';
@@ -14,6 +14,16 @@ import { pagerDragPosition, swipeTarget } from './rubberBand';
  */
 const PagerGestureContext = createContext<PanGesture | undefined>(undefined);
 export const usePagerGesture = () => useContext(PagerGestureContext);
+
+interface PagerPlace {
+  index: number;
+  position: SharedValue<number>;
+  width: SharedValue<number>;
+}
+
+/** Where the page stands in the pager, for a part of it that stays in place on the screen (the header's surface). */
+const PagerPlaceContext = createContext<PagerPlace | null>(null);
+export const usePagerPlace = () => useContext(PagerPlaceContext);
 
 interface TabPagerProps<K extends string> {
   /** Left-to-right order of the pages. */
@@ -231,14 +241,15 @@ function PagerPage({ index, position, width, isActive, children }: PagerPageProp
       transform: [{ translateX: (index - position.get()) * w }],
     };
   });
+  const place = useMemo(() => ({ index, position, width }), [index, position, width]);
   return (
     <Animated.View
-      style={[StyleSheet.absoluteFill, animated]}
+      style={[styles.page, animated]}
       pointerEvents={isActive ? 'auto' : 'none'}
       importantForAccessibility={isActive ? 'auto' : 'no-hide-descendants'}
       accessibilityElementsHidden={!isActive}
     >
-      {children}
+      <PagerPlaceContext.Provider value={place}>{children}</PagerPlaceContext.Provider>
     </Animated.View>
   );
 }
@@ -246,4 +257,6 @@ function PagerPage({ index, position, width, isActive, children }: PagerPageProp
 const styles = StyleSheet.create({
   shell: { flex: 1 },
   frame: { flex: 1, overflow: 'hidden' },
+  // Clipped, so what a page holds in place on the screen (usePagerPlace) ends at its edge.
+  page: { ...StyleSheet.absoluteFill, overflow: 'hidden' },
 });

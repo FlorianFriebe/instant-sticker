@@ -68,6 +68,10 @@ export interface ThemeColors {
   /** Light pill on the header (Sticker-Magnet while on) and the orange of its words, dark enough to read. */
   headerButton: string;
   headerButtonText: string;
+  /** Round icon buttons on the header and their solid icons. */
+  headerIconSurface: string;
+  headerIconBorder: string;
+  headerIcon: string;
   /** Soft background behind destructive actions ("Pack löschen"). */
   dangerSurface: string;
   /** Light scrim behind unchecked check circles on top of stickers. */
@@ -138,6 +142,9 @@ export const LightColors: ThemeColors = {
   mediaBadgeText: Brand.white,
   headerButton: Brand.white,
   headerButtonText: '#C84200',
+  headerIconSurface: Brand.white,
+  headerIconBorder: Brand.white,
+  headerIcon: Brand.orange,
   dangerSurface: 'rgba(217, 48, 37, 0.1)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   eraserTrail: 'rgba(128, 128, 128, 0.55)',
@@ -193,6 +200,9 @@ export const DarkColors: ThemeColors = {
   mediaBadgeText: Brand.white,
   headerButton: '#F2F2F2',
   headerButtonText: '#C84200',
+  headerIconSurface: 'rgba(255, 255, 255, 0.07)',
+  headerIconBorder: 'rgba(255, 255, 255, 0.14)',
+  headerIcon: Brand.orange,
   dangerSurface: 'rgba(239, 68, 68, 0.16)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   eraserTrail: 'rgba(128, 128, 128, 0.55)',

@@ -13,7 +13,7 @@ import { FlashList, type FlashListRef } from '@shopify/flash-list';
 import { GestureDetector, useCompetingGestures } from 'react-native-gesture-handler';
 import Animated, { useReducedMotion } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { gridTileRadius, Motion, Space } from '../../theme';
+import { gridTileRadius, HeaderLayout, Motion, Space } from '../../theme';
 import type { WindowRect } from '../../motion/measure';
 import type { GalleryMediaItem } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
@@ -209,6 +209,7 @@ export function GalleryGridFallback({
                 refreshControl={
                   <RefreshControl
                     refreshing={refreshing}
+                    progressViewOffset={HeaderLayout.overlap}
                     onRefresh={onRefresh}
                     colors={[colors.accent]}
                     progressBackgroundColor={colors.card}
@@ -251,8 +252,9 @@ export function GalleryGridFallback({
 
 const styles = StyleSheet.create({
   grid: { flex: 1 },
-  clip: { overflow: 'hidden' },
-  listHeader: { gap: Space.md, paddingHorizontal: GRID_EDGE_INSET, paddingTop: Space.md, paddingBottom: Space.md },
+  // Starts under the header, whose round corners cut the pictures off.
+  clip: { overflow: 'hidden', marginTop: -HeaderLayout.overlap },
+  listHeader: { gap: Space.md, paddingHorizontal: GRID_EDGE_INSET, paddingTop: HeaderLayout.overlap + Space.md, paddingBottom: Space.md },
   inset: { flex: 1, paddingHorizontal: GRID_INSET },
   footer: { alignItems: 'center', paddingTop: Space.md, paddingBottom: BOTTOM_NAV_SPACE + Space.md },
 });

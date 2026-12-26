@@ -2,22 +2,22 @@
 import { Motion } from '../../theme';
 import type { ItemLayout } from '../../motion/useSlidingIndicator';
 
-/** The native view is this much larger than the dock on every side (dp), room for spikes and wave (`NavDropView.kt`). */
+/** The native view is this much larger than the dock on every side (dp), so its soft edge is never cut off (`NavDropView.kt`). */
 export const NAV_DROP_OUTSET = 8;
 /** Way of the invisible probe from the left tab to the right one (dp): its position tells the native view where the drop is. */
 export const NAV_DROP_PROBE = 100;
 
-/** Eases in softly and lands without braking hard: half S-curve, half fast start. */
+/** Sets off at once, eases in softly and arrives without braking hard. */
 export function navDropEase(t: number): number {
   'worklet';
-  return 0.5 * t * t * (3 - 2 * t) + 0.5 * (1 - (1 - t) * (1 - t));
+  const soft = 0.5 * t * t * (3 - 2 * t) + 0.5 * (1 - (1 - t) * (1 - t));
+  return 0.3 * t + 0.7 * soft;
 }
 
 /** Duration (ms) of the way from `from` to `to`; a drop let go close to its tab needs less time. */
 export function navDropMs(from: number, to: number): number {
   'worklet';
-  const way = Math.min(1, Math.abs(to - from));
-  return Motion.navDrop.ms * (0.45 + 0.55 * way);
+  return Motion.navDrop.ms * Math.max(0.4, Math.min(1, Math.abs(to - from)));
 }
 
 /** 0 = marker behind the first tab, 1 = behind the last one; exact inverse of `pagerIndicatorEdges` for two tabs. */
@@ -31,21 +31,21 @@ export function edgesToPosition(left: number, right: number, items: readonly Ite
   return a + b > 0 ? a / (a + b) : null;
 }
 
-/** Tab the drop hit last, until it is clearly away from it again: 0 = left, 1 = right, null = on its way. */
+/** Tab the drop arrived at last, until it is clearly away from it again: 0 = left, 1 = right, null = on its way. */
 export type LandedOn = 0 | 1 | null;
 
-/** What a step of the drop feels like: `land` = firm hit on the other tab, `echo` = it comes to rest. */
-export function navDropBeat(before: number, now: number, landedOn: LandedOn): { beat: 'land' | 'echo' | null; landedOn: LandedOn } {
+/** Whether the step from `before` to `now` is the arrival on a tab (felt once), and on which one. */
+export function navDropLanding(before: number, now: number, landedOn: LandedOn): { landed: boolean; landedOn: LandedOn } {
   'worklet';
-  if (now === before) return { beat: null, landedOn };
+  if (now === before) return { landed: false, landedOn };
   const right = now > before;
   const from = right ? before : 1 - before;
   const to = right ? now : 1 - now;
-  const { landAt, echoAt, rearmAt } = Motion.navDrop;
+  const { landAt, rearmAt } = Motion.navDrop;
   const side = right ? 1 : 0;
-  if (landedOn !== side && from < landAt && to >= landAt) return { beat: 'land', landedOn: side };
+  if (landedOn !== side && from < landAt && to >= landAt) return { landed: true, landedOn: side };
   const left = landedOn !== null && (landedOn === 1 ? now : 1 - now) < rearmAt;
-  return { beat: from < echoAt && to >= echoAt ? 'echo' : null, landedOn: left ? null : landedOn };
+  return { landed: false, landedOn: left ? null : landedOn };
 }
 
 /** Places of both tabs for the native view: x and width of each, width of the row, tab height (dp). */

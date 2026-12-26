@@ -16,14 +16,14 @@ export const MAIN_TABS: MainTab[] = ['create', 'packs'];
 
 const ICON_SIZE = 20;
 
-/** Icon and name of a tab: white and bold inside the marker, grey outside. */
+/** Solid icon and name of a tab: dark inside the marker, grey outside. */
 export function NavTabLabel({ tab, on }: { tab: MainTab; on: boolean }) {
   const { colors } = useTheme();
   const { label, Icon } = TABS[tab];
   const color = on ? colors.accentOn : colors.navText;
   return (
     <>
-      <Icon size={ICON_SIZE} color={color} weight={on ? 'bold' : 'regular'} />
+      <Icon size={ICON_SIZE} color={color} weight="fill" />
       <Text style={[styles.label, { color, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>{label}</Text>
     </>
   );

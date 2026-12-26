@@ -45,7 +45,8 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Tipp auf Knopf, Chip, Tab, Zeile, Menüpunkt ⚙ | gibt kaum nach (`pressScale`), etwas dunkler | `PressableScale` (in `Button`, `SettingsRow` …) | – |
 | Tipp auf Kachel, Karte, großen Knopf | tief eindrücken (`pressScaleDeep`) | `PressableScale pressedScale={Motion.pressScaleDeep}` | – |
 | Auswahl wechselt (Tab, Segment) | Pille gleitet und streckt sich (`glide()`) | `useSlidingIndicator`, `SlidingPill` | – |
-| Untere Leiste wechselt zwischen Erstellen und Packs („Knackig“) | Die orange Pille wird ein magnetischer Tropfen: Er bleibt immer ein Stück, streckt weiche Zacken zum anderen Tab, schlägt dort auf (Welle um den eigenen Rand, leise Schockwelle durch die Leiste) und wird wieder zur Pille (`Motion.navDrop`). Schrift und Icon sind nur im Tropfen dunkel (`accentOn`). Ziehen und Seite wischen steuern denselben Tropfen. Reduzierte Bewegung: nur die Pille | `NavDrop` (`NavDrop.kt`, `NavDropView.kt`), `useNavDrop` | `tick` beim Antippen, `snap` beim Aufprall, `tick` beim Ausruhen |
+| Untere Leiste wechselt zwischen Erstellen und Packs („Glatter Tropfen“) | Die orange Pille wird ein glatter Tropfen: vorn rund, in der Mitte eine weiche Taille, das Ende fließt nach; beim Ankommen gibt er einmal kaum sichtbar nach (`Motion.navDrop`). Keine Zacken, keine Wellen. Schrift und Icon sind nur im Tropfen dunkel (`accentOn`). Ziehen und Seite wischen steuern denselben Tropfen. Reduzierte Bewegung: nur die Pille | `NavDrop` (`NavDrop.kt`, `NavDropView.kt`), `useNavDrop` | `tick` beim Antippen, `snap` beim Ankommen |
+| Packs wechselt zwischen „Pack-Liste“ und „Alle Sticker“ | Beide Listen liegen nebeneinander und schieben sich mit `glide()`, nie übereinander; der Umschalter bleibt stehen, seine Markierung gleitet im selben Takt | `PackViewPanes`, `PackViewSwitch` | – |
 | Untere Auswahl- und Aktionsleiste | Kapsel gleitet auf die neue Breite (`glide()`, kein Nachfedern), Auswahl-Inhalt und „⋯“ blenden weich um | `BottomNav`, `GallerySelectionBar` | – |
 | Wischen zwischen Erstellen und Packs | Seiten folgen dem Finger, Gummiband am Rand, `glide()` beim Loslassen | `TabPager` | `threshold` über der Schwelle |
 | An / Aus ⚙ | Pille wechselt Farbe und gibt nach | `SettingsSwitch` | `toggleOn` / `toggleOff` |
@@ -110,7 +111,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 
 Nur über `haptic('…')` aus `src/motion` (respektiert den Schalter „Vibration“). Dezent: Es vibrieren nur
 „körperliche“ Momente. Ein normaler Tipp auf Tab, Chip, Segment oder Knopf vibriert nicht, die Animation
-antwortet schon. Einzige Ausnahme ist der Tab-Wechsel in der unteren Leiste (Tropfen „Knackig“, Flori 26.12.). Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.kt`, Stärken in
+antwortet schon. Einzige Ausnahme ist der Tab-Wechsel in der unteren Leiste (Glatter Tropfen, Flori 26.12.). Gespielt wird nativ über den Vibrationsmotor (`StickerHaptics.kt`, Stärken in
 `HapticSpecs.kt`), unabhängig von Androids Berührungs-Vibration: es gilt nur der App-Schalter. Ein Ereignis = eine Haptik:
 
 | Ereignis | Haptik |
@@ -119,7 +120,7 @@ antwortet schon. Einzige Ausnahme ist der Tab-Wechsel in der unteren Leiste (Tro
 | Slider rastet auf benannter Stufe ein, Sheet rastet auf/zu, Rahmen per Antippen gefunden | `snap` (straffer Klick) |
 | Geste über Schwelle (Sheet schließt gleich, Slider-Ende) | `threshold` |
 | Lange drücken startet Auswahl / Ziehen | `dragStart` |
-| Untere Leiste: Tropfen löst sich / schlägt auf / kommt zur Ruhe | `tick` / `snap` / `tick` |
+| Untere Leiste: Tropfen löst sich / kommt an | `tick` / `snap` |
 | Sticker zum Pack hinzugefügt | `add` |
 | Sticker gespeichert | `success` |
 | Schalter an / aus | `toggleOn` / `toggleOff` (aus leiser), über `toggleHaptic(v)` |
@@ -333,7 +334,15 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   zurück zur Übersicht aller Packs (`BottomNav` → `onReselect`).
 - Die schwebende Navigations-Pille (`BottomNav`) liegt über einem weichen Boden-Verlauf in Hintergrundfarbe
   (`colors.bg`) und trägt Schatten (`Elevation.navPill`) samt feiner Kante (`colors.navBorder`), damit sie sich
-  ruhig von durchscrollenden Fotos und Stickern abhebt.
+  ruhig von durchscrollenden Fotos und Stickern abhebt. Ihre Symbole sind immer Vollton (`weight="fill"`).
+
+### Oranger Kopf (Erstellen und Packs)
+
+- **Knöpfe:** weiße Kreise mit orangem Vollton-Symbol (`GlassButton onAccent`, `colors.headerIcon`), auch der Magnet, solange er
+  aus ist. Im dunklen Design ist der Kopf grau, dort bleiben die Kreise gedämpft und nur die Symbole sind orange.
+- **Kante:** Galerie, Pack-Liste und Alle Sticker beginnen `HeaderLayout.overlap` über der Unterkante des Kopfes und laufen
+  unter ihm durch. Die orange Fläche (`HeaderShield`) liegt über der Liste, ihre runden Ecken schneiden sie ab.
+  Die Filterzeile der Galerie scrollt mit (`GalleryGridView.moveHead`). Nie eine Liste gerade am Kopf abschneiden.
 - **Eine Leiste:** Sind in der Galerie Medien gewählt, wird dieselbe Pille (`BottomNav`) zur Auswahlleiste
   (`GallerySelectionBar` als Inhalt, Überblendung mit `quickGlide`, bei „Bewegung reduzieren“ sofort). `CreateTab`
   meldet den Zustand per `onSelectionBar` (`SelectionBarState`, Texte und Hauptaktion aus `selectionBarModel`) nach

@@ -153,7 +153,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   const drop = useNavDrop({ activeIndex: MAIN_TABS.indexOf(active), indicator: selection, pagerPosition, pagerFollowing });
   const [slots, setSlots] = useState<Partial<Record<MainTab, ItemLayout>>>({});
   const dropTabs = hasNavDrop ? navDropTabs(MAIN_TABS.map((id) => slots[id]), ITEM_HEIGHT) : null;
-  const [held, setHeld] = useState<MainTab | null>(null);
 
   const drag = useDragToSelect({
     indicator: selection,
@@ -240,8 +239,6 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                       const { x, width } = e.nativeEvent.layout;
                       setSlots((prev) => (prev[id]?.x === x && prev[id].width === width ? prev : { ...prev, [id]: { x, width } }));
                     }}
-                    onPressIn={() => setHeld(id)}
-                    onPressOut={() => setHeld(null)}
                     onPress={() => {
                       if (on) {
                         onReselect?.(id);
@@ -254,7 +251,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
                     accessibilityState={{ selected: on }}
                     style={styles.item}
                   >
-                    {/* The native drop brings its own white labels and covers these. */}
+                    {/* The native drop brings its own dark labels and covers these. */}
                     <NavTabLabel tab={id} on={on && !hasNavDrop} />
                   </PressableScale>
                 );
@@ -280,12 +277,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           importantForAccessibility="no-hide-descendants"
           accessibilityElementsHidden
         >
-          <NavDrop
-            width={tabsWidth}
-            tabs={dropTabs}
-            position={drop.position}
-            reaching={held !== null && held !== active}
-          />
+          <NavDrop width={tabsWidth} tabs={dropTabs} position={drop.position} />
         </Animated.View>
       )}
     </View>

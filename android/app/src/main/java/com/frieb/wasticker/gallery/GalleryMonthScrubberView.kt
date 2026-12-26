@@ -53,6 +53,7 @@ class GalleryMonthScrubberView(
 
   private var dragging = false
   private var bottomInsetPx = 0
+  private var topInsetPx = 0
   private var fraction = 0f
   private var enabledForList = false
   private var grabOffsetY = 0f
@@ -95,6 +96,11 @@ class GalleryMonthScrubberView(
 
   fun setBottomInsetPx(px: Int) {
     bottomInsetPx = px
+    positionViews()
+  }
+
+  fun setTopInsetPx(px: Int) {
+    topInsetPx = px
     positionViews()
   }
 
@@ -167,7 +173,7 @@ class GalleryMonthScrubberView(
     positionViews()
   }
 
-  private fun trackTop(): Float = 8f * dp
+  private fun trackTop(): Float = topInsetPx + 8f * dp
 
   private fun trackBottom(): Float = (height - bottomInsetPx - thumbHeight - 8 * dp).coerceAtLeast(trackTop() + 1f)
 

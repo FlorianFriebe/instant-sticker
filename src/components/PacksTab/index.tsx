@@ -179,7 +179,9 @@ export const PacksTab = memo(function PacksTab({
   const open = shown != null;
   return withDialog(
     <View style={styles.fill}>
+      {/* Not collapsable: the header's zIndex must not lift it above the open pack. */}
       <View
+        collapsable={false}
         style={styles.fill}
         pointerEvents={state.activePack ? 'none' : 'auto'}
         importantForAccessibility={state.activePack ? 'no-hide-descendants' : 'auto'}

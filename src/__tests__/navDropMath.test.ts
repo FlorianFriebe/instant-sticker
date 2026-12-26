@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@jest/globals';
-import { edgesToPosition, navDropBeat, navDropEase, navDropMs, navDropTabs, type LandedOn } from '../components/NavDrop/navDropMath';
+import { edgesToPosition, navDropEase, navDropLanding, navDropMs, navDropTabs, type LandedOn } from '../components/NavDrop/navDropMath';
 import { pagerIndicatorEdges } from '../motion/useSlidingIndicator';
 import { Motion } from '../theme';
 
@@ -8,15 +8,15 @@ const items = [
   { x: 137, width: 111 },
 ];
 
-function beats(path: number[]) {
-  const heard: string[] = [];
+function landings(path: number[]) {
+  let count = 0;
   let landedOn: LandedOn = null;
   for (let i = 1; i < path.length; i++) {
-    const step = navDropBeat(path[i - 1]!, path[i]!, landedOn);
+    const step = navDropLanding(path[i - 1]!, path[i]!, landedOn);
     landedOn = step.landedOn;
-    if (step.beat) heard.push(step.beat);
+    if (step.landed) count++;
   }
-  return heard;
+  return count;
 }
 
 describe('navDropEase', () => {
@@ -46,19 +46,19 @@ describe('edgesToPosition', () => {
   });
 });
 
-describe('navDropBeat', () => {
-  it('lands once and echoes once, in both directions', () => {
-    expect(beats([0, 0.3, 0.65, 0.75, 0.9, 0.98, 1])).toEqual(['land', 'echo']);
-    expect(beats([0, 1, 0])).toEqual(['land', 'land']);
-    expect(beats([1, 0.7, 0.35, 0.25, 0.1, 0.01, 0])).toEqual(['land', 'echo']);
+describe('navDropLanding', () => {
+  it('is felt once per arrival, in both directions', () => {
+    expect(landings([0, 0.3, 0.65, 0.9, 0.99, 1])).toBe(1);
+    expect(landings([0, 1, 0])).toBe(2);
+    expect(landings([1, 0.7, 0.35, 0.1, 0.01, 0])).toBe(1);
   });
 
-  it('does not rattle while a finger trembles around the landing', () => {
-    expect(beats([0.4, 0.71, 0.69, 0.72, 0.68, 0.73])).toEqual(['land']);
+  it('does not rattle while a finger trembles around the arrival', () => {
+    expect(landings([0.4, 0.99, 0.97, 1, 0.98, 1])).toBe(1);
   });
 
   it('stays quiet at rest', () => {
-    expect(beats([1, 1, 1])).toEqual([]);
+    expect(landings([1, 1, 1])).toBe(0);
   });
 });
 

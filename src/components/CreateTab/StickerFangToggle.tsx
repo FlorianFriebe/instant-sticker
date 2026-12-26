@@ -41,7 +41,7 @@ const ARRIVE_SHIFT = Motion.contentShift / 2;
  * Large pill in the header that switches "Sticker-Magnet" on and off (Variante A „Einsaugen“):
  * switching on turns the magnet 45° so its poles face the text, it clicks into place, the text is
  * pulled into the poles and a stream of particles keeps flowing in while it runs. Switching off
- * turns it back and releases the old text. Glass while off, solid white with orange content while on.
+ * turns it back and releases the old text. Glass with a white magnet button while off, solid white with orange content while on.
  */
 export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, onToggle }) => {
   const { colors } = useTheme();
@@ -66,8 +66,8 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
     };
   });
   const badgeStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(m.on.get(), [0, 1], ['transparent', colors.accent]),
-    borderColor: interpolateColor(m.on.get(), [0, 1], [colors.glassOnAccentBorder, colors.accent]),
+    backgroundColor: interpolateColor(m.on.get(), [0, 1], [colors.headerIconSurface, colors.accent]),
+    borderColor: interpolateColor(m.on.get(), [0, 1], [colors.headerIconBorder, colors.accent]),
     transform: [{ scaleX: m.click.get() }, { scaleY: 1 - (1 - m.click.get()) / 2 }],
   }));
   const iconStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${m.turn.get()}deg` }] }));
@@ -105,8 +105,7 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
         <Animated.View style={iconStyle}>
           <StickerFangIcon
             size={ICON}
-            color={running ? colors.accentOn : colors.headerText}
-            variant={running ? 'filled' : 'outline'}
+            color={running ? colors.accentOn : colors.headerIcon}
           />
         </Animated.View>
       </Animated.View>

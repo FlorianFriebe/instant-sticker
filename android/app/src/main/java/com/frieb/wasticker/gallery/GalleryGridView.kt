@@ -18,18 +18,21 @@ import android.view.MotionEvent
 import android.view.ScaleGestureDetector
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewTreeObserver
 import android.view.animation.DecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.facebook.react.uimanager.util.ReactFindViewUtil
 import java.util.Calendar
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Tapped tile bounds in window dp, matching React Native's `measureInWindow`. */
@@ -81,6 +84,19 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private var minColumns = 2
   private var maxColumns = 6
   private var bottomInsetPx = 0
+  private var topInsetPx = 0
+
+  /** Part of the grid that lies under the app's header. */
+  private var coveredTopPx = 0
+
+  /** The filter row: a React Native view on top of the grid that has to scroll with the pictures. */
+  private var headId: String? = null
+  private var head: View? = null
+  private val headSync =
+    ViewTreeObserver.OnPreDrawListener {
+      moveHead()
+      true
+    }
   private var hapticsEnabled = true
   private var lastScrollTopToken = 0
   private var lastRefreshToken = 0
@@ -263,7 +279,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     object : Runnable {
       override fun run() {
         if (!draggingSelection) return
-        val strength = GalleryLayoutMath.edgeScrollStrength(dragLastY, height.toFloat(), 64f * dp)
+        val seenHeight = (height - coveredTopPx).toFloat()
+        val strength = GalleryLayoutMath.edgeScrollStrength(dragLastY - coveredTopPx, seenHeight, 64f * dp)
         if (strength != 0f) {
           val delta = (strength * abs(strength) * 18f * dp).roundToInt()
           if (delta != 0) {
@@ -318,7 +335,14 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     }
   }
 
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    viewTreeObserver.addOnPreDrawListener(headSync)
+  }
+
   override fun onDetachedFromWindow() {
+    viewTreeObserver.removeOnPreDrawListener(headSync)
+    head = null
     rememberPlace()
     cancelPendingLongPress()
     stopDragSelection()
@@ -432,6 +456,28 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     bottomInsetPx = px
     applyPadding()
     scrubber.setBottomInsetPx(px)
+  }
+
+  fun setTopInsetDp(dpValue: Float) {
+    val px = (dpValue * dp).roundToInt().coerceAtLeast(0)
+    if (px == topInsetPx) return
+    val stoodAtTop = adapter.currentItems().isNotEmpty() && scrolledPx() == 0
+    topInsetPx = px
+    applyPadding()
+    scrubber.setTopInsetPx(px)
+    if (stoodAtTop) gridLayoutManager.scrollToPositionWithOffset(0, 0)
+  }
+
+  fun setCoveredTopDp(dpValue: Float) {
+    coveredTopPx = (dpValue * dp).roundToInt().coerceAtLeast(0)
+    // The refresh circle comes out from under the header.
+    val rest = coveredTopPx - swipeRefresh.progressCircleDiameter
+    swipeRefresh.setProgressViewOffset(false, rest, coveredTopPx + (REFRESH_PULL_DP * dp).roundToInt())
+  }
+
+  fun setHeadId(id: String?) {
+    headId = id
+    head = null
   }
 
   fun setThemePalette(next: GalleryThemePalette) {
@@ -760,10 +806,32 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   private fun applyPadding() {
-    // Match the fixed fade below the React Native filter row (Space.md).
-    val topPad = (12 * dp).roundToInt()
+    // Gap between the filter row and the pictures (Space.md).
+    val topPad = topInsetPx + (12 * dp).roundToInt()
     val bottomPad = bottomInsetPx + (12 * dp).roundToInt()
     recyclerView.setPadding(edgeInsetPx, topPad, edgeInsetPx, bottomPad)
+  }
+
+  /** How far the pictures are scrolled away from the very top. */
+  private fun scrolledPx(): Int {
+    val first = gridLayoutManager.findFirstVisibleItemPosition()
+    val tile = gridLayoutManager.findViewByPosition(first) ?: return 0
+    return GalleryLayoutMath.scrolledPx(
+      firstIndex = first,
+      firstTopPx = gridLayoutManager.getDecoratedTop(tile),
+      columns = columns,
+      rowPx = currentTileSizePx() + gapPx,
+      topPaddingPx = recyclerView.paddingTop,
+    )
+  }
+
+  /** Right before every frame: the filter row stands exactly where the pictures have scrolled it to. */
+  private fun moveHead() {
+    val id = headId ?: return
+    val row = head?.takeIf { it.isAttachedToWindow } ?: ReactFindViewUtil.findView(rootView, id)?.also { head = it }
+    if (row == null) return
+    val shift = -min(scrolledPx(), row.height).toFloat()
+    if (row.translationY != shift) row.translationY = shift
   }
 
   private fun applyTheme(theme: GalleryThemePalette) {
@@ -896,6 +964,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   companion object {
     private const val LONG_PRESS_MS = 400L
     private const val SKELETON_DELAY_MS = 45L
+
+    /** How far below the header the refresh circle rests while loading. */
+    private const val REFRESH_PULL_DP = 24
 
     /** Where the last gallery view stood when it left the screen; only touched on the main thread. */
     private var lastPlace: GalleryPlace? = null
