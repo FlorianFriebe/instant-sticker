@@ -220,7 +220,7 @@ describe('QuickTiles (D11)', () => {
 describe('CaptureInbox (D12)', () => {
   it('blocks TabPager on inbox swipe, fires threshold haptic once, and removes on commit', async () => {
     const hapticSpy = jest.spyOn(WaStickerBridge, 'haptic').mockImplementation(() => {});
-    const onRemoveItem = jest.fn();
+    const onRemoveItem = jest.fn((_uri: string) => true);
     const onSelectMedia = jest.fn();
     try {
       await render(
@@ -275,7 +275,7 @@ describe('CaptureInbox (D12)', () => {
   });
 
   it('glides back to 0 without removing when canceled or released short', async () => {
-    const onRemoveItem = jest.fn();
+    const onRemoveItem = jest.fn((_uri: string) => true);
     await render(
       <ThemeProvider>
         <CaptureInbox
@@ -310,7 +310,7 @@ describe('CaptureInbox (D12)', () => {
 
   it('commits without sliding travel and disables layout animations under reduced motion', async () => {
     mockReduceMotion = true;
-    const onRemoveItem = jest.fn();
+    const onRemoveItem = jest.fn((_uri: string) => true);
     await render(
       <ThemeProvider>
         <CaptureInbox

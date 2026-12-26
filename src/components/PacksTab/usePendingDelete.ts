@@ -11,13 +11,15 @@ export interface PendingDelete {
 
 /**
  * Deletes stickers with a delay so the user can undo. Stickers in `pending`
- * are hidden right away; the native delete runs after UNDO_MS, when another
- * delete starts, or when the Packs tab goes away.
+ * are hidden right away and until they are really gone; the native delete runs after
+ * UNDO_MS, when another delete starts, or when the Packs tab goes away.
  */
 export function usePendingDelete(
-  onDeleteSticker: (packId: string, fileName: string) => Promise<void> | void
+  onDeleteSticker: (packId: string, fileName: string) => Promise<boolean> | boolean
 ) {
   const [pending, setPending] = useState<PendingDelete | null>(null);
+  /** Past "Rückgängig", the native delete is still running. */
+  const [running, setRunning] = useState<PendingDelete[]>([]);
   const current = useRef<PendingDelete | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const deleteRef = useRef(onDeleteSticker);
@@ -33,8 +35,14 @@ export function usePendingDelete(
     current.current = null;
     setPending(null);
     if (!p) return;
-    for (const fn of p.fileNames) {
-      await deleteRef.current(p.packId, fn);
+    setRunning((all) => [...all, p]);
+    try {
+      for (const fn of p.fileNames) {
+        // The error is on screen already; the stickers that are left show again.
+        if (!(await deleteRef.current(p.packId, fn))) break;
+      }
+    } finally {
+      setRunning((all) => all.filter((r) => r !== p));
     }
   };
 
@@ -64,5 +72,9 @@ export function usePendingDelete(
     []
   );
 
-  return { pending, schedule, undo, commit };
+  /** Stickers of a pack that must not show: waiting for "Rückgängig" or being deleted. */
+  const hidden = (packId: string): string[] =>
+    [...running, ...(pending ? [pending] : [])].filter((p) => p.packId === packId).flatMap((p) => p.fileNames);
+
+  return { pending, hidden, schedule, undo, commit };
 }

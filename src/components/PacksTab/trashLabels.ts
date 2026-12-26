@@ -23,6 +23,28 @@ export function trashSummary(items: Pick<TrashItem, 'kind'>[]): string {
   return `${n} ${what}, 30 Tage lang`;
 }
 
+/** Title, text and button before something leaves the trash for good. */
+export function trashDeleteText(items: TrashItem[]): { title: string; message: string; confirm: string } {
+  const gone = 'Das lässt sich nicht rückgängig machen.';
+  const item = items[0];
+  if (items.length === 1 && item) {
+    const what =
+      item.kind === 'pack' ? `Das Pack „${item.packName || 'Pack'}“` : `Der Sticker aus „${item.packName}“`;
+    return { title: 'Endgültig löschen?', message: `${what} ist dann für immer weg. ${gone}`, confirm: 'Endgültig löschen' };
+  }
+  const packs = items.filter((i) => i.kind === 'pack').length;
+  const stickers = items.length - packs;
+  const parts = [
+    packs > 0 ? (packs === 1 ? '1 Pack' : `${packs} Packs`) : '',
+    stickers > 0 ? (stickers === 1 ? '1 einzelner Sticker' : `${stickers} einzelne Sticker`) : '',
+  ].filter(Boolean);
+  return {
+    title: 'Mülleimer leeren?',
+    message: `${parts.join(' und ')} sind dann für immer weg. ${gone}`,
+    confirm: 'Alles endgültig löschen',
+  };
+}
+
 /** Title, text and button of the "delete packs" question: packs go to the trash, not away for good. */
 export function packDeleteText(packs: { name: string; realStickerCount: number }[]): {
   title: string;

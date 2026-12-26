@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.database.ContentObserver
+import android.database.Cursor
 import android.net.Uri
 import android.os.Build
 import android.os.Handler
@@ -23,8 +24,9 @@ import androidx.core.content.ContextCompat
 import com.frieb.wasticker.bridge.WaStickerShareHolder
 import com.frieb.wasticker.capture.CaptureRules
 import com.frieb.wasticker.capture.ExpressCatch
+import com.frieb.wasticker.capture.MagnetScan
 import com.frieb.wasticker.capture.OverlayPrefs
-import java.util.Collections
+import com.frieb.wasticker.system.CrashLog
 import java.util.concurrent.Executors
 
 /**
@@ -45,6 +47,9 @@ class StickerCaptureWatcherService : Service() {
     private const val CHANNEL_CAUGHT = "sticker_watcher_caught"
     private const val NOTIF_STATUS_ID = 49301
     const val NOTIF_CAUGHT_ID = 49302
+
+    /** Wait before a capture that could not be kept is tried again. */
+    private const val RETRY_MS = 2000L
     private const val ACTION_STOP = "com.frieb.wasticker.STOP_WATCHER"
 
     fun start(context: Context) {
@@ -62,6 +67,7 @@ class StickerCaptureWatcherService : Service() {
     }
 
     fun stop(context: Context) {
+      OverlayPrefs.setMagnetWanted(context, false)
       val intent = Intent(context, StickerCaptureWatcherService::class.java).apply {
         action = ACTION_STOP
       }
@@ -69,9 +75,15 @@ class StickerCaptureWatcherService : Service() {
     }
   }
 
+  /** A capture that waits in the inbox. */
+  private data class Caught(val uri: Uri, val mimeType: String, val isVideo: Boolean)
+
   private val mainHandler = Handler(Looper.getMainLooper())
   private val ioExecutor = Executors.newSingleThreadExecutor()
-  private val seenIds = Collections.synchronizedSet(HashSet<Long>())
+
+  /** Only used on [ioExecutor]. */
+  private val scan = MagnetScan()
+  private val loggedProblems = HashSet<String>()
   private var startedAtSec: Long = 0L
   private var observer: ContentObserver? = null
 
@@ -89,6 +101,7 @@ class StickerCaptureWatcherService : Service() {
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
     if (intent?.action == ACTION_STOP) {
+      OverlayPrefs.setMagnetWanted(this, false)
       stopSelf()
       return START_NOT_STICKY
     }
@@ -98,6 +111,7 @@ class StickerCaptureWatcherService : Service() {
     }
     startAsForeground()
     isRunning = true
+    OverlayPrefs.setMagnetWanted(this, true)
     registerMediaObserver()
     syncQuickTileAndJs()
     return START_STICKY
@@ -231,74 +245,92 @@ class StickerCaptureWatcherService : Service() {
       )
       val sort = "${MediaStore.Files.FileColumns.DATE_ADDED} DESC"
 
-      contentResolver.query(collection, cols.toTypedArray(), where.toString(), args, sort)?.use { c ->
-        val idIdx = c.getColumnIndex(MediaStore.Files.FileColumns._ID)
-        val typeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MEDIA_TYPE)
-        val mimeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MIME_TYPE)
-        val nameIdx = c.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME)
-        val relIdx = if (hasRelPath) c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH) else -1
+      val found = contentResolver.query(collection, cols.toTypedArray(), where.toString(), args, sort)?.use { c ->
+        scan.fresh(captureRows(c))
+      }.orEmpty()
+      keepCaptures(found)
+    } catch (e: Exception) {
+      logProblem("Suche nach neuen Aufnahmen", e)
+    }
+  }
 
-        var checked = 0
-        while (c.moveToNext() && checked < 8) {
-          checked++
-          val id = c.getLong(idIdx)
-          if (id in seenIds) continue
+  private fun captureRows(c: Cursor): Sequence<MagnetScan.Row> {
+    val idIdx = c.getColumnIndex(MediaStore.Files.FileColumns._ID)
+    val typeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MEDIA_TYPE)
+    val mimeIdx = c.getColumnIndex(MediaStore.Files.FileColumns.MIME_TYPE)
+    val nameIdx = c.getColumnIndex(MediaStore.Files.FileColumns.DISPLAY_NAME)
+    val relIdx = c.getColumnIndex(MediaStore.MediaColumns.RELATIVE_PATH)
+    return generateSequence { if (c.moveToNext()) c else null }.map {
+      MagnetScan.Row(
+        id = it.getLong(idIdx),
+        name = it.getString(nameIdx) ?: "",
+        relPath = if (relIdx >= 0) it.getString(relIdx) ?: "" else "",
+        mimeType = (it.getString(mimeIdx) ?: "").lowercase(),
+        isVideo = it.getInt(typeIdx) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
+      )
+    }
+  }
 
-          val mediaType = c.getInt(typeIdx)
-          val mime = (c.getString(mimeIdx) ?: "").lowercase()
-          val rawName = c.getString(nameIdx) ?: ""
-          val name = rawName.lowercase()
-          val relPath = if (relIdx >= 0) (c.getString(relIdx) ?: "").lowercase() else ""
-
-          val isVideo = mediaType == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
-          if (!isScreenshotOrScreenRecording(relPath, name)) {
-            seenIds.add(id)
-            continue
-          }
-
-          seenIds.add(id)
-          // "Nur bestimmte Apps": the app is in the file name (Samsung, Xiaomi …).
-          val app = CaptureRules.appFromName(rawName)
-          if (app != null) {
-            OverlayPrefs.setAppValue(
-              applicationContext,
-              CaptureRules.SEEN_KEY,
-              CaptureRules.addSeen(OverlayPrefs.getAppValue(applicationContext, CaptureRules.SEEN_KEY), app)
-            )
-          }
-          val rules = CaptureRules.parse(OverlayPrefs.getAppValue(applicationContext, CaptureRules.RULES_KEY))
-          if (!CaptureRules.allows(rules, app)) continue
-          val contentUri = if (isVideo) {
-            ContentUris.withAppendedId(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, id)
-          } else {
-            ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
-          }
-          val finalMime = mime.ifBlank { if (isVideo) "video/mp4" else "image/png" }
-          val express = rules.express && (!isVideo || rules.takeSound)
-          if (express && ExpressCatch.save(applicationContext, contentUri, isVideo, rules.takeSound)) break
-          handleCaughtMedia(contentUri, finalMime, isVideo)
-          break
-        }
+  /** Keeps every capture (oldest first, so the inbox shows the newest on top) and offers the newest one. */
+  private fun keepCaptures(captures: List<MagnetScan.Row>) {
+    var newest: Caught? = null
+    var retry = false
+    for (row in captures) {
+      try {
+        keep(row)?.let { newest = it }
+        scan.finished(row.id)
+      } catch (e: Exception) {
+        logProblem("Aufnahme übernehmen", e)
+        if (scan.failed(row.id)) retry = true
       }
-    } catch (_: Exception) {}
+    }
+    newest?.let { offer(it) }
+    if (retry && isRunning) mainHandler.postDelayed(scanRunnable, RETRY_MS)
   }
 
-  /**
-   * Matches native Samsung / Android Screenshots and Screen Recordings while
-   * strictly ignoring regular Camera photos (DCIM/Camera).
-   */
-  private fun isScreenshotOrScreenRecording(relPath: String, name: String): Boolean {
-    val combined = "$relPath/$name"
-    return combined.contains("screenshot") ||
-      combined.contains("screen recording") ||
-      combined.contains("screen_recording") ||
-      combined.contains("screenrecord") ||
-      combined.contains("screencast") ||
-      combined.contains("bildschirmaufnahme")
-  }
-
-  private fun handleCaughtMedia(uri: Uri, mimeType: String, isVideo: Boolean) {
+  /** Express sticker or inbox. Returns the capture when it waits in the inbox, null when nothing is left to do. */
+  private fun keep(row: MagnetScan.Row): Caught? {
+    // "Nur bestimmte Apps": the app is in the file name (Samsung, Xiaomi …).
+    val app = CaptureRules.appFromName(row.name)
+    if (app != null) {
+      OverlayPrefs.setAppValue(
+        applicationContext,
+        CaptureRules.SEEN_KEY,
+        CaptureRules.addSeen(OverlayPrefs.getAppValue(applicationContext, CaptureRules.SEEN_KEY), app)
+      )
+    }
+    val rules = CaptureRules.parse(OverlayPrefs.getAppValue(applicationContext, CaptureRules.RULES_KEY))
+    if (!CaptureRules.allows(rules, app)) return null
+    val collection = if (row.isVideo) {
+      MediaStore.Video.Media.EXTERNAL_CONTENT_URI
+    } else {
+      MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+    }
+    val uri = ContentUris.withAppendedId(collection, row.id)
+    val express = rules.express && (!row.isVideo || rules.takeSound)
+    if (express && ExpressCatch.save(applicationContext, uri, row.isVideo, rules.takeSound)) return null
+    val mimeType = row.mimeType.ifBlank { if (row.isVideo) "video/mp4" else "image/png" }
     OverlayPrefs.addToInbox(applicationContext, uri.toString(), mimeType, fromMagnet = true)
+    return Caught(uri, mimeType, row.isVideo)
+  }
+
+  /** Into the "Fehlerbericht", once per kind of problem while the service runs. */
+  private fun logProblem(what: String, error: Exception) {
+    if (!loggedProblems.add("$what ${error.javaClass.name}")) return
+    runCatching {
+      CrashLog.record(
+        applicationContext,
+        "magnet",
+        "$what: ${error.message}",
+        error.stackTraceToString(),
+        markUnseen = false
+      )
+    }
+  }
+
+  /** Opens the newest capture or shows the notification; the others wait under "Aufnahmen". */
+  private fun offer(caught: Caught) {
+    val (uri, mimeType, isVideo) = caught
     WaStickerShareHolder.activeModule?.emitWatcherStateChanged(true)
 
     val autoOpen = OverlayPrefs.isAutoOpenEnabled(applicationContext)

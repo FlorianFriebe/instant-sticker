@@ -1427,4 +1427,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Beim Aufprall läuft eine leise Welle durch die Leiste, mit spürbarem Klick.',
     ],
   },
+  {
+    id: 199,
+    date: '2026-12-26',
+    items: [
+      'Sticker-Magnet geht nach Handy-Neustart und App-Update von selbst wieder an.',
+      'Mehrere schnelle Screenshots: Alle landen unter den neuen Aufnahmen.',
+      'Mülleimer fragt vor dem endgültigen Löschen, „Leeren“ lässt sich zurücknehmen.',
+    ],
+  },
 ];

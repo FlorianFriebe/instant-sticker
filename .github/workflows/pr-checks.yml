@@ -166,8 +166,8 @@ jobs:
           adb shell cmd connectivity airplane-mode enable
           adb shell settings put secure show_ime_with_hard_keyboard 1
 
-      - name: Install, check foreground UI and exercise gestures
-        timeout-minutes: 6
+      - name: Install, check foreground UI, gestures and Sticker-Magnet
+        timeout-minutes: 12
         run: |
           adb install -g android/app/build/outputs/apk/release/app-release.apk
           python3 -u .github/emulator.py

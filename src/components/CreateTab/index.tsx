@@ -47,7 +47,7 @@ interface CreateTabProps {
   onCameraSticker: () => void;
   onOpenSettings: () => void;
   onRefreshInbox: () => Promise<void>;
-  onRemoveInboxItem: (uri: string) => void;
+  onRemoveInboxItem: (uri: string) => Promise<boolean> | boolean;
   onClearInbox: () => void;
   /** "+" → "Neues Pack": opens the Packs tab with its new-pack sheet. */
   onNewPack: () => void;

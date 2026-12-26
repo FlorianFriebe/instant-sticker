@@ -30,6 +30,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
 - `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…
 - `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
+- `useInboxClear.ts` – [reload] fetches the inbox again; hidden captures show again when removing them failed.
 - `useMainTabs.ts` – The open main tab and what the app asks its pages to do (open a pack, scroll up, new pack …).
 - `usePackArrival.ts` – "Zum Pack" without a hard cut: the pack page is laid out under the finished sticker first (#427).
 - `usePacks.ts` – All sticker packs plus the pack actions shared by the editor and the Packs tab.
@@ -658,6 +659,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CaptureActionReceiver.kt` – "Später" / "Verwerfen" buttons of older Sticker-Magnet notifications.
 - `CatchShortcutActivity.kt` – Invisible target of the static "Sticker-Magnet an/aus" app shortcuts (res/xml/shortcuts.xml).
+- `MagnetRestartReceiver.kt` – Called by Android after a phone restart and after an app update: switches the Sticker-Magnet on again.
 - `MainActivity.kt` – The one React Native activity; receives shared media and widget taps and hands them to JS.
 - `MainApplication.kt` – App start: React Native host, the WaSticker packages, crash and hang logging, cache cleanup.
 - `StickerCaptureWatcherService.kt` – Lightweight background MediaStore observer ("Sticker-Magnet-Modus").
@@ -710,6 +712,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ExpressCatch.kt` – "Express-Magnet": a caught screenshot or recording becomes a sticker right away, with the auto crop and the look of "Mein Stil" (else rounded corners), in th…
 - `ExpressStyle.kt` – The look of an "Express-Magnet" sticker: "Mein Stil" (app value [KEY], saved by src/components/EditorScreen/myStyle/myStyle.ts) with only its switched-on par…
 - `InstalledApps.kt` – Apps with a launcher icon, for "Nur bestimmte Apps → Andere App suchen": name, package and a small icon PNG in the cache (written once per app).
+- `MagnetHint.kt` – Notification that says why the Sticker-Magnet is not running; a tap opens the app.
+- `MagnetRestart.kt` – Brings the Sticker-Magnet back when it was on: after the phone restarted, after an app update, and when the app is opened again (Android may have ended the s…
+- `MagnetScan.kt` – Pure rules of the Sticker-Magnet scan: which gallery rows are new captures, and what happens after a failure.
 - `OverlayPrefs.kt` – Shared preferences for the native Sticker-Magnet watcher mode and the captured screenshots/screen-recordings Inbox.
 - `ScreenshotApps.kt` – Apps found in the names of screenshots and screen recordings already on the phone, for the "Nur bestimmte Apps" suggestions: most screenshots in the last 30 …
 

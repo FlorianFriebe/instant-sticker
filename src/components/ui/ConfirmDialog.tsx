@@ -15,6 +15,8 @@ interface ConfirmDialogProps {
   message: string;
   confirmLabel: string;
   cancelLabel?: string;
+  /** The action cannot be taken back: red button and red icon circle. */
+  danger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -28,17 +30,18 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   message,
   confirmLabel,
   cancelLabel = 'Abbrechen',
+  danger = false,
   onConfirm,
   onCancel,
 }) => {
   const { colors } = useTheme();
   return (
     <DialogCard visible={visible} onRequestClose={onCancel}>
-      <View style={styles.icon}>{icon}</View>
+      <View style={[styles.icon, danger ? { backgroundColor: colors.dangerSurface } : null]}>{icon}</View>
       <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.text, { color: colors.textSecondary }]}>{message}</Text>
       <View style={styles.actions}>
-        <Button label={confirmLabel} onPress={onConfirm} />
+        <Button label={confirmLabel} variant={danger ? 'danger' : 'primary'} onPress={onConfirm} />
         <Button label={cancelLabel} variant="secondary" onPress={onCancel} />
       </View>
     </DialogCard>

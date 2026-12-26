@@ -3,6 +3,7 @@ import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia, OverlaySettings } from '../types';
 import { showError, showInfo } from '../components/ui/appDialog';
+import { useInboxClear } from './useInboxClear';
 
 /** "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile. */
 export function useStickerCatch() {
@@ -57,23 +58,35 @@ export function useStickerCatch() {
     }
   };
 
+  /** The switch goes back when saving fails, so it never shows something that is not set. */
   const changeSettings = async (next: OverlaySettings) => {
+    const before = overlaySettings;
     setOverlaySettings(next);
-    await WaStickerBridge.updateOverlaySettings(next);
+    try {
+      await WaStickerBridge.updateOverlaySettings(next);
+    } catch (e) {
+      setOverlaySettings(before);
+      showError('Einstellung nicht gespeichert', e);
+    }
   };
 
-  const removeInboxItem = async (uri: string) => {
-    await WaStickerBridge.removeCapturedItem(uri);
+  /** True when the capture is gone. */
+  const removeInboxItem = async (uri: string): Promise<boolean> => {
+    try {
+      await WaStickerBridge.removeCapturedItem(uri);
+    } catch (e) {
+      showError('Aufnahme nicht entfernt', e);
+      return false;
+    }
     await refreshInboxAndSettings();
+    return true;
   };
 
-  const clearInbox = async () => {
-    await WaStickerBridge.clearCapturedInbox();
-    await refreshInboxAndSettings();
-  };
+  const inboxClear = useInboxClear(refreshInboxAndSettings);
+  const shownInbox = inboxClear.visible(capturedInbox);
 
   return {
-    capturedInbox,
+    capturedInbox: shownInbox,
     watcherRunning,
     setWatcherRunning,
     quickTileAdded,
@@ -83,6 +96,8 @@ export function useStickerCatch() {
     addQuickTile,
     changeSettings,
     removeInboxItem,
-    clearInbox,
+    clearInbox: () => inboxClear.clear(shownInbox),
+    /** "Leeren" that can still be undone, or null. */
+    inboxClear,
   };
 }

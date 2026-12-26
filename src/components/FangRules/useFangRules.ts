@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WaStickerBridge } from '../../native/waSticker';
+import { showError } from '../ui/appDialog';
 import {
   DEFAULT_FANG_RULES,
   FANG_RULES_KEY,
@@ -38,7 +39,11 @@ export function useFangRules(visible: boolean) {
   const update = (patch: Partial<FangRules>) => {
     const next = { ...rules, ...patch };
     setRules(next);
-    WaStickerBridge.setAppValue(FANG_RULES_KEY, JSON.stringify(next)).catch(() => {});
+    // Back to what is really saved, so the switch never shows something that is not set.
+    WaStickerBridge.setAppValue(FANG_RULES_KEY, JSON.stringify(next)).catch((e: unknown) => {
+      setRules((now) => (now === next ? rules : now));
+      showError('Einstellung nicht gespeichert', e);
+    });
   };
 
   return { rules, seen, update };

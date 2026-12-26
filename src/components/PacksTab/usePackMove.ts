@@ -5,6 +5,7 @@ import { WaStickerBridge } from '../../native/waSticker';
 import { haptic } from '../../motion';
 import { GridLayout, Space } from '../../theme';
 import type { StickerItemInfo, StickerPackInfo } from '../../types';
+import { showError } from '../ui/appDialog';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { phoneTile } from './packGridMath';
 import { moveTargets, trayMetrics, trayPages } from './packMoveMath';
@@ -70,8 +71,9 @@ export function usePackMove(a: UsePackMoveArgs) {
     try {
       await WaStickerBridge.reorderStickers(a.pack.identifier, order);
       await a.onRefresh();
-    } catch {
-      // Outside Android: nothing to sort.
+    } catch (e) {
+      // The grid falls back to the old order.
+      showError('Reihenfolge nicht gespeichert', e);
     }
   };
 

@@ -60,7 +60,7 @@ interface PackListViewProps {
   state: PacksTabState;
   /** Adds or refreshes a pack in WhatsApp straight from its card. */
   onActivatePack: (packIdentifier: string) => void;
-  onDeletePack: (packIdentifier: string) => Promise<void> | void;
+  onDeletePack: (packIdentifier: string) => Promise<boolean> | boolean;
   onRefresh: () => Promise<void> | void;
   /** The tab is on screen (back clears a pack selection only then). */
   active: boolean;
