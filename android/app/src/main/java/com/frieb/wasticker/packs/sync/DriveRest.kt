@@ -7,16 +7,31 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
 
+/** The app's own folder in Drive as the sync needs it ([DriveRest]; a map in tests). */
+interface DriveFiles {
+  /** File name -> Drive file id of everything in the app folder. */
+  fun list(): Map<String, String>
+
+  fun download(fileId: String): ByteArray
+
+  /** Creates a file in the app folder; returns its id. */
+  fun create(name: String, bytes: ByteArray, mime: String): String
+
+  /** Replaces the content of an existing file. */
+  fun update(fileId: String, bytes: ByteArray, mime: String)
+
+  fun delete(fileId: String)
+}
+
 /**
  * Google-Drive-Sync: the few Drive REST calls the sync needs, all inside the hidden app folder
  * ("appDataFolder": only this app sees it, the person's other Drive files stay invisible to it).
  * Plain HttpURLConnection with the access token from [DriveAuth]; blocking, call off the UI thread.
  */
-class DriveRest(private val token: String) {
+class DriveRest(private val token: String) : DriveFiles {
   class AuthExpired : IOException("Google-Anmeldung abgelaufen.")
 
-  /** File name -> Drive file id of everything in the app folder. */
-  fun list(): Map<String, String> {
+  override fun list(): Map<String, String> {
     val out = HashMap<String, String>()
     var page: String? = null
     do {
@@ -33,10 +48,9 @@ class DriveRest(private val token: String) {
     return out
   }
 
-  fun download(fileId: String): ByteArray = call("GET", "$API/files/$fileId?alt=media")
+  override fun download(fileId: String): ByteArray = call("GET", "$API/files/$fileId?alt=media")
 
-  /** Creates a file in the app folder; returns its id. */
-  fun create(name: String, bytes: ByteArray, mime: String): String {
+  override fun create(name: String, bytes: ByteArray, mime: String): String {
     val boundary = "instantsticker${System.nanoTime()}"
     val meta = JSONObject().put("name", name).put("parents", org.json.JSONArray().put("appDataFolder")).toString()
     val body = ByteArrayOutputStream().apply {
@@ -50,12 +64,11 @@ class DriveRest(private val token: String) {
     return JSONObject(String(res, Charsets.UTF_8)).getString("id")
   }
 
-  /** Replaces the content of an existing file. */
-  fun update(fileId: String, bytes: ByteArray, mime: String) {
+  override fun update(fileId: String, bytes: ByteArray, mime: String) {
     call("PATCH", "$UPLOAD/files/$fileId?uploadType=media&fields=id", bytes, mime)
   }
 
-  fun delete(fileId: String) {
+  override fun delete(fileId: String) {
     try {
       call("DELETE", "$API/files/$fileId")
     } catch (e: HttpError) {

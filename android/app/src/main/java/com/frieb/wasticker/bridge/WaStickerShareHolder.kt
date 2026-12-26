@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import com.frieb.wasticker.StickerCaptureWatcherService
 import com.frieb.wasticker.StickerWidgets
+import com.frieb.wasticker.capture.CaptureFiles
 import com.frieb.wasticker.capture.CaptureRules
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.media.MediaInspector
@@ -110,7 +111,7 @@ object WaStickerShareHolder {
   }
 
   /**
-   * Copies [uris] into the app cache and puts them in the Sticker-Magnet inbox, oldest first,
+   * Copies [uris] to [CaptureFiles] and puts them in the Sticker-Magnet inbox, oldest first,
    * so the inbox (newest on top) keeps their order. Runs on the calling thread.
    * Returns the first failure (the other files are still queued), or null.
    */
@@ -122,7 +123,7 @@ object WaStickerShareHolder {
       try {
         val itemMime = resolver.getType(uri) ?: fallbackMime
         if (!NewStickerSources.isEditableMime(itemMime)) continue
-        val file = copyUriToSharedCache(appCtx, uri, itemMime)
+        val file = copyUriTo(CaptureFiles.dir(appCtx), appCtx, uri, itemMime)
         OverlayPrefs.addToInbox(appCtx, Uri.fromFile(file).toString(), itemMime)
       } catch (e: Exception) {
         if (firstFailure == null) firstFailure = e
@@ -201,6 +202,10 @@ object WaStickerShareHolder {
         }
       }
     }
+    return copyUriTo(shareDir, context, uri, mime)
+  }
+
+  private fun copyUriTo(dir: File, context: Context, uri: Uri, mime: String): File {
     val ext = when {
       mime.contains("gif") -> "gif"
       mime.contains("webp") -> "webp"
@@ -208,7 +213,7 @@ object WaStickerShareHolder {
       mime.contains("png") -> "png"
       else -> "jpg"
     }
-    val outFile = File(shareDir, "in_${System.nanoTime()}.$ext")
+    val outFile = File(dir, "in_${System.nanoTime()}.$ext")
     return context.contentResolver.openInputStream(uri)?.use { input ->
       SharedMediaFailure.copyAtomically(input, outFile)
     } ?: throw IllegalArgumentException("Geteilte Datei nicht lesbar.")

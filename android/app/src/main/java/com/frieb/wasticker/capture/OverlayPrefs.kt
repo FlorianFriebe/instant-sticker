@@ -1,6 +1,7 @@
 package com.frieb.wasticker.capture
 
 import android.content.Context
+import android.net.Uri
 import com.frieb.wasticker.StickerWidgets
 import com.frieb.wasticker.bridge.optString
 import org.json.JSONArray
@@ -151,6 +152,23 @@ object OverlayPrefs {
     }
     saveInbox(context, list)
     return list
+  }
+
+  /** "Weiter bearbeiten": puts a picture that just arrived under "Aufnahmen"; returns where it is kept. */
+  @Synchronized
+  fun keepInInbox(context: Context, uri: Uri, mimeType: String): String {
+    val kept = CaptureFiles.adopt(context, uri).toString()
+    // The Magnet lists its captures itself, with what it knows about them.
+    if (getInbox(context).none { it.uriString == kept }) addToInbox(context, kept, mimeType)
+    return kept
+  }
+
+  /** Its sticker is saved: off the list, while the file stays until [CaptureFiles.sweep]. */
+  @Synchronized
+  fun finishInInbox(context: Context, uriString: String) {
+    val list = getInbox(context)
+    val open = list.filterNot { it.uriString == uriString }
+    if (open.size < list.size) saveInbox(context, open)
   }
 
   @Synchronized

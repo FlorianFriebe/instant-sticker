@@ -56,6 +56,7 @@ export function parseEditorDraft(raw: string): EditorDraft {
   const style = object(settings?.style);
   if (draft?.version !== 1 || typeof draft.id !== 'string' || typeof draft.galleryUri !== 'string' ||
     (draft.packId !== null && typeof draft.packId !== 'string') ||
+    (draft.replaceFileName !== undefined && typeof draft.replaceFileName !== 'string') ||
     !isMedia(draft.original) || !isMedia(picture?.source) || !isMedia(picture?.base) ||
     !object(picture?.orientation) || !object(settings?.cutout) || !style ||
     !object(style.crop) || !object(style.look) || !Array.isArray(style.texts) || !Array.isArray(style.strokes)) {

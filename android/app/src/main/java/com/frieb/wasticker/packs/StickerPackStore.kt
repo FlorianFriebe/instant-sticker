@@ -279,6 +279,7 @@ object StickerPackStore {
       packs.remove(pack)
       val dir = packDir(context, packId)
       val staged = PackTrash.stagePack(context, pack, dir)
+      DeletedPacks.add(context, packId)
       PackTrash.commitDeletion(staged) { savePacks(context, packs) }
       dir.deleteRecursively()
       notifyProviderChanged(context, packId)

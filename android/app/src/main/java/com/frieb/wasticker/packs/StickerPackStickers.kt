@@ -65,11 +65,9 @@ fun StickerPackStore.addEncodedSticker(
   }
 
   if (targetPack == null) {
-    val nextNum = packs.count { it.animated == animated } + 1
-    val id = if (animated) "schnell_gifs_$nextNum" else "schnell_sticker_$nextNum"
-    val baseName = if (animated) "Schnell-GIFs" else "Schnell-Sticker"
-    val displayName = if (nextNum == 1) baseName else "$baseName #$nextNum"
-    targetPack = createFreshSeededPack(context, id, displayName, animated)
+    val id = QuickPacks.id(animated, System.currentTimeMillis()) { File(rootDir(context), it).exists() }
+    val name = QuickPacks.name(animated, packs.map { it.name }.toSet() + PackTrash.packNames(context))
+    targetPack = createFreshSeededPack(context, id, name, animated)
     packs.add(targetPack)
   }
 

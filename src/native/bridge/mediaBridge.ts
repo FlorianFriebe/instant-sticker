@@ -212,6 +212,11 @@ export const mediaBridge = {
     await NativeWaSticker.removeCapturedItem(uri);
   },
 
+  /** Puts a shared picture under "Aufnahmen" and answers with it at the place it is kept. */
+  async keepCapturedItem(media: LoadedMedia): Promise<LoadedMedia> {
+    return { ...media, uri: await requireNative().keepCapturedItem(media.uri, media.mimeType) };
+  },
+
   async clearCapturedInbox(): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.clearCapturedInbox();

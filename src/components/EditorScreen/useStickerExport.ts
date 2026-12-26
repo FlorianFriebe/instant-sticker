@@ -88,6 +88,8 @@ interface UseStickerExportArgs {
   replaceFileName?: string | null;
   /** "Ton" (#344): the built sound for the sticker, or null for none. */
   soundForSave?: () => Promise<string | null>;
+  /** The sticker as it was when saving began is in its pack. */
+  onStored?: () => void;
 }
 
 /** State of the 512×512 preview sheet: rendering, target pack, emoji, saving. */
@@ -103,6 +105,7 @@ export function useStickerExport({
   project,
   replaceFileName,
   soundForSave,
+  onStored,
 }: UseStickerExportArgs) {
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewFrames, setPreviewFrames] = useState<string[]>([]);
@@ -129,7 +132,10 @@ export function useStickerExport({
   /** Where the running or last save goes: pack, sticker count before it, and whether it takes a sticker's place. */
   const [savingInto, setSavingInto] = useState<SavingInto | null>(null);
   // "Bearbeiten": the sticker goes back into its own place, even in a full pack.
-  const ownPackId = replaceFileName ? (preferredPackId ?? null) : null;
+  // The same goes for a sticker saved a moment ago: "Zurück" and saving again must not make a second one.
+  const [savedAs, setSavedAs] = useState<{ packId: string; fileName: string } | null>(null);
+  const ownFileName = savedAs?.fileName ?? replaceFileName ?? null;
+  const ownPackId = savedAs?.packId ?? (replaceFileName ? (preferredPackId ?? null) : null);
   const target = saveTarget(packs, {
     animated: isAnimated,
     pickedId: tappedFullId ?? pickedPackId,
@@ -200,6 +206,8 @@ export function useStickerExport({
       const left = Motion.minProgressMs - (Date.now() - startedAt);
       if (left > 0) await new Promise((r) => setTimeout(r, left));
       setSaveResult(res);
+      setSavedAs({ packId: res.packIdentifier, fileName: res.stickerFileName });
+      onStored?.();
       haptic('success');
       setPickedPackId(res.packIdentifier);
       setTappedFullId(null);
@@ -236,7 +244,7 @@ export function useStickerExport({
     const { pack } = target;
     if (pack) {
       // A re-edited pack sticker takes its own place again.
-      const replaces = pack.identifier === ownPackId ? (replaceFileName ?? undefined) : undefined;
+      const replaces = pack.identifier === ownPackId ? (ownFileName ?? undefined) : undefined;
       await save({ pack, replaceFileName: replaces });
       return;
     }
@@ -334,6 +342,8 @@ export function useStickerExport({
     closeWhatsAppMissing: () => setWhatsAppMissing(false),
     target,
     ownPackId,
+    /** The sticker the next save takes the place of, or null. */
+    replacesFileName: selectedPackId !== null && selectedPackId === ownPackId ? ownFileName : null,
     suggestedPackId: targetPack(packs, { animated: isAnimated, preferredId: preferredPackId })?.identifier ?? null,
     savingInto,
     replaceAndSave,

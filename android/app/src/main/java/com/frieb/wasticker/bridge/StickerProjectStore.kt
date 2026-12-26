@@ -9,6 +9,7 @@ import android.content.Context
 import android.net.Uri
 import com.frieb.wasticker.media.VideoClip
 import com.frieb.wasticker.packs.PackBackup
+import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
 import org.json.JSONArray
 import org.json.JSONObject
@@ -252,9 +253,10 @@ internal object StickerProjectStore {
     return true
   }
 
-  /** Removes the projects of deleted stickers and packs. */
+  /** Removes the projects of deleted stickers and packs; one in the trash keeps its project until it is gone for good. */
   @Synchronized
   fun prune(context: Context) {
+    val inTrash = PackTrash.stickerFiles(context).map { it.name }.toSet()
     root(context).listFiles()?.forEach { packFolder ->
       packFolder.listFiles()?.forEach { project ->
         val sticker = if (project.name.startsWith(".") && project.name.endsWith(".previous")) {
@@ -262,7 +264,7 @@ internal object StickerProjectStore {
         } else {
           project.name
         }
-        if (!sticker.startsWith(".") && !stickerExists(context, packFolder.name, sticker)) {
+        if (!sticker.startsWith(".") && sticker !in inTrash && !stickerExists(context, packFolder.name, sticker)) {
           project.deleteRecursively()
         }
       }

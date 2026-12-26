@@ -8,6 +8,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -70,5 +71,15 @@ class EditorDraftStoreTest {
     EditorDraftStore.save(context, draft("successor", uri))
     EditorDraftStore.discard(context, "retired")
     assertEquals("successor", JSONObject(checkNotNull(EditorDraftStore.load(context))).getString("id"))
+  }
+
+  @Test
+  fun recoveredMediaStaysWhileTheSameEditorGoesOnUnderANewId() {
+    EditorDraftStore.save(context, draft("first", Uri.fromFile(source()).toString()))
+    val shown = JSONObject(checkNotNull(EditorDraftStore.load(context))).getJSONObject("original").getString("uri")
+    EditorDraftStore.retire(context, "first")
+    EditorDraftStore.save(context, draft("first-1", shown))
+    assertTrue(File(checkNotNull(Uri.parse(shown).path)).isFile)
+    assertEquals("first-1", JSONObject(checkNotNull(EditorDraftStore.load(context))).getString("id"))
   }
 }

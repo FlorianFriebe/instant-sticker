@@ -31,7 +31,7 @@ android/app/src/main/java/com/frieb/wasticker/
   render/                    Sticker bauen: WebpStickerEngine, StickerFrameRenderer, WebpAnimMuxer, Text, Look, Kontur
   media/                     Quellen lesen und erkennen: Frames, Galerie, Zuschnitt-/Schleifen-Erkennung, Freistellen
   packs/                     Pack-Speicher (StickerPackStore, Index-JSON), Sichern, Teilen, Empfangen, Telegram
-  packs/sync/                Google-Drive-Sync (versteckter App-Ordner im Drive des Nutzers): SyncPlan entscheidet je Pack
+  packs/sync/                Google-Drive-Sync (versteckter App-Ordner im Drive des Nutzers): SyncPlan entscheidet je Pack; in Drive gelöscht wird nur, was `DeletedPacks` kennt
   capture/                   „Sticker-Magnet“-Regeln, Express-Magnet, gespeicherte Einstellungen
   motion/                    Native Zeichnungen in Bewegung: Punktmatrix beim Erstellen (DotWave = Mathe, DotWaveView)
   system/                    Absturz- und Hänger-Protokoll, Cache-Aufräumen, Haptik, Hinweise

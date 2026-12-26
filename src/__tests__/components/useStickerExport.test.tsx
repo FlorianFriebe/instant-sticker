@@ -86,4 +86,18 @@ describe('useStickerExport pack choice', () => {
     await act(async () => result.current.addPack('Neu'));
     expect(result.current.selectedPackId).toBe('id-Neu');
   });
+
+  it('replaces the sticker saved a moment ago instead of making a second one', async () => {
+    const saved = { packIdentifier: 'id-GIFs 2', stickerFileName: 'one.webp', packName: 'GIFs 2' };
+    const save = jest.spyOn(WaStickerBridge, 'createAndAddSticker').mockResolvedValue(saved as never);
+    const onStored = jest.fn();
+    const { result } = await renderHook(() => useStickerExport(args([NEXT], { onStored })));
+    await act(async () => result.current.saveSticker());
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ replaceFileName: undefined }));
+    expect(onStored).toHaveBeenCalledTimes(1);
+    save.mockResolvedValue({ ...saved, stickerFileName: 'two.webp' } as never);
+    await act(async () => result.current.saveSticker());
+    expect(save).toHaveBeenLastCalledWith(expect.objectContaining({ replaceFileName: 'one.webp' }));
+    expect(result.current.replacesFileName).toBe('two.webp');
+  });
 });

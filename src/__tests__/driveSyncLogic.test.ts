@@ -1,6 +1,6 @@
 /** Google-Drive-Sync: pack signature, reload decision and the texts under the switch. */
 import { describe, expect, it } from '@jest/globals';
-import { changedHere, lastSyncLabel, packsSignature, syncError, syncSubtitle } from '../app/driveSyncLogic';
+import { changedHere, lastSyncLabel, packsSignature, skippedText, syncError, syncSubtitle } from '../app/driveSyncLogic';
 
 describe('driveSyncLogic', () => {
   it('changes the signature when a pack changes', () => {
@@ -14,10 +14,10 @@ describe('driveSyncLogic', () => {
 
   it('reloads only when packs changed here', () => {
     expect(changedHere(null)).toBe(false);
-    expect(changedHere({ uploaded: 3, downloaded: 0, deleted: 0, copies: 0, merged: 0 })).toBe(false);
-    expect(changedHere({ uploaded: 0, downloaded: 1, deleted: 0, copies: 0, merged: 0 })).toBe(true);
-    expect(changedHere({ uploaded: 0, downloaded: 0, deleted: 0, copies: 1, merged: 0 })).toBe(true);
-    expect(changedHere({ uploaded: 1, downloaded: 0, deleted: 0, copies: 0, merged: 1 })).toBe(true);
+    expect(changedHere({ uploaded: 3, downloaded: 0, deleted: 0, copies: 0, merged: 0, failed: 0 })).toBe(false);
+    expect(changedHere({ uploaded: 0, downloaded: 1, deleted: 0, copies: 0, merged: 0, failed: 0 })).toBe(true);
+    expect(changedHere({ uploaded: 0, downloaded: 0, deleted: 0, copies: 1, merged: 0, failed: 0 })).toBe(true);
+    expect(changedHere({ uploaded: 1, downloaded: 0, deleted: 0, copies: 0, merged: 1, failed: 0 })).toBe(true);
   });
 
   it('labels the last sync', () => {
@@ -41,4 +41,12 @@ describe('driveSyncLogic', () => {
     expect(syncError('WAIT_WIFI')).toBe('Wartet auf WLAN.');
     expect(syncError(undefined)).toBe('Abgleich gerade nicht möglich.');
   });
+});
+
+it('names packs the sync had to skip', () => {
+  const run = { uploaded: 1, downloaded: 0, deleted: 0, copies: 0, merged: 0, failed: 0 };
+  expect(skippedText(null)).toBeNull();
+  expect(skippedText({ ...run, failed: 0 })).toBeNull();
+  expect(skippedText({ ...run, failed: 1 })).toBe('1 Pack nicht abgeglichen.');
+  expect(skippedText({ ...run, failed: 3 })).toBe('3 Packs nicht abgeglichen.');
 });

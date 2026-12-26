@@ -2,10 +2,17 @@ package com.frieb.wasticker.packs.sync
 
 import android.content.Context
 import com.frieb.wasticker.bridge.StickerProjectStore
+import com.frieb.wasticker.packs.DeletedPacks
 import com.frieb.wasticker.packs.PackArchive
+import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
+import com.frieb.wasticker.system.CrashLog
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.net.SocketException
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
+import javax.net.ssl.SSLException
 
 /**
  * Google-Drive-Sync: one sync run. Reads the Drive index and this device's last state, lets
@@ -23,6 +30,8 @@ object PackSync {
     val copies: Int,
     val merged: Int,
     val projects: Int = 0,
+    /** Packs skipped because something was wrong with them; the next run tries them again. */
+    val failed: Int = 0,
   )
 
   private fun baseFile(context: Context) = File(context.filesDir, "drive_sync.json")
@@ -38,7 +47,7 @@ object PackSync {
   private fun zipName(id: String) = "pack-$id.zip"
 
   @Synchronized
-  fun run(context: Context, drive: DriveRest, account: String?): Summary {
+  fun run(context: Context, drive: DriveFiles, account: String?): Summary {
     val files = drive.list()
     val indexId = files[INDEX]
     val remote = SyncIndex.parseDrive(indexId?.let { String(drive.download(it), Charsets.UTF_8) })
@@ -53,6 +62,9 @@ object PackSync {
       oldBase.packs
     }
     val packs = SyncedPacks.syncable(context).associateBy { it.identifier }
+    // A pack still listed but without stickers was emptied by hand; one that is just missing was not deleted.
+    val emptied = StickerPackStore.loadPacks(context).map { it.identifier }.toSet() - packs.keys
+    val deletedHere = DeletedPacks.ids(context) + PackTrash.packIds(context) + emptied
     val local = packs.mapValues { SyncedPacks.fingerprint(context, it.value) }
 
     val newRemote = LinkedHashMap(remote.packs)
@@ -62,6 +74,7 @@ object PackSync {
     var del = 0
     var copies = 0
     var merged = 0
+    var failed = 0
 
     fun upload(id: String) {
       // Read again: a merge may just have changed the pack.
@@ -85,7 +98,7 @@ object PackSync {
       return PackArchive.read(ByteArrayInputStream(drive.download(fileId)))
     }
 
-    for (action in SyncPlan.plan(local, remote.remote(), base)) {
+    fun apply(action: SyncPlan.Action) {
       val id = action.id
       when (action) {
         is SyncPlan.Action.Upload -> upload(id)
@@ -128,9 +141,20 @@ object PackSync {
       }
     }
 
+    for (action in SyncPlan.plan(local, remote.remote(), base, deletedHere)) {
+      try {
+        apply(action)
+      } catch (e: Exception) {
+        if (stopsEverything(e)) throw e
+        // Its remembered state stays as it was, so the next run decides the same again.
+        failed++
+        CrashLog.record(context, "sync", "Pack übersprungen (${action.id})", e.stackTraceToString(), markUnseen = false)
+      }
+    }
+
     // Projects follow the packs; a failure here never undoes the pack sync above.
     val projects = try {
-      syncProjects(context, drive, files)
+      syncProjects(context, drive, files, complete = failed == 0)
     } catch (e: DriveRest.AuthExpired) {
       throw e
     } catch (_: Exception) {
@@ -156,15 +180,23 @@ object PackSync {
       staged.delete()
       throw java.io.IOException("Sync-Stand nicht gespeichert.")
     }
-    return Summary(up, down, del, copies, merged, projects)
+    DeletedPacks.retain(context, newBase.keys)
+    return Summary(up, down, del, copies, merged, projects, failed)
   }
+
+  /** No connection or no permission: every other pack would fail the same way. */
+  private fun stopsEverything(e: Exception): Boolean = e is DriveRest.AuthExpired ||
+    e is SocketException ||
+    e is SocketTimeoutException ||
+    e is UnknownHostException ||
+    e is SSLException
 
   /**
    * "Wieder bearbeiten" projects ([ProjectSync]): uploads the ones only this device has,
    * downloads the ones of stickers that came from another device, and removes Drive projects
    * whose sticker no longer exists anywhere. Returns how many projects were downloaded.
    */
-  private fun syncProjects(context: Context, drive: DriveRest, files: Map<String, String>): Int {
+  private fun syncProjects(context: Context, drive: DriveFiles, files: Map<String, String>, complete: Boolean): Int {
     val remote = files.mapNotNull { (name, id) -> ProjectSync.keyOf(name)?.let { it to id } }.toMap()
     // Key -> (pack, sticker file) of every local sticker, read after the packs were synced.
     val stickers = HashMap<String, Pair<String, String>>()
@@ -176,7 +208,7 @@ object PackSync {
       }
     }
     val local = stickers.mapValues { (_, at) -> StickerProjectStore.exists(context, at.first, at.second) }
-    val plan = ProjectSync.plan(local, remote.keys, complete = true)
+    val plan = ProjectSync.plan(local, remote.keys, complete)
     for (key in plan.upload) {
       val (packId, fileName) = stickers.getValue(key)
       val parts = ArrayList<Pair<String, File>>()
@@ -204,7 +236,11 @@ object PackSync {
       }
     }
     staging.deleteRecursively()
-    plan.delete.forEach { drive.delete(remote.getValue(it)) }
+    if (plan.delete.isNotEmpty()) {
+      // A sticker in the trash may come back, then "Bearbeiten" should, too.
+      val inTrash = PackTrash.stickerFiles(context).map { ProjectSync.key(it.readBytes()) }.toSet()
+      (plan.delete - inTrash).forEach { drive.delete(remote.getValue(it)) }
+    }
     return downloaded
   }
 }

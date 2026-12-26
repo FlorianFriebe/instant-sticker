@@ -698,6 +698,11 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
   }
 
   @ReactMethod
+  fun keepCapturedItem(uriString: String, mimeType: String, promise: Promise) = async(promise, "INBOX_ERR") {
+    OverlayPrefs.keepInInbox(reactContext, Uri.parse(uriString), mimeType)
+  }
+
+  @ReactMethod
   fun clearCapturedInbox(promise: Promise) {
     async(promise, "INBOX_ERR") {
       OverlayPrefs.clearInbox(reactContext)

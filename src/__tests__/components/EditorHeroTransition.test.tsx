@@ -113,6 +113,8 @@ function editorProps(overrides: Partial<ReactType.ComponentProps<typeof EditorSc
     media: SAMPLE_MEDIA,
     editorId: 'ed-1',
     restoredDraft: null,
+    // Something to lose, so leaving asks first.
+    recovered: true,
     packs: [],
     onBack: jest.fn(),
     onSaved: jest.fn(),
@@ -239,6 +241,19 @@ describe('Gallery → Editor hero transition (#409)', () => {
 
     await fireEvent.press(screen.getByLabelText('Bearbeitung verlassen'));
     await fireEvent.press(await screen.findByRole('button', { name: 'Verlassen' }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves without a question when nothing would be lost', async () => {
+    const onBack = jest.fn();
+    await render(
+      <GestureHandlerRootView>
+        <ThemeProvider>
+          <EditorScreen {...editorProps({ recovered: false, onBack })} />
+        </ThemeProvider>
+      </GestureHandlerRootView>
+    );
+    await fireEvent.press(screen.getByLabelText('Bearbeitung verlassen'));
     expect(onBack).toHaveBeenCalledTimes(1);
   });
 
