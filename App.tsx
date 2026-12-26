@@ -15,6 +15,7 @@ import { Onboarding } from './src/components/Onboarding';
 import { PackReceive } from './src/components/PackReceive';
 import { useIncomingPack } from './src/components/PackReceive/useIncomingPack';
 import { PacksTab } from './src/components/PacksTab';
+import { undoOverlay } from './src/components/PacksTab/UndoBar';
 import { newStickerSources } from './src/components/CreateTab/NewStickerSheet';
 import { SettingsModal } from './src/components/Settings';
 import { useWidgetTabRequests } from './src/components/useWidgetTabRequests';
@@ -59,11 +60,20 @@ function AppContent() {
   const tabs = useMainTabs(refreshPacks);
   const { activeTab, requests, selectTab } = tabs;
   const navSelection = activeTab === 'create' ? gallerySelection : null;
-  const navActionBar = activeTab === 'packs' ? packActionBar : null;
   const bottomHidden = activeTab === 'packs' && hideBottomNav;
   const driveSync = useDriveSync(packs.packs, refreshPacks);
   const capture = useStickerCatch();
-  const { refreshInboxAndSettings } = capture;
+  const { refreshInboxAndSettings, inboxClear } = capture;
+  // "Leeren" of the captures offers "Rückgängig" in the bottom bar, like deleted stickers do.
+  const clearedBar = inboxClear.pending
+    ? undoOverlay(`undo-inbox-${inboxClear.pending.startedAt}`, {
+        message: 'Aufnahmen geleert',
+        onUndo: inboxClear.undo,
+        onDismiss: () => void inboxClear.commit(),
+      })
+    : null;
+  const createBar = navSelection === null ? clearedBar : null;
+  const navActionBar = activeTab === 'packs' ? packActionBar : createBar;
   const editor = useEditorLauncher(refreshInboxAndSettings);
   const { editorMedia } = editor;
   const { arrival, shellRef, ...toPack } = usePackArrival({

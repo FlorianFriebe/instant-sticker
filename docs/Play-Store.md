@@ -91,7 +91,8 @@ Hinweis: Das ML-Kit-Modell zum Freistellen kommt über die Google-Play-Dienste; 
 **Vordergrund-Dienst `specialUse` (Sticker-Magnet)** – Play Console → App-Inhalte → Vordergrunddienste:
 
 > Der Dienst läuft nur, wenn der Nutzer „Sticker-Magnet“ selbst einschaltet (Schnellstart-Kachel, Schalter
-> in der App oder Widget) und zeigt dabei eine dauerhafte Mitteilung mit „Beenden“. Er beobachtet die
+> in der App oder Widget). Nach einem Neustart des Handys oder einem App-Update läuft er weiter, wenn er vorher
+> an war; „Beenden“ schaltet ihn dauerhaft aus. Er zeigt dabei eine dauerhafte Mitteilung mit „Beenden“. Er beobachtet die
 > Mediathek auf neue Screenshots und Bildschirmaufnahmen des Nutzers, damit diese sofort als Sticker
 > bearbeitet werden können. Ohne laufenden Dienst würde Android die Beobachtung im Hintergrund beenden.
 > Es werden keine Daten übertragen.

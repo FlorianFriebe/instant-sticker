@@ -2,7 +2,7 @@
  * "Mülleimer": full page with every deleted pack and sticker of the last 30 days. Each row puts
  * the item back ("Zurückholen") or deletes it for good; "Leeren" empties the whole trash.
  */
-import React from 'react';
+import React, { useState } from 'react';
 import { Image, Platform, ScrollView, StatusBar, StyleSheet, View } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
@@ -11,7 +11,8 @@ import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { TrashItem } from '../../types';
 import { Button, contentColumn, GlassButton } from '../ui';
-import { trashItemLabel } from './trashLabels';
+import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { trashDeleteText, trashItemLabel } from './trashLabels';
 import { PageModal } from '../ui/PageModal';
 
 const STATUS_BAR_INSET = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
@@ -28,6 +29,20 @@ interface TrashPageProps {
 
 export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, onRestore, onDelete, onEmpty }) => {
   const { colors } = useTheme();
+  /** What the question is about; stays filled while the dialog closes, so its text does not jump. */
+  const [ask, setAsk] = useState<{ all: boolean; items: TrashItem[] } | null>(null);
+  const [asking, setAsking] = useState(false);
+  const text = trashDeleteText(ask?.items ?? []);
+  const question = (next: { all: boolean; items: TrashItem[] }) => {
+    setAsk(next);
+    setAsking(true);
+  };
+  const confirm = () => {
+    setAsking(false);
+    const [first] = ask?.items ?? [];
+    if (ask?.all) onEmpty();
+    else if (first) onDelete(first.id);
+  };
   return (
     <PageModal visible={visible} onRequestClose={onClose}>
       <SafeAreaProvider>
@@ -40,7 +55,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, o
               size={44}
             />
             <Text style={[styles.title, { color: colors.textPrimary }]}>Mülleimer</Text>
-            {items.length > 0 && <Button label="Leeren" variant="text" height={40} onPress={onEmpty} />}
+            {items.length > 0 && <Button label="Leeren" variant="text" height={40} onPress={() => question({ all: true, items })} />}
           </View>
           <ScrollView contentContainerStyle={styles.content}>
             <Text style={[styles.hint, { color: colors.textSecondary }]}>
@@ -72,7 +87,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, o
                   />
                   <GlassButton
                     icon={<Trash size={18} color={colors.textSecondary} weight="bold" />}
-                    onPress={() => onDelete(item.id)}
+                    onPress={() => question({ all: false, items: [item] })}
                     accessibilityLabel="Endgültig löschen"
                     size={44}
                   />
@@ -80,6 +95,16 @@ export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, o
               );
             })}
           </ScrollView>
+          <ConfirmDialog
+            visible={asking}
+            danger
+            icon={<Trash size={30} color={colors.danger} weight="bold" />}
+            title={text.title}
+            message={text.message}
+            confirmLabel={text.confirm}
+            onConfirm={confirm}
+            onCancel={() => setAsking(false)}
+          />
         </SafeAreaView>
       </SafeAreaProvider>
     </PageModal>
