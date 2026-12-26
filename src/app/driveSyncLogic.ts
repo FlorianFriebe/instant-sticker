@@ -24,6 +24,12 @@ export function lastSyncLabel(lastSync: number, now: number): string {
   return `am ${d.getDate()}.${d.getMonth() + 1}.`;
 }
 
+/** "1 Pack nicht abgeglichen": the others went through; null when all did. */
+export function skippedText(s: DriveSyncSummary | null): string | null {
+  if (!s || s.failed === 0) return null;
+  return s.failed === 1 ? '1 Pack nicht abgeglichen.' : `${s.failed} Packs nicht abgeglichen.`;
+}
+
 /** Text for a failed sync run, by the native error code. */
 export function syncError(code: string | undefined): string {
   if (code === 'NEEDS_CONSENT') return NEEDS_CONSENT_TEXT;

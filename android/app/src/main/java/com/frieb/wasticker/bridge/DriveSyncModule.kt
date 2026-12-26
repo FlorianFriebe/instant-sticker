@@ -147,6 +147,7 @@ class DriveSyncModule(private val reactContext: ReactApplicationContext) :
             putInt("deleted", summary.deleted)
             putInt("copies", summary.copies)
             putInt("merged", summary.merged)
+            putInt("failed", summary.failed)
           },
         )
       } catch (e: NeedsConsent) {

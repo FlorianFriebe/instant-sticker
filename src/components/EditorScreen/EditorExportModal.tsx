@@ -9,6 +9,8 @@ interface EditorExportModalProps {
   ex: StickerExport;
   packs: StickerPackInfo[];
   exportAnimated: boolean;
+  /** Saving leaves the old sticker where it is. */
+  addsVersion: boolean;
   onOpenWhatsApp: () => void;
   onActivatePack: (packId: string) => Promise<boolean>;
   onHome: () => void;
@@ -23,6 +25,7 @@ export function EditorExportModal({
   ex,
   packs,
   exportAnimated,
+  addsVersion,
   onOpenWhatsApp,
   onActivatePack,
   onHome,
@@ -38,6 +41,7 @@ export function EditorExportModal({
       previewFrameDurationsMs={ex.previewFrameDurationsMs}
       loadingPreview={ex.loadingPreview}
       isAnimated={exportAnimated}
+      addsVersion={addsVersion}
       packs={packs}
       target={ex.target}
       suggestedPackId={ex.suggestedPackId}

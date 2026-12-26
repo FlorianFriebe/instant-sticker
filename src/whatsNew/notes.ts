@@ -1494,4 +1494,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-26',
     items: ['Das Plus oben ist kräftiger, und der eingeschaltete Magnet ist jetzt weiß.'],
   },
+  {
+    id: 207,
+    date: '2026-12-26',
+    items: [
+      'Kommt beim Bearbeiten ein neues Bild an, fragt die App, bevor sie es öffnet.',
+      'Nach dem Speichern weiter bearbeiten: kein doppelter Sticker mehr.',
+      'Fertige Aufnahmen verschwinden von selbst, offene bleiben liegen.',
+    ],
+  },
 ];

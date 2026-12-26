@@ -32,6 +32,8 @@ export interface SaveFlowProps {
   previewFrameDurationsMs?: number[];
   loadingPreview: boolean;
   isAnimated: boolean;
+  /** An older sticker is edited as a picture: the old one stays beside the new version. */
+  addsVersion: boolean;
   /** "Einmal" holds the last frame in the preview loop. */
   playback: Playback;
   packs: StickerPackInfo[];
@@ -190,6 +192,9 @@ export function SaveFlow({ onBack, ...p }: SaveFlowProps & { onBack: () => void 
               text={`„${fullPack.name}“ ist voll, weiter in „${target.name}“`}
               action={{ label: 'Ersetzen', onPress: () => p.onReplacing(true) }}
             />
+          )}
+          {step === 'choose' && !fullPack && p.addsVersion && (
+            <FlowNotice cardTop={layout.tall.top} text="Der alte Sticker bleibt, dieser kommt dazu." />
           )}
           {saved && p.canDeleteOriginal && (
             <OriginalPill top={layout.low.pillTop} deleted={p.originalDeleted} onDelete={p.onDeleteOriginal} />

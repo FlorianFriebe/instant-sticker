@@ -1,5 +1,5 @@
 /** Sticker editor screen: canvas, tool sheet with the tabs and the "Weiter" export flow. */
-import { memo, useState } from 'react';
+import { memo, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -19,7 +19,10 @@ import { MyStylePanel } from './myStyle/MyStylePanel';
 import { TextEditBar } from './text/TextEditBar';
 import { nextLayerTab } from './text/layerCycle';
 import { ToolSheet } from './ToolSheet';
+import { existsOnlyHere } from './unsavedLogic';
 import { useEditorBack } from './useEditorBack';
+import { useUnsavedWork } from './useUnsavedWork';
+import type { EditorWork } from '../../app/useEditorLauncher';
 import { useAutoLoop } from './trim/useAutoLoop';
 import { useFinishCutout } from './cutout/useFinishCutout';
 import { useEditorSettings } from './useEditorSettings';
@@ -48,6 +51,12 @@ interface EditorScreenProps {
   savedSoundUri?: string | null;
   /** "Bearbeiten" of a pack sticker: saving into `preferredPackId` replaces this file. */
   replaceFileName?: string | null;
+  /** Work brought back after the app was closed. */
+  recovered?: boolean;
+  /** An older sticker opened as a picture: saving adds a version, the old one stays. */
+  addsVersion?: boolean;
+  /** What a new picture arriving from outside would destroy, and the recovery copy to drop with it. */
+  onWork?: (work: EditorWork) => void;
   packs: StickerPackInfo[];
   /** Tapped gallery tile bounds in window dp for the hero enter/exit transition. */
   origin?: WindowRect | null;
@@ -77,6 +86,9 @@ export const EditorScreen = memo(function EditorScreen({
   soundEdit,
   savedSoundUri,
   replaceFileName,
+  recovered = false,
+  addsVersion = false,
+  onWork,
   packs,
   origin = null,
   onBack,
@@ -121,10 +133,17 @@ export const EditorScreen = memo(function EditorScreen({
     followsPicture: media.kind === 'video',
     playing: isAnimated ? s.parkedMs === null && s.scrubMs === null : s.mode === 'sound',
   });
+  const work = useUnsavedWork({
+    editorId,
+    settings: s.draft,
+    sound: sound.draft,
+    ready: s.autoCropDone,
+    startsUnsaved: recovered || (existsOnlyHere(original) && !replaceFileName),
+  });
   // The whole editor state: checkpoint against crashes, and kept with the saved sticker ("Bearbeiten").
   const project: EditorDraft = {
     version: 1,
-    id: editorId,
+    id: work.draftId,
     original,
     galleryUri: restoredDraft?.galleryUri ?? original.uri,
     packId: null,
@@ -134,7 +153,7 @@ export const EditorScreen = memo(function EditorScreen({
   const ex = useStickerExport({
     media,
     originalUri: project.galleryUri,
-    editorId,
+    editorId: work.draftId,
     packs,
     isAnimated: exportAnimated,
     styleConfig: s.styleConfig,
@@ -143,10 +162,18 @@ export const EditorScreen = memo(function EditorScreen({
     project,
     replaceFileName,
     soundForSave: sound.forSave,
+    onStored: work.markSaved,
   });
   const finish = useFinishCutout(s.cutout, ex.openPreview);
   useSavedReport(ex.previewOpen && !ex.saving ? ex.saveResult : null, onSaved);
-  useEditorCheckpoint({ ...project, packId: ex.selectedPackId }, s.autoCropDone && !ex.saveResult);
+  useEditorCheckpoint(
+    { ...project, packId: ex.selectedPackId, replaceFileName: ex.replacesFileName ?? undefined },
+    s.autoCropDone && !work.stored
+  );
+  // "Wohin damit?" and a running save are work too, even with nothing changed by hand.
+  const busy = work.unsaved || ex.saving || (ex.previewOpen && !ex.saveResult);
+  const { draftId } = work;
+  useEffect(() => onWork?.({ editorId, draftId, unsaved: busy }), [onWork, editorId, draftId, busy]);
 
   const sheet = useToolSheet();
   const toolDirection = useTabDirection(MODE_ORDER, s.mode);
@@ -156,7 +183,7 @@ export const EditorScreen = memo(function EditorScreen({
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
   const art = s.art;
   const hero = useEditorHeroTransition({ origin, onBack });
-  const back = useEditorBack(editingItem != null, texts.finishEditing, hero.leave);
+  const back = useEditorBack(editingItem != null, texts.finishEditing, hero.leave, work.unsaved);
   useBackLayer(hero.leaving, NOOP, BackLevels.editor);
   const insets = useSafeAreaInsets();
   const wide = useWideEditor({ typing: editingItem != null });
@@ -314,6 +341,7 @@ export const EditorScreen = memo(function EditorScreen({
         ex={ex}
         packs={packs}
         exportAnimated={exportAnimated}
+        addsVersion={addsVersion && ex.ownPackId === null}
         onOpenWhatsApp={onOpenWhatsApp}
         onActivatePack={onActivatePack}
         onHome={onHome}

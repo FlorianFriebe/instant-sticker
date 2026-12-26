@@ -1,6 +1,7 @@
 package com.frieb.wasticker.packs
 
 import android.content.Context
+import com.frieb.wasticker.bridge.StickerProjectStore
 import com.frieb.wasticker.packs.StickerPackStore.PackRecord
 import com.frieb.wasticker.packs.StickerPackStore.StickerEntry
 import java.io.File
@@ -120,6 +121,37 @@ object PackTrash {
     }.sortedByDescending { it.deletedAt }
   }
 
+  private fun entries(context: Context): List<TrashEntry> = root(context).listFiles().orEmpty().mapNotNull { folder ->
+    runCatching { TrashEntry.parse(File(folder, META).readText()) }.getOrNull()
+  }
+
+  /** Whole packs waiting here: those the person deleted. */
+  internal fun packIds(context: Context): Set<String> =
+    entries(context).filter { it.kind == TrashEntry.Kind.PACK }.map { it.packId }.toSet()
+
+  internal fun packNames(context: Context): Set<String> =
+    entries(context).filter { it.kind == TrashEntry.Kind.PACK }.map { it.packName }.toSet()
+
+  /** Every sticker file waiting here. Reads folders only, so it needs no lock. */
+  internal fun stickerFiles(context: Context): List<File> =
+    root(context).listFiles().orEmpty().flatMap { folder ->
+      folder.listFiles().orEmpty().filter { it.isFile && it.extension == "webp" }
+    }
+
+  /** "Bearbeiten" comes back with a sticker that got a new place ([to]) when it was restored. */
+  private fun bringProject(context: Context, from: Pair<String, String>, to: Pair<String, String>) {
+    if (from == to) return
+    // Without its project the sticker still opens as a picture; that must not stop the restore.
+    runCatching { StickerProjectStore.copyForSticker(context, from.first, from.second, to.first, to.second) }
+  }
+
+  /** The stickers of [names] (in order) were imported as the new pack [packId]. */
+  private fun bringProjects(context: Context, fromPack: String, names: List<String>, packId: String): String {
+    val now = StickerPackStore.getPackById(context, packId)?.stickers.orEmpty().filter { !it.isPlaceholder }
+    names.zip(now).forEach { (old, entry) -> bringProject(context, fromPack to old, packId to entry.fileName) }
+    return packId
+  }
+
   /** Picture for the list: the pack's tray icon or the sticker itself. */
   fun preview(context: Context, e: TrashEntry): File? {
     val folder = File(root(context), e.id)
@@ -172,6 +204,7 @@ object PackTrash {
       StickerPackStore.ensurePackIntegrity(context, record)
       packs.add(record)
       StickerPackStore.savePacks(context, packs)
+      DeletedPacks.remove(context, record.identifier)
       StickerPackStore.notifyProviderChanged(context, record.identifier)
       return record.identifier
     }
@@ -183,7 +216,8 @@ object PackTrash {
         .map { PackArchive.Entry(it.fileName, it.emojis, it.soundFile, it.text) },
       "tray.png".takeIf { File(folder, it).exists() },
     )
-    return StickerPackStore.importPack(context, manifest, folder)
+    val newId = StickerPackStore.importPack(context, manifest, folder)
+    return bringProjects(context, record.identifier, manifest.stickers.map { it.fileName }, newId)
   }
 
   private fun restoreSticker(context: Context, e: TrashEntry, folder: File): String {
@@ -218,6 +252,7 @@ object PackTrash {
       pack.imageDataVersion += 1L
       StickerPackStore.ensurePackIntegrity(context, pack)
       StickerPackStore.savePacks(context, packs)
+      bringProject(context, e.packId to e.fileName, pack.identifier to name)
       StickerPackStore.notifyProviderChanged(context, pack.identifier)
       return pack.identifier
     }
@@ -228,6 +263,7 @@ object PackTrash {
       listOf(PackArchive.Entry(e.fileName, e.emojis, e.soundFile, e.text)),
       null
     )
-    return StickerPackStore.importPack(context, manifest, folder)
+    val newId = StickerPackStore.importPack(context, manifest, folder)
+    return bringProjects(context, e.packId, listOf(e.fileName), newId)
   }
 }

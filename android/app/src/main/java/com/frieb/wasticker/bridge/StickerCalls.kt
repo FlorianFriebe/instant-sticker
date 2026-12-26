@@ -28,6 +28,7 @@ import com.frieb.wasticker.render.StickerFonts
 import com.frieb.wasticker.render.StickerFrameRenderer
 import com.frieb.wasticker.render.StickerTooLargeException
 import com.frieb.wasticker.render.WebpStickerEngine
+import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.File
 
@@ -131,6 +132,11 @@ internal object StickerCalls {
     if (editorDraftId != null) {
       // A cleanup error must not report a successfully committed sticker as failed.
       runCatching { EditorDraftStore.retire(context, editorDraftId) }
+    }
+
+    // The capture it was made from is done; its file stays for the editor, which may still be open.
+    options.optString("projectJson")?.let { json ->
+      runCatching { OverlayPrefs.finishInInbox(context, JSONObject(json).getString("galleryUri")) }
     }
 
     // WhatsApp is not asked here: the preview first shows the sticker,

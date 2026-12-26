@@ -178,14 +178,16 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
 - `index.tsx` – Memoised: App passes stable callbacks, so bringing up the pack page underneath does not redraw it.
 - `toolBudget.ts` – Height budget of the editor tool tabs: which rows each tab stacks, so a test can check that every tab fills the fixed `EditorLayout.toolsHeight` exactly on t…
+- `unsavedLogic.ts` – What counts as a change to the sticker: everything that ends up in it, not which tab is open.
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
-- `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" before leaving (the preview is a Modal and handles back itself).
+- `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" when something would be lost (the preview is a Modal and handles b…
 - `useEditorCheckpoint.ts` – Saves the latest editor state periodically and flushes it as the app goes to the background.
 - `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
 - `useEditorSource.ts` – The picture the editor works on.
 - `useSavedReport.ts` – Reports after the dot matrix has cleared: laying out the pages must not disturb that motion.
 - `useStickerExport.ts` – State of the 512×512 preview sheet: rendering, target pack, emoji, saving.
 - `useToolSheet.ts` – State and gesture for the editor's tool sheet.
+- `useUnsavedWork.ts` – Whether leaving the editor now would lose something, also after the sticker was saved once.
 
 ### `src/components/EditorScreen/color/`
 
@@ -715,6 +717,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/capture/`
 
+- `CaptureFiles.kt` – Files behind "Aufnahmen" that only the app has (shared pictures).
 - `CaptureRules.kt` – Sticker-Magnet rules set in the app (stored by JS as app value [RULES_KEY]): catch only screenshots of chosen apps, and "Express-Magnet" (save straight into …
 - `CatchShortcuts.kt` – Pure decision logic for the "Sticker-Magnet an/aus" app shortcuts.
 - `ExpressCatch.kt` – "Express-Magnet": a caught screenshot or recording becomes a sticker right away, with the auto crop and the look of "Mein Stil" (else rounded corners), in th…
@@ -798,6 +801,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `android/app/src/main/java/com/frieb/wasticker/packs/`
 
 - `BackupSettings.kt` – The settings a backup carries next to the packs ("Mein Stil", colour slots, "Dein Name", Sticker-Magnet rules, appearance …).
+- `DeletedPacks.kt` – Packs the person deleted on this device, until the Drive sync has passed that on.
 - `IncomingPack.kt` – "Pack empfangen": a received pack file, validated and unpacked into the cache until the user decides.
 - `OggOpusTimeline.kt` – Checks Ogg Opus page granules against the decoded sample counts of completed packets.
 - `PackArchive.kt` – "Pack-Datei": a ZIP with a manifest, sticker WebPs, optional sounds and the tray icon.
@@ -806,6 +810,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackPublisher.kt` – "Dein Name" from the settings: the creator name WhatsApp shows under every pack.
 - `PackShare.kt` – "Pack teilen": as pack file, as all stickers into one chat, or as GIF collection (ZIP).
 - `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
+- `QuickPacks.kt` – Identifier and name of the pack that saving a sticker makes by itself when none has room.
 - `RestorePlan.kt` – "Packs wiederherstellen" with a preview: how each pack in a backup relates to the packs on the phone, and what happens to it unless the person chooses otherw…
 - `StickerAacRepair.kt` – Repairs existing Android-generated sound containers without decoding or losing audio.
 - `StickerDescription.kt` – What a screen reader says for a sticker in WhatsApp (`sticker_accessibility_text`): the words on the sticker in quotes, then its emojis, which every reader n…

@@ -86,7 +86,7 @@ function AppContent() {
   const { showOnboarding, finishOnboarding, replayOnboarding } = useAppBootstrap({
     refreshPacks,
     refreshInboxAndSettings,
-    onSharedMedia: editor.openEditor,
+    onSharedMedia: (media) => void editor.receiveMedia(media),
     restoreEditor: editor.restoreEditor,
     onWatcherChanged: capture.setWatcherRunning,
   });
@@ -275,6 +275,9 @@ function AppContent() {
             soundEdit={editor.soundEdit}
             savedSoundUri={editor.savedSoundUri}
             replaceFileName={editor.replaceFileName}
+            recovered={editor.recovered}
+            addsVersion={editor.addsVersion}
+            onWork={editor.onWork}
             packs={packs.packs}
             preferredPackId={editor.editorPackId}
             origin={editor.editorOrigin}

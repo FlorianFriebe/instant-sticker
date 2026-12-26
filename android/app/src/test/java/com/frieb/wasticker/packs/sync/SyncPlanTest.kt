@@ -6,8 +6,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class SyncPlanTest {
-  private fun plan(local: Map<String, String>, remote: Map<String, Remote>, base: Map<String, String>) =
-    SyncPlan.plan(local, remote, base)
+  private fun plan(
+    local: Map<String, String>,
+    remote: Map<String, Remote>,
+    base: Map<String, String>,
+    deletedHere: Set<String> = emptySet(),
+  ) = SyncPlan.plan(local, remote, base, deletedHere)
 
   @Test
   fun newPackHereIsUploaded() {
@@ -46,12 +50,23 @@ class SyncPlanTest {
 
   @Test
   fun deletedHereIsDeletedInDrive() {
-    assertEquals(listOf(Action.DeleteRemote("a")), plan(emptyMap(), mapOf("a" to Remote("1")), mapOf("a" to "1")))
+    assertEquals(
+      listOf(Action.DeleteRemote("a")),
+      plan(emptyMap(), mapOf("a" to Remote("1")), mapOf("a" to "1"), setOf("a"))
+    )
+  }
+
+  @Test
+  fun missingHereWithoutADeletionComesBack() {
+    assertEquals(listOf(Action.Download("a")), plan(emptyMap(), mapOf("a" to Remote("1")), mapOf("a" to "1")))
   }
 
   @Test
   fun deletedHereButChangedThereComesBack() {
-    assertEquals(listOf(Action.Download("a")), plan(emptyMap(), mapOf("a" to Remote("2")), mapOf("a" to "1")))
+    assertEquals(
+      listOf(Action.Download("a")),
+      plan(emptyMap(), mapOf("a" to Remote("2")), mapOf("a" to "1"), setOf("a"))
+    )
   }
 
   @Test

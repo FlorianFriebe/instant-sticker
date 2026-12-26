@@ -6,7 +6,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { AppState, Platform } from 'react-native';
 import { DriveSyncBridge, type DriveSyncStatus } from '../native/driveSync';
 import type { StickerPackInfo } from '../types';
-import { changedHere, packsSignature, syncError } from './driveSyncLogic';
+import { changedHere, packsSignature, skippedText, syncError } from './driveSyncLogic';
 import { showError } from '../components/ui/appDialog';
 
 /** Wait after the last pack change before syncing, so a burst of edits is one upload. */
@@ -54,7 +54,7 @@ export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => voi
     setBusy(true);
     try {
       const summary = await DriveSyncBridge.syncNow();
-      setError(null);
+      setError(skippedText(summary));
       if (changedHere(summary)) reload.current();
     } catch (e) {
       setError(syncError((e as { code?: string }).code));

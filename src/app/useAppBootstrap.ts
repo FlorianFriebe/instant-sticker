@@ -63,6 +63,8 @@ export function useAppBootstrap({
       try {
         const shared = await WaStickerBridge.getInitialSharedMedia();
         if (shared && mounted) {
+          // Work from before the app was closed comes back first, then the new picture asks for its place.
+          await restoreEditor();
           onSharedMedia(shared);
           await WaStickerBridge.clearSharedMedia();
           return;

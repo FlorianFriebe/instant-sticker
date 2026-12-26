@@ -53,6 +53,7 @@ internal object EditorDraftStore {
     val root = root(context)
     val draft = read(root)
     if (draft == null) {
+      loadedAssets = emptySet()
       pruneOtherSessions(root, null)
       return null
     }
@@ -113,8 +114,11 @@ internal object EditorDraftStore {
   }
 
   private fun pruneOtherSessions(root: File, id: String?) {
-    root.listFiles()?.filter { it.isDirectory && it.name != id }?.forEach { it.deleteRecursively() }
+    root.listFiles()?.filter { it.isDirectory && it.name != id && !isOpen(it) }?.forEach { it.deleteRecursively() }
   }
+
+  /** The editor still shows recovered media from [folder]: saving gives the session a new id, not new files. */
+  private fun isOpen(folder: File) = loadedAssets.any { Uri.parse(it).path?.let(::File)?.parentFile == folder }
 
   private fun pruneAssets(folder: File, referenced: Set<String>) {
     folder.listFiles()?.filter { it.isFile && Uri.fromFile(it).toString() !in referenced }?.forEach { it.delete() }

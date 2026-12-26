@@ -21,6 +21,8 @@ export interface DriveSyncSummary {
   copies: number;
   /** Packs changed on two devices whose stickers were merged. */
   merged: number;
+  /** Packs skipped because something was wrong with them; the others are up to date. */
+  failed: number;
 }
 
 interface NativeDriveSyncModuleType {

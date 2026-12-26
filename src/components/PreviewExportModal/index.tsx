@@ -84,7 +84,9 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     else if (replacing && !flow.saveResult) setReplacing(false);
     else {
       setReplacing(false);
-      onBackToEdit();
+      // Without its picture the editor could not make the sticker again.
+      if (flow.saveResult && flow.originalDeleted) leave(onDoneHome);
+      else onBackToEdit();
     }
   };
 

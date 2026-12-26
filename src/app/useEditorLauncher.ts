@@ -1,14 +1,22 @@
-import { useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { WaStickerBridge } from '../native/waSticker';
 import type { EditorDraft, LoadedMedia, StickerItemInfo } from '../types';
 import { useClipboardSticker } from './useClipboardSticker';
-import { showError, showInfo } from '../components/ui/appDialog';
+import { showDialog, showError, showInfo } from '../components/ui/appDialog';
 import { discardEditorDraft, parseEditorDraft } from './editorDraft';
 import { isValidRect, type WindowRect } from '../motion/measure';
 import { logHandledError } from '../native/crashLog';
 
+/** What the open editor holds that is not in a pack yet. */
+export interface EditorWork {
+  editorId: string;
+  /** Recovery copy to drop when the editor closes. */
+  draftId: string;
+  unsaved: boolean;
+}
+
 /** Which media the editor shows (null = closed) and the ways to open it. */
-export function useEditorLauncher(onClosed: () => void) {
+export function useEditorLauncher(refreshCaptures: () => void) {
   const [editorMedia, setEditorMedia] = useState<LoadedMedia | null>(null);
   /** Target pack when a sticker is started from a pack's "+ Neu" tile. */
   const [editorPackId, setEditorPackId] = useState<string | null>(null);
@@ -19,9 +27,19 @@ export function useEditorLauncher(onClosed: () => void) {
   const [replaceFileName, setReplaceFileName] = useState<string | null>(null);
   const [soundEdit, setSoundEdit] = useState(false);
   const [savedSoundUri, setSavedSoundUri] = useState<string | null | undefined>();
+  /** Work brought back after the app was closed: not in a pack, even when nothing changes any more. */
+  const [recovered, setRecovered] = useState(false);
+  /** An older sticker opened as a picture: saving adds a version. */
+  const [addsVersion, setAddsVersion] = useState(false);
   const [editorId, setEditorId] = useState('');
   const activeId = useRef('');
   const opened = useRef(false);
+  /** The open editor (activeId moves on with each save) and its picture. */
+  const session = useRef('');
+  const openUri = useRef('');
+  const unsaved = useRef(false);
+  /** The question about a new picture is on screen. */
+  const asking = useRef(false);
 
   /** Opens [media] in the editor, saving into [packId] if given, optionally morphing from [origin]. */
   const openEditor = (media: LoadedMedia, packId: string | null = null, origin: WindowRect | null = null) => {
@@ -31,7 +49,12 @@ export function useEditorLauncher(onClosed: () => void) {
     }
     const id = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
     activeId.current = id;
+    session.current = id;
+    openUri.current = media.uri;
+    unsaved.current = false;
     setEditorId(id);
+    setRecovered(false);
+    setAddsVersion(false);
     setRestoredDraft(null);
     setSoundEdit(false);
     setSavedSoundUri(undefined);
@@ -40,6 +63,54 @@ export function useEditorLauncher(onClosed: () => void) {
     setEditorOrigin(isValidRect(origin) ? origin : null);
     setEditorMedia(media);
   };
+
+  /**
+   * A picture from outside (shared, dropped, caught by the Magnet). Unsaved work stays on screen and
+   * the new one is put under "Aufnahmen" first, so neither is lost whatever is answered.
+   */
+  const receiveMedia = async (media: LoadedMedia) => {
+    // A cold start can report the same picture twice.
+    if (activeId.current && media.uri === openUri.current) return;
+    if (!activeId.current || !unsaved.current) {
+      openEditor(media);
+      return;
+    }
+    let kept: LoadedMedia | null = null;
+    try {
+      kept = await WaStickerBridge.keepCapturedItem(media);
+      refreshCaptures();
+    } catch (e: unknown) {
+      logHandledError('Neues Bild unter Aufnahmen ablegen', e);
+    }
+    // Several at once: one question is enough, the others wait under "Aufnahmen".
+    if (asking.current && kept) return;
+    asking.current = true;
+    const what = media.kind === 'video' ? 'Video' : 'Bild';
+    showDialog({
+      title: `Neues ${what} öffnen?`,
+      message: kept
+        ? `Deine Bearbeitung ist noch nicht gespeichert und ginge verloren. Das neue ${what} wartet unter „Aufnahmen“.`
+        : 'Deine Bearbeitung ist noch nicht gespeichert und ginge verloren.',
+      buttons: [
+        { label: 'Weiter bearbeiten', kind: 'secondary', onPress: () => { asking.current = false; } },
+        {
+          label: `Neues ${what} öffnen`,
+          kind: 'danger',
+          onPress: () => {
+            asking.current = false;
+            openEditor(kept ?? media);
+          },
+        },
+      ],
+    });
+  };
+
+  /** The open editor says what it holds; a closed one no longer counts. */
+  const onWork = useCallback((work: EditorWork) => {
+    if (!activeId.current || work.editorId !== session.current) return;
+    activeId.current = work.draftId;
+    unsaved.current = work.unsaved;
+  }, []);
 
   /** Opens a kept sticker project: every text, emoji and line editable again; saving replaces the sticker. */
   const openProject = (project: EditorDraft, packId: string, fileName: string) => {
@@ -57,6 +128,11 @@ export function useEditorLauncher(onClosed: () => void) {
       const draft = parseEditorDraft(raw);
       opened.current = true;
       activeId.current = draft.id;
+      session.current = draft.id;
+      openUri.current = draft.original.uri;
+      unsaved.current = true;
+      setRecovered(true);
+      setReplaceFileName(draft.replaceFileName ?? null);
       setEditorId(draft.id);
       setEditorPackId(draft.packId);
       setEditorOrigin(null);
@@ -133,6 +209,7 @@ export function useEditorLauncher(onClosed: () => void) {
       openEditor(media, packId);
       configureSound();
       if (sound) setReplaceFileName(sticker.fileName);
+      else setAddsVersion(true);
     } catch (err: unknown) {
       showError('Öffnen fehlgeschlagen', err);
     }
@@ -148,6 +225,9 @@ export function useEditorLauncher(onClosed: () => void) {
     }
     if (activeId.current !== id) return;
     activeId.current = '';
+    unsaved.current = false;
+    setRecovered(false);
+    setAddsVersion(false);
     setEditorMedia(null);
     setEditorPackId(null);
     setEditorOrigin(null);
@@ -155,7 +235,7 @@ export function useEditorLauncher(onClosed: () => void) {
     setSoundEdit(false);
     setSavedSoundUri(undefined);
     setReplaceFileName(null);
-    onClosed();
+    refreshCaptures();
   };
 
   return {
@@ -167,7 +247,11 @@ export function useEditorLauncher(onClosed: () => void) {
     soundEdit,
     savedSoundUri,
     replaceFileName,
+    recovered,
+    addsVersion,
+    onWork,
     restoreEditor,
+    receiveMedia,
     openEditor,
     openSystemPicker,
     openCamera,

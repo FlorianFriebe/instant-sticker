@@ -1,6 +1,8 @@
 package com.frieb.wasticker.system
 
 import android.content.Context
+import com.frieb.wasticker.capture.CaptureFiles
+import com.frieb.wasticker.capture.OverlayPrefs
 import java.io.File
 
 /**
@@ -62,8 +64,18 @@ object CacheJanitor {
 
   /** Starts the sweep on its own thread; never throws into app start. */
   fun sweepInBackground(context: Context) {
-    val cacheDir = context.applicationContext.cacheDir
-    Thread({ runCatching { sweep(cacheDir, System.currentTimeMillis()) } }, "cache-janitor")
+    val app = context.applicationContext
+    Thread(
+      {
+        val now = System.currentTimeMillis()
+        runCatching { sweep(app.cacheDir, now) }
+        runCatching {
+          val listed = OverlayPrefs.getInbox(app).map { it.uriString }.toSet()
+          CaptureFiles.sweep(CaptureFiles.dir(app), listed, now)
+        }
+      },
+      "cache-janitor"
+    )
       .apply { priority = Thread.MIN_PRIORITY }
       .start()
   }

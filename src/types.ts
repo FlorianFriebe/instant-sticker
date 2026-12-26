@@ -465,6 +465,8 @@ export interface EditorDraft {
   original: LoadedMedia;
   galleryUri: string;
   packId: string | null;
+  /** Recovery only: the pack sticker this work replaces when saved. */
+  replaceFileName?: string;
   settings: EditorDraftSettings;
   sound?: EditorSoundDraft;
 }

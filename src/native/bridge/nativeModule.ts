@@ -114,6 +114,7 @@ export interface NativeWaStickerModuleType {
   ): Promise<string[]>;
   getCapturedInbox(): Promise<LoadedMedia[]>;
   removeCapturedItem(uri: string): Promise<boolean>;
+  keepCapturedItem(uri: string, mimeType: string): Promise<string>;
   clearCapturedInbox(): Promise<boolean>;
   getOverlaySettings(): Promise<OverlaySettings>;
   updateOverlaySettings(autoOpenEnabled: boolean): Promise<boolean>;

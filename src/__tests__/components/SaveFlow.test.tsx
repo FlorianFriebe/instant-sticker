@@ -29,6 +29,7 @@ const props = (over: Partial<Props> = {}): Props => ({
   previewFrameDurationMs: 0,
   loadingPreview: false,
   isAnimated: true,
+  addsVersion: false,
   playback: 'loop',
   packs: [FULL, NEXT],
   target: { pack: NEXT, name: 'GIFs 2', fullPack: null },
@@ -180,5 +181,10 @@ describe('after saving', () => {
   it('keeps the count when a sticker was replaced', async () => {
     await saved({ savingInto: { pack: FULL, name: 'GIFs', countBefore: 30, replaces: true } });
     expect(screen.getByLabelText('GIFs 2, 30 von 30')).toBeOnTheScreen();
+  });
+
+  it('says that the old sticker stays when a version is added', async () => {
+    await show({ addsVersion: true });
+    expect(screen.getByText('Der alte Sticker bleibt, dieser kommt dazu.')).toBeTruthy();
   });
 });

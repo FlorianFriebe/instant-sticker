@@ -76,7 +76,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   } : null),
   getCropLoupeFrame: () => P(`${M}g3.jpg`),
   getCapturedInbox: () => P(q.get('inbox') === '1' ? [media(1), media(2), media(4)] : []),
-  removeCapturedItem: () => P(true), clearCapturedInbox: () => P(true),
+  removeCapturedItem: () => P(true), keepCapturedItem: (uri: string) => P(uri), clearCapturedInbox: () => P(true),
   getOverlaySettings: () => P({ autoOpenEnabled: true }), updateOverlaySettings: () => P(true),
   getAppearanceMode: () => P(q.get('theme') ?? 'light'), setAppearanceMode: () => P(true),
   saveEditorDraft: () => P(undefined), loadEditorDraft: () => P(null),
