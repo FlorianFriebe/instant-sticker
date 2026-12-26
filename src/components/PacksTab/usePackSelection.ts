@@ -11,7 +11,7 @@ interface UsePackSelectionArgs {
   packs: StickerPackInfo[];
   /** The tab is on screen; back only clears the selection then. */
   active: boolean;
-  onDeletePack: (packIdentifier: string) => Promise<void> | void;
+  onDeletePack: (packIdentifier: string) => Promise<boolean> | boolean;
   onRefresh: () => Promise<void> | void;
   /** One pack selected: the normal share sheet of that pack. */
   onShareOne: (packIdentifier: string) => void;
@@ -47,6 +47,14 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     } finally {
       setBusy(false);
     }
+  };
+
+  /** One after the other; false at the first pack that stays (its error is already on screen). */
+  const deletePacks = async (chosen: StickerPackInfo[]): Promise<boolean> => {
+    for (const p of chosen) {
+      if (!(await onDeletePack(p.identifier))) return false;
+    }
+    return true;
   };
 
   const share = () => {
@@ -102,8 +110,10 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
                 // Packs that stay give the sticker up; emptied packs are deleted as a whole below.
                 if (!emptied.has(m.packId)) await WaStickerBridge.deleteSticker(m.packId, m.fileName);
               }
-              for (const p of plan.emptied) await onDeletePack(p.identifier);
+              // A pack that could not be deleted has shown its error: no "Zusammengeführt" then.
+              const removed = await deletePacks(plan.emptied);
               await onRefresh();
+              if (!removed) return;
               haptic('success');
               showToast(`Zusammengeführt in „${plan.target.name}“`);
               clear();
@@ -122,8 +132,7 @@ export function usePackSelection({ packs, active, onDeletePack, onRefresh, onSha
     const chosen = deleteAsk;
     setDeleteAsk([]);
     void run(async () => {
-      for (const p of chosen) await onDeletePack(p.identifier);
-      clear();
+      if (await deletePacks(chosen)) clear();
     }, 'Löschen fehlgeschlagen');
   };
 

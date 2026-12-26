@@ -29,13 +29,15 @@ function pack(id: string, name: string, stickers: number): StickerPackInfo {
 }
 
 type AnyFn = (...args: unknown[]) => void;
+type ChangeFn = (...args: unknown[]) => boolean;
 
 async function renderTab(
   packs: StickerPackInfo[],
-  onCreatePack = jest.fn<AnyFn>(),
+  onCreatePack = jest.fn<ChangeFn>(() => true),
   createPackRequest: number | null = null
 ) {
   const noop = jest.fn<AnyFn>();
+  const change = jest.fn<ChangeFn>(() => true);
   return await render(
     <GestureHandlerRootView>
       <ThemeProvider>
@@ -43,10 +45,10 @@ async function renderTab(
           packs={packs}
           onRefresh={noop}
           onCreatePack={onCreatePack}
-          onRenamePack={noop}
-          onDeletePack={noop}
-          onDeleteSticker={noop}
-          onSetPackTrayIcon={noop}
+          onRenamePack={change}
+          onDeletePack={change}
+          onDeleteSticker={change}
+          onSetPackTrayIcon={change}
           onActivatePack={noop}
           onNewSticker={noop}
           onStartSticker={noop}
@@ -200,7 +202,7 @@ describe('Packs tab', () => {
   });
 
   it('creates a pack with the typed name', async () => {
-    const onCreatePack = jest.fn<AnyFn>();
+    const onCreatePack = jest.fn<ChangeFn>(() => true);
     await renderTab([pack('a', 'Katzen', 4)], onCreatePack);
     await fireEvent.press(screen.getByLabelText('Neu erstellen'));
     await fireEvent.press(await screen.findByLabelText('Neues Pack'));
@@ -210,7 +212,7 @@ describe('Packs tab', () => {
   });
 
   it('a request from the home tab opens the new-pack sheet', async () => {
-    await renderTab([pack('a', 'Katzen', 4)], jest.fn<AnyFn>(), 123);
+    await renderTab([pack('a', 'Katzen', 4)], jest.fn<ChangeFn>(() => true), 123);
     expect(await screen.findByPlaceholderText('Pack-Name')).toBeTruthy();
   });
 

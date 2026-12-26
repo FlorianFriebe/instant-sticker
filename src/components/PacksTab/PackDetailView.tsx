@@ -110,7 +110,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
   const pending =
     state.pendingDelete?.packId === pack.identifier ? state.pendingDelete : null;
   const realStickers = pack.stickers.filter(
-    (s) => !s.isPlaceholder && !pending?.fileNames.includes(s.fileName)
+    (s) => !s.isPlaceholder && !state.deletedFileNames(pack.identifier).includes(s.fileName)
   );
   // "+ Neu" stays while stickers are picked, so the grid does not jump.
   const canAddSticker = realStickers.length < MAX_STICKERS;

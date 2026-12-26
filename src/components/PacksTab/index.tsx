@@ -35,11 +35,11 @@ interface PacksTabProps {
   /** False until the first pack load finished: grey cards instead of the empty state. */
   packsLoaded?: boolean;
   onRefresh: () => Promise<void> | void;
-  onCreatePack: (name: string, animated: boolean) => void;
-  onRenamePack: (packIdentifier: string, newName: string) => void;
-  onDeletePack: (packIdentifier: string) => void;
-  onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
-  onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
+  onCreatePack: (name: string, animated: boolean) => Promise<boolean> | boolean;
+  onRenamePack: (packIdentifier: string, newName: string) => Promise<boolean> | boolean;
+  onDeletePack: (packIdentifier: string) => Promise<boolean> | boolean;
+  onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<boolean> | boolean;
+  onSetPackTrayIcon: (packIdentifier: string, fileName: string) => Promise<boolean> | boolean;
   onActivatePack: (packIdentifier: string) => void;
   /** "Dateien": Android's picker, then the editor with this pack as the target. */
   onNewSticker: (packIdentifier: string) => void;

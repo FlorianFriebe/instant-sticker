@@ -11,7 +11,7 @@ import { findNewPack } from './packSelection';
 interface UseStickerActionsArgs {
   pack: StickerPackInfo;
   onRefresh: () => Promise<void> | void;
-  onSetTrayIcon: (packIdentifier: string, fileName: string) => void;
+  onSetTrayIcon: (packIdentifier: string, fileName: string) => Promise<boolean> | boolean;
   /** Opens a sticker of this pack again in the editor ("Bearbeiten"). */
   onAdjustSticker: (packIdentifier: string, sticker: StickerItemInfo, sound?: boolean) => void;
   /** Leaves the action mode and the full-screen view. */
@@ -103,15 +103,15 @@ export function useStickerActions({ pack, onRefresh, onSetTrayIcon, onAdjustStic
     }
   };
 
-  const makeTrayIconFor = (sticker: StickerItemInfo) => {
-    onSetTrayIcon(pack.identifier, sticker.fileName);
+  const makeTrayIconFor = async (sticker: StickerItemInfo) => {
+    if (!(await onSetTrayIcon(pack.identifier, sticker.fileName))) return;
     haptic('success');
     share.toast('Ist jetzt das Pack-Symbol');
   };
 
   const makeTrayIcon = () => {
     if (!editing) return;
-    makeTrayIconFor(editing);
+    void makeTrayIconFor(editing);
     setEditing(null);
     onDone();
   };

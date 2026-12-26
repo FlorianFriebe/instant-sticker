@@ -10,7 +10,7 @@ beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { jest.useRealTimers(); });
 
 const hook = async () => {
-  const onDelete = jest.fn<(packId: string, fileName: string) => void>();
+  const onDelete = jest.fn((_packId: string, _fileName: string): boolean | Promise<boolean> => true);
   const { result } = await renderHook(() => usePendingDelete(onDelete));
   return { onDelete, result };
 };
@@ -42,6 +42,20 @@ it('a second delete finishes the first one, a swipe finishes at once', async () 
   expect(result.current.pending?.fileNames).toEqual(['b']);
   await act(async () => result.current.commit());
   expect(onDelete.mock.calls).toEqual([['p', 'a'], ['p', 'b']]);
+});
+
+it('keeps stickers hidden until they are gone, and stops at the first that stays', async () => {
+  const { onDelete, result } = await hook();
+  let answer: (ok: boolean) => void = () => {};
+  onDelete.mockImplementation(() => new Promise<boolean>((resolve) => { answer = resolve; }));
+  await act(async () => result.current.schedule('p', ['a', 'b']));
+  await act(async () => void jest.advanceTimersByTime(UNDO_MS));
+  expect(result.current.pending).toBeNull();
+  expect(result.current.hidden('p')).toEqual(['a', 'b']);
+  expect(result.current.hidden('other')).toEqual([]);
+  await act(async () => answer(false));
+  expect(onDelete).toHaveBeenCalledTimes(1);
+  expect(result.current.hidden('p')).toEqual([]);
 });
 
 it('shows message and button as bar content', async () => {

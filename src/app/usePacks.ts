@@ -41,24 +41,26 @@ export function usePacks() {
     await loadPacks();
   }, [loadPacks]);
 
-  /** Runs a pack change and shows the new list, or the error. */
-  const update = async (change: () => Promise<StickerPackInfo[]>) => {
+  /** Runs a pack change and shows the new list, or the error under [failTitle]. True when it worked. */
+  const update = async (failTitle: string, change: () => Promise<StickerPackInfo[]>): Promise<boolean> => {
     try {
       setPacks(await change());
+      return true;
     } catch (err: unknown) {
-      showError('Fehler', err);
+      showError(failTitle, err);
+      return false;
     }
   };
 
   const createPack = (name: string, animated: boolean) =>
-    update(() => WaStickerBridge.createPack(name, animated));
+    update('Pack nicht angelegt', () => WaStickerBridge.createPack(name, animated));
   const renamePack = (packId: string, newName: string) =>
-    update(() => WaStickerBridge.renamePack(packId, newName));
-  const deletePack = (packId: string) => update(() => WaStickerBridge.deletePack(packId));
+    update('Pack nicht umbenannt', () => WaStickerBridge.renamePack(packId, newName));
+  const deletePack = (packId: string) => update('Pack nicht gelöscht', () => WaStickerBridge.deletePack(packId));
   const deleteSticker = (packId: string, fileName: string) =>
-    update(() => WaStickerBridge.deleteSticker(packId, fileName));
+    update('Sticker nicht gelöscht', () => WaStickerBridge.deleteSticker(packId, fileName));
   const setPackTrayIcon = (packId: string, fileName: string) =>
-    update(() => WaStickerBridge.setPackTrayIcon(packId, fileName));
+    update('Pack-Symbol nicht geändert', () => WaStickerBridge.setPackTrayIcon(packId, fileName));
 
   /** Opens WhatsApp's "add pack" dialog; true once WhatsApp confirms. */
   const activatePack = async (packId: string): Promise<boolean> => {

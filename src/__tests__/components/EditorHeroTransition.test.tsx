@@ -102,7 +102,7 @@ function createTabProps() {
     onCameraSticker: jest.fn(),
     onOpenSettings: jest.fn(),
     onRefreshInbox: jest.fn(async () => {}),
-    onRemoveInboxItem: jest.fn(),
+    onRemoveInboxItem: jest.fn(async () => true),
     onClearInbox: jest.fn(),
     onNewPack: jest.fn(),
   };

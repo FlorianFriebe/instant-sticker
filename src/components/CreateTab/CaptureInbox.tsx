@@ -22,7 +22,8 @@ import { mediaLabel } from './mediaLabel';
 interface CaptureInboxProps {
   items: LoadedMedia[];
   onSelectMedia: (media: LoadedMedia) => void;
-  onRemoveItem: (uri: string) => void;
+  /** False: it could not be removed, the tile comes back. */
+  onRemoveItem: (uri: string) => Promise<boolean> | boolean;
   onClear: () => void;
 }
 
@@ -36,7 +37,7 @@ interface InboxTileProps {
   side: number;
   reduceMotion: boolean;
   onSelectMedia: (media: LoadedMedia) => void;
-  onRemoveItem: (uri: string) => void;
+  onRemoveItem: CaptureInboxProps['onRemoveItem'];
 }
 
 function InboxTile({ cap, side, reduceMotion, onSelectMedia, onRemoveItem }: InboxTileProps) {
@@ -53,11 +54,14 @@ function InboxTile({ cap, side, reduceMotion, onSelectMedia, onRemoveItem }: Inb
   const passedThreshold = useSharedValue(false);
   const closeVersion = useSharedValue(0);
 
-  const commitRemove = useCallback(() => {
+  const commitRemove = useCallback(async () => {
     if (removedRef.current) return;
     removedRef.current = true;
-    onRemoveItem(cap.uri);
-  }, [cap.uri, onRemoveItem]);
+    if (await onRemoveItem(cap.uri)) return;
+    removedRef.current = false;
+    tx.set(quickGlide(0));
+    swipeOpacity.set(quickGlide(1));
+  }, [cap.uri, onRemoveItem, tx, swipeOpacity]);
 
   const pan = usePanGesture({
     block: pagerGesture,
@@ -156,7 +160,7 @@ function InboxTile({ cap, side, reduceMotion, onSelectMedia, onRemoveItem }: Inb
               </View>
             )}
             <Pressable
-              onPress={commitRemove}
+              onPress={() => void commitRemove()}
               hitSlop={6}
               accessibilityLabel="Aufnahme entfernen"
               style={[styles.remove, { backgroundColor: colors.mediaBadge }]}

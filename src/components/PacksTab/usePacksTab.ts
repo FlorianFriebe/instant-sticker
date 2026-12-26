@@ -10,11 +10,11 @@ const TOAST_MS = 1600;
 interface UsePacksTabArgs {
   packs: StickerPackInfo[];
   onRefresh: () => Promise<void> | void;
-  onCreatePack: (name: string, animated: boolean) => void;
-  onRenamePack: (packIdentifier: string, newName: string) => void;
-  onDeletePack: (packIdentifier: string) => void;
-  onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<void> | void;
-  onSetPackTrayIcon: (packIdentifier: string, fileName: string) => void;
+  onCreatePack: (name: string, animated: boolean) => Promise<boolean> | boolean;
+  onRenamePack: (packIdentifier: string, newName: string) => Promise<boolean> | boolean;
+  onDeletePack: (packIdentifier: string) => Promise<boolean> | boolean;
+  onDeleteSticker: (packIdentifier: string, fileName: string) => Promise<boolean> | boolean;
+  onSetPackTrayIcon: (packIdentifier: string, fileName: string) => Promise<boolean> | boolean;
   /** Opens a sticker's large view (homescreen widget). */
   openRequest: StickerOpenRequest | null;
   /** "+" → "Neues Pack" on the home tab: opens the new-pack sheet here; each new time stamp asks again. */
@@ -145,10 +145,15 @@ export function usePacksTab({
     setViewing(null);
   };
 
-  const handleSaveNewPack = () => {
+  // The sheet and the typed name stay when saving fails.
+  const saving = useRef(false);
+  const handleSaveNewPack = async () => {
     const clean = newName.trim();
-    if (!clean) return;
-    onCreatePack(clean, newAnimated);
+    if (!clean || saving.current) return;
+    saving.current = true;
+    const created = await onCreatePack(clean, newAnimated);
+    saving.current = false;
+    if (!created) return;
     setNewName('');
     setCreating(false);
   };
@@ -161,7 +166,7 @@ export function usePacksTab({
     if (!deleteAsk) return;
     setDeleteAsk(null);
     setSelectedPackId(null);
-    onDeletePack(deleteAsk.identifier);
+    void onDeletePack(deleteAsk.identifier);
   };
 
   const closePack = () => {
@@ -188,9 +193,8 @@ export function usePacksTab({
     setRenameText(currentName);
   };
 
-  const saveRename = (packId: string) => {
-    onRenamePack(packId, renameText);
-    setRenaming(false);
+  const saveRename = async (packId: string) => {
+    if (await onRenamePack(packId, renameText)) setRenaming(false);
   };
 
   /** Short tap: toggles in the action mode, otherwise opens the full-screen view. */
@@ -274,6 +278,7 @@ export function usePacksTab({
     longPressSticker,
     deleteStickers,
     pendingDelete: pendingDelete.pending,
+    deletedFileNames: pendingDelete.hidden,
     undoDelete: pendingDelete.undo,
     finishDelete: pendingDelete.commit,
   };
