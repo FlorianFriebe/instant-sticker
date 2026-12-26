@@ -1489,4 +1489,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Stellst du die Größe ein, erscheint der Stift in echter Größe im Bild.',
     ],
   },
+  {
+    id: 206,
+    date: '2026-12-26',
+    items: ['Das Plus oben ist kräftiger, und der eingeschaltete Magnet ist jetzt weiß.'],
+  },
 ];

@@ -560,6 +560,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/ui/`
 
+- `BlockPlusIcon.tsx` – Chunky plus of the header buttons, as heavy as the solid settings gear beside it.
 - `BottomSheet.tsx` – Docked sheet at the bottom of a screen (share, pack menu, save flow …).
 - `Button.tsx` – Pill button: orange primary, neutral secondary, red danger, or plain text.
 - `Card.tsx` – Rounded surface for grouped content (packs, settings sections, captures).

@@ -346,7 +346,7 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 ### Oranger Kopf (Erstellen und Packs)
 
 - **Knöpfe:** weiße Kreise mit orangem Vollton-Symbol (`GlassButton onAccent`, `colors.headerIcon`), auch der Magnet, solange er
-  aus ist. Im dunklen Design ist der Kopf grau, dort bleiben die Kreise gedämpft und nur die Symbole sind orange.
+  aus ist; ist er an, steht er weiß im orangen Kreis (`colors.headerIconOn`). Das Plus ist das kräftige `BlockPlusIcon`. Im dunklen Design ist der Kopf grau, dort bleiben die Kreise gedämpft und nur die Symbole sind orange.
 - **Kante:** Galerie, Pack-Liste und Alle Sticker beginnen `HeaderLayout.overlap` über der Unterkante des Kopfes und laufen
   unter ihm durch. Die orange Fläche (`HeaderShield`) liegt über der Liste, ihre runden Ecken schneiden sie ab.
   Die Filterzeile der Galerie scrollt mit (`GalleryGridView.moveHead`). Nie eine Liste gerade am Kopf abschneiden.
