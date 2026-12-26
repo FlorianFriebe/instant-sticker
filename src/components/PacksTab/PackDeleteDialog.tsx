@@ -18,7 +18,8 @@ export function PackDeleteDialog({ packs, onConfirm, onCancel }: PackDeleteDialo
   return (
     <ConfirmDialog
       visible={packs.length > 0}
-      icon={<Trash size={30} color={colors.accent} />}
+      danger
+      icon={<Trash size={30} color={colors.danger} weight="bold" />}
       title={text.title}
       message={text.message}
       confirmLabel={text.confirm}

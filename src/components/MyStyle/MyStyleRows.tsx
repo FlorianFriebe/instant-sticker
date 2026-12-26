@@ -4,9 +4,8 @@
  */
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize } from '../../theme';
-import { Text } from '../ui/Text';
+import { Space } from '../../theme';
+import { Card, SectionLabel } from '../ui';
 import { describePart, STYLE_GROUPS, STYLE_PART_LABELS, type MyStyle, type StylePart } from '../EditorScreen/myStyle/myStyle';
 import { MyStyleEditor } from './MyStyleEditor';
 import { MyStyleRow } from './MyStyleRow';
@@ -35,18 +34,18 @@ interface MyStyleRowsProps {
   style: StyleDraft;
   recentColors: string[];
   onRememberColor: (hex: string) => void;
+  /** False inside the tablet's own card: groups without a card of their own. */
+  cards?: boolean;
 }
 
-export function MyStyleRows({ style, recentColors, onRememberColor }: MyStyleRowsProps) {
-  const { colors } = useTheme();
+export function MyStyleRows({ style, recentColors, onRememberColor, cards = true }: MyStyleRowsProps) {
   return (
     <>
-      {STYLE_GROUPS.map((g) => (
-        <View key={g.title}>
-          <Text style={[styles.group, { color: colors.textSecondary }]}>{g.title}</Text>
-          {g.parts.map((part) => (
+      {STYLE_GROUPS.map((g) => {
+        const rows = g.parts.map((part, i) => (
             <MyStyleRow
               key={part}
+              divider={i > 0}
               label={STYLE_PART_LABELS[part]}
               value={describePart(part, style.draft)}
               on={style.draft.parts[part]}
@@ -63,13 +62,19 @@ export function MyStyleRows({ style, recentColors, onRememberColor }: MyStyleRow
                 onRememberColor={onRememberColor}
               />
             </MyStyleRow>
-          ))}
-        </View>
-      ))}
+        ));
+        return (
+          <View key={g.title} style={styles.group}>
+            <SectionLabel>{g.title}</SectionLabel>
+            {cards ? <Card style={styles.card}>{rows}</Card> : <View>{rows}</View>}
+          </View>
+        );
+      })}
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  group: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
+  group: { gap: Space.xs + 2 },
+  card: { paddingVertical: Space.xs },
 });

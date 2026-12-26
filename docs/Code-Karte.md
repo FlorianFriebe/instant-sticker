@@ -547,8 +547,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/share/`
 
-- `ShareDestinations.tsx` – "WOHIN" row: WhatsApp, Telegram, Galerie, Andere.
-- `ShareSheet.tsx` – The one share sheet for a sticker, a selection and a whole pack (docs/Design-Regeln.md): preview, "WOHIN" (the app), "ALS" (only the ways that app takes), on…
+- `ShareDestinations.tsx` – "Wohin" row: WhatsApp, Telegram, Galerie, Andere.
+- `ShareSheet.tsx` – The one share sheet for a sticker, a selection and a whole pack (docs/Design-Regeln.md): preview, "Wohin" (the app), "Als" (only the ways that app takes), on…
 - `ShareSheetModal.tsx` – The share sheet in a modal with a dimmed backdrop; back and backdrop tap close it.
 - `index.ts` – The one share sheet for a sticker, a selection and a whole pack.
 - `shareLogic.ts` – Pure rules for "Teilen": which files a choice shares, the sheet title and the ways a pack goes to each app.
@@ -573,6 +573,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
 - `ScrubField.tsx` – A precise editor value that can be scrubbed, typed, or changed through accessibility actions.
 - `ScrubRuler.tsx` – The control for every numeric value (Rundung, Kontur, Textkontur, Tempo, Pinsel): the value in large type and a scale that slides under a fixed orange needle.
+- `SectionLabel.tsx` – The one small heading above a group (settings card, part of a sheet): normal spelling, never capitals.
 - `SegmentedTabs.tsx` – Equal-width segments with centred labels (editor tabs, format and preset pickers).
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
 - `SideHandle.tsx` – Handle of a tablet side panel (editor tools, pack list).
@@ -580,6 +581,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerFangIcon.tsx` – Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
+- `TextField.tsx` – The one text field for names and searches: 52 high, orange frame while typing, optional counter "4 / 32".
 - `Toast.tsx` – Floating top status pill with accent icon badge (confirmations, refresh feedback, short notices).
 - `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, name and current value, two cards per …
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.

@@ -1436,4 +1436,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Mülleimer fragt vor dem endgültigen Löschen, „Leeren“ lässt sich zurücknehmen.',
     ],
   },
+  {
+    id: 200,
+    date: '2026-12-26',
+    items: [
+      'Ein Aussehen: Gewähltes ist überall dunkel, Löschen überall rot.',
+      '„Mein Stil“ zeigt seine Einstellungen jetzt in Karten.',
+      'Den Editor verlässt du jetzt mit dem Pfeil oben links.',
+    ],
+  },
 ];

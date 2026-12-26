@@ -11,7 +11,7 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated';
 import { Text } from '../ui/Text';
-import { ArrowArcLeft, ArrowArcRight, House, Star } from '../../icons';
+import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { GlassButton } from '../ui';
@@ -96,7 +96,7 @@ export const EditorTopBar: React.FC<EditorTopBarProps> = ({
     <View style={[styles.bar, mirrored && styles.mirrored]}>
       <View style={styles.left}>
         <GlassButton
-          icon={<House size={20} color={colors.textPrimary} weight="bold" />}
+          icon={<CaretLeft size={20} color={colors.textPrimary} weight="bold" />}
           onPress={onHome}
           accessibilityLabel="Bearbeitung verlassen"
           size={44}

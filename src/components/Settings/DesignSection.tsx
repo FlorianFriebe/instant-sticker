@@ -20,7 +20,7 @@ export const DesignSection: React.FC = () => {
     { value: 'dark', label: 'Dunkel', icon: <Moon size={14} color={iconColor} weight="bold" /> },
   ];
   return (
-    <SettingsSection label="DESIGN">
+    <SettingsSection label="Design">
       <View style={styles.appearance}>
         <Text style={[styles.title, { color: colors.textPrimary }]}>Erscheinungsbild</Text>
         <SegmentedTabs options={appearanceOptions} value={mode} onChange={setMode} height={36} />

@@ -284,7 +284,7 @@ describe('Gallery → Editor hero transition (#409)', () => {
       await act(() => {
         Dimensions.set({ window: { ...initialWindow, width: initialWindow.height, height: initialWindow.width }, screen: initialScreen });
       });
-      await fireEvent.press(screen.getByLabelText('Startseite'));
+      await fireEvent.press(screen.getByLabelText('Bearbeitung verlassen'));
       await fireEvent.press(await screen.findByRole('button', { name: 'Verlassen' }));
       expect(screen.getByTestId('editor-root').props.pointerEvents).toBe('none');
       await waitFor(() => expect(screenOnBack).toHaveBeenCalledTimes(1));

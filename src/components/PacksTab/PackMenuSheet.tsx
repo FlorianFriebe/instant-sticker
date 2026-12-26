@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../ui/Text';
+import { Text } from '../ui/Text';
 import { ArrowsClockwise, ArrowsSplit, CheckCircle, PencilSimple, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { BottomSheet, Button } from '../ui';
+import { BottomSheet, Button, TextField } from '../ui';
 import { PressableScale } from '../../motion';
 
 const NAME_MAX = 32;
@@ -92,21 +92,16 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
 
       {renaming ? (
         <View style={styles.renameBox}>
-          <View style={[styles.inputBox, { backgroundColor: colors.card, borderColor: colors.accent }]}>
-            <TextInput
-              value={name}
-              onChangeText={setName}
-              maxLength={NAME_MAX}
-              autoFocus
-              selectTextOnFocus
-              returnKeyType="done"
-              onSubmitEditing={() => clean && onRename(clean)}
-              style={[styles.input, { color: colors.textPrimary }]}
-            />
-            <Text style={[styles.counter, { color: colors.textSecondary }]}>
-              {name.length} / {NAME_MAX}
-            </Text>
-          </View>
+          <TextField
+            value={name}
+            onChangeText={setName}
+            maxLength={NAME_MAX}
+            autoFocus
+            selectTextOnFocus
+            returnKeyType="done"
+            onSubmitEditing={() => clean && onRename(clean)}
+            counter
+          />
           <Button label="Sichern" onPress={() => onRename(clean)} disabled={!clean} />
         </View>
       ) : (
@@ -176,13 +171,4 @@ const styles = StyleSheet.create({
   },
   rowLabel: { fontFamily: Fonts.medium, fontSize: FontSize.lg },
   renameBox: { gap: Space.md },
-  inputBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderWidth: 2,
-    borderRadius: Radii.lg,
-    paddingHorizontal: Space.md,
-  },
-  input: { flex: 1, fontFamily: Fonts.medium, fontSize: FontSize.lg, paddingVertical: Space.sm },
-  counter: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
 });

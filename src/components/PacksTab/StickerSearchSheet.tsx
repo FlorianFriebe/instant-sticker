@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import { Text, TextInput } from '../ui/Text';
+import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
+import { Fonts, FontSize, GridLayout, gridTileRadius, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
-import { BottomSheet, SheetModal, StickerTile } from '../ui';
+import { BottomSheet, SheetModal, StickerTile, TextField } from '../ui';
 import { searchStickers } from './stickerSearch';
 
 interface StickerSearchSheetProps {
@@ -37,17 +37,13 @@ function SearchBody({ packs, onOpenSticker, onClose }: Omit<StickerSearchSheetPr
   return (
     <BottomSheet onDismiss={onClose}>
       <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker suchen</Text>
-      <View style={[styles.field, { backgroundColor: colors.card, borderColor: colors.accent }]}>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          autoFocus
-          placeholder="z. B. lol, müde, 🔥 oder ein Pack-Name"
-          placeholderTextColor={colors.textSecondary}
-          returnKeyType="search"
-          style={[styles.input, { color: colors.textPrimary }]}
-        />
-      </View>
+      <TextField
+        value={query}
+        onChangeText={setQuery}
+        autoFocus
+        placeholder="z. B. lol, müde, 🔥 oder ein Pack-Name"
+        returnKeyType="search"
+      />
       {query.trim().length > 0 ? (
         <Text style={[styles.count, { color: colors.textSecondary }]}>
           {hits.length === 0 ? 'Nichts gefunden.' : hits.length === 1 ? '1 Sticker' : `${hits.length} Sticker`}
@@ -78,8 +74,6 @@ function SearchBody({ packs, onOpenSticker, onClose }: Omit<StickerSearchSheetPr
 
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
-  field: { borderWidth: 2, borderRadius: Radii.lg, paddingHorizontal: Space.md },
-  input: { fontFamily: Fonts.medium, fontSize: FontSize.lg, paddingVertical: Space.sm },
   count: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GridLayout.gap },
 });

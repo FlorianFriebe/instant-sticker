@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { CaretDown, CaretUp } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Space } from '../../theme';
 import { SettingsSwitch } from '../Settings/SettingsSection';
 
 interface MyStyleRowProps {
@@ -12,6 +12,8 @@ interface MyStyleRowProps {
   on: boolean;
   onToggle: (on: boolean) => void;
   expanded: boolean;
+  /** Hairline above, between two rows of a group. */
+  divider: boolean;
   onPress: () => void;
   children?: React.ReactNode;
 }
@@ -25,18 +27,14 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
   on,
   onToggle,
   expanded,
+  divider,
   onPress,
   children,
 }) => {
   const { colors } = useTheme();
   const Caret = expanded ? CaretUp : CaretDown;
   return (
-    <View
-      style={[
-        styles.wrap,
-        { borderBottomColor: colors.line, backgroundColor: expanded ? colors.accentSurface : 'transparent' },
-      ]}
-    >
+    <View style={divider ? [styles.divider, { borderTopColor: colors.line }] : null}>
       <View style={styles.row}>
         <Pressable
           onPress={onPress}
@@ -59,8 +57,7 @@ export const MyStyleRow: React.FC<MyStyleRowProps> = ({
 };
 
 const styles = StyleSheet.create({
-  // The open row is tinted, so it is clear which value the ruler below changes.
-  wrap: { borderBottomWidth: StyleSheet.hairlineWidth, marginHorizontal: -Space.sm, paddingHorizontal: Space.sm, borderRadius: Radii.lg },
+  divider: { borderTopWidth: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Space.md, paddingVertical: Space.md },
   text: { flex: 1, gap: Space.xxs },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.lg },

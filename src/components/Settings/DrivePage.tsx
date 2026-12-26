@@ -107,7 +107,7 @@ export function DrivePage({ visible, sync }: DrivePageProps) {
         ) : null}
       </View>
 
-      <SettingsSection label="WIE">
+      <SettingsSection label="Wie">
         <SettingsRow
           icon={<CloudCheck size={18} color={ic} weight="bold" />}
           title="Automatisch abgleichen"

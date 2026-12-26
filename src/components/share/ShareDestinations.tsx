@@ -13,20 +13,20 @@ interface ShareDestinationsProps {
   installed: ShareDestination[];
 }
 
-/** "WOHIN" row: WhatsApp, Telegram, Galerie, Andere. */
+/** "Wohin" row: WhatsApp, Telegram, Galerie, Andere. */
 export const ShareDestinations: React.FC<ShareDestinationsProps> = ({ value, onChange, installed }) => {
   const { colors } = useTheme();
-  const icon = colors.textPrimary;
-  const items: { value: ShareDestination; label: string; icon: React.ReactNode }[] = [
-    { value: 'whatsapp', label: 'WhatsApp', icon: <WhatsappLogo size={24} color={icon} /> },
-    { value: 'telegram', label: 'Telegram', icon: <TelegramLogo size={24} color={icon} /> },
-    { value: 'gallery', label: 'Galerie', icon: <DownloadSimple size={24} color={icon} /> },
-    { value: 'more', label: 'Andere', icon: <DotsThree size={24} color={icon} weight="bold" /> },
+  const items: { value: ShareDestination; label: string; icon: (color: string) => React.ReactNode }[] = [
+    { value: 'whatsapp', label: 'WhatsApp', icon: (c) => <WhatsappLogo size={24} color={c} /> },
+    { value: 'telegram', label: 'Telegram', icon: (c) => <TelegramLogo size={24} color={c} /> },
+    { value: 'gallery', label: 'Galerie', icon: (c) => <DownloadSimple size={24} color={c} /> },
+    { value: 'more', label: 'Andere', icon: (c) => <DotsThree size={24} color={c} weight="bold" /> },
   ];
   return (
     <View style={styles.row}>
       {items.map((t) => {
         const on = t.value === value;
+        const face = on ? colors.controlOnText : colors.textPrimary;
         const available = t.value === 'more' || t.value === 'gallery' || installed.includes(t.value);
         return (
           <Pressable
@@ -38,12 +38,12 @@ export const ShareDestinations: React.FC<ShareDestinationsProps> = ({ value, onC
             accessibilityState={{ selected: on }}
             style={[
               styles.item,
-              { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' },
+              { backgroundColor: on ? colors.controlOn : colors.segment },
               !available && styles.dim,
             ]}
           >
-            {t.icon}
-            <Text style={[styles.label, { color: colors.textPrimary }]}>{t.label}</Text>
+            {t.icon(face)}
+            <Text style={[styles.label, { color: face }]}>{t.label}</Text>
           </Pressable>
         );
       })}
@@ -59,7 +59,6 @@ const styles = StyleSheet.create({
     gap: Space.xs,
     paddingVertical: Space.md,
     borderRadius: Radii.lg,
-    borderWidth: 2,
   },
   dim: { opacity: 0.45 },
   label: { fontFamily: Fonts.regular, fontSize: FontSize.sm },

@@ -36,11 +36,11 @@ export const PackSortSheet: React.FC<PackSortSheetProps> = ({ visible, sort, onC
                 accessibilityState={{ selected: on }}
                 style={[
                   styles.row,
-                  { backgroundColor: on ? colors.accentSurface : 'transparent' },
+                  { backgroundColor: on ? colors.controlOn : 'transparent' },
                 ]}
               >
-                <Text style={[styles.label, { color: on ? colors.accent : colors.textPrimary }]}>{label}</Text>
-                {on && <Check size={18} color={colors.accent} weight="bold" />}
+                <Text style={[styles.label, { color: on ? colors.controlOnText : colors.textPrimary }]}>{label}</Text>
+                {on && <Check size={18} color={colors.controlOnText} weight="bold" />}
               </PressableScale>
             );
           })}
@@ -51,8 +51,8 @@ export const PackSortSheet: React.FC<PackSortSheetProps> = ({ visible, sort, onC
 };
 
 const styles = StyleSheet.create({
-  title: { fontFamily: Fonts.bold, fontSize: FontSize.title, paddingHorizontal: Space.lg, paddingBottom: Space.sm },
-  rows: { paddingHorizontal: Space.md, paddingBottom: Space.lg, gap: Space.xxs },
+  title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
+  rows: { gap: Space.xxs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

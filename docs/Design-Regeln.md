@@ -119,8 +119,17 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 ## 4 · Bausteine
 
+**Jede Farbe hat eine Aufgabe:**
+- Gewählter Knopf oder Listeneintrag: `colors.controlOn` mit `colors.controlOnText`, nie Orange. Gewähltes **Bild** (Sticker, Medium,
+  Pack-Vorschau): oranger Ring, weil eine Fläche das Bild verdecken würde.
+- Orange Fläche: nur die Hauptaktion, der offene Tab der unteren Leiste und eingeschaltete Schalter.
+- Rot (`danger`): alles, was löscht, auch „Pack löschen?“, obwohl der Mülleimer es 30 Tage aufhebt.
+- Sheets rücken ihren Inhalt nicht selbst ein; den Rand setzt `BottomSheet`.
+
 | Aufgabe | Baustein | Wo |
 | --- | --- | --- |
+| Zwischenüberschrift über Karten und in Sheets | `SectionLabel`, normale Schreibweise, nie Großbuchstaben | `src/components/ui` |
+| Name oder Suchbegriff eingeben | `TextField` (52 hoch, Rahmen beim Tippen orange, Zähler mit `counter`) | `src/components/ui` |
 | Auswahl, Schalter, Aufklapp-Knopf im Editor | `EditorButton` (eine Knopfform) | `src/components/ui` |
 | An/Aus in den Einstellungen | `SettingsSwitch` (animierter Schiebeschalter `SettingsToggleTrack`, orange an / grau aus); Seiten der Einstellungen über `SettingsHome` | `src/components/Settings` |
 | Einstellungen untereinander | `ToolRow` in `ToolRows` (graues Wort links) | `src/components/ui` |
@@ -258,8 +267,8 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
 
 ### Teilen
 
-- Es gibt nur ein Teilen-Sheet, **erst Ziel, dann Art**: Vorschau oben, „WOHIN“ (WhatsApp, Telegram, Galerie,
-  Andere), darunter „ALS“ nur mit den Arten, die dieses Ziel nimmt (`packModesFor` in `share/shareLogic.ts`:
+- Es gibt nur ein Teilen-Sheet, **erst Ziel, dann Art**: Vorschau oben, „Wohin“ (WhatsApp, Telegram, Galerie,
+  Andere), darunter „Als“ nur mit den Arten, die dieses Ziel nimmt (`packModesFor` in `share/shareLogic.ts`:
   WhatsApp = Pack-Datei/Einzeln, Telegram = Telegram-Pack/Einzeln, Galerie = nur Einzeln, Andere =
   Pack-Datei/GIF-ZIP/Einzeln), eine Zeile, was ankommt, und genau ein Hauptknopf, dessen Text sagt, was passiert.
 - Jede Option gibt es nur einmal (Telegram nicht als Art und als Ziel), kein farbiger Hinweis-Kasten.
@@ -359,7 +368,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   oder tippen holt die Karte zurück. Beim Tippen eines Textes klappt sie von selbst ein. „Mein Stil“ (Stern) öffnet auf dem Tablet in der
   Einstellungs-Karte statt der Werkzeuge (`MyStylePanel`, M1): Zurück-Pfeil, „Speichern“, unten „Auf diesen Sticker anwenden“;
   das Bild zeigt Rundung, Kontur und Look gleich live (`livePreview.ts`), Zurück stellt es wieder her. In der Leiste über
-  „Mein Stil“ das Haus: fragt „Bearbeitung verlassen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
+  „Mein Stil“ der Pfeil: fragt „Bearbeitung verlassen?“. Die Arbeitsfläche endet über der Gestenleiste, das Bild steht mittig.
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
 - **Keine Chat-Vorschau** im Editor (Flori 10.12.: entfernt, auch der Knopf „Vorschau“). Wie der Sticker wirklich
@@ -384,7 +393,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - Jede Ebene, die sich öffnet (Sheet, Menü, Auswahlmodus, Editor, Pack-Detail, Einstellungen),
   meldet sich mit `useBackLayer(offen, schließen)` an.
 - Zurück schließt immer nur die oberste Ebene. Auf der Startseite geht die App in den Hintergrund.
-- Der Editor hat oben links das Haus statt eines Pfeils; Haus und Zurück fragen immer „Bearbeitung verlassen?“.
+- Der Editor hat oben links den Pfeil wie jede andere Seite; Pfeil und Zurück fragen immer „Bearbeitung verlassen?“.
 - Rückfragen („Pack löschen?“, „Bearbeitung verlassen?“) sind `ConfirmDialog` im App-Stil, kein `Alert.alert`:
   ein Systemdialog direkt nach dem Schließen eines Sheets geht verloren. Gelöschtes kommt in den Mülleimer, nie „dauerhaft“.
   Nur im Mülleimer selbst ist Löschen endgültig: dort fragt immer ein `ConfirmDialog` mit `danger` (roter Knopf).

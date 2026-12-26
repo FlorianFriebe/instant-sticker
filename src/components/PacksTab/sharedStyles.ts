@@ -34,12 +34,6 @@ export const sharedStyles = StyleSheet.create({
     fontFamily: Fonts.semibold,
     fontSize: FontSize.md,
   },
-  sectionLabel: {
-    paddingHorizontal: Space.xs,
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.sm,
-    letterSpacing: 0.5,
-  },
   hint: {
     paddingHorizontal: Space.xs,
     fontFamily: Fonts.regular,

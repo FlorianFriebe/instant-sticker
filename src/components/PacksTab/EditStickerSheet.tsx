@@ -60,7 +60,7 @@ function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditSticke
               accessibilityState={{ checked: on }}
               style={[
                 styles.cell,
-                { backgroundColor: on ? colors.accentSurface : colors.segment, borderColor: on ? colors.accent : 'transparent' },
+                { backgroundColor: on ? colors.controlOn : colors.segment },
               ]}
             >
               <Text style={styles.emoji}>{e}</Text>
@@ -96,7 +96,6 @@ const styles = StyleSheet.create({
     width: EMOJI_CELL,
     height: EMOJI_CELL,
     borderRadius: Radii.md,
-    borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
   },

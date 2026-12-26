@@ -5,7 +5,7 @@ import { FileZip, Gif, ImageSquare, Package, SpeakerHigh, SpeakerSlash, Stack, S
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { PackShareMode, ShareFormat, StickerPackInfo } from '../../types';
-import { BottomSheet, Button, SegmentedTabs } from '../ui';
+import { BottomSheet, Button, SectionLabel, SegmentedTabs } from '../ui';
 import { ShareDestinations } from './ShareDestinations';
 import { effectivePackMode, mainLabel, packModesFor, sendsSingleFiles, shareHint, sheetTitle } from './shareLogic';
 import type { ShareSheetState } from './useShareSheet';
@@ -29,7 +29,7 @@ interface ShareSheetProps {
 
 /**
  * The one share sheet for a sticker, a selection and a whole pack
- * (docs/Design-Regeln.md): preview, "WOHIN" (the app), "ALS" (only the ways that app
+ * (docs/Design-Regeln.md): preview, "Wohin" (the app), "Als" (only the ways that app
  * takes), one line on what arrives, one main button.
  */
 export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
@@ -43,14 +43,14 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
   const byName = new Map(pack.stickers.map((s) => [s.fileName, s]));
   const previews = files.slice(0, PREVIEW_COUNT).map((f) => byName.get(f)).filter((s) => s != null);
 
-  const icon = colors.textPrimary;
+  const face = (on: boolean) => (on ? colors.controlOnText : colors.textPrimary);
   const formatIcons = { sticker: Sticker, gif: Gif, image: ImageSquare, soundVideo: SpeakerHigh };
   const canSendVideo = state.formats.includes('soundVideo');
-  const MODE_INFO: Record<PackShareMode, { title: string; icon: React.ReactNode }> = {
-    packFile: { title: 'Pack-Datei', icon: <Package size={20} color={icon} /> },
-    stickers: { title: 'Einzeln', icon: <Stack size={20} color={icon} /> },
-    gifZip: { title: 'GIF-ZIP', icon: <FileZip size={20} color={icon} /> },
-    telegram: { title: 'Telegram-Pack', icon: <TelegramLogo size={20} color={icon} /> },
+  const MODE_INFO: Record<PackShareMode, { title: string; Icon: typeof Package }> = {
+    packFile: { title: 'Pack-Datei', Icon: Package },
+    stickers: { title: 'Einzeln', Icon: Stack },
+    gifZip: { title: 'GIF-ZIP', Icon: FileZip },
+    telegram: { title: 'Telegram-Pack', Icon: TelegramLogo },
   };
   // First the app, then only the ways that app takes (Flori 2026-12-07).
   const modes = isPack ? packModesFor(dest) : [];
@@ -76,16 +76,17 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
         </View>
       </View>
 
-      <Text style={[styles.label, { color: colors.textSecondary }]}>WOHIN</Text>
+      <SectionLabel>Wohin</SectionLabel>
       <ShareDestinations value={dest} onChange={state.setDest} installed={state.installed} />
 
       {modes.length > 1 || single ? (
-        <Text style={[styles.label, { color: colors.textSecondary }]}>ALS</Text>
+        <SectionLabel>Als</SectionLabel>
       ) : null}
       {modes.length > 1 && (
         <View style={styles.modes}>
           {modes.map((m) => {
             const on = mode === m;
+            const { title, Icon } = MODE_INFO[m];
             return (
               <Pressable
                 key={m}
@@ -94,11 +95,11 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
                 accessibilityState={{ selected: on }}
                 style={[
                   styles.mode,
-                  { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' },
+                  { backgroundColor: on ? colors.controlOn : colors.segment },
                 ]}
               >
-                {MODE_INFO[m].icon}
-                <Text style={[styles.modeText, { color: colors.textPrimary }]}>{MODE_INFO[m].title}</Text>
+                <Icon size={20} color={face(on)} />
+                <Text style={[styles.modeText, { color: face(on) }]}>{title}</Text>
               </Pressable>
             );
           })}
@@ -112,9 +113,9 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
             return (
               <Pressable key={f.value} onPress={() => state.setFormat(f.value)}
                 accessibilityRole="radio" accessibilityState={{ selected: on }}
-                style={[styles.mode, { backgroundColor: colors.segment, borderColor: on ? colors.accent : 'transparent' }]}>
-                <Icon size={20} color={f.value === 'soundVideo' ? colors.accent : icon} />
-                <Text style={[styles.formatText, { color: colors.textPrimary }]}>{f.label}</Text>
+                style={[styles.mode, { backgroundColor: on ? colors.controlOn : colors.segment }]}>
+                <Icon size={20} color={face(on)} />
+                <Text style={[styles.formatText, { color: face(on) }]}>{f.label}</Text>
               </Pressable>
             );
           })}
@@ -166,7 +167,6 @@ const styles = StyleSheet.create({
   grow: { flex: 1, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   sub: { fontFamily: Fonts.regular, fontSize: FontSize.body },
-  label: { paddingHorizontal: Space.xs, fontFamily: Fonts.semibold, fontSize: FontSize.sm, letterSpacing: 0.5 },
   hint: { paddingHorizontal: Space.xs, fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   modes: { flexDirection: 'row', gap: Space.sm },
   mode: {
@@ -175,7 +175,6 @@ const styles = StyleSheet.create({
     gap: Space.xs,
     paddingVertical: Space.md,
     borderRadius: Radii.lg,
-    borderWidth: 2,
   },
   soundHint: { flexDirection: 'row', alignItems: 'center', gap: Space.sm, padding: Space.md, borderRadius: Radii.lg },
   formatText: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, textAlign: 'center' },

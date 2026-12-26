@@ -15,13 +15,13 @@ import { GalleryScrollRef, GalleryScrollView } from '../CreateTab/GalleryScrollV
 import { tileSizeFor } from '../CreateTab/galleryLayout';
 import { Heart } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
+import { Fonts, FontSize, GridLayout, gridTileRadius, Space } from '../../theme';
 import type { StickerPackInfo } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { type BottomBarOverlay, NAV_BAR_BOTTOM } from '../navMetrics';
 import { stickerStillUri } from '../PacksTab/stickerUri';
-import { StickerTile } from '../ui';
-import { Text, TextInput } from '../ui/Text';
+import { StickerTile, TextField } from '../ui';
+import { Text } from '../ui/Text';
 import { AllStickersBar } from './AllStickersBar';
 import type { DuplicateStickerGroup, StickerEntry } from './allStickers';
 import { DuplicateGroupCard } from './DuplicateGroupCard';
@@ -139,16 +139,12 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
             }}
           >
             {viewSwitch}
-            <View style={[styles.field, { backgroundColor: colors.card }]}>
-              <TextInput
-                value={s.query}
-                onChangeText={s.setQuery}
-                placeholder="Suchen: lol, müde, 🔥 oder ein Pack-Name"
-                placeholderTextColor={colors.textSecondary}
-                returnKeyType="search"
-                style={[styles.input, { color: colors.textPrimary }]}
-              />
-            </View>
+            <TextField
+              value={s.query}
+              onChangeText={s.setQuery}
+              placeholder="Suchen: lol, müde, 🔥 oder ein Pack-Name"
+              returnKeyType="search"
+            />
             <LibraryFilters filter={s.filter} hasDuplicates={s.hasDuplicates} onSelect={s.setFilter} />
           </View>
         }
@@ -224,8 +220,6 @@ const styles = StyleSheet.create({
   footer: { height: BOTTOM_NAV_SPACE + Space.xl },
   row: { gap: GridLayout.gap },
   head: { gap: Space.md, paddingTop: Space.md, paddingBottom: Space.sm },
-  field: { borderRadius: Radii.lg, paddingHorizontal: Space.md },
-  input: { fontFamily: Fonts.medium, fontSize: FontSize.md, paddingVertical: Space.sm },
   empty: { fontFamily: Fonts.regular, fontSize: FontSize.md, textAlign: 'center', paddingVertical: Space.xl },
   heart: { position: 'absolute', top: Space.xs, right: Space.xs },
   bar: { position: 'absolute', left: Space.lg, right: Space.lg, bottom: BOTTOM_NAV_SPACE + Space.sm },

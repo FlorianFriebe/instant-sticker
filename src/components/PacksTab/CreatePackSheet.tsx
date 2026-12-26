@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../ui/Text';
+import { Text } from '../ui/Text';
 import { X } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { BottomSheet, Button, SegmentedTabs, SheetModal, type SegmentOption } from '../ui';
+import { BottomSheet, Button, SegmentedTabs, SheetModal, TextField, type SegmentOption } from '../ui';
 import { sharedStyles } from './sharedStyles';
 
 type PackKind = 'static' | 'animated';
@@ -51,17 +51,13 @@ export const CreatePackSheet: React.FC<CreatePackSheetProps> = ({
           </Pressable>
         </View>
 
-        <TextInput
+        <TextField
           value={name}
           onChangeText={onChangeName}
           placeholder="Pack-Name"
-          placeholderTextColor={colors.textSecondary}
           maxLength={32}
           autoFocus
-          style={[
-            styles.input,
-            { backgroundColor: colors.segment, borderColor: colors.accent, color: colors.textPrimary },
-          ]}
+          counter
         />
 
         <View style={styles.kindBlock}>
@@ -98,14 +94,6 @@ const styles = StyleSheet.create({
     borderRadius: Radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  input: {
-    height: 52,
-    borderRadius: Radii.lg,
-    borderWidth: 2,
-    paddingHorizontal: Space.md + 2,
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.xl,
   },
   kindBlock: {
     gap: Space.sm,

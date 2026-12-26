@@ -18,7 +18,7 @@ export const EditorSection: React.FC = () => {
   const [side, setSide] = useHandSide();
   const [cornerStart, setCornerStart] = useCornerStart();
   return (
-    <SettingsSection label="EDITOR">
+    <SettingsSection label="Editor">
       <CornerStartRow
         icon={<CornerIcon size={18} color={iconColor} />}
         value={cornerStart}

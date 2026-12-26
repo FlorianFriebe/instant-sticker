@@ -35,8 +35,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
               accessibilityState={{ selected: active }}
               style={[
                 styles.emojiBtn,
-                { backgroundColor: colors.segmentOn },
-                active && { borderColor: colors.accent },
+                { backgroundColor: active ? colors.controlOn : colors.segmentOn },
               ]}
             >
               <Text style={styles.emojiChar}>{em}</Text>
@@ -71,8 +70,6 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: Radii.md,
-    borderWidth: 2,
-    borderColor: 'transparent',
     alignItems: 'center',
     justifyContent: 'center',
   },
