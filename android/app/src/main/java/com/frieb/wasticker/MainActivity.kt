@@ -11,6 +11,7 @@ import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnable
 import com.facebook.react.defaults.DefaultReactActivityDelegate
 import com.frieb.wasticker.bridge.MediaDropTarget
 import com.frieb.wasticker.bridge.WaStickerShareHolder
+import com.frieb.wasticker.capture.MagnetRestart
 import com.frieb.wasticker.media.SoundPreview
 import com.frieb.wasticker.media.SoundRecorder
 import com.frieb.wasticker.system.OrientationPolicy
@@ -47,6 +48,11 @@ class MainActivity : ReactActivity() {
     super.onNewIntent(intent)
     setIntent(intent)
     WaStickerShareHolder.handleIncomingIntent(this, intent)
+  }
+
+  override fun onResume() {
+    super.onResume()
+    MagnetRestart.whenAppOpens(this)
   }
 
   override fun onStop() {

@@ -90,7 +90,10 @@ internal object ExpressCatch {
     notify(context, uri, outcome, video)
     WaStickerShareHolder.activeModule?.emitWatcherStateChanged(StickerCaptureWatcherService.isRunning)
     true
-  } catch (_: Exception) {
+  } catch (e: Exception) {
+    runCatching {
+      CrashLog.record(context, "magnet", "Express-Magnet: ${e.message}", e.stackTraceToString(), markUnseen = false)
+    }
     false
   }
 

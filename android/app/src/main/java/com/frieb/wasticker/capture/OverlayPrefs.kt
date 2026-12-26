@@ -15,6 +15,7 @@ object OverlayPrefs {
 
   private const val PREF_NAME = "instant_sticker_prefs"
   private const val KEY_AUTO_OPEN = "watcher_auto_open"
+  private const val KEY_MAGNET_WANTED = "magnet_wanted"
   private const val KEY_INBOX = "captured_inbox_json"
   private const val KEY_APPEARANCE = "appearance_mode"
   private const val KEY_ONBOARDING_DONE = "onboarding_done"
@@ -47,6 +48,13 @@ object OverlayPrefs {
 
   fun setAutoOpenEnabled(context: Context, enabled: Boolean) {
     prefs(context).edit().putBoolean(KEY_AUTO_OPEN, enabled).apply()
+  }
+
+  /** The person switched the Sticker-Magnet on and not off since; it then comes back after a restart. */
+  fun isMagnetWanted(context: Context): Boolean = prefs(context).getBoolean(KEY_MAGNET_WANTED, false)
+
+  fun setMagnetWanted(context: Context, wanted: Boolean) {
+    prefs(context).edit().putBoolean(KEY_MAGNET_WANTED, wanted).apply()
   }
 
   /** "Erscheinungsbild": "system", "light" or "dark". Unknown values fall back to "system". */

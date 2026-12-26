@@ -1,4 +1,4 @@
-"""Verify Android startup, pack selection and sound recording on a fresh CI emulator."""
+"""Verify Android startup, pack selection, Sticker-Magnet and sound recording on a fresh CI emulator."""
 
 import re
 import struct
@@ -7,6 +7,7 @@ import time
 import xml.etree.ElementTree as ET
 
 PACKAGE = "com.frieb.wasticker"
+APK = "android/app/build/outputs/apk/release/app-release.apk"
 
 
 def shell(*args):
@@ -193,7 +194,59 @@ def sound_recording():
     print("Recording by tap and by hold passed")
 
 
+def magnet_running():
+    return "StickerCaptureWatcherService" in shell("dumpsys", "activity", "services", PACKAGE)
+
+
+def expect_magnet(when):
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        if magnet_running():
+            print("Magnet runs", when)
+            return
+        time.sleep(2)
+    raise AssertionError(f"Magnet is off {when}")
+
+
+def magnet_catches_all():
+    """Three screenshots at once: all of them wait in the app."""
+    shell("am", "start", "-n", PACKAGE + "/.CatchShortcutActivity", "-a", PACKAGE + ".action.CATCH_ON")
+    expect_magnet("after switching it on")
+    time.sleep(3)  # The scan only looks at files newer than the start.
+    shell("mkdir", "-p", "/sdcard/Pictures/Screenshots")
+    for number in range(3):
+        target = f"/sdcard/Pictures/Screenshots/Screenshot_{number}.jpg"
+        subprocess.check_call(["adb", "push", "tools/design-ref/mock/coffee.jpg", target], timeout=30)
+        shell("touch", target)
+    shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+    time.sleep(5)
+    shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity")
+    find("3 neu")
+    expect_magnet("after opening the closed app again")
+
+
+def magnet_comes_back():
+    """An app update and a phone restart end the service; it starts again by itself."""
+    subprocess.check_call(["adb", "install", "-r", "-g", APK], timeout=120)
+    expect_magnet("after an app update")
+    subprocess.check_call(["adb", "reboot"], timeout=30)
+    subprocess.check_call(["adb", "wait-for-device"], timeout=180)
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        try:
+            if shell("getprop", "sys.boot_completed").strip() == "1":
+                break
+        except subprocess.SubprocessError:
+            pass
+        time.sleep(2)
+    shell("input", "keyevent", "KEYCODE_WAKEUP")
+    shell("wm", "dismiss-keyguard")
+    expect_magnet("after a phone restart")
+
+
 if __name__ == "__main__":
     smoke()
     pack_gestures()
+    magnet_catches_all()
     sound_recording()
+    magnet_comes_back()

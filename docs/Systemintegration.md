@@ -13,7 +13,7 @@ zeigen kann, steht unter „Offen“.
 | Teilen aus der App | `StickerShare` über `FileProvider` mit `ClipData` und Leserecht | Vorhanden, Ziel zuerst (WhatsApp, Telegram, Galerie, Andere). |
 | Zurück-Geste | `enableOnBackInvokedCallback="false"` | Bewusst aus. React Native hält eine ständig aktive Zurück-Behandlung, die Vorschau-Animation des Systems würde ohnehin nicht erscheinen. Erst mit Gerätetest umstellen. |
 | Edge-to-Edge | Kopf, Leisten und Modals rechnen mit den Insets | Vorhanden; die Vorschau im geteilten Fenster wurde in Welle 02 nachgezogen (#224). |
-| Berechtigungen | Keine neuen | Speicherrechte nur bis API 32, Medienrechte ab API 33, Benachrichtigung, Überlagerung für den Magneten. |
+| Berechtigungen | `RECEIVE_BOOT_COMPLETED` für den Magneten | Speicherrechte nur bis API 32, Medienrechte ab API 33, Benachrichtigung, Überlagerung für den Magneten. |
 
 ## Offen
 
@@ -26,6 +26,14 @@ zeigen kann, steht unter „Offen“.
 ## Schnell zum Sticker (#324)
 
 Die Einstellungen zeigen zum erkannten Hersteller passende Wege zum App-Start. Die Funktionen und Menüpfade hängen vom Modell und der Systemversion ab. Offizielle Hersteller-Hilfen: [Samsung Seitentaste](https://www.samsung.com/sg/support/mobile-devices/how-to-customise-the-side-button-with-new-features-on-your-galaxy-phone-and-tablet/), [RegiStar](https://galaxystore.samsung.com/detail/com.samsung.android.app.galaxyregistry), [Samsung Modi und Routinen](https://www.samsung.com/de/support/mobile-devices/modi-und-routinen/), [Google Pixel](https://support.google.com/pixelphone/answer/7443425), [Xiaomi](https://www.mi.com/global/support/faq/details/KA-728047/), [OnePlus Bildschirmgesten](https://service.oneplus.com/content/dam/support/user-manuals/en/OnePlus_Android_12_system_introduce_V1.0_20220525.pdf#page=61), [Motorola Schnellstart](https://en-apac.support.motorola.com/app/answers/detail/a_id/186835/).
+
+### Sticker-Magnet: bleibt an
+
+Die App merkt sich, ob der Magnet eingeschaltet wurde (`OverlayPrefs.isMagnetWanted`). Nach einem Neustart des Handys,
+nach einem App-Update und beim Öffnen der App startet er dann wieder (`MagnetRestart`). Geht das nicht, sagt es eine
+Benachrichtigung. Ausgeschaltet bleibt ausgeschaltet. Nach „Beenden erzwingen“ läuft er erst wieder, wenn die App
+geöffnet wird. Bei mehreren neuen Aufnahmen auf einmal kommen alle unter „Aufnahmen“, angeboten wird die neueste
+(`MagnetScan`); was sich nicht übernehmen lässt, wird bis zu dreimal versucht und steht im Fehlerbericht.
 
 ### Sticker-Magnet: Ton übernehmen
 
