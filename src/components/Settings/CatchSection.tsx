@@ -32,7 +32,7 @@ export const CatchSection: React.FC<CatchSectionProps> = ({
       <SettingsRow
         icon={<Lightning size={18} color={iconColor} weight="bold" />}
         title="Sofort im Editor öffnen"
-        subtitle="Wenn aus: dezente Mitteilung, die Aufnahme landet in deiner Inbox."
+        subtitle="Wenn aus: dezente Mitteilung, die Aufnahme wartet auf der Startseite."
         right={
           <SettingsSwitch
             value={settings.autoOpenEnabled}
@@ -45,14 +45,14 @@ export const CatchSection: React.FC<CatchSectionProps> = ({
       {quickTileAdded ? (
         <SettingsRow
           icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
-          title="In der Schnellstartleiste"
+          title="In den Schnelleinstellungen"
           subtitle="Zieh die Leiste herunter und tippe auf die Kachel, um den Magnet ein- und auszuschalten."
           right={<Check size={18} color={colors.success} weight="bold" />}
         />
       ) : (
         <SettingsRow
           icon={<SquaresFour size={18} color={iconColor} weight="bold" />}
-          title="In Schnellstartleiste legen"
+          title="Zu den Schnelleinstellungen hinzufügen"
           subtitle="Sticker-Magnet per Kachel ein- und ausschalten."
           right={<CaretRight size={16} color={colors.textSecondary} weight="bold" />}
           onPress={onAddQuickTile}

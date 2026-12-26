@@ -24,7 +24,7 @@ Meist von selbst: Die Packs sind Teil der automatischen Android-Sicherung (Googl
 zusammen). Richtest du ein neues Handy aus dieser Sicherung ein oder installierst die App neu, sind sie
 wieder da. Fehlen sie oder ist die Sicherung aus, geht es von Hand:
 
-**Einstellungen → Packs → Alle Packs sichern** speichert alle Packs mit Stickern, Emojis und Pack-Icon in
+**Einstellungen → Packs → Alle Packs sichern** speichert alle Packs mit Stickern, Emojis und Pack-Symbol in
 einer Datei. Speicher sie z. B. in Google Drive. Auf dem neuen Handy: **Einstellungen → Packs → Packs
 wiederherstellen** und die Datei wählen. Die Packs kommen als neue Packs dazu (vorhandene bleiben), danach
 fügst du sie in den Packs wieder zu WhatsApp hinzu. Eine einzelne geteilte Pack-Datei (`.stickerpack.zip`)
@@ -42,10 +42,10 @@ lässt sich auf dieselbe Weise öffnen.
 ## Warum höre ich meinen Sticker-Ton nicht?
 
 WhatsApp unterstützt Sticker-Töne ab Android-Version 2.26.48.10. Bei älteren Versionen
-zeigt Instant-Sticker einmal pro WhatsApp-Version einen Hinweis an. Der Sticker bleibt
+zeigt Instant Sticker einmal pro WhatsApp-Version einen Hinweis an. Der Sticker bleibt
 auch ohne Ton nutzbar. Beim Wechsel auf eine Version mit Tonunterstützung werden
 Packs mit gültigem Ton einmal neu gemeldet. WhatsApp Business erhält bis zur
-Behebung seines Ton-Problems Packs ohne Ton; die Tondateien bleiben in Instant-Sticker.
+Behebung seines Ton-Problems Packs ohne Ton; die Tondateien bleiben in Instant Sticker.
 Ist nur WhatsApp Business installiert, erscheint beim Hinzufügen einmal pro Version
 ein Hinweis. Neue Sticker-Töne werden als kompatible M4A-Dateien erstellt. Bestehende Android-M4A-Töne
 werden vor der WhatsApp-Aktualisierung ohne erneute Audio-Kodierung neu verpackt.

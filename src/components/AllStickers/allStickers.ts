@@ -20,8 +20,8 @@ export const STICKER_FILTERS: { id: StickerFilter; label: string }[] = [
   { id: 'all', label: 'Alle' },
   { id: 'favorites', label: 'Favoriten' },
   { id: 'recent', label: 'Zuletzt' },
-  { id: 'animated', label: 'GIFs' },
-  { id: 'static', label: 'Bilder' },
+  { id: 'animated', label: 'Animiert' },
+  { id: 'static', label: 'Statisch' },
   { id: 'duplicates', label: 'Doppelte' },
 ];
 

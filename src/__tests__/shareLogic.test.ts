@@ -51,8 +51,8 @@ describe('shareLogic', () => {
   });
 
   it('labels the main button per destination', () => {
-    expect(mainLabel('gallery', 1, false)).toBe('In Galerie sichern');
-    expect(mainLabel('gallery', 4, false)).toBe('4 in Galerie sichern');
+    expect(mainLabel('gallery', 1, false)).toBe('In Galerie speichern');
+    expect(mainLabel('gallery', 4, false)).toBe('4 in Galerie speichern');
     expect(mainLabel('whatsapp', 1, false)).toBe('An WhatsApp senden');
     expect(mainLabel('telegram', 1, false)).toBe('An Telegram senden');
     expect(mainLabel('more', 1, true)).toBe('Pack-Datei teilen');
@@ -69,14 +69,14 @@ describe('shareLogic', () => {
     expect(shareHint(one, 'stickers', 'gif', 'more', 1)).toMatch(/Ziel-App/);
     expect(shareHint(one, 'stickers', 'image', 'more', 1)).toBe('Das erste Bild als PNG.');
     expect(shareHint(some, 'stickers', 'image', 'more', 2)).toMatch(/Jeweils/);
-    expect(shareHint(one, 'stickers', 'sticker', 'whatsapp', 1)).toMatch(/Pack in WhatsApp hinzufügen/);
+    expect(shareHint(one, 'stickers', 'sticker', 'whatsapp', 1)).toMatch(/Pack zu WhatsApp hinzufügen/);
     expect(shareHint(some, 'stickers', 'sticker', 'whatsapp', 2)).toMatch(/WebP-Datei/);
     expect(shareHint(one, 'stickers', 'sticker', 'telegram', 1)).toBe('Als WebP-Datei.');
   });
 
   it('counts saved stickers', () => {
-    expect(gallerySavedText(1)).toBe('In der Galerie gesichert');
-    expect(gallerySavedText(5)).toBe('5 Sticker in der Galerie gesichert');
+    expect(gallerySavedText(1)).toBe('In der Galerie gespeichert');
+    expect(gallerySavedText(5)).toBe('5 Sticker in der Galerie gespeichert');
   });
 
   it('offers each app only the ways it takes, Telegram once', () => {

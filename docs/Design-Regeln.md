@@ -1,6 +1,6 @@
 # Design-Regeln
 
-Verbindliche Regeln für alles, was man in Instant-Sticker sieht, spürt und anfasst.
+Verbindliche Regeln für alles, was man in Instant Sticker sieht, spürt und anfasst.
 Jede UI-Änderung (auch von KI-Agenten) hält sich daran und benutzt die hier genannten
 Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und diese Seite ergänzt.
 
@@ -309,14 +309,14 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   Der große Knopf nennt immer das Ziel.
 - **„Wird erstellt …“:** Punktmatrix statt Ring oder Balken, mindestens `Motion.minProgressMs`. Gespeichert wird sofort.
   Zurück fragt nach, bevor es abbricht.
-- **„Gespeichert“:** groß „Pack aktualisieren“ (neues Pack: „In WhatsApp hinzufügen“), auch wenn WhatsApp das Pack schon hat;
-  darunter gleich groß „Home“, „Zum Pack“ und „WhatsApp“ (blass, bis WhatsApp bestätigt). „Original löschen“ ist eine Pille unter dem Sticker.
+- **„Gespeichert“:** groß „In WhatsApp aktualisieren“ (neues Pack: „Zu WhatsApp hinzufügen“), auch wenn WhatsApp das Pack schon hat;
+  darunter gleich groß „Startseite“, „Zum Pack“ und „WhatsApp“ (blass, bis WhatsApp bestätigt). „Original löschen“ ist eine Pille unter dem Sticker.
 - Keine KB- oder Frame-Angaben.
 - **„Zum Pack“:** Die Pack-Seite liegt schon fertig unter dem Bildschirm (`usePackArrival`, nach der Punktmatrix, Galerie einen
   Moment später), mit Standbildern und leerer Kachel für den neuen Sticker. Der Sticker fliegt mit `quickGlide()` auf diese Kachel,
   die Karte gleitet nach unten, der Rest blendet weg (`useFlowExit`). Animationen und Neuladen starten erst nach der Landung.
   Bei reduzierter Bewegung blendet nur alles in `Motion.fadeMs` über.
-- „Home“ leert erst das Modal und schließt den Editor ein Bild später (sonst bleibt beim Schließen ein grauer Geist stehen).
+- „Startseite“ leert erst das Modal und schließt den Editor ein Bild später (sonst bleibt beim Schließen ein grauer Geist stehen).
 
 ### Untere Leiste und Filter
 
@@ -400,12 +400,20 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - Erfolg (Toast, Haptik, Sheet zu) erst, wenn der native Aufruf geklappt hat; scheitert er, bleibt der alte Stand sichtbar.
 - Alle anderen Hinweise, Fehler und Rückfragen laufen über `showInfo` / `showSuccess` / `showError` / `showDialog`
   (`src/components/ui/appDialog.ts`, gezeichnet von `DialogHost`): dieselbe Karte mit rundem Icon und App-Knöpfen.
-  `Alert` aus `react-native` verbietet der Linter. Wo eine Zeile ihren Zustand selbst zeigen kann (Kachel schon in der
-  Schnellstartleiste), zeigt sie ihn dort, statt ein Fenster zu öffnen.
+  `Alert` aus `react-native` verbietet der Linter. Wo eine Zeile ihren Zustand selbst zeigen kann (Kachel schon in den
+  Schnelleinstellungen), zeigt sie ihn dort, statt ein Fenster zu öffnen.
 
 ## 6 · Texte
 
 - UI-Texte Deutsch, kurz, ohne Fachbegriffe. Code und Kommentare Englisch.
+- Ein Wort pro Sache: **Mülleimer** (nie Papierkorb), **Schnelleinstellungen** (nie Schnellstartleiste), **Aufnahmen**
+  (nie Inbox), **Screenshots** (nie Screens), **Animiert / Statisch** für Sticker und Packs („GIF“ nur für Dateien),
+  **Emojis** (nie Tags), **Pack-Symbol** (nie Icon), **Bild** (nie Frame), **Startseite** (nie Home),
+  **Zu WhatsApp hinzufügen** und **In WhatsApp aktualisieren**.
+- **Speichern** für Eingaben und Dateien, **Sichern** nur für Sicherungen ganzer Packs, **Fertig** zum Schließen.
+- Die App heißt „Instant Sticker“. Nur Dateinamen und der Galerie-Ordner bleiben „Instant-Sticker“.
+- Fehler: Der Titel sagt, was nicht geklappt hat („Kachel nicht hinzugefügt“, nie nur „Kachel“). Darunter der Grund und,
+  wo es hilft, was man tun kann: `showError(titel, fehler, tipp)`.
 - Ehrlich beschriften, was passiert (z. B. „Als Bilder in einen Chat“, wenn Sticker als Bilder ankommen).
 
 ## 7 · Neue Entwürfe

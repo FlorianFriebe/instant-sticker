@@ -16,7 +16,7 @@ export function useSlideshow(onSelectMedia: (media: LoadedMedia) => void) {
       return true;
     } catch (e) {
       logHandledError('Animation aus Fotos', e);
-      showError('Animation', e);
+      showError('Animation nicht erstellt', e, 'Versuch es mit weniger Fotos.');
       return false;
     } finally {
       setMaking(false);

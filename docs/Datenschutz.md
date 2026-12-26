@@ -19,7 +19,7 @@ E-Mail: [Kontakt-E-Mail eintragen]
 | Daten | Wofür | Wo |
 | :--- | :--- | :--- |
 | Bilder und Videos aus deiner Galerie | Anzeige in der App-Galerie und als Vorlage für Sticker | nur auf dem Handy |
-| Neue Screenshots und Bildschirmaufnahmen (nur bei eingeschaltetem „Sticker-Magnet“) | in die Aufnahmen-Inbox legen und optional sofort im Editor öffnen | nur auf dem Handy |
+| Neue Screenshots und Bildschirmaufnahmen (nur bei eingeschaltetem „Sticker-Magnet“) | zu den Aufnahmen legen und optional sofort im Editor öffnen | nur auf dem Handy |
 | Deine Sticker und Packs | speichern, in WhatsApp anzeigen, teilen | im privaten Speicher der App |
 | Einstellungen (z. B. Erscheinungsbild, Vibration) | deine Auswahl merken | im privaten Speicher der App |
 | Fehlerbericht nach einem Absturz | Fehler finden und beheben | nur auf dem Handy, bis du ihn teilst |
@@ -45,7 +45,7 @@ dann selbst eine App und einen Empfänger auswählst.
 - **Android-Backup (Google):** Deine Packs sind Teil der automatischen Sicherung von Android. Ist sie
   auf deinem Handy eingeschaltet, speichert Android sie verschlüsselt in deinem Google-Konto (höchstens
   25 MB) und spielt sie bei einer Neuinstallation oder einem neuen Handy zurück. Einstellungen,
-  Aufnahmen-Inbox und Fehlerbericht sind davon ausgenommen. Ausschalten kannst du das in den
+  Aufnahmen und Fehlerbericht sind davon ausgenommen. Ausschalten kannst du das in den
   Android-Einstellungen unter Google → Sicherung.
 - **Google-Drive-Sync (nur wenn du ihn einschaltest):** Unter Einstellungen → Sync verbindest du dein
   eigenes Google-Konto. Die App legt dann deine Packs (Sticker, Emojis, Namen) in einem versteckten

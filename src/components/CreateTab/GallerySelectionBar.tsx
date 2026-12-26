@@ -27,7 +27,7 @@ function openMore(state: SelectionBarState) {
   if (model.more === 'single') {
     showDialog({
       title: 'Einzelsticker erstellen',
-      message: 'Das erste Foto öffnet sich im Editor, die anderen warten oben unter „neu“.',
+      message: 'Das erste Foto öffnet sich im Editor, die anderen warten oben unter „Aufnahmen“.',
       buttons: [{ label: 'Einzelsticker erstellen', onPress: handlers.onSingle }, { label: 'Abbrechen', kind: 'secondary' }],
     });
   } else if (model.more === 'hint') {

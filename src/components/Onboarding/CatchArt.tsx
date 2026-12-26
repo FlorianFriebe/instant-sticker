@@ -29,7 +29,7 @@ export function CatchArt() {
         </View>
         <View style={[styles.tile, { backgroundColor: colors.card }]}>
           <PlusSquare size={22} color={colors.textPrimary} />
-          <Text style={[styles.tileTitle, { color: colors.textPrimary }]}>Schnellstart</Text>
+          <Text style={[styles.tileTitle, { color: colors.textPrimary }]}>Andere</Text>
           <Text style={[styles.tiny, { color: colors.textSecondary }]}>Kachel</Text>
         </View>
       </View>

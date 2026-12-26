@@ -35,7 +35,7 @@ export function useEditorCheckpoint(draft: EditorDraft, enabled: boolean) {
       }).catch(() => {
         if (active && !warned.current) {
           warned.current = true;
-          showInfo('Bearbeitung nicht gesichert', 'Speichere den Sticker vor dem Schließen der App.');
+          showInfo('Bearbeitung nicht gespeichert', 'Speichere den Sticker vor dem Schließen der App.');
         }
       }).finally(() => {
         queued = false;

@@ -4,7 +4,7 @@ import type { GalleryFilter } from '../../types';
 
 export const FILTERS: { id: GalleryFilter; label: string }[] = [
   { id: 'all', label: 'Alle' },
-  { id: 'screenshots', label: 'Screens' },
+  { id: 'screenshots', label: 'Screenshots' },
   { id: 'animated', label: 'Videos & GIFs' },
   { id: 'favorites', label: 'Favoriten' },
 ];

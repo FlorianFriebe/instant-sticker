@@ -77,7 +77,7 @@ describe('SettingsModal', () => {
       expect(screen.queryByText(step)).toBeNull();
       await fireEvent.press(title);
       expect(screen.getByText(step)).toBeTruthy();
-      await fireEvent.press(screen.getByText('Magnet per Schnellstart-Kachel schalten'));
+      await fireEvent.press(screen.getByText('Magnet per Kachel schalten'));
       expect(screen.queryByText(step)).toBeNull();
       expect(screen.getByText('Füge die Kachel Sticker-Magnet hinzu.')).toBeTruthy();
       await fireEvent.press(screen.getByText('Alle Geräte'));
@@ -160,7 +160,7 @@ describe('SettingsModal', () => {
   it('adds the quick tile', async () => {
     const { onAddQuickTile } = await setup();
     await fireEvent.press(screen.getByText('Sticker-Magnet'));
-    await fireEvent.press(screen.getByText('In Schnellstartleiste legen'));
+    await fireEvent.press(screen.getByText('Zu den Schnelleinstellungen hinzufügen'));
     expect(onAddQuickTile).toHaveBeenCalledTimes(1);
   });
 

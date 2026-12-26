@@ -38,7 +38,7 @@ const TIPS: Record<string, Tip[]> = {
       'Öffne RegiStar in Good Lock, sofern es auf deinem Gerät verfügbar ist.',
       'Aktiviere Back-Tap Action und wähle Doppel- oder Dreifachtipp.',
       'Falls App öffnen angeboten wird, wähle Instant Sticker.',
-    ], availability: 'Nicht auf allen Galaxy-Modellen verfügbar. Die Schnellstart-Kachel funktioniert ohne RegiStar.' },
+    ], availability: 'Nicht auf allen Galaxy-Modellen verfügbar. Die Kachel in den Schnelleinstellungen funktioniert ohne RegiStar.' },
     { id: 'samsung-routine', title: 'Sticker-Magnet automatisch schalten', summary: 'Eine Routine mit einem eigenen Auslöser erstellen.', steps: [
       'Öffne Modi und Routinen → Routinen und erstelle eine Routine.',
       'Lege unter Wenn den Auslöser fest.',
@@ -57,7 +57,7 @@ const TIPS: Record<string, Tip[]> = {
       'Suche in den Einstellungen nach Gesten-Kurzbefehlen.',
       'Prüfe, ob die Geste für die Rückseite verfügbar ist.',
       'Falls sich eine beliebige App zuweisen lässt, wähle Instant Sticker.',
-    ], settings: true, availability: 'Viele Modelle bieten nur festgelegte Systemaktionen. Nutze sonst die Schnellstart-Kachel oder das Widget.' },
+    ], settings: true, availability: 'Viele Modelle bieten nur festgelegte Systemaktionen. Nutze sonst die Kachel in den Schnelleinstellungen oder das Widget.' },
   ],
   'OnePlus / Oppo': [
     { id: 'oneplus-gesture', title: 'App per Bildschirm-Geste öffnen', summary: 'Eine Geste bei ausgeschaltetem Display zuweisen.', steps: [
@@ -76,7 +76,7 @@ const TIPS: Record<string, Tip[]> = {
 };
 
 const UNIVERSAL: Tip[] = [
-  { id: 'quick-tile', title: 'Magnet per Schnellstart-Kachel schalten', summary: 'Direkt aus den Android-Schnelleinstellungen.', steps: [
+  { id: 'quick-tile', title: 'Magnet per Kachel schalten', summary: 'Direkt aus den Android-Schnelleinstellungen.', steps: [
     'Ziehe die Schnelleinstellungen vollständig herunter und öffne die Bearbeitung.',
     'Füge die Kachel Sticker-Magnet hinzu.',
     'Tippe die Kachel an, um den Magnet zu starten oder zu stoppen.',
@@ -87,7 +87,7 @@ const UNIVERSAL: Tip[] = [
     'Ziehe das Sticker-Magnet-Widget auf den Startbildschirm.',
   ] },
   { id: 'app-shortcut', title: 'Magnet über das App-Symbol schalten', summary: 'Per Kontextmenü, ohne die App zu öffnen.', steps: [
-    'Halte das Instant-Sticker-Symbol auf dem Startbildschirm gedrückt.',
+    'Halte das Symbol von Instant Sticker auf dem Startbildschirm gedrückt.',
     'Wähle Sticker-Magnet an/aus, sofern dein Launcher diese Kurzbefehle anzeigt.',
   ] },
 ];

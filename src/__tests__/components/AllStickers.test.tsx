@@ -67,7 +67,7 @@ describe('Alle Sticker', () => {
 
   it('filters GIFs and explains empty favourites', async () => {
     await renderView();
-    await fireEvent.press(screen.getByText('GIFs'));
+    await fireEvent.press(screen.getByText('Animiert'));
     expect(screen.getAllByLabelText(/Sticker aus/)).toHaveLength(1);
     await fireEvent.press(screen.getByText('Favoriten'));
     expect(screen.getByText(/Noch keine Favoriten/)).toBeTruthy();

@@ -98,7 +98,7 @@ export function useDriveSync(packs: StickerPackInfo[], onPacksChanged: () => voi
     try {
       next = await DriveSyncBridge.connect();
     } catch (e) {
-      showError('Google Drive', e);
+      showError('Abgleich hat nicht geklappt', e, 'Prüf deine Verbindung und versuch es nochmal.');
     } finally {
       setConnecting(false);
     }

@@ -132,7 +132,7 @@ internal object StickerCalls {
     }
 
     // WhatsApp is not asked here: the preview first shows the sticker,
-    // then "In WhatsApp hinzufügen" calls activatePackInWhatsApp.
+    // then "Zu WhatsApp hinzufügen" calls activatePackInWhatsApp.
     val needsActivation = !WhatsAppWhitelistCheck.isWhitelisted(context, outcome.pack.identifier)
 
     return Arguments.createMap().apply {

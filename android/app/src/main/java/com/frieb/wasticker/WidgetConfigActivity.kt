@@ -1076,7 +1076,7 @@ class WidgetConfigActivity : Activity() {
         previewIconView.setImageResource(R.drawable.ic_brand_magnet_filled)
         previewIconView.setColorFilter(iconTint)
         previewTitleView.text = "Sticker-Magnet"
-        previewSubtitleView.text = "An · Schnellstart"
+        previewSubtitleView.text = "An"
       }
       isStats -> {
         val view = StatsWidgetView.entries.first { it in statsViews }

@@ -1445,4 +1445,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Den Editor verlässt du jetzt mit dem Pfeil oben links.',
     ],
   },
+  {
+    id: 201,
+    date: '2026-12-26',
+    items: [
+      'Eine Sprache: Gleiches heißt jetzt überall in der App gleich.',
+      'Fehlermeldungen sagen, was nicht geklappt hat und was du tun kannst.',
+    ],
+  },
 ];

@@ -19,7 +19,7 @@ export function useExportProgress(): ExportProgressEvent | null {
 /** Line under the preview spinner: only cutting out frames reports progress there. */
 export function previewProgressText(p: ExportProgressEvent | null): string {
   if (p?.phase === 'cutout' && p.total > 0) {
-    return `Hintergrund wird entfernt · Frame ${p.done} von ${p.total}\nJedes Bild einzeln, das dauert etwas.`;
+    return `Hintergrund wird entfernt · Bild ${p.done} von ${p.total}\nJedes Bild einzeln, das dauert etwas.`;
   }
-  return 'Rendere Vorschau …';
+  return 'Vorschau wird erstellt …';
 }

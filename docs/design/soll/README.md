@@ -61,15 +61,15 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Teilen › Video mit Ton / Telegram ohne Ton | `teilen-video-mit-ton.jpg`, `teilen-telegram-ohne-ton.jpg` | A, 17.12. spät | #349 |
 | Einstellungen › Sticker-Magnet › Ton übernehmen | `magnet-ton.jpg` | A, Standard an, 17.12. spät | #350 |
 | Hinweis › WhatsApp zu alt für Töne | `hinweis-whatsapp-alt.jpg` | A, 17.12. spät | #351 |
-| Weiter › Wohin damit? | `ablauf-pack.jpg` | A, 25.12. | #426 |
+| Weiter › Wohin damit? | `ablauf-pack.jpg` | A, 25.12., Texte aus Paket 3, 26.12. | #426 |
 | Weiter › Pack ist voll / Sticker ersetzen | `ablauf-pack-voll.jpg`, `ablauf-ersetzen.jpg` | A, 25.12. | #426 |
 | Weiter › Wird erstellt (Punktmatrix) | `ablauf-laden-anfang.jpg`, `ablauf-laden.jpg`, `ablauf-laden-schluss.jpg` | A, Welle rein und raus, 25.12. | #426 |
-| Weiter › Gespeichert / In WhatsApp aktuell | `ablauf-gespeichert.jpg`, `ablauf-whatsapp-aktuell.jpg` | A, 25.12. | #426 |
+| Weiter › Gespeichert / In WhatsApp aktuell | `ablauf-gespeichert.jpg`, `ablauf-whatsapp-aktuell.jpg` | A, 25.12.; seit Paket 3 (26.12.) heißt es „In WhatsApp aktualisieren“ und „Startseite“ | #426 |
 | Weiter › Zum Pack | `ablauf-zum-pack.jpg` | A, Sticker fliegt ins Raster, 25.12. | #427 |
 | Packs › Hinweis nach dem Löschen | `hinweis-geloescht.jpg` | B, untere Leiste, 25.12. | #425 |
 | Packs › Mülleimer als Kachel / Zeile | `packs-muelleimer-kachel.jpg`, `packs-muelleimer-zeile.jpg` | A, 25.12. | #424 |
 | Packs › Sortieren (Auswahl dunkel) | `packs-sortieren.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
 | Packs › Pack löschen (rot) | `pack-loeschen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
-| Teilen (Auswahl dunkel, normale Überschriften) | `teilen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
+| Teilen (Auswahl dunkel, normale Überschriften) | `teilen.jpg` | Paket 2 „Ein Aussehen“, 26.12., Texte aus Paket 3 | – |
 | Einstellungen › Mein Stil (Karten) | `einstellungen-mein-stil.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
 | Packs › Umbenennen (gemeinsames Textfeld) | `pack-umbenennen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |

@@ -52,17 +52,17 @@ export function keepKnown(list: number[], times: number[]): number[] {
 
 /** "Frame 3 von 24 · 2 weg" */
 export function frameLabel(index: number, count: number, drops: number): string {
-  const base = `Frame ${Math.min(index + 1, count)} von ${count}`;
+  const base = `Bild ${Math.min(index + 1, count)} von ${count}`;
   return drops > 0 ? `${base} · ${drops} weg` : base;
 }
 
 /**
  * Status of "Trimmen → Frames" in the time line under the film strip: the chosen frame
- * ("Frame 2 von 24"), or how many are chosen, plus how many frames are left out.
+ * ("Bild 2 von 24"), or how many are chosen, plus how many frames are left out.
  */
 export function frameStatus(times: number[], shown: number[], drops: number[]): string {
   const dropped = drops.filter((atMs) => times.includes(atMs)).length;
   if (shown.length === 1) return frameLabel(Math.max(0, times.indexOf(shown[0]!)), times.length, dropped);
-  const base = shown.length === 0 ? 'Kein Frame gewählt' : `${shown.length} Frames gewählt`;
+  const base = shown.length === 0 ? 'Kein Bild gewählt' : `${shown.length} Bilder gewählt`;
   return dropped > 0 ? `${base} · ${dropped} weg` : base;
 }

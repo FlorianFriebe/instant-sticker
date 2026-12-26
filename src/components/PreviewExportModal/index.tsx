@@ -40,7 +40,7 @@ function askCancel(onCancel: () => void) {
     message: 'Der Sticker wird dann nicht gespeichert.',
     buttons: [
       { label: 'Weiter erstellen', kind: 'secondary' },
-      { label: 'Abbrechen', kind: 'danger', onPress: onCancel },
+      { label: 'Erstellen abbrechen', kind: 'danger', onPress: onCancel },
     ],
   });
 }

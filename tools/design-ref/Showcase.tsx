@@ -112,7 +112,7 @@ function Blocks() {
         <SegmentedTabs height={36} options={[{ value: 'f', label: 'Filter', icon: (col: string) => <Icons.Sliders size={14} color={col} /> }, { value: 'l', label: 'Licht', icon: (col: string) => <Icons.Sun size={14} color={col} /> }] as never} value={seg2} onChange={setSeg2} />
       </S>
       <S id="chips">
-        <Row><Chip label="Alle" selected /><Chip label="Screens" /><Chip label="Videos & GIFs" /><Chip label="Favoriten" icon={<Icons.Heart size={14} color={c.textPrimary} />} /></Row>
+        <Row><Chip label="Alle" selected /><Chip label="Screenshots" /><Chip label="Videos & GIFs" /><Chip label="Favoriten" icon={<Icons.Heart size={14} color={c.textPrimary} />} /></Row>
       </S>
       <S id="pills">
         <Row><StatusPill active activeLabel="In WhatsApp" pendingLabel="Noch nicht in WhatsApp" /><StatusPill active={false} activeLabel="In WhatsApp" pendingLabel="Noch nicht in WhatsApp" /></Row>

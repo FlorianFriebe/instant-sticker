@@ -15,7 +15,7 @@ export function useOnboardingActions(onWatcherChanged: (running: boolean) => voi
     try {
       onWatcherChanged(await WaStickerBridge.setWatcherRunning(true));
     } catch (err) {
-      showError('Sticker-Magnet', err);
+      showError('Sticker-Magnet nicht umgeschaltet', err, 'Prüf, ob die App Fotos lesen und Mitteilungen zeigen darf.');
     }
   };
 
@@ -25,11 +25,11 @@ export function useOnboardingActions(onWatcherChanged: (running: boolean) => voi
       if (status === 'manual') {
         showInfo(
           'Kachel hinzufügen',
-          'Zieh die Schnellstartleiste herunter, tippe auf den Stift und zieh „Sticker-Magnet“ hinein.'
+          'Zieh die Schnelleinstellungen herunter, tippe auf den Stift und zieh „Sticker-Magnet“ hinein.'
         );
       }
     } catch (err) {
-      showError('Kachel', err);
+      showError('Kachel nicht hinzugefügt', err, 'Du kannst sie in den Schnelleinstellungen über den Stift selbst hinzufügen.');
     }
   };
 

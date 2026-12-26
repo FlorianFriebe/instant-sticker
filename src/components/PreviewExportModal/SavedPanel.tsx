@@ -35,7 +35,7 @@ export function SavedPanel({ wa, isNewPack, onSendToWhatsApp, onHome, onOpenPack
   const reduceMotion = useReducedMotion();
   const added = wa === 'added';
   const asking = wa === 'asking';
-  const label = added ? 'In WhatsApp aktuell' : isNewPack ? 'In WhatsApp hinzufügen' : 'Pack aktualisieren';
+  const label = added ? 'In WhatsApp aktuell' : isNewPack ? 'Zu WhatsApp hinzufügen' : 'In WhatsApp aktualisieren';
 
   const morph = useSharedValue(added ? 1 : 0);
   useEffect(() => {
@@ -79,7 +79,7 @@ export function SavedPanel({ wa, isNewPack, onSendToWhatsApp, onHome, onOpenPack
         )}
       </PressableScale>
       <View style={styles.actions}>
-        <Action label="Home" onPress={onHome} icon={<House size={20} color={colors.textPrimary} weight="bold" />} />
+        <Action label="Startseite" onPress={onHome} icon={<House size={20} color={colors.textPrimary} weight="bold" />} />
         <Action label="Zum Pack" onPress={onOpenPack} icon={<Stack size={20} color={colors.textPrimary} weight="bold" />} />
         <PressableScale
           onPress={onOpenWhatsApp}

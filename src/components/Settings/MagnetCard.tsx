@@ -30,7 +30,7 @@ export function MagnetCard({ on, onToggle }: MagnetCardProps) {
       <View style={styles.texts}>
         <Text style={[styles.title, { color: fg }]}>{on ? 'Sticker-Magnet an' : 'Sticker-Magnet aus'}</Text>
         <Text style={[styles.sub, { color: colors.textSecondary }]}>
-          {on ? 'Neue Screenshots landen in deiner Inbox' : 'Tippen, damit neue Screenshots Sticker werden'}
+          {on ? 'Neue Screenshots warten auf der Startseite' : 'Tippen, damit neue Screenshots Sticker werden'}
         </Text>
       </View>
       <SettingsToggleTrack value={on} />
