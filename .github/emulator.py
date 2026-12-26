@@ -14,7 +14,8 @@ def shell(*args):
     return subprocess.check_output(["adb", "shell", *map(str, args)], encoding="utf-8", timeout=20)
 
 
-def find(label, *, retry_skip=False, prefix=False, either=False):
+def find(label, *, retry_skip=False, prefix=False, either=False, button_first=False):
+    """First element with this name; `button_first` prefers one that takes taps over a heading of the same name."""
     start = time.monotonic()
     deadline = start + 45
     next_skip = start + 5
@@ -31,6 +32,7 @@ def find(label, *, retry_skip=False, prefix=False, either=False):
             continue
         root = ET.fromstring(shell("cat", "/sdcard/window.xml"))
         skip = None
+        heading = None
         for node in root.iter("node"):
             if node.get("package") != PACKAGE:
                 continue
@@ -38,10 +40,14 @@ def find(label, *, retry_skip=False, prefix=False, either=False):
             matches = any(field.startswith(label) for field in fields) if prefix else label in fields
             if either:
                 matches = any(field in label.split("|") for field in fields if field)
-            if matches:
+            if matches and (not button_first or node.get("clickable") == "true"):
                 return node
+            if matches and heading is None:
+                heading = node
             if node.get("content-desc") == "Überspringen" and node.get("clickable") == "true":
                 skip = node
+        if heading is not None:
+            return heading
         # A cold emulator can miss taps, sometimes two in a row. Only retry on the same screen.
         if retry_skip and skip is not None and time.monotonic() >= next_skip:
             next_skip = time.monotonic() + 5
@@ -96,7 +102,7 @@ def nav_marker(labels):
 
 def tap(label):
     print("Tap", label)
-    shell("input", "tap", *center(find(label)))
+    shell("input", "tap", *center(find(label, button_first=True)))
 
 
 def smoke():
