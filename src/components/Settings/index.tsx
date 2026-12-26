@@ -152,7 +152,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               accessibilityLabel={page ? 'Zurück zu den Einstellungen' : 'Zurück'}
               size={44}
             />
-            <Text numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+            <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
               {page ? PAGE_TITLES[page] : 'Einstellungen'}
             </Text>
           </View>

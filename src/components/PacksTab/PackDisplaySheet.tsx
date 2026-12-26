@@ -26,7 +26,7 @@ export function PackDisplaySheet({
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Packs anzeigen</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Packs anzeigen</Text>
         <View style={styles.filters}>
           {PACK_KINDS.map((option) => (
             <Chip key={option.id} compact label={option.label}

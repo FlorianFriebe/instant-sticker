@@ -59,7 +59,7 @@ function PageBody({
                 accessibilityLabel="Zurück"
                 size={44}
               />
-              <Text style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
             </View>
             {/* The sample stays in view while the settings below scroll. */}
             <StylePreview style={draft} />

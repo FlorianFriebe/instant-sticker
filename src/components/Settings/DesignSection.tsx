@@ -30,7 +30,7 @@ export const DesignSection: React.FC = () => {
         icon={<Vibrate size={18} color={iconColor} weight="bold" />}
         title="Vibration"
         subtitle="Dezentes Feedback beim Ziehen, Einrasten und Speichern."
-        right={<SettingsSwitch value={hapticsOn} onChange={setHapticsOn} haptics={false} />}
+        right={<SettingsSwitch accessibilityLabel="Vibration" value={hapticsOn} onChange={setHapticsOn} haptics={false} />}
       />
     </SettingsSection>
   );

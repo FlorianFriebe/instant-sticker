@@ -62,6 +62,7 @@ object PackTrash {
         entry.fileName,
         entry.emojis,
         soundFile = sound,
+        text = entry.text,
       )
     }
   }
@@ -178,7 +179,8 @@ object PackTrash {
     val manifest = PackArchive.Manifest(
       e.packName,
       e.animated,
-      record.stickers.filter { !it.isPlaceholder }.map { PackArchive.Entry(it.fileName, it.emojis, it.soundFile) },
+      record.stickers.filter { !it.isPlaceholder }
+        .map { PackArchive.Entry(it.fileName, it.emojis, it.soundFile, it.text) },
       "tray.png".takeIf { File(folder, it).exists() },
     )
     return StickerPackStore.importPack(context, manifest, folder)
@@ -210,6 +212,7 @@ object PackTrash {
           File(dir, name).length(),
           System.currentTimeMillis(),
           soundFile = copyStickerSound(folder, e.soundFile, dir, name),
+          text = e.text,
         )
       )
       pack.imageDataVersion += 1L
@@ -222,7 +225,7 @@ object PackTrash {
     val manifest = PackArchive.Manifest(
       e.packName,
       e.animated,
-      listOf(PackArchive.Entry(e.fileName, e.emojis, e.soundFile)),
+      listOf(PackArchive.Entry(e.fileName, e.emojis, e.soundFile, e.text)),
       null
     )
     return StickerPackStore.importPack(context, manifest, folder)

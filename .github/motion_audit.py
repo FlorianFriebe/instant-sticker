@@ -180,7 +180,7 @@ def audit_editor():
     screenshot("save-success")
     tap("Zum Pack")
     find("1 Sticker")
-    tile = center(find("Sticker"))
+    tile = center(find("Sticker 1 von", prefix=True))
     for i in range(REPEATS):
         measure(f"viewer-open-{i}", lambda: at(tile), lambda: find("Schließen"))
         if i == 0:

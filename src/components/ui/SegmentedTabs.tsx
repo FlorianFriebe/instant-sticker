@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from './Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
+import { useLabelSize } from './narrow';
 import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, ToolGrid } from '../../theme';
@@ -51,6 +52,7 @@ export function SegmentedTabs<T extends string>({
   const inner = shape === 'control' ? Radii.control : Radii.pill;
   const outer = shape === 'control' ? Radii.control + TRACK_PADDING : Radii.pill;
   const { colors } = useTheme();
+  const fit = useLabelSize();
   const keys = options.map((o) => o.value);
   const thumb = useSlidingIndicator(keys, value);
   const drag = useDragToSelect({
@@ -95,6 +97,7 @@ export function SegmentedTabs<T extends string>({
                     {
                       color: on || inactiveTone === 'primary' ? colors.textPrimary : colors.textSecondary,
                       fontFamily: on ? Fonts.semibold : Fonts.medium,
+                      fontSize: fit(FontSize.body),
                     },
                   ]}
                 >
@@ -130,5 +133,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: Space.xs,
   },
-  label: { fontSize: FontSize.body },
+  label: { flexShrink: 1 },
 });

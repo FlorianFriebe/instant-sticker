@@ -46,7 +46,7 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
         >
           <Text style={[sharedStyles.pillBtnText, { color: colors.textPrimary }]}>Abbrechen</Text>
         </Pressable>
-        <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
           Pack bearbeiten
         </Text>
         <Pressable

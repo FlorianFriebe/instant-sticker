@@ -28,6 +28,8 @@ fun StickerPackStore.addEncodedSticker(
   beforeWrite: () -> Unit = {},
   /** Optional validated sound copied in the same transaction as the sticker. */
   sourceSound: File? = null,
+  /** The words on the sticker, read out in WhatsApp ([StickerDescription]). */
+  text: String? = null,
 ): AddedStickerOutcome = synchronized(this) {
   beforeWrite()
   val packs = loadPacks(context)
@@ -95,6 +97,7 @@ fun StickerPackStore.addEncodedSticker(
       sizeBytes = stickerBytes.size.toLong(),
       createdAt = now,
       soundFile = newSound,
+      text = text,
     )
 
     val hadNoRealBefore = targetPack.stickers.none { !it.isPlaceholder }

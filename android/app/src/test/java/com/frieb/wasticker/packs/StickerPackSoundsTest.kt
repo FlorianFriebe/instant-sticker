@@ -269,7 +269,7 @@ class StickerPackSoundsTest {
         addedToWhatsApp = false,
         stickers =
         mutableListOf(
-          StickerPackStore.StickerEntry("a.webp", listOf("😀"), false, 3L, 1L, soundFile = "a_s1.opus"),
+          StickerPackStore.StickerEntry("a.webp", listOf("😀"), false, 3L, 1L, "a_s1.opus", text = "Bin unterwegs"),
           StickerPackStore.StickerEntry("b.webp", listOf("😀"), false, 3L, 1L),
         ),
       )
@@ -278,6 +278,8 @@ class StickerPackSoundsTest {
     val back = PackIndexJson.parse(text).single()
     assertEquals("a_s1.opus", back.stickers[0].soundFile)
     assertNull(back.stickers[1].soundFile)
+    assertEquals("Bin unterwegs", back.stickers[0].text)
+    assertNull(back.stickers[1].text)
 
     val old = """{"packs":[{"identifier":"p","name":"P","stickers":[{"fileName":"a.webp","emojis":["😀"]}]}]}"""
     assertNull(PackIndexJson.parse(old).single().stickers.single().soundFile)

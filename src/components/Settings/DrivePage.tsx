@@ -10,7 +10,7 @@ import { lastSyncLabel, NEEDS_CONSENT_TEXT } from '../../app/driveSyncLogic';
 import type { DriveSync } from '../../app/useDriveSync';
 import { ArrowsClockwise, Check, CloudCheck, WifiHigh } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { SettingsRow } from '../SettingsRow';
 import { Button } from '../ui';
 import { Text } from '../ui/Text';
@@ -72,7 +72,7 @@ export function DrivePage({ visible, sync }: DrivePageProps) {
       <View style={[styles.card, { backgroundColor: colors.card }]}>
         <View style={styles.head}>
           <View style={[styles.logo, { backgroundColor: sync.enabled ? colors.accent : colors.segment }]}>
-            <CloudCheck size={22} color={sync.enabled ? Brand.white : colors.textPrimary} weight="bold" />
+            <CloudCheck size={22} color={sync.enabled ? colors.accentOn : colors.textPrimary} weight="bold" />
           </View>
           <View style={styles.texts}>
             <Text style={[styles.title, { color: colors.textPrimary }]}>{text.title}</Text>
@@ -113,7 +113,11 @@ export function DrivePage({ visible, sync }: DrivePageProps) {
           title="Automatisch abgleichen"
           subtitle="Beim Start, beim Zurückkommen und kurz nach jeder Änderung."
           right={
-            <SettingsSwitch value={sync.enabled} onChange={(on) => void (on ? sync.connect() : sync.disconnect())} />
+            <SettingsSwitch
+              accessibilityLabel="Automatisch abgleichen"
+              value={sync.enabled}
+              onChange={(on) => void (on ? sync.connect() : sync.disconnect())}
+            />
           }
         />
         <SettingsDivider />
@@ -121,7 +125,13 @@ export function DrivePage({ visible, sync }: DrivePageProps) {
           icon={<WifiHigh size={18} color={ic} weight="bold" />}
           title="Nur im WLAN"
           subtitle="Mit mobilen Daten wartet der Abgleich."
-          right={<SettingsSwitch value={sync.wifiOnly} onChange={(on) => void sync.setWifiOnly(on)} />}
+          right={
+            <SettingsSwitch
+              accessibilityLabel="Nur im WLAN"
+              value={sync.wifiOnly}
+              onChange={(on) => void sync.setWifiOnly(on)}
+            />
+          }
         />
       </SettingsSection>
       <Text style={[styles.note, { color: colors.textSecondary }]}>

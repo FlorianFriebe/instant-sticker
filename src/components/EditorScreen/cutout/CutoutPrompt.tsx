@@ -20,7 +20,7 @@ export function CutoutPrompt({ busy, none = false, onCut }: CutoutPromptProps) {
   return (
     <View style={[styles.card, cards && styles.wide, { backgroundColor: colors.control }]}>
       <UserFocus size={24} color={colors.accent} />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Erst das Motiv ausschneiden</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Erst das Motiv ausschneiden</Text>
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
         {none ? 'Kein Motiv erkannt. Kreise es unter „Motiv“ selbst ein.' : 'Dann stellst du hier den Rand und den Hintergrund ein.'}
       </Text>

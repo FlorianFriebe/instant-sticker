@@ -34,7 +34,7 @@ export function PreviewHeader({ title, onBack, onHome }: PreviewHeaderProps) {
         accessibilityLabel="Zurück"
         size={HEADER_BTN}
       />
-      <Text accessibilityLiveRegion="polite" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+      <Text accessibilityRole="header" accessibilityLiveRegion="polite" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
         {title}
       </Text>
       {onHome ? (

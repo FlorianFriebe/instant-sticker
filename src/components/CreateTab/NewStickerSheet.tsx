@@ -88,7 +88,7 @@ export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Was möchtest du erstellen?</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Was möchtest du erstellen?</Text>
         <View style={styles.parts}>
           {packFirst ? packPart : stickerPart}
           {packFirst ? stickerPart : packPart}

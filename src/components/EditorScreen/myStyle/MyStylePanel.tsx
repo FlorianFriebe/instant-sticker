@@ -45,7 +45,7 @@ export function MyStylePanel({ state, recentColors, onRememberColor }: MyStylePa
         >
           <CaretLeft size={18} color={colors.textPrimary} weight="bold" />
         </PressableScale>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
         <Button label="Speichern" height={40} wide={false} onPress={() => state.savePanel(draft)} />
       </View>
       <Text style={[styles.intro, { color: colors.textSecondary }]}>

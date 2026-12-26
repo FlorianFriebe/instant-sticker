@@ -23,7 +23,13 @@ object PackArchive {
   private const val MAX_MANIFEST_BYTES = 64_000
   private const val MAX_NAME = 32
 
-  data class Entry(val fileName: String, val emojis: List<String>, val soundFile: String? = null)
+  data class Entry(
+    val fileName: String,
+    val emojis: List<String>,
+    val soundFile: String? = null,
+    /** The words on the sticker, for [StickerDescription]. */
+    val text: String? = null,
+  )
 
   data class Manifest(
     val name: String,
@@ -39,8 +45,11 @@ object PackArchive {
 
   /** Plain file names only: no folders, no "..", expected extension. */
   fun isSafeName(name: String, ext: String): Boolean =
-    name.isNotEmpty() && name.length <= 100 && name.endsWith(".$ext") &&
-      name.none { it == '/' || it == '\\' || it.code < 32 } && !name.startsWith(".")
+    name.isNotEmpty() &&
+      name.length <= 100 &&
+      name.endsWith(".$ext") &&
+      name.none { it == '/' || it == '\\' || it.code < 32 } &&
+      !name.startsWith(".")
 
   fun manifestJson(m: Manifest): String = JSONObject().apply {
     put("format", FORMAT_VERSION)
@@ -53,6 +62,7 @@ object PackArchive {
       sticker.put("file", s.fileName)
       s.soundFile?.let { sticker.put("soundFile", it) }
       sticker.put("emojis", JSONArray(s.emojis))
+      s.text?.let { sticker.put("text", it) }
       stickers.put(sticker)
     }
     put("stickers", stickers)
@@ -80,7 +90,7 @@ object PackArchive {
         (0 until minOf(em.length(), 3)).map { em.optString(it) }.filter { it.isNotBlank() }
       }
       val sound = o.optString("soundFile", "").takeIf { StickerSoundRules.isValidName(it) }
-      Entry(file, emojis, sound)
+      Entry(file, emojis, sound, StickerDescription.textOf(listOf(o.optString("text", ""))))
     }
     if (stickers.isEmpty()) throw InvalidPackException("Pack-Datei enthält keine Sticker.")
     if (stickers.distinctBy { it.fileName }.size != stickers.size) {

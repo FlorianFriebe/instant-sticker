@@ -9,6 +9,7 @@ import { showError } from '../ui/appDialog';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import { phoneTile } from './packGridMath';
 import { moveTargets, trayMetrics, trayPages } from './packMoveMath';
+import { moveTo } from './reorderMath';
 import { useMoveStickers } from './useMoveStickers';
 import { useStickerDrag } from './useStickerDrag';
 
@@ -77,6 +78,14 @@ export function usePackMove(a: UsePackMoveArgs) {
     }
   };
 
+  /** One place forwards or back without dragging (TalkBack). */
+  const moveBy = (fileName: string, by: -1 | 1) => {
+    const order = a.stickers.map((s) => s.fileName);
+    const at = order.indexOf(fileName);
+    if (mover.busy || at < 0 || at + by < 0 || at + by >= order.length) return;
+    void reorder(moveTo(order, [fileName], at + by));
+  };
+
   const drag = useStickerDrag({
     enabled: a.enabled && !mover.busy,
     stickers: a.stickers,
@@ -95,6 +104,7 @@ export function usePackMove(a: UsePackMoveArgs) {
 
   return {
     drag,
+    moveBy,
     tile,
     targets,
     rows,

@@ -109,7 +109,8 @@ internal object SyncedPacks {
           usedSounds += unique
           unique
         }
-        StickerEntry(file.name, sticker.emojis.ifEmpty { listOf("😂") }, false, file.length(), now + i, sound)
+        val emojis = sticker.emojis.ifEmpty { listOf("😂") }
+        StickerEntry(file.name, emojis, false, file.length(), now + i, sound, sticker.text)
       }
       val trayName = if (tray != null) install("tray.png", tray).name else old?.trayImageFile ?: "tray.png"
       val record = PackRecord(

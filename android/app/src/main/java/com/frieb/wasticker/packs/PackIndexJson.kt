@@ -33,6 +33,7 @@ internal object PackIndexJson {
             sizeBytes = s.optLong("sizeBytes", 0L),
             createdAt = s.optLong("createdAt", 0L),
             soundFile = s.optString("soundFile", "").ifBlank { null },
+            text = s.optString("text", "").ifBlank { null },
           ),
         )
       }
@@ -69,6 +70,7 @@ internal object PackIndexJson {
             put("sizeBytes", s.sizeBytes)
             put("createdAt", s.createdAt)
             s.soundFile?.let { put("soundFile", it) }
+            s.text?.let { put("text", it) }
           },
         )
       }

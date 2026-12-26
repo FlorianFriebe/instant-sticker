@@ -40,7 +40,7 @@ export const RestorePreview: React.FC<RestorePreviewProps> = ({ preview, busy, o
             />
           </View>
           <ScrollView contentContainerStyle={styles.content}>
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Sicherung wiederherstellen</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Sicherung wiederherstellen</Text>
             <Text style={[styles.lead, { color: colors.textSecondary }]}>
               Noch ist nichts geändert. Wähle für jedes Pack, was passieren soll.
               {preview.skipped > 0 ? ` ${unreadableNote(preview.skipped)}` : ''}

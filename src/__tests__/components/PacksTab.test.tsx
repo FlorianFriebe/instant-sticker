@@ -110,8 +110,8 @@ describe('Packs tab', () => {
     try {
       await renderTab([withSound]);
       await fireEvent.press(await screen.findByLabelText('Pack Katzen öffnen'));
-      expect(await screen.findAllByLabelText('Sticker mit Ton')).toHaveLength(1);
-      await fireEvent.press(screen.getByLabelText('Sticker mit Ton'));
+      expect(await screen.findAllByLabelText(/^Sticker \d+ von .*mit Ton$/)).toHaveLength(1);
+      await fireEvent.press(screen.getByLabelText(/^Sticker \d+ von .*mit Ton$/));
       expect(await screen.findByRole('button', { name: 'Ton abspielen' })).toBeTruthy();
       expect(screen.getByRole('progressbar', { name: 'Wiedergabefortschritt' }).props.accessibilityValue?.text).toBe('0,0 s von 2,0 s');
       expect(screen.getByLabelText('Ton')).toBeTruthy();
@@ -228,7 +228,7 @@ describe('Packs tab', () => {
     try {
       await renderTab([pack('a', 'Katzen', 4)]);
       await fireEvent.press(await screen.findByLabelText('Pack Katzen öffnen'));
-      const tilesBefore = await screen.findAllByLabelText('Sticker');
+      const tilesBefore = await screen.findAllByLabelText(/^Sticker \d+ von /);
       expect(tilesBefore).toHaveLength(4);
       const firstTile = tilesBefore[0];
 
@@ -236,7 +236,7 @@ describe('Packs tab', () => {
       await act(() => {
         setSize(1200, 800);
       });
-      const tilesAcross = await screen.findAllByLabelText('Sticker');
+      const tilesAcross = await screen.findAllByLabelText(/^Sticker \d+ von /);
       expect(tilesAcross).toHaveLength(4);
       expect(tilesAcross[0]).toBe(firstTile);
 
@@ -244,7 +244,7 @@ describe('Packs tab', () => {
       await act(() => {
         setSize(800, 1200);
       });
-      const tilesAfter = await screen.findAllByLabelText('Sticker');
+      const tilesAfter = await screen.findAllByLabelText(/^Sticker \d+ von /);
       expect(tilesAfter).toHaveLength(4);
       expect(tilesAfter[0]).toBe(firstTile);
     } finally {

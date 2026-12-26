@@ -21,7 +21,7 @@ export const EmptyPacks: React.FC<EmptyPacksProps> = ({ onCreate }) => {
           <View key={i} style={[styles.artCell, styles.artCellEmpty, { borderColor: colors.handle }]} />
         ))}
       </View>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Noch keine Packs</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Noch keine Packs</Text>
       <Text style={[styles.desc, { color: colors.textSecondary }]}>
         Dein erster gespeicherter Sticker legt automatisch ein Pack an. Ein Pack fasst bis zu 30 Sticker.
       </Text>

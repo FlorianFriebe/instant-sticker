@@ -12,6 +12,7 @@ class TrashEntryTest {
   @Test
   fun roundTripKeepsEverything() {
     val e = TrashEntry("sticker_1", TrashEntry.Kind.STICKER, "p1", "Katzen", true, 1000L, "a.webp", listOf("😂", "🔥"))
+      .copy(text = "Montag")
     assertEquals(e, TrashEntry.parse(e.toJson()))
     val p = TrashEntry("pack_1", TrashEntry.Kind.PACK, "p1", "Katzen", false, 5L, stickerCount = 12)
     assertEquals(p, TrashEntry.parse(p.toJson()))

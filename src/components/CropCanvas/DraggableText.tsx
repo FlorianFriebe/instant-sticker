@@ -5,7 +5,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useLayerGesture, type LayerDraft } from './useLayerGesture';
 import { useTheme } from '../../ThemeContext';
-import { Elevation, FontSize, Fonts, HandleSize, Radii } from '../../theme';
+import { Brand, Elevation, FontSize, Fonts, HandleSize, Radii } from '../../theme';
 import { ChainButton } from '../ui';
 import type { MemeTextBox, MemeTextItem } from '../../types';
 import { hasContent, isRatioLocked, layerHandleHit, type TextBoxHandle } from './memeTextMath';
@@ -71,7 +71,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const grab = line && !selected ? Math.max(GRAB, lineWidthPx(line, cropW, cropH)) : 0;
   const spots = line && !selected ? lineGrabSpots(line, box.w * cropW, box.h * cropH, GRAB_STEP) : null;
   const locked = isRatioLocked(item);
-  const side = { backgroundColor: colors.accentOn, borderColor: colors.accent };
+  const side = { backgroundColor: Brand.white, borderColor: colors.accent };
 
   const pad = selected && !item.pinned ? HandleSize.target / 2 : 0;
   const hit = (rawX: number, rawY: number): TextBoxHandle | 'body' | 'chain' | null => {
@@ -119,7 +119,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
       ))}
       {empty ? (
         <View pointerEvents="none" style={styles.center}>
-          <Text style={[styles.placeholder, { color: colors.accentOn }]}>Text</Text>
+          <Text style={[styles.placeholder, { color: Brand.white }]}>Text</Text>
         </View>
       ) : null}
       {selected && !item.pinned ? (
@@ -135,7 +135,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
           )}
           {handle(
             'corner',
-            [styles.corner, { backgroundColor: colors.accent, borderColor: colors.accentOn }],
+            [styles.corner, { backgroundColor: colors.accent, borderColor: Brand.white }],
             locked ? 'Größe ändern' : 'Breite und Höhe ändern'
           )}
           {empty ? null : <ChainButton locked={locked} onToggle={onToggleLock} size={CHAIN} style={styles.chain} />}

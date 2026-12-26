@@ -35,6 +35,7 @@ export const CatchSection: React.FC<CatchSectionProps> = ({
         subtitle="Wenn aus: dezente Mitteilung, die Aufnahme wartet auf der Startseite."
         right={
           <SettingsSwitch
+            accessibilityLabel="Sofort im Editor öffnen"
             value={settings.autoOpenEnabled}
             onChange={(v) => onChangeSettings({ ...settings, autoOpenEnabled: v })}
           />
@@ -63,7 +64,13 @@ export const CatchSection: React.FC<CatchSectionProps> = ({
         icon={<SpeakerHigh size={18} color={iconColor} weight="bold" />}
         title="Ton übernehmen"
         subtitle="Bildschirmaufnahmen mit Ton werden Sticker mit Ton (auch beim Express-Magnet)."
-        right={<SettingsSwitch value={fang.rules.takeSound} onChange={(takeSound) => fang.update({ takeSound })} />}
+        right={
+          <SettingsSwitch
+            accessibilityLabel="Ton übernehmen"
+            value={fang.rules.takeSound}
+            onChange={(takeSound) => fang.update({ takeSound })}
+          />
+        }
       />
     </SettingsSection>
   );

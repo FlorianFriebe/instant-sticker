@@ -19,7 +19,7 @@ import Animated, {
 import { ArrowsClockwise, CircleHalf, CloudCheck, Moon, Sun, Vibrate } from '../../icons';
 import { IconSwap, PressableScale, quickGlide, toggleHaptic, useHapticsSetting } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { StickerFangIcon } from '../ui';
 import { Text } from '../ui/Text';
 import { appearanceWord, nextAppearance } from './settingsSummary';
@@ -73,7 +73,7 @@ function Tile({
   const bgStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(active.get(), [0, 1], [colors.card, colors.accent]),
   }));
-  const fg = on ? Brand.white : colors.textPrimary;
+  const fg = on ? colors.accentOn : colors.textPrimary;
   return (
     <PressableScale
       onPress={onPress}

@@ -58,7 +58,7 @@ export const MyStyleMenu: React.FC<MyStyleMenuProps> = ({
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Mein Stil</Text>
         <Text style={[styles.hint, { color: colors.textSecondary }]}>
           Rundung, Kontur, Schrift und mehr merken, damit die nächsten Sticker gleich aussehen.
         </Text>

@@ -94,7 +94,7 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onDone, onWatcherChanged
       <View style={styles.artArea}>{page.art}</View>
 
       <View style={styles.footer}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{page.title}</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{page.title}</Text>
         <Text style={[styles.text, { color: colors.textSecondary }]}>{page.text}</Text>
         <Button label={page.primary} onPress={onPrimary} style={styles.primary} />
         {page.secondary ? (

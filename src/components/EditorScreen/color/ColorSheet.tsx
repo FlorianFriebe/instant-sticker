@@ -37,7 +37,7 @@ export function ColorSheet({ visible, title, value, onChange, onCommit, onClose,
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose} style={styles.sheet}>
         <View style={styles.head}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
           <View style={[styles.hex, { backgroundColor: colors.control }]}>
             <Text style={[styles.hash, { color: colors.textSecondary }]}>#</Text>
             <TextInput

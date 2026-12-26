@@ -36,7 +36,9 @@ object StickerPackStore {
     val sizeBytes: Long,
     val createdAt: Long,
     /** Sound file in the pack folder (.opus or .m4a) that WhatsApp plays with this sticker; null = none. */
-    val soundFile: String? = null
+    val soundFile: String? = null,
+    /** The words on the sticker, for its description in WhatsApp ([StickerDescription]); null = none or unknown. */
+    val text: String? = null
   )
 
   data class PackRecord(
@@ -231,6 +233,7 @@ object StickerPackStore {
         sizeBytes = out.length(),
         createdAt = now + i,
         soundFile = copyStickerSound(srcDir, s.soundFile, dir, fn),
+        text = s.text,
       )
     }
     val trayFile = File(dir, "tray.png")

@@ -53,7 +53,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
                 ))}
               </View>
               <Text style={[styles.badge, { color: colors.accentText }]}>Geteiltes Pack</Text>
-              <Text style={[styles.title, { color: colors.textPrimary }]}>{pack.name}</Text>
+              <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{pack.name}</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
                 {pack.stickerCount} Sticker · {pack.animated ? 'animiert' : 'statisch'} · {formatMb(pack.totalBytes)} MB
               </Text>
@@ -75,7 +75,11 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
               <Text style={[styles.toggleText, { color: colors.textPrimary }]}>
                 Danach direkt zu WhatsApp hinzufügen
               </Text>
-              <SettingsSwitch value={addToWhatsApp} onChange={setAddToWhatsApp} />
+              <SettingsSwitch
+                accessibilityLabel="Danach direkt zu WhatsApp hinzufügen"
+                value={addToWhatsApp}
+                onChange={setAddToWhatsApp}
+              />
             </View>
             <Button
               label="Pack übernehmen"

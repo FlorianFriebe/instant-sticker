@@ -45,6 +45,7 @@ object PackShare {
           it.fileName,
           if (withExtras) it.emojis else emptyList(),
           servableSoundName(context, srcDir, it.soundFile).ifEmpty { null },
+          it.text.takeIf { withExtras },
         )
       },
       tray = tray?.let { "tray.png" }

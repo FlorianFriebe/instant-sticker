@@ -1,3 +1,4 @@
+import { Brand } from '../../theme';
 import React from 'react';
 import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 import { LinkSimple, LinkSimpleBreak } from '../../icons';
@@ -36,13 +37,13 @@ export const ChainButton: React.FC<ChainButtonProps> = ({ locked, onToggle, size
           width: size,
           height: size,
           borderRadius: size / 2,
-          backgroundColor: locked ? colors.accent : colors.accentOn,
-          borderColor: locked ? colors.accentOn : colors.accent,
+          backgroundColor: locked ? colors.accent : Brand.white,
+          borderColor: locked ? Brand.white : colors.accent,
         },
         style,
       ]}
     >
-      <Glyph size={Math.round(size * 0.55)} color={locked ? colors.accentOn : colors.accent} weight="bold" />
+      <Glyph size={Math.round(size * 0.55)} color={locked ? Brand.white : colors.accent} weight="bold" />
     </Pressable>
   );
 };

@@ -22,6 +22,8 @@ data class TrashEntry(
   /** Pack only: number of real stickers, for the list. */
   val stickerCount: Int = 0,
   val soundFile: String? = null,
+  /** Sticker only: the words on it. */
+  val text: String? = null,
 ) {
   enum class Kind { PACK, STICKER }
 
@@ -36,6 +38,7 @@ data class TrashEntry(
     put("emojis", JSONArray().apply { emojis.forEach { put(it) } })
     put("stickerCount", stickerCount)
     soundFile?.let { put("soundFile", it) }
+    text?.let { put("text", it) }
   }.toString()
 
   /** Whole days left before it is deleted for good (0 = today). */
@@ -62,6 +65,7 @@ data class TrashEntry(
         emojis = (0 until em.length()).map { em.optString(it) }.filter { it.isNotBlank() },
         stickerCount = o.optInt("stickerCount", 0),
         soundFile = o.optString("soundFile", "").takeIf { StickerSoundRules.isValidName(it) },
+        text = o.optString("text", "").ifBlank { null },
       )
     }.getOrNull()
   }

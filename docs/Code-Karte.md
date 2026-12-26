@@ -456,6 +456,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `reorderMath.ts` – Dragging stickers inside the open pack (pure, tested): the order while the finger moves, and which place in the grid lies under it.
 - `sharedStyles.ts` – Layout shared by the pack list, pack detail and edit views.
 - `stickerSearch.ts` – Search over all stickers of all packs by their emojis and words.
+- `stickerSpoken.ts` – What TalkBack says and offers for a sticker in a pack: its place, emojis and the two moves in the order.
 - `stickerUri.ts` – Sticker image URIs: still first frame (for calm lists/paused packs) vs live animated file.
 - `trashLabels.ts` – "Mülleimer": title and subtitle of one row (pure, tested).
 - `useArrivalScroll.ts` – Scrolls the pack page to the new sticker's tile while the page is still hidden under the save flow.
@@ -589,6 +590,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `contentColumn.ts` – A page column (settings, success, onboarding): full width on phones, centred at most 640 dp on tablets.
 - `controlSize.tsx` – Size of the editor controls: `Control` on phones, the bigger `WideControl` on tablets.
 - `index.ts` – Shared building blocks of the redesign.
+- `narrow.ts` – Very narrow windows (old phones, large display size): labels get one step smaller so no word is cut off.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
 - `sheetMath.ts` – Pure gesture maths of `BottomSheet`, usable on the UI thread and in tests.
 - `sideHandleMath.ts` – What letting go of the side-panel handle does: move the panel across, fold it in or out, or nothing.
@@ -802,6 +804,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `PackTrash.kt` – "Mülleimer": deleted packs and stickers wait here 30 days ([TrashEntry.KEEP_DAYS]) before they are gone for good.
 - `RestorePlan.kt` – "Packs wiederherstellen" with a preview: how each pack in a backup relates to the packs on the phone, and what happens to it unless the person chooses otherw…
 - `StickerAacRepair.kt` – Repairs existing Android-generated sound containers without decoding or losing audio.
+- `StickerDescription.kt` – What a screen reader says for a sticker in WhatsApp (`sticker_accessibility_text`): the words on the sticker in quotes, then its emojis, which every reader n…
 - `StickerDuplicates.kt` – Groups byte-identical sticker files using their size and SHA-256 digest.
 - `StickerPackSounds.kt` – Sticker sounds in the pack store: put a sound next to a sticker, take it away, and tell the ContentProvider which sounds WhatsApp may get (only ones that pas…
 - `StickerPackStickers.kt` – Sticker-level operations of StickerPackStore (add, emojis, order, delete).

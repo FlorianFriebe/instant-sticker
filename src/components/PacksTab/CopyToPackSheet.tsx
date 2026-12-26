@@ -83,7 +83,7 @@ export const CopyToPackSheet: React.FC<CopyToPackSheetProps> = ({
   return (
     <SheetModal visible={fileNames != null} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
           {count === 1 ? 'Sticker' : `${count} Sticker`} {move ? 'verschieben' : 'kopieren'}
         </Text>
         <SegmentedTabs<CopyMode>

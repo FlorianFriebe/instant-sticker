@@ -2,7 +2,7 @@
  * The two button rows under the timeline (#418), always in four equal columns: length, 1 Durchlauf,
  * Standbild and Kurven; below them the direction, the sound track or the GIF's runs.
  */
-import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { StyleSheet, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { ArrowCounterClockwise, MagnifyingGlass, Microphone, Repeat, Star, Trash } from '../../../icons';
 import { useTheme } from '../../../ThemeContext';
 import { Control, Fonts, FontSize } from '../../../theme';
@@ -23,6 +23,7 @@ export type LowerRow = 'direction' | 'curves' | 'sound' | 'runs';
 
 const ICON = 15;
 const CURVE_ICON = 18;
+const STAR_MIN_WINDOW = 360;
 const seconds = (ms: number, decimals = 1) => (ms / 1000).toFixed(decimals).replace('.', ',');
 
 interface UpperRowProps {
@@ -42,6 +43,8 @@ interface UpperRowProps {
 
 export function UpperRow({ startMs, endMs, speed, curves, playback, row, onRow, loops, onRuns, onStill, stillBusy }: UpperRowProps) {
   const { colors } = useTheme();
+  // At 360 dp and below the four columns only hold the word.
+  const starFits = useWindowDimensions().width > STAR_MIN_WINDOW;
   // A run of a GIF is measured to the frame, so its length shows two decimals.
   const decimals = row === 'runs' ? 2 : 1;
   const clip = seconds(endMs - startMs, decimals);
@@ -65,7 +68,7 @@ export function UpperRow({ startMs, endMs, speed, curves, playback, row, onRow, 
           <EditorButton style={styles.cell} label={searching ? 'Sucht …' : '1 Durchlauf'} selected={row === 'runs'} marked={loops.auto && row !== 'runs'}
             disabled={searching} accessibilityLabel={searching ? 'Durchlauf wird gesucht' : '1 Durchlauf'} onPress={onRuns} />
           <EditorButton style={styles.cell} label="Standbild" accessibilityLabel="Dieses Bild als Standbild" disabled={stillBusy}
-            icon={(c) => <Star size={ICON} color={c} />} onPress={onStill} />
+            icon={starFits ? (c) => <Star size={ICON} color={c} /> : undefined} onPress={onStill} />
         </>
       )}
       <EditorButton style={styles.cell} label="Kurven" selected={row === 'curves'} marked={curves.marked && row !== 'curves'}

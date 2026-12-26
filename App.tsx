@@ -177,7 +177,7 @@ function AppContent() {
   const galleryDue = !covered || arrival?.galleryDue === true;
   const editorSeen = covered && !arrival?.revealed;
   const headerUnderStatusBar = !covered && !onboarding;
-  const lightStatusBar = editorSeen || isDark || (activeTab === 'create' && !onboarding);
+  const lightStatusBar = editorSeen || isDark;
 
   return (
     <SafeAreaView

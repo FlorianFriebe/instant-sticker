@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.packs.PackPublisher
+import com.frieb.wasticker.packs.StickerDescription
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.StickerSoundRules
 import com.frieb.wasticker.packs.WhatsAppSoundUpdate
@@ -165,7 +166,7 @@ class StickerContentProvider : ContentProvider() {
           arrayOf<Any>(
             s.fileName,
             s.emojis.joinToString(","),
-            "",
+            if (s.isPlaceholder) "" else StickerDescription.forWhatsApp(s.text, s.emojis, pack.animated),
             if (soundsAllowed) dir?.let { servableSoundName(context, it, s.soundFile) } ?: "" else ""
           )
         )

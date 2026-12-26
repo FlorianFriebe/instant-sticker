@@ -1,5 +1,5 @@
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View, type AccessibilityActionEvent, type AccessibilityActionInfo } from 'react-native';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, DarkColors, GridLayout, Motion, Radii, Space, TileLayout } from '../../theme';
@@ -15,7 +15,11 @@ interface StickerTileProps {
   selected?: boolean;
   onPress?: () => void;
   onLongPress?: () => void;
+  /** Defaults to "Sticker" / "Sticker mit Ton". */
   accessibilityLabel?: string;
+  /** TalkBack menu of the tile, e.g. "Nach vorne" in a pack. */
+  accessibilityActions?: AccessibilityActionInfo[];
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void;
   /** Drawn on top, e.g. the round check mark of the selection mode. */
   children?: React.ReactNode;
 }
@@ -34,7 +38,9 @@ export const StickerTile = React.memo(function StickerTile({
   hasSound = false,
   onPress,
   onLongPress,
-  accessibilityLabel = 'Sticker',
+  accessibilityLabel,
+  accessibilityActions,
+  onAccessibilityAction,
   children,
 }: StickerTileProps) {
   const { colors } = useTheme();
@@ -70,7 +76,9 @@ export const StickerTile = React.memo(function StickerTile({
       onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={hasSound ? 'Sticker mit Ton' : accessibilityLabel}
+      accessibilityLabel={accessibilityLabel ?? (hasSound ? 'Sticker mit Ton' : 'Sticker')}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
       pressedScale={Motion.pressScaleDeep}
       style={tileStyle}
     >

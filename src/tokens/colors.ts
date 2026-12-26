@@ -30,7 +30,7 @@ export interface ThemeColors {
   accentPressed: string;
   /** High-contrast accent for text on light/card surfaces while surfaces keep Brand.orange. */
   accentText: string;
-  /** Text and icons on top of `accent`. */
+  /** Text and icons on top of `accent`: dark in both themes, white on orange is only 3:1. */
   accentOn: string;
   /** Orange header behind the main view (dark mode uses a neutral surface). */
   header: string;
@@ -46,7 +46,7 @@ export interface ThemeColors {
   /** Middle step of a traffic light ("geht so"), between success and danger. */
   warning: string;
   danger: string;
-  /** Fill of the red button; dark enough for `accentOn` text in both themes. */
+  /** Fill of the red button; dark enough for white text in both themes. */
   dangerFill: string;
   /** Inverted surfaces (snackbar, tooltips). */
   inverse: string;
@@ -58,13 +58,16 @@ export interface ThemeColors {
   nav: string;
   navText: string;
   navBorder: string;
+  /** "Löschen" on a `nav` bar, which is dark in both themes. */
+  navDanger: string;
   /** Placeholder behind thumbnails while they load. */
   thumb: string;
   /** Small badges (duration, GIF) drawn on top of thumbnails. */
   mediaBadge: string;
   mediaBadgeText: string;
-  /** Light pill button on the header ("Neu"); its label uses `accent`. */
+  /** Light pill on the header (Sticker-Magnet while on) and the orange of its words, dark enough to read. */
   headerButton: string;
+  headerButtonText: string;
   /** Soft background behind destructive actions ("Pack löschen"). */
   dangerSurface: string;
   /** Light scrim behind unchecked check circles on top of stickers. */
@@ -110,9 +113,9 @@ export const LightColors: ThemeColors = {
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
   accentText: '#C84200',
-  accentOn: Brand.white,
+  accentOn: Brand.anthracite,
   header: Brand.orange,
-  headerText: Brand.white,
+  headerText: Brand.anthracite,
   glass: 'rgba(255, 255, 255, 0.55)',
   glassBorder: 'rgba(255, 255, 255, 0.9)',
   glassOnAccent: 'rgba(255, 255, 255, 0.18)',
@@ -129,10 +132,12 @@ export const LightColors: ThemeColors = {
   nav: Brand.anthracite,
   navText: '#BDBDBD',
   navBorder: 'rgba(255, 255, 255, 0.14)',
+  navDanger: '#F87171',
   thumb: '#D6D6D6',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
   mediaBadgeText: Brand.white,
   headerButton: Brand.white,
+  headerButtonText: '#C84200',
   dangerSurface: 'rgba(217, 48, 37, 0.1)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   eraserTrail: 'rgba(128, 128, 128, 0.55)',
@@ -163,7 +168,7 @@ export const DarkColors: ThemeColors = {
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
   accentText: Brand.orange,
-  accentOn: Brand.white,
+  accentOn: Brand.anthracite,
   header: '#222222',
   headerText: '#F2F2F2',
   glass: 'rgba(255, 255, 255, 0.07)',
@@ -182,10 +187,12 @@ export const DarkColors: ThemeColors = {
   nav: '#2E2E2E',
   navText: '#BDBDBD',
   navBorder: 'rgba(255, 255, 255, 0.12)',
+  navDanger: '#F87171',
   thumb: '#2E2E2E',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
   mediaBadgeText: Brand.white,
   headerButton: '#F2F2F2',
+  headerButtonText: '#C84200',
   dangerSurface: 'rgba(239, 68, 68, 0.16)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   eraserTrail: 'rgba(128, 128, 128, 0.55)',
@@ -220,7 +227,7 @@ export const Colors = {
   accent: Brand.orange,
   accentSurface: 'rgba(255, 97, 23, 0.14)',
   accentBorder: 'rgba(255, 97, 23, 0.42)',
-  accentOn: Brand.white,
+  accentOn: Brand.anthracite,
 
   danger: '#F87171',
   dangerSurface: 'rgba(239, 68, 68, 0.14)',

@@ -4,8 +4,9 @@ import { StyleSheet, View, type StyleProp, type TextStyle, type ViewStyle } from
 import { CaretDown } from '../../icons';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Control, Fonts, FontSize, LayerLayout, Radii, Space } from '../../theme';
+import { Control, Fonts, FontSize, LayerLayout, Radii, Space } from '../../theme';
 import { useControl } from './controlSize';
+import { useLabelSize, useNarrow } from './narrow';
 import { Text } from './Text';
 
 interface EditorButtonProps {
@@ -79,7 +80,9 @@ export function EditorButton({
 }: EditorButtonProps) {
   const { colors } = useTheme();
   const c = useControl();
-  const fg = accent ? Colors.white : selected ? colors.controlOnText : colors.textPrimary;
+  const fit = useLabelSize();
+  const narrow = useNarrow();
+  const fg = accent ? colors.accentOn : selected ? colors.controlOnText : colors.textPrimary;
   return (
     <PressableScale
       onPress={onPress}
@@ -90,21 +93,22 @@ export function EditorButton({
       accessibilityRole={role}
       accessibilityLabel={accessibilityLabel ?? [label, value].filter(Boolean).join(' ')}
       accessibilityState={role === 'switch' ? { checked: selected, disabled } : { selected, disabled, expanded: drop ? selected : undefined }}
+      hitSlop={{ top: c.rowGap / 2, bottom: c.rowGap / 2, left: c.gap / 2, right: c.gap / 2 }}
       style={[
         styles.base,
         square ? styles.square : grow ? styles.grow : styles.own,
         stacked || preview ? styles.stacked : null,
         { height: stacked ? c.tallHeight : c.height },
-        square ? { width: c.height } : null,
+        square ? { width: c.height } : grow && narrow ? styles.tight : null,
         { backgroundColor: accent ? colors.accent : selected ? colors.controlOn : colors.control, opacity: disabled ? 0.4 : 1 },
         style,
       ]}
     >
       {preview}
-      {icon ? icon(fg) : null}
+      {icon && !(narrow && label && !stacked) ? icon(fg) : null}
       {swatch ? <View style={[styles.swatch, { backgroundColor: swatch, borderColor: colors.handle }]} /> : null}
       {label ? (
-        <Text numberOfLines={1} style={[stacked || preview ? styles.labelSmall : styles.label, { color: fg }, labelStyle]}>
+        <Text numberOfLines={1} style={[stacked || preview ? styles.labelSmall : styles.label, { color: fg, fontSize: fit(stacked || preview ? FontSize.xs : FontSize.sm) }, labelStyle]}>
           {label}
         </Text>
       ) : null}
@@ -136,12 +140,13 @@ const styles = StyleSheet.create({
     gap: Space.xs,
   },
   grow: { flex: 1, minWidth: 0, paddingHorizontal: Space.xs },
+  tight: { paddingHorizontal: Space.xxs },
   own: { paddingHorizontal: Space.md },
   square: { width: Control.height },
   stacked: { height: Control.tallHeight, flexDirection: 'column', gap: Space.xxs },
   swatch: { width: Space.lg, height: Space.lg, borderRadius: Radii.xs, borderWidth: StyleSheet.hairlineWidth },
-  label: { flexShrink: 1, fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  labelSmall: { flexShrink: 1, fontFamily: Fonts.semibold, fontSize: FontSize.xs },
+  label: { flexShrink: 1, fontFamily: Fonts.semibold },
+  labelSmall: { flexShrink: 1, fontFamily: Fonts.semibold },
   value: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
   mark: {
     position: 'absolute',
