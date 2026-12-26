@@ -89,7 +89,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   saveEditorDraft: () => P(undefined), loadEditorDraft: () => P(null),
   getManufacturer: () => P("Samsung"),
   // Newer than any release, or the update dialog blocks every flow.
-  getAppVersion: () => P({ name: q.get('update') === '1' ? '2.1.140' : '2.1.999', code: q.get('update') === '1' ? 140 : 999, fromStore: false }),
+  getAppVersion: () => P({ name: q.get('update') === '1' ? '0.9.0' : '99.0.0', code: 999, fromStore: false }),
   getScreenshotApps: () => P(['WhatsApp', 'Instagram', 'TikTok']),
   getLaunchableApps: () => P([{ label: 'WhatsApp', packageName: 'com.whatsapp', iconUri: null }]),
   getStorageUsage: () => P({ packsBytes: 48e6, cacheBytes: 12e6 }), clearCache: () => P(0),

@@ -11,7 +11,9 @@
 ### Updates installieren
 Neue Versionen von `Instant-Sticker.apk` kannst du einfach **direkt über die bestehende App drüberinstallieren** – deine erstellten Sticker und Packs bleiben dabei erhalten.
 
-> **Einmalig nötig beim Wechsel auf den neuen Signatur-Schlüssel (Dezember 2026):** Alle `v2.0.x`-Versionen sind noch mit dem alten Schlüssel signiert, ab `v2.1.x` mit dem neuen. Android meldet beim Update dann *„App nicht installiert“* bzw. *„Paket steht in Konflikt“*. Deinstalliere die alte Version einmal und installiere die neue. **Achtung:** Dabei werden deine bisherigen Sticker und Packs gelöscht. Alle späteren Updates lassen sich wieder normal drüberinstallieren.
+> **Umstieg auf Version 1:** Mit 1.0.0 beginnt die Zählung neu. Apps mit einer Version 2.x melden dieses Update nicht
+> von selbst. Lade die neue Datei einmal über den Link oben und installiere sie darüber, deine Sticker bleiben erhalten.
+> Danach kommt der Update-Hinweis wieder automatisch.
 
 ---
 
@@ -27,4 +29,5 @@ adb install -r .\Instant-Sticker.apk
 
 ## Empfohlene Berechtigungen beim ersten Start
 * **Fotos & Videos:** Ermöglicht die durchscrollbare In-App Kamera-Roll inklusive Favoriten- und Screenshot-Filter.
-* **Über anderen Apps einblenden:** Nur nötig, wenn du die schwebende **Aufnahme-Pille** über TikTok nutzen möchtest.
+* **Mitteilungen:** Damit der Sticker-Magnet dir zeigt, dass er eine neue Aufnahme gefunden hat.
+* **Über anderen Apps einblenden:** Nur nötig, wenn neue Aufnahmen sofort im Editor aufgehen sollen.

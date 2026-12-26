@@ -1,6 +1,6 @@
-# Stability Sprint Testplan
+# Testplan
 
-Vorhandene Jest/JUnit/Robolectric/Renderer-Tests und PR-Checks wiederverwenden; Emulator-Workflow kostenlos auf Standardrunnern ergänzen. Keine privaten Medien oder Secrets in Logs/Artefakten. Nur synthetische Fixtures.
+Prüfschritte und Messwerte für Tests, die über die automatischen PR-Checks hinausgehen. Keine privaten Medien oder Secrets in Logs/Artefakten. Nur synthetische Fixtures.
 
 ## Pflichtchecks
 Typecheck, Expo lint, Jest mit Coverage, Knip, Code-Karte, Kotlin lint/JVM-Tests und actionlint gemäß bestehender CI. Relevante native Tests auch bei Bridge-Änderungen. Emulator-Smoke und kritische Gesten am integrierten SHA. Tests mit tatsächlichem Ergebnis und Workflow-Link dokumentieren; nicht ausgeführt ist nicht bestanden.
@@ -24,7 +24,7 @@ ein Engpass noch eine Aussage über Bildraten auf Geräten ableiten.
 | Cache bereinigen | 41,49 ms | 34,98 ms | jeweils 50 von 100 Dateien entfernt |
 
 **Start.** Einzelwert aus dem [SP04-Lauf auf e18f3b7](https://github.com/FlorianFriebe/instant-sticker/actions/runs/49175870252/job/151277170267).
-Gegenüber der Basis weicht nur `scripts/sprint-watch.js` ab. Den SP02-Job
+Den Emulator-Job
 auf einem frischen Pixel 5 (API 35, x86_64, SwiftShader, Flugmodus) mit
 Release-APK ohne R8 und Debug-Signatur wiederholen. Nach `adb install -g`
 misst `.github/emulator.py` mit
@@ -55,25 +55,7 @@ Ausgaben prüfen und die Mediane gegenüberstellen. Keine Zeitgrenzen in der CI.
   je zur Hälfte frisch und 48 Stunden alt. Die Vorbereitung liegt außerhalb
   der Messung. Der Test umfasst keine gefüllten Vorschaubildordner.
 
-## Abschluss
-### SP10 – Integration und Release-Kandidat (#199)
-
-Am 14.12.2026 waren #191 bis #198 auf `sprint/stability` integriert.
-Der [vollständige Prüflauf auf 5d003f7](https://github.com/FlorianFriebe/instant-sticker/actions/runs/49280830126)
-bestand Typecheck, Expo Lint, Jest mit Coverage, Knip, Code-Karte, Kotlin-Lint,
-JVM-Tests, actionlint sowie Android-Start und Pack-Auswahl nach SP02.
-Der manuelle Lauf schließt Kotlin auch bei reinen Doku-Änderungen ein.
-Lokal bestanden alle 391 Tests in 83 Jest-Suiten. Expo Lint meldete acht
-Warnungen zur Dateilänge. In den Prüfungen und offenen Issues gab es keinen
-Hinweis auf einen kritischen Fehler.
-
-Die weiteren Gerätefälle unter SP02 und SP08 sowie die Hardware- und
-Diensttests unter „Performance“ bleiben offen. Der Stand ist ein Release-Kandidat.
-Nach dem Merge von #199 öffnet der Orchestrator den Entwurf für `main`.
-Der Betreiber prüft und mergt ihn persönlich. Erst dann veröffentlicht
-`release-apk.yml` nach grünen Checks und geprüfter APK-Signatur.
-Die Signierung mit dem Release-Schlüssel wurde im Sprint nicht getestet.
-
+## Emulator-Prüfungen
 ### SP02 – automatisierter Nachweis
 Im [PR-Checks-Protokoll](https://github.com/FlorianFriebe/instant-sticker/actions/workflows/pr-checks.yml?query=branch%3Acodex%2Fsp02-191) zählt nur ein grüner Job „Android startup and pack gestures“ am geprüften Commit. Er installiert eine lokal mit dem Debug-Schlüssel signierte Release-APK ohne R8 auf einem frischen Pixel-5-Emulator (API 35, x86_64, Hochformat). Er prüft Prozess, aktive MainActivity, sichtbares Onboarding und Navigation. Danach legt er Alpha und Beta an, hält die zweite sichtbare Karte gedrückt, prüft beide Auswahlzustände und beendet die Auswahl. Fehlerartefakte bleiben sieben Tage verfügbar.
 

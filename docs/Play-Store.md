@@ -43,7 +43,9 @@ als Beschreibung erlaubt.
 > **Statisch und animiert:** Bilder, GIFs, Videos und Bildschirmaufnahmen werden zu 512×512-Stickern,
 > animiert bis 10 Sekunden.
 >
-> **Editor:** Zuschneiden mit festen Formaten, Ecken abrunden, Kontur, bis zu 5 Texte mit eigener
+> **Mit Ton:** Sticker können den Originalton oder deine eigene Aufnahme abspielen.
+>
+> **Editor:** Zuschneiden mit festen Formaten, Ecken abrunden, Kontur, bis zu 10 Texte und Sticker mit eigener
 > Schrift, Farbe und Kontur, Motiv freistellen, Videos trimmen und schneller oder langsamer machen.
 >
 > **Packs:** So viele Packs, wie du willst, mit eigenem Pack-Symbol. Schon ab dem ersten Sticker zu

@@ -1,26 +1,35 @@
 import { describe, expect, it } from '@jest/globals';
-import { codeFromTag, parseLatestRelease, shouldOffer } from '../app/updateLogic';
+import { isNewer, parseLatestRelease, parseVersion, shouldOffer } from '../app/updateLogic';
 
 const release = {
-  tag_name: 'v2.1.95',
-  html_url: 'https://github.com/x/y/releases/tag/v2.1.95',
+  tag_name: 'v1.0.12',
+  html_url: 'https://github.com/x/y/releases/tag/v1.0.12',
   assets: [
     { name: 'Instant-Sticker.aab', browser_download_url: 'https://x/aab' },
     { name: 'Instant-Sticker.apk', browser_download_url: 'https://x/apk' },
   ],
 };
-const installed = { name: '2.1.89', code: 89, fromStore: false };
+const installed = { name: '1.0.9', code: 320, fromStore: false };
 
 describe('updateLogic', () => {
-  it('reads the run number from the tag', () => {
-    expect(codeFromTag('v2.1.89')).toBe(89);
-    expect(codeFromTag('2.1.90')).toBe(90);
-    expect(codeFromTag('v2.1')).toBeNull();
-    expect(codeFromTag('nightly')).toBeNull();
+  it('reads versions from tags', () => {
+    expect(parseVersion('v1.0.9')).toEqual([1, 0, 9]);
+    expect(parseVersion('1.12.0')).toEqual([1, 12, 0]);
+    expect(parseVersion('v1.0')).toBeNull();
+    expect(parseVersion('nightly')).toBeNull();
+  });
+
+  it('compares versions number by number', () => {
+    expect(isNewer('1.0.10', '1.0.9')).toBe(true);
+    expect(isNewer('1.1.0', '1.0.99')).toBe(true);
+    expect(isNewer('2.0.0', '1.9.9')).toBe(true);
+    expect(isNewer('1.0.9', '1.0.9')).toBe(false);
+    expect(isNewer('1.0.9', '1.1.0')).toBe(false);
+    expect(isNewer('nightly', '1.0.0')).toBe(false);
   });
 
   it('picks the APK download', () => {
-    expect(parseLatestRelease(release)).toEqual({ name: '2.1.95', code: 95, url: 'https://x/apk' });
+    expect(parseLatestRelease(release)).toEqual({ name: '1.0.12', url: 'https://x/apk' });
   });
 
   it('falls back to the release page without an APK', () => {
@@ -36,9 +45,10 @@ describe('updateLogic', () => {
   it('offers only newer versions not dismissed', () => {
     const latest = parseLatestRelease(release);
     expect(shouldOffer(installed, latest, null)).toBe(true);
-    expect(shouldOffer(installed, latest, 95)).toBe(false);
-    expect(shouldOffer(installed, latest, 92)).toBe(true);
-    expect(shouldOffer({ ...installed, code: 95 }, latest, null)).toBe(false);
+    expect(shouldOffer(installed, latest, '1.0.12')).toBe(false);
+    expect(shouldOffer(installed, latest, '1.0.10')).toBe(true);
+    expect(shouldOffer(installed, latest, 'junk')).toBe(true);
+    expect(shouldOffer({ ...installed, name: '1.0.12' }, latest, null)).toBe(false);
   });
 
   it('never offers to dev builds or Play Store installs', () => {

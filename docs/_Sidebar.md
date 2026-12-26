@@ -1,14 +1,18 @@
-### 📚 Instant Sticker Wiki
-* [🏠 Startseite](Home)
-* [📲 Installation](Installation)
-* [🎯 Aufnahme-Pille & TikTok](Aufnahme-Pille-und-TikTok)
-* [💬 WhatsApp-Sync & FAQ](WhatsApp-Sync-FAQ)
-* [🛠️ Build & Entwicklung](Build-und-Entwicklung)
-* [🎨 Design-Regeln](Design-Regeln)
-* [🏪 Play Store](Play-Store)
-* [🔒 Datenschutz](Datenschutz)
-* [🧭 Entscheidungen](Entscheidungen)
-* [🗺️ Code-Karte](Code-Karte)
+### Instant Sticker
+* [Startseite](Home)
+* [Installation](Installation)
+* [Sticker-Magnet und TikTok](Sticker-Magnet)
+* [Alle Funktionen](Funktionen)
+* [WhatsApp: Fragen und Antworten](WhatsApp-Sync-FAQ)
+* [Datenschutz](Datenschutz)
+
+### Entwicklung
+* [Build und Entwicklung](Build-und-Entwicklung)
+* [Design-Regeln](Design-Regeln)
+* [Entscheidungen](Entscheidungen)
+* [Code-Karte](Code-Karte)
+* [Testplan](Testplan)
+* [Play Store](Play-Store)
 
 ---
-**[⬇️ Instant-Sticker.apk laden](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**
+**[App herunterladen](https://github.com/FlorianFriebe/instant-sticker/releases/latest/download/Instant-Sticker.apk)**

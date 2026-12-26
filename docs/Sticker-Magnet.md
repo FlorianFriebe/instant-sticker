@@ -1,10 +1,10 @@
-# Sticker-Magnet & TikTok-Workflow
+# Sticker-Magnet und TikTok
 
 Der **Sticker-Magnet-Modus** verzichtet komplett auf nervige Android-*„Eine App wird aufgezeichnet“*-Freigaben und arbeitet stattdessen direkt mit deinen **nativen Samsung-Funktionen** (Screenshot-Tasten / Wischgeste und nativer Bildschirmrekorder in den Schnelleinstellungen).
 
 ## 1. Kachel in 1 Tipp einrichten
-1. Öffne **Instant Sticker** → Tab **Erstellen**.
-2. Tippe oben rechts auf das **Einstellungen-Symbol** (`Sliders`).
+1. Öffne in der App oben rechts das **Zahnrad** (Einstellungen).
+2. Tippe auf **Sticker-Magnet**.
 3. Tippe auf **„Zu den Schnelleinstellungen hinzufügen“** und bestätige das Android-Systemfenster mit **Hinzufügen**.
 
 ---
@@ -15,7 +15,7 @@ Der **Sticker-Magnet-Modus** verzichtet komplett auf nervige Android-*„Eine Ap
    * **Kein Kamera-Chaos:** Normale Fotos aus deiner Kamera (`DCIM/Camera`) werden bewusst ignoriert – es werden nur Screenshots und Bildschirmaufnahmen gefangen.
 3. **Direkt zuschneiden oder sammeln:**
    * **Standard (Benachrichtigung + Aufnahmen):** Zu jedem neuen Screenshot / Clip erscheint eine kurze Mitteilung (*„Screenshot als Sticker?“*) mit Vorschau und einem Knopf: **Sticker erstellen** öffnet den Editor. Wischst du sie weg, wartet die Aufnahme unter **Aufnahmen** oben im Tab **Erstellen**. So kannst du in TikTok erst in Ruhe mehrere Memes sammeln.
-   * **Optional „Sofort automatisch öffnen“:** In den App-Einstellungen (`Sliders`) kannst du aktivieren, dass neue Screenshots/Aufnahmen sofort im Editor aufgehen.
+   * **Optional „Sofort im Editor öffnen“:** In den Einstellungen unter **Sticker-Magnet** kannst du aktivieren, dass neue Screenshots/Aufnahmen sofort im Editor aufgehen.
 4. **Ausschalten:** Der Modus bleibt aktiv, bis du die Kachel **„Sticker-Magnet“** (oder die Benachrichtigung → *Beenden*) wieder ausschaltest.
 
 ### Per Routine oder Automation schalten

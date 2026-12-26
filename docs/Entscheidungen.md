@@ -43,8 +43,12 @@ Abbrüche wegen Speichermangel, die unser eigener Code nicht sieht (mit Speicher
 **Grund:** Kostenlos, ohne Internet und ohne Daten an Dritte. Tenor (Google) wurde im Juni 2026 abgeschaltet; GIPHY bräuchte einen Schlüssel, ein Logo und eine längere Datenschutzerklärung.
 
 ## Version aus `app.json`, nicht aus `package.json`
-**Entscheidung:** Die Release-Version ist `<Major.Minor aus app.json>.<Release-Nummer>` (z. B. 2.1.54). Die Version in `package.json` wird nicht benutzt. `expo-doctor` warnt nicht mehr, dass Felder wie `icon` in `app.json` ohne prebuild nicht übernommen werden: das ist gewollt, Icons und Manifest pflegen wir direkt in `android/`.
-**Grund:** Ohne prebuild ist `android/` die einzige Quelle für native Einstellungen; die Release-Nummer zählt von selbst hoch.
+**Entscheidung:** Die Release-Version ist `<Major.Minor aus app.json>.<nächste freie Nummer>` (z. B. 1.0.3). Die Version in `package.json` wird nicht benutzt. `expo-doctor` warnt nicht mehr, dass Felder wie `icon` in `app.json` ohne prebuild nicht übernommen werden: das ist gewollt, Icons und Manifest pflegen wir direkt in `android/`.
+**Grund:** Ohne prebuild ist `android/` die einzige Quelle für native Einstellungen; die letzte Stelle zählt von selbst hoch.
+
+## Neustart der Zählung bei Version 1.0.0
+**Entscheidung:** Am 27.12.2026 beginnt die sichtbare Version bei 1.0.0, vorher war es 2.1.310. Der `versionCode` läuft weiter. Die App vergleicht für den Update-Hinweis jetzt Versionsnamen (`src/app/updateLogic.ts`), nicht mehr die Lauf-Nummer im Tag.
+**Grund:** 1.0.0 ist der erste Stand, der öffentlich vorgestellt wird. Apps mit 2.x halten 1.x für älter und brauchen deshalb einmal eine Installation von Hand, die Sticker bleiben dabei erhalten.
 
 ## Paket-Updates über Dependabot, gebündelt
 **Entscheidung:** Dependabot schlägt einmal im Monat gebündelte Updates vor. Expo-SDK-Pakete nur als Patch; Minor/Major nur mit einem SDK-Upgrade über `npx expo install`.

@@ -1,7 +1,7 @@
 # Build & Entwicklung
 
 ## Architektur
-* **UI / Frontend:** React Native (Expo SDK 58, TypeScript, `@expo/vector-icons`, `expo-video`)
+* **UI / Frontend:** React Native (Expo SDK 58, TypeScript, Phosphor-Icons, Reanimated, `expo-video`)
 * **Native Android-Engine (Kotlin):**
   * `WebpStickerEngine.kt` & `WebpAnimMuxer.kt`: `512×512`-Canvas-Renderer (runde Ecken, Rahmen, Meme-Text) + RFC-9649 Animated-WebP-Muxer mit iterativer Dateigrößen-Optimierung.
   * `SmartCropDetector.kt`: Lokale Pixel-Erkennung für TikTok-Kommentar-Vorschaufenster (Hell- & Dunkelmodus).
@@ -33,9 +33,11 @@ Jeder Push auf `main` mit Änderungen an der App (`src/`, `android/`, `App.tsx` 
 - **`Instant-Sticker.apk`** zum direkten Installieren auf dem Handy,
 - **`Instant-Sticker.aab`** (App Bundle) zum Hochladen in die Google Play Console.
 
-Die Version ergibt sich automatisch: der Tag ist `v<Major.Minor aus app.json>.<Lauf-Nummer>` (z. B. `v2.1.53`),
-`versionName` ist derselbe Wert ohne `v`, und `versionCode` ist die Lauf-Nummer des Workflows. So ist jede
-`versionCode` höher als die vorige, was Google Play und Android-Updates verlangen. Lokale Builds ohne
+Die Version ergibt sich automatisch: der Tag ist `v<Major.Minor aus app.json>.<nächste freie Nummer>`, also `v1.0.0`,
+`v1.0.1` und so weiter (`scripts/next-version.js`). Für größere Schritte in `app.json` die Version auf `1.1.0` oder `2.0.0`
+setzen, dann beginnt die letzte Stelle wieder bei 0. `versionName` ist derselbe Wert ohne `v`. `versionCode` ist die
+Lauf-Nummer des Workflows und damit immer höher als beim vorigen Release, was Google Play und Android-Updates verlangen.
+Er läuft seit den 2.x-Versionen ohne Neustart weiter. `release-apk.yml` deshalb nie umbenennen, sonst zählt GitHub ab 1. Lokale Builds ohne
 `-PappVersionCode` bekommen `versionCode 1` und `versionName 0.0.0-dev`.
 
 ## GitHub-Workflows (CI)
