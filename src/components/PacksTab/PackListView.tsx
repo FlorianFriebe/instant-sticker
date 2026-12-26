@@ -381,8 +381,13 @@ export const PackListView: React.FC<PackListViewProps> = ({
         </View>
       )}
 
-      {!onActionBar && selection.selecting ? (
-        <View style={styles.toast}>
+      <View style={styles.bottom} pointerEvents="box-none">
+        {toastMsg ?? packShare.message ? (
+          <View style={styles.toast} pointerEvents="none">
+            <Toast message={toastMsg ?? packShare.message ?? ''} />
+          </View>
+        ) : null}
+        {!onActionBar && selection.selecting ? (
           <PackSelectionBar
             count={selection.selected.length}
             busy={selection.busy}
@@ -391,14 +396,8 @@ export const PackListView: React.FC<PackListViewProps> = ({
             onMerge={selection.merge}
             onDelete={selection.remove}
           />
-        </View>
-      ) : null}
-
-      {(toastMsg ?? packShare.message) && (
-        <View style={styles.topToast} pointerEvents="none">
-          <Toast message={toastMsg ?? packShare.message ?? ''} />
-        </View>
-      )}
+        ) : null}
+      </View>
 
       <SheetModal visible={menuPack != null} onClose={closeMenu} avoidKeyboard>
         {menuPack && (
@@ -518,17 +517,12 @@ const styles = StyleSheet.create({
   },
   grid: { flexDirection: 'row', flexWrap: 'wrap', columnGap: Space.md, rowGap: Space.md },
   fullRow: { width: '100%' },
-  toast: {
+  bottom: {
     position: 'absolute',
     left: Space.lg,
     right: Space.lg,
     bottom: BOTTOM_NAV_SPACE + Space.sm,
+    gap: Space.sm,
   },
-  topToast: {
-    position: 'absolute',
-    left: Space.lg,
-    right: Space.lg,
-    top: PACKS_HEADER_HEIGHT + Space.sm,
-    alignItems: 'center',
-  },
+  toast: { alignItems: 'center' },
 });

@@ -3,8 +3,9 @@
  * every state. "Eigener Ton" without a sound shows the recorder. A finished recording stays in it, already
  * playing in the sticker, until "Übernehmen" leads to its settings or "Löschen" brings back what was there.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useNoticeTimeout } from '../../../app/noticeTime';
 import { ArrowCounterClockwise, FilmStrip, Microphone, SpeakerSlash, Trash } from '../../../icons';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
@@ -31,8 +32,6 @@ interface SoundTabProps {
 }
 
 const ICON = 15;
-const HINT_MS = 2000;
-const UNDO_MS = 4000;
 
 export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) {
   const { colors } = useTheme();
@@ -54,16 +53,8 @@ export function SoundTab({ sound, stickerMs, adding, onAdding }: SoundTabProps) 
     },
     onProblem: setHint,
   }, sideReach(grid));
-  useEffect(() => {
-    if (!hint) return;
-    const t = setTimeout(() => setHint(null), HINT_MS);
-    return () => clearTimeout(t);
-  }, [hint]);
-  useEffect(() => {
-    if (!undo) return;
-    const t = setTimeout(() => setUndo(false), UNDO_MS);
-    return () => clearTimeout(t);
-  }, [undo]);
+  useNoticeTimeout(hint, () => setHint(null), 'long');
+  useNoticeTimeout(undo, () => setUndo(false), 'long');
 
   const own = sound.source === 'file' || sound.source === 'recording';
   /** The recorder is busy: the row above waits. */

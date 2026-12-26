@@ -5,12 +5,12 @@
  */
 import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { lastSyncLabel, NEEDS_CONSENT_TEXT } from '../../app/driveSyncLogic';
 import type { DriveSync } from '../../app/useDriveSync';
 import { ArrowsClockwise, Check, CloudCheck, WifiHigh } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { SettingsRow } from '../SettingsRow';
 import { Button } from '../ui';
 import { Text } from '../ui/Text';
@@ -31,16 +31,26 @@ export function useNow(visible: boolean, lastSync: number): number {
   return now;
 }
 
+/** The runner is 30 % wide, so it travels the other 70 % of the track. */
+const RUNNER_TRAVEL = 0.7;
+
 /** Thin bar with a short orange piece running across while something happens. */
 function WorkingBar() {
   const { colors } = useTheme();
+  const reduceMotion = useReducedMotion();
   const x = useSharedValue(0);
+  const travel = useSharedValue(0);
   useEffect(() => {
-    x.set(withRepeat(withTiming(1, { duration: 1100 }), -1, false));
-  }, [x]);
-  const run = useAnimatedStyle(() => ({ left: `${x.get() * 70}%` }));
+    // Reduced motion: the piece rests in the middle.
+    x.set(reduceMotion ? 0.5 : withRepeat(withTiming(1, { duration: Motion.workingBarMs }), -1, false));
+    return () => cancelAnimation(x);
+  }, [reduceMotion, x]);
+  const run = useAnimatedStyle(() => ({ transform: [{ translateX: x.get() * travel.get() }] }));
   return (
-    <View style={[styles.track, { backgroundColor: colors.segment }]}>
+    <View
+      onLayout={(e) => travel.set(e.nativeEvent.layout.width * RUNNER_TRAVEL)}
+      style={[styles.track, { backgroundColor: colors.segment }]}
+    >
       <Animated.View style={[styles.runner, { backgroundColor: colors.accent }, run]} />
     </View>
   );

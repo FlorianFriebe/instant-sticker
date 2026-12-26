@@ -69,7 +69,6 @@ export function useCurves({ tempo, sound }: CurvesInput) {
     },
     removeSelected: () => {
       if (!selected) return;
-      haptic('snap');
       setPoints(selected.kind, latest.current[selected.kind].filter((_, i) => i !== selected.index));
       setPicked(null);
     },

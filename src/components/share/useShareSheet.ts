@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
+import { noticeMs, type NoticeKind } from '../../app/noticeTime';
 import { useTheme } from '../../ThemeContext';
 import { haptic } from '../../motion';
 import { WaStickerBridge } from '../../native/waSticker';
 import type { PackShareMode, ShareDestination, ShareFormat, ShareSubject, StickerPackInfo } from '../../types';
 import { effectivePackMode, formatsFor, gallerySavedText, packModeAfterDest, subjectFiles } from './shareLogic';
-
-const TOAST_MS = 1600;
 
 /**
  * State and native calls of the one share sheet (sticker, selection, pack).
@@ -27,10 +26,11 @@ export function useShareSheet(pack: StickerPackInfo | null) {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  const toast = (text: string) => {
+  /** Shows `text` above the bottom bar; `kind` 'long' for errors. */
+  const toast = (text: string, kind: NoticeKind = 'short') => {
     if (timer.current) clearTimeout(timer.current);
     setMessage(text);
-    timer.current = setTimeout(() => setMessage(null), TOAST_MS);
+    timer.current = setTimeout(() => setMessage(null), noticeMs(kind));
   };
 
   /** Opens the sheet on the first installed app, with that app's default way to send a pack. */
@@ -82,7 +82,7 @@ export function useShareSheet(pack: StickerPackInfo | null) {
       }
       setSubject(null);
     } catch (e) {
-      toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.');
+      toast(e instanceof Error && e.message ? e.message : 'Das hat nicht geklappt.', 'long');
     } finally {
       setBusy(false);
     }

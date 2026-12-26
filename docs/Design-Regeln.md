@@ -29,8 +29,8 @@ Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Fede
 
 | Kurve | Wofür | Gefühl |
 | --- | --- | --- |
-| `glide()` (`Motion.glide`) | Flächen bewegen: Tabs, Sheets, Pillen, Inhalte wechseln | weich auslaufend (K3), 420 ms, schneller Start, kein Überschwingen |
-| `quickGlide()` (`Motion.quickGlideMs`) | Seiten, die sofort da sein sollen: Pack öffnen | dieselbe Kurve, 260 ms |
+| `glide()` (`Motion.glide`) | Flächen bewegen: Tabs, ganze Seiten, Pillen, Inhalte wechseln | weich auslaufend (K3), 420 ms, schneller Start, kein Überschwingen |
+| `quickGlide()` (`Motion.quickGlideMs`) | Was sofort da sein soll: Sheets, Rückfragen, Pack öffnen | dieselbe Kurve, 260 ms |
 | `Motion.snap` | Einrasten: Slider auf Stufe, Sheet auf/zu, Griff an Abspielkopf | straff, ca. 120 ms, kein Nachwippen |
 | `Motion.press` | Drücken und Loslassen von Knöpfen | kaum kleiner (`pressScale`), etwas dunkler |
 
@@ -45,15 +45,15 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Tipp auf Knopf, Chip, Tab, Zeile, Menüpunkt ⚙ | gibt kaum nach (`pressScale`), etwas dunkler | `PressableScale` (in `Button`, `SettingsRow` …) | – |
 | Tipp auf Kachel, Karte, großen Knopf | tief eindrücken (`pressScaleDeep`) | `PressableScale pressedScale={Motion.pressScaleDeep}` | – |
 | Auswahl wechselt (Tab, Segment) | Pille gleitet und streckt sich (`glide()`) | `useSlidingIndicator`, `SlidingPill` | – |
-| Untere Leiste wechselt zwischen Erstellen und Packs („Knackig“) | Die orange Pille wird ein magnetischer Tropfen: Er bleibt immer ein Stück, streckt weiche Zacken zum anderen Tab, schlägt dort auf (Welle um den eigenen Rand, leise Schockwelle durch die Leiste) und wird wieder zur Pille (`Motion.navDrop`). Schrift und Icon sind nur im Tropfen weiß. Ziehen und Seite wischen steuern denselben Tropfen. Reduzierte Bewegung: nur die Pille | `NavDrop` (`NavDrop.kt`, `NavDropView.kt`), `useNavDrop` | `tick` beim Antippen, `snap` beim Aufprall, `tick` beim Ausruhen |
-| Untere Auswahl- und Aktionsleiste | Kapsel passt Breite federnd an, Auswahl-Inhalt und „⋯“ blenden weich um | `BottomNav`, `GallerySelectionBar` | – |
+| Untere Leiste wechselt zwischen Erstellen und Packs („Knackig“) | Die orange Pille wird ein magnetischer Tropfen: Er bleibt immer ein Stück, streckt weiche Zacken zum anderen Tab, schlägt dort auf (Welle um den eigenen Rand, leise Schockwelle durch die Leiste) und wird wieder zur Pille (`Motion.navDrop`). Schrift und Icon sind nur im Tropfen dunkel (`accentOn`). Ziehen und Seite wischen steuern denselben Tropfen. Reduzierte Bewegung: nur die Pille | `NavDrop` (`NavDrop.kt`, `NavDropView.kt`), `useNavDrop` | `tick` beim Antippen, `snap` beim Aufprall, `tick` beim Ausruhen |
+| Untere Auswahl- und Aktionsleiste | Kapsel gleitet auf die neue Breite (`glide()`, kein Nachfedern), Auswahl-Inhalt und „⋯“ blenden weich um | `BottomNav`, `GallerySelectionBar` | – |
 | Wischen zwischen Erstellen und Packs | Seiten folgen dem Finger, Gummiband am Rand, `glide()` beim Loslassen | `TabPager` | `threshold` über der Schwelle |
 | An / Aus ⚙ | Pille wechselt Farbe und gibt nach | `SettingsSwitch` | `toggleOn` / `toggleOff` |
-| Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale` (`glide()`), zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
+| Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale`, auf und zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
 | Ganze Seite öffnet / schließt (Einstellungen, Mein Stil, Mülleimer, Pack empfangen, Vorschau) ⚙ | gleitet von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `PageModal` | – |
-| Sheet öffnet / schließt | von unten (`glide()`), rastet auf/zu (`Motion.snap`) | `SheetModal` + `BottomSheet` | `snap` |
-| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`) | `barIn` / `barOut` aus `src/motion` | – |
-| Sticker gelöscht, Aufnahmen geleert, Ton entfernt | die untere Leiste verwandelt sich 3 s in „Rückgängig“ und zurück; Wisch zur Seite oder nach unten beendet den Hinweis sofort | `undoOverlay` im `BottomNav` | – |
+| Sheet öffnet / schließt | jedes Sheet steigt von unten auf und sinkt wieder weg (`quickGlide()`), der Hintergrund blendet nur; der Inhalt bleibt, bis es weg ist. Am Griff gezogen rastet es auf/zu (`Motion.snap`) | `SheetModal` + `BottomSheet` | `snap` |
+| Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`); eine `Toast`-Pille steht immer über der unteren Leiste, nie oben | `barIn` / `barOut` aus `src/motion` | – |
+| Sticker gelöscht, Aufnahmen geleert, Ton entfernt | die untere Leiste verwandelt sich 4 s in „Rückgängig“ und zurück; Wisch zur Seite oder nach unten beendet den Hinweis sofort | `undoOverlay` im `BottomNav` | – |
 | Element kommt in eine Liste / geht | wächst an seinem Platz (`popIn`), schrumpft weg (`shrinkOut`), Nachbarn gleiten (`listLayout`) | `listMotion` | – |
 | Raster baut sich auf | diagonal von oben links (`diagonalIn`) | `listMotion` | – |
 | Liste oder Raster lädt | graue Platzhalter atmen (`Skeleton`); ein kleiner Kreisel nur in einem Knopf oder einer Zeile | `SkeletonGrid`, `Button loading` | – |
@@ -82,7 +82,11 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Pack wählen | Ein oranger Rahmen gleitet zum Pack (`glide()`), kein Haken | `PackStrip` | – |
 | Sticker zum Pack hinzugefügt | – | – | `add` |
 
-- Übergänge schwingen nicht über (Ausnahme: der Magnet der Sticker-Magnet-Pille). Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
+- **Zwei Zeiten für Hinweise** (`noticeMs()` / `useNoticeTimeout()` aus `src/app/noticeTime.ts`, nie ein eigenes `setTimeout`):
+  `short` (2,5 s) für Bestätigungen, `long` (4 s) für Fehler, Anleitungen und alles mit Knopf („Rückgängig“, „Füllen“).
+  Androids Einstellung „Zeit zum Reagieren“ verlängert beide. Anzeigen am Finger (Zuschnitt-Größe, Wert an der Kurve)
+  sind keine Hinweise und gehen kurz nach dem Loslassen.
+- Übergänge schwingen nicht über (Ausnahme: der Magnet der Sticker-Magnet-Pille). Eigene Federwerte meldet der Linter (`motion/no-own-spring`). Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
   Beim Wischen übernimmt der Finger die sichtbare Position. Bei Abbruch bleibt der gewählte Tab das Ziel.
 - Bei „Animationen entfernen“ dunkeln Knöpfe beim Drücken nur ab und behalten ihre Größe.
 - Ränder geben mit Gummiband-Widerstand nach (`rubberBand`).
@@ -117,9 +121,7 @@ antwortet schon. Einzige Ausnahme ist der Tab-Wechsel in der unteren Leiste (Tro
 | Lange drücken startet Auswahl / Ziehen | `dragStart` |
 | Untere Leiste: Tropfen löst sich / schlägt auf / kommt zur Ruhe | `tick` / `snap` / `tick` |
 | Sticker zum Pack hinzugefügt | `add` |
-| Sticker wird erstellt | Karte gleitet einmal nach unten, der Sticker wächst dabei an seinen festen Platz (`glide()`). Dahinter pulsiert die Punktmatrix: ein Ring läuft vom Sticker nach außen, Orange steigt mit dem echten Fortschritt, ein zweiter Ring räumt auf (`Motion.progressClearMs`). Prozent und „Abbrechen“ erst nach `Motion.progressDetailsMs`. Reduzierte Bewegung: die Welle steht, nur der Füllstand steigt | `FlowCard`, `FlowSticker`, `DotMatrix` (`DotWaveView.kt`) | – |
-| Sticker gespeichert | Zahl rollt weiter, Balken wächst, Knöpfe blenden ein; Konfetti beim ersten und 30. Sticker | `PackLine`, `SavedPanel` | `success` |
-| Pack wählen | Ein oranger Rahmen gleitet zum Pack (`glide()`), kein Haken | `PackStrip` | – |
+| Sticker gespeichert | `success` |
 | Schalter an / aus | `toggleOn` / `toggleOff` (aus leiser), über `toggleHaptic(v)` |
 
 Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`.
@@ -169,7 +171,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Farbfelder sind eckig und gehören dem Nutzer: geändert wird ein Feld per langem Druck (gespeichert, in allen Farbreihen gleich), „Standardfarben“ setzt zurück. Lange drücken öffnet für dieses Feld das Farbrad (Farbfeld, Hex-Code, zuletzt genutzte Farben). Hinter einem Strich folgt nur die Pipette; eine Farbe aus dem Bild zeigt sich danach im Pipetten-Feld. Kein Farbrad-Knopf, kein „+“.
 
 - Im Zuschnitt erscheint das Raster beim Ziehen. Der Raster-Schalter unter „Hilfe“ lässt es dauerhaft sichtbar. Bereits gespeicherte Einstellungen gelten weiter.
-- Der erste Hinweis zum Finden des Rahmens endet beim Antippen des Bildes oder nach vier Sekunden. Langes Drücken auf den Raster-Schalter ruft ihn wieder auf.
+- Der erste Hinweis zum Finden des Rahmens endet beim Antippen des Bildes oder nach der langen Hinweis-Zeit. Langes Drücken auf den Raster-Schalter ruft ihn wieder auf.
 
 ### ScrubRuler (alle Zahlenwerte)
 

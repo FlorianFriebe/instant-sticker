@@ -65,10 +65,7 @@ export function RatioCard({ value, fallback, onChange, onClose }: RatioCardProps
           label="Fertig"
           selected
           icon={(c) => <Check size={ICON} color={c} weight="bold" />}
-          onPress={() => {
-            haptic('success');
-            onClose();
-          }}
+          onPress={onClose}
         />
       </View>
     </View>

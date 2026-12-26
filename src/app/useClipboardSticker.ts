@@ -3,6 +3,7 @@ import { errorMessage } from '../errorMessage';
 import { WaStickerBridge } from '../native/waSticker';
 import { Motion } from '../theme';
 import type { LoadedMedia } from '../types';
+import { noticeMs } from './noticeTime';
 
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
@@ -44,10 +45,10 @@ export function useClipboardSticker(onMedia: (media: LoadedMedia) => void) {
         show(null);
         onMedia(media);
       } else {
-        show(CLIPBOARD_EMPTY, Motion.noticeMs);
+        show(CLIPBOARD_EMPTY, noticeMs('long'));
       }
     } catch (err: unknown) {
-      show(`Einfügen fehlgeschlagen: ${errorMessage(err)}`, Motion.noticeMs);
+      show(`Einfügen fehlgeschlagen: ${errorMessage(err)}`, noticeMs('long'));
     } finally {
       busy.current = false;
     }

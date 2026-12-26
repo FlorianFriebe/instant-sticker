@@ -4,6 +4,7 @@
  */
 import { useEffect, useState } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
+import { noticeMs } from '../../../app/noticeTime';
 import { ArrowCounterClockwise, Microphone, Pause, Play, Plus, SpeakerHigh, SpeakerSlash, Trash } from '../../../icons';
 import { IconSwap, PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
@@ -23,7 +24,6 @@ const HEIGHT = 2 * TrimLayout.trackHeight + TrimLayout.trackGap;
 const ICON = 15;
 const SIDE_ICON = 16;
 const CURVE_ICON = 18;
-const NOTICE_MS = 2200;
 
 interface StillTimelineProps {
   sound: StickerSound;
@@ -56,7 +56,7 @@ export function StillTimeline({ sound, onOwnSound }: StillTimelineProps) {
   const [noticeGone, setNoticeGone] = useState(false);
   useEffect(() => {
     if (!inviting) return;
-    const t = setTimeout(() => setNoticeGone(true), NOTICE_MS);
+    const t = setTimeout(() => setNoticeGone(true), noticeMs('long'));
     return () => { clearTimeout(t); setNoticeGone(false); };
   }, [inviting]);
 

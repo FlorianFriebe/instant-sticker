@@ -22,6 +22,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `driveSyncLogic.ts` – Google-Drive-Sync without React: when packs changed, and the texts under the switch.
 - `editorDraft.ts` – Serializes native editor checkpoint operations and validates the stored envelope.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
+- `noticeTime.ts` – How long notices stay on screen: two times for the whole app.
 - `soundRejection.ts` – Recognises WhatsApp refusing a pack because of a sticker sound, and the dialog offered then.
 - `stickerSoundWarning.ts` – Warns once per installed WhatsApp version when sticker sounds are not supported yet.
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
@@ -564,7 +565,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `Chip.tsx` – Filter or option chip; selected chips are anthracite (light) / white (dark).
 - `Confetti.tsx` – Small confetti burst from the centre of its parent (E5).
 - `ConfirmDialog.tsx` – App-style question dialog (centred card, round icon, title, text, orange and grey button); replaces system alerts.
-- `DialogCard.tsx` – The one frame of every dialog (ConfirmDialog, DialogHost): the backdrop fades in while the card grows from `Motion.dialogFromScale`; closing runs the same wa…
+- `DialogCard.tsx` – The one frame of every dialog (ConfirmDialog, DialogHost): the backdrop fades in while the card grows from `Motion.dialogFromScale` (`quickGlide()`); closing…
 - `DialogHost.tsx` – One host for every app dialog: the card with a round icon, title, text and the app's buttons.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `FilterBarEnd.tsx` – Fixed filter action with a themed fade over chips that slide underneath.
@@ -583,7 +584,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `TextField.tsx` – The one text field for names and searches: 52 high, orange frame while typing, optional counter "4 / 32".
-- `Toast.tsx` – Floating top status pill with accent icon badge (confirmations, refresh feedback, short notices).
+- `Toast.tsx` – Floating status pill above the bottom bar with accent icon badge (confirmations, refresh feedback, short notices).
 - `ToolCard.tsx` – Tablet editor cards: every part of a tool tab (Zuschnitt, Drehen, Rundung …) in its own grey card with an orange icon, name and current value, two cards per …
 - `ToolRow.tsx` – Label column of `Control.labelWidth`, then the controls with `Control.gap` between them.
 - `appDialog.ts` – App-wide dialogs in the app's own design, called like Alert.alert (shown by DialogHost).

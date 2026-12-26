@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
+import { useNoticeTimeout } from '../../app/noticeTime';
 import { Space } from '../../theme';
 import type { LoadedMedia } from '../../types';
 import { CropCanvas } from '../CropCanvas';
@@ -20,7 +21,6 @@ import { finishPipette, usePipetteOwner } from './color/pipette';
 import { usePipetteSample } from './color/usePipetteSample';
 import { brushLook } from './look/penShapeMath';
 
-const FIRST_CROP_HINT_MS = 4000;
 const NO_GLOW: number[][] = [];
 
 interface EditorCanvasProps {
@@ -74,11 +74,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
   const formatTab = cropTab && s.cropTool === 'format' && !s.cornerFillOpen;
   const help = s.cropHelp;
   const { hintSeen, tapped: dismissHint } = help;
-  useEffect(() => {
-    if (!formatTab || hintSeen || paused) return;
-    const timeout = setTimeout(dismissHint, FIRST_CROP_HINT_MS);
-    return () => clearTimeout(timeout);
-  }, [dismissHint, formatTab, hintSeen, paused]);
+  useNoticeTimeout(formatTab && !hintSeen && !paused, dismissHint, 'long');
   const cropEdges = useCropEdges(
     media,
     cropTab && help.magnet && s.aspectLock === 'free' && s.unlockedCropMode === 'free',

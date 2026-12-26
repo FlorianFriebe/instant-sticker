@@ -5,6 +5,7 @@
  * another editor tab opens.
  */
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { noticeMs, type NoticeKind } from '../../../app/noticeTime';
 import { WaStickerBridge } from '../../../native/waSticker';
 
 export type CropHelpKey = 'magnet' | 'grid' | 'zoom';
@@ -15,9 +16,6 @@ const NAMES: Record<CropHelpKey, [string, string]> = {
   grid: ['Raster an', 'Raster aus'],
   zoom: ['Zoom auf den Rahmen', 'Ganzes Bild'],
 };
-/** How long the name pill stays on the canvas. */
-const FLASH_MS = 1400;
-const TAP_HELP_MS = 4000;
 
 const readFlag = (raw: string | null, fallback: boolean) => (raw == null ? fallback : raw === '1');
 
@@ -55,10 +53,10 @@ export function useCropHelp(active: boolean) {
     if (timer.current) clearTimeout(timer.current);
   }, []);
 
-  const show = useCallback((label: string, duration = FLASH_MS) => {
+  const show = useCallback((label: string, kind: NoticeKind = 'short') => {
     if (timer.current) clearTimeout(timer.current);
     setFlash(label);
-    timer.current = setTimeout(() => setFlash(null), duration);
+    timer.current = setTimeout(() => setFlash(null), noticeMs(kind));
   }, []);
 
   const toggle = (key: CropHelpKey) => {
@@ -83,7 +81,7 @@ export function useCropHelp(active: boolean) {
     WaStickerBridge.setAppValue(KEYS.hint, '1').catch(() => undefined);
   }, [hintSeen]);
 
-  return { magnet, grid, zoom, flash, hintSeen, toggle, tapped, showTapHint: () => show('Ins Bild tippen, um den Rahmen zu finden', TAP_HELP_MS) };
+  return { magnet, grid, zoom, flash, hintSeen, toggle, tapped, showTapHint: () => show('Ins Bild tippen, um den Rahmen zu finden', 'long') };
 }
 
 export type CropHelp = ReturnType<typeof useCropHelp>;

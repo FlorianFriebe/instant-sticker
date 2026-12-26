@@ -2,9 +2,9 @@
  * "Freistellen" for photos: the subjects found by the phone, which of them stay, the pen strokes on
  * top, the edge settings, and the finished picture. Every step can be undone with the editor's arrows.
  */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useNoticeTimeout } from '../../../app/noticeTime';
 import type { BrushStroke, EditorDraftSettings, LoadedMedia, NormalizedCrop } from '../../../types';
-import { Motion } from '../../../theme';
 import { BRUSH_RULER, CUTOUT_SMOOTH_RULER } from '../editorOptions';
 import { allOf, boxOf, centerOf, hitSubject, roundedPoints, subjectsOf, toggled, type Point } from './cutoutMath';
 import type { CutoutJob } from './cutoutQueue';
@@ -64,11 +64,7 @@ export function useCutout({ media, crop, onSubjectCrop, restored, open }: UseCut
   const [cropBefore, setCropBefore] = useState<NormalizedCrop | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!notice) return;
-    const timer = setTimeout(() => setNotice(null), Motion.noticeMs);
-    return () => clearTimeout(timer);
-  }, [notice]);
+  useNoticeTimeout(notice, () => setNotice(null), 'long');
 
   const everything = subjects.length > 0 && chosen.length === subjects.length;
   const untouched = everything && strokes.length === 0 && edge.smooth === CUTOUT_SMOOTH_RULER.reset;

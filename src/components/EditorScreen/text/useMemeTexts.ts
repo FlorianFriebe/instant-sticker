@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
+import { useNoticeTimeout } from '../../../app/noticeTime';
 import type { MemeTextBox, MemeTextItem, MemeTextStyle } from '../../../types';
 import { hasContent, newTextBox, toggleRatioLock } from '../../CropCanvas/memeTextMath';
 import { DEFAULT_TEXT_STYLE, MAX_MEME_TEXTS } from '../editorOptions';
@@ -14,8 +15,6 @@ const IMAGE_BOX: MemeTextBox = { x: 0.5, y: 0.5, w: 0.45, h: 0.45 };
 const EMOJI_STYLE: MemeTextStyle = { ...DEFAULT_TEXT_STYLE, outlinePx: 0, bold: false, caps: false };
 /** Style kept on line layers (they draw their own colour, #307). */
 export const LINE_STYLE = EMOJI_STYLE;
-/** How long "Gelöscht · Rückgängig" stays (#308). */
-const UNDO_MS = 4000;
 
 /** Texts, emojis and pictures count towards `MAX_MEME_TEXTS`; drawn lines do not. */
 const countLayers = (list: MemeTextItem[]) => list.filter((t) => !isLine(t)).length;
@@ -41,11 +40,7 @@ export function useMemeTexts(startWithText = false, restored?: MemeTextItem[]) {
   const full = countLayers(texts) >= MAX_MEME_TEXTS;
   /** Last element deleted with ✕ and where it was, for "Rückgängig" (#308). */
   const [removed, setRemoved] = useState<{ item: MemeTextItem; index: number } | null>(null);
-  useEffect(() => {
-    if (!removed) return;
-    const t = setTimeout(() => setRemoved(null), UNDO_MS);
-    return () => clearTimeout(t);
-  }, [removed]);
+  useNoticeTimeout(removed, () => setRemoved(null), 'long');
   const nextId = () => {
     counter.current += 1;
     return `t${counter.current}`;

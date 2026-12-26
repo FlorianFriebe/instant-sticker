@@ -12,6 +12,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { noticeMs } from '../../../app/noticeTime';
 import { Text } from '../../ui/Text';
 import { ArrowCounterClockwise } from '../../../icons';
 import { popIn, PressableScale, shrinkOut } from '../../../motion';
@@ -25,16 +26,14 @@ interface RemovedChipProps {
   action?: string;
   /** Top of the picture instead of bottom right. */
   top?: boolean;
-  /** Countdown duration in ms (defaults to 4000 when `!action`, 0 when `action` is set). */
+  /** Countdown duration in ms (defaults to the long notice time when `!action`, 0 when `action` is set). */
   durationMs?: number;
 }
-
-const DEFAULT_DURATION_MS = 4000;
 
 /** Tapping it puts the layer back at its place in the order; it goes away on its own after a few seconds. */
 export function RemovedChip({ onUndo, label = 'Gelöscht', action, top = false, durationMs }: RemovedChipProps) {
   const reduceMotion = useReducedMotion();
-  const effectiveDuration = durationMs ?? (action ? 0 : DEFAULT_DURATION_MS);
+  const effectiveDuration = durationMs ?? (action ? 0 : noticeMs('long'));
   const progress = useSharedValue(1);
   const started = useRef<{ label: string; duration: number; reduceMotion: boolean } | null>(null);
 

@@ -1462,4 +1462,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Vorlesen (TalkBack) nennt Schalter, Titel und Sticker beim Namen.',
     ],
   },
+  {
+    id: 203,
+    date: '2026-12-26',
+    items: [
+      'Menüs steigen von unten auf, Menüs und Rückfragen sind schneller da.',
+      '„Rückgängig“ bleibt überall 4 Sekunden stehen.',
+      'Kurze Hinweise erscheinen über der unteren Leiste und bleiben länger lesbar.',
+    ],
+  },
 ];

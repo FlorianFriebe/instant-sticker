@@ -67,7 +67,7 @@ test('an error stays visible as a notice', async () => {
   getClipboardMedia.mockRejectedValue(new Error('kaputt'));
   const { hook, done } = await run(jest.fn());
   await act(async () => {
-    await jest.advanceTimersByTimeAsync(400);
+    await jest.advanceTimersByTimeAsync(500);
     await done;
   });
   expect(hook.result.current.notice).toBe('Einfügen fehlgeschlagen: kaputt');
