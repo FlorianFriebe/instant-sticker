@@ -31,14 +31,20 @@ export const EditorSection: React.FC = () => {
         icon={<ArrowsClockwise size={18} color={iconColor} weight="bold" />}
         title="Start und Ende erkennen"
         subtitle="Setzt bei GIFs und ihren Bildschirmaufnahmen Start und Ende auf genau eine Schleife."
-        right={<SettingsSwitch value={autoLoopOn} onChange={setAutoLoopOn} />}
+        right={<SettingsSwitch accessibilityLabel="Start und Ende erkennen" value={autoLoopOn} onChange={setAutoLoopOn} />}
       />
       <SettingsDivider />
       <SettingsRow
         icon={<ArrowsLeftRight size={18} color={iconColor} weight="bold" />}
         title="Bedienung links (Tablet)"
         subtitle="Werkzeuge und Pack-Liste stehen links. Geht auch, indem du den Griff auf die andere Seite ziehst."
-        right={<SettingsSwitch value={side === 'left'} onChange={(on) => setSide(on ? 'left' : 'right')} />}
+        right={
+          <SettingsSwitch
+            accessibilityLabel="Bedienung links (Tablet)"
+            value={side === 'left'}
+            onChange={(on) => setSide(on ? 'left' : 'right')}
+          />
+        }
       />
     </SettingsSection>
   );

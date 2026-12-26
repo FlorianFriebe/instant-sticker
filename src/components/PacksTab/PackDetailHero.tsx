@@ -119,7 +119,7 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
           )}
         </View>
         <View style={styles.titleCol}>
-          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
             {pack.name}
           </Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
@@ -152,5 +152,5 @@ const styles = StyleSheet.create({
   },
   waText: { flex: 1, minWidth: 0 },
   waTitle: { fontFamily: Fonts.bold, fontSize: FontSize.md },
-  waSub: { fontFamily: Fonts.medium, fontSize: FontSize.sm, opacity: 0.9 },
+  waSub: { fontFamily: Fonts.medium, fontSize: FontSize.sm },
 });

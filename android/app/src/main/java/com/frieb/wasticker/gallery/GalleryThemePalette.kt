@@ -9,7 +9,7 @@ data class GalleryThemePalette(
   val bg: Int = Color.parseColor("#EAEAEA"),
   val thumb: Int = Color.parseColor("#D8D8D8"),
   val accent: Int = Color.parseColor("#FF6117"),
-  val accentOn: Int = Color.WHITE,
+  val accentOn: Int = Color.parseColor("#252525"),
   val glass: Int = Color.parseColor("#CCFFFFFF"),
   val glassBorder: Int = Color.parseColor("#33000000"),
   val textPrimary: Int = Color.parseColor("#181818"),

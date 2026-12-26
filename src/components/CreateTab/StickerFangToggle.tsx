@@ -6,6 +6,7 @@ import Animated, { interpolateColor, useAnimatedStyle, useSharedValue } from 're
 import { haptic, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { ContentLayout, Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
+import { useLabelSize, useNarrow } from '../ui/narrow';
 import { StickerFangIcon } from '../ui';
 import { Text } from '../ui/Text';
 import { MagnetParticles } from './MagnetParticles';
@@ -23,6 +24,9 @@ const ICON = 22;
 const TITLE = 'Sticker-Magnet';
 const STATE_OFF = 'AUS · tippen zum Starten';
 const STATE_ON = 'AN · tippen zum Stoppen';
+/** Narrow windows: only the state, so nothing is cut off. */
+const SHORT_OFF = 'AUS';
+const SHORT_ON = 'AN';
 /** Turned magnet: its poles sit this far right of the icon centre (dp). */
 const POLE_OFFSET = 6;
 /** Pole position in the pill, and relative to the text block that starts after badge and gap. */
@@ -41,7 +45,12 @@ const ARRIVE_SHIFT = Motion.contentShift / 2;
  */
 export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, onToggle }) => {
   const { colors } = useTheme();
-  const m = useMagnetAttract(running, STATE_OFF.length);
+  const fit = useLabelSize();
+  const narrow = useNarrow();
+  const stateOff = narrow ? SHORT_OFF : STATE_OFF;
+  const m = useMagnetAttract(running, Math.max(TITLE.length, stateOff.length));
+  const titleSize = { fontSize: fit(FontSize.xl) };
+  const stateSize = { fontSize: fit(FontSize.sm) };
   const pillWidth = useSharedValue(0);
 
   const pillStyle = useAnimatedStyle(() => ({
@@ -107,16 +116,16 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
           pull={m.pull}
           poleX={POLE_IN_TEXT}
           lines={[
-            { text: TITLE, style: [styles.title, { color: colors.headerText }] },
-            { text: STATE_OFF, style: [styles.state, { color: colors.headerText }] },
+            { text: TITLE, style: [styles.title, titleSize, { color: colors.headerText }] },
+            { text: stateOff, style: [styles.state, stateSize, { color: colors.headerText }] },
           ]}
         />
         <Animated.View style={[styles.arrive, arriveStyle]} pointerEvents="none">
-          <Text style={[styles.title, { color: colors.accent }]} numberOfLines={1}>
+          <Text style={[styles.title, titleSize, { color: colors.headerButtonText }]} numberOfLines={1}>
             {TITLE}
           </Text>
-          <Text style={[styles.state, { color: colors.accent }]} numberOfLines={1}>
-            {STATE_ON}
+          <Text style={[styles.state, stateSize, { color: colors.headerButtonText }]} numberOfLines={1}>
+            {narrow ? SHORT_ON : STATE_ON}
           </Text>
         </Animated.View>
       </View>
@@ -152,6 +161,6 @@ const styles = StyleSheet.create({
   },
   texts: { flex: 1, justifyContent: 'center' },
   arrive: { ...StyleSheet.absoluteFill, justifyContent: 'center' },
-  title: { fontFamily: Fonts.bold, fontSize: FontSize.xl },
-  state: { fontFamily: Fonts.semibold, fontSize: FontSize.sm, opacity: 0.85 },
+  title: { fontFamily: Fonts.bold },
+  state: { fontFamily: Fonts.semibold },
 });

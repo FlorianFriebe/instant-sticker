@@ -36,7 +36,7 @@ function SearchBody({ packs, onOpenSticker, onClose }: Omit<StickerSearchSheetPr
 
   return (
     <BottomSheet onDismiss={onClose}>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker suchen</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Sticker suchen</Text>
       <TextField
         value={query}
         onChangeText={setQuery}

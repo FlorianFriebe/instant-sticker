@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Sparkle } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../../theme';
 import { useControl, useToolCards } from '../../ui/controlSize';
 import { Text } from '../../ui/Text';
 
@@ -23,7 +23,7 @@ export function CutButton({ label, hint, busy, disabled = false, rows, onPress }
   const { colors } = useTheme();
   const c = useControl();
   const cards = useToolCards();
-  const color = disabled ? colors.textSecondary : Colors.white;
+  const color = disabled ? colors.textSecondary : colors.accentOn;
   return (
     <PressableScale
       onPress={onPress}

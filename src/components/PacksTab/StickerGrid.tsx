@@ -8,6 +8,7 @@ import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, GridLayout, gridTileRadius, Motion, Radii, Space } from '../../theme';
 import type { ArrivingSticker } from '../../app/usePackArrival';
 import type { StickerItemInfo } from '../../types';
+import { moveOfAction, stickerMoveActions, stickerSpokenName } from './stickerSpoken';
 import { StickerTile } from '../ui';
 
 import { PACK_COLUMNS, phoneTile } from './packGridMath';
@@ -24,6 +25,8 @@ interface StickerGridProps {
   /** Short tap, with the tile's place on screen so the large view can grow out of it. */
   onPressSticker: (sticker: StickerItemInfo, origin: WindowRect | null) => void;
   onLongPressSticker: (sticker: StickerItemInfo) => void;
+  /** TalkBack "Nach vorne" / "Nach hinten", the way to the pack's order without dragging. */
+  onMoveSticker?: (fileName: string, by: -1 | 1) => void;
   /** Shows a "+ Neu" tile first that starts a new sticker for this pack. */
   onAddNew?: () => void;
   /** Tablets: columns and tile side so the whole pack fits (packGridMath.fitGrid); phones: 4 across. */
@@ -48,6 +51,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
   selectedFileNames,
   onPressSticker,
   onLongPressSticker,
+  onMoveSticker,
   onAddNew,
   fit = null,
   columns: phoneColumns = PACK_COLUMNS.start,
@@ -86,7 +90,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
           <Text style={[styles.addLabel, { color: colors.accentText }]}>Neu</Text>
         </PressableScale>
       )}
-      {stickers.map((st) => {
+      {stickers.map((st, index) => {
         const isSel = multiSelectMode && selectedFileNames.includes(st.fileName);
         const arrives = arriving?.fileName === st.fileName;
         const isLifted = arrives || (lifted?.includes(st.fileName) ?? false);
@@ -110,6 +114,12 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
               <StickerTile
                 uri={stickerDisplayUri(st, playAnimated)}
                 hasSound={st.hasSound}
+                accessibilityLabel={stickerSpokenName(st, index, stickers.length)}
+                accessibilityActions={onMoveSticker ? stickerMoveActions(index, stickers.length) : undefined}
+                onAccessibilityAction={(e) => {
+                  const by = moveOfAction(e.nativeEvent.actionName);
+                  if (by !== null) onMoveSticker?.(st.fileName, by);
+                }}
                 size={tileSize}
                 radius={tileRadius}
                 selected={isSel}
@@ -121,7 +131,7 @@ export const StickerGrid: React.FC<StickerGridProps> = ({
               >
                 {multiSelectMode && (
                   <View style={[styles.check, { backgroundColor: isSel ? colors.accent : colors.scrimSoft }]}>
-                    {isSel && <Check size={12} color={Brand.white} weight="bold" />}
+                    {isSel && <Check size={12} color={colors.accentOn} weight="bold" />}
                   </View>
                 )}
               </StickerTile>

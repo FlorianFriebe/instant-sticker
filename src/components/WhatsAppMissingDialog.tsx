@@ -24,7 +24,7 @@ export const WhatsAppMissingDialog: React.FC<WhatsAppMissingDialogProps> = ({
       <View style={styles.icon}>
         <ChatCircle size={30} color={colors.accent} />
       </View>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>WhatsApp nicht gefunden</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>WhatsApp nicht gefunden</Text>
       <Text style={[styles.text, { color: colors.textSecondary }]}>
         Dein Sticker ist sicher in der App gespeichert. Sobald WhatsApp installiert ist,
         fügst du das Pack mit einem Tipp hinzu.

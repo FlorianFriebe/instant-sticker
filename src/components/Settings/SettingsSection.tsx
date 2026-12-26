@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { PressableScale, quickGlide, toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Radii, Space } from '../../theme';
+import { Brand, Radii, Space } from '../../theme';
 import { Card, SectionLabel } from '../ui';
 
 interface SettingsSectionProps {
@@ -33,7 +33,8 @@ interface SettingsSwitchProps {
   onChange: (value: boolean) => void;
   /** False for "Vibration" itself, which plays its own feedback. */
   haptics?: boolean;
-  accessibilityLabel?: string;
+  /** What TalkBack says: the words of the row the switch stands in. */
+  accessibilityLabel: string;
 }
 
 const THUMB_SIZE = 20;
@@ -53,7 +54,7 @@ export function SettingsToggleTrack({ value }: { value: boolean }) {
     borderColor: interpolateColor(progress.get(), [0, 1], [colors.handle, colors.accent]),
   }));
   const thumbStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(progress.get(), [0, 1], [colors.textSecondary, colors.accentOn]),
+    backgroundColor: interpolateColor(progress.get(), [0, 1], [colors.textSecondary, Brand.white]),
     transform: [{ translateX: progress.get() * THUMB_TRAVEL }],
   }));
   return (

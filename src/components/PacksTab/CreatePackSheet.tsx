@@ -39,7 +39,7 @@ export const CreatePackSheet: React.FC<CreatePackSheetProps> = ({
     <SheetModal visible={visible} onClose={onClose} animationType="slide" avoidKeyboard>
       <BottomSheet onDismiss={onClose}>
         <View style={styles.titleRow}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Neues Pack</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Neues Pack</Text>
           <Pressable
             onPress={onClose}
             accessibilityRole="button"

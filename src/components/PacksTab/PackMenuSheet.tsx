@@ -81,7 +81,7 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
           ) : null}
         </View>
         <View style={styles.titleCol}>
-          <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
             {pack.name}
           </Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>

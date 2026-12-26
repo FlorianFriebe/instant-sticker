@@ -43,7 +43,7 @@ function SheetBody({ filter, date, sortAsc, fileNameQuery, onApply, onClose }: O
 
   return (
     <BottomSheet onDismiss={onClose}>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
         {panel === 'search' ? 'Medien suchen' : panel === 'date' ? 'Zeitraum' : 'Galerie anzeigen'}
       </Text>
       {panel === 'search' ? (

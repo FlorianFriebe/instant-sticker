@@ -31,7 +31,9 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible, state }) 
   const isChosen = (app: string) => rules.apps.some((a) => a.toLowerCase() === app.toLowerCase());
   const toggleOne = (app: string) => update({ apps: toggleApp(rules.apps, app) });
   const divider = <View style={[styles.divider, { backgroundColor: colors.line }]} />;
-  const toggle = (value: boolean, onChange: (v: boolean) => void) => <SettingsSwitch value={value} onChange={onChange} />;
+  const toggle = (title: string, value: boolean, onChange: (v: boolean) => void) => (
+    <SettingsSwitch accessibilityLabel={title} value={value} onChange={onChange} />
+  );
 
   return (
     <>
@@ -40,14 +42,14 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible, state }) 
         icon={<Lightning size={18} color={iconColor} weight="fill" />}
         title="Express-Magnet"
         subtitle="Screenshots und Bildschirmaufnahmen werden sofort Sticker im Pack „Sticker-Magnet“."
-        right={toggle(rules.express, (express) => update({ express }))}
+        right={toggle('Express-Magnet', rules.express, (express) => update({ express }))}
       />
       {divider}
       <SettingsRow
         icon={<AppWindow size={18} color={iconColor} weight="bold" />}
         title="Nur bestimmte Apps"
         subtitle="Fängt nur Screenshots aus den gewählten Apps. Der App-Name steht im Dateinamen (z. B. Samsung, Xiaomi)."
-        right={toggle(rules.onlyApps, (onlyApps) => update({ onlyApps }))}
+        right={toggle('Nur bestimmte Apps', rules.onlyApps, (onlyApps) => update({ onlyApps }))}
       />
       {rules.onlyApps ? (
         <>

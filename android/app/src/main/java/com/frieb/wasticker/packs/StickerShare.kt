@@ -238,6 +238,7 @@ object StickerShare {
         preview512 = preview,
         animated = from.animated,
         emojis = entry.emojis,
+        text = entry.text,
         preferredPackId = toPackId,
         sourceSound = StickerPackStore.packDir(context, fromPackId).let { dir ->
           servableSoundName(context, dir, entry.soundFile).ifEmpty { null }?.let { File(dir, it) }

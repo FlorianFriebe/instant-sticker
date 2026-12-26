@@ -39,7 +39,7 @@ function SearchBody({ apps, isChosen, onToggle, onClose }: Omit<AppSearchSheetPr
 
   return (
     <BottomSheet onDismiss={onClose}>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>App suchen</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>App suchen</Text>
       <TextField
         value={query}
         onChangeText={setQuery}

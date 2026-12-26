@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } f
 import { Text } from './Text';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'text';
 
@@ -43,7 +43,7 @@ export function Button({
         : variant === 'secondary'
           ? colors.segment
           : 'transparent';
-  const fg = variant === 'primary' || variant === 'danger' ? colors.accentOn : colors.textPrimary;
+  const fg = variant === 'danger' ? Brand.white : variant === 'primary' ? colors.accentOn : colors.textPrimary;
   return (
     // The outer view carries the caller's layout and the disabled look; the
     // pressable inside gives way when pressed (large buttons deeply, D2).

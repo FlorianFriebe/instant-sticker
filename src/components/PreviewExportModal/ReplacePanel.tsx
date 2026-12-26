@@ -31,7 +31,7 @@ export function ReplacePanel({ pack, height, fontScale, onReplace }: ReplacePane
   const { tile, gap } = replaceGrid(width, room, stickers.length);
   return (
     <>
-      <Text numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
+      <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>
         Welcher Sticker geht aus „{pack.name}“ raus?
       </Text>
       <View testID="replace-grid" style={[styles.grid, { gap }]} onLayout={(e) => setWidth(e.nativeEvent.layout.width)}>

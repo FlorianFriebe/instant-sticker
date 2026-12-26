@@ -21,7 +21,7 @@ export const PackSortSheet: React.FC<PackSortSheetProps> = ({ visible, sort, onC
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Packs sortieren</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Packs sortieren</Text>
         <View style={styles.rows}>
           {PACK_SORTS.map(({ id, label }) => {
             const on = id === sort;

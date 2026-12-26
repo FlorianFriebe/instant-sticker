@@ -4,7 +4,6 @@ import {
   RefreshControl,
   ScrollView,
   type ScrollViewInstance,
-  StatusBar,
   StyleSheet,
   View,
 } from 'react-native';
@@ -212,11 +211,9 @@ export const PackListView: React.FC<PackListViewProps> = ({
   return (
     // Transparent like the home tab: the orange surface behind both tabs (HeaderMorph) shows through.
     <View style={sharedStyles.root} onStartShouldSetResponderCapture={dragSelect.onTouchCapture}>
-      {/* Header colour runs behind the status bar, so its icons stay light. */}
-      {inCard ? null : <StatusBar barStyle="light-content" />}
       {inCard ? (
         <View style={styles.cardHeader}>
-          <Text style={[styles.cardTitle, { color: colors.textPrimary }]}>Alle Packs</Text>
+          <Text accessibilityRole="header" style={[styles.cardTitle, { color: colors.textPrimary }]}>Alle Packs</Text>
           <GlassButton
             size={ICON_BTN}
             accessibilityLabel="Liste einklappen"
@@ -259,7 +256,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               onPress={() => setNewOpen(true)}
               icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
             />
-            <Text style={[styles.title, { color: colors.headerText }]}>Packs</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.headerText }]}>Packs</Text>
             <GlassButton
               onAccent
               size={ICON_BTN}

@@ -9,6 +9,13 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
 - Alle Werte kommen aus `src/theme.ts`. Farben über `useTheme().colors` (Hell und Dunkel),
   Abstände `Space`, Radien `Radii`, Schrift `Fonts` + `FontSize`.
 - Marke: Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`. Keine Verläufe.
+- **Lesbar für alle:** Kleine Schrift braucht mindestens 4,5 : 1 (Test `readability.test.ts`). Auf Orange stehen Schrift und Symbole
+  in `colors.accentOn` (Anthrazit), nie weiß; auf dem orangen Kopf in `colors.headerText`. „Löschen“ auf einer dunklen Leiste
+  ist `colors.navDanger`. Weiß auf Orange bleibt nur bei Formen ohne Schrift (Schalter-Knopf, Griffe).
+- **TalkBack:** Jeder `SettingsSwitch` bekommt die Worte seiner Zeile als `accessibilityLabel`, jeder Seiten-, Sheet- und Dialogtitel
+  `accessibilityRole="header"`. Was sich nur ziehen lässt, bietet zusätzlich „Nach vorne“ / „Nach hinten“ an (`stickerSpoken.ts`).
+- **Tippflächen:** `EditorButton` und Farbfelder reagieren bis zur Mitte der Lücke zum Nachbarn; das Aussehen bleibt.
+- **Schmale Fenster** (unter 360 dp): Beschriftungen gehen eine Stufe kleiner und Knöpfe zeigen nur das Wort (`ui/narrow.ts`).
 - Schrift Inter, Gewicht über `fontFamily: Fonts.semibold` usw., nie `fontWeight`.
 - Große Systemschrift: Texte wachsen höchstens bis `MAX_FONT_SCALE` (1,3) mit. Dafür `Text`/`TextInput` aus `src/components/ui/Text` nehmen.
 - Neuer Wert nötig → semantisch benannten Token in `theme.ts` ergänzen.

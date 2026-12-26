@@ -37,7 +37,7 @@ function SheetBody({ items, busy, onChangeOrder, onRemove, onClose, onConfirm }:
   return (
     <BottomSheet onDismiss={onClose}>
       <View style={styles.head}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>Animation erstellen</Text>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Animation erstellen</Text>
         <Text style={[styles.count, { color: colors.textSecondary }]}>{items.length} Fotos</Text>
       </View>
       <Text style={[styles.info, { color: colors.textSecondary }]}>{hint ?? 'Fotos in dieser Reihenfolge'}</Text>

@@ -29,7 +29,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
   return (
     <View style={styles.wrap}>
       <Image source={isDark ? artDark : artLight} style={styles.art} accessibilityIgnoresInvertColors />
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.text, { color: colors.textSecondary }]}>{text}</Text>
       {actionLabel && onAction && (
         <Button label={actionLabel} icon={actionIcon} onPress={onAction} style={styles.action} />

@@ -65,7 +65,7 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   actions.push({
     key: 'delete',
     label: single ? 'Löschen' : `Löschen (${count})`,
-    icon: <Trash size={ICON} color={colors.danger} />,
+    icon: <Trash size={ICON} color={colors.navDanger} />,
     onPress: onDelete,
     danger: true,
   });
@@ -79,7 +79,7 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
       style={styles.action}
     >
       {a.icon}
-      <Text style={[styles.label, { color: a.danger ? colors.danger : Brand.white }]} numberOfLines={1}>
+      <Text style={[styles.label, { color: a.danger ? colors.navDanger : Brand.white }]} numberOfLines={1}>
         {a.label}
       </Text>
     </PressableScale>

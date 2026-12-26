@@ -38,7 +38,7 @@ object SyncMerge {
           files[candidate] = it
           candidate
         }
-        entries += PackArchive.Entry(name, s.emojis, soundName)
+        entries += PackArchive.Entry(name, s.emojis, soundName, s.text)
         files[name] = bytes
       }
     }

@@ -40,7 +40,7 @@ function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditSticke
           <Image source={{ uri: `${sticker.fileUri}?v=${sticker.createdAt}` }} style={styles.thumbImg} />
         </View>
         <View style={styles.grow}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Sticker bearbeiten</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Sticker bearbeiten</Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
             Bis zu {MAX_EMOJI_TAGS} Emojis. WhatsApp findet den Sticker darüber.
           </Text>

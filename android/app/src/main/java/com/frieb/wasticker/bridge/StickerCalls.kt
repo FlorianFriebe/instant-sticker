@@ -17,6 +17,7 @@ import com.frieb.wasticker.media.LoopDetector
 import com.frieb.wasticker.media.MediaFrames
 import com.frieb.wasticker.media.SmartCropDetector
 import com.frieb.wasticker.media.StillFrame
+import com.frieb.wasticker.packs.StickerDescription
 import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppWhitelistCheck
 import com.frieb.wasticker.packs.addEncodedSticker
@@ -108,6 +109,7 @@ internal object StickerCalls {
         preview512 = encoded.previewBitmap,
         animated = encoded.animated,
         emojis = emojis,
+        text = StickerDescription.textOf(options.memeTexts().filter { it.imageUri == null }.map { it.text }),
         preferredPackId = targetPackId,
         replaceFileName = if (options.hasKey("replaceFileName") && !options.isNull("replaceFileName")) {
           options.getString("replaceFileName")

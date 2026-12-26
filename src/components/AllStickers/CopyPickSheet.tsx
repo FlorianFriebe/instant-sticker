@@ -24,7 +24,7 @@ export const CopyPickSheet: React.FC<CopyPickSheetProps> = ({ visible, count, ta
   return (
     <SheetModal visible={visible} onClose={onClose}>
       <BottomSheet onDismiss={onClose}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>
           {count === 1 ? 'Sticker' : `${count} Sticker`} kopieren
         </Text>
         <Text style={[styles.sub, { color: colors.textSecondary }]}>

@@ -82,6 +82,8 @@ export function ColorPanel({
     : swatches;
   const squareCount = list.length + suggestions.length + (allowNone ? 1 : 0) + 1;
   const size = availableWidth > 0 ? Math.max(Space.xs, Math.min(maxSize, (availableWidth - 2 * Space.xxs - 2 * StyleSheet.hairlineWidth) / squareCount - 2 * (RING + RING_GAP - 1))) : maxSize;
+  // Squares can be touched as high as the buttons next to them, up to the neighbouring rows.
+  const reach = Math.max(Space.xxs, (c.height + c.rowGap - size) / 2 - RING - RING_GAP + 1);
   const same = (a: string | null, b: string | null) => (a ?? '').toUpperCase() === (b ?? '').toUpperCase();
   const known = value === null || edge?.selected === true || suggestions.some((hex) => same(hex, value)) || list.some((c) => same(c.hex, value));
 
@@ -104,7 +106,7 @@ export function ColorPanel({
       accessibilityLabel={label}
       accessibilityHint={onLongPress ? 'Lange drücken, um die Farbe zu ändern' : undefined}
       accessibilityState={{ selected: active }}
-      hitSlop={Space.xxs}
+      hitSlop={{ top: reach, bottom: reach, left: Space.xxs, right: Space.xxs }}
       style={[styles.ring, { borderColor: active ? colors.selection : 'transparent', borderRadius: Radii.swatch + RING_GAP }]}
     >
       <View style={[styles.square, { width: size, height: size, borderColor: colors.handle }]}>{inner}</View>

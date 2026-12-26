@@ -69,7 +69,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
           ))}
         </View>
         <View style={styles.grow}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{sheetTitle(subject, count)}</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{sheetTitle(subject, count)}</Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={1}>
             {isPack ? `${pack.name} · ${count} Sticker` : pack.name} · {pack.animated ? 'animiert' : 'statisch'}{canSendVideo ? ' · mit Ton' : ''}
           </Text>
@@ -124,7 +124,11 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
       {isPack && mode === 'packFile' && (
         <View style={styles.toggleRow}>
           <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Emojis und Pack-Symbol mitgeben</Text>
-          <SettingsSwitch value={state.withExtras} onChange={state.setWithExtras} />
+          <SettingsSwitch
+            accessibilityLabel="Emojis und Pack-Symbol mitgeben"
+            value={state.withExtras}
+            onChange={state.setWithExtras}
+          />
         </View>
       )}
       {(dest !== 'telegram' || isPack) && (

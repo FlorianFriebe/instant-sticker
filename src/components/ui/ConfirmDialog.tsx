@@ -38,7 +38,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   return (
     <DialogCard visible={visible} onRequestClose={onCancel}>
       <View style={[styles.icon, danger ? { backgroundColor: colors.dangerSurface } : null]}>{icon}</View>
-      <Text style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
+      <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.text, { color: colors.textSecondary }]}>{message}</Text>
       <View style={styles.actions}>
         <Button label={confirmLabel} variant={danger ? 'danger' : 'primary'} onPress={onConfirm} />

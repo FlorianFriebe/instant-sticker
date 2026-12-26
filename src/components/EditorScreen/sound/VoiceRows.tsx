@@ -4,6 +4,7 @@ import { Equalizer, Sparkle, UserSound } from '../../../icons';
 import { Control, FontSize, Space } from '../../../theme';
 import { EditorButton, ScrubRuler } from '../../ui';
 import { useControl } from '../../ui/controlSize';
+import { useLabelSize } from '../../ui/narrow';
 import { VOICE_STEPS, VOLUME_RULER } from '../editorOptions';
 import type { StickerSound } from './useStickerSound';
 
@@ -11,6 +12,7 @@ const ICON = 15;
 
 export function VoiceRows({ sound }: { sound: StickerSound }) {
   const c = useControl();
+  const fit = useLabelSize();
   const x = sound.extras;
   const on = sound.source !== 'off';
   return (
@@ -29,7 +31,7 @@ export function VoiceRows({ sound }: { sound: StickerSound }) {
       <View style={styles.row}>
         {VOICE_STEPS.map((v) => (
           <EditorButton key={v.label} label={v.label} selected={v.pitch === x.pitch && v.effect === x.effect}
-            style={styles.cell} labelStyle={styles.small} onPress={() => sound.setExtras({ pitch: v.pitch, effect: v.effect })} />
+            style={styles.cell} labelStyle={{ fontSize: fit(FontSize.xs) }} onPress={() => sound.setExtras({ pitch: v.pitch, effect: v.effect })} />
         ))}
       </View>
     </View>
@@ -39,6 +41,5 @@ export function VoiceRows({ sound }: { sound: StickerSound }) {
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: Control.gap },
   cell: { flexBasis: 0, paddingHorizontal: Space.xxs },
-  small: { fontSize: FontSize.xs },
   off: { opacity: 0.4 },
 });

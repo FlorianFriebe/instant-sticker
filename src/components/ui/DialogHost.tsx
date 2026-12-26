@@ -39,7 +39,7 @@ export function DialogHost() {
           <View style={[styles.icon, { backgroundColor: tone.surface }]}>
             <tone.Icon size={GLYPH} color={tone.color} weight="bold" />
           </View>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>{shown.title}</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{shown.title}</Text>
           {shown.message ? <Text style={[styles.text, { color: colors.textSecondary }]}>{shown.message}</Text> : null}
           <View style={styles.actions}>
             {shown.buttons.map((b) => (

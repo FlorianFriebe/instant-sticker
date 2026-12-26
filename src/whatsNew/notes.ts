@@ -1453,4 +1453,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Fehlermeldungen sagen, was nicht geklappt hat und was du tun kannst.',
     ],
   },
+  {
+    id: 202,
+    date: '2026-12-26',
+    items: [
+      'Lesbar für alle: Schrift auf orangen Knöpfen ist jetzt dunkel.',
+      'Knöpfe und Farben im Editor triffst du leichter, sie sehen aus wie vorher.',
+      'Vorlesen (TalkBack) nennt Schalter, Titel und Sticker beim Namen.',
+    ],
+  },
 ];

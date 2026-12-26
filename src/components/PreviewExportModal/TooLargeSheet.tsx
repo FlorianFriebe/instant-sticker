@@ -37,7 +37,7 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
           <Warning size={24} color={colors.danger} />
         </View>
         <View style={styles.grow}>
-          <Text style={[styles.title, { color: colors.textPrimary }]}>Zu groß für WhatsApp</Text>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Zu groß für WhatsApp</Text>
           <Text style={[styles.sub, { color: colors.textSecondary }]}>
             Animierte Sticker dürfen höchstens {ANIMATED_LIMIT_KB} KB haben.
           </Text>

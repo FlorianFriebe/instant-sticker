@@ -54,7 +54,7 @@ export const TrashPage: React.FC<TrashPageProps> = ({ visible, items, onClose, o
               accessibilityLabel="Zurück"
               size={44}
             />
-            <Text style={[styles.title, { color: colors.textPrimary }]}>Mülleimer</Text>
+            <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Mülleimer</Text>
             {items.length > 0 && <Button label="Leeren" variant="text" height={40} onPress={() => question({ all: true, items })} />}
           </View>
           <ScrollView contentContainerStyle={styles.content}>

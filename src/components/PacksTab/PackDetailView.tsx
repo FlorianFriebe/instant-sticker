@@ -421,6 +421,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
                 selectedFileNames={selectedFileNames}
                 onPressSticker={state.pressSticker}
                 onLongPressSticker={state.longPressSticker}
+                onMoveSticker={move.moveBy}
                 onAddNew={canAddSticker ? () => setPicking(true) : undefined}
                 fit={gridFit.fit}
               />

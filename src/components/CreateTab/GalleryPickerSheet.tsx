@@ -59,7 +59,7 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
   return (
     <BottomSheet onDismiss={onClose} style={{ height: Math.round(height * SHEET_SHARE) }}>
       <View style={styles.head}>
-        <Text style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
+        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]} numberOfLines={1}>
           {title}
         </Text>
         <PressableScale

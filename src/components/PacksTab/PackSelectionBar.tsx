@@ -68,8 +68,8 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
         accessibilityLabel="Löschen"
         style={styles.action}
       >
-        <Trash size={ICON} color={colors.danger} />
-        <Text style={[styles.label, { color: colors.danger }]} numberOfLines={1}>
+        <Trash size={ICON} color={colors.navDanger} />
+        <Text style={[styles.label, { color: colors.navDanger }]} numberOfLines={1}>
           Löschen
         </Text>
       </PressableScale>

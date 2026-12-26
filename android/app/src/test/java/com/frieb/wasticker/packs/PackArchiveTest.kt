@@ -22,7 +22,10 @@ class PackArchiveTest {
     val m = PackArchive.Manifest(
       name = "Montag-Mood",
       animated = true,
-      stickers = listOf(PackArchive.Entry("a.webp", listOf("😂")), PackArchive.Entry("b.webp", listOf("🔥", "✨"))),
+      stickers = listOf(
+        PackArchive.Entry("a.webp", listOf("😂"), text = "Bin unterwegs"),
+        PackArchive.Entry("b.webp", listOf("🔥", "✨")),
+      ),
       tray = "tray.png"
     )
     val out = ByteArrayOutputStream()
