@@ -226,8 +226,12 @@ def magnet_catches_all():
         shell("touch", target)
     shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
     time.sleep(5)
+    # The running Magnet moves its letters all the time, and uiautomator only reads a screen at rest:
+    # start the app the way it runs with "Remove animations" in the phone settings.
+    shell("settings", "put", "global", "transition_animation_scale", 0)
     shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity")
     find("3 neu")
+    shell("settings", "put", "global", "transition_animation_scale", 1)
     expect_magnet("after opening the closed app again")
 
 
