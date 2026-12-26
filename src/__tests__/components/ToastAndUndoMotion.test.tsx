@@ -208,4 +208,14 @@ describe('Toast, RemovedChip, WhatsAppButton & ElementStrip motion', () => {
     );
     expect(screen.getByLabelText('Sticker 🔥')).toBeTruthy();
   });
+
+  it('WhatsAppButton rests while the pack is empty', async () => {
+    const onActivate = jest.fn();
+    const pack = makePack({ addedToWhatsApp: false, realStickerCount: 0, stickers: [] });
+    await render(<ThemeProvider><WhatsAppButton pack={pack} onActivate={onActivate} /></ThemeProvider>);
+    const button = screen.getByRole('button');
+    expect(button).toBeDisabled();
+    await fireEvent.press(button);
+    expect(onActivate).not.toHaveBeenCalled();
+  });
 });

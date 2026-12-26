@@ -2,6 +2,7 @@
  * Compact pack card on top of the pack view: cover, name and count in one row, then the one big
  * WhatsApp button. It says what it does: orange "In WhatsApp aktualisieren" with what is still
  * missing ("3 neue Sticker noch nicht drin"), or light "In WhatsApp aktuell ✓" when nothing is.
+ * An empty pack has nothing to send: the button rests until the first sticker is in.
  * Other apps go through the share button in the header (no second row here, Flori 2026-12-07).
  */
 import React, { useEffect, useRef } from 'react';
@@ -14,7 +15,7 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
 } from 'react-native-reanimated';
-import { changesLabel } from '../../app/waSyncedMath';
+import { changesLabel, smallPackHint } from '../../app/waSyncedMath';
 import { usePackChanges } from '../../app/waSynced';
 import { Check, WhatsappLogo } from '../../icons';
 import { IconSwap, popIn, PressableScale, quickGlide, shrinkOut } from '../../motion';
@@ -28,39 +29,51 @@ import { stickerStillUri } from './stickerUri';
 interface PackDetailHeroProps {
   pack: StickerPackInfo;
   onActivate: () => void;
+  /** Stickers on screen (without the ones just deleted); defaults to the pack's own count. */
+  count?: number;
 }
 
 const COVER = 48;
 const WA_ICON = 22;
 
 /** The one big WhatsApp button: what it does, and what is still missing. */
-export function WhatsAppButton({ pack, onActivate }: PackDetailHeroProps) {
+export function WhatsAppButton({ pack, onActivate, count = pack.realStickerCount }: PackDetailHeroProps) {
   const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const changes = usePackChanges(pack);
-  const upToDate = pack.addedToWhatsApp && changes !== null && changes.added === 0 && changes.removed === 0;
+  const empty = count === 0;
+  const hint = smallPackHint(count);
+  const upToDate = !empty && pack.addedToWhatsApp && changes !== null && changes.added === 0 && changes.removed === 0;
   const title = !pack.addedToWhatsApp
     ? 'Zu WhatsApp hinzufügen'
     : upToDate
       ? 'In WhatsApp aktuell'
       : 'In WhatsApp aktualisieren';
-  const sub = !pack.addedToWhatsApp ? 'Das Pack ist noch nicht in WhatsApp' : upToDate ? '' : changesLabel(changes);
+  const sub = empty
+    ? 'Geht, sobald ein Sticker im Pack ist'
+    : !pack.addedToWhatsApp
+      ? 'Das Pack ist noch nicht in WhatsApp'
+      : upToDate
+        ? ''
+        : changesLabel(changes);
+  /** Light instead of orange: nothing to do here right now. */
+  const calm = upToDate || empty;
 
-  const synced = useSharedValue(upToDate ? 1 : 0);
-  const prevUpToDate = useRef(upToDate);
+  const synced = useSharedValue(calm ? 1 : 0);
+  const prevCalm = useRef(calm);
   useEffect(() => {
-    if (prevUpToDate.current === upToDate) {
+    if (prevCalm.current === calm) {
       if (reduceMotion) {
         cancelAnimation(synced);
-        synced.set(upToDate ? 1 : 0);
+        synced.set(calm ? 1 : 0);
       }
       return;
     }
-    prevUpToDate.current = upToDate;
-    const target = upToDate ? 1 : 0;
+    prevCalm.current = calm;
+    const target = calm ? 1 : 0;
     cancelAnimation(synced);
     synced.set(reduceMotion ? target : quickGlide(target));
-  }, [upToDate, reduceMotion, synced]);
+  }, [calm, reduceMotion, synced]);
 
   const bgStyle = useAnimatedStyle(() => ({
     backgroundColor: interpolateColor(synced.get(), [0, 1], [colors.accent, colors.segment]),
@@ -70,44 +83,49 @@ export function WhatsAppButton({ pack, onActivate }: PackDetailHeroProps) {
   }));
 
   return (
-    <PressableScale
-      onPress={onActivate}
-      accessibilityRole="button"
-      accessibilityLabel={sub ? `${title}, ${sub}` : title}
-      style={[styles.wa, bgStyle]}
-    >
-      <IconSwap iconKey={upToDate ? 'synced' : 'pending'} effect="pop">
-        <WhatsappLogo
-          size={WA_ICON}
-          color={upToDate ? colors.textPrimary : colors.accentOn}
-          weight={upToDate ? 'regular' : 'fill'}
-        />
-      </IconSwap>
-      <View style={styles.waText}>
-        <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waTitle, fgStyle]} numberOfLines={1}>
-          {title}
-        </Animated.Text>
-        {sub ? (
-          <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waSub, fgStyle]} numberOfLines={1}>
-            {sub}
+    <View style={styles.waWrap}>
+      <PressableScale
+        onPress={onActivate}
+        disabled={empty}
+        accessibilityState={{ disabled: empty }}
+        accessibilityRole="button"
+        accessibilityLabel={sub ? `${title}, ${sub}` : title}
+        style={[styles.wa, bgStyle, empty && styles.waResting]}
+      >
+        <IconSwap iconKey={upToDate ? 'synced' : 'pending'} effect="pop">
+          <WhatsappLogo
+            size={WA_ICON}
+            color={calm ? colors.textPrimary : colors.accentOn}
+            weight={calm ? 'regular' : 'fill'}
+          />
+        </IconSwap>
+        <View style={styles.waText}>
+          <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waTitle, fgStyle]} numberOfLines={1}>
+            {title}
           </Animated.Text>
-        ) : null}
-      </View>
-      <LayoutAnimationConfig skipEntering>
-        {upToDate ? (
-          <Animated.View
-            entering={reduceMotion ? undefined : popIn}
-            exiting={reduceMotion ? undefined : shrinkOut}
-          >
-            <Check size={WA_ICON - 4} color={colors.success} weight="bold" />
-          </Animated.View>
-        ) : null}
-      </LayoutAnimationConfig>
-    </PressableScale>
+          {sub ? (
+            <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waSub, fgStyle]} numberOfLines={1}>
+              {sub}
+            </Animated.Text>
+          ) : null}
+        </View>
+        <LayoutAnimationConfig skipEntering>
+          {upToDate ? (
+            <Animated.View
+              entering={reduceMotion ? undefined : popIn}
+              exiting={reduceMotion ? undefined : shrinkOut}
+            >
+              <Check size={WA_ICON - 4} color={colors.success} weight="bold" />
+            </Animated.View>
+          ) : null}
+        </LayoutAnimationConfig>
+      </PressableScale>
+      {hint ? <Text style={[styles.hint, { color: colors.textSecondary }]}>{hint}</Text> : null}
+    </View>
   );
 }
 
-export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate }) => {
+export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate, count = pack.realStickerCount }) => {
   const { colors } = useTheme();
   const cover = pack.stickers.find((s) => !s.isPlaceholder);
   return (
@@ -123,12 +141,12 @@ export const PackDetailHero: React.FC<PackDetailHeroProps> = ({ pack, onActivate
             {pack.name}
           </Text>
           <Text style={[styles.meta, { color: colors.textSecondary }]}>
-            {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von 30
+            {pack.animated ? 'Animiert' : 'Statisch'} · {count} von 30
           </Text>
         </View>
       </View>
 
-      <WhatsAppButton pack={pack} onActivate={onActivate} />
+      <WhatsAppButton pack={pack} onActivate={onActivate} count={count} />
     </Card>
   );
 };
@@ -141,6 +159,7 @@ const styles = StyleSheet.create({
   titleCol: { flex: 1, minWidth: 0, gap: Space.xxs },
   title: { fontFamily: Fonts.bold, fontSize: FontSize.lg },
   meta: { fontFamily: Fonts.regular, fontSize: FontSize.sm },
+  waWrap: { gap: Space.sm },
   wa: {
     minHeight: 56,
     borderRadius: Radii.lg,
@@ -150,6 +169,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Space.md,
   },
+  waResting: { opacity: 0.6 },
+  hint: { fontFamily: Fonts.regular, fontSize: FontSize.sm, lineHeight: FontSize.sm * 1.4 },
   waText: { flex: 1, minWidth: 0 },
   waTitle: { fontFamily: Fonts.bold, fontSize: FontSize.md },
   waSub: { fontFamily: Fonts.medium, fontSize: FontSize.sm },

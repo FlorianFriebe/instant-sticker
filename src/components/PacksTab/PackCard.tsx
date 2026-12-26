@@ -1,6 +1,8 @@
 import React, { useRef } from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
+import { usePackChanges } from '../../app/waSynced';
+import { packWhatsApp } from '../../app/waSyncedMath';
 import { Text } from '../ui/Text';
 import { ArrowsClockwise, DotsThreeVertical } from '../../icons';
 import { useTheme } from '../../ThemeContext';
@@ -102,6 +104,8 @@ export const PackCard: React.FC<PackCardProps> = ({
   };
   const previews = pack.stickers.filter((s) => !s.isPlaceholder).slice(0, 9);
   const notInWhatsApp = !pack.addedToWhatsApp;
+  const empty = pack.realStickerCount === 0;
+  const whatsApp = packWhatsApp(pack.addedToWhatsApp, pack.realStickerCount, usePackChanges(pack));
   const ringed = selected || current;
 
   const check = (
@@ -113,15 +117,22 @@ export const PackCard: React.FC<PackCardProps> = ({
     <PressableScale
       onPressIn={onActionPressIn}
       onPress={handleUpdate}
+      disabled={empty}
       hitSlop={Space.xs}
       accessibilityRole="button"
       accessibilityLabel={
         pack.addedToWhatsApp ? `${pack.name} in WhatsApp aktualisieren` : `${pack.name} in WhatsApp aktivieren`
       }
-      style={[styles.refresh, { backgroundColor: colors.accentSurface }]}
+      accessibilityState={{ disabled: empty }}
+      // Orange only while something is missing in WhatsApp; grey = up to date, faded = nothing to send yet.
+      style={[
+        styles.refresh,
+        { backgroundColor: whatsApp.pending ? colors.accentSurface : colors.segment },
+        empty && styles.nothingToSend,
+      ]}
     >
       <Animated.View style={spinStyle}>
-        <ArrowsClockwise size={20} color={colors.accent} weight="bold" />
+        <ArrowsClockwise size={20} color={whatsApp.pending ? colors.accent : colors.textSecondary} weight="bold" />
       </Animated.View>
     </PressableScale>
   );
@@ -136,6 +147,11 @@ export const PackCard: React.FC<PackCardProps> = ({
     >
       <DotsThreeVertical size={22} color={colors.textSecondary} weight="bold" />
     </PressableScale>
+  );
+  const sub = (lines: number) => (
+    <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={lines}>
+      {packSubline(pack.animated, whatsApp.label)}
+    </Text>
   );
   const name = (
     <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -170,7 +186,7 @@ export const PackCard: React.FC<PackCardProps> = ({
             style={[styles.previewTall, { backgroundColor: colors.segment }]}
           />
           <View style={styles.tallName}>
-            <View style={styles.titleCol}>{name}</View>
+            <View style={styles.titleCol}>{name}{sub(1)}</View>
             {selecting ? check : more}
           </View>
           <FillBar count={pack.realStickerCount} />
@@ -185,9 +201,7 @@ export const PackCard: React.FC<PackCardProps> = ({
           />
           <View style={styles.titleCol}>
             {name}
-            <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={2}>
-              {packSubline(pack.animated, pack.addedToWhatsApp)}
-            </Text>
+            {sub(2)}
             <FillBar count={pack.realStickerCount} />
           </View>
           {/* Fixed places: refresh always on top, ⋮ always below it. */}
@@ -225,6 +239,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  nothingToSend: { opacity: 0.4 },
   more: {
     width: MORE_W,
     height: REFRESH_SIZE * 0.8,

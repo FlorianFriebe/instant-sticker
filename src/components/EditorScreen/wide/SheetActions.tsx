@@ -1,5 +1,5 @@
 /**
- * Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide
+ * Tablet upright: undo / redo at the bottom left and "Fertig" at the bottom right of the wide
  * sheet, where the thumbs hold the device (mirrored for left-handers).
  */
 import { StyleSheet, View } from 'react-native';
@@ -45,7 +45,7 @@ export function SheetActions({ canUndo, canRedo, onUndo, onRedo, onDone, mirrore
         accessibilityRole="button"
         style={[styles.done, { backgroundColor: colors.accent }]}
       >
-        <Text style={[styles.doneText, { color: colors.accentOn }]}>Weiter</Text>
+        <Text style={[styles.doneText, { color: colors.accentOn }]}>Fertig</Text>
       </PressableScale>
     </View>
   );

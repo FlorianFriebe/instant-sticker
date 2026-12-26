@@ -1503,4 +1503,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Fertige Aufnahmen verschwinden von selbst, offene bleiben liegen.',
     ],
   },
+  {
+    id: 208,
+    date: '2026-12-27',
+    items: [
+      'Pack-Liste: Du siehst sofort, wie viele neue Sticker in WhatsApp noch fehlen.',
+      'Leere Packs gehen erst zu WhatsApp, wenn ein Sticker drin ist.',
+      'Hast du nur einzelne Fotos freigegeben, sagt die App, was deshalb fehlt.',
+    ],
+  },
 ];

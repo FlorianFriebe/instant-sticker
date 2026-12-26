@@ -32,7 +32,7 @@ export const NoAccessCard: React.FC<NoAccessCardProps> = ({ onAllow, onPickSelec
           </View>
         </View>
         <Button label="Zugriff erlauben" height={40} onPress={onAllow} />
-        <Button label="Nur Auswahl freigeben" variant="text" height={40} onPress={onPickSelection} />
+        <Button label="Einzelne Bilder wählen" variant="text" height={40} onPress={onPickSelection} />
       </Card>
       <View style={styles.grid}>
         {Array.from({ length: PLACEHOLDERS }, (_, i) => (

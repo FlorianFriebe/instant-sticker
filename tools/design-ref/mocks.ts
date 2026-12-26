@@ -25,6 +25,9 @@ const PACKS = packsEmpty ? [] : [
 ];
 // ?gifs=1: the first animated pack is full and its follow-up pack already exists (save flow, wrong pack suggestion).
 if (q.get('gifs') === '1' && !packsEmpty) PACKS.splice(2, 0, pack('g1', 'GIFs', 30, 6, true), pack('g2', 'GIFs 2', 6, 11, true, true, false));
+// ?states=1: every WhatsApp state of a pack: current, new stickers missing, deleted ones still there, one sticker, empty.
+const states = q.get('states') === '1';
+if (states) PACKS.splice(2, 0, pack('w1', 'Ganz neu', 0, 0, false, false), pack('w2', 'Nur einer', 1, 7, false, false));
 if (q.get('odd') === '1') PACKS.pop();
 const gallery = Array.from({ length: 30 }, (_, i) => ({
   id: `g${i}`, uri: i % 7 === 3 ? `${M}v.mp4` : `${M}g${i}.jpg`, kind: i % 7 === 3 ? 'video' : i % 9 === 5 ? 'gif' : 'static',
@@ -33,6 +36,10 @@ const gallery = Array.from({ length: 30 }, (_, i) => ({
   mimeType: 'image/jpeg', displayName: `Screenshot_${i}.jpg`,
 }));
 const values: Record<string, string | null> = { 'whatsNew.seenId': '9999' };
+if (states) {
+  const files = (id: string) => PACKS.find((p) => p.identifier === id)!.stickers.map((s) => s.fileName);
+  values.waSynced = JSON.stringify({ p1: files('p1').slice(3), p2: files('p2'), p4: [...files('p4'), 'weg.webp'] });
+}
 const P = <T,>(v: T) => Promise.resolve(v);
 // ?photo=duo|coffee: the first gallery picture is a real photo that "Freistellen" can cut out (cut-out PNG beside it).
 const photo = q.get('photo');
@@ -121,7 +128,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   layoutMemeText: (o: { text?: string }) => P({ fontRatio: 0.13, lines: String(o.text ?? '').split('\n') }),
   // #316: two light corners found at the top; no filled picture in the browser.
   previewCornerFill: () => P({ uri: '', sourceUri: null, colors: [], foundCorners: 3, foundSides: false, edgeColor: '#D9CBB8' }),
-  sampleColor: () => P('#FF6117'), requestMediaPermissions: () => P(true),
+  sampleColor: () => P('#FF6117'), requestMediaPermissions: () => P(true), getMediaAccess: () => P(q.get('access') ?? 'full'), requestAllMedia: () => P('full'),
 };
 const proxy = new Proxy(impl, {
   get: (t, k: string) => t[k] ?? ((..._a: unknown[]) => P(null)),

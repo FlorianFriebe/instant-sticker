@@ -23,6 +23,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `editorDraft.ts` – Serializes native editor checkpoint operations and validates the stored envelope.
 - `handSide.ts` – "Bedienseite": on tablets the editor panel and the pack list sit on this side (right by default, left for left-handers).
 - `noticeTime.ts` – How long notices stay on screen: two times for the whole app.
+- `photoAccess.ts` – "Nur ausgewählte Fotos" (Android 14+): the app then sees just those, so Sticker-Magnet misses every new screenshot.
 - `soundRejection.ts` – Recognises WhatsApp refusing a pack because of a sticker sound, and the dialog offered then.
 - `stickerSoundWarning.ts` – Warns once per installed WhatsApp version when sticker sounds are not supported yet.
 - `updateLogic.ts` – Pure logic for the "Neue Version da" hint: reads GitHub's latest release and decides whether to offer it.
@@ -93,6 +94,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `NewStickerSheet.tsx` – Header "+" on both tabs: one sheet for everything new.
 - `NoAccessCard.tsx` – "Kein Zugriff auf Fotos": card with both ways forward and a greyed-out grid.
 - `OrderThumb.tsx` – One numbered photo in the animation order strip: long press lifts it, drag sideways moves it, × removes it.
+- `PartialAccessCard.tsx` – Above the gallery while Android shares only single photos: says what is missing, and how to change it.
 - `StickerFangToggle.tsx` – Large pill in the header that switches "Sticker-Magnet" on and off (Variante A „Einsaugen“): switching on turns the magnet 45° so its poles face the text, it…
 - `animationOrder.ts` – Pure id operations for the order of a photo animation: move, remove, drop target and the reorder actions.
 - `galleryColumnsStore.ts` – In-memory cache of persisted gallery column counts so cold start and remounts use the saved grid immediately.
@@ -113,6 +115,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useLiveScroll.ts` – Scroll offset of the gallery list, read on the UI thread straight from the native scroll view.
 - `useMagnetAttract.ts` – `longestLine` = letters of the longest swallowed line, so the pull timeline fits every letter.
 - `useMonthBar.ts` – State of the month bar on the gallery's right edge: scroll position, list and content height.
+- `usePartialAccess.ts` – `ready`: the first permission question is answered (before that there is nothing to look up).
 - `useSelectionBarReport.ts` – Pushes the selection to `report` whenever its kinds or busy flag change.
 - `useSlideshow.ts` – "Als Animation" in the gallery selection: photos in tap order become one animated sticker in the editor.
 - `zoomMorph.ts` – Math of the gallery pinch zoom: keeps the photo under the fingers in place when the columns change.
@@ -364,7 +367,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 ### `src/components/EditorScreen/wide/`
 
 - `CardPager.tsx` – Circular tablet card pages with finger-tracked swipes and accessible page dots.
-- `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Weiter" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
+- `SheetActions.tsx` – Tablet upright: undo / redo at the bottom left and "Fertig" at the bottom right of the wide sheet, where the thumbs hold the device (mirrored for left-handers).
 - `SidePanel.tsx` – Editor on a tablet across: one side panel with everything on the control side (right, or left for left-handers): tab rail at the outer edge, settings column …
 - `SideRail.tsx` – Tab rail of the tablet side panel, at the outer screen edge under the thumb: back, home, "Mein Stil", the editor tabs (icon over name), and undo / redo at th…
 - `editorFrame.ts` – Which editor layout fits the window: phone sheet, tablet side panel (across) or wide sheet (upright).
@@ -487,7 +490,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `ChoosePanel.tsx` – "Wohin damit?": filter, packs, emoji tag and the big save button.
 - `CreatingPanel.tsx` – Lower part of the card while the sticker is made: percent and "Abbrechen", only when it takes longer.
-- `DiscardDialog.tsx` – "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving with the home button.
+- `DiscardDialog.tsx` – "Sticker verwerfen?" (or the editor's "Bearbeitung verlassen?") before leaving with the arrow or the home button.
 - `DotMatrix.tsx` – Dot matrix behind the sticker while it is being made; drawn by Android (DotWaveView.kt), nothing elsewhere.
 - `EmojiPicker.tsx` – Emoji tag that WhatsApp uses for sticker search; suggestions from the text come first.
 - `FlowButton.tsx` – Big button at the bottom of the save card ("In … speichern", "Ersetzen").
@@ -887,6 +890,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `HangReports.kt` – Pure logic for logging hangs into the local crash log: when a stall of the main thread counts, and which part of an Android ANR trace to keep.
 - `HangWatchdog.kt` – Notes hangs in the local crash log (nothing leaves the phone): - a watchdog thread sees when the main thread stops answering for 2 s or more and keeps its st…
 - `HapticSpecs.kt` – What each semantic haptic feels like (see src/motion/haptics.ts).
+- `MediaAccess.kt` – How much of the gallery the person lets the app see.
 - `OrientationPolicy.kt` – Which screens may rotate: from 600 dp smallest width (tablets, unfolded foldables) the app turns with the device; phones stay portrait.
 - `StickerHaptics.kt` – Plays [HapticSpecs] on the vibration motor.
 - `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.

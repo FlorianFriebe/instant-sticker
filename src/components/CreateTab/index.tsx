@@ -23,11 +23,13 @@ import { MAIN_HEADER_HEIGHT, MainHeader } from './MainHeader';
 import { isNativeGalleryAvailable, NativeGalleryGrid } from './NativeGalleryGrid';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { NoAccessCard } from './NoAccessCard';
+import { PartialAccessCard } from './PartialAccessCard';
 import { type DateChoice, sameChoice } from './galleryDates';
 import type { SelectionBarState } from './selectionBarLogic';
 import { orderByIds } from './animationOrder';
 import { useAnimationOrder } from './useAnimationOrder';
 import { useGallery } from './useGallery';
+import { usePartialAccess } from './usePartialAccess';
 import { useSelectionBarReport } from './useSelectionBarReport';
 import { useSlideshow } from './useSlideshow';
 
@@ -160,6 +162,8 @@ export const CreateTab = memo(function CreateTab({
     }
   };
 
+  const partial = usePartialAccess(useNative ? nativePerm === 'granted' : !g.permissionDenied);
+
   const openingRef = useRef(false);
   const openMediaItem = useCallback(
     async (item: GalleryMediaItem, origin: WindowRect | null = null) => {
@@ -243,6 +247,7 @@ export const CreateTab = memo(function CreateTab({
 
   const headerContent = (
     <>
+      {partial.shown && <PartialAccessCard onAllowAll={() => void partial.allowAll()} />}
       {capturedInbox.length > 0 && (
         <CaptureInbox
           items={capturedInbox}

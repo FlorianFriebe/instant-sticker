@@ -22,6 +22,7 @@ import com.frieb.wasticker.packs.StickerPackStore
 import com.frieb.wasticker.packs.WhatsAppSoundUpdate
 import com.frieb.wasticker.packs.soundReport
 import com.frieb.wasticker.system.CrashLog
+import com.frieb.wasticker.system.MediaAccess
 import java.util.concurrent.ExecutorService
 
 /**
@@ -51,45 +52,34 @@ internal class ActivityRequests(
   private var deleteMediaPromise: Promise? = null
   private var pendingDeleteUri: String? = null
 
+  /** True when the app may see at least single photos, asking once if needed. */
   fun requestMediaPermissions(promise: Promise) {
-    val perms = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-      arrayOf(
-        Manifest.permission.READ_MEDIA_IMAGES,
-        Manifest.permission.READ_MEDIA_VIDEO
-      )
-    } else {
-      arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
-    }
-
-    val alreadyGranted = perms.any {
-      ContextCompat.checkSelfPermission(reactContext, it) == PackageManager.PERMISSION_GRANTED
-    } ||
-      (
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
-          ContextCompat.checkSelfPermission(
-            reactContext,
-            Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED
-          ) == PackageManager.PERMISSION_GRANTED
-        )
-
-    if (alreadyGranted) {
+    if (MediaAccess.of(reactContext) != MediaAccess.NONE) {
       promise.resolve(true)
-      return
+    } else {
+      askForMedia { promise.resolve(it != MediaAccess.NONE) }
     }
+  }
 
+  /** Asks again although single photos are shared already; resolves what is allowed afterwards. */
+  fun requestAllMedia(promise: Promise) {
+    val now = MediaAccess.of(reactContext)
+    if (now == MediaAccess.FULL) promise.resolve(now.key) else askForMedia { promise.resolve(it.key) }
+  }
+
+  private fun askForMedia(done: (MediaAccess) -> Unit) {
     val act = reactContext.currentActivity as? PermissionAwareActivity
     if (act == null) {
-      promise.resolve(false)
+      done(MediaAccess.of(reactContext))
       return
     }
-
     act.requestPermissions(
-      perms,
+      MediaAccess.permissions(),
       REQ_PERMS,
-      PermissionListener { requestCode, _, grantResults ->
+      PermissionListener { requestCode, _, _ ->
         if (requestCode == REQ_PERMS) {
-          val ok = grantResults.any { it == PackageManager.PERMISSION_GRANTED }
-          promise.resolve(ok)
+          // Read what is really allowed now: "only selected photos" refuses the full permissions.
+          done(MediaAccess.of(reactContext))
           true
         } else {
           false

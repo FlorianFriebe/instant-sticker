@@ -3,6 +3,7 @@ import { logHandledError } from '../native/crashLog';
 import { WaStickerBridge } from '../native/waSticker';
 import type { LoadedMedia, OverlaySettings } from '../types';
 import { showError, showInfo } from '../components/ui/appDialog';
+import { warnAboutSinglePhotos } from './photoAccess';
 import { useInboxClear } from './useInboxClear';
 
 /** "Sticker-Magnet": captured inbox, watcher on/off, its settings and the quick tile. */
@@ -37,6 +38,7 @@ export function useStickerCatch() {
       const next = !watcherRunning;
       const actual = await WaStickerBridge.setWatcherRunning(next);
       setWatcherRunning(actual);
+      if (actual) await warnAboutSinglePhotos();
     } catch (err: unknown) {
       showError('Sticker-Magnet nicht umgeschaltet', err, 'Prüf, ob die App Fotos lesen und Mitteilungen zeigen darf.');
     }

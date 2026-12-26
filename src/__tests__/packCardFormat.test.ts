@@ -15,7 +15,7 @@ describe('packFill', () => {
 
 describe('packSubline', () => {
   it('names kind and WhatsApp state', () => {
-    expect(packSubline(true, true)).toBe('Animiert · In WhatsApp');
-    expect(packSubline(false, false)).toBe('Statisch · Noch nicht in WhatsApp');
+    expect(packSubline(true, 'In WhatsApp')).toBe('Animiert · In WhatsApp');
+    expect(packSubline(false, 'Noch nicht in WhatsApp')).toBe('Statisch · Noch nicht in WhatsApp');
   });
 });

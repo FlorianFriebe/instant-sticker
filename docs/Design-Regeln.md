@@ -386,7 +386,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
   Karten in einer 152-dp-Spalte rechts mit ein paar Live-Einstellungen (`LayerMinis`); Tipp auf ihren Kopf macht sie groß.
   Text groß (`TextGrid`): Schrift, Stil mit Kontur-Regler, eine Farbreihe mit Ziel „Aa“ oder Kontur, Effekt, nichts klappt auf;
   ab 840 dp quer die **Seitenleiste** (`SidePanel`, mit Tab-Leiste 548 dp): Tab-Leiste am äußeren Rand, dieselben Karten
-  untereinander (`cards`, eine Spalte; Text / Stift / Sticker: kleine Karten als Reihe unter der großen), „Weiter“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
+  untereinander (`cards`, eine Spalte; Text / Stift / Sticker: kleine Karten als Reihe unter der großen), „Fertig“ unten. Der Griff (`SideHandle`) ist offen kein eigenes Teil (H2):
   die Innenkante der Karte trägt den Griffstrich, der Greifstreifen reicht halb über das Bild. Nach außen ziehen schiebt
   die Leiste sichtbar mit (ab einem Drittel klappt sie ein), tippen klappt ein und aus, auf die andere Seite ziehen tauscht
   die Seite. Eingeklappt (H1) schaut nur eine weiße Lasche der Karte am Bildschirmrand heraus, mit orangem Strich; ziehen
@@ -397,7 +397,7 @@ Das Layout richtet sich nach der **Fenstergröße**, nie nach dem Gerät (Splits
 - **Knopfgröße:** auf dem Tablet 44 dp (`WideControl`), gelesen über `useControl()`; Bausteine nie mit festem `Control.height`.
 - **Bedienseite:** `useHandSide()` (rechts, Linkshänder links); gilt für Editor und Packs, auch in den Einstellungen.
 - **Keine Chat-Vorschau** im Editor (Flori 10.12.: entfernt, auch der Knopf „Vorschau“). Wie der Sticker wirklich
-  aussieht, zeigt erst „Weiter“.
+  aussieht, zeigt erst „Fertig“.
 - **Seitenleiste quer:** die Karten stehen unten und scrollen nicht. Nur die Stickerliste innerhalb ihrer Karte scrollt.
 - **Sheets** sind höchstens `SheetLayout.maxWidth` (560 dp) breit und stehen unten mittig.
 - **Breite Seiten** ohne Raster (Einstellungen, Mein Stil, Onboarding, Pack empfangen) stehen in einer Spalte von

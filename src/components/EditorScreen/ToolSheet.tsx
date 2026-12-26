@@ -32,7 +32,7 @@ interface ToolSheetProps {
   direction: number;
   /** Height of every tab's tools (default `EditorLayout.toolsHeight`; tablet upright its own). */
   toolsHeight?: number;
-  /** Below the tools (tablet upright: undo and "Weiter"). */
+  /** Below the tools (tablet upright: undo and "Fertig"). */
   footer?: React.ReactNode;
   children: React.ReactNode;
 }

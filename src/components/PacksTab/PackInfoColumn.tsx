@@ -23,11 +23,13 @@ interface PackInfoColumnProps {
   pack: StickerPackInfo;
   onActivate: () => void;
   onBack: () => void;
+  /** Stickers on screen (without the ones just deleted). */
+  count: number;
   /** Round header buttons (select, share, edit), in a row under the WhatsApp button. */
   buttons: React.ReactNode;
 }
 
-export function PackInfoColumn({ pack, onActivate, onBack, buttons }: PackInfoColumnProps) {
+export function PackInfoColumn({ pack, onActivate, onBack, count, buttons }: PackInfoColumnProps) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const first = pack.stickers.find((s) => !s.isPlaceholder);
@@ -48,11 +50,11 @@ export function PackInfoColumn({ pack, onActivate, onBack, buttons }: PackInfoCo
           {pack.name}
         </Text>
         <Text style={[styles.meta, { color: colors.textSecondary }]}>
-          {pack.animated ? 'Animiert' : 'Statisch'} · {pack.realStickerCount} von 30
+          {pack.animated ? 'Animiert' : 'Statisch'} · {count} von 30
         </Text>
       </View>
-      <FillBar count={pack.realStickerCount} />
-      <WhatsAppButton pack={pack} onActivate={onActivate} />
+      <FillBar count={count} />
+      <WhatsAppButton pack={pack} onActivate={onActivate} count={count} />
       <View style={styles.buttons}>{buttons}</View>
     </View>
   );
