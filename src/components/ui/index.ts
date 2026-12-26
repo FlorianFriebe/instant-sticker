@@ -9,6 +9,7 @@ export { GlassButton } from './GlassButton';
 export { SegmentedTabs, type SegmentOption } from './SegmentedTabs';
 export { SectionLabel } from './SectionLabel';
 export { ScrubRuler } from './ScrubRuler';
+export { BlockPlusIcon } from './BlockPlusIcon';
 export { StickerFangIcon } from './StickerFangIcon';
 export { SheetModal } from './SheetModal';
 export { StickerTile } from './StickerTile';

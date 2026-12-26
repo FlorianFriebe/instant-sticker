@@ -72,6 +72,8 @@ export interface ThemeColors {
   headerIconSurface: string;
   headerIconBorder: string;
   headerIcon: string;
+  /** Magnet symbol in its orange circle while the Sticker-Magnet is on: white (Flori 2026-12-26), a picture, no text. */
+  headerIconOn: string;
   /** Soft background behind destructive actions ("Pack löschen"). */
   dangerSurface: string;
   /** Light scrim behind unchecked check circles on top of stickers. */
@@ -145,6 +147,7 @@ export const LightColors: ThemeColors = {
   headerIconSurface: Brand.white,
   headerIconBorder: Brand.white,
   headerIcon: Brand.orange,
+  headerIconOn: Brand.white,
   dangerSurface: 'rgba(217, 48, 37, 0.1)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   eraserTrail: 'rgba(128, 128, 128, 0.55)',
@@ -203,6 +206,7 @@ export const DarkColors: ThemeColors = {
   headerIconSurface: 'rgba(255, 255, 255, 0.07)',
   headerIconBorder: 'rgba(255, 255, 255, 0.14)',
   headerIcon: Brand.orange,
+  headerIconOn: Brand.white,
   dangerSurface: 'rgba(239, 68, 68, 0.16)',
   scrimSoft: 'rgba(0, 0, 0, 0.25)',
   eraserTrail: 'rgba(128, 128, 128, 0.55)',

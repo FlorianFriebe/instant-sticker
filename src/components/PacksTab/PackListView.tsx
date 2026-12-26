@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { Text } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { CaretLeft, CaretRight, GearSix, Plus, X } from '../../icons';
+import { CaretLeft, CaretRight, GearSix, X } from '../../icons';
 import type { HandSide } from '../../app/handSide';
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated';
 import { AnimatedCount, listLayout, measureRect, popIn, shrinkOut, type ViewHandle } from '../../motion';
@@ -19,7 +19,7 @@ import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { type BottomBarOverlay } from '../navMetrics';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
-import { GlassButton, SheetModal, Toast } from '../ui';
+import { BlockPlusIcon, GlassButton, SheetModal, Toast } from '../ui';
 import { AllStickersView } from '../AllStickers';
 import { HeaderShield } from '../HeaderShield';
 import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
@@ -251,7 +251,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               size={ICON_BTN}
               accessibilityLabel="Neu erstellen"
               onPress={() => setNewOpen(true)}
-              icon={<Plus size={HEADER_ICON} color={colors.headerIcon} weight="bold" />}
+              icon={<BlockPlusIcon size={HEADER_ICON} color={colors.headerIcon} />}
             />
             <Text accessibilityRole="header" style={[styles.title, { color: colors.headerText }]}>Packs</Text>
             <GlassButton

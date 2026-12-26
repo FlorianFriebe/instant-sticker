@@ -1,9 +1,9 @@
 import React from 'react';
 import { Platform, StatusBar, StyleSheet, View } from 'react-native';
-import { GearSix, Plus } from '../../icons';
+import { GearSix } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { HeaderLayout, Space } from '../../theme';
-import { GlassButton } from '../ui';
+import { BlockPlusIcon, GlassButton } from '../ui';
 import { StickerFangToggle } from './StickerFangToggle';
 
 interface MainHeaderProps {
@@ -38,7 +38,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
         size={GLASS_SIZE}
         accessibilityLabel="Neu erstellen"
         onPress={onNewSticker}
-        icon={<Plus size={ICON_SIZE} color={colors.headerIcon} weight="bold" />}
+        icon={<BlockPlusIcon size={ICON_SIZE} color={colors.headerIcon} />}
       />
       {/* Wide screens: the pill stays phone-sized in the middle, the buttons go to the edges. */}
       <View style={styles.middle}>
