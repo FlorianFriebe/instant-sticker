@@ -4,7 +4,7 @@ import { Text } from './Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useLabelSize } from './narrow';
-import { PressableScale, useDragToSelect, useSlidingIndicator } from '../../motion';
+import { PressableScale, type SlidingIndicator, useDragToSelect, useSlidingIndicator } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, ToolGrid } from '../../theme';
 
@@ -31,6 +31,8 @@ interface SegmentedTabsProps<T extends string> {
   inactiveTone?: 'secondary' | 'primary';
   /** `control`: corners like the editor buttons (`Radii.control`), for the editor's sub-tab bars (#339). */
   shape?: 'pill' | 'control';
+  /** Shared thumb, when the same tabs are drawn twice and have to look like one (Packs: both lists carry the switch). */
+  thumb?: SlidingIndicator;
 }
 
 const TRACK_PADDING = 3;
@@ -47,6 +49,7 @@ export function SegmentedTabs<T extends string>({
   height = 44,
   inactiveTone = 'secondary',
   shape = 'pill',
+  thumb: sharedThumb,
 }: SegmentedTabsProps<T>) {
   // Inner corners follow the editor buttons; the track runs parallel around them.
   const inner = shape === 'control' ? Radii.control : Radii.pill;
@@ -54,7 +57,8 @@ export function SegmentedTabs<T extends string>({
   const { colors } = useTheme();
   const fit = useLabelSize();
   const keys = options.map((o) => o.value);
-  const thumb = useSlidingIndicator(keys, value);
+  const ownThumb = useSlidingIndicator(keys, value);
+  const thumb = sharedThumb ?? ownThumb;
   const drag = useDragToSelect({
     indicator: thumb,
     keys,

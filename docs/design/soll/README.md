@@ -15,12 +15,16 @@ Regeln:
 **Schrift auf Orange ist dunkel** (Paket 4, 26.12., Bild `schrift-auf-orange.jpg`). Das gilt auch dort, wo ein älteres Bild
 unten noch weiße Schrift auf Orange zeigt.
 
+**Kopf und untere Leiste** sehen überall so aus wie in `kopf-und-leiste.jpg` (26.12.), auch wo ein älteres Bild noch
+gläserne Knöpfe oder Umriss-Symbole zeigt.
+
 Bildgröße 780 × 1590 px = 390 × 795 dp bei Faktor 2 (Floris Handy), helles Design.
 Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer), Faktor 2.
 
 | Screen | Bild | Stand | Issue |
 | --- | --- | --- | --- |
 | Alle Screens › Schrift auf Orange, „Löschen“ in der dunklen Leiste | `schrift-auf-orange.jpg` | A „dunkle Schrift“, 26.12. | – |
+| Kopf, untere Leiste und Kante beim Scrollen (Erstellen, Packs) | `kopf-und-leiste.jpg` | Weiße Knöpfe mit orangen Symbolen, Vollton in der Leiste, Listen laufen unter den Kopf, 26.12. | – |
 | Editor › Text | `text.jpg` | T2, 16.12. | #272 |
 | Editor › Ebenen-Leiste | `ebenen-leiste.jpg` | gebaut (main 42cf64a) | – |
 | Editor › Ebenen-Karte (lange drücken) | `ebenen-karte.jpg` | C4, Namensfeld weiß | #286 |

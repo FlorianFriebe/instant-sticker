@@ -107,11 +107,11 @@ export const Motion = {
   /** … with this many particles in the air. */
   magnetParticles: 26,
   /**
-   * Bottom nav drop (G „Knackig“, Flori 2026-12-26): one tab switch takes this long (ms); shape and springs live in
-   * `NavDrop.kt`. At `landAt` of the way it hits the other tab (wave, `snap`), at `echoAt` it comes to rest (`tick`);
-   * it must have been back below `rearmAt` before it can land again.
+   * Bottom nav drop (B „Glatter Tropfen“, Flori 2026-12-26): one tab switch takes this long (ms); its shape lives in
+   * `NavDrop.kt`. At `landAt` of the way it arrives on the other tab (`snap`); it must have been back below `rearmAt`
+   * before it can arrive again.
    */
-  navDrop: { ms: 420, landAt: 0.7, echoAt: 0.97, rearmAt: 0.6 },
+  navDrop: { ms: 460, landAt: 0.985, rearmAt: 0.6 },
   /** C3: delay between neighbouring diagonals when a grid builds up (ms). */
   listStaggerMs: 45,
   /** C3: only this many items take part; later ones appear at once. */

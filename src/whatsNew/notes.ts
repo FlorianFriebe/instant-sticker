@@ -1471,4 +1471,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Kurze Hinweise erscheinen über der unteren Leiste und bleiben länger lesbar.',
     ],
   },
+  {
+    id: 204,
+    date: '2026-12-26',
+    items: [
+      'Untere Leiste: Die Markierung fließt jetzt glatt hinüber, ohne Zacken.',
+      'Pack-Liste und Alle Sticker schieben sich nebeneinander, nichts blitzt durch.',
+      'Weiße Knöpfe oben, und Bilder laufen sauber unter dem orangen Kopf durch.',
+    ],
+  },
 ];

@@ -1,12 +1,13 @@
 package com.frieb.wasticker.motion
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** The bottom nav's marker: one piece on the whole way, small spikes, a wave only on landing. */
+/** The bottom nav's marker: one smooth piece on the whole way, no spikes and no waves. */
 class NavDropTest {
-  private val slots = NavDropSlots(262f, 62f, 7f, 131f, 144f, 111f, 24f)
+  private val slots = NavDropSlots(7f, 131f, 144f, 111f, 24f)
 
   /** Moves the drop from [from] to [to] in [frames] frames and looks at every one of them. */
   private fun NavDrop.travel(from: Float, to: Float, frames: Int, look: (NavDrop) -> Unit = {}) {
@@ -22,29 +23,28 @@ class NavDropTest {
   fun restsExactlyBehindTheOpenTab() {
     val drop = NavDrop(slots)
     assertTrue(drop.settled)
-    assertEquals(7f to 138f, drop.ends())
+    assertEquals(NavDropShape(7f, 138f, 24f, 24f, 0f), drop.shape())
     drop.jumpTo(1f)
-    assertEquals(144f, drop.ends().first, 0.01f)
-    assertEquals(255f, drop.ends().second, 0.01f)
+    assertEquals(144f, drop.shape().left, 0.01f)
+    assertEquals(255f, drop.shape().right, 0.01f)
   }
 
   @Test
-  fun staysOnePieceInsideTheDockInBothDirections() {
+  fun staysOneSmoothPieceInsideTheDockInBothDirections() {
     val drop = NavDrop(slots)
     val look = { shown: NavDrop ->
-      val points = shown.outline()
-      val (left, right) = shown.ends()
-      // The outline reaches from the left end to the right one and never touches the middle line in between.
-      assertTrue("starts left", points[0] < left + 6)
-      assertTrue("ends right", points[points.size - 2] > right - 6)
-      assertEquals(0f, points[1], 0.01f)
-      assertEquals(0f, points.last(), 0.01f)
-      for (n in 0 until points.size / 2) {
-        val x = points[2 * n]
-        val y = points[2 * n + 1]
-        if (x > left + 16 && x < right - 16) assertTrue("neck at $x: $y", y > 10)
-        assertTrue("over the dock: $x, $y", x > -4 && x < 266 && y < 35)
+      val shape = shown.shape()
+      assertTrue("inside the dock: $shape", shape.left > 5 && shape.right < 257)
+      assertTrue("both ends are there: $shape", shape.to >= shape.from)
+      var before = shape.leftRadius
+      for (n in 0..48) {
+        val half = shape.halfHeight(n / 48f)
+        assertTrue("neck at $n: $half", half > 10 && half < 25)
+        // No spikes, no rim: neighbouring points hardly differ.
+        assertEquals("step at $n", before, half, 1.2f)
+        before = half
       }
+      assertEquals(shape.rightRadius, before, 0.01f)
     }
     drop.travel(0f, 1f, 25, look)
     drop.rest()
@@ -52,52 +52,50 @@ class NavDropTest {
   }
 
   @Test
-  fun fastLandingSendsOneWaveAndThenEverythingComesToRest() {
+  fun theHeadStaysRoundAndTheTailFollowsInBothDirections() {
+    val drop = NavDrop(slots)
+    drop.travel(0f, 0.5f, 12)
+    assertTrue(drop.shape().rightRadius > drop.shape().leftRadius + 4)
+    drop.jumpTo(1f)
+    drop.travel(1f, 0.5f, 12)
+    assertTrue(drop.shape().leftRadius > drop.shape().rightRadius + 4)
+  }
+
+  @Test
+  fun givesWayOnceOnArrivalHardlyVisiblyAndComesToRest() {
     val drop = NavDrop(slots)
     drop.travel(0f, 1f, 20)
-    assertEquals(1, drop.ripples.rings.size)
-    drop.rest()
+    assertFalse(drop.settled)
+    var widest = 0f
+    repeat(240) {
+      drop.advance(1f, FRAME)
+      widest = maxOf(widest, drop.shape().rightRadius - 24f)
+    }
+    assertTrue("gives $widest", widest > 0.1f && widest < 1f)
     assertTrue(drop.settled)
-    drop.travel(1f, 0f, 20)
-    assertEquals(1, drop.ripples.rings.size)
   }
 
   @Test
-  fun aSlowDragLandsSofterThanATap() {
-    val tap = NavDrop(slots).apply { travel(0f, 1f, 20) }
-    val drag = NavDrop(slots).apply { travel(0f, 0.75f, 180) }
-    assertTrue(drag.ripples.rings.single().strength < tap.ripples.rings.single().strength / 2)
-  }
-
-  @Test
-  fun aTremblingFingerLandsOnlyOnce() {
-    val drop = NavDrop(slots)
-    drop.travel(0f, 0.65f, 12)
-    for (at in listOf(0.71f, 0.69f, 0.72f, 0.68f, 0.73f)) drop.advance(at, FRAME)
-    assertEquals(1, drop.ripples.rings.size)
+  fun aTremblingFingerArrivesOnlyOnce() {
+    val calm = NavDrop(slots).apply { travel(0f, 1f, 12) }
+    val trembling = NavDrop(slots).apply { travel(0f, 1f, 12) }
+    for (at in listOf(0.98f, 1f, 0.97f, 1f)) {
+      calm.advance(1f, FRAME)
+      trembling.advance(at, FRAME)
+    }
+    assertEquals(calm.shape().right, trembling.shape().right, 0.01f)
   }
 
   @Test
   fun turningBackHalfwayKeepsTheShapeWithoutAJump() {
     val drop = NavDrop(slots)
     drop.travel(0f, 0.5f, 12)
-    val before = drop.ends()
+    val before = drop.shape()
     drop.advance(0.49f, FRAME)
-    val after = drop.ends()
-    assertEquals(before.first, after.first, 5f)
-    assertEquals(before.second, after.second, 5f)
-  }
-
-  @Test
-  fun reachesForTheOtherTabWhileTheFingerRestsOnIt() {
-    val drop = NavDrop(slots)
-    drop.reaching = true
-    drop.rest(60)
-    val points = drop.outline()
-    assertTrue(points[points.size - 2] > 140)
-    drop.reaching = false
-    drop.rest()
-    assertTrue(drop.settled)
+    val after = drop.shape()
+    assertEquals(before.left, after.left, 5f)
+    assertEquals(before.right, after.right, 5f)
+    assertEquals(before.leftRadius, after.leftRadius, 0.5f)
   }
 
   private companion object {

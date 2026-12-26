@@ -7,8 +7,7 @@ import { logHandledError } from '../../native/crashLog';
 import { WaStickerBridge } from '../../native/waSticker';
 import { BackLevels, useBackLayer } from '../../navigation';
 import { useTheme } from '../../ThemeContext';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
-import { Fonts, FontSize, GridLayout, Space } from '../../theme';
+import { FilterControl, Fonts, FontSize, GridLayout, HeaderLayout, Space } from '../../theme';
 import type { GalleryFilter, GalleryMediaItem, LoadedMedia } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { Toast } from '../ui';
@@ -19,7 +18,8 @@ import { EmptyState } from './EmptyState';
 import { GalleryFilterBar } from './GalleryFilterBar';
 import { GalleryFilterSheet } from './GalleryFilterSheet';
 import { GalleryGridFallback } from './GalleryGridFallback';
-import { MainHeader } from './MainHeader';
+import { HeaderShield } from '../HeaderShield';
+import { MAIN_HEADER_HEIGHT, MainHeader } from './MainHeader';
 import { isNativeGalleryAvailable, NativeGalleryGrid } from './NativeGalleryGrid';
 import { newStickerSources, NewStickerSheet } from './NewStickerSheet';
 import { NoAccessCard } from './NoAccessCard';
@@ -32,6 +32,10 @@ import { useSelectionBarReport } from './useSelectionBarReport';
 import { useSlideshow } from './useSlideshow';
 
 const NO_DIALOG_MS = 400;
+/** The native grid finds the filter row by this name and scrolls it along with the pictures. */
+const GALLERY_HEAD_ID = 'gallery-head';
+/** Room above the filter row: the part under the header, then a gap. */
+const HEAD_TOP = HeaderLayout.overlap + Space.md;
 
 interface CreateTabProps {
   capturedInbox: LoadedMedia[];
@@ -90,6 +94,8 @@ export const CreateTab = memo(function CreateTab({
   const [nativePicked, setNativePicked] = useState<GalleryMediaItem[]>([]);
   const [scrollTopToken, setScrollTopToken] = useState(0);
   const [refreshToken, setRefreshToken] = useState(0);
+  /** Height of the filter row (and captures) on top of the native grid, first a guess for the row alone. */
+  const [headHeight, setHeadHeight] = useState(HEAD_TOP + FilterControl.touchSize);
 
   // Non-Android / Jest fallback gallery state.
   const g = useGallery({ onSelectMedia, onRefreshInbox, enabled: !useNative });
@@ -259,7 +265,8 @@ export const CreateTab = memo(function CreateTab({
   );
 
   return (
-    <View style={styles.root}>
+    <View style={styles.root} collapsable={false}>
+      <HeaderShield height={MAIN_HEADER_HEIGHT} />
       <MainHeader
         watcherRunning={watcherRunning}
         onToggleWatcher={onToggleWatcher}
@@ -308,9 +315,7 @@ export const CreateTab = memo(function CreateTab({
           <NoAccessCard onAllow={retryPermission} onPickSelection={onOpenSystemPicker} />
         </View>
       ) : useNative ? (
-        <View style={styles.root}>
-          <View style={styles.nativeControls}>{headerContent}</View>
-          <View style={styles.gridWrap}>
+        <View style={styles.gridWrap}>
             <NativeGalleryGrid
               permissionGranted={nativePerm === 'granted'}
               filter={nativeFilter}
@@ -320,24 +325,16 @@ export const CreateTab = memo(function CreateTab({
               selectedIds={nativePicked.map((it) => it.id)}
               scrollTopToken={scrollTopToken}
               refreshToken={refreshToken}
+              topInset={headHeight}
+              coveredTop={HeaderLayout.overlap}
+              headId={GALLERY_HEAD_ID}
               onSelectMedia={(item, origin) => void openMediaItem(item, origin)}
               onSelectionChange={setNativePicked}
               onStateChange={setNativeState}
               onRefresh={() => void onRefreshInbox()}
             />
-            <View pointerEvents="none" style={styles.gridFade}>
-              <Svg width="100%" height={Space.md}>
-                <Defs>
-                  <LinearGradient id="gallery-top-fade" x1="0" x2="0" y1="0" y2="1">
-                    <Stop offset="0" stopColor={colors.bg} stopOpacity={1} />
-                    <Stop offset="1" stopColor={colors.bg} stopOpacity={0} />
-                  </LinearGradient>
-                </Defs>
-                <Rect width="100%" height="100%" fill="url(#gallery-top-fade)" />
-              </Svg>
-            </View>
             {!loading && itemCount === 0 ? (
-              <View style={[styles.emptyOverlay, { backgroundColor: colors.bg }]}>
+              <View style={[styles.emptyOverlay, { backgroundColor: colors.bg, paddingTop: headHeight }]}>
                 {nothingAtAll ? (
                   <EmptyState
                     title="Noch keine Aufnahmen"
@@ -353,7 +350,15 @@ export const CreateTab = memo(function CreateTab({
                 )}
               </View>
             ) : null}
-          </View>
+            {/* Lies on the grid; the grid itself moves it, so it scrolls exactly with the pictures. */}
+            <View
+              nativeID={GALLERY_HEAD_ID}
+              collapsable={false}
+              style={[styles.nativeHead, { backgroundColor: colors.bg }]}
+              onLayout={(e) => setHeadHeight(e.nativeEvent.layout.height)}
+            >
+              {headerContent}
+            </View>
         </View>
       ) : (
         <GalleryGridFallback
@@ -390,9 +395,17 @@ const styles = StyleSheet.create({
     paddingBottom: BOTTOM_NAV_SPACE + Space.md,
   },
   headerBlock: { gap: Space.md, paddingBottom: Space.md },
-  nativeControls: { gap: Space.md, paddingHorizontal: GridLayout.edgeInset, paddingTop: Space.md },
-  gridFade: { position: 'absolute', top: 0, left: 0, right: 0 },
-  gridWrap: { flex: 1 },
+  nativeHead: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    gap: Space.md,
+    paddingHorizontal: GridLayout.edgeInset,
+    paddingTop: HEAD_TOP,
+  },
+  // Starts under the header, whose round corners cut the pictures off.
+  gridWrap: { flex: 1, marginTop: -HeaderLayout.overlap },
   emptyOverlay: {
     ...StyleSheet.absoluteFill,
     paddingHorizontal: Space.lg,

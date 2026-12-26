@@ -35,15 +35,19 @@ const VIEWABILITY = { itemVisiblePercentThreshold: 1, minimumViewTime: 0 };
 
 interface AllStickersViewProps {
   packs: StickerPackInfo[];
-  /** The "Packs | Alle Sticker" switch, drawn above the search. */
-  viewSwitch: React.ReactNode;
+  /** The "Pack-Liste | Alle Sticker" switch, drawn above the search; `offset` tells where the list stands. */
+  viewSwitch: (offset: () => number) => React.ReactNode;
+  /** Part of the list that lies under the header (dp). */
+  coveredTop: number;
+  /** Where the list starts (dp): as far down as the pack list was, so the switch keeps its place. */
+  startOffset: number;
   onOpenSticker: (packId: string, fileName: string) => void;
   onRefresh: () => Promise<void> | void;
   showToast: (message: string) => void;
   onActionBar?: (bar: BottomBarOverlay | null) => void;
 }
 
-export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwitch, onOpenSticker, onRefresh, showToast, onActionBar }) => {
+export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwitch, coveredTop, startOffset, onOpenSticker, onRefresh, showToast, onActionBar }) => {
   const { colors } = useTheme();
   const { width, height } = useWindowDimensions();
   const s = useAllStickers({ packs, onRefresh, showToast });
@@ -115,6 +119,7 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
       >
       <FlatList<StickerEntry | DuplicateStickerGroup>
         ref={list}
+        contentOffset={{ x: 0, y: startOffset }}
         renderScrollComponent={renderLibraryScroll}
         showsVerticalScrollIndicator={false}
         onContentSizeChange={(_w, h) => setContentHeight(h)}
@@ -132,13 +137,13 @@ export const AllStickersView: React.FC<AllStickersViewProps> = ({ packs, viewSwi
         columnWrapperStyle={grouped ? undefined : styles.row}
         ListHeaderComponent={
           <View
-            style={styles.head}
+            style={[styles.head, { paddingTop: coveredTop + Space.md }]}
             onLayout={(e) => {
               setHeaderHeight(e.nativeEvent.layout.height);
               grid.onHeaderLayout(e);
             }}
           >
-            {viewSwitch}
+            {viewSwitch(() => live.scrollY.get())}
             <TextField
               value={s.query}
               onChangeText={s.setQuery}
@@ -219,7 +224,8 @@ const styles = StyleSheet.create({
   cell: { marginBottom: GridLayout.gap },
   footer: { height: BOTTOM_NAV_SPACE + Space.xl },
   row: { gap: GridLayout.gap },
-  head: { gap: Space.md, paddingTop: Space.md, paddingBottom: Space.sm },
+  // As wide as the pack list's rows: the switch keeps its place when the views change.
+  head: { gap: Space.md, paddingBottom: Space.sm, paddingHorizontal: Space.lg - GridLayout.edgeInset },
   empty: { fontFamily: Fonts.regular, fontSize: FontSize.md, textAlign: 'center', paddingVertical: Space.xl },
   heart: { position: 'absolute', top: Space.xs, right: Space.xs },
   bar: { position: 'absolute', left: Space.lg, right: Space.lg, bottom: BOTTOM_NAV_SPACE + Space.sm },

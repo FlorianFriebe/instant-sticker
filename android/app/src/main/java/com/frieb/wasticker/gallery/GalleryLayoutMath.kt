@@ -72,6 +72,18 @@ object GalleryLayoutMath {
     return ceil(heightPx.toDouble() / pitch).toInt().coerceIn(4, 16)
   }
 
+  /**
+   * How far the grid is scrolled from its very top, from the first visible tile: its row's place at the top
+   * ([rowPx] per row below [topPaddingPx]) minus where it stands now. Never negative.
+   */
+  fun scrolledPx(
+    firstIndex: Int,
+    firstTopPx: Int,
+    columns: Int,
+    rowPx: Int,
+    topPaddingPx: Int,
+  ): Int = max(0, firstIndex.coerceAtLeast(0) / max(1, columns) * rowPx + topPaddingPx - firstTopPx)
+
   /** "m:ss", at least 0:01. */
   fun formatDuration(durationMs: Long): String {
     val totalSec = max(1L, ((durationMs + 500L) / 1000L))

@@ -36,7 +36,7 @@ async function renderView(onOpenSticker = jest.fn<Open>()) {
       <ThemeProvider>
         <AllStickersView
           packs={packs}
-          viewSwitch={null}
+          viewSwitch={() => null} coveredTop={0} startOffset={0}
           onOpenSticker={onOpenSticker}
           onRefresh={jest.fn<() => void>()}
           showToast={jest.fn<(m: string) => void>()}

@@ -90,4 +90,13 @@ class GalleryLayoutMathTest {
     assertEquals(0f, GalleryLayoutMath.edgeScrollStrength(500f, 1000f, 100f), 0.001f)
     assertTrue(GalleryLayoutMath.edgeScrollStrength(990f, 1000f, 100f) > 0f)
   }
+
+  @Test
+  fun scrolledDistanceComesFromTheFirstVisibleRow() {
+    // At the top, 50 px further, and with row 3 (index 9 of 3 columns) 20 px above the padding.
+    assertEquals(0, GalleryLayoutMath.scrolledPx(0, 100, 3, 200, 100))
+    assertEquals(50, GalleryLayoutMath.scrolledPx(0, 50, 3, 200, 100))
+    assertEquals(620, GalleryLayoutMath.scrolledPx(9, 80, 3, 200, 100))
+    assertEquals(0, GalleryLayoutMath.scrolledPx(0, 130, 3, 200, 100))
+  }
 }

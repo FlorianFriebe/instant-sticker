@@ -1,4 +1,4 @@
-/** React Native ViewManager of the bottom nav's liquid marker; its children are the white labels. */
+/** React Native ViewManager of the bottom nav's drop; its children are the dark labels. */
 package com.frieb.wasticker.bridge
 
 import android.graphics.Color
@@ -20,18 +20,6 @@ class NavDropViewManager : ViewGroupManager<NavDropView>() {
 
   @ReactProp(name = "fill", customType = "Color")
   fun setFill(view: NavDropView, color: Int?) = view.setFill(color ?: Color.TRANSPARENT)
-
-  @ReactProp(name = "dock", customType = "Color")
-  fun setDock(view: NavDropView, color: Int?) = view.setDock(color ?: Color.TRANSPARENT)
-
-  @ReactProp(name = "dockBorder", customType = "Color")
-  fun setDockBorder(view: NavDropView, color: Int?) = view.setBorder(color ?: Color.TRANSPARENT)
-
-  /** The finger rests on the tab that is not open. */
-  @ReactProp(name = "reaching")
-  fun setReaching(view: NavDropView, reaching: Boolean) {
-    view.reaching = reaching
-  }
 
   @ReactProp(name = "still")
   fun setStill(view: NavDropView, still: Boolean) {

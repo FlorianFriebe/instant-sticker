@@ -4,7 +4,7 @@ import { useAnimatedReaction, useSharedValue, withTiming, type SharedValue } fro
 import { scheduleOnRN } from 'react-native-worklets';
 import { haptic, type SlidingIndicator } from '../../motion';
 import { pagerIndicatorEdges } from '../../motion/useSlidingIndicator';
-import { edgesToPosition, navDropBeat, navDropEase, navDropMs, type LandedOn } from './navDropMath';
+import { edgesToPosition, navDropEase, navDropLanding, navDropMs, type LandedOn } from './navDropMath';
 
 interface NavDropOptions {
   activeIndex: number;
@@ -69,9 +69,9 @@ export function useNavDrop({ activeIndex, indicator, pagerPosition, pagerFollowi
     () => position.get(),
     (now, before) => {
       if (before === null) return;
-      const { beat, landedOn: next } = navDropBeat(before, now, landedOn.get());
+      const { landed, landedOn: next } = navDropLanding(before, now, landedOn.get());
       landedOn.set(next);
-      if (beat && felt.get()) scheduleOnRN(haptic, beat === 'land' ? 'snap' : 'tick');
+      if (landed && felt.get()) scheduleOnRN(haptic, 'snap');
     },
   );
 

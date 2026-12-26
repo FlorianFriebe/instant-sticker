@@ -145,6 +145,33 @@ class NativeGalleryGridViewManager : SimpleViewManager<GalleryGridView>() {
     view.setBottomInsetDp(dpValue)
   }
 
+  /** Height of the filter row lying on the grid (dp). */
+  @ReactProp(name = "topInset")
+  fun setTopInset(
+    view: GalleryGridView,
+    dpValue: Float,
+  ) {
+    view.setTopInsetDp(dpValue)
+  }
+
+  /** Part of the grid under the app's header (dp). */
+  @ReactProp(name = "coveredTop")
+  fun setCoveredTop(
+    view: GalleryGridView,
+    dpValue: Float,
+  ) {
+    view.setCoveredTopDp(dpValue)
+  }
+
+  /** nativeID of the filter row that scrolls with the pictures. */
+  @ReactProp(name = "headId")
+  fun setHeadId(
+    view: GalleryGridView,
+    id: String?,
+  ) {
+    view.setHeadId(id)
+  }
+
   @ReactProp(name = "themeColors")
   fun setThemeColors(
     view: GalleryGridView,

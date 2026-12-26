@@ -15,15 +15,14 @@ interface MainHeaderProps {
 }
 
 const GLASS_SIZE = 44;
-const ICON_SIZE = 20;
+const ICON_SIZE = 22;
 const STATUS_BAR = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
-/** Full height of the header, status bar included; HeaderMorph draws its orange surface. */
+/** Full height of the header, status bar included; HeaderShield draws its orange surface. */
 export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + HeaderLayout.row;
 
 /**
  * Header of the main view: new sticker (+), the big Sticker-Magnet toggle, settings. Its
- * orange surface is drawn once behind both tabs (HeaderMorph), so it stays in
- * place and changes height while only these buttons slide with the page.
+ * orange surface (HeaderShield) stays in place while only these buttons slide with the page.
  */
 export const MainHeader: React.FC<MainHeaderProps> = ({
   watcherRunning,
@@ -39,7 +38,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
         size={GLASS_SIZE}
         accessibilityLabel="Neu erstellen"
         onPress={onNewSticker}
-        icon={<Plus size={ICON_SIZE} color={colors.headerText} weight="bold" />}
+        icon={<Plus size={ICON_SIZE} color={colors.headerIcon} weight="bold" />}
       />
       {/* Wide screens: the pill stays phone-sized in the middle, the buttons go to the edges. */}
       <View style={styles.middle}>
@@ -50,7 +49,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
         size={GLASS_SIZE}
         accessibilityLabel="Einstellungen"
         onPress={onOpenSettings}
-        icon={<GearSix size={ICON_SIZE} color={colors.headerText} weight="regular" />}
+        icon={<GearSix size={ICON_SIZE} color={colors.headerIcon} weight="fill" />}
       />
     </View>
   );
@@ -66,6 +65,8 @@ const styles = StyleSheet.create({
     paddingTop: STATUS_BAR + Space.lg,
     paddingBottom: Space.lg,
     minHeight: MAIN_HEADER_HEIGHT,
+    // Above the list and the orange surface (HeaderShield).
+    zIndex: 2,
     // Wide screens too: the buttons sit at the left and right edge of the screen.
   },
   middle: { flex: 1, flexDirection: 'row', justifyContent: 'center' },

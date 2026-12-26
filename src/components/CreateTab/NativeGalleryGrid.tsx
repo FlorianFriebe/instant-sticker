@@ -53,6 +53,9 @@ interface NativeGalleryGridViewProps extends ViewProps {
   gridSpec: NativeGridSpecProp;
   selectedIds: string[];
   bottomInset: number;
+  topInset: number;
+  coveredTop: number;
+  headId: string;
   themeColors: NativeThemeColorsProp;
   hapticsEnabled: boolean;
   scrollTopToken: number;
@@ -79,6 +82,12 @@ export interface NativeGalleryGridProps {
   selectedIds: string[];
   scrollTopToken: number;
   refreshToken: number;
+  /** Height of the filter row that lies on the grid (dp); the pictures start below it. */
+  topInset: number;
+  /** Part of the grid that lies under the header (dp). */
+  coveredTop: number;
+  /** `nativeID` of the filter row: the grid moves it along while scrolling. */
+  headId: string;
   onSelectMedia: (item: GalleryMediaItem, origin: WindowRect | null) => void;
   onSelectionChange: (items: GalleryMediaItem[]) => void;
   onStateChange: (state: { loading: boolean; count: number }) => void;
@@ -95,6 +104,9 @@ export function NativeGalleryGrid({
   selectedIds,
   scrollTopToken,
   refreshToken,
+  topInset,
+  coveredTop,
+  headId,
   onSelectMedia,
   onSelectionChange,
   onStateChange,
@@ -179,6 +191,9 @@ export function NativeGalleryGrid({
       gridSpec={gridSpec}
       selectedIds={selectedIds}
       bottomInset={BOTTOM_NAV_SPACE}
+      topInset={topInset}
+      coveredTop={coveredTop}
+      headId={headId}
       themeColors={themeColors}
       hapticsEnabled={isHapticsEnabled()}
       scrollTopToken={scrollTopToken}

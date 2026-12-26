@@ -15,6 +15,8 @@ interface PackDragSelectOptions {
   /** New selection; an empty one ends selecting. */
   onChange: (next: string[]) => void;
   listRef: React.RefObject<ScrollViewInstance | null>;
+  /** Part of the list that lies under the header (dp). */
+  coveredTop?: number;
 }
 
 interface DragState {
@@ -33,7 +35,7 @@ interface DragState {
  * unselects them, when the drag started on a selected pack). Near the top or bottom
  * edge the list scrolls on by itself, like the gallery.
  */
-export function usePackDragSelect({ active, ids, selected, onChange, listRef }: PackDragSelectOptions) {
+export function usePackDragSelect({ active, ids, selected, onChange, listRef, coveredTop = 0 }: PackDragSelectOptions) {
   const [dragging, setDragging] = useState(false);
   const scrollY = useRef(0);
   const actionPressed = useRef(false);
@@ -56,7 +58,7 @@ export function usePackDragSelect({ active, ids, selected, onChange, listRef }: 
 
   const indexAt = (x: number, y: number) => {
     // Clip in viewport coordinates before converting to scroll content coordinates.
-    if (x < 0 || x >= viewWidth.current || y < 0 || y >= viewHeight.current) return null;
+    if (x < 0 || x >= viewWidth.current || y < coveredTop || y >= viewHeight.current) return null;
     return packIndexAt(x, y + scrollY.current, latest.current.ids, cards.current);
   };
 
@@ -86,7 +88,7 @@ export function usePackDragSelect({ active, ids, selected, onChange, listRef }: 
     if (!d) return stopScroll();
     const dt = lastFrame.current === null ? 0 : Math.min(50, now - lastFrame.current);
     lastFrame.current = now;
-    const strength = edgeStrength(d.y, viewHeight.current, Motion.dragSelectEdge);
+    const strength = edgeStrength(d.y - coveredTop, viewHeight.current - coveredTop, Motion.dragSelectEdge);
     if (strength === 0) edgeSince.current = null;
     else if (edgeSince.current === null) edgeSince.current = now;
     if (strength !== 0 && edgeSince.current !== null && now - edgeSince.current >= Motion.dragSelectScrollDelayMs) {

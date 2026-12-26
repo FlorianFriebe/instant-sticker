@@ -163,6 +163,11 @@ export const HeaderLayout = {
    * size when switching tabs; only its contents slide.
    */
   row: 60,
+  /**
+   * The lists of both tabs start this far above the header's lower edge (as much as its corners are round) and run on
+   * under it, so the round corners cut them off instead of a straight line.
+   */
+  overlap: Radii.sheet,
 } as const;
 
 export const SheetLayout = {
