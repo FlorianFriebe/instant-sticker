@@ -21,7 +21,7 @@ interface EditStickerSheetProps {
   onClose: () => void;
 }
 
-/** "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon". */
+/** "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Symbol". */
 export const EditStickerSheet: React.FC<EditStickerSheetProps> = ({ sticker, onClose, ...rest }) => (
   <SheetModal visible={sticker != null} onClose={onClose}>
     {sticker && <EditBody key={sticker.fileName} sticker={sticker} onClose={onClose} {...rest} />}
@@ -75,7 +75,7 @@ function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditSticke
         style={[styles.row, { backgroundColor: colors.segment }]}
       >
         <Star size={20} color={colors.textPrimary} />
-        <Text style={[styles.rowTitle, styles.grow, { color: colors.textPrimary }]}>Als Pack-Icon verwenden</Text>
+        <Text style={[styles.rowTitle, styles.grow, { color: colors.textPrimary }]}>Als Pack-Symbol verwenden</Text>
         <CaretRight size={18} color={colors.textSecondary} />
       </PressableScale>
 

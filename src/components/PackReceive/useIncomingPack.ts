@@ -19,7 +19,7 @@ export function useIncomingPack({ onImported }: UseIncomingPackArgs) {
         .then((res) => {
           if (!res) return;
           if ('error' in res) {
-            showError('Pack empfangen', res.error);
+            showError('Pack nicht übernommen', res.error, 'Lass dir das Pack noch einmal schicken.');
             WaStickerBridge.discardIncomingPack().catch(() => {});
           } else {
             setIncoming(res);
@@ -41,7 +41,7 @@ export function useIncomingPack({ onImported }: UseIncomingPackArgs) {
       setIncoming(null);
       onImported(id, addToWhatsApp);
     } catch (e) {
-      showError('Pack empfangen', e instanceof Error && e.message ? e.message : 'Das Pack konnte nicht übernommen werden.');
+      showError('Pack nicht übernommen', e, 'Lass dir das Pack noch einmal schicken.');
     } finally {
       setBusy(false);
     }

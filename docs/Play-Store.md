@@ -37,8 +37,8 @@ als Beschreibung erlaubt.
 
 > Mach aus allem, was du auf dem Handy siehst, in Sekunden einen Sticker für WhatsApp.
 >
-> **Sticker-Magnet:** Schalte ihn in der Schnellstartleiste ein und mach ganz normale Screenshots oder
-> Bildschirmaufnahmen. Jede neue Aufnahme landet sofort in deiner Inbox, mit einem Tipp bist du im Editor.
+> **Sticker-Magnet:** Schalte ihn in den Schnelleinstellungen ein und mach ganz normale Screenshots oder
+> Bildschirmaufnahmen. Jede neue Aufnahme wartet sofort auf der Startseite, mit einem Tipp bist du im Editor.
 >
 > **Statisch und animiert:** Bilder, GIFs, Videos und Bildschirmaufnahmen werden zu 512×512-Stickern,
 > animiert bis 10 Sekunden.
@@ -46,7 +46,7 @@ als Beschreibung erlaubt.
 > **Editor:** Zuschneiden mit festen Formaten, Ecken abrunden, Kontur, bis zu 5 Texte mit eigener
 > Schrift, Farbe und Kontur, Motiv freistellen, Videos trimmen und schneller oder langsamer machen.
 >
-> **Packs:** So viele Packs, wie du willst, mit eigenem Pack-Icon. Schon ab dem ersten Sticker zu
+> **Packs:** So viele Packs, wie du willst, mit eigenem Pack-Symbol. Schon ab dem ersten Sticker zu
 > WhatsApp hinzufügen. Packs und Sticker mit Freunden teilen.
 >
 > **Privat:** Kein Konto, keine Werbung, kein Tracking. Deine Bilder bleiben auf deinem Handy.
@@ -66,8 +66,8 @@ als Beschreibung erlaubt.
 | Feature-Grafik | 1024 × 500 PNG/JPG | fehlt |
 | Handy-Screenshots | 2–8 Stück, 9:16, mind. 1080 px breit | fehlen |
 
-Vorschlag für die Screenshots: Erstellen-Tab mit Inbox, Editor Zuschnitt, Editor Text, Pack-Detail,
-„Zu WhatsApp hinzufügen“, Sticker-Magnet-Kachel in der Schnellstartleiste.
+Vorschlag für die Screenshots: Erstellen-Tab mit Aufnahmen, Editor Zuschnitt, Editor Text, Pack-Detail,
+„Zu WhatsApp hinzufügen“, Sticker-Magnet-Kachel in den Schnelleinstellungen.
 
 ## 5. Formular „Datensicherheit“
 
@@ -90,7 +90,7 @@ Hinweis: Das ML-Kit-Modell zum Freistellen kommt über die Google-Play-Dienste; 
 
 **Vordergrund-Dienst `specialUse` (Sticker-Magnet)** – Play Console → App-Inhalte → Vordergrunddienste:
 
-> Der Dienst läuft nur, wenn der Nutzer „Sticker-Magnet“ selbst einschaltet (Schnellstart-Kachel, Schalter
+> Der Dienst läuft nur, wenn der Nutzer „Sticker-Magnet“ selbst einschaltet (Kachel in den Schnelleinstellungen, Schalter
 > in der App oder Widget). Nach einem Neustart des Handys oder einem App-Update läuft er weiter, wenn er vorher
 > an war; „Beenden“ schaltet ihn dauerhaft aus. Er zeigt dabei eine dauerhafte Mitteilung mit „Beenden“. Er beobachtet die
 > Mediathek auf neue Screenshots und Bildschirmaufnahmen des Nutzers, damit diese sofort als Sticker

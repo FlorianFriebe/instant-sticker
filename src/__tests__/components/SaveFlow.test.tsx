@@ -135,7 +135,7 @@ describe('making the sticker', () => {
   it('brings the buttons once the dots are clearing', async () => {
     const { update } = await show({ saving: true });
     await update({ saving: true, saveResult: RESULT });
-    expect(screen.queryByLabelText('Pack aktualisieren')).toBeNull();
+    expect(screen.queryByLabelText('In WhatsApp aktualisieren')).toBeNull();
     await wait(Motion.progressClearMs);
     expect(screen.getByText('Gespeichert')).toBeOnTheScreen();
     expect(screen.getByLabelText('GIFs 2, 7 von 30')).toBeOnTheScreen();
@@ -153,7 +153,7 @@ describe('after saving', () => {
     const { p } = await saved();
     await fireEvent.press(screen.getByLabelText('Zu WhatsApp'));
     expect(p.onOpenWhatsApp).not.toHaveBeenCalled();
-    await fireEvent.press(screen.getByLabelText('Pack aktualisieren'));
+    await fireEvent.press(screen.getByLabelText('In WhatsApp aktualisieren'));
     expect(p.onActivatePack).toHaveBeenCalledWith('GIFs 2');
     expect(screen.getByLabelText('In WhatsApp aktuell')).toBeOnTheScreen();
     expect(screen.getByText('Fertig')).toBeOnTheScreen();
@@ -163,14 +163,14 @@ describe('after saving', () => {
 
   it('says so when WhatsApp declines, and can try again', async () => {
     await saved({ onActivatePack: async () => false });
-    await fireEvent.press(screen.getByLabelText('Pack aktualisieren'));
+    await fireEvent.press(screen.getByLabelText('In WhatsApp aktualisieren'));
     expect(screen.getByText(/nicht übernommen/)).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Pack aktualisieren' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'In WhatsApp aktualisieren' })).toBeEnabled();
   });
 
   it('offers a new pack to WhatsApp, opens it and deletes the original', async () => {
     const { p } = await saved({ saveResult: { ...RESULT, needsWhatsAppActivation: true } });
-    expect(screen.getByLabelText('In WhatsApp hinzufügen')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Zu WhatsApp hinzufügen')).toBeOnTheScreen();
     await fireEvent.press(screen.getByLabelText('Zum Pack'));
     expect(p.onOpenPack).toHaveBeenCalledTimes(1);
     await fireEvent.press(screen.getByText('Original löschen'));

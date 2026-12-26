@@ -192,7 +192,7 @@ export const CaptureInbox: React.FC<CaptureInboxProps> = ({ items, onSelectMedia
   return (
     <Card style={styles.card}>
       <View style={styles.headRow}>
-        <Text style={[styles.title, { color: colors.textPrimary }]}>{items.length} neu</Text>
+        <Text style={[styles.title, { color: colors.textPrimary }]}>{items.length === 1 ? '1 Aufnahme' : `${items.length} Aufnahmen`}</Text>
         <Pressable onPress={onClear} hitSlop={8} accessibilityRole="button">
           <Text style={[styles.clear, { color: colors.textSecondary }]}>Leeren</Text>
         </Pressable>

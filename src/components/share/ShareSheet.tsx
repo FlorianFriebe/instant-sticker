@@ -123,7 +123,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
       ) : <SegmentedTabs options={FORMATS.filter((f) => f.value !== 'soundVideo')} value={state.format} onChange={state.setFormat} height={36} />)}
       {isPack && mode === 'packFile' && (
         <View style={styles.toggleRow}>
-          <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Tags und Icon mitgeben</Text>
+          <Text style={[styles.modeText, styles.grow, { color: colors.textPrimary }]}>Emojis und Pack-Symbol mitgeben</Text>
           <SettingsSwitch value={state.withExtras} onChange={state.setWithExtras} />
         </View>
       )}

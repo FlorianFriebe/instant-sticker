@@ -40,7 +40,7 @@ const PAGES: Page[] = [
   {
     art: <CatchArt />,
     title: 'Sticker-Magnet einschalten',
-    text: 'Neue Screenshots und Aufnahmen landen automatisch in der App. Über die Schnellstartleiste schaltest du ihn jederzeit ein und aus.',
+    text: 'Neue Screenshots und Aufnahmen landen automatisch in der App. Über die Schnelleinstellungen schaltest du ihn jederzeit ein und aus.',
     primary: 'Einschalten',
     secondary: 'Kachel hinzufügen',
   },

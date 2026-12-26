@@ -54,7 +54,7 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
           accessibilityRole="button"
           style={[sharedStyles.pillBtn, { backgroundColor: colors.accent }]}
         >
-          <Text style={[sharedStyles.pillBtnText, { color: colors.accentOn }]}>Sichern</Text>
+          <Text style={[sharedStyles.pillBtnText, { color: colors.accentOn }]}>Speichern</Text>
         </Pressable>
       </View>
 

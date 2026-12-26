@@ -164,7 +164,7 @@ export function useStickerExport({
       // Make the real sticker while pack and emoji are chosen, so "Speichern" is quick.
       WaStickerBridge.prepareSticker({ uri: media.uri, kind: media.kind, ...styleConfig }).catch(() => {});
     } catch (err: unknown) {
-      showError('Vorschau-Fehler', err);
+      showError('Vorschau nicht erstellt', err, 'Deine Bearbeitung ist noch da. Versuch es nochmal.');
       setPreviewOpen(false);
     } finally {
       setLoadingPreview(false);

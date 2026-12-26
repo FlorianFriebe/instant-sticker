@@ -39,8 +39,8 @@ describe('Shared filter controls (#378)', () => {
       <GalleryFilterBar filter="screenshots" onSelectFilter={select} sortAsc={false}
         onToggleSort={() => {}} onOpenFilters={open} filtersActive />
     </ThemeProvider></GestureHandlerRootView>);
-    for (const label of ['Alle', 'Screens', 'Videos & GIFs', 'Favoriten', 'Filter (aktiv)']) assertFilterShape(label);
-    expect(screen.getByRole('button', { name: 'Screens', selected: true })).toBeTruthy();
+    for (const label of ['Alle', 'Screenshots', 'Videos & GIFs', 'Favoriten', 'Filter (aktiv)']) assertFilterShape(label);
+    expect(screen.getByRole('button', { name: 'Screenshots', selected: true })).toBeTruthy();
     await fireEvent.press(screen.getByRole('button', { name: 'Favoriten' }));
     expect(select).toHaveBeenCalledWith('favorites');
     await fireEvent.press(screen.getByRole('button', { name: 'Filter (aktiv)' }));

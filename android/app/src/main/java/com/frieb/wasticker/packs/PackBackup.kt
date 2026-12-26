@@ -168,7 +168,7 @@ object PackBackup {
       // A single pack file: rebuild it and read it with the normal pack rules.
       return Result(listOf(PackArchive.read(ByteArrayInputStream(rezip(packManifest!!, raw)))), 0, null)
     }
-    val index = indexText ?: throw InvalidBackupException("Das ist keine Instant-Sticker-Sicherung.")
+    val index = indexText ?: throw InvalidBackupException("Das ist keine Sicherung von Instant Sticker.")
     val damaged = checksums?.let { damagedEntries(it, sums) }.orEmpty()
     if (INDEX in damaged || SETTINGS in damaged) throw InvalidBackupException("Sicherung ist beschädigt.")
     // A damaged pack file is skipped below; a damaged project leaves its sticker without one.

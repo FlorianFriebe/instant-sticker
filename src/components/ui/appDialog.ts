@@ -62,9 +62,14 @@ export function closeDialog(id: number, button?: DialogButton): void {
 
 export const showInfo = (title: string, message?: string) => showDialog({ title, message, tone: 'info' });
 export const showSuccess = (title: string, message?: string) => showDialog({ title, message, tone: 'success' });
-/** A failure: the message is the error's text (native rejections included). */
-export const showError = (title: string, err: unknown) =>
-  showDialog({ title, message: typeof err === 'string' ? err : errorMessage(err), tone: 'error' });
+/**
+ * A failure: the title says what did not work, the message is the error's text (native rejections
+ * included), then `tip` says what to do about it, unless the text already says so.
+ */
+export function showError(title: string, err: unknown, tip?: string): void {
+  const reason = typeof err === 'string' ? err : errorMessage(err);
+  showDialog({ title, message: tip && !reason.includes(tip) ? `${reason}\n\n${tip}` : reason, tone: 'error' });
+}
 
 /** Only for tests: forget every dialog. */
 export function resetDialogsForTest(): void {

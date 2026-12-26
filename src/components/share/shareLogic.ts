@@ -38,7 +38,7 @@ export function packModeAfterDest(mode: PackShareMode, dest: ShareDestination): 
 
 /**
  * Pack mode actually used: the gallery only takes single files, so choosing
- * "In Galerie sichern" turns a pack file or ZIP into single stickers.
+ * "In Galerie speichern" turns a pack file or ZIP into single stickers.
  */
 export function effectivePackMode(mode: PackShareMode, dest: ShareDestination): PackShareMode {
   return dest === 'gallery' ? 'stickers' : mode;
@@ -68,7 +68,7 @@ export function mainLabel(dest: ShareDestination, count: number, packFile: boole
   if (telegramImport) return 'In Telegram übernehmen';
   switch (dest) {
     case 'gallery':
-      return count === 1 ? 'In Galerie sichern' : `${count} in Galerie sichern`;
+      return count === 1 ? 'In Galerie speichern' : `${count} in Galerie speichern`;
     case 'whatsapp':
       return 'An WhatsApp senden';
     case 'telegram':
@@ -87,7 +87,7 @@ export function shareHint(
   count: number
 ): string {
   const packMode = subject.kind === 'pack' ? effectivePackMode(mode, dest) : 'stickers';
-  if (packMode === 'packFile') return 'Freunde mit Instant-Sticker übernehmen das ganze Pack mit einem Tipp.';
+  if (packMode === 'packFile') return 'Freunde mit Instant Sticker übernehmen das ganze Pack mit einem Tipp.';
   if (packMode === 'telegram') {
     return 'Telegram legt daraus ein eigenes Sticker-Pack an. Animierte Sticker kommen als Standbild an.';
   }
@@ -97,11 +97,11 @@ export function shareHint(
   if (format === 'gif') return 'Als GIF-Datei. Die Ziel-App entscheidet, ob sie animiert abspielt.';
   if (format === 'soundVideo') return 'Als kurzes Video (MP4) mit Ton. Es kommt als Video an, nicht als Sticker.';
   if (format === 'image') return count === 1 ? 'Das erste Bild als PNG.' : 'Jeweils das erste Bild als PNG.';
-  if (dest === 'whatsapp') return 'Als WebP-Datei. Für den Sticker-Import das Pack in WhatsApp hinzufügen.';
+  if (dest === 'whatsapp') return 'Als WebP-Datei. Für den Sticker-Import das Pack zu WhatsApp hinzufügen.';
   return count === 1 ? 'Als WebP-Datei.' : 'Als einzelne WebP-Dateien.';
 }
 
 /** Toast after saving to the gallery. */
 export function gallerySavedText(saved: number): string {
-  return saved === 1 ? 'In der Galerie gesichert' : `${saved} Sticker in der Galerie gesichert`;
+  return saved === 1 ? 'In der Galerie gespeichert' : `${saved} Sticker in der Galerie gespeichert`;
 }

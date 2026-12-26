@@ -41,8 +41,8 @@ describe('frameEditMath', () => {
   });
 
   it('labels the position and the dropped count', () => {
-    expect(frameLabel(2, 24, 0)).toBe('Frame 3 von 24');
-    expect(frameLabel(2, 24, 2)).toBe('Frame 3 von 24 · 2 weg');
+    expect(frameLabel(2, 24, 0)).toBe('Bild 3 von 24');
+    expect(frameLabel(2, 24, 2)).toBe('Bild 3 von 24 · 2 weg');
   });
 
   it('only removes a selection when two frames remain, and restores a removed selection', () => {
@@ -61,11 +61,11 @@ describe('frameEditMath', () => {
 describe('frameStatus', () => {
   const times = [0, 80, 160, 240];
   it('names one chosen frame', () => {
-    expect(frameStatus(times, [80], [])).toBe('Frame 2 von 4');
-    expect(frameStatus(times, [80], [160, 999])).toBe('Frame 2 von 4 · 1 weg');
+    expect(frameStatus(times, [80], [])).toBe('Bild 2 von 4');
+    expect(frameStatus(times, [80], [160, 999])).toBe('Bild 2 von 4 · 1 weg');
   });
   it('counts several or none', () => {
-    expect(frameStatus(times, [0, 160], [])).toBe('2 Frames gewählt');
-    expect(frameStatus(times, [], [0, 80])).toBe('Kein Frame gewählt · 2 weg');
+    expect(frameStatus(times, [0, 160], [])).toBe('2 Bilder gewählt');
+    expect(frameStatus(times, [], [0, 80])).toBe('Kein Bild gewählt · 2 weg');
   });
 });

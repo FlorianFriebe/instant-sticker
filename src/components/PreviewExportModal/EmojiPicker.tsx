@@ -23,7 +23,7 @@ export const EmojiPicker: React.FC<EmojiPickerProps> = ({
   const shown = [...new Set([...suggested, ...EMOJIS])].slice(0, EMOJIS.length);
   return (
     <View style={[styles.row, { backgroundColor: colors.segment }]}>
-      <Text numberOfLines={1} style={[styles.label, { color: colors.textPrimary }]}>Emoji-Tag</Text>
+      <Text numberOfLines={1} style={[styles.label, { color: colors.textPrimary }]}>Emojis</Text>
       <View style={styles.emojis}>
         {shown.map((em) => {
           const active = selectedEmoji === em;

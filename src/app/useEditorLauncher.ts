@@ -72,7 +72,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const picked = await WaStickerBridge.pickMedia();
       if (picked) openEditor(picked);
     } catch (err: unknown) {
-      showError('Auswahl fehlgeschlagen', err);
+      showError('Datei nicht geöffnet', err, 'Speichere sie zuerst auf dem Handy und versuch es nochmal.');
     }
   };
 
@@ -82,7 +82,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const photo = await WaStickerBridge.takePhoto();
       if (photo) openEditor(photo);
     } catch (err: unknown) {
-      showError('Kamera', err);
+      showError('Foto nicht aufgenommen', err, 'Versuch es nochmal oder nimm ein Foto aus der Galerie.');
     }
   };
 
@@ -103,7 +103,7 @@ export function useEditorLauncher(onClosed: () => void) {
       const picked = await WaStickerBridge.pickMedia();
       if (picked) openEditor(picked, packId);
     } catch (err: unknown) {
-      showError('Auswahl fehlgeschlagen', err);
+      showError('Datei nicht geöffnet', err, 'Speichere sie zuerst auf dem Handy und versuch es nochmal.');
     }
   };
 

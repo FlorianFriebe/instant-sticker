@@ -37,7 +37,7 @@ export function useTrash(packs: StickerPackInfo[], active: boolean, onRestored: 
       if (next) setItems(next);
       else reload();
     } catch (e) {
-      showError('Mülleimer', e);
+      showError('Mülleimer nicht geändert', e, 'Schau nach, was noch im Mülleimer liegt, und versuch es nochmal.');
     }
   };
 

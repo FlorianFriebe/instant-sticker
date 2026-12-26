@@ -230,7 +230,7 @@ def magnet_catches_all():
     # start the app the way it runs with "Remove animations" in the phone settings.
     shell("settings", "put", "global", "transition_animation_scale", 0)
     shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity")
-    find("3 neu")
+    find("3 Aufnahmen")
     shell("settings", "put", "global", "transition_animation_scale", 1)
     expect_magnet("after opening the closed app again")
 

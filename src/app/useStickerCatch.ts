@@ -28,7 +28,7 @@ export function useStickerCatch() {
       setQuickTileAdded(await WaStickerBridge.isQuickTileAdded());
     } catch (e) {
       // ignore outside Android runtime
-      logHandledError('Inbox und Einstellungen laden', e);
+      logHandledError('Aufnahmen und Einstellungen laden', e);
     }
   }, []);
 
@@ -38,23 +38,23 @@ export function useStickerCatch() {
       const actual = await WaStickerBridge.setWatcherRunning(next);
       setWatcherRunning(actual);
     } catch (err: unknown) {
-      showError('Sticker-Magnet', err);
+      showError('Sticker-Magnet nicht umgeschaltet', err, 'Prüf, ob die App Fotos lesen und Mitteilungen zeigen darf.');
     }
   };
 
   const addQuickTile = async () => {
     try {
       const status = await WaStickerBridge.requestAddQuickTile();
-      // The row turns into "In der Schnellstartleiste ✓": no extra message needed.
+      // The row turns into "In den Schnelleinstellungen ✓": no extra message needed.
       if (status === 'added' || status === 'already_added') setQuickTileAdded(true);
       else if (status === 'manual') {
         showInfo(
           'Kachel hinzufügen',
-          'Zieh die Schnellstartleiste herunter, tippe auf den Stift und zieh „Sticker-Magnet“ hinein.'
+          'Zieh die Schnelleinstellungen herunter, tippe auf den Stift und zieh „Sticker-Magnet“ hinein.'
         );
       }
     } catch (err: unknown) {
-      showError('Kachel-Fehler', err);
+      showError('Kachel nicht hinzugefügt', err, 'Du kannst sie in den Schnelleinstellungen über den Stift selbst hinzufügen.');
     }
   };
 

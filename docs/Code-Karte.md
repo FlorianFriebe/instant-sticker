@@ -414,7 +414,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CopyToPackSheet.tsx` – "Kopieren": pick the pack that gets the stickers, or a new one; "Verschieben" takes them out of this pack (into a new pack that splits it).
 - `CreatePackSheet.tsx` – Bottom sheet for a new pack: name + static/animated type.
 - `DraggableSticker.tsx` – Starts a global drag from a held sticker in the full-screen viewer.
-- `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Icon".
+- `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Symbol".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
 - `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
 - `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same width and shape); "Fertig" brings the action bar back.

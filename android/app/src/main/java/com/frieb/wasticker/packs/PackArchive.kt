@@ -129,7 +129,7 @@ object PackArchive {
       }
     }
     val manifest =
-      parseManifest(manifestText ?: throw InvalidPackException("Das ist keine Instant-Sticker-Pack-Datei."))
+      parseManifest(manifestText ?: throw InvalidPackException("Das ist keine Pack-Datei von Instant Sticker."))
     val files = HashMap<String, ByteArray>()
     val stickers = manifest.stickers.map { s ->
       val bytes = raw[s.fileName] ?: throw InvalidPackException("Pack-Datei ist unvollständig.")

@@ -204,7 +204,7 @@ export const CreateTab = memo(function CreateTab({
         await WaStickerBridge.queueInInbox(rest.map((it) => it.uri));
         await onRefreshInbox();
       } catch (e) {
-        logHandledError('Auswahl in die Inbox legen', e);
+        logHandledError('Auswahl zu den Aufnahmen legen', e);
       }
     }
     await openMediaItem(first);

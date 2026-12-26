@@ -26,6 +26,14 @@ describe('appDialog', () => {
     expect(currentDialog()).toMatchObject({ tone: 'error', message: 'Kein Platz' });
   });
 
+  it('adds what to do about an error, but never twice', () => {
+    showError('Datei nicht geöffnet', new Error('Kein Zugriff.'), 'Versuch es nochmal.');
+    expect(currentDialog()?.message).toBe('Kein Zugriff.\n\nVersuch es nochmal.');
+    resetDialogsForTest();
+    showError('Datei nicht geöffnet', 'Kein Zugriff. Versuch es nochmal.', 'Versuch es nochmal.');
+    expect(currentDialog()?.message).toBe('Kein Zugriff. Versuch es nochmal.');
+  });
+
   it('queues dialogs and runs the pressed button after closing', () => {
     const pressed = jest.fn();
     const heard = jest.fn();

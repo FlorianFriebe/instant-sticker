@@ -6,7 +6,7 @@
   <string name="widget_catch_description">Sticker-Magnet direkt an- und ausschalten, Antippen öffnet die App</string>
   <string name="widget_stats_label">Sticker-Statistik</string>
   <string name="widget_stats_description">Sieh deine Sticker, die letzten 7 Tage und den Platz in deinen Packs.</string>
-  <string name="widget_quick_label">Schnellstart-Button</string>
+  <string name="widget_quick_label">Sticker-Button</string>
   <string name="widget_quick_description">Großer anpassbarer Button für neue Sticker, Packs oder Sticker-Magnet</string>
   <string name="widget_create_label">Neuer Sticker</string>
   <string name="widget_create_description">Öffne direkt „Erstellen“.</string>

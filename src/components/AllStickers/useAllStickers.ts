@@ -46,7 +46,7 @@ export function useAllStickers({ packs, onRefresh, showToast }: Args) {
 
   const startCopy = () => {
     if (targets === null) {
-      showInfo('GIFs und Bilder getrennt', 'WhatsApp hält animierte und stehende Sticker in eigenen Packs. Wähl nur eine Sorte aus.');
+      showInfo('Animiert und Statisch getrennt', 'WhatsApp hält animierte und statische Sticker in eigenen Packs. Wähl nur eine Sorte aus.');
       return;
     }
     setCopyOpen(true);
@@ -83,7 +83,7 @@ export function useAllStickers({ packs, onRefresh, showToast }: Args) {
         await WaStickerBridge.deleteSticker(pack.identifier, sticker.fileName);
         removed.add(key);
       }
-      showToast(removed.size === 1 ? 'Eine Kopie liegt im Papierkorb.' : `${removed.size} Kopien liegen im Papierkorb.`);
+      showToast(removed.size === 1 ? 'Eine Kopie liegt im Mülleimer.' : `${removed.size} Kopien liegen im Mülleimer.`);
     } catch (e) {
       showError('Kopien konnten nicht gelöscht werden', e);
     } finally {

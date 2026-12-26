@@ -81,7 +81,7 @@ export function usePacks() {
           soundRejectionDialog(() => {
             void WaStickerBridge.setPackSoundsMuted(packId, true)
               .then(() => activatePack(packId))
-              .catch((e: unknown) => showError('WhatsApp', e));
+              .catch((e: unknown) => showError('Pack nicht zu WhatsApp hinzugefügt', e, 'Öffne WhatsApp einmal und versuch es nochmal.'));
           }),
         );
         return false;
@@ -89,7 +89,7 @@ export function usePacks() {
       if (!(await WaStickerBridge.isWhatsAppInstalled())) {
         setWhatsAppMissing(true);
       } else {
-        showError('WhatsApp', err instanceof Error && err.message ? err.message : 'Das Pack konnte nicht hinzugefügt werden.');
+        showError('Pack nicht zu WhatsApp hinzugefügt', err, 'Öffne WhatsApp einmal und versuch es nochmal.');
       }
       return false;
     }

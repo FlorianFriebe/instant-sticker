@@ -170,7 +170,7 @@ internal object EditorDraftStore {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
       Files.move(staged.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     } else if (!staged.renameTo(target)) {
-      throw IOException("Bearbeitung konnte nicht gesichert werden.")
+      throw IOException("Bearbeitung konnte nicht gespeichert werden.")
     }
   }
 }
