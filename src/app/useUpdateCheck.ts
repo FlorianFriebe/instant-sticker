@@ -46,8 +46,7 @@ async function findUpdate(ignoreDismissed = false): Promise<UpdateFound | null> 
       fetchLatest(),
       ignoreDismissed ? Promise.resolve(null) : WaStickerBridge.getAppValue(DISMISSED_KEY),
     ]);
-    const dismissedCode = dismissed ? Number(dismissed) : null;
-    const offer = shouldOffer(installed, latest, Number.isFinite(dismissedCode) ? dismissedCode : null);
+    const offer = shouldOffer(installed, latest, dismissed);
     return offer && latest ? { installedName: installed.name, offer: latest } : null;
   } catch {
     return null;
@@ -113,7 +112,7 @@ export function useUpdateCheck() {
   }, [offer]);
 
   const later = useCallback(() => {
-    if (offer) WaStickerBridge.setAppValue(DISMISSED_KEY, String(offer.code)).catch(() => {});
+    if (offer) WaStickerBridge.setAppValue(DISMISSED_KEY, offer.name).catch(() => {});
     setFound(null);
   }, [offer]);
 

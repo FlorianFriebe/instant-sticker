@@ -1,9 +1,7 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "entry": [
-    "scripts/claude-hooks/*.js",
-    "scripts/sprint-next.js",
-    "scripts/sprint-watch.js"
+    "scripts/claude-hooks/*.js"
   ],
   "project": [
     "App.tsx",

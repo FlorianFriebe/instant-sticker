@@ -162,7 +162,7 @@ export interface OverlaySettings {
   autoOpenEnabled: boolean;
 }
 
-/** Installed app version (versionCode = release run number, see release-apk.yml). */
+/** Installed app version (name like 1.0.3, code grows with every release, see release-apk.yml). */
 export interface AppVersion {
   name: string;
   code: number;

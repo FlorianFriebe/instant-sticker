@@ -1520,4 +1520,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Geteilter Bildschirm: Im Editor bleibt dein Bild zu sehen, Werkzeuge auf Tipp.',
     ],
   },
+  {
+    id: 210,
+    date: '2026-12-27',
+    items: ['Willkommen bei Version 1: Die Zählung beginnt neu, deine Sticker bleiben.'],
+  },
 ];

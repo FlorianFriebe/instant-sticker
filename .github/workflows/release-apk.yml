@@ -45,18 +45,25 @@ jobs:
       contents: read
     outputs:
       tag: ${{ steps.meta.outputs.tag }}
+      version_name: ${{ steps.meta.outputs.version_name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      # <major.minor from app.json>.<next free patch>: 1.0.0, 1.0.1 … A new major or minor in
+      # app.json starts again at .0. A re-run for an already released commit keeps its tag.
       - name: Compute release version
         id: meta
         env:
+          GH_TOKEN: ${{ github.token }}
           RUN_NUMBER: ${{ github.run_number }}
         run: |
           BASE_VER=$(node -p "require('./app.json').expo.version.split('.').slice(0,2).join('.')")
-          TAG="v${BASE_VER}.${RUN_NUMBER}"
+          gh api "repos/${GITHUB_REPOSITORY}/git/matching-refs/tags/v${BASE_VER}." --paginate \
+            --jq '.[] | [.object.sha, .ref] | @tsv' > tags.tsv
+          TAG=$(node scripts/next-version.js "$BASE_VER" "$GITHUB_SHA" < tags.tsv)
+          rm tags.tsv
           {
             echo "tag=${TAG}"
             echo "version_name=${TAG#v}"
@@ -146,16 +153,16 @@ jobs:
         with:
           tag_name: ${{ env.TAG }}
           target_commitish: ${{ github.sha }}
-          name: Instant Sticker ${{ env.TAG }}
+          name: Instant Sticker ${{ needs.build.outputs.version_name }}
           make_latest: 'true'
           generate_release_notes: true
           fail_on_unmatched_files: true
           body: |
-            [![Download Instant-Sticker.apk](https://img.shields.io/badge/Download-Instant--Sticker.apk-22C55E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/Instant-Sticker.apk)
+            [![App herunterladen](https://img.shields.io/badge/App_herunterladen-FF6117?style=for-the-badge&logo=android&logoColor=252525)](https://github.com/${{ github.repository }}/releases/download/${{ env.TAG }}/Instant-Sticker.apk)
 
-            Tippe oben auf den grünen Button (oder unten auf **`Instant-Sticker.apk`**), um die App direkt auf dein Android-Handy herunterzuladen und zu installieren.
+            Tippe auf deinem Android-Handy auf den Knopf und öffne die geladene Datei. Über eine ältere Version installiert bleiben deine Sticker erhalten.
 
-            `Instant-Sticker.aab` ist das App Bundle für den Google Play Store (nicht zum direkten Installieren).
+            `Instant-Sticker.aab` ist das App Bundle für den Google Play Store und lässt sich nicht direkt installieren.
           files: |
             dist/Instant-Sticker.apk
             dist/Instant-Sticker.aab

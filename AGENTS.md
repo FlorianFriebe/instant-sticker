@@ -224,6 +224,10 @@ in Testartefakte aufnehmen. Bei Skill-Updates beide Verzeichnisse spiegelgleich 
 ## Git und Releases
 - **Jeder Push auf `main` mit Änderungen in `src/`, `android/`, `App.tsx` … baut und veröffentlicht
   automatisch ein Release** (`release-apk.yml`). Änderungen daher über kleine PRs, nicht direkt auf `main`.
+- **Version:** `v<Major.Minor aus app.json>.<nächste freie Nummer>`, seit 27.12.2026 ab 1.0.0 (`scripts/next-version.js`).
+  Der `versionCode` ist die Lauf-Nummer von `release-apk.yml`; die Datei nie umbenennen.
+- **Vorstellungsseite:** `README.md` (deutsch) und `README.en.md` (englisch) sagen dasselbe und werden zusammen geändert,
+  Bilder in `docs/bilder/`. Neue Funktionen im Detail gehören nach `docs/Funktionen.md`.
 - Ein PR = ein Thema. Lieber mehrere kleine PRs als einen großen.
 - **Neuigkeiten-Notiz:** Jeder PR, den Nutzer bemerken, hängt in `src/whatsNew/notes.ts` einen Eintrag an
   (nächste `id`, 1 bis 3 kurze deutsche Stichpunkte, je max. 80 Zeichen, ohne Fachbegriffe). Die App zeigt
@@ -237,7 +241,3 @@ Für Produktentscheidungen und UI-Feinschliff in T3 stehen Rollen, kurze Überga
 ## Expo-APIs
 Expo ändert APIs mit jeder SDK-Version. Vor Code, der Expo-/RN-APIs nutzt, die passende Doku lesen:
 `https://docs.expo.dev/versions/v58.0.0/` und `https://docs.expo.dev/llms.txt`. Nicht aus dem Gedächtnis antworten.
-
-## Aktiver Stability-Sprint
-
-Auf `sprint/stability` vor jeder Sprint-Aufgabe `docs/SPRINT.md` lesen und den dortigen Dispatch-, Budget-, Branch- und Übergabeprozess verbindlich anwenden. `docs/Architecture.md` und `docs/Testplan.md` ergänzen die bestehenden Regeln. Die Rolle (Codex/Claude) wird im Startauftrag gesetzt. Keine direkten main-Pushes während des Sprints. Ohne bestätigten Start-/Endtermin und verfügbares Budget keine autonome Implementierung.

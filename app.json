@@ -2,7 +2,7 @@
   "expo": {
     "name": "Instant Sticker",
     "slug": "wa-sticker",
-    "version": "2.1.0",
+    "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",

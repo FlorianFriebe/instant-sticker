@@ -1,4 +1,4 @@
-# WhatsApp-Sync & FAQ
+# WhatsApp: Fragen und Antworten
 
 ## Wie erscheinen neue Sticker garantiert in WhatsApp?
 
@@ -14,7 +14,7 @@ WhatsApp liest Drittanbieter-Sticker über eine offizielle Android-Schnittstelle
 ---
 
 ## Warum sind Bilder und GIFs in getrennten Packs?
-WhatsApp verbietet technisch das Mischen von statischen und animierten Stickern im selben Pack. **Instant Sticker** verwaltet deshalb automatisch getrennte Packs (z. B. `Schnell-Sticker` für Bilder und `Schnell-GIFs` für animierte Sticker).
+WhatsApp verbietet technisch das Mischen von statischen und animierten Stickern im selben Pack. **Instant Sticker** verwaltet deshalb automatisch getrennte Packs.
 
 ## Warum funktionieren Packs schon ab Sticker #1?
 WhatsApp verlangt mindestens **3** und maximal **30** Sticker pro Pack. Neue Packs starten deshalb intern mit 3 dezenten Platzhaltern, die automatisch durch deine ersten 3 eigenen Memes ersetzt werden. Ab 30 Stickern legt die App automatisch Pack `#2` an.
@@ -24,9 +24,9 @@ Meist von selbst: Die Packs sind Teil der automatischen Android-Sicherung (Googl
 zusammen). Richtest du ein neues Handy aus dieser Sicherung ein oder installierst die App neu, sind sie
 wieder da. Fehlen sie oder ist die Sicherung aus, geht es von Hand:
 
-**Einstellungen → Packs → Alle Packs sichern** speichert alle Packs mit Stickern, Emojis und Pack-Symbol in
-einer Datei. Speicher sie z. B. in Google Drive. Auf dem neuen Handy: **Einstellungen → Packs → Packs
-wiederherstellen** und die Datei wählen. Die Packs kommen als neue Packs dazu (vorhandene bleiben), danach
+**Einstellungen → Packs und Sicherung → Alle Packs sichern** speichert alle Packs mit Stickern, Emojis und Pack-Symbol in
+einer Datei. Speicher sie z. B. in Google Drive. Auf dem neuen Handy: **Einstellungen → Packs und Sicherung →
+Packs wiederherstellen** und die Datei wählen. Die Packs kommen als neue Packs dazu (vorhandene bleiben), danach
 fügst du sie in den Packs wieder zu WhatsApp hinzu. Eine einzelne geteilte Pack-Datei (`.stickerpack.zip`)
 lässt sich auf dieselbe Weise öffnen.
 
