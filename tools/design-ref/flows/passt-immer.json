@@ -1,0 +1,14 @@
+[
+  {"name": "schmal", "q": "?font=1.3", "vp": {"width": 360, "height": 740}, "steps": [
+    {"xy": [60, 260], "after": 3000}, {"shot": "f1"}, {"click": "Rundung", "after": 900}, {"shot": "f2"},
+    {"click": "Text", "after": 900}, {"shot": "f3"}, {"click": "Look", "after": 900}, {"shot": "f4"}, {"click": "Freistellen", "after": 900}, {"shot": "f5"},
+    {"click": "Fertig", "after": 2500}, {"shot": "f6"}, {"label": "In „Lieblinge“ speichern", "after": 3500}, {"shot": "f7"}]},
+  {"name": "video", "q": "?font=1.3", "vp": {"width": 360, "height": 740}, "steps": [
+    {"xy": [60, 380], "after": 3000}, {"click": "Trimmen", "after": 1200}, {"shot": "v1", "dump": 1}, {"click": "Ton", "after": 900}, {"shot": "v2"}]},
+  {"name": "packs", "q": "?font=1.3&states=1", "vp": {"width": 360, "height": 740}, "steps": [
+    {"shot": "p0"}, {"xy": [250, 698], "after": 1800}, {"shot": "p1"}, {"label": "Pack Lieblinge öffnen", "after": 1500}, {"shot": "p2"},
+    {"long": [180, 330], "after": 1200}, {"shot": "p3"}]},
+  {"name": "niedrig", "vp": {"width": 390, "height": 420}, "steps": [
+    {"xy": [75, 230], "after": 3000}, {"shot": "n1"}, {"click": "Text", "after": 1200}, {"shot": "n2"}, {"label": "Werkzeuge einklappen", "after": 1200}, {"shot": "n3"}]},
+  {"name": "breit", "vp": {"width": 600, "height": 420}, "steps": [{"xy": [75, 230], "after": 3000}, {"shot": "b1"}]}
+]

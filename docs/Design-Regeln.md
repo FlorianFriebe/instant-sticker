@@ -18,6 +18,8 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
 - **Schmale Fenster** (unter 360 dp): Beschriftungen gehen eine Stufe kleiner und Knöpfe zeigen nur das Wort (`ui/narrow.ts`).
 - Schrift Inter, Gewicht über `fontFamily: Fonts.semibold` usw., nie `fontWeight`.
 - Große Systemschrift: Texte wachsen höchstens bis `MAX_FONT_SCALE` (1,3) mit. Dafür `Text`/`TextInput` aus `src/components/ui/Text` nehmen.
+  Wörter auf Knöpfen und in Reihen gleich breiter Teile sind `LabelText`: Sie wachsen nur so weit, wie das Fenster breiter als 360 dp ist, damit kein Wort abgeschnitten wird.
+- **Wenig Höhe** (geteilter Bildschirm, unter 560 dp): Die Editor-Werkzeuge starten eingeklappt, damit das Bild zu sehen ist (`toolsStartFolded`). Die Tablet-Rahmen brauchen Platz: Seitenleiste ab 560 dp, breites Sheet ab 700 dp Höhe.
 - Neuer Wert nötig → semantisch benannten Token in `theme.ts` ergänzen.
 - Android-Teile (Widgets, Mitteilung, Schnelleinstellung) nutzen dieselben Farben aus
   `res/values/colors.xml` und `res/values-night/colors.xml`.

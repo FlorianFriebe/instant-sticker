@@ -24,6 +24,7 @@ So startet jede Entscheidung vom letzten Stand der App und nicht von alten Entw�
 | --- | --- |
 | `entry.ts`, `Root.tsx` | Einstieg für den Web-Build; `?showcase=1` zeigt alle Bausteine einzeln |
 | `mocks.ts` | Ersatz für die Native-Module (WaStickerModule, DriveSync, CrashLog, PackBackup) mit Beispieldaten |
+| `fontScale.ts` | `?font=1.3`: Schrift wächst wie bei großer Systemschrift, mit derselben Obergrenze wie in der App |
 | `Showcase.tsx` | Jeder UI-Baustein (Button, ScrubRuler, ColorPanel, Chips, Toast …) auf einer Seite |
 | `build.sh` | Web-Build ohne `package.json` dauerhaft zu ändern (setzt `main` nur während des Builds um) |
 | `shoot.js` | Läuft einen Flow (JSON) ab und speichert Screenshots |
@@ -37,7 +38,7 @@ So startet jede Entscheidung vom letzten Stand der App und nicht von alten Entw�
 `{"dump": 1}` (gibt alle Accessibility-Namen aus). `"after"` = Wartezeit danach (Standard 700 ms).
 Flow-Optionen: `"q"` (URL-Parameter für die Mocks), `"vp"` (Viewport, Standard 390×795 dp = Floris Handy).
 
-URL-Parameter der Mocks: `empty=1`, `nogallery=1`, `access=partial` (nur einzelne Fotos freigegeben), `inbox=1`, `states=1` (alle WhatsApp-Zustände eines Packs), `magnet=0`, `onboarding=1`, `drive=1`,
+URL-Parameter der Mocks: `empty=1`, `nogallery=1`, `access=partial` (nur einzelne Fotos freigegeben), `inbox=1`, `font=1.3` (große Systemschrift), `states=1` (alle WhatsApp-Zustände eines Packs), `magnet=0`, `onboarding=1`, `drive=1`,
 `update=1`, `photo=duo|coffee` (echtes Foto, Freistellen funktioniert samt Pinsel; dazu `segment=<ms>`,
 `refine=<ms>` für die Rechenzeit und `nosubject=1`), `slow=<ms>` (Speichern dauert so lange), `loop=1` (Durchlauf gefunden).
 

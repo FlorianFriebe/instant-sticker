@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import { ArrowsDownUp, Copy, ShareNetwork, SlidersHorizontal, SpeakerHigh, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
@@ -79,9 +79,9 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
       style={styles.action}
     >
       {a.icon}
-      <Text style={[styles.label, { color: a.danger ? colors.navDanger : Brand.white }]} numberOfLines={1}>
+      <LabelText style={[styles.label, { color: a.danger ? colors.navDanger : Brand.white }]}>
         {a.label}
-      </Text>
+      </LabelText>
     </PressableScale>
   ));
 

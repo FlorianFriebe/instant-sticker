@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { PlusSquare, Stack } from '../icons';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize } from '../theme';
-import { Text } from './ui/Text';
+import { LabelText } from './ui/Text';
 
 export type MainTab = 'create' | 'packs';
 
@@ -24,7 +24,7 @@ export function NavTabLabel({ tab, on }: { tab: MainTab; on: boolean }) {
   return (
     <>
       <Icon size={ICON_SIZE} color={color} weight="fill" />
-      <Text style={[styles.label, { color, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>{label}</Text>
+      <LabelText style={[styles.label, { color, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>{label}</LabelText>
     </>
   );
 }

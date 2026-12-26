@@ -11,9 +11,14 @@ import { toolSheetTarget } from '../ui/sheetMath';
  * State and gesture for the editor's tool sheet. Dragging the handle or the
  * tab row down collapses the sheet until only the tab names show; dragging up
  * or tapping a tab opens it again. The sheet resists past both ends.
+ * `low` (split screen): the open tools would cover the whole picture, so they fold in by themselves
+ * and come back once there is room again.
  */
-export function useToolSheet() {
-  const [collapsed, setCollapsed] = useState(false);
+export function useToolSheet(low = false) {
+  const [collapsed, setCollapsed] = useState(low);
+  /** Folded in by the low window, not by the person. */
+  const [autoFolded, setAutoFolded] = useState(low);
+  const [wasLow, setWasLow] = useState(low);
   const [sheetHeight, setSheetHeight] = useState(0);
   const [toolsHeight, setToolsHeight] = useState(0);
 
@@ -24,7 +29,7 @@ export function useToolSheet() {
   const start = useSharedValue(0);
   const startTravel = useSharedValue(0);
   const activationY = useSharedValue(0);
-  const targetCollapsed = useSharedValue(false);
+  const targetCollapsed = useSharedValue(low);
   const passedThreshold = useSharedValue(false);
 
   useEffect(() => {
@@ -45,8 +50,23 @@ export function useToolSheet() {
     offset.set(withSpring(target, { ...Motion.snap, velocity: towardTarget }));
   }, [offset, targetCollapsed, travel]);
 
+  if (wasLow !== low) {
+    setWasLow(low);
+    setAutoFolded(low && !collapsed);
+    if (low) setCollapsed(true);
+    else if (autoFolded) setCollapsed(false);
+  }
+  // The sheet follows when the window (not a finger) folded or opened it.
+  useEffect(() => {
+    scheduleOnUI((next: boolean) => {
+      'worklet';
+      if (targetCollapsed.get() !== next) animateTo(next, 0);
+    }, collapsed);
+  }, [collapsed, animateTo, targetCollapsed]);
+
   const commit = useCallback((nextCollapsed: boolean) => {
     setCollapsed(nextCollapsed);
+    setAutoFolded(false);
     haptic('snap');
   }, []);
 

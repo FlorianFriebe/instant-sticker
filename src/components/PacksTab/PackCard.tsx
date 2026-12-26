@@ -3,7 +3,7 @@ import { Image, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { usePackChanges } from '../../app/waSynced';
 import { packWhatsApp } from '../../app/waSyncedMath';
-import { Text } from '../ui/Text';
+import { LabelText, Text } from '../ui/Text';
 import { ArrowsClockwise, DotsThreeVertical } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
@@ -149,9 +149,9 @@ export const PackCard: React.FC<PackCardProps> = ({
     </PressableScale>
   );
   const sub = (lines: number) => (
-    <Text style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={lines}>
+    <LabelText style={[styles.sub, { color: colors.textSecondary }]} numberOfLines={lines}>
       {packSubline(pack.animated, whatsApp.label)}
-    </Text>
+    </LabelText>
   );
   const name = (
     <Text style={[styles.name, { color: colors.textPrimary }]} numberOfLines={1}>
@@ -201,7 +201,7 @@ export const PackCard: React.FC<PackCardProps> = ({
           />
           <View style={styles.titleCol}>
             {name}
-            {sub(2)}
+            {sub(3)}
             <FillBar count={pack.realStickerCount} />
           </View>
           {/* Fixed places: refresh always on top, ⋮ always below it. */}

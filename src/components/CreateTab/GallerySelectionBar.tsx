@@ -2,7 +2,7 @@
 import React from 'react';
 import { ActivityIndicator, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import { showDialog, showInfo } from '../ui/appDialog';
 import { ArrowRight, DotsThree, FilmStrip, X } from '../../icons';
 import { AnimatedCount, popIn, PressableScale, shrinkOut } from '../../motion';
@@ -75,9 +75,9 @@ export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state,
         ) : isAnimation ? (
           <FilmStrip size={ICON} color={colors.accentOn} weight="bold" />
         ) : null}
-        <Text numberOfLines={1} style={[styles.primaryText, { color: colors.accentOn }]}>
+        <LabelText style={[styles.primaryText, { color: colors.accentOn }]}>
           {busy ? BUSY_LABEL : model.primaryLabel}
-        </Text>
+        </LabelText>
         {!busy && !isAnimation ? <ArrowRight size={ICON} color={colors.accentOn} weight="bold" /> : null}
       </PressableScale>
       {model.more && !busy ? (

@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from './Text';
+import { LabelText } from './Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useLabelSize } from './narrow';
@@ -94,8 +94,7 @@ export function SegmentedTabs<T extends string>({
             >
               {typeof opt.icon === 'function' ? opt.icon(on) : opt.icon}
               {opt.label ? (
-                <Text
-                  numberOfLines={1}
+                <LabelText
                   style={[
                     styles.label,
                     {
@@ -106,7 +105,7 @@ export function SegmentedTabs<T extends string>({
                   ]}
                 >
                   {opt.label}
-                </Text>
+                </LabelText>
               ) : null}
             </PressableScale>
           );

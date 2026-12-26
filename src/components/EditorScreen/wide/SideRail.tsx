@@ -8,7 +8,7 @@ import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
-import { Text } from '../../ui/Text';
+import { LabelText } from '../../ui/Text';
 import type { EditorMode } from '../editorOptions';
 import { LayerDots, ModeDots, modeFace } from '../ModeBar';
 import type { LayerTab } from '../text/LayerTools';
@@ -64,15 +64,14 @@ function RailButton({
         {badge}
       </View>
       {showLabel ? (
-        <Text
-          numberOfLines={1}
+        <LabelText
           style={[
             styles.label,
             { color: active ? colors.textPrimary : colors.textSecondary, fontFamily: active ? Fonts.semibold : Fonts.medium },
           ]}
         >
           {label}
-        </Text>
+        </LabelText>
       ) : null}
     </PressableScale>
   );

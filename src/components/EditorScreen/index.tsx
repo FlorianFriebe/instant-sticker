@@ -176,7 +176,6 @@ export const EditorScreen = memo(function EditorScreen({
   const { draftId } = work;
   useEffect(() => onWork?.({ editorId, draftId, unsaved: busy }), [onWork, editorId, draftId, busy]);
 
-  const sheet = useToolSheet();
   const toolDirection = useTabDirection(MODE_ORDER, s.mode);
 
   const texts = s.memeTexts;
@@ -188,6 +187,7 @@ export const EditorScreen = memo(function EditorScreen({
   useBackLayer(hero.leaving, NOOP, BackLevels.editor);
   const insets = useSafeAreaInsets();
   const wide = useWideEditor({ typing: editingItem != null });
+  const sheet = useToolSheet(wide.low);
   const modes = editorModes(isAnimated, original.textOnly === true);
   const cropPage = wide.frame !== 'phone' ? (s.cropTool === 'turn' || s.cropTool === 'border' ? 1 : 0) : undefined;
   // A tap on the open "Text" tab moves on: Text → Stift → Sticker.

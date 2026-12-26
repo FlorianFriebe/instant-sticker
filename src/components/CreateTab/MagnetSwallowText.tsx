@@ -6,7 +6,7 @@ import { type LayoutChangeEvent, type StyleProp, StyleSheet, type TextStyle, Vie
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 
 import { Motion } from '../../theme';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import { letterPose, letterPull } from './magnetAttractMath';
 
 export interface SwallowLine {
@@ -95,7 +95,7 @@ function Glyph({ ch, index, style, pull, poleX, row, block }: GlyphProps) {
         box.set({ x, y, w: width, h: height });
       }}
     >
-      <Text style={style}>{ch}</Text>
+      <LabelText numberOfLines={undefined} style={style}>{ch}</LabelText>
     </Animated.View>
   );
 }

@@ -1512,4 +1512,12 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Hast du nur einzelne Fotos freigegeben, sagt die App, was deshalb fehlt.',
     ],
   },
+  {
+    id: 209,
+    date: '2026-12-26',
+    items: [
+      'Große Schrift am Handy: Wörter auf Knöpfen werden nicht mehr abgeschnitten.',
+      'Geteilter Bildschirm: Im Editor bleibt dein Bild zu sehen, Werkzeuge auf Tipp.',
+    ],
+  },
 ];
