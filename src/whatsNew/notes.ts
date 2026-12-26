@@ -1480,4 +1480,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Weiße Knöpfe oben, und Bilder laufen sauber unter dem orangen Kopf durch.',
     ],
   },
+  {
+    id: 205,
+    date: '2026-12-26',
+    items: [
+      'Freistellen: Beim Malen siehst du Strich, Ergebnis und Kontur sofort, ohne Lupe.',
+      'Orange bleibt, Rot kommt weg. Zum Zoomen einfach zwei Finger nehmen.',
+      'Stellst du die Größe ein, erscheint der Stift in echter Größe im Bild.',
+    ],
+  },
 ];

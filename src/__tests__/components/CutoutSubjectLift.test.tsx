@@ -306,6 +306,7 @@ describe('A1 Cutout Subject Lift', () => {
       active: true,
       putPenDown: jest.fn(),
       setShowOriginal,
+      setSizing: jest.fn(),
     } as unknown as CutoutState;
     const photoTools = await render(wrap(<CutoutTools cutout={photoCutout} recentColors={[]} onRememberColor={jest.fn()} />));
     setShowOriginal.mockClear();

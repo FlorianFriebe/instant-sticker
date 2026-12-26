@@ -12,12 +12,15 @@ import { argbOf } from '../EditorScreen/color/colorMath';
 import type { Box } from './cropMath';
 import { useLiveStroke, type LiveStroke } from './liveStroke';
 
+/** The stroke under the finger shows its colour until it is let go. */
+type StageStroke = BrushStroke & { live?: boolean };
+
 interface NativeStageProps extends ViewProps {
   picture: string;
   area: number[];
   stageColors: string[];
   glow: number[][];
-  strokes: BrushStroke[];
+  strokes: StageStroke[];
   dots: number[];
   still: boolean;
 }
@@ -44,13 +47,13 @@ interface CutoutStageProps {
 }
 
 const RING_LINE = 3;
-const RING_DASH = '8 6';
+const TINT = 0.42;
 
 export function CutoutStage({ uri, imgBox, scrim, glow, pending, live, dots }: CutoutStageProps) {
   const { colors } = useTheme();
   const still = useReducedMotion();
   const now = useLiveStroke(live);
-  const strokes = now ? [...pending, now] : pending;
+  const strokes: StageStroke[] = now ? [...pending, { ...now, live: true }] : pending;
   if (NativeStage) {
     return (
       <NativeStage
@@ -58,7 +61,7 @@ export function CutoutStage({ uri, imgBox, scrim, glow, pending, live, dots }: C
         style={StyleSheet.absoluteFill}
         picture={uri}
         area={[imgBox.left, imgBox.top, imgBox.width, imgBox.height]}
-        stageColors={[argbOf(colors.accent), argbOf(scrim)]}
+        stageColors={[argbOf(Colors.brushKeep), argbOf(scrim), argbOf(Colors.brushErase)]}
         glow={glow}
         strokes={strokes}
         dots={dots ? [dots.id, dots.x, dots.y] : [0, 0, 0]}
@@ -80,11 +83,11 @@ export function CutoutStage({ uri, imgBox, scrim, glow, pending, live, dots }: C
       ))}
       {strokes.map((s, i) =>
         s.mode === 'area' || s.mode === 'subject' ? (
-          <Polygon key={`s${i}`} points={toScreen(s.points)} fill={s.erase ? Colors.white : colors.accent} fillOpacity={0.3}
-            stroke={s.erase ? Colors.white : colors.accent} strokeWidth={RING_LINE} strokeDasharray={RING_DASH} strokeLinejoin="round" />
+          <Polygon key={`s${i}`} points={toScreen(s.points)} fill={s.erase ? Colors.brushErase : Colors.brushKeep} fillOpacity={TINT}
+            stroke={s.erase ? Colors.brushErase : Colors.brushKeep} strokeWidth={RING_LINE} strokeLinejoin="round" />
         ) : (
           <Polyline key={`s${i}`} points={toScreen(s.points.length === 2 ? [...s.points, s.points[0]! + 1e-4, s.points[1]!] : s.points)} fill="none"
-            stroke={s.erase ? Colors.brushErase : Colors.brushKeep} strokeWidth={s.radius * 2 * longSide} strokeLinecap="round" strokeLinejoin="round" />
+            stroke={s.erase ? Colors.brushErase : Colors.brushKeep} strokeOpacity={TINT} strokeWidth={s.radius * 2 * longSide} strokeLinecap="round" strokeLinejoin="round" />
         )
       )}
     </Svg>

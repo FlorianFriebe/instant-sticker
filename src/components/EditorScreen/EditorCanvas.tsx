@@ -45,6 +45,7 @@ interface EditorCanvasProps {
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
 export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, reservedBottom, autoLoop = false, onRunMs, soundLabel = null }: EditorCanvasProps) {
   const [loupeActive, setLoupeActive] = useState(false);
+  const [painting, setPainting] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
   const stillCut = s.cutout.active;
   // Videos and GIFs: one cut-out frame stands in for the clip (not while trimming).
@@ -60,7 +61,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
   const shownMedia: LoadedMedia = repairStill ? { ...media, kind: 'static', uri: repairStill } : frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
   const working = s.frameCutout.working;
   const cutoutError = s.mode === 'cutout' ? s.cutout.error ?? s.frameCutout.error : null;
-  const hint = s.mode === 'cutout' && s.cutout.available && !finishing ? s.cutout.hint : null;
+  const hint = s.mode === 'cutout' && s.cutout.available && !finishing && !painting ? s.cutout.hint : null;
   // The stage lies over the photo (or the frame of a clip) while "Freistellen" is open.
   const stageUri = s.mode !== 'cutout' ? null : s.cutout.available ? media.uri : s.frameCutout.stillUri;
   const penOn = s.mode === 'cutout' && s.cutout.available && s.cutout.pen !== null;
@@ -142,6 +143,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
                   erase: s.cutout.pen === 'erase',
                   ring: s.cutout.shape === 'ring' ? s.cutout.ringKind : null,
                   onStroke: s.cutout.addStroke,
+                  onPainting: setPainting,
+                  sizing: s.cutout.sizing,
                 }
               : null
           }

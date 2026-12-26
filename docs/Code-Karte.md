@@ -127,7 +127,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CropHandles.tsx` – Visual corner + edge handles (touch handling lives in useCropGestures).
 - `CropLoupe.tsx` – Shows the picture and its actual crop line at three times the current canvas scale.
 - `CropMasks.tsx` – Dims everything of the picture that will not be in the sticker: around the crop area and the corners cut off by the rounding, so the rounding in use is easy …
-- `CutoutLoupe.tsx` – The lens while painting in "Freistellen": the spot under the finger, enlarged, with the pen's size.
 - `CutoutStage.tsx` – Drawings over the photo in "Freistellen": glowing outlines of the found subjects, strokes that cut live under the finger, and "Punkte".
 - `CutoutSubjectLayer.tsx` – The editor picture and, on top of the dimmed photo, the cut-out subject with its outline.
 - `DraggableText.tsx` – Touch area, frame and handles of one layer (drawn by TextContent); a line is grabbed along its stroke.
@@ -135,6 +134,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `LineDrawing.tsx` – Fills its (turned, mirrored) box; the drawing is a bit bigger than the box so the round ends never get cut when the box was squeezed.
 - `MemeTextLayer.tsx` – All meme texts over the crop.
 - `PaintLayer.tsx` – "Text → Stift" on the canvas: turns touches into new strokes (the lines themselves are layers, #307).
+- `PenSizeHint.tsx` – "Größe" of the "Freistellen" pen: while the ruler moves, the pen shows in the middle of the canvas as big as it paints.
 - `PipetteLayer.tsx` – Covers the canvas while the pipette is on.
 - `SubjectOutline.tsx` – Preview of the sticker outline: the cut-out tinted in the outline colour and stamped around a circle, like WebpStickerEngine does on the 512 canvas.
 - `SwapImage.tsx` – A picture that changes without a flash: the old one stays until the new one is loaded, then they cross over.
@@ -787,11 +787,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `CutoutDots.kt` – Pure.
 - `CutoutOutlineView.kt` – The outline around a cut-out in the editor, computed exactly like in the finished sticker ([OutlineField]).
-- `CutoutStageView.kt` – Native drawing over the photo in "Freistellen": the glow around found subjects, pen strokes that cut live under the finger, and the "Punkte" animation when t…
+- `CutoutStageView.kt` – Native drawing over the photo in "Freistellen": the glow around found subjects, pen strokes that cut live under the finger with a light colour on top, and th…
 - `DotWave.kt` – The wave of docs/design/soll/ablauf-laden.jpg: pulsing dots, an orange level that sways, one ring at each end.
 - `DotWaveView.kt` – Draws the dot matrix behind the sticker while it is being made, frame by frame without React.
 - `NavDrop.kt` – The bottom nav's marker as one smooth drop between the two tabs.
 - `NavDropView.kt` – Draws the bottom nav's drop with the dark labels inside it.
+- `StageStroke.kt` – Points are normalized to the picture.
 
 ### `android/app/src/main/java/com/frieb/wasticker/packs/`
 

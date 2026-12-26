@@ -57,6 +57,8 @@ export function useCutout({ media, crop, onSubjectCrop, restored, open }: UseCut
   const [shape, setShape] = useState<PenShape>('brush');
   const [ringKind, setRingKind] = useState<RingKind>('subject');
   const [brushSize, setBrushSize] = useState(BRUSH_RULER.reset);
+  /** The size ruler moves: the canvas shows the pen. */
+  const [sizing, setSizing] = useState(false);
   const [showOriginal, setShowOriginal] = useState(false);
   /** Crop set by the last cut: while the user has not changed it, it follows the kept subjects. */
   const [autoCrop, setAutoCrop] = useState<NormalizedCrop | null>(null);
@@ -265,6 +267,8 @@ export function useCutout({ media, crop, onSubjectCrop, restored, open }: UseCut
     setRingKind,
     brushSize,
     setBrushSize,
+    sizing,
+    setSizing,
     pendingStrokes: pending.flatMap((i) => log[i] ?? []),
     addStroke,
     markShown,

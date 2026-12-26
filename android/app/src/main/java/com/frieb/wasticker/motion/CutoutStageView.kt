@@ -1,6 +1,6 @@
 /**
  * Native drawing over the photo in "Freistellen": the glow around found subjects, pen strokes that
- * cut live under the finger, and the "Punkte" animation when the background goes.
+ * cut live under the finger with a light colour on top, and the "Punkte" animation when the background goes.
  */
 package com.frieb.wasticker.motion
 
@@ -13,6 +13,8 @@ import android.graphics.DashPathEffect
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.graphics.Shader
 import android.net.Uri
@@ -27,9 +29,6 @@ import kotlin.math.PI
 import kotlin.math.max
 import kotlin.math.sin
 
-/** One stroke, points normalized to the picture; [ring] = "Umkreisen" (the inside counts). */
-class StageStroke(val erase: Boolean, val radius: Float, val points: FloatArray, val ring: Boolean)
-
 class CutoutStageView(context: Context) : View(context) {
   private val density = resources.displayMetrics.density
   private val area = RectF()
@@ -42,7 +41,13 @@ class CutoutStageView(context: Context) : View(context) {
   private var glowOn = false
   private var glowLevel = 0f
   private var strokes: List<StageStroke> = emptyList()
+
+  /** Stroke that shows its colour; it stays for the fade after the finger lifts. */
+  private var tint: StageStroke? = null
+  private var tintHeld = false
+  private var tintLevel = 0f
   private var accent = Color.WHITE
+  private var removal = Color.WHITE
   private var scrim = Color.TRANSPARENT
 
   private var run = 0
@@ -72,8 +77,10 @@ class CutoutStageView(context: Context) : View(context) {
     invalidate()
   }
 
-  fun setColors(accentColor: Int, scrimColor: Int) {
+  /** [accentColor] marks what stays, [removalColor] what goes. */
+  fun setColors(accentColor: Int, scrimColor: Int, removalColor: Int) {
     accent = accentColor
+    removal = removalColor
     scrim = scrimColor
     invalidate()
   }
@@ -121,6 +128,12 @@ class CutoutStageView(context: Context) : View(context) {
 
   fun setStrokes(next: List<StageStroke>) {
     strokes = next
+    val held = next.lastOrNull { it.live }
+    tintHeld = held != null
+    if (held != null) {
+      tint = held
+      tintLevel = 1f
+    }
     invalidate()
   }
 
@@ -156,7 +169,6 @@ class CutoutStageView(context: Context) : View(context) {
       if (i == 0) moveTo(x, y) else lineTo(x, y)
       i += 2
     }
-    if (points.size == 2) rLineTo(0.1f, 0f)
   }
 
   override fun onDraw(canvas: Canvas) {
@@ -166,13 +178,17 @@ class CutoutStageView(context: Context) : View(context) {
     val passed = if (drawnAt == 0L) 0L else (now - drawnAt).coerceAtMost(MAX_FRAME_MS)
     drawnAt = now
     val fading = stepGlow(passed)
+    val paling = stepTint(passed)
     val saved = canvas.save()
     canvas.clipRect(area)
-    strokes.forEach { drawStroke(canvas, it) }
+    strokes.forEach { if (!it.guess) drawStroke(canvas, it) }
+    // What "Nur Motiv" changes shows only in the next picture: its ring stays coloured until then.
+    strokes.forEach { if (it.guess && !it.live) drawTint(canvas, it, 1f) }
+    tint?.let { drawTint(canvas, it, tintLevel) }
     val dotting = drawDots(canvas, now)
     if (glowLevel > 0f) drawGlow(canvas, now)
     canvas.restoreToCount(saved)
-    if (fading || dotting || (glowOn && !still)) postInvalidateOnAnimation() else drawnAt = 0L
+    if (fading || paling || dotting || (glowOn && !still)) postInvalidateOnAnimation() else drawnAt = 0L
   }
 
   /** Moves the glow towards on or off; true while it still changes. */
@@ -184,39 +200,53 @@ class CutoutStageView(context: Context) : View(context) {
     return glowLevel != target
   }
 
-  private fun drawStroke(canvas: Canvas, stroke: StageStroke) {
-    val line = path(stroke.points)
-    if (stroke.ring) {
-      line.close()
-      val color = if (stroke.erase) Color.WHITE else accent
-      linePaint.pathEffect = null
-      linePaint.style = Paint.Style.FILL
-      linePaint.color = withAlpha(color, RING_FILL)
-      canvas.drawPath(line, linePaint)
-      linePaint.style = Paint.Style.STROKE
-      linePaint.strokeWidth = RING_LINE * density
-      linePaint.pathEffect = DashPathEffect(floatArrayOf(RING_DASH * density, RING_GAP * density), 0f)
-      linePaint.color = color
-      canvas.drawPath(line, linePaint)
-      linePaint.pathEffect = null
-      return
-    }
-    val photo = shader
+  /** Lets the colour of a finished stroke go; true while it still changes. */
+  private fun stepTint(passedMs: Long): Boolean {
+    if (tint == null || tintHeld) return false
+    tintLevel = if (still) 0f else tintLevel - max(passedMs, 1L) / TINT_FADE_MS
+    if (tintLevel > 0f) return true
+    tint = null
+    return false
+  }
+
+  /** A light colour with a clear edge over the painted area, so it also shows where nothing changes. */
+  private fun drawTint(canvas: Canvas, stroke: StageStroke, level: Float) {
+    val edge = TINT_EDGE * density
+    val layer = canvas.saveLayerAlpha(area, (level.coerceIn(0f, 1f) * 255f).toInt())
     val paint = linePaint
-    paint.style = Paint.Style.STROKE
-    paint.strokeWidth = max(1f, stroke.radius * 2f * max(area.width(), area.height()))
+    paint.color = if (stroke.erase) removal else accent
+    if (stroke.ring) {
+      paint.color = withAlpha(paint.color, TINT_FILL)
+      stroke.fill(canvas, area, paint)
+      paint.color = if (stroke.erase) removal else accent
+      paint.style = Paint.Style.STROKE
+      paint.strokeWidth = edge
+      canvas.drawPath(stroke.path(area), paint)
+    } else {
+      stroke.fill(canvas, area, paint)
+      paint.strokeWidth = max(1f, stroke.width(area) - 2f * edge)
+      paint.xfermode = CLEAR
+      canvas.drawPath(stroke.path(area), paint)
+      paint.xfermode = null
+      paint.color = withAlpha(paint.color, TINT_FILL)
+      canvas.drawPath(stroke.path(area), paint)
+    }
+    canvas.restoreToCount(layer)
+  }
+
+  private fun drawStroke(canvas: Canvas, stroke: StageStroke) {
+    val paint = linePaint
+    val photo = shader
     if (photo != null) {
       // The photo itself comes back; when erasing, dimmed like the rest of the background.
       paint.color = Color.BLACK
       paint.shader = photo
-      canvas.drawPath(line, paint)
+      stroke.fill(canvas, area, paint)
       paint.shader = null
-      if (!stroke.erase) return
-      paint.color = scrim
-    } else {
-      paint.color = if (stroke.erase) scrim else withAlpha(accent, NO_PHOTO)
     }
-    canvas.drawPath(line, paint)
+    if (!stroke.erase) return
+    paint.color = scrim
+    stroke.fill(canvas, area, paint)
   }
 
   /** The untouched photo as shrinking dots over the finished cut-out; true while it runs. */
@@ -292,10 +322,11 @@ class CutoutStageView(context: Context) : View(context) {
 
     /** The loop is a whole number of breaths (2.5 s) and rounds (0.6 a second). */
     const val GLOW_LOOP_MS = 5_000L
-    const val RING_FILL = 0.3f
-    const val RING_LINE = 3f
-    const val RING_DASH = 8f
-    const val RING_GAP = 6f
-    const val NO_PHOTO = 0.5f
+
+    /** Same time as `quickGlide()`. */
+    const val TINT_FADE_MS = 260f
+    const val TINT_FILL = 0.42f
+    const val TINT_EDGE = 2f
+    val CLEAR = PorterDuffXfermode(PorterDuff.Mode.CLEAR)
   }
 }

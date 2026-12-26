@@ -1,5 +1,5 @@
 /** A picture that changes without a flash: the old one stays until the new one is loaded, then they cross over. */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Image, StyleSheet, type ImageStyle, type StyleProp } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Motion } from '../../theme';
@@ -10,9 +10,11 @@ interface SwapImageProps {
   testID?: string;
   /** The picture `uri` is on the screen now. */
   onShown?: (uri: string) => void;
+  /** The crossfade is over: nothing of the old picture is left. */
+  onSettled?: (uri: string) => void;
 }
 
-export function SwapImage({ uri, style, testID, onShown }: SwapImageProps) {
+export function SwapImage({ uri, style, testID, onShown, onSettled }: SwapImageProps) {
   /** Fully visible picture; differs from `uri` while the next one loads or fades in. */
   const [base, setBase] = useState(uri);
   const [loaded, setLoaded] = useState<string | null>(null);
@@ -28,6 +30,12 @@ export function SwapImage({ uri, style, testID, onShown }: SwapImageProps) {
     const timer = setTimeout(() => setBase(uri), reduceMotion ? 0 : Motion.swapMs);
     return () => clearTimeout(timer);
   }, [swapping, ready, uri, reduceMotion, fade]);
+
+  const settled = useRef(onSettled);
+  useEffect(() => { settled.current = onSettled; }, [onSettled]);
+  useEffect(() => {
+    if (ready && !swapping) settled.current?.(uri);
+  }, [ready, swapping, uri]);
 
   // Both pictures are fully there in the middle, so what stays in the cut-out never gets see-through.
   const next = useAnimatedStyle(() => ({ opacity: Math.min(1, fade.get() * 2) }));
