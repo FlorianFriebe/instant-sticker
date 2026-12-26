@@ -46,6 +46,8 @@ export interface ThemeColors {
   /** Middle step of a traffic light ("geht so"), between success and danger. */
   warning: string;
   danger: string;
+  /** Fill of the red button; dark enough for `accentOn` text in both themes. */
+  dangerFill: string;
   /** Inverted surfaces (snackbar, tooltips). */
   inverse: string;
   inverseText: string;
@@ -119,6 +121,7 @@ export const LightColors: ThemeColors = {
   successSurface: '#E3F6E8',
   warning: '#9A6700',
   danger: '#C5221F',
+  dangerFill: '#C5221F',
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   inverseAction: 'rgba(255, 255, 255, 0.16)',
@@ -171,6 +174,7 @@ export const DarkColors: ThemeColors = {
   successSurface: 'rgba(74, 222, 128, 0.14)',
   warning: '#F5B83D',
   danger: '#F87171',
+  dangerFill: '#C5221F',
   inverse: '#F2F2F2',
   inverseText: '#141414',
   inverseAction: 'rgba(0, 0, 0, 0.1)',

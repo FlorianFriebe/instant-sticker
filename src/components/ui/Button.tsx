@@ -39,7 +39,7 @@ export function Button({
     variant === 'primary'
       ? colors.accent
       : variant === 'danger'
-        ? colors.danger
+        ? colors.dangerFill
         : variant === 'secondary'
           ? colors.segment
           : 'transparent';
