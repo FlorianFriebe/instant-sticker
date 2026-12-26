@@ -1,5 +1,5 @@
 import { describe, expect, it, jest } from '@jest/globals';
-import { act, fireEvent, render, screen, userEvent } from '@testing-library/react-native';
+import { act, fireEvent, render, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { Dimensions, StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { PacksTab } from '../../components/PacksTab';
@@ -136,9 +136,13 @@ describe('Packs tab', () => {
     await fireEvent.press(screen.getByLabelText('Pack-Anzeige'));
     const toggle = screen.queryByLabelText('Als Raster zeigen') ?? screen.getByLabelText('Als Liste zeigen');
     const before = toggle.props.accessibilityLabel;
+    const after = before === 'Als Liste zeigen' ? 'Als Raster zeigen' : 'Als Liste zeigen';
     await fireEvent.press(toggle);
-    expect(screen.queryByLabelText(before)).toBeNull();
+    // The sheet keeps its last content while it sinks away, so wait until it is gone.
+    await waitFor(() => expect(screen.queryByLabelText(before)).toBeNull());
     expect(full().width).toBe('100%');
+    await fireEvent.press(screen.getByLabelText('Pack-Anzeige'));
+    expect(screen.getByLabelText(after)).toBeTruthy();
   });
 
   it('filters animated and still packs with the chips', async () => {
