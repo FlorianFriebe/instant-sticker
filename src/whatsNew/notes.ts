@@ -1505,7 +1505,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
   },
   {
     id: 208,
-    date: '2026-12-27',
+    date: '2026-12-26',
     items: [
       'Pack-Liste: Du siehst sofort, wie viele neue Sticker in WhatsApp noch fehlen.',
       'Leere Packs gehen erst zu WhatsApp, wenn ein Sticker drin ist.',
