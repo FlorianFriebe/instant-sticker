@@ -2,6 +2,7 @@ package com.frieb.wasticker.packs.sync
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Color
 import com.frieb.wasticker.bridge.StickerProjectStore
 import com.frieb.wasticker.packs.PackTrash
 import com.frieb.wasticker.packs.StickerPackStore
@@ -69,16 +70,17 @@ class PackSyncTest {
     context.filesDir.listFiles()?.forEach { it.deleteRecursively() }
   }
 
-  private fun picture(color: Int): ByteArray {
-    val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).apply { eraseColor(color) }
+  /** One opaque colour per number, so no two stickers are the same file. */
+  private fun picture(number: Int): ByteArray {
+    val bitmap = Bitmap.createBitmap(8, 8, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(number * 40, 0, 0)) }
     return ByteArrayOutputStream()
       .also { bitmap.compress(Bitmap.CompressFormat.WEBP_LOSSLESS, 100, it) }
       .toByteArray()
   }
 
-  private fun addSticker(color: Int, animated: Boolean = false): StickerPackStore.AddedStickerOutcome {
+  private fun addSticker(number: Int, animated: Boolean = false): StickerPackStore.AddedStickerOutcome {
     val preview = Bitmap.createBitmap(512, 512, Bitmap.Config.ARGB_8888)
-    return StickerPackStore.addEncodedSticker(context, picture(color), preview, animated, emptyList())
+    return StickerPackStore.addEncodedSticker(context, picture(number), preview, animated, emptyList())
   }
 
   private fun sync() = PackSync.run(context, drive, "a@example.org")
