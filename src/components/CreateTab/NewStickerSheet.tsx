@@ -4,7 +4,7 @@ import { Text } from '../ui/Text';
 import { Camera, Clipboard, FolderOpen, FolderSimplePlus, Images, TextT } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { BottomSheet, SheetModal } from '../ui';
+import { BottomSheet, SectionLabel, SheetModal } from '../ui';
 import { PressableScale } from '../../motion';
 
 export interface NewStickerSource {
@@ -73,18 +73,15 @@ export const NewStickerSheet: React.FC<NewStickerSheetProps> = ({
     icon: (c) => <FolderSimplePlus size={ICON} color={c} weight="bold" />,
     onPress: onNewPack,
   };
-  const caption = (text: string) => (
-    <Text style={[styles.caption, { color: colors.textSecondary }]}>{text}</Text>
-  );
   const stickerPart = (
-    <View>
-      {caption('NEUER STICKER')}
+    <View style={styles.part}>
+      <SectionLabel>Neuer Sticker</SectionLabel>
       {sources.map((s) => row(s, false))}
     </View>
   );
   const packPart = (
-    <View>
-      {caption('NEUES PACK')}
+    <View style={styles.part}>
+      <SectionLabel>Neues Pack</SectionLabel>
       {row(pack, packFirst)}
     </View>
   );
@@ -166,13 +163,7 @@ export function newStickerSources({
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title, marginBottom: Space.sm },
   parts: { gap: Space.md },
-  caption: {
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.tiny,
-    letterSpacing: 0.6,
-    marginBottom: Space.xs,
-    paddingHorizontal: Space.xs,
-  },
+  part: { gap: Space.xs },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

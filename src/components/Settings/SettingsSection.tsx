@@ -1,24 +1,22 @@
 /** Building blocks of the settings screen: a labelled card section, the divider between rows and the animated on/off switch. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue } from 'react-native-reanimated';
 import { PressableScale, quickGlide, toggleHaptic } from '../../motion';
 import { useTheme } from '../../ThemeContext';
-import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { Card } from '../ui';
+import { Radii, Space } from '../../theme';
+import { Card, SectionLabel } from '../ui';
 
 interface SettingsSectionProps {
-  /** Upper-case label above the card, e.g. "STICKER-FANG". */
+  /** Label above the card, e.g. "Speicher". */
   label: string;
   children: React.ReactNode;
 }
 
 export const SettingsSection: React.FC<SettingsSectionProps> = ({ label, children }) => {
-  const { colors } = useTheme();
   return (
     <View style={styles.section}>
-      <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>
+      <SectionLabel>{label}</SectionLabel>
       <Card style={styles.card}>{children}</Card>
     </View>
   );
@@ -83,12 +81,6 @@ export const SettingsSwitch: React.FC<SettingsSwitchProps> = ({ value, onChange,
 const styles = StyleSheet.create({
   section: {
     gap: Space.xs + 2,
-  },
-  label: {
-    paddingHorizontal: Space.xs,
-    fontFamily: Fonts.semibold,
-    fontSize: FontSize.sm,
-    letterSpacing: 0.5,
   },
   card: {
     paddingVertical: Space.xs,

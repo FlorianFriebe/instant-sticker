@@ -9,8 +9,8 @@ import { WaStickerBridge } from '../../native/waSticker';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import type { InstalledApp } from '../../types';
-import { BottomSheet, SheetModal } from '../ui';
-import { Text, TextInput } from '../ui/Text';
+import { BottomSheet, SheetModal, TextField } from '../ui';
+import { Text } from '../ui/Text';
 import { SEARCH_HITS, searchApps } from './appPickerMath';
 import { PressableScale } from '../../motion';
 
@@ -40,17 +40,13 @@ function SearchBody({ apps, isChosen, onToggle, onClose }: Omit<AppSearchSheetPr
   return (
     <BottomSheet onDismiss={onClose}>
       <Text style={[styles.title, { color: colors.textPrimary }]}>App suchen</Text>
-      <View style={[styles.field, { backgroundColor: colors.card, borderColor: colors.accent }]}>
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          autoFocus
-          placeholder="Name der App, z. B. Insta"
-          placeholderTextColor={colors.textSecondary}
-          returnKeyType="search"
-          style={[styles.input, { color: colors.textPrimary }]}
-        />
-      </View>
+      <TextField
+        value={query}
+        onChangeText={setQuery}
+        autoFocus
+        placeholder="Name der App, z. B. Insta"
+        returnKeyType="search"
+      />
       <View style={styles.rows}>
         {hits.map((app) => {
           const on = isChosen(app.label);
@@ -62,7 +58,7 @@ function SearchBody({ apps, isChosen, onToggle, onClose }: Omit<AppSearchSheetPr
               accessibilityState={{ checked: on }}
               style={[
                 styles.row,
-                { backgroundColor: on ? colors.accentSurface : 'transparent' },
+                { backgroundColor: on ? colors.controlOn : 'transparent' },
               ]}
             >
               {app.iconUri ? (
@@ -70,10 +66,10 @@ function SearchBody({ apps, isChosen, onToggle, onClose }: Omit<AppSearchSheetPr
               ) : (
                 <View style={[styles.icon, { backgroundColor: colors.segment }]} />
               )}
-              <Text style={[styles.label, { color: on ? colors.accent : colors.textPrimary }]} numberOfLines={1}>
+              <Text style={[styles.label, { color: on ? colors.controlOnText : colors.textPrimary }]} numberOfLines={1}>
                 {app.label}
               </Text>
-              {on ? <Check size={18} color={colors.accent} weight="bold" /> : null}
+              {on ? <Check size={18} color={colors.controlOnText} weight="bold" /> : null}
             </PressableScale>
           );
         })}
@@ -111,8 +107,6 @@ export function useInstalledApps(on: boolean): InstalledApp[] {
 
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
-  field: { borderWidth: 2, borderRadius: Radii.lg, paddingHorizontal: Space.md },
-  input: { fontFamily: Fonts.medium, fontSize: FontSize.lg, paddingVertical: Space.sm },
   rows: { gap: Space.xxs },
   row: {
     flexDirection: 'row',

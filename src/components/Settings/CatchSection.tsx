@@ -28,7 +28,7 @@ export const CatchSection: React.FC<CatchSectionProps> = ({
   const iconColor = colors.textPrimary;
   const fang = useFangRules(visible);
   return (
-    <SettingsSection label="EINSTELLUNGEN">
+    <SettingsSection label="Einstellungen">
       <SettingsRow
         icon={<Lightning size={18} color={iconColor} weight="bold" />}
         title="Sofort im Editor öffnen"

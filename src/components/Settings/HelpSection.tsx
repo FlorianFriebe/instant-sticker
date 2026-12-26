@@ -29,7 +29,7 @@ export const HelpSection: React.FC<HelpSectionProps> = ({ visible, onReplayOnboa
       : `${crashLog.status.count === 1 ? '1 Bericht' : `${crashLog.status.count} Berichte`} auf deinem Handy. Wird nur gesendet, wenn du ihn teilst.`;
 
   return (
-    <SettingsSection label="HILFE">
+    <SettingsSection label="Hilfe">
       <SettingsRow
         icon={<BookOpen size={18} color={iconColor} weight="bold" />}
         title="Anleitung"

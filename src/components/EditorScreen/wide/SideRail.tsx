@@ -4,7 +4,7 @@
  */
 import type React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { ArrowArcLeft, ArrowArcRight, House, Star } from '../../../icons';
+import { ArrowArcLeft, ArrowArcRight, CaretLeft, Star } from '../../../icons';
 import { PressableScale } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Fonts, FontSize, Radii, Space, WideControl, WideEditor } from '../../../theme';
@@ -82,7 +82,7 @@ export function SideRail(p: SideRailProps) {
   const { colors } = useTheme();
   return (
     <View style={[styles.rail, { backgroundColor: colors.sheet }]}>
-      <RailButton label="Startseite" icon={(c) => <House size={ICON} color={c} weight="bold" />} onPress={p.onHome} />
+      <RailButton label="Bearbeitung verlassen" icon={(c) => <CaretLeft size={ICON} color={c} weight="bold" />} onPress={p.onHome} />
       <RailButton label="Mein Stil" icon={(c) => <Star size={ICON} color={c} weight="bold" />} onPress={p.onStyle} />
       <View style={[styles.line, { backgroundColor: colors.line }]} />
       <View style={styles.modes} accessibilityRole="tablist">

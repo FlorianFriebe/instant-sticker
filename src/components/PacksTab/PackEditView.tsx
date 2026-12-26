@@ -1,12 +1,12 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../ui/Text';
+import { Text } from '../ui/Text';
 import { Lock, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
-import { Card } from '../ui';
+import { Card, SectionLabel, TextField } from '../ui';
 import { StatusPill } from './StatusPill';
 import { sharedStyles } from './sharedStyles';
 import { PressableScale } from '../../motion';
@@ -60,19 +60,8 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.field}>
-          <Text style={[sharedStyles.sectionLabel, { color: colors.textSecondary }]}>NAME</Text>
-          <View style={[styles.inputBox, { backgroundColor: colors.card, borderColor: colors.accent }]}>
-            <TextInput
-              value={name}
-              onChangeText={onChangeName}
-              maxLength={NAME_MAX}
-              autoFocus
-              style={[styles.input, { color: colors.textPrimary }]}
-            />
-            <Text style={[styles.counter, { color: colors.textSecondary }]}>
-              {name.length} / {NAME_MAX}
-            </Text>
-          </View>
+          <SectionLabel>Name</SectionLabel>
+          <TextField value={name} onChangeText={onChangeName} maxLength={NAME_MAX} autoFocus counter />
         </View>
 
         <Card style={styles.infoCard}>
@@ -129,25 +118,6 @@ const styles = StyleSheet.create({
   },
   field: {
     gap: Space.xs + 2,
-  },
-  inputBox: {
-    height: 52,
-    borderRadius: Radii.lg,
-    borderWidth: 2,
-    paddingHorizontal: Space.lg,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Space.sm,
-  },
-  input: {
-    flex: 1,
-    fontFamily: Fonts.medium,
-    fontSize: FontSize.xl,
-    padding: 0,
-  },
-  counter: {
-    fontFamily: Fonts.regular,
-    fontSize: FontSize.sm,
   },
   infoCard: {
     gap: Space.sm + 2,

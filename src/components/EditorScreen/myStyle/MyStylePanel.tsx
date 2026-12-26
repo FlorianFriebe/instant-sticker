@@ -54,7 +54,7 @@ export function MyStylePanel({ state, recentColors, onRememberColor }: MyStylePa
       {/* Decided exception (M1, 2026-12-10): the style rows may scroll inside the card. */}
       {/* eslint-disable-next-line sheets/sheet-no-scroll */}
       <ScrollView style={styles.fill} contentContainerStyle={styles.rows}>
-        <MyStyleRows style={style} recentColors={recentColors} onRememberColor={onRememberColor} />
+        <MyStyleRows cards={false} style={style} recentColors={recentColors} onRememberColor={onRememberColor} />
       </ScrollView>
       <View style={styles.footer}>
         <Button

@@ -1,11 +1,11 @@
 /** Gallery options for media type, date range, filename and display order. */
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text, TextInput } from '../ui/Text';
+import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
-import { FilterControl, Fonts, FontSize, Radii, Space } from '../../theme';
+import { FilterControl, Fonts, FontSize, Space } from '../../theme';
 import type { GalleryFilter } from '../../types';
-import { BottomSheet, Button, Chip, SheetModal } from '../ui';
+import { BottomSheet, Button, Chip, SheetModal, TextField } from '../ui';
 import { type DateChoice, recentMonths, SHEET_RANGES, sameChoice } from './galleryDates';
 import { FILTERS } from './galleryLayout';
 
@@ -47,11 +47,10 @@ function SheetBody({ filter, date, sortAsc, fileNameQuery, onApply, onClose }: O
         {panel === 'search' ? 'Medien suchen' : panel === 'date' ? 'Zeitraum' : 'Galerie anzeigen'}
       </Text>
       {panel === 'search' ? (
-        <TextInput value={draftQuery} onChangeText={setDraftQuery} maxLength={128}
+        <TextField value={draftQuery} onChangeText={setDraftQuery} maxLength={128}
           accessibilityLabel="Dateiname" placeholder="Teil des Dateinamens"
-          placeholderTextColor={colors.textSecondary} returnKeyType="search"
-          onSubmitEditing={apply} autoFocus
-          style={[styles.input, { backgroundColor: colors.card, color: colors.textPrimary }]} />
+          returnKeyType="search"
+          onSubmitEditing={apply} autoFocus />
       ) : panel === 'date' ? (
         <>
           <View style={styles.wrap}>
@@ -111,8 +110,6 @@ function SheetBody({ filter, date, sortAsc, fileNameQuery, onApply, onClose }: O
 const styles = StyleSheet.create({
   title: { fontFamily: Fonts.bold, fontSize: FontSize.title },
   label: { fontFamily: Fonts.semibold, fontSize: FontSize.sm },
-  input: { borderRadius: Radii.control, fontFamily: Fonts.medium, fontSize: FontSize.lg,
-    paddingHorizontal: Space.md, paddingVertical: Space.sm },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: FilterControl.gap },
   buttons: { flexDirection: 'row', gap: Space.sm },
   flex: { flex: 1 },

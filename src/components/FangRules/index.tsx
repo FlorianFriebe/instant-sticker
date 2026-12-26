@@ -69,10 +69,10 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible, state }) 
                   onPress={() => toggleOne(app)}
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: on }}
-                  style={[styles.chip, { backgroundColor: on ? colors.accent : colors.segment }]}
+                  style={[styles.chip, { backgroundColor: on ? colors.controlOn : colors.segment }]}
                 >
                   {icon ? <Image source={{ uri: icon }} style={styles.chipIcon} /> : null}
-                  <Text style={[styles.chipText, { color: on ? colors.accentOn : colors.textPrimary }]}>{app}</Text>
+                  <Text style={[styles.chipText, { color: on ? colors.controlOnText : colors.textPrimary }]}>{app}</Text>
                 </PressableScale>
               );
             })}

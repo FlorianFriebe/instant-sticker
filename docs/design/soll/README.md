@@ -68,3 +68,8 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Weiter › Zum Pack | `ablauf-zum-pack.jpg` | A, Sticker fliegt ins Raster, 25.12. | #427 |
 | Packs › Hinweis nach dem Löschen | `hinweis-geloescht.jpg` | B, untere Leiste, 25.12. | #425 |
 | Packs › Mülleimer als Kachel / Zeile | `packs-muelleimer-kachel.jpg`, `packs-muelleimer-zeile.jpg` | A, 25.12. | #424 |
+| Packs › Sortieren (Auswahl dunkel) | `packs-sortieren.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
+| Packs › Pack löschen (rot) | `pack-loeschen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
+| Teilen (Auswahl dunkel, normale Überschriften) | `teilen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
+| Einstellungen › Mein Stil (Karten) | `einstellungen-mein-stil.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |
+| Packs › Umbenennen (gemeinsames Textfeld) | `pack-umbenennen.jpg` | Paket 2 „Ein Aussehen“, 26.12. | – |

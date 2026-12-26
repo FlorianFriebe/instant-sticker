@@ -44,7 +44,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({ visible, onShowWhats
   const checking = updateCheck === 'checking';
 
   return (
-    <SettingsSection label="ÜBER DIE APP">
+    <SettingsSection label="Über die App">
       <SettingsRow
         icon={<Info size={18} color={iconColor} weight="bold" />}
         title="Version"

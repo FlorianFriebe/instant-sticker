@@ -19,9 +19,9 @@ export type StylePart =
   | 'look';
 
 export const STYLE_GROUPS: { title: string; parts: StylePart[] }[] = [
-  { title: 'ZUSCHNITT', parts: ['format', 'corner', 'border', 'borderColor', 'borderKind', 'borderGap'] },
-  { title: 'TEXT', parts: ['font', 'textColor', 'textOutline', 'effect'] },
-  { title: 'LOOK', parts: ['look'] },
+  { title: 'Zuschnitt', parts: ['format', 'corner', 'border', 'borderColor', 'borderKind', 'borderGap'] },
+  { title: 'Text', parts: ['font', 'textColor', 'textOutline', 'effect'] },
+  { title: 'Look', parts: ['look'] },
 ];
 
 export const STYLE_PART_LABELS: Record<StylePart, string> = {

@@ -33,7 +33,7 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
       : 'Wird gemessen …';
 
   const storageSection = (
-      <SettingsSection label="SPEICHER">
+      <SettingsSection label="Speicher">
         <SettingsRow
           icon={<HardDrives size={18} color={iconColor} weight="bold" />}
           title="Speicherplatz"
@@ -46,7 +46,7 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
 
   return (
     <>
-    <SettingsSection label="PACKS">
+    <SettingsSection label="Packs">
       <SettingsRow
         icon={<CloudArrowUp size={18} color={iconColor} weight="bold" />}
         title="Alle Packs sichern"
@@ -80,7 +80,7 @@ export const PacksSection: React.FC<PacksSectionProps> = ({ visible, onPacksRest
       )}
     </SettingsSection>
     {storageSection}
-    <SettingsSection label="HERAUSGEBER">
+    <SettingsSection label="Herausgeber">
       <PublisherNameRow key={publisher.name ?? ''} name={publisher.name} onSave={publisher.save} />
     </SettingsSection>
     </>
