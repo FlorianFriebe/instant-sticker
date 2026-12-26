@@ -8,7 +8,8 @@ import { useLabelSize } from '../../ui/narrow';
 import { VOICE_STEPS, VOLUME_RULER } from '../editorOptions';
 import type { StickerSound } from './useStickerSound';
 
-const ICON = 15;
+/** Small enough that "Rauschen weg" still fits beside it in a 360 dp window. */
+const ICON = 12;
 
 export function VoiceRows({ sound }: { sound: StickerSound }) {
   const c = useControl();

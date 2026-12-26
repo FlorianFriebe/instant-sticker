@@ -100,11 +100,11 @@ export function WhatsAppButton({ pack, onActivate, count = pack.realStickerCount
           />
         </IconSwap>
         <View style={styles.waText}>
-          <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waTitle, fgStyle]} numberOfLines={1}>
+          <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waTitle, fgStyle]} numberOfLines={2}>
             {title}
           </Animated.Text>
           {sub ? (
-            <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waSub, fgStyle]} numberOfLines={1}>
+            <Animated.Text maxFontSizeMultiplier={MAX_FONT_SCALE} style={[styles.waSub, fgStyle]} numberOfLines={2}>
               {sub}
             </Animated.Text>
           ) : null}

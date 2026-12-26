@@ -8,7 +8,7 @@ import { useTheme } from '../../ThemeContext';
 import { ContentLayout, Fonts, FontSize, HeaderLayout, Motion, Radii, Space } from '../../theme';
 import { useLabelSize, useNarrow } from '../ui/narrow';
 import { StickerFangIcon } from '../ui';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import { MagnetParticles } from './MagnetParticles';
 import { MagnetSwallowText } from './MagnetSwallowText';
 import { useMagnetAttract } from './useMagnetAttract';
@@ -120,12 +120,12 @@ export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, o
           ]}
         />
         <Animated.View style={[styles.arrive, arriveStyle]} pointerEvents="none">
-          <Text style={[styles.title, titleSize, { color: colors.headerButtonText }]} numberOfLines={1}>
+          <LabelText style={[styles.title, titleSize, { color: colors.headerButtonText }]}>
             {TITLE}
-          </Text>
-          <Text style={[styles.state, stateSize, { color: colors.headerButtonText }]} numberOfLines={1}>
+          </LabelText>
+          <LabelText style={[styles.state, stateSize, { color: colors.headerButtonText }]}>
             {narrow ? SHORT_ON : STATE_ON}
-          </Text>
+          </LabelText>
         </Animated.View>
       </View>
     </PressableScale>

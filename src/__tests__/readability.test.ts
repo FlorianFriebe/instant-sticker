@@ -1,7 +1,7 @@
 /** Packet "Lesbar für alle": spoken sticker names, text contrast and labels in narrow windows. */
 import { describe, expect, it } from '@jest/globals';
 import { moveOfAction, stickerMoveActions, stickerSpokenName } from '../components/PacksTab/stickerSpoken';
-import { labelSize } from '../components/ui/narrow';
+import { labelScale, labelSize } from '../components/ui/narrow';
 import { Brand, DarkColors, FontSize, LightColors } from '../theme';
 
 const luminance = (hex: string) => {
@@ -44,4 +44,11 @@ describe('readable text', () => {
     expect(labelSize(FontSize.body, 360)).toBe(FontSize.body);
     expect(labelSize(FontSize.body, 320)).toBe(FontSize.xs);
   });
+});
+
+it('lets labels grow with the system font only as far as the window has room', () => {
+  expect(labelScale(320)).toBe(1);
+  expect(labelScale(360)).toBe(1);
+  expect(labelScale(396)).toBeCloseTo(1.1);
+  expect(labelScale(800)).toBe(1.3);
 });

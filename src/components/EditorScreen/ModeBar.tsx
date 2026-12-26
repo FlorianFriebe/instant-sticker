@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { type LayoutChangeEvent, StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   cancelAnimation,
@@ -155,8 +155,7 @@ const ModeTab: React.FC<ModeTabProps> = ({ id, active, layerTab, cropPage, onLay
           {iconContent}
         </Animated.View>
       </View>
-      <Text
-        numberOfLines={1}
+      <LabelText
         style={[
           styles.label,
           {
@@ -166,7 +165,7 @@ const ModeTab: React.FC<ModeTabProps> = ({ id, active, layerTab, cropPage, onLay
         ]}
       >
         {label}
-      </Text>
+      </LabelText>
       {id === 'text' && layerTab ? <LayerDots tab={layerTab} active={active} /> : null}
       {id === 'crop' && cropPage !== undefined ? <ModeDots count={2} index={cropPage} active={active} /> : null}
     </PressableScale>

@@ -22,8 +22,8 @@ it('keeps the selected text and unfinished draft across phone, tablet and side l
   await act(() => result.current.memeTexts.setText(id, 'Entwurf'));
   try {
     for (const [width, height, frame] of [
-      [599, 900, 'phone'], [600, 900, 'tall'], [839, 600, 'tall'], [840, 600, 'side'],
-      [840, 840, 'tall'], [1200, 800, 'side'], [800, 1200, 'tall'], [390, 800, 'phone'],
+      [599, 900, 'phone'], [600, 900, 'tall'], [839, 700, 'tall'], [840, 600, 'side'],
+      [840, 840, 'tall'], [840, 420, 'phone'], [1200, 800, 'side'], [800, 1200, 'tall'], [390, 800, 'phone'],
     ] as const) {
       await act(() => {
         Dimensions.set({ window: { ...window, width, height }, screen });

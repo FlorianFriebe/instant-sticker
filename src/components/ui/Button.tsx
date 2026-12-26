@@ -1,6 +1,6 @@
 import React from 'react';
 import { ActivityIndicator, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
-import { Text } from './Text';
+import { LabelText } from './Text';
 import { PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
@@ -62,12 +62,11 @@ export function Button({
         ) : (
           <View style={styles.row}>
             {icon}
-            <Text
-              numberOfLines={1}
+            <LabelText
               style={[styles.label, { color: fg, fontSize: height === 52 ? FontSize.lg : FontSize.body }]}
             >
               {label}
-            </Text>
+            </LabelText>
           </View>
         )}
       </PressableScale>

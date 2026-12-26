@@ -1,6 +1,6 @@
-/** Very narrow windows (old phones, large display size): labels get one step smaller so no word is cut off. */
+/** Labels that must fit: one step smaller in very narrow windows, and no more system font growth than there is room for. */
 import { useWindowDimensions } from 'react-native';
-import { FontSize } from '../../theme';
+import { FontSize, MAX_FONT_SCALE } from '../../theme';
 
 /** Android's usual smallest phone width in dp; below it the editor labels no longer fit at full size. */
 const NARROW_WINDOW = 360;
@@ -16,6 +16,14 @@ const SMALLER: Record<number, number> = {
 /** Font size for a label: `size`, or the smaller one from the scale in a narrow window. */
 export function labelSize(size: number, windowWidth: number): number {
   return windowWidth < NARROW_WINDOW ? (SMALLER[size] ?? size) : size;
+}
+
+/**
+ * How far labels on buttons may grow with the system font. At `NARROW_WINDOW` they just fit at normal
+ * size, so they grow by the width that is there on top of it; other text always grows to MAX_FONT_SCALE.
+ */
+export function labelScale(windowWidth: number): number {
+  return Math.min(MAX_FONT_SCALE, Math.max(1, windowWidth / NARROW_WINDOW));
 }
 
 /** True in a window too narrow for icon and word side by side: the word stays, the icon goes. */

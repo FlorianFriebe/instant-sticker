@@ -7,7 +7,7 @@ import { barIn, barOut, IconSwap, PressableScale } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
 import { NAV_ITEM_HEIGHT, NAV_PILL_HEIGHT, NAV_PILL_PADDING } from '../navMetrics';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 
 interface AllStickersBarProps {
   busy: boolean;
@@ -54,9 +54,9 @@ export const AllStickersBar: React.FC<AllStickersBarProps> = ({
       style={styles.action}
     >
       {a.icon}
-      <Text style={[styles.label, { color: Brand.white }]} numberOfLines={1}>
+      <LabelText style={[styles.label, { color: Brand.white }]}>
         {a.label}
-      </Text>
+      </LabelText>
     </PressableScale>
   ));
   if (embedded) {

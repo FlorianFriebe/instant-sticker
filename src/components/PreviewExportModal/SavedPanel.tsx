@@ -12,7 +12,7 @@ import { ArrowsClockwise, Check, House, Stack, WhatsappLogo } from '../../icons'
 import { IconSwap, PressableScale, quickGlide } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, Space } from '../../theme';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import type { WhatsAppState } from './useWhatsAppStep';
 
 /** Height of the big button, and of the percent row that stands there before. */
@@ -74,7 +74,7 @@ export function SavedPanel({ wa, isNewPack, onSendToWhatsApp, onHome, onOpenPack
                 <ArrowsClockwise size={22} color={mainText} weight="bold" />
               )}
             </IconSwap>
-            <Text numberOfLines={1} style={[styles.mainLabel, { color: mainText }]}>{label}</Text>
+            <LabelText style={[styles.mainLabel, { color: mainText }]}>{label}</LabelText>
           </>
         )}
       </PressableScale>
@@ -92,7 +92,7 @@ export function SavedPanel({ wa, isNewPack, onSendToWhatsApp, onHome, onOpenPack
         >
           <View style={[styles.stacked, !added && styles.waiting]}>
             <WhatsappLogo size={20} color={waText} weight="bold" />
-            <Text numberOfLines={1} style={[styles.actionLabel, { color: waText }]}>WhatsApp</Text>
+            <LabelText style={[styles.actionLabel, { color: waText }]}>WhatsApp</LabelText>
           </View>
         </PressableScale>
       </View>
@@ -112,7 +112,7 @@ function Action({ label, icon, onPress }: { label: string; icon: React.ReactNode
     >
       <View style={styles.stacked}>
         {icon}
-        <Text numberOfLines={1} style={[styles.actionLabel, { color: colors.textPrimary }]}>{label}</Text>
+        <LabelText style={[styles.actionLabel, { color: colors.textPrimary }]}>{label}</LabelText>
       </View>
     </PressableScale>
   );

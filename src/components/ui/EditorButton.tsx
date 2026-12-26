@@ -7,7 +7,7 @@ import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, LayerLayout, Radii, Space } from '../../theme';
 import { useControl } from './controlSize';
 import { useLabelSize, useNarrow } from './narrow';
-import { Text } from './Text';
+import { LabelText } from './Text';
 
 interface EditorButtonProps {
   label?: string;
@@ -108,14 +108,14 @@ export function EditorButton({
       {icon && !(narrow && label && !stacked) ? icon(fg) : null}
       {swatch ? <View style={[styles.swatch, { backgroundColor: swatch, borderColor: colors.handle }]} /> : null}
       {label ? (
-        <Text numberOfLines={1} style={[stacked || preview ? styles.labelSmall : styles.label, { color: fg, fontSize: fit(stacked || preview ? FontSize.xs : FontSize.sm) }, labelStyle]}>
+        <LabelText style={[stacked || preview ? styles.labelSmall : styles.label, { color: fg, fontSize: fit(stacked || preview ? FontSize.xs : FontSize.sm) }, labelStyle]}>
           {label}
-        </Text>
+        </LabelText>
       ) : null}
       {value ? (
-        <Text numberOfLines={1} style={[styles.value, { color: fg }]}>
+        <LabelText style={[styles.value, { color: fg }]}>
           {value}
-        </Text>
+        </LabelText>
       ) : null}
       {drop ? <CaretDown size={12} color={fg} weight="bold" /> : null}
       {marked ? <View style={[styles.mark, { backgroundColor: colors.accent }]} /> : null}

@@ -599,7 +599,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `contentColumn.ts` – A page column (settings, success, onboarding): full width on phones, centred at most 640 dp on tablets.
 - `controlSize.tsx` – Size of the editor controls: `Control` on phones, the bigger `WideControl` on tablets.
 - `index.ts` – Shared building blocks of the redesign.
-- `narrow.ts` – Very narrow windows (old phones, large display size): labels get one step smaller so no word is cut off.
+- `narrow.ts` – Labels that must fit: one step smaller in very narrow windows, and no more system font growth than there is room for.
 - `rulerMath.ts` – Pure maths of `ScrubRuler` (scale moving under a fixed needle).
 - `sheetMath.ts` – Pure gesture maths of `BottomSheet`, usable on the UI thread and in tests.
 - `sideHandleMath.ts` – What letting go of the side-panel handle does: move the panel across, fold it in or out, or nothing.

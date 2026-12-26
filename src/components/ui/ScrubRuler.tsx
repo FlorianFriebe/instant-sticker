@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import { Text } from './Text';
+import { LabelText } from './Text';
 import { useCardSwipe } from '../EditorScreen/wide/CardPager';
 import { GestureDetector, useCompetingGestures, usePanGesture, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -297,7 +297,7 @@ export function ScrubRuler({
               : stops.map((s) => {
                   const on = Math.abs(s.value - value) < 1e-6;
                   return (
-                    <Text
+                    <LabelText
                       key={s.value}
                       numberOfLines={1}
                       style={[
@@ -310,7 +310,7 @@ export function ScrubRuler({
                       ]}
                     >
                       {s.label}
-                    </Text>
+                    </LabelText>
                   );
                 })}
           </Animated.View>
@@ -347,20 +347,20 @@ export function ScrubRuler({
   if (compact) {
     return (
       <View style={fieldLabel ? [styles.field, { height: ch, borderRadius: compactRadius, backgroundColor: colors.control }] : styles.compactRow}>
-        {fieldLabel ? <Text numberOfLines={1} style={[styles.fieldLabel, { color: colors.textPrimary }]}>{fieldLabel}</Text> : null}
+        {fieldLabel ? <LabelText style={[styles.fieldLabel, { color: colors.textPrimary }]}>{fieldLabel}</LabelText> : null}
         {ruler}
         {valueView ? (
           <View style={[styles.compactValueView, { height: ch }]} accessible accessibilityLabel={format(value)}>
             {valueView(value)}
           </View>
         ) : (
-          <Text numberOfLines={1} style={[
+          <LabelText style={[
             styles.compactValue,
             compactHeight ? styles.smallCompactValue : null,
             { width: compactValueWidth, color: colors.textPrimary },
           ]}>
             {format(value)}
-          </Text>
+          </LabelText>
         )}
       </View>
     );
@@ -369,10 +369,10 @@ export function ScrubRuler({
   return (
     <View style={styles.root}>
       <View style={styles.head}>
-        <Text style={[styles.value, { color: colors.textPrimary }]}>
+        <LabelText style={[styles.value, { color: colors.textPrimary }]}>
           {format(value)}
-          {caption ? <Text style={[styles.caption, { color: colors.textSecondary }]}>{`  ${caption}`}</Text> : null}
-        </Text>
+          {caption ? <LabelText style={[styles.caption, { color: colors.textSecondary }]}>{`  ${caption}`}</LabelText> : null}
+        </LabelText>
         {accessory ? <View style={styles.accessory}>{accessory}</View> : null}
       </View>
       {ruler}

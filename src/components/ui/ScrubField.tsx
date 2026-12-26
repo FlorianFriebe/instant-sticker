@@ -9,7 +9,7 @@ import { haptic, rubberBand } from '../../motion';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Motion, Radii, ScrubFieldLayout, Space } from '../../theme';
 import { useControl } from './controlSize';
-import { Text, TextInput } from './Text';
+import { LabelText, Text, TextInput } from './Text';
 import { feedbackFor, magnetize, parseRulerInput, posFromValue, scaleLength, settlePos, valueFromPos } from './rulerMath';
 
 interface ScrubFieldProps {
@@ -161,7 +161,7 @@ export function ScrubField({
               else emit(Math.max(min, Math.min(max, value + (actionName === 'increment' ? step : -step))));
             }}
           >
-            <Text numberOfLines={1} style={[styles.value, { color: colors.textPrimary }]}>{format(value)}</Text>
+            <LabelText style={[styles.value, { color: colors.textPrimary }]}>{format(value)}</LabelText>
             <View pointerEvents="none" style={styles.track}>
               <Animated.View style={[styles.ticks, sliding]}>
                 {ticks.map((tick) => (

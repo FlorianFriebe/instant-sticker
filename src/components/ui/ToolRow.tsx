@@ -3,7 +3,7 @@ import React, { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useTheme } from '../../ThemeContext';
 import { Control, Fonts, FontSize, Space } from '../../theme';
-import { Text } from './Text';
+import { LabelText } from './Text';
 import { tabletRowHeight } from '../EditorScreen/toolBudget';
 import { OneColumn, useControl, useControlColumns, useToolCards } from './controlSize';
 
@@ -23,9 +23,9 @@ export function ToolRow({ label, grid, span = 1, children }: ToolRowProps) {
   const cards = useToolCards();
   return (
     <View style={[styles.row, (grid || span > 1 || cards) && { minHeight: span * c.height + (span - 1) * c.rowGap }]}>
-      <Text numberOfLines={1} style={[styles.label, { width: c.labelWidth, color: colors.textSecondary }]}>
+      <LabelText style={[styles.label, { width: c.labelWidth, color: colors.textSecondary }]}>
         {label ?? ''}
-      </Text>
+      </LabelText>
       <View style={[styles.controls, { gap: c.gap }]}>
         {span > 1 ? <OneColumn rowHeight={span * c.height + (span - 1) * c.rowGap}>{children}</OneColumn> : children}
       </View>

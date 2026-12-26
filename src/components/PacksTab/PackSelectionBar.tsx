@@ -1,6 +1,6 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Text } from '../ui/Text';
+import { LabelText } from '../ui/Text';
 import { ArrowsMerge, FloppyDisk, ShareNetwork, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Brand, Elevation, Fonts, FontSize, Radii, Space } from '../../theme';
@@ -56,9 +56,9 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
           style={styles.action}
         >
           {a.icon}
-          <Text style={[styles.label, { color: Brand.white }]} numberOfLines={1}>
+          <LabelText style={[styles.label, { color: Brand.white }]}>
             {a.label}
-          </Text>
+          </LabelText>
         </PressableScale>
       ))}
       <PressableScale
@@ -69,9 +69,9 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
         style={styles.action}
       >
         <Trash size={ICON} color={colors.navDanger} />
-        <Text style={[styles.label, { color: colors.navDanger }]} numberOfLines={1}>
+        <LabelText style={[styles.label, { color: colors.navDanger }]}>
           Löschen
-        </Text>
+        </LabelText>
       </PressableScale>
     </>
   );
