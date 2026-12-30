@@ -40,6 +40,7 @@ Jede Farbreihe zeigt deine eigenen Farbfelder (lange drücken öffnet für diese
 * **Rand verschieben:** Mit − und + unter dem Bild verschiebst du die Schnittkanten pixelweise. Halte den Knopf für mehrere Schritte oder tippe doppelt auf den Wert, um auf null zurückzukehren. Ein festes Format bleibt erhalten.
 * **Kanten-Magnet:** Wähle im Zuschnitt „Frei“. Beim Ziehen zeigen gestrichelte Linien nahe Bildkanten. Rastet der Griff ein, wird die Linie orange. Ziehe weiter, um sie zu lösen.
 * **Lupe beim Zuschnitt:** Tippe doppelt auf eine Kante oder Ecke des Rahmens und halte beim zweiten Tipp den Finger auf dem Bild. Die Lupe zeigt die Schnittkante dreifach vergrößert, während du den Griff ziehst. Beim Loslassen schließt sie sich.
+* **GIF in einer Aufnahme:** Die App nimmt zuerst das GIF in den Kommentaren, nicht das Hauptvideo oben. Andere bewegte Bereiche haben einen gestrichelten Rahmen: Tippe darauf oder noch einmal auf `Auto`, um zu wechseln.
 * **Drehen:** Fotos lassen sich in beide Richtungen drehen, spiegeln und kippen. Setze zwei Punkte für die Horizontlinie oder tippe auf „Auto“. Schräge Ecken werden weggezoomt, gefüllt oder durchsichtig gelassen.
 * **Rundung:** Wähle alle Ecken oder einzelne Ecken und nutze die Vorlagen oder den Rundungsregler. „Ecken füllen“ öffnet direkt das Ecken-Fenster.
 * **Ecken füllen:** Unter „Zuschnitt → Hilfe → Ecken“ lassen sich runde Bildecken mit Randfarbe, einem weitergezogenen Bildmuster oder eigener Farbe füllen. Wähle die Ecken und den weichen Übergang.

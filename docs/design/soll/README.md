@@ -31,6 +31,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Zuschnitt | `zuschnitt.jpg` | K1 + EA-1 + Hinweis HA, 17.12. | #298, #299 |
 | Editor › Zuschnitt › Verhältnis lange drücken | `zuschnitt-verhaeltnis-lang.jpg` | 17.12. | #299 |
 | Editor › Zuschnitt › Zoom | `zuschnitt-zoom.jpg` | 17.12. | #301 |
+| Editor › Zuschnitt › weitere Treffer | `zuschnitt-treffer.jpg` | A, 30.12. | #462 |
 | Editor › Zuschnitt › Motiv (Erklärung) | `zuschnitt-motiv-erklaert.jpg` | 17.12. | #300 |
 | Editor › Zuschnitt › Ecken füllen | `zuschnitt-ecken-erkannt.jpg`, `zuschnitt-ecken.jpg`, `zuschnitt-ecken-farbe.jpg`, `zuschnitt-ecken-vorher.jpg`, `zuschnitt-ecken-fertig.jpg`, `zuschnitt-ecken-erklaert.jpg`, `zuschnitt-ecken-vergleich.jpg` | A + Verlauf + Pipette, 17.12. abends | #316 (überholt #302) |
 | Editor › Zuschnitt › Hilfe (ohne Vorschau) | `zuschnitt-hilfe.jpg` | 17.12. abends | #314 |

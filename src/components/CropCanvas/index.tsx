@@ -27,6 +27,7 @@ import { BrushLayer } from './BrushLayer';
 import { useBoxGlide } from './useBoxGlide';
 import { CropFramePreview } from './CropFramePreview';
 import { CropHandles } from './CropHandles';
+import { AreaFrames } from './AreaFrames';
 import { CropEdgeGuides } from './CropEdgeGuides';
 import { CropLoupe } from './CropLoupe';
 import { HorizonLayer } from './HorizonLayer';
@@ -64,6 +65,8 @@ interface CropCanvasProps {
   /** Crop tab: a short tap on the picture ("Tippe aufs GIF"), x/y from 0 to 1. */
   onTapPoint?: (x: number, y: number) => void;
   cropEdges?: CropEdgeLines | null;
+  /** Other places the GIF may be (#462), as dashed frames. */
+  otherAreas?: NormalizedCrop[];
   /** Thirds grid inside the crop ("Hilfe → Raster"). */
   showGrid?: boolean;
   showGridWhileDragging?: boolean;
@@ -168,6 +171,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
   fitToCrop = false,
   onTapPoint,
   cropEdges,
+  otherAreas,
   showGrid = true,
   showGridWhileDragging = false,
   zoomToCrop = false,
@@ -308,6 +312,7 @@ export const CropCanvas: React.FC<CropCanvasProps> = ({
             showGrid={showGrid || (showGridWhileDragging && dragging)}
           />
 
+          {otherAreas && !locked ? <AreaFrames areas={otherAreas} imgBox={imgBox} /> : null}
           {/* Handles only where the crop can be changed. */}
           {!locked ? <CropEdgeGuides guides={cropGuides} box={imgBox} /> : null}
           {locked ? null : <CropHandles cropPx={cropPx} />}

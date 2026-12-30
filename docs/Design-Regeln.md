@@ -175,6 +175,7 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 - Farbfelder sind eckig und gehören dem Nutzer: geändert wird ein Feld per langem Druck (gespeichert, in allen Farbreihen gleich), „Standardfarben“ setzt zurück. Lange drücken öffnet für dieses Feld das Farbrad (Farbfeld, Hex-Code, zuletzt genutzte Farben). Hinter einem Strich folgt nur die Pipette; eine Farbe aus dem Bild zeigt sich danach im Pipetten-Feld. Kein Farbrad-Knopf, kein „+“.
 
 - Im Zuschnitt erscheint das Raster beim Ziehen. Der Raster-Schalter unter „Hilfe“ lässt es dauerhaft sichtbar. Bereits gespeicherte Einstellungen gelten weiter.
+- Mehrere bewegte Bereiche in einer Aufnahme (#462): die übrigen haben einen weiß gestrichelten Rahmen (`AreaFrames`), „Auto“ zeigt Punkte. Tipp auf den Rahmen (`snap`) oder nochmal auf „Auto“ wechselt.
 - Der erste Hinweis zum Finden des Rahmens endet beim Antippen des Bildes oder nach der langen Hinweis-Zeit. Langes Drücken auf den Raster-Schalter ruft ihn wieder auf.
 
 ### ScrubRuler (alle Zahlenwerte)

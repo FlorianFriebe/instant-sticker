@@ -9,7 +9,7 @@ import kotlin.math.roundToInt
  * Finds where a GIF or picture sits on a screenshot or screen recording. Pure pixel math on
  * ARGB arrays (no Android types), so it is covered by plain JVM tests (RegionFinderTest).
  *
- * - [motionBox]: the area that moves between frames of a recording (the GIF itself).
+ * - [motionBoxes]: the areas that move between frames of a recording, the likeliest GIF first.
  * - [growToBackground]: widens a box until every side meets a plain line of screen background,
  *   so a still caption above a GIF stays in.
  * - [tapBox]: the block around a point the user tapped.
@@ -21,6 +21,13 @@ object RegionFinder {
     val width get() = right - left
     val height get() = bottom - top
     fun contains(x: Int, y: Int) = x in left until right && y in top until bottom
+
+    /** At least half of the smaller one lies in the other: both are the same area. */
+    fun sameAs(other: Box): Boolean {
+      val across = min(right, other.right) - max(left, other.left)
+      val down = min(bottom, other.bottom) - max(top, other.top)
+      return across > 0 && down > 0 && across * down * 2 >= min(width * height, other.width * other.height)
+    }
   }
 
   /** Channel difference above which a pixel counts as changed between two frames. */
@@ -28,6 +35,17 @@ object RegionFinder {
 
   /** Share of a cell's pixels that must change for the cell to count as moving. */
   private const val CELL_ACTIVE = 0.12f
+
+  /** Smaller areas are icons and clocks; bigger ones a scrolling or full-screen video. */
+  private const val MIN_AREA = 0.02f
+  private const val MAX_AREA = 0.92f
+
+  /** A video at the top of the screen, at least this wide, is what the comments with the GIF belong to. */
+  private const val MAIN_TOP = 0.1f
+  private const val MAIN_WIDTH = 0.55f
+
+  /** Height of a still, empty band across the whole screen that parts two areas. */
+  private const val BAND_HEIGHT = 0.012f
 
   /** Channel difference within which pixels of a line count as the same background. */
   private const val PLAIN_DIFF = 14
@@ -42,12 +60,16 @@ object RegionFinder {
     return max(dr, max(dg, db))
   }
 
+  /** The likeliest GIF among the [motionBoxes], or null. */
+  fun motionBox(frames: List<IntArray>, w: Int, h: Int): Box? = motionBoxes(frames, w, h).firstOrNull()
+
   /**
-   * Bounding box of the largest moving area across [frames] (same size [w]×[h]), or null when
-   * nothing moves or the whole screen moves (scrolling, a full-screen video).
+   * Bounding boxes of the moving areas across [frames] (same size [w]×[h]), the likeliest GIF first.
+   * The video at the top of the screen comes last, however big: the GIF is in the comments below it.
+   * Empty when nothing moves or the whole screen moves (scrolling, a full-screen video).
    */
-  fun motionBox(frames: List<IntArray>, w: Int, h: Int): Box? {
-    if (frames.size < 2 || w <= 0 || h <= 0) return null
+  fun motionBoxes(frames: List<IntArray>, w: Int, h: Int): List<Box> {
+    if (frames.size < 2 || w <= 0 || h <= 0) return emptyList()
     val moved = BooleanArray(w * h)
     for (f in 1 until frames.size) {
       val a = frames[f - 1]
@@ -73,41 +95,65 @@ object RegionFinder {
         active[cy * cols + cx] = total > 0 && count >= total * CELL_ACTIVE
       }
     }
-    val comp = largestComponent(active, cols, rows) ?: return null
-    val box = Box(
-      comp.left * cell,
-      comp.top * cell,
-      min(w, comp.right * cell),
-      min(h, comp.bottom * cell)
-    )
-    val share = box.width.toFloat() * box.height / (w.toFloat() * h)
-    if (share < 0.02f || share > 0.92f) return null
-    return box
+    val bands = stillBands(moved, frames[frames.size / 2], w, h)
+    val boxes = components(active, cols, rows) { upper, lower ->
+      bands.any { it.first >= upper * cell && it.last < (lower + 1) * cell }
+    }.map { Box(it.left * cell, it.top * cell, min(w, it.right * cell), min(h, it.bottom * cell)) }
+    fun share(box: Box) = box.width.toFloat() * box.height / (w.toFloat() * h)
+    if (boxes.any { share(it) > MAX_AREA }) return emptyList()
+    return boxes.filter { share(it) >= MIN_AREA }
+      .sortedWith(
+        compareBy<Box> { it.top < h * MAIN_TOP && it.width >= w * MAIN_WIDTH }.thenByDescending {
+          it.width *
+            it.height
+        }
+      )
+  }
+
+  /** Still rows of one plain colour across the whole screen, like the edge of a comment sheet. */
+  private fun stillBands(moved: BooleanArray, px: IntArray, w: Int, h: Int): List<IntRange> {
+    val needed = max(3, (h * BAND_HEIGHT).roundToInt())
+    val bands = ArrayList<IntRange>()
+    var from = -1
+    for (y in 0..h) {
+      val still = y < h && (0 until w).none { moved[y * w + it] } && isPlainRow(px, w, y, 0, w)
+      if (still) {
+        if (from < 0) from = y
+      } else {
+        if (from >= 0 && y - from >= needed) bands.add(from until y)
+        from = -1
+      }
+    }
+    return bands
   }
 
   /**
-   * Largest group of touching active cells (8 neighbours, one empty cell may bridge a gap,
-   * since flat parts inside a GIF don't change), as a box in cell units.
+   * Groups of touching active cells (8 neighbours, one empty cell may bridge a gap, since flat
+   * parts inside a GIF don't change), as boxes in cell units. [parted] says whether two rows of
+   * cells belong to different areas although they are close.
    */
-  private fun largestComponent(active: BooleanArray, cols: Int, rows: Int): Box? {
+  private fun components(
+    active: BooleanArray,
+    cols: Int,
+    rows: Int,
+    parted: (upper: Int, lower: Int) -> Boolean
+  ): List<Box> {
     val label = IntArray(cols * rows) { -1 }
-    var best: Box? = null
-    var bestCount = 0
+    val found = ArrayList<Box>()
     val queue = IntArray(cols * rows)
+    val apart = Array(rows) { y -> BooleanArray(3) { gap -> y + gap < rows && parted(y, y + gap) } }
     for (start in active.indices) {
       if (!active[start] || label[start] >= 0) continue
       var head = 0
       var tail = 0
       queue[tail++] = start
       label[start] = start
-      var count = 0
       var l = cols
       var t = rows
       var r = 0
       var b = 0
       while (head < tail) {
         val i = queue[head++]
-        count++
         val x = i % cols
         val y = i / cols
         l = min(l, x)
@@ -119,6 +165,7 @@ object RegionFinder {
             val nx = x + dx
             val ny = y + dy
             if (nx !in 0 until cols || ny !in 0 until rows) continue
+            if (dy != 0 && apart[min(y, ny)][abs(dy)]) continue
             val n = ny * cols + nx
             if (active[n] && label[n] < 0) {
               label[n] = start
@@ -127,12 +174,9 @@ object RegionFinder {
           }
         }
       }
-      if (count > bestCount) {
-        bestCount = count
-        best = Box(l, t, r, b)
-      }
+      if (tail >= 2) found.add(Box(l, t, r, b))
     }
-    return if (bestCount >= 2) best else null
+    return found
   }
 
   /**

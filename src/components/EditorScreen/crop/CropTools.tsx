@@ -38,6 +38,8 @@ interface CropToolsProps {
   unlockedCropMode: UnlockedCropMode;
   onSelectAspect: (next: AspectLock) => void;
   onAutoCrop: () => void;
+  /** Areas "Auto" switches between (#462), the current one; missing when there is only one. */
+  autoStates?: { count: number; index: number };
   onSubjectCrop: () => void;
   inset: { pixels: number; min: number; max: number; set: (px: number) => void };
   help: CropHelp;
@@ -132,6 +134,7 @@ export const CropTools: React.FC<CropToolsProps> = (p) => {
         unlockedCropMode={p.unlockedCropMode}
         onSelectAspect={p.onSelectAspect}
         onAutoCrop={p.onAutoCrop}
+        autoStates={p.autoStates}
         onFull={() => p.onApplyPreset(FULL_PRESET, 'full')}
         onSubject={p.onSubjectCrop}
         pills={ratio.pills}

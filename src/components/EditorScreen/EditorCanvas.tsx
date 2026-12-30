@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useNoticeTimeout } from '../../app/noticeTime';
 import { Space } from '../../theme';
-import type { LoadedMedia } from '../../types';
+import { haptic } from '../../motion';
+import type { LoadedMedia, NormalizedCrop } from '../../types';
 import { CropCanvas } from '../CropCanvas';
 import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { BackToVideoChip } from './crop/BackToVideoChip';
@@ -14,6 +15,7 @@ import { trimTimeLabel } from './trim/trimMath';
 import { useGifTrimFrame } from './trim/useGifTrimFrame';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
+import { areaAt } from './crop/gifAreaMath';
 import { useTapToFrame } from './crop/useTapToFrame';
 import { TapHintChip } from './crop/TapHintChip';
 import { useCropEdges } from './crop/useCropEdges';
@@ -22,6 +24,7 @@ import { usePipetteSample } from './color/usePipetteSample';
 import { brushLook } from './look/penShapeMath';
 
 const NO_GLOW: number[][] = [];
+const NO_AREAS: NormalizedCrop[] = [];
 
 interface EditorCanvasProps {
   s: EditorSettings;
@@ -81,6 +84,8 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
     s.playheadMs
   );
   const tapFrame = useTapToFrame(media, s.parkedMs ?? s.playheadMs, s.applyCropPreset);
+  /** Other areas the GIF may be in: a dashed frame each, a tap goes there. */
+  const otherAreas = s.gifArea === null ? NO_AREAS : s.gifAreas.filter((_, i) => i !== s.gifArea);
   const pipetteOn = usePipetteOwner() !== null;
   const pipetteSample = usePipetteSample(media, s.parkedMs ?? s.playheadMs);
 
@@ -165,11 +170,16 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
             formatTab && !s.horizon.active
               ? (x, y) => {
                   help.tapped();
-                  tapFrame.onTapPoint(x, y);
+                  const area = areaAt(otherAreas, x, y);
+                  if (area) {
+                    haptic('snap');
+                    s.applyCropPreset(area);
+                  } else tapFrame.onTapPoint(x, y);
                 }
               : undefined
           }
           cropEdges={cropEdges}
+          otherAreas={formatTab ? otherAreas : undefined}
           showGrid={cropTab && help.grid}
           showGridWhileDragging={formatTab}
           zoomToCrop={cropTab && help.zoom}

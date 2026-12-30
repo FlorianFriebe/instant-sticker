@@ -51,6 +51,40 @@ class RegionFinderTest {
     assertEquals(RegionFinder.Box(20, 40, 40, 60), RegionFinder.motionBox(frames, 60, 100))
   }
 
+  /** A screen 90×180: a video across the top [videoHeight] rows, a white sheet, a GIF in it at 20..60 × 120..160. */
+  private fun commentSheet(videoHeight: Int, second: Boolean = false): List<IntArray> = (0 until 6).map { i ->
+    val on = if (i % 2 == 0) grey else 0xFFFF6117.toInt()
+    val px = image(90, 180)
+    fill(px, 90, 0, 0, 90, videoHeight, on)
+    fill(px, 90, 20, 120, 60, 160, on)
+    if (second) fill(px, 90, 20, 84, 44, 108, on)
+    px
+  }
+
+  @Test
+  fun gifInTheCommentsWinsOverTheVideoAbove() {
+    val gif = RegionFinder.Box(20, 120, 60, 160)
+    for (videoHeight in listOf(40, 80, 112)) {
+      val boxes = RegionFinder.motionBoxes(commentSheet(videoHeight), 90, 180)
+      assertEquals("video $videoHeight", listOf(gif, RegionFinder.Box(0, 0, 90, videoHeight)), boxes)
+    }
+  }
+
+  @Test
+  fun offersEveryGifAndTheVideoLast() {
+    val boxes = RegionFinder.motionBoxes(commentSheet(60, second = true), 90, 180)
+    assertEquals(3, boxes.size)
+    assertEquals(RegionFinder.Box(20, 120, 60, 160), boxes[0])
+    assertEquals(RegionFinder.Box(20, 84, 44, 108), boxes[1])
+    assertEquals(0, boxes[2].top)
+  }
+
+  @Test
+  fun aSingleVideoAtTheTopIsStillFound() {
+    val frames = commentSheet(60).map { px -> px.also { fill(it, 90, 20, 120, 60, 160, white) } }
+    assertEquals(listOf(RegionFinder.Box(0, 0, 90, 60)), RegionFinder.motionBoxes(frames, 90, 180))
+  }
+
   @Test
   fun growKeepsAStillCaptionAboveTheGif() {
     val frames = recording(4, caption = true)

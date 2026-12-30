@@ -27,8 +27,13 @@ object SmartCropDetector {
     val width: Float,
     val height: Float,
     val detectedTikTokSheet: Boolean,
-    val removedBorderPx: Int = 0
+    val removedBorderPx: Int = 0,
+    /** Other moving areas of a recording, for a tap or "Auto" once more. */
+    val others: List<SuggestedCrop> = emptyList()
   )
+
+  /** So many other areas are offered; more would only be small animations of the app. */
+  private const val MAX_OTHERS = 3
 
   /** Width the frames are scaled to for motion and tap detection. */
   private const val SCAN_WIDTH = 270
@@ -171,16 +176,27 @@ object SmartCropDetector {
       fromMotion
     )
 
-  /** The moving area of a screen recording, grown to the screen background around it. */
+  /** The moving areas of a screen recording, each grown to the screen background around it. */
   private fun detectMotion(context: Context, uri: Uri): SuggestedCrop? {
     val frames = cachedVideoFrames(context, uri)
     if (frames.size < 3) return null
-    val f0 = frames[0]
-    val box = RegionFinder.motionBox(frames.map { it.px }, f0.w, f0.h) ?: return null
     val mid = frames[frames.size / 2]
     val bg = RegionFinder.backgroundColors(mid.px, mid.w, mid.h)
-    val grown = RegionFinder.growToBackground(mid.px, mid.w, mid.h, box, gap = 3, bg = bg)
-    return refineVideoCrop(context, uri, mid.atMs, toCrop(grown, mid.w, mid.h, true), mid.w, mid.h)
+    val areas = ArrayList<RegionFinder.Box>()
+    for (box in RegionFinder.motionBoxes(frames.map { it.px }, mid.w, mid.h)) {
+      val grown = RegionFinder.growToBackground(mid.px, mid.w, mid.h, box, gap = 3, bg = bg)
+      if (areas.none { it.sameAs(grown) }) areas.add(grown)
+    }
+    if (areas.isEmpty()) return null
+    val crops = refineVideoCrops(
+      context,
+      uri,
+      mid.atMs,
+      areas.take(1 + MAX_OTHERS).map { toCrop(it, mid.w, mid.h, true) },
+      mid.w,
+      mid.h
+    )
+    return crops.first().copy(others = crops.drop(1))
   }
 
   /**
@@ -196,11 +212,12 @@ object SmartCropDetector {
       }
       if (frames.size >= 3) {
         val f0 = frames[0]
-        val box = RegionFinder.motionBox(frames.map { it.px }, f0.w, f0.h)
-        if (box != null && box.contains((nx * f0.w).toInt(), (ny * f0.h).toInt())) {
+        val box = RegionFinder.motionBoxes(frames.map { it.px }, f0.w, f0.h)
+          .firstOrNull { it.contains((nx * f0.w).toInt(), (ny * f0.h).toInt()) }
+        if (box != null) {
           val bg = RegionFinder.backgroundColors(f0.px, f0.w, f0.h)
           val grown = RegionFinder.growToBackground(f0.px, f0.w, f0.h, box, gap = 3, bg = bg)
-          return refineVideoCrop(context, uri, atMs, toCrop(grown, f0.w, f0.h, true), f0.w, f0.h)
+          return refineVideoCrops(context, uri, atMs, listOf(toCrop(grown, f0.w, f0.h, true)), f0.w, f0.h).first()
         }
       }
     }
@@ -240,24 +257,25 @@ object SmartCropDetector {
     }
   }
 
-  private fun refineVideoCrop(
+  /** Sets the edges of [crops] in the full-size frame at [atMs]. */
+  private fun refineVideoCrops(
     context: Context,
     uri: Uri,
     atMs: Long,
-    crop: SuggestedCrop,
+    crops: List<SuggestedCrop>,
     scanWidth: Int,
     scanHeight: Int
-  ): SuggestedCrop {
+  ): List<SuggestedCrop> {
     val frame = try {
       fullFrameAt(context, uri, atMs)
     } catch (_: Exception) {
       null
     }
     return if (frame == null) {
-      snapNearSquare(crop, scanWidth, scanHeight)
+      crops.map { snapNearSquare(it, scanWidth, scanHeight) }
     } else {
       try {
-        refine(crop, frame)
+        crops.map { refine(it, frame) }
       } finally {
         frame.recycle()
       }

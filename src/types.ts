@@ -188,6 +188,8 @@ export interface SmartCropResult extends NormalizedCrop {
   detectedTikTokSheet: boolean;
   /** Largest inward correction on one edge in source pixels. */
   removedBorderPx?: number;
+  /** Other moving areas of a recording, the likelier GIF first (#462). */
+  others?: NormalizedCrop[];
 }
 
 export interface CropEdgeLines {
