@@ -3,7 +3,7 @@
  * where it sits under the video, volume and the finer settings, the built sound for the preview,
  * and the sound file that goes with the sticker when it is saved.
  */
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useAppActive } from '../../../app/useAppActive';
 import { haptic } from '../../../motion';
 import { WaStickerBridge } from '../../../native/waSticker';
@@ -15,9 +15,11 @@ import {
   canFit,
   clampShift,
   fitPlacement,
+  followTrim,
   MAX_SOUND_MS,
   moveSoundEdge,
   moveWindow,
+  slideInWindow,
   stillWindow,
   soundLengthMs,
   soundSegment,
@@ -133,6 +135,13 @@ export function useStickerSound(input: StickerSoundInput) {
   /** The video's own sound, looked at once when the editor opens. */
   const [ownInfo, setOwnInfo] = useState<SoundInfo | null>(null);
   const [placement, setPlacement] = useState<SoundPlacement>(() => restored?.placement ?? startPlacement(true, trimStartMs, trimEndMs));
+  /** The trim the placement belongs to: an unlinked sound follows every change of it. */
+  const [seenTrim, setSeenTrim] = useState({ startMs: trimStartMs, endMs: trimEndMs });
+  if (animated && (seenTrim.startMs !== trimStartMs || seenTrim.endMs !== trimEndMs)) {
+    const next = { startMs: trimStartMs, endMs: trimEndMs };
+    setSeenTrim(next);
+    setPlacement(followTrim(placement, seenTrim, next, info ? soundLengthMs(placement, info.durationMs) : 0));
+  }
   const [volume, setVolume] = useState(restored?.volume ?? 100);
   const [extras, setExtras] = useState<SoundExtras>(restored?.extras ?? DEFAULT_SOUND_EXTRAS);
   /** Preview stays quiet (speaker button); the sticker still gets its sound. */
@@ -234,6 +243,9 @@ export function useStickerSound(input: StickerSoundInput) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key, chosen, initialKey, initialSound]);
 
+  const laneMs = info ? soundLengthMs(placement, info.durationMs) : 0;
+  const laneInfo = useMemo(() => (source === 'off' || !info ? null : { ...info, durationMs: laneMs }), [source, info, laneMs]);
+
   const appActive = useAppActive();
   const keepExact = !chosen && initialSound !== undefined && initialSound !== null && key !== null && key === initialKey;
   const ready = keepExact ? initialSound ?? null : built && built.key === key ? built.uri : null;
@@ -307,7 +319,7 @@ export function useStickerSound(input: StickerSoundInput) {
     checkingOwnSound: ownSoundUri !== null && ownInfo === null,
     info: source === 'off' ? null : info,
     /** The same for the timeline: as long as the sound runs at its own tempo. */
-    laneInfo: source === 'off' || !info ? null : { ...info, durationMs: soundLengthMs(placement, info.durationMs) },
+    laneInfo,
     placement,
     volume,
     volumePoints,
@@ -370,15 +382,17 @@ export function useStickerSound(input: StickerSoundInput) {
     },
     /** Slides the unlinked sound so its time 0 sits at video time [shiftMs]. */
     slide: (shiftMs: number) =>
-      setPlacement((p) => ({ ...p, shiftMs: clampShift(shiftMs, soundLengthMs(p, info?.durationMs ?? 0), input.videoDurationMs) })),
+      setPlacement((p) => slideInWindow(p, shiftMs, soundLengthMs(p, info?.durationMs ?? 0))),
     moveEdge: (edge: 'start' | 'end', ms: number) =>
       setPlacement((p) => animated
-        ? moveSoundEdge(p, edge, ms, input.videoDurationMs)
+        ? moveSoundEdge(p, edge, ms, trimEndMs, Infinity, trimStartMs)
         : moveSoundEdge(p, edge, ms, info?.durationMs ?? 0, MAX_SOUND_MS)),
     /** "Genau ±0,1 s" (#347): the sound a little earlier or later (still image: the window). */
     nudge: (deltaMs: number) => {
       haptic('tick');
-      setPlacement((p) => animated
+      setPlacement((p) => animated && !p.linked
+        ? slideInWindow(p, p.shiftMs + deltaMs, soundLengthMs(p, info?.durationMs ?? 0))
+        : animated
         ? { ...p, shiftMs: clampShift(p.shiftMs + deltaMs, soundLengthMs(p, info?.durationMs ?? 0), input.videoDurationMs) }
         : moveWindow(p, p.fromMs - deltaMs, info?.durationMs ?? 0));
     },

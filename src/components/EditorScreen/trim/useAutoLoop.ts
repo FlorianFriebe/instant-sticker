@@ -11,8 +11,6 @@ export interface LoopSearch {
   status: LoopStatus;
   /** One run of the GIF, or null. */
   loop: LoopRange | null;
-  /** The handles still stand where "Start und Ende erkennen" put them (for the "Auto" label). */
-  auto: boolean;
   /** "1 Durchlauf": looks (again), from [fromMs] on, and sets the handles to what it finds. */
   search: (fromMs?: number) => void;
 }
@@ -26,7 +24,6 @@ export interface LoopSearch {
 export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = false): LoopSearch {
   const [status, setStatus] = useState<LoopStatus>('idle');
   const [loop, setLoop] = useState<LoopRange | null>(null);
-  const [byItself, setByItself] = useState(false);
   const started = useRef(false);
   const run = useRef(0);
   // The trim the editor opened with; a change before the result arrives wins.
@@ -53,7 +50,6 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = fa
     const t = trimRef.current;
     if (automatic && (t.start !== initial.current.start || t.end !== initial.current.end)) return;
     latest.current.setTrimRange(found.startMs, found.endMs);
-    setByItself(automatic);
   }, [media.uri]);
 
   useEffect(() => {
@@ -65,6 +61,5 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = fa
   }, [media.kind, autoCropDone, restored, look]);
 
   const search = useCallback((fromMs = 0) => { void look(fromMs, false); }, [look]);
-  const matches = loop !== null && s.trimStartMs === loop.startMs && s.trimEndMs === loop.endMs;
-  return { status, loop, auto: byItself && matches, search };
+  return { status, loop, search };
 }

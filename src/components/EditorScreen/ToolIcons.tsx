@@ -1,6 +1,6 @@
 /**
  * Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon), "Kurven" (CurveIcon)
- * and the "Schere" switch (ScissorIcon, plain or crossed out).
+ * the "Schere" switch (ScissorIcon, plain or crossed out) and "Anfang / Ende hierher" (CutIcon).
  */
 import Svg, { Circle, Line, Path } from 'react-native-svg';
 
@@ -51,6 +51,16 @@ export function ScissorIcon({ size, color, crossed = false }: ToolIconProps & { 
       <Line x1={14.5} y1={14.5} x2={20} y2={20} {...line} />
       <Line x1={8.1} y1={8.1} x2={12} y2={12} {...line} />
       {crossed ? <Line x1={3} y1={21} x2={21} y2={3} {...line} /> : null}
+    </Svg>
+  );
+}
+
+/** "Anfang hierher" / "Ende hierher": the bracket of that end and what is kept beside it. */
+export function CutIcon({ size, color, edge }: ToolIconProps & { edge: 'start' | 'end' }) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+      <Path d={edge === 'start' ? 'M9 4H5v16h4M12 12h8' : 'M15 4h4v16h-4M4 12h8'} stroke={color} strokeWidth={STROKE + 0.6}
+        strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );
 }

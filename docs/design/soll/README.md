@@ -48,12 +48,15 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Editor › Freistellen › Motiv | `freistellen-motiv.jpg` (vorher), `freistellen-motiv-fertig.jpg`, `freistellen-stift.jpg` | A „Antippen“ + „Punkte“, 25.12.; Malen ohne Lupe, „Beides“, 26.12. | – (überholt #282) |
 | Editor › Freistellen › Rand | `freistellen-rand.jpg` | 25.12. | – (überholt #282) |
 | Editor › Video-Freistellen | `video-freistellen.jpg` | wie Foto, 25.12. | – (überholt #283) |
-| Editor › Trimmen › Zeitleiste | `trimmen-zeitleiste.jpg` | Runde 3, 25.12. | #418 |
-| Editor › Trimmen › Tonspur gewählt, stumm, zu lang | `trimmen-tonspur.jpg`, `trimmen-tonspur-stumm.jpg`, `trimmen-tonspur-zu-lang.jpg` | Runde 3, 25.12. | #418 |
-| Editor › Trimmen › 1 Durchlauf | `trimmen-durchlauf.jpg`, `trimmen-naht.jpg`, `trimmen-durchlauf-nichts.jpg` | Runde 3, 25.12. | #415, #418 |
-| Editor › Trimmen › Kurven | `trimmen-kurven-tempo.jpg`, `trimmen-kurven-lautstaerke.jpg`, `trimmen-kurven-ohne-ton.jpg` | Runde 3, 25.12. | #420 |
+| Editor › Trimmen › Zeitleiste | `trimmen-zeitleiste.jpg`, `trimmen-schneiden.jpg` (Linie steht), `trimmen-alles.jpg` | Runde 5, 30.12., Vorschlag 1 „Orange“ | #460 (überholt #418) |
+| Editor › Trimmen › Ablauf | `trimmen-ablauf.jpg` | Runde 5, 30.12. | #460 |
+| Editor › Trimmen › Feinschnitt | `trimmen-feinschnitt.jpg`, `trimmen-naht.jpg` | Runde 5, 30.12. | #460 |
+| Editor › Trimmen › Ton gelöst | `trimmen-geloest.jpg`, `trimmen-geloest-feinschnitt.jpg` | Runde 5, 30.12. | #460 |
+| Editor › Trimmen › Tonspur gewählt, stumm | `trimmen-tonspur.jpg`, `trimmen-tonspur-stumm.jpg` | Runde 5, 30.12. | #460 |
+| Editor › Trimmen › Keine Wiederholung | `trimmen-durchlauf-nichts.jpg` | Runde 5, 30.12. | #460 |
+| Editor › Trimmen › Kurven | `trimmen-kurven-tempo.jpg`, `trimmen-kurven-lautstaerke.jpg`, `trimmen-kurven-ohne-ton.jpg` | Runde 3, Aussehen Runde 5 (30.12.) | #420, #460 |
 | Editor › Trimmen › Ton | `trimmen-ton-original.jpg`, `trimmen-ton-eigener.jpg`, `trimmen-ton-aufnahme.jpg`, `trimmen-ton-aufnahme-loeschen.jpg`, `trimmen-ton-aufnahme-laenger.jpg`, `trimmen-ton-aufnahme-fertig.jpg`, `trimmen-ton-fertig.jpg` | Runde 3, Rekorder „Zwei Ziele“ aus Runde 4 (25.12. nachts) | #419 |
-| Tablet quer › Trimmen | `tablet-quer-trimmen.jpg` | Runde 3, 25.12. | #418, #419 |
+| Tablet quer › Trimmen | `tablet-quer-trimmen.jpg` | Runde 3, Aussehen Runde 5 (30.12.) | #418, #419, #460 |
 | Packs › Liste | `packs-liste.jpg` | P1 (Umschalter-Fix) | #285 |
 | Packs › Alle Sticker › Doppelte | `bibliothek-doppelte.jpg` | C + Hinweis „orange bleibt“ | #286 |
 | Einstellungen › Editor | `export-qualitaet.jpg` | gebaut (main 42cf64a) | – |

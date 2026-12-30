@@ -8,9 +8,9 @@ import { LoopingVideoPreview } from '../LoopingVideoPreview';
 import { BackToVideoChip } from './crop/BackToVideoChip';
 import { RemovedChip } from './text/RemovedChip';
 import { CanvasWorking } from './CanvasWorking';
-import { formatSeconds, formatTime } from './crop/editorFormat';
+import { formatTime } from './crop/editorFormat';
 import { TrimBadge } from './trim/TrimBadge';
-import { frameNumber } from './trim/trimMath';
+import { trimTimeLabel } from './trim/trimMath';
 import { useGifTrimFrame } from './trim/useGifTrimFrame';
 import type { EditorSettings } from './useEditorSettings';
 import { useMemeTextLayouts } from './text/useMemeTextLayouts';
@@ -34,8 +34,6 @@ interface EditorCanvasProps {
   finishing?: boolean;
   /** Room kept free for the tool sheet below. */
   reservedBottom: number;
-  /** Start and end were set by "Start und Ende erkennen" (one loop) and not changed since. */
-  autoLoop?: boolean;
   /** Where in the sticker the running video is (ms), null while it stands still: the sound follows. */
   onRunMs?: (ms: number | null) => void;
   /** Still image: the part of its sound that plays, shown while "Ton" is open. */
@@ -43,7 +41,7 @@ interface EditorCanvasProps {
 }
 
 /** The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges. */
-export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, reservedBottom, autoLoop = false, onRunMs, soundLabel = null }: EditorCanvasProps) {
+export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, reservedBottom, onRunMs, soundLabel = null }: EditorCanvasProps) {
   const [loupeActive, setLoupeActive] = useState(false);
   const [painting, setPainting] = useState(false);
   // Cut-outs have no frame: corners and border become the outline around the subject.
@@ -57,6 +55,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
     ? { px: s.cutout.outlinePx, color: s.cutout.outlineColor }
     : { px: s.art.frameOutlinePx, color: s.art.frameOutlineColor };
   const parkedGif = useGifTrimFrame(media, s.mode === 'trim', s.parkedMs, s.setPlayheadMs);
+  const trimLabel = s.mode === 'trim' && isAnimated ? trimTimeLabel(s) : null;
   const repairStill = s.cornerFillOpen && !cutoutShown ? s.cornerRepairPreview?.sourceUri : null;
   const shownMedia: LoadedMedia = repairStill ? { ...media, kind: 'static', uri: repairStill } : frameCut ? { ...media, kind: 'static', uri: frame.stillUri } : parkedGif ?? media;
   const working = s.frameCutout.working;
@@ -230,18 +229,7 @@ export function EditorCanvas({ s, media, isAnimated, paused, finishing = false, 
           <TrimBadge label={`Rand entfernt · ${s.cropNotice} px`} aboveControls={s.canBackToVideo} announce />
         ) : formatTab && tapFrame.label ? <TrimBadge label={tapFrame.label} aboveControls={s.canBackToVideo} /> : null}
         {s.mode === 'sound' && !isAnimated && soundLabel ? <TrimBadge label={soundLabel} aboveControls={s.canBackToVideo} /> : null}
-        {s.mode === 'trim' && isAnimated ? (
-          <TrimBadge
-            label={
-              s.trimFine
-                ? `Bild ${frameNumber(s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs)} · ${formatTime(
-                    s.trimFine === 'start' ? s.trimStartMs : s.trimEndMs,
-                    2
-                  )}`
-                : `${autoLoop ? 'Auto · 1 Schleife · ' : ''}${formatTime(s.trimStartMs, 1)} – ${formatTime(s.trimEndMs, 1)} · ${formatSeconds(s.timing.totalMs)}`
-            }
-          />
-        ) : null}
+        {trimLabel ? <TrimBadge label={trimLabel} /> : null}
       </View>
     </View>
   );

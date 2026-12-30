@@ -204,9 +204,19 @@ Der Linter verbietet `expo-haptics` überall; Haptik läuft nur über `haptic()`
 
 - „Trimmen“ hat zwei Unter-Tabs: „Zeitleiste“ und „Ton“ (auf Tablets zwei Karten). Bild- und Ton-Spur sind immer
   gleich hoch und beide immer da; ohne Ton steht in der unteren „Eigenen Ton hinzufügen“.
-- Unter der Zeitleiste stehen zwei Reihen mit vier gleich breiten Spalten: Länge, „1 Durchlauf“, „Standbild“, „Kurven“,
-  darunter die Richtung und „Endlos“. Die untere Reihe wechselt mit dem, was gewählt ist (Ton-Spur angetippt,
-  Durchläufe, Punkt der Kurve); die Spalten bleiben gleich.
+- Was im Sticker landet, ist eine orange Karte (`ClipCard`) mit weißen Griffen, der Rest ist blass. Gekoppelt gehen Karte
+  und Griffe durch beide Spuren, gelöst hat jede Spur ihre eigenen. Stummer Ton macht die Karte grau. Die Kette steht
+  immer rechts neben den Spuren, die Abspielstelle ist nur ein weißer Strich.
+- Finger auf einer Spur misst man mit `trackTouch.ts` (Weg auf dem Bildschirm), nie mit `locationX` während des Ziehens:
+  sonst springt der Griff, sobald der Finger die Spur verlässt.
+- Darunter stehen zwei Reihen mit drei gleich breiten Spalten: „Feinschnitt“, „Alles zeigen“ (zeigt sie alles: „1 Durchlauf“),
+  „Ablauf“; dann „Standbild“, „Kurven“ und die Skala für Länge und Flüssigkeit. „Ablauf“, „Feinschnitt“ und „Kurven“
+  tauschen diese Reihen an Ort und Stelle, es geht nie eine neue Seite auf.
+- „Feinschnitt“ (Knopf oder Griff lange halten, `dragStart`): Rad mit ‹ › für ein Bild (`tick`), darunter die Griffe. Jeder
+  andere Griff ist auch direkt auf der Spur antippbar; das Rad läuft mit, wenn man am Griff zieht.
+- Steht die weiße Linie, bietet die untere Reihe „Anfang hierher“ und „Ende hierher“ an. Zeit und Bildnummer stehen nur
+  im Bild, solange etwas eingestellt wird.
+- Ein gelöster Ton bleibt im Clip: Sein Fenster steht fest, Ziehen verschiebt nur den Ton darunter.
 - „Kurven“ zoomt die Zeitleiste auf den Ausschnitt: Tempo als weiße Linie auf der Bildspur, Lautstärke als dunkle Linie
   auf der Tonspur. Tipp auf eine leere Stelle setzt einen Punkt, Ziehen verschiebt ihn (`snap` bei 0,5×, 1×, 2× und
   100 %), langes Drücken wechselt mit `dragStart` zwischen Kurve (rund) und Hart (eckig), Ziehen daneben bewegt die

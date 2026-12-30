@@ -175,7 +175,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
 - `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
-- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon), "Kurven" (CurveIcon) and the "Schere" switch (ScissorIcon, plain or cross…
+- `ToolIcons.tsx` – Editor tool icons that Phosphor lacks: "Rundung" (CornerIcon), "Kontur" (RingIcon), "Kurven" (CurveIcon) the "Schere" switch (ScissorIcon, plain or crossed o…
 - `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
@@ -284,8 +284,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `RecordSurface.tsx` – The recorder of "Trimmen → Ton" (#419).
 - `SideButton.tsx` – Round button with its word below, left and right of the microphone; the held microphone can be slid onto it.
 - `SlideArrows.tsx` – Three arrows beside the held microphone that light up one after the other: it can be slid this way.
-- `SoundLane.tsx` – Unlinked sound: own dark handles and sliding; sits over the lower part of the strip.
+- `SoundLane.tsx` – A sound track with handles of its own: under the pictures of "Trimmen" while the chain is open, and alone under a still image.
 - `SoundTab.tsx` – "Trimmen → Ton" (#419): where the sound comes from and how it sounds, in three equal columns in every state.
+- `SoundWave.tsx` – Memoised: the strip redraws with every step of the white line, the bars stay.
 - `StillSoundTools.tsx` – "Ton" for a still image (#346): the same two sub-tabs as "Trimmen".
 - `StillTimeline.tsx` – "Ton → Zeitleiste" of a still image: like the timeline of "Trimmen", with the sound track as high as both tracks there.
 - `VoiceRows.tsx` – Volume, "Gleich laut | Rauschen weg | Stimme klar" and the voice effects, in the columns of the Ton tab.
@@ -335,29 +336,32 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/EditorScreen/trim/`
 
+- `ClipCard.tsx` – What the tracks of "Trimmen" are drawn from: the orange card of the part that is kept, its white handles (one pair through both rows while picture and sound …
 - `CurveLines.tsx` – What the curve view draws (#420): pictures of the trimmed range, guide lines, both curves and their points.
 - `CurveRow.tsx` – The row under the curves (#420): ruler and trash for the selected point, or the ruler for the whole clip.
 - `CurveView.tsx` – "Kurven" (#420): the timeline zoomed to the trimmed range, with the tempo as a white line on the pictures and the volume as a dark line on the sound.
-- `CutButtons.tsx` – Two round buttons centred on the playhead line, above (or below) the strip.
+- `FineRows.tsx` – "Feinschnitt" (#460): one handle set frame by frame, on the same screen.
+- `FlowRows.tsx` – "Ablauf" (#460): direction, how many runs of a GIF and "Endlos", in place of the two button rows.
 - `RunMarks.tsx` – "1 Durchlauf" on the timeline: a dashed line at every run's edge and its number; a tap takes that run.
 - `SeamCheck.tsx` – "Naht prüfen" (#418): the last and the first picture of the sticker side by side, each moved by exactly one frame with ‹ ›, so the loop closes without a jump.
-- `SmoothnessBar.tsx` – Shows the length guide and says how smoothly the current trim will run.
-- `StripFrames.tsx` – Pieces of the trim filmstrip: thumbnail rows (also zoomed with frame ticks), handles and the ‹ › buttons.
-- `TimelineRows.tsx` – The two button rows under the timeline (#418), always in four equal columns: length, 1 Durchlauf, Standbild and Kurven; below them the direction, the sound t…
-- `TimelineTracks.tsx` – The timeline of "Trimmen" (#418): play and speaker, picture track and sound track with their handles and chain, the marks of the GIF's runs and the line that…
+- `SmoothnessGauge.tsx` – Only shows, nothing to tap; as wide as one of three columns.
+- `StripFrames.tsx` – The strip of "Trimmen" as drawn: pale pictures and wave of the whole recording, over them the card that is kept.
+- `Timeline.tsx` – "Zeitleiste" of "Trimmen" (#460): the tracks and two rows of buttons under them.
+- `TimelineRows.tsx` – The button rows under the timeline (#418, #460) in three equal columns: Feinschnitt, Alles zeigen and Ablauf; below them Standbild, Kurven and the smoothness…
+- `TimelineTracks.tsx` – The timeline of "Trimmen" (#418, #460): play and speaker on the left, picture and sound track in one card with common handles, or each with its own while the…
 - `TrimBadge.tsx` – Small pill on the canvas showing the trimmed range or the current frame.
-- `TrimReadout.tsx` – "Trimmen" readouts: the time bubble over a held handle and the "Bild für Bild" head.
-- `TrimStrip.tsx` – Filmstrip with orange start and end handles.
-- `TrimTools.tsx` – "Trimmen" (#418): the sub-tabs "Zeitleiste" (tracks, length, runs of a GIF, direction, curves) and "Ton"; on tablets both stand one below the other as cards.
+- `TrimStrip.tsx` – The pictures of "Trimmen" with the white handles of the clip and, while the chain is closed, the sound in the same card.
+- `TrimTools.tsx` – "Trimmen" (#418, #460): the sub-tabs "Zeitleiste" and "Ton"; on tablets both stand one below the other as cards.
 - `autoLoopSetting.ts` – Saved switch "Start und Ende erkennen" (on by default) for the trim tab and Einstellungen.
 - `curveMath.ts` – Tempo and volume that change over the clip ("Kurven", #420): the value at a moment, and when each moment plays in the sticker.
 - `curveTouch.ts` – Points of the curve view under the finger (#420): where a value sits on its track, which point is hit, and how points are set, moved and switched between "Ku…
 - `frameEditMath.ts` – "Trimmen → Frames": pure helpers for taking frames out and showing them longer (by start time).
 - `loopRuns.ts` – The runs of a looping GIF on the timeline ("1 Durchlauf"): where each one lies and which are chosen.
 - `playbackMath.ts` – "Vorwärts | Rückwärts | Hin & her" and "Endlos" as the timeline shows them, and the saved values behind them (`playback` and `reverse`).
+- `rowStyles.ts` – Columns of the button rows under the timeline: three equal ones, whatever stands in them.
 - `smoothMath.ts` – How smooth an animated sticker will play (pure, no React).
+- `trackTouch.ts` – Where the finger is on a track, measured from where it touched down.
 - `trimMath.ts` – Pure helpers for the "Trimmen" filmstrip (no React).
-- `trimStripStyles.ts` – Styles of the trim filmstrip (TrimStrip): handles, frame and thumbnails.
 - `useAutoLoop.ts` – "Start und Ende erkennen": when a screen recording or a GIF opens and the crop has been found, look for one clean loop of the GIF in it and preset the trim h…
 - `useBackGestureGuard.ts` – Keeps Android's edge back gesture (left and right) away from a control near the screen edge, such as the trim strip: attach `ref` and `onLayout` to its view.
 - `useCurves.ts` – Both curves of the timeline (#420) behind one door: their points, the selected one, and what the ruler sets.

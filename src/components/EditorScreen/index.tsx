@@ -220,7 +220,6 @@ export const EditorScreen = memo(function EditorScreen({
       paused={ex.previewOpen}
       finishing={finish.waiting}
       reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
-      autoLoop={loops.auto}
       onRunMs={sound.followPicture}
       soundLabel={sound.source !== 'off' ? rangeLabel(sound.placement.fromMs, sound.placement.toMs) : null}
     />

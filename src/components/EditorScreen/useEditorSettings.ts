@@ -31,7 +31,7 @@ import { hexWithAlpha } from './color/colorMath';
 import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
 import { timeMap } from './trim/curveMath';
-import type { TrimEdge } from './trim/TrimStrip';
+import type { FineHandle } from './trim/trimMath';
 import { useFrameEdits } from './trim/useFrameEdits';
 import { useCornerRounding } from './crop/useCornerRounding';
 import { useStartCorner } from './crop/useStartCorner';
@@ -120,7 +120,7 @@ export function useEditorSettings(
   const frameEdits = useFrameEdits(restoredStyle);
   const [stillFrameMs, setStillFrameMs] = useState<number | undefined>(restored?.stillFrameMs);
   /** Sub-tab of "Trimmen" and the handle being set frame by frame (long press). */
-  const [trimFine, setTrimFine] = useState<TrimEdge | null>(null);
+  const [trimFine, setTrimFine] = useState<FineHandle | null>(null);
   const [scrubMs, setScrubMs] = useState<number | null>(null);
   /** Playhead stopped by the user (pause or dragged); null while playing. */
   const [parkedMs, setParkedMs] = useState<number | null>(null);
@@ -451,8 +451,8 @@ export function useEditorSettings(
     backToVideo,
     mode,
     setMode: (next: EditorMode) => {
-      // A paused playhead only belongs to "Trimmen"; other tools see the video play.
-      if (next !== 'trim') setParkedMs(null);
+      // A paused playhead and "Feinschnitt" only belong to "Trimmen"; other tools see the video play.
+      if (next !== 'trim') { setParkedMs(null); setTrimFine(null); setScrubMs(null); }
       if (next !== 'crop') { corner.closeCornerFill(); horizon.reset(); }
       setMode(next);
     },

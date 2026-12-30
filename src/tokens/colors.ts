@@ -48,6 +48,8 @@ export interface ThemeColors {
   danger: string;
   /** Fill of the red button; dark enough for white text in both themes. */
   dangerFill: string;
+  /** Yellow for areas such as the middle of a scale; words in that colour use `warning`. */
+  warningFill: string;
   /** Inverted surfaces (snackbar, tooltips). */
   inverse: string;
   inverseText: string;
@@ -131,6 +133,7 @@ export const LightColors: ThemeColors = {
   warning: '#9A6700',
   danger: '#C5221F',
   dangerFill: '#C5221F',
+  warningFill: '#F5B83D',
   inverse: Brand.anthracite,
   inverseText: Brand.white,
   inverseAction: 'rgba(255, 255, 255, 0.16)',
@@ -190,6 +193,7 @@ export const DarkColors: ThemeColors = {
   warning: '#F5B83D',
   danger: '#F87171',
   dangerFill: '#C5221F',
+  warningFill: '#F5B83D',
   inverse: '#F2F2F2',
   inverseText: '#141414',
   inverseAction: 'rgba(0, 0, 0, 0.1)',
@@ -273,12 +277,8 @@ export const Colors = {
   canvasBg: '#0F0F0F',
   canvasMask: 'rgba(8, 8, 8, 0.72)',
   canvasGridLine: 'rgba(255, 255, 255, 0.2)',
-  /** Frame numbers on the zoomed Trimmen strip ("Bild für Bild"). */
-  frameNumber: 'rgba(255, 255, 255, 0.75)',
   /** Crop handles and the default crop frame. */
   whatsapp: Brand.orange,
-  /** Lighter accent for a pressed/dragged accent element. */
-  accentActive: '#FF8A55',
 
   /** Sticker border presets (match the native renderer). */
   stickerBorderWhite: '#FFFFFF',
