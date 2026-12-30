@@ -122,6 +122,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/CropCanvas/`
 
+- `AreaFrames.tsx` – Dashed frames around the other moving areas of a recording (#462): a tap on one puts the crop there.
 - `BorderPreview.tsx` – Live outline drawn outside a rectangular picture, matching the native frame geometry.
 - `BrushLayer.tsx` – Touch layer of the "Freistellen" pen: one finger paints or draws a ring, two fingers zoom.
 - `CanvasLoupe.tsx` – Shared circular loupe frame for sampling colours and magnifying the crop.
@@ -222,6 +223,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `cornerRoundingMath.ts` – Shared four-corner rounding calculations for the controls, style and live canvas.
 - `cornerStart.ts` – "Neue Sticker starten mit": the rounding every new sticker opens with (Eckig, TikTok or the user's own), chosen in the settings and kept as an app value.
 - `editorFormat.ts` – German number formatting for the editor (pure, no React).
+- `gifAreaMath.ts` – Areas of a screen recording that may be the GIF (#462): which one the crop stands on, which comes next.
 - `horizonMath.ts` – Math for aligning a line drawn on a photo to its nearest horizontal or vertical axis.
 - `insetMath.ts` – Centered source-pixel adjustments for free and fixed-aspect crop frames.
 - `orientMath.ts` – "Drehen": quarter turns, mirroring and a small tilt of the photo, and how crop boxes move with them.

@@ -287,30 +287,30 @@ internal object StickerCalls {
     } catch (_: Exception) {
       null
     } ?: return null
-    return Arguments.createMap().apply {
-      putDouble("x", found.x.toDouble())
-      putDouble("y", found.y.toDouble())
-      putDouble("width", found.width.toDouble())
-      putDouble("height", found.height.toDouble())
+    return cropMap(found).apply {
       putBoolean("detectedTikTokSheet", found.detectedTikTokSheet)
       putInt("removedBorderPx", found.removedBorderPx)
     }
   }
 
-  /** Suggested crop; the whole image when detection fails. */
+  private fun cropMap(crop: SmartCropDetector.SuggestedCrop): WritableMap = Arguments.createMap().apply {
+    putDouble("x", crop.x.toDouble())
+    putDouble("y", crop.y.toDouble())
+    putDouble("width", crop.width.toDouble())
+    putDouble("height", crop.height.toDouble())
+  }
+
+  /** Suggested crop and other moving areas of a recording (`others`); the whole image when detection fails. */
   fun detectSmartCrop(context: Context, uriString: String, kind: String): WritableMap {
     val suggested = try {
       SmartCropDetector.detectForUri(context, Uri.parse(uriString), kind)
     } catch (_: Exception) {
-      null
+      SmartCropDetector.SuggestedCrop(0f, 0f, 1f, 1f, false)
     }
-    return Arguments.createMap().apply {
-      putDouble("x", suggested?.x?.toDouble() ?: 0.0)
-      putDouble("y", suggested?.y?.toDouble() ?: 0.0)
-      putDouble("width", suggested?.width?.toDouble() ?: 1.0)
-      putDouble("height", suggested?.height?.toDouble() ?: 1.0)
-      putBoolean("detectedTikTokSheet", suggested?.detectedTikTokSheet ?: false)
-      putInt("removedBorderPx", suggested?.removedBorderPx ?: 0)
+    return cropMap(suggested).apply {
+      putBoolean("detectedTikTokSheet", suggested.detectedTikTokSheet)
+      putInt("removedBorderPx", suggested.removedBorderPx)
+      putArray("others", Arguments.createArray().apply { suggested.others.forEach { pushMap(cropMap(it)) } })
     }
   }
 

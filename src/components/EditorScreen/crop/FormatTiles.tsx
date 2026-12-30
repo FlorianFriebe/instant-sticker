@@ -17,6 +17,8 @@ interface FormatTilesProps {
   unlockedCropMode: UnlockedCropMode;
   onSelectAspect: (next: AspectLock) => void;
   onAutoCrop: () => void;
+  /** Areas of the recording "Auto" switches between (#462). */
+  autoStates?: { count: number; index: number };
   onFull: () => void;
   onSubject: () => void;
   /** Values of the three ratio buttons (upright) and their start values. */
@@ -63,6 +65,8 @@ export function FormatTiles(p: FormatTilesProps) {
           label="Auto"
           selected={selected === 'auto'}
           icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
+          accessibilityLabel={p.autoStates ? `Auto, Bereich ${p.autoStates.index + 1} von ${p.autoStates.count}` : 'Auto'}
+          states={p.autoStates}
           onPress={p.onAutoCrop}
         />
         <EditorButton label="Voll" selected={selected === 'full'} onPress={p.onFull} />

@@ -32,6 +32,7 @@ import type { CropTool } from './crop/CropTools';
 import type { TextColorOpen } from './text/TextTools';
 import { timeMap } from './trim/curveMath';
 import type { FineHandle } from './trim/trimMath';
+import { areaIndex, areasOf } from './crop/gifAreaMath';
 import { useFrameEdits } from './trim/useFrameEdits';
 import { useCornerRounding } from './crop/useCornerRounding';
 import { useStartCorner } from './crop/useStartCorner';
@@ -43,6 +44,7 @@ import { useLineLayers } from './text/useLineLayers';
 
 const MAX_RECENT_COLORS = 3;
 const NO_POINTS: CurvePoint[] = [];
+const NO_AREAS: NormalizedCrop[] = [];
 
 /**
  * Everything the user edits on a sticker (crop, style, text, trim, speed),
@@ -79,6 +81,8 @@ export function useEditorSettings(
     aspectLock !== 'free'
   );
   const [autoDetectedTikTok, setAutoDetectedTikTok] = useState(false);
+  /** Moving areas of a recording that may be the GIF, best first (#462). */
+  const [gifAreas, setGifAreas] = useState<NormalizedCrop[]>(NO_AREAS);
   const [cropNotice, setCropNotice] = useState<number | null>(null);
   /** Undo history starts once the first auto crop has landed. */
   const [autoCropDone, setAutoCropDone] = useState(textOnly || keepPicture || Boolean(restored));
@@ -142,6 +146,7 @@ export function useEditorSettings(
       .then((res) => {
         if (!active || cropRequest.current !== request) return;
         setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+        setGifAreas(areasOf(res));
         setCropNotice(res.removedBorderPx ?? null);
         setAutoDetectedTikTok(res.detectedTikTokSheet);
       })
@@ -185,13 +190,20 @@ export function useEditorSettings(
     setCrop((prev) => fitCropToAspectLock(prev, source.width, source.height, next));
   };
 
+  const areaNow = unlockedCropMode === 'auto' && aspectLock === 'free' ? areaIndex(gifAreas, crop) : null;
+  /** "Auto"; tapped again while it is on, the next area of the recording. */
   const runSmartAutoCrop = async () => {
     const request = ++cropRequest.current;
     setUnlockedCropMode('auto');
     setAspectLock('free');
+    if (areaNow !== null) {
+      setCrop(gifAreas[(areaNow + 1) % gifAreas.length]!);
+      return;
+    }
     const res = await WaStickerBridge.detectSmartCrop(source.uri, source.kind);
     if (cropRequest.current !== request) return;
     setCrop({ x: res.x, y: res.y, width: res.width, height: res.height });
+    setGifAreas(areasOf(res));
     setCropNotice(res.removedBorderPx ?? null);
     setAutoDetectedTikTok(res.detectedTikTokSheet);
   };
@@ -467,6 +479,9 @@ export function useEditorSettings(
     setCrop,
     autoDetectedTikTok,
     runSmartAutoCrop,
+    gifAreas,
+    /** The area the crop stands on, or null (none to choose, or moved by hand). */
+    gifArea: areaNow,
     runSubjectCrop: subject.run,
     subjectLabel: subject.label,
     cropHelp,

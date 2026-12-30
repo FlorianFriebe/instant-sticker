@@ -1534,4 +1534,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ein gelöster Ton bleibt immer im gekürzten Clip und wird mit gekürzt.',
     ],
   },
+  {
+    id: 212,
+    date: '2026-12-30',
+    items: [
+      'Aufnahmen: Die App nimmt das GIF in den Kommentaren statt des Videos oben.',
+      'Falscher Bereich? Tippe auf den gestrichelten Rahmen oder nochmal auf „Auto“.',
+      'Ein Durchlauf wird auch gefunden, wenn vorher anderes zu sehen ist.',
+    ],
+  },
 ];

@@ -60,6 +60,24 @@ export function useAutoLoop(s: EditorSettings, media: LoadedMedia, restored = fa
     });
   }, [media.kind, autoCropDone, restored, look]);
 
+  // Another area of the recording: its GIF has a length of its own, unless the trim was set by hand.
+  const seenArea = useRef(s.gifArea);
+  useEffect(() => {
+    const before = seenArea.current;
+    if (s.gifArea === null || s.gifArea === before) return;
+    seenArea.current = s.gifArea;
+    if (before === null || !started.current) return;
+    const { start, end } = trimRef.current;
+    const { start: firstStart, end: firstEnd } = initial.current;
+    const byItself = loop !== null && start === loop.startMs && end === loop.endMs;
+    if (!byItself && (start !== firstStart || end !== firstEnd)) return;
+    void loadAutoLoopEnabled().then((on) => {
+      if (!on) return;
+      latest.current.setTrimRange(firstStart, firstEnd);
+      void look(0, true);
+    });
+  }, [s.gifArea, loop, look]);
+
   const search = useCallback((fromMs = 0) => { void look(fromMs, false); }, [look]);
   return { status, loop, search };
 }

@@ -48,6 +48,7 @@ export function EditorToolPanels({ s, media, isAnimated, textOnly, sound, loops 
           unlockedCropMode={s.unlockedCropMode}
           onSelectAspect={s.selectAspect}
           onAutoCrop={s.runSmartAutoCrop}
+          autoStates={s.gifArea === null ? undefined : { count: s.gifAreas.length, index: s.gifArea }}
           onSubjectCrop={s.runSubjectCrop}
           inset={s.cropInset}
           help={s.cropHelp}

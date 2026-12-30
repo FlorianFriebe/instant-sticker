@@ -19,6 +19,10 @@ object LoopDetector {
   private const val STEP_US = 33_333L
   private const val SCAN_LIMIT_US = 12_000_000L
 
+  /** A longer recording is read in up to three pieces that overlap, until one holds the loop. */
+  private const val SCAN_OVERLAP_US = 4_000_000L
+  private const val SCAN_PIECES = 3
+
   /** Seeking to single frames is slow, so the fallback looks less often. */
   private const val FALLBACK_STEP_US = 100_000L
   private const val HEADER_BYTES = 64
@@ -39,10 +43,25 @@ object LoopDetector {
     val crop = FrameGrid.Crop(cx, cy, cw, ch)
     if (isImageFile(context, uri)) return detectInFile(context, uri, crop)
 
-    val fromUs = fromMs.coerceAtLeast(0) * 1000L
-    val durationUs = durationMs(context, uri) * 1000L - fromUs
-    if (durationUs < 1_000_000L) return null
-    val lengthUs = min(durationUs, SCAN_LIMIT_US)
+    val endUs = durationMs(context, uri) * 1000L
+    var fromUs = fromMs.coerceAtLeast(0) * 1000L
+    repeat(SCAN_PIECES) {
+      if (endUs - fromUs < 1_000_000L) return null
+      val lengthUs = min(endUs - fromUs, SCAN_LIMIT_US)
+      detectInPiece(context, uri, fromUs, lengthUs, crop)?.let { return it }
+      if (fromUs + lengthUs >= endUs) return null
+      fromUs += SCAN_LIMIT_US - SCAN_OVERLAP_US
+    }
+    return null
+  }
+
+  private fun detectInPiece(
+    context: Context,
+    uri: Uri,
+    fromUs: Long,
+    lengthUs: Long,
+    crop: FrameGrid.Crop
+  ): Pair<Long, Long>? {
     val samples = try {
       SequentialVideoFrames.grids(context, uri, fromUs, STEP_US, (lengthUs / STEP_US).toInt(), crop)
     } catch (_: Exception) {

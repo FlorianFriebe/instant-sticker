@@ -71,7 +71,10 @@ const impl: Record<string, (...a: any[]) => any> = {
   getGalleryMediaPage: (_f: string, _s: boolean, limit: number, offset: number) =>
     P({ items: q.get('nogallery') === '1' ? [] : gallery.slice(offset, offset + limit), hasMore: false }),
   getGalleryThumbnails: (uris: string[]) => P(uris.map((u) => (u.endsWith('.mp4') ? `${M}g3.jpg` : u))),
-  detectSmartCrop: () => P({ x: 0.08, y: 0.3, width: 0.84, height: 0.41, detectedTikTokSheet: false }),
+  // ?areas=1: a second moving area, as in a recording of comments (#462).
+  detectSmartCrop: () => P(q.get('areas') === '1'
+    ? { x: 0.08, y: 0.55, width: 0.6, height: 0.3, detectedTikTokSheet: false, others: [{ x: 0.08, y: 0.08, width: 0.84, height: 0.38 }] }
+    : { x: 0.08, y: 0.3, width: 0.84, height: 0.41, detectedTikTokSheet: false }),
   detectCropAtPoint: () => P(null), detectLoop: () => P(q.get('loop') === '1' ? { startMs: 600, endMs: 2600 } : null),
   ...(PHOTO ? {
     detectSmartCrop: () => P({ x: 0, y: 0, width: 1, height: 1, detectedTikTokSheet: false }),

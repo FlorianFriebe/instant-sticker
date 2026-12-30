@@ -77,6 +77,37 @@ class LoopFinderTest {
     assertTrue("start ${run!!.start}", run.start in 21..22)
   }
 
+  /** Another video or a scrolling comment list, never twice the same. */
+  private fun before(count: Int): List<IntArray> {
+    val random = Random(11)
+    val texture = List(count + 40) { 20 + random.nextInt(200) }
+    return List(count) { i ->
+      IntArray(256) { c ->
+        val v = texture[i / 2 + c / 16 + c % 16]
+        (0xFF shl 24) or (v shl 16) or (v shl 8) or v
+      }
+    }
+  }
+
+  @Test
+  fun findsTheGifBehindSomethingElseThatMoves() {
+    for ((name, path) in listOf("circle" to circle, "cut" to cut, "pause" to pause)) {
+      for (runs in listOf(1.8, 2.5, 4.0)) {
+        val gif = recording(30, 15.0, (2_000 * runs).toInt(), path = path)
+        val lead = gif.size
+        val run = LoopFinder.findRun(before(lead) + gif)
+        assertNotNull("$name $runs runs", run)
+        assertPeriod(2000.0, run)
+        assertTrue("$name $runs start ${run!!.start} instead of $lead", run.start in lead - 1..lead + 6)
+      }
+    }
+  }
+
+  @Test
+  fun aVideoThatNeverRepeatsIsNoLoop() {
+    assertNull(LoopFinder.findRun(before(300)))
+  }
+
   @Test
   fun noRunWhenNothingMovesOrNothingRepeats() {
     val noise = Random(3)

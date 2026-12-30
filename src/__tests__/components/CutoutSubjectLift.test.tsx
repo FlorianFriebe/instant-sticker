@@ -104,6 +104,8 @@ function makeEditorSettings(mode: 'cutout' | 'trim', showOriginal: boolean): Edi
     mode,
     crop: { x: 0, y: 0, width: 1, height: 1 },
     aspectLock: 'free',
+    gifAreas: [],
+    gifArea: null,
     unlockedCropMode: 'free',
     setCrop: jest.fn(),
     cornerRadiusRatio: 0.105,

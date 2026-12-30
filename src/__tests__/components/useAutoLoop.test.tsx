@@ -1,5 +1,5 @@
 /** Verifies when "Start und Ende erkennen" searches and sets the trim. */
-import { afterEach, beforeEach, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
 import { act, renderHook, waitFor } from '@testing-library/react-native';
 import { useAutoLoop } from '../../components/EditorScreen/trim/useAutoLoop';
 import type { EditorSettings } from '../../components/EditorScreen/useEditorSettings';
@@ -62,4 +62,37 @@ it('searches by hand from the line on, sets the handles and says when nothing is
   expect(detect).toHaveBeenLastCalledWith('file:///gif', crop, 1200);
   expect(result.current.status).toBe('found');
   expect(setTrimRange).toHaveBeenCalledWith(700, 2300);
+});
+
+describe('another area of the recording', () => {
+  const area = (gifArea: number, trimStartMs: number, trimEndMs: number, at = crop) =>
+    ({ ...settings(trimStartMs, trimEndMs), gifArea, crop: at }) as EditorSettings;
+  const other = { x: 0, y: 0, width: 1, height: 0.4 };
+  const open = async () => {
+    const detect = jest.spyOn(WaStickerBridge, 'detectLoop').mockResolvedValue(loop);
+    const hook = await renderHook(({ s }: { s: EditorSettings }) => useAutoLoop(s, media('video')), {
+      initialProps: { s: area(0, 0, 4000) },
+    });
+    await waitFor(() => expect(setTrimRange).toHaveBeenCalledWith(700, 2300));
+    await hook.rerender({ s: area(0, 700, 2300) });
+    return { detect, hook };
+  };
+
+  it('is searched for its own run', async () => {
+    const { detect, hook } = await open();
+    detect.mockResolvedValue(null);
+    await hook.rerender({ s: area(1, 700, 2300, other) });
+    await waitFor(() => expect(detect).toHaveBeenLastCalledWith('file:///video', other, 0));
+    // Nothing repeats there: the whole clip is back.
+    expect(setTrimRange).toHaveBeenLastCalledWith(0, 4000);
+    expect(hook.result.current.status).toBe('idle');
+  });
+
+  it('leaves a trim that was set by hand', async () => {
+    const { detect, hook } = await open();
+    await hook.rerender({ s: area(0, 900, 2000) });
+    await hook.rerender({ s: area(1, 900, 2000, other) });
+    await act(async () => {});
+    expect(detect).toHaveBeenCalledTimes(1);
+  });
 });
