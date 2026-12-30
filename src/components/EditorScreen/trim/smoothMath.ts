@@ -48,33 +48,15 @@ export function smoothLimitsMs(speed: number, playback: Playback): { smoothMs: n
   return { smoothMs: clipMsForFps(SMOOTH_FPS, speed, playback), okMs: clipMsForFps(OK_FPS, speed, playback) };
 }
 
-/** One coloured piece of the traffic-light bar, in percent of the whole timeline. */
-export interface SmoothSegment {
-  level: Smoothness;
-  leftPct: number;
-  widthPct: number;
-}
+/** How much of the scale is green and yellow; the rest is red. */
+export const SMOOTH_SHARE = 0.47;
+export const OK_SHARE = 0.31;
 
-/**
- * The bar under the filmstrip: starting at the start handle, green as long as an
- * end handle there would stay smooth, then yellow, then red to the end.
- */
-export function smoothSegments(
-  durationMs: number,
-  startMs: number,
-  speed: number,
-  playback: Playback
-): SmoothSegment[] {
-  if (durationMs <= 0) return [];
+/** Where a clip stands on the scale (0..1): green up to 3 s of sticker, yellow up to 5 s, then red. */
+export function scalePosition(clipMs: number, speed: number, playback: Playback): number {
   const { smoothMs, okMs } = smoothLimitsMs(speed, playback);
-  const pct = (ms: number) => (Math.min(durationMs, Math.max(0, ms)) / durationMs) * 100;
-  const a = pct(startMs);
-  const b = pct(startMs + smoothMs);
-  const c = pct(startMs + okMs);
-  const pieces: SmoothSegment[] = [
-    { level: 'smooth', leftPct: a, widthPct: b - a },
-    { level: 'ok', leftPct: b, widthPct: c - b },
-    { level: 'choppy', leftPct: c, widthPct: 100 - c },
-  ];
-  return pieces.filter((s) => s.widthPct > 0.01);
+  if (clipMs <= smoothMs) return Math.max(0, clipMs / smoothMs) * SMOOTH_SHARE;
+  if (clipMs <= okMs) return SMOOTH_SHARE + ((clipMs - smoothMs) / (okMs - smoothMs)) * OK_SHARE;
+  // The scale ends at twice the yellow limit: 10 s at normal speed, the longest sticker.
+  return Math.min(1, SMOOTH_SHARE + OK_SHARE + ((clipMs - okMs) / okMs) * (1 - SMOOTH_SHARE - OK_SHARE));
 }

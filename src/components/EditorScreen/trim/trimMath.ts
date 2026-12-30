@@ -5,10 +5,25 @@ export const FRAME_MS = 1000 / 30;
 /** Shortest and longest clip WhatsApp accepts (ms). */
 export const MIN_CLIP_MS = 400;
 export const MAX_CLIP_MS = 10_000;
-/** Width (dp) of one frame on the zoomed strip: wide enough for its frame number (about 8 frames visible). */
-export const FINE_FRAME_DP = 36;
+/** A finger resting this long on a handle or the white line goes on frame by frame. */
+export const LONG_PRESS_MS = 350;
 
 export type Edge = 'start' | 'end';
+/** A handle of "Feinschnitt": the clip's own, or one of the sound while the chain is open. */
+export type FineHandle = Edge | 'soundStart' | 'soundEnd';
+
+export const isSoundHandle = (h: FineHandle) => h === 'soundStart' || h === 'soundEnd';
+export const edgeOf = (h: FineHandle): Edge => (h === 'start' || h === 'soundStart' ? 'start' : 'end');
+export const handleOf = (edge: Edge, sound: boolean): FineHandle =>
+  sound ? (edge === 'start' ? 'soundStart' : 'soundEnd') : edge;
+/** Name of a handle on the canvas while it is set. */
+export const HANDLE_NAMES: Record<FineHandle, string> = {
+  start: 'Anfang', end: 'Ende', soundStart: 'Ton-Anfang', soundEnd: 'Ton-Ende',
+};
+/** In "Feinschnitt" a handle follows the finger this much slower, so single frames can be hit. */
+export const FINE_DRAG = 0.15;
+/** Share of a short clip each handle may claim; the rest stays free for the white line. */
+const HANDLE_SHARE = 0.35;
 
 function clamp(v: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, v));
@@ -41,13 +56,6 @@ export function snapToFrame(ms: number): number {
 /** 1-based frame number shown in "Bild für Bild". */
 export function frameNumber(ms: number): number {
   return Math.round(ms / FRAME_MS) + 1;
-}
-
-/** How much the strip is magnified so that frames sit FINE_FRAME_DP apart (1–60×). */
-export function fineZoom(durationMs: number, stripWidth: number): number {
-  if (durationMs <= 0 || stripWidth <= 0) return 1;
-  const framePx = (FRAME_MS / durationMs) * stripWidth;
-  return clamp(FINE_FRAME_DP / framePx, 1, 60);
 }
 
 /**
@@ -120,10 +128,33 @@ export function rangeLabel(startMs: number, endMs: number): string {
   return `${sec(startMs)} – ${sec(endMs)} s · ${sec(endMs - startMs)} s`;
 }
 
-/**
- * Left edge of the "Anfang | Ende" buttons centred on the playhead at `x`,
- * kept inside a strip of `width` (both buttons together are `boxWidth` wide).
- */
-export function cutBoxLeft(x: number, boxWidth: number, width: number): number {
-  return clamp(x - boxWidth / 2, 0, Math.max(0, width - boxWidth));
+/** Room inside a clip `clipPx` wide that belongs to a handle, at most `inner` beside the handle itself. */
+export function innerReach(clipPx: number, handle: number, inner: number): number {
+  return Math.min(inner, Math.max(-handle / 2, clipPx * HANDLE_SHARE - handle / 2));
+}
+
+/** The whole recording; of one longer than a sticker the 10 s from the current start on. */
+export function wholeRange(startMs: number, durationMs: number): [number, number] {
+  const start = clamp(startMs, 0, Math.max(0, durationMs - MAX_CLIP_MS));
+  return [start, Math.min(durationMs, start + MAX_CLIP_MS)];
+}
+
+/** Whether the handles already take in as much as they can. */
+export function isWhole(startMs: number, endMs: number, durationMs: number): boolean {
+  return endMs - startMs >= Math.min(durationMs, MAX_CLIP_MS) - FRAME_MS / 2;
+}
+
+/** The moment the picture shows while something is set on the timeline: "Ende 3,00 s · Bild 91"; null while it plays. */
+export function trimTimeLabel(s: {
+  trimFine: FineHandle | null;
+  scrubMs: number | null;
+  parkedMs: number | null;
+  trimStartMs: number;
+  trimEndMs: number;
+}): string | null {
+  const ms = s.scrubMs ?? s.parkedMs;
+  if (ms === null) return null;
+  const edge = s.scrubMs === s.trimStartMs ? 'start' : s.scrubMs === s.trimEndMs ? 'end' : null;
+  const handle = s.trimFine ?? edge;
+  return `${handle ? `${HANDLE_NAMES[handle]} ` : ''}${(ms / 1000).toFixed(2).replace('.', ',')} s · Bild ${frameNumber(ms)}`;
 }

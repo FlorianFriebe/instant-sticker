@@ -9,11 +9,13 @@ import { haptic } from '../../../motion';
 import { useTheme } from '../../../ThemeContext';
 import { Colors, Fonts, FontSize, Radii, Space, TrimLayout } from '../../../theme';
 import { Text } from '../../ui/Text';
-import { SoundWave } from '../sound/SoundLane';
+import { SoundWave } from '../sound/SoundWave';
+import { PlayLine } from './ClipCard';
 import type { StickerSound } from '../sound/useStickerSound';
 import { CurveLine, RangePictures } from './CurveLines';
 import type { CurveKind } from './curveMath';
 import { addPoint, type CurveAxis, hitPoint, isStop, movePoint, msOf, switchPoint, valueOf, xOf, yOf } from './curveTouch';
+import { anchorOf, pointFrom, type TouchAnchor } from './trackTouch';
 import type { Curves } from './useCurves';
 import { useBackGestureGuard } from './useBackGestureGuard';
 
@@ -40,12 +42,10 @@ const LONG_PRESS_MS = 420;
 const BUBBLE_MS = 900;
 const BUBBLE_WIDTH = 60;
 
-interface Touch {
+interface Touch extends TouchAnchor {
   kind: CurveKind;
   /** Point under the finger; null = empty track. */
   index: number | null;
-  x: number;
-  y: number;
   /** A long press switched the point: the rest of the touch does nothing. */
   held: boolean;
   moved: boolean;
@@ -79,10 +79,11 @@ export function CurveView({ curves, sound, startMs, endMs, clip }: CurveViewProp
   const height = (kind: CurveKind) => (kind === 'tempo' ? pictureHeight : soundHeight);
 
   const grant = (e: GestureResponderEvent) => {
-    const { locationX: x, locationY: y } = e.nativeEvent;
+    const at = anchorOf(e);
+    const { x, y } = at;
     const kind: CurveKind = soundOn && y >= soundTop ? 'volume' : 'tempo';
     const index = hitPoint(kind, curves.points(kind), axis, height(kind), x, y - top(kind));
-    touch.current = { kind, index, x, y, held: false, moved: false };
+    touch.current = { ...at, kind, index, held: false, moved: false };
     clearTimer();
     if (index === null) return;
     curves.select({ kind, index });
@@ -100,7 +101,7 @@ export function CurveView({ curves, sound, startMs, endMs, clip }: CurveViewProp
   const move = (e: GestureResponderEvent) => {
     const t = touch.current;
     if (!t || t.held) return;
-    const { locationX: x, locationY: y } = e.nativeEvent;
+    const { x, y } = pointFrom(t, e);
     if (!t.moved && Math.hypot(x - t.x, y - t.y) <= MOVE_SLOP) return;
     t.moved = true;
     clearTimer();
@@ -137,6 +138,10 @@ export function CurveView({ curves, sound, startMs, endMs, clip }: CurveViewProp
   const selected = (kind: CurveKind) => (curves.selected?.kind === kind ? curves.selected.index : null);
   // The wave runs over the same stretch as the curve above it.
   const waveWidth = Math.max(0, width - 2 * TrimLayout.curveInset);
+  // Only the part that plays; an unlinked sound may be shorter than the clip.
+  const whole = !clip || sound.placement.linked;
+  const soundLeft = whole ? TrimLayout.curveInset : xOf(axis, Math.max(startMs, sound.placement.fromMs));
+  const soundRight = Math.max(soundLeft, whole ? width - TrimLayout.curveInset : xOf(axis, Math.min(endMs, sound.placement.toMs)));
   const headX = clip ? xOf(axis, Math.min(endMs, Math.max(startMs, dragMs ?? clip.playheadMs))) : null;
   return (
     <View>
@@ -166,18 +171,18 @@ export function CurveView({ curves, sound, startMs, endMs, clip }: CurveViewProp
             ) : null}
             {soundOn ? (
               <View pointerEvents="none" style={[styles.track, { top: soundTop, height: soundHeight, backgroundColor: colors.control }]}>
-                <View style={styles.wave}>
-                  <SoundWave info={sound.laneInfo} shiftMs={sound.placement.shiftMs - startMs} videoDurationMs={endMs - startMs}
-                    width={waveWidth} height={soundHeight} silent={sound.silenced}
-                    activeFromMs={!clip || sound.placement.linked ? 0 : sound.placement.fromMs - startMs}
-                    activeToMs={!clip || sound.placement.linked ? endMs - startMs : sound.placement.toMs - startMs} />
+                <View style={[styles.wave, { left: soundLeft, width: soundRight - soundLeft }]}>
+                  <View style={[styles.wholeWave, { left: TrimLayout.curveInset - soundLeft, width: waveWidth }]}>
+                    <SoundWave info={sound.laneInfo} shiftMs={sound.placement.shiftMs - startMs} videoDurationMs={endMs - startMs}
+                      width={waveWidth} height={soundHeight} color={sound.silenced ? colors.handle : colors.textPrimary} />
+                  </View>
                 </View>
                 <CurveLine kind="volume" points={curves.shown.volume} base={curves.base('volume')} axis={axis}
                   height={soundHeight} selected={selected('volume')} />
               </View>
             ) : null}
             <View pointerEvents="none" style={[styles.frame, { borderColor: colors.accent }]} />
-            {headX !== null ? <View pointerEvents="none" style={[styles.playhead, { left: headX - 1.5 }]} /> : null}
+            {headX !== null ? <PlayLine x={headX} /> : null}
           </>
         ) : null}
       </View>
@@ -195,15 +200,15 @@ export function CurveView({ curves, sound, startMs, endMs, clip }: CurveViewProp
 }
 
 const styles = StyleSheet.create({
-  strip: { height: HEIGHT, borderRadius: Radii.md, overflow: 'hidden' },
+  strip: { height: HEIGHT, borderRadius: Radii.control, overflow: 'hidden' },
   track: { position: 'absolute', left: 0, right: 0, overflow: 'hidden' },
   shade: { ...StyleSheet.absoluteFill, backgroundColor: Colors.overlaySoft },
-  wave: { position: 'absolute', top: 0, bottom: 0, left: TrimLayout.curveInset, right: TrimLayout.curveInset, opacity: 0.45, overflow: 'hidden' },
+  wave: { position: 'absolute', top: 0, bottom: 0, opacity: 0.45, overflow: 'hidden' },
+  wholeWave: { position: 'absolute', top: 0, bottom: 0 },
   frame: {
-    ...StyleSheet.absoluteFill, borderRadius: Radii.md, borderTopWidth: 3, borderBottomWidth: 3,
+    ...StyleSheet.absoluteFill, borderRadius: Radii.control, borderTopWidth: 3, borderBottomWidth: 3,
     borderLeftWidth: TrimLayout.curveEdge, borderRightWidth: TrimLayout.curveEdge,
   },
-  playhead: { position: 'absolute', top: 0, bottom: 0, width: 3, borderRadius: Radii.hair, backgroundColor: Colors.white, boxShadow: `0 0 0 1px ${Colors.overlaySoft}` },
   bubble: { position: 'absolute', width: BUBBLE_WIDTH, alignItems: 'center', borderRadius: Radii.pill, paddingVertical: Space.xs },
   bubbleText: { fontFamily: Fonts.bold, fontSize: FontSize.sm },
 });

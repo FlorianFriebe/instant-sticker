@@ -7,6 +7,7 @@ import { useStickerSound } from '../../components/EditorScreen/sound/useStickerS
 import { timeMap } from '../../components/EditorScreen/trim/curveMath';
 import { xOf, yOf } from '../../components/EditorScreen/trim/curveTouch';
 import type { Run } from '../../components/EditorScreen/trim/playbackMath';
+import type { FineHandle } from '../../components/EditorScreen/trim/trimMath';
 import { TrimTools } from '../../components/EditorScreen/trim/TrimTools';
 import type { LoopSearch } from '../../components/EditorScreen/trim/useAutoLoop';
 import { ControlSizeProvider } from '../../components/ui/controlSize';
@@ -23,9 +24,10 @@ const search = jest.fn();
 const onRange = jest.fn();
 const onRun = jest.fn();
 const onPark = jest.fn();
+const onScrub = jest.fn();
 const onPoints = jest.fn<(points: { tempo: CurvePoint[]; volume: CurvePoint[] }) => void>();
 const noop = () => {};
-const loops = (patch: Partial<LoopSearch> = {}): LoopSearch => ({ status: 'idle', loop: null, auto: false, search, ...patch });
+const loops = (patch: Partial<LoopSearch> = {}): LoopSearch => ({ status: 'idle', loop: null, search, ...patch });
 const found = loops({ status: 'found', loop: { startMs: 0, endMs: 1000 } });
 
 interface TimelineProps {
@@ -37,6 +39,8 @@ interface TimelineProps {
 
 function Timeline({ ownSoundUri = null, tablet = false, loopSearch = loops(), start = { from: 0, to: durationMs } }: TimelineProps) {
   const [trim, setTrim] = useState(start);
+  const [fine, setFine] = useState<FineHandle | null>(null);
+  const [parkedMs, setParkedMs] = useState<number | null>(null);
   const [run, setRun] = useState<Run>({ playback: 'loop', reverse: false });
   const [speed, setSpeed] = useState(1);
   const [tempoPoints, setTempoPoints] = useState<CurvePoint[]>([]);
@@ -51,10 +55,10 @@ function Timeline({ ownSoundUri = null, tablet = false, loopSearch = loops(), st
       <ThemeProvider>
         <ControlSizeProvider wide={tablet} cards={tablet}>
           <TrimTools media={media} durationMs={durationMs} trimStartMs={trim.from} trimEndMs={trim.to} playheadMs={1200}
-            thumbnails={[]} onChangeRange={(from, to) => { onRange(from, to); setTrim({ from, to }); }} onScrubChange={noop}
+            thumbnails={[]} onChangeRange={(from, to) => { onRange(from, to); setTrim({ from, to }); }} onScrubChange={onScrub}
             speedMultiplier={speed} onSelectSpeed={setSpeed} meanSpeed={timeMap(tempoPoints, speed, trim.from, trim.to).speed}
             tempoPoints={tempoPoints} onTempoPoints={setTempoPoints} playback={run.playback} reverse={run.reverse}
-            onChangeRun={(next) => { onRun(next); setRun(next); }} fine={null} onFineChange={noop} parkedMs={null} onPark={onPark}
+            onChangeRun={(next) => { onRun(next); setRun(next); }} fine={fine} onFineChange={setFine} parkedMs={parkedMs} onPark={(ms) => { onPark(ms); setParkedMs(ms); }}
             onMakeStill={noop} stillBusy={false} loops={loopSearch} sound={sound} />
         </ControlSizeProvider>
       </ThemeProvider>
@@ -64,21 +68,25 @@ function Timeline({ ownSoundUri = null, tablet = false, loopSearch = loops(), st
 
 const button = (name: string) => screen.getByRole('button', { name });
 const openTab = (name: string) => fireEvent.press(screen.getByText(name));
+/** A touch on a track that starts at the screen's left edge. */
+const touchAt = (x: number, y: number) => ({ nativeEvent: { locationX: x, locationY: y, pageX: x, pageY: y } });
 const layoutStrip = async () => {
   for (const node of [screen.getByLabelText('Ausschnitt')]) await fireEvent(node, 'layout', { nativeEvent: { layout: { width: 320 } } });
 };
 const tapStrip = async (locationY: number) => {
   const strip = screen.getByLabelText('Ausschnitt');
-  await fireEvent(strip, 'responderGrant', { nativeEvent: { locationX: 160, locationY } });
-  await fireEvent(strip, 'responderRelease', { nativeEvent: { locationX: 160, locationY } });
+  await fireEvent(strip, 'responderGrant', touchAt(160, locationY));
+  await fireEvent(strip, 'responderRelease', touchAt(160, locationY));
 };
 const ON_PICTURE = 10;
+const FINE = 'Feinschnitt, Bild für Bild';
 const ON_SOUND = TrimLayout.trackHeight + 10;
 
 beforeEach(() => {
   search.mockClear();
   onRange.mockClear();
   onRun.mockClear();
+  onScrub.mockClear();
   jest.spyOn(WaStickerBridge, 'getSoundInfo').mockResolvedValue(audio);
 });
 afterEach(() => { jest.restoreAllMocks(); });
@@ -131,7 +139,8 @@ it('shows the sound buttons after a tap on the sound track and removes the sound
   await tapStrip(ON_SOUND);
   await fireEvent.press(button('Ton löschen'));
   expect(screen.queryByLabelText('Ton vom Video lösen')).toBeNull();
-  expect(screen.getByText('Vorwärts')).toBeOnTheScreen();
+  // The tap on the pictures left the white line there.
+  expect(screen.getByText('Ende hierher')).toBeOnTheScreen();
 });
 
 it('switches the sound of the sticker off and on at the speaker', async () => {
@@ -314,20 +323,22 @@ it('sets exactly one voice effect and the clear voice on its own', async () => {
 
 it('sets direction and "Endlos" on their own', async () => {
   await render(<Timeline />);
+  await fireEvent.press(button('Ablauf: Vorwärts, endlos'));
   await fireEvent.press(screen.getByText('Hin & her'));
   expect(onRun).toHaveBeenLastCalledWith({ playback: 'bounce', reverse: false });
-  expect(screen.getByText('3,0 → 6,0 s')).toBeOnTheScreen();
   await fireEvent.press(screen.getByText('Endlos'));
   expect(onRun).toHaveBeenLastCalledWith({ playback: 'bounceOnce', reverse: false });
   await fireEvent.press(screen.getByText('Rückwärts'));
   expect(onRun).toHaveBeenLastCalledWith({ playback: 'once', reverse: true });
+  await fireEvent.press(button('Fertig'));
+  expect(button('Ablauf: Rückwärts')).toBeOnTheScreen();
 });
 
 describe('Kurven', () => {
   const axis = { startMs: 0, endMs: durationMs, width: 320 };
   const height = TrimLayout.trackHeight;
   const soundTop = TrimLayout.trackHeight + TrimLayout.trackGap;
-  const at = (ms: number, y: number) => ({ nativeEvent: { locationX: xOf(axis, ms), locationY: y } });
+  const at = (ms: number, y: number) => touchAt(xOf(axis, ms), y);
   const strip = () => screen.getByHintText(/Tippen setzt einen Punkt/);
   const tap = async (ms: number, y: number) => {
     await fireEvent(strip(), 'responderGrant', at(ms, y));
@@ -341,21 +352,21 @@ describe('Kurven', () => {
     await fireEvent(strip(), 'layout', { nativeEvent: { layout: { width: 320 } } });
   };
 
-  it('shows the tempo of the whole clip first and goes back to the direction', async () => {
+  it('shows the tempo of the whole clip first and goes back', async () => {
     await open();
     expect(screen.getByRole('adjustable', { name: 'Tempo' })).toBeOnTheScreen();
     expect(screen.getByText('Tippen setzt einen Punkt')).toBeOnTheScreen();
     expect(screen.queryByText('Standbild')).toBeNull();
     expect(button('Tempo und Lautstärke zurücksetzen')).toBeDisabled();
     await fireEvent.press(button('Kurven'));
-    expect(screen.getByText('Vorwärts')).toBeOnTheScreen();
+    expect(screen.getByText('Standbild')).toBeOnTheScreen();
   });
 
   it('sets a tempo point on the pictures and a volume point on the sound', async () => {
     await open();
     await tap(1000, yOf('tempo', 2, height));
     expect(points()).toEqual({ tempo: [{ ms: 1000, value: 2 }], volume: [] });
-    expect(screen.getByText('3,0 → 1,5 s')).toBeOnTheScreen();
+    expect(screen.getByText('1,5 s')).toBeOnTheScreen();
     await tap(2000, soundTop + yOf('volume', 50, height));
     expect(points().volume).toEqual([{ ms: 2000, value: 50 }]);
     expect(screen.getByRole('adjustable', { name: 'Lautstärke' })).toBeOnTheScreen();
@@ -415,21 +426,30 @@ describe('Kurven', () => {
   });
 });
 
-it('sets the handles to one, two or three runs', async () => {
-  await render(<Timeline loopSearch={found} />);
+it('shows everything and goes back to one run', async () => {
+  await render(<Timeline loopSearch={found} start={{ from: 0, to: 1000 }} />);
+  await fireEvent.press(button('Alles zeigen'));
+  expect(onRange).toHaveBeenLastCalledWith(0, 3000);
   await fireEvent.press(button('1 Durchlauf'));
   expect(onRange).toHaveBeenLastCalledWith(0, 1000);
+  expect(search).not.toHaveBeenCalled();
+});
+
+it('sets the handles to one, two or three runs in "Ablauf"', async () => {
+  await render(<Timeline loopSearch={found} />);
+  await fireEvent.press(button('Ablauf: Vorwärts, endlos'));
   await fireEvent.press(button('2 Durchläufe'));
   expect(onRange).toHaveBeenLastCalledWith(0, 2000);
   await fireEvent.press(button('3 Durchläufe'));
   expect(onRange).toHaveBeenLastCalledWith(0, 3000);
-  expect(search).not.toHaveBeenCalled();
+  await fireEvent.press(button('Ein Durchlauf'));
+  expect(onRange).toHaveBeenLastCalledWith(0, 1000);
 });
 
 it('moves the seam by one frame and says when the runs no longer fit', async () => {
   const frame = jest.spyOn(WaStickerBridge, 'getCropLoupeFrame').mockResolvedValue('file:///frame.png');
   await render(<Timeline loopSearch={found} start={{ from: 0, to: 1000 }} />);
-  await fireEvent.press(button('1 Durchlauf'));
+  await fireEvent.press(button(FINE));
   await fireEvent.press(button('Naht prüfen'));
   expect(screen.getByText('Ende passt zum Anfang')).toBeOnTheScreen();
   await waitFor(() => expect(frame).toHaveBeenCalledTimes(2));
@@ -438,7 +458,91 @@ it('moves the seam by one frame and says when the runs no longer fit', async () 
   expect(onRange.mock.lastCall?.[1]).toBeGreaterThan(1030);
   expect(screen.queryByText('Ende passt zum Anfang')).toBeNull();
   await fireEvent.press(button('Fertig'));
-  expect(button('1 Durchlauf')).toBeOnTheScreen();
+  expect(button('Anfang')).toBeSelected();
+});
+
+describe('Griffe', () => {
+  const strip = () => screen.getByLabelText('Ausschnitt');
+  const frame = 1000 / 30;
+
+  it('keeps following the finger when it leaves the track', async () => {
+    await render(<Timeline />);
+    await layoutStrip();
+    await fireEvent(strip(), 'responderGrant', touchAt(318, ON_PICTURE));
+    // Below the track React Native counts from the button under the finger.
+    const outside = { nativeEvent: { locationX: 4, locationY: 6, pageX: 211 + 1 / 3, pageY: 240 } };
+    await fireEvent(strip(), 'responderMove', outside);
+    await fireEvent(strip(), 'responderRelease', outside);
+    expect(onRange.mock.lastCall?.[1]).toBeCloseTo(2000);
+    expect(onScrub).toHaveBeenLastCalledWith(null);
+  });
+
+  it('sets the picture frame by frame with the buttons and other handles with a tap', async () => {
+    await render(<Timeline />);
+    await layoutStrip();
+    await fireEvent.press(button(FINE));
+    expect(button('Anfang')).toBeSelected();
+    await fireEvent.press(button('Ein Bild vor'));
+    expect(onRange.mock.lastCall?.[0]).toBeCloseTo(frame);
+
+    await fireEvent(strip(), 'responderGrant', touchAt(318, ON_PICTURE));
+    await fireEvent(strip(), 'responderRelease', touchAt(318, ON_PICTURE));
+    expect(button('Ende')).toBeSelected();
+    await fireEvent.press(button('Ein Bild zurück'));
+    expect(onRange.mock.lastCall?.[1]).toBeCloseTo(3000 - frame);
+    await fireEvent.press(button('Fertig'));
+    expect(button('Ablauf: Vorwärts, endlos')).toBeOnTheScreen();
+  });
+
+  it('opens "Feinschnitt" when a handle is held and then moves it slowly', async () => {
+    await render(<Timeline />);
+    await layoutStrip();
+    await fireEvent(strip(), 'responderGrant', touchAt(318, ON_PICTURE));
+    expect(await screen.findByLabelText('Ein Bild vor')).toBeOnTheScreen();
+    await fireEvent(strip(), 'responderMove', touchAt(218, ON_PICTURE));
+    await fireEvent(strip(), 'responderRelease', touchAt(218, ON_PICTURE));
+    expect(onRange.mock.lastCall?.[1]).toBeGreaterThan(2800);
+    expect(onRange.mock.lastCall?.[1]).toBeLessThan(2900);
+    expect(button('Ende')).toBeSelected();
+  });
+
+  it('cuts at the parked line and lets it go again', async () => {
+    await render(<Timeline />);
+    await layoutStrip();
+    await tapStrip(ON_PICTURE);
+    expect(onPark).toHaveBeenLastCalledWith(1500);
+    expect(button('Dieses Bild als Standbild')).toBeEnabled();
+    await fireEvent.press(button('Ende hierher'));
+    expect(onRange).toHaveBeenLastCalledWith(0, 1500);
+    expect(onPark).toHaveBeenLastCalledWith(null);
+    await fireEvent(strip(), 'responderGrant', touchAt(80, ON_PICTURE));
+    await fireEvent(strip(), 'responderRelease', touchAt(80, ON_PICTURE));
+    await fireEvent.press(button('Linie loslassen und abspielen'));
+    expect(button('Kurven')).toBeOnTheScreen();
+  });
+
+  it('gives an unlinked sound handles of its own inside the clip', async () => {
+    await render(<Timeline ownSoundUri="file:///video.mp4" start={{ from: 0, to: 1500 }} />);
+    await fireEvent.press(await screen.findByLabelText('Ton vom Video lösen'));
+    await layoutStrip();
+    const lane = screen.getByLabelText('Ton-Spur');
+    await fireEvent(lane, 'layout', { nativeEvent: { layout: { width: 320 } } });
+    await fireEvent.press(button(FINE));
+    await fireEvent(lane, 'responderGrant', touchAt(158, 10));
+    await fireEvent(lane, 'responderRelease', touchAt(158, 10));
+    expect(button('Griffe vom Ton, wechseln zum Bild')).toBeOnTheScreen();
+    expect(button('Ende')).toBeSelected();
+    expect(onScrub).toHaveBeenLastCalledWith(1500);
+    await fireEvent.press(button('Ein Bild zurück'));
+    expect(onScrub.mock.lastCall?.[0]).toBeCloseTo(1500 - frame);
+    // Back at the clip's edge the sound can go no further.
+    await fireEvent.press(button('Ein Bild vor'));
+    await fireEvent.press(button('Ein Bild vor'));
+    expect(onScrub).toHaveBeenLastCalledWith(1500);
+    await fireEvent.press(screen.getByLabelText('Ton an das Video koppeln'));
+    expect(button('Ende')).toBeSelected();
+    expect(screen.queryByLabelText('Ton-Spur')).toBeNull();
+  });
 });
 
 it('searches again from the line when the GIF has no loop', async () => {
@@ -450,5 +554,5 @@ it('searches again from the line when the GIF has no loop', async () => {
   await fireEvent.press(button('Ab der Linie suchen'));
   expect(search).toHaveBeenLastCalledWith(1200);
   await fireEvent.press(button('Alles behalten'));
-  expect(screen.getByText('Vorwärts')).toBeOnTheScreen();
+  expect(screen.getByText('Standbild')).toBeOnTheScreen();
 });

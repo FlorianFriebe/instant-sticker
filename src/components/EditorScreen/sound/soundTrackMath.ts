@@ -15,7 +15,7 @@ export interface SoundPlacement {
   shiftMs: number;
   /** Linked (chain closed): the sound plays exactly under the trimmed video range. */
   linked: boolean;
-  /** Unlinked only: the part of the video (ms) the sound plays under, its dark handles. */
+  /** Unlinked only: the part of the video (ms) the sound plays under, its handles. */
   fromMs: number;
   toMs: number;
   /** Own tempo of the sound, set by "Einpassen" (2 = half as long); missing = 1. */
@@ -82,29 +82,58 @@ export function clampShift(shiftMs: number, soundDurationMs: number, videoDurati
   return Math.round(Math.min(hi, Math.max(lo, shiftMs)));
 }
 
+/** Unlinked sound: slides under its window, which it always keeps filled (a shorter one stays inside it). */
+export function slideInWindow(p: SoundPlacement, shiftMs: number, soundDurationMs: number): SoundPlacement {
+  const atEnd = p.toMs - soundDurationMs;
+  const lo = Math.min(p.fromMs, atEnd);
+  const hi = Math.max(p.fromMs, atEnd);
+  return { ...p, shiftMs: Math.round(Math.min(hi, Math.max(lo, shiftMs))) };
+}
+
+/** A range of the video in ms. */
+export interface TrimRange {
+  startMs: number;
+  endMs: number;
+}
+
+/** Handles this close to the clip's edge move along with it. */
+const EDGE_TOLERANCE_MS = 1;
+
+/** The clip was trimmed: the unlinked sound stays inside it, and an edge that lay on the clip's edge follows it. */
+export function followTrim(p: SoundPlacement, before: TrimRange, after: TrimRange, soundDurationMs: number): SoundPlacement {
+  if (p.linked) return p;
+  const atStart = Math.abs(p.fromMs - before.startMs) <= EDGE_TOLERANCE_MS;
+  const atEnd = Math.abs(p.toMs - before.endMs) <= EDGE_TOLERANCE_MS;
+  const fromMs = atStart ? after.startMs : Math.min(Math.max(p.fromMs, after.startMs), after.endMs - MIN_SOUND_MS);
+  const toMs = atEnd ? after.endMs : Math.max(Math.min(p.toMs, after.endMs), fromMs + MIN_SOUND_MS);
+  const inside = { ...p, fromMs: Math.min(fromMs, toMs - MIN_SOUND_MS), toMs };
+  return soundDurationMs > 0 ? slideInWindow(inside, p.shiftMs, soundDurationMs) : inside;
+}
+
 /** Placement for a newly chosen sound: the video's own sound at 0, anything else starting at the range start. */
 export function startPlacement(own: boolean, trimStartMs: number, trimEndMs: number): SoundPlacement {
   return { shiftMs: own ? 0 : trimStartMs, linked: true, fromMs: trimStartMs, toMs: trimEndMs };
 }
 
-/** Opens the chain: the dark handles start on the video's range. */
+/** Opens the chain: its handles start on the video's range. */
 export function unlink(p: SoundPlacement, trimStartMs: number, trimEndMs: number): SoundPlacement {
   return { ...p, linked: false, fromMs: trimStartMs, toMs: trimEndMs };
 }
 
-/** Moves one dark handle of the unlinked sound (kept inside the video, at least MIN_SOUND_MS apart). */
+/** Moves one handle of the unlinked sound (kept inside [minMs, maxMs], at least MIN_SOUND_MS apart). */
 export function moveSoundEdge(
   p: SoundPlacement,
   edge: 'start' | 'end',
   ms: number,
-  videoDurationMs: number,
-  maxLengthMs = Infinity
+  maxMs: number,
+  maxLengthMs = Infinity,
+  minMs = 0
 ): SoundPlacement {
   if (edge === 'start') {
-    const fromMs = Math.max(0, p.toMs - maxLengthMs, Math.min(ms, p.toMs - MIN_SOUND_MS));
+    const fromMs = Math.max(minMs, p.toMs - maxLengthMs, Math.min(ms, p.toMs - MIN_SOUND_MS));
     return { ...p, fromMs: Math.round(fromMs) };
   }
-  const toMs = Math.min(videoDurationMs, p.fromMs + maxLengthMs, Math.max(ms, p.fromMs + MIN_SOUND_MS));
+  const toMs = Math.min(maxMs, p.fromMs + maxLengthMs, Math.max(ms, p.fromMs + MIN_SOUND_MS));
   return { ...p, toMs: Math.round(toMs) };
 }
 

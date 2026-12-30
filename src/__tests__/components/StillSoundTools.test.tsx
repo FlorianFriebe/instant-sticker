@@ -77,7 +77,7 @@ it('sets and resets volume points over the whole height of the track', async () 
   expect(screen.queryByRole('adjustable', { name: 'Tempo' })).toBeNull();
   const strip = screen.getByHintText(/Tippen setzt einen Punkt/);
   await fireEvent(strip, 'layout', { nativeEvent: { layout: { width: 320 } } });
-  const at = { nativeEvent: { locationX: xOf({ startMs: 0, endMs: 4000, width: 320 }, 1000), locationY: yOf('volume', 50, HEIGHT) } };
+  const at = { nativeEvent: { pageX: 0, pageY: 0, locationX: xOf({ startMs: 0, endMs: 4000, width: 320 }, 1000), locationY: yOf('volume', 50, HEIGHT) } };
   await fireEvent(strip, 'responderGrant', at);
   await fireEvent(strip, 'responderRelease', at);
   await waitFor(() => expect(build).toHaveBeenLastCalledWith(expect.objectContaining({ volumePoints: [{ ms: 1000, value: 50 }] })));

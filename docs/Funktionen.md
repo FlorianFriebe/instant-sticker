@@ -83,13 +83,16 @@ Hintergrund entfernen auf dem Handy, in zwei Unter-Tabs. „Motiv“: Erkannte P
 ### Trimmen und Ton
 
 Unter **Trimmen → Zeitleiste** setzt du Anfang und Ende, siehst die Länge des Stickers und wählst die Richtung.
-**1 Durchlauf** kürzt ein GIF auf genau eine Wiederholung, **Naht prüfen** zeigt das letzte und erste Bild nebeneinander.
+Was in den Sticker kommt, ist ein orange Block aus Bild und Ton. GIFs sind beim Öffnen schon auf einen Durchlauf gekürzt.
+**Alles zeigen** holt das ganze Video zurück, **1 Durchlauf** kürzt wieder auf genau eine Wiederholung.
 **Standbild** macht aus dem Bild unter der weißen Linie einen stehenden Sticker. Den Ton wählst du unter **Trimmen → Ton**. Bei Bildern steht dasselbe unter **Ton**.
 
-* **Griffe:** Der Filmstreifen hat Griffe mit Abstand zum Rand, damit die Zurück-Geste nicht dazwischenfunkt. Beim Halten zeigt eine Blase die Zeit, lange halten springt Bild für Bild.
-* **Weiße Linie:** ziehen, halten oder antippen. An der Linie erscheinen zwei Knöpfe für „Anfang“ und „Ende“.
-* **Flüssig oder nicht:** Die dünne Farblinie zeigt, bis zu welcher Länge der Sticker flüssig läuft. WhatsApp erlaubt 500 KB, das sind etwa 60 Bilder. „ruckelt“ erscheint, falls die gewählte Länge die Animation stocken lässt.
-* **Abspielen:** vorwärts, rückwärts, hin und her, einmal oder endlos.
+* **Griffe:** An den weißen Griffen kürzt du Bild und Ton zusammen. Der Griff folgt dem Finger auch neben der Spur. Zeit und Bildnummer stehen dabei im Bild.
+* **Feinschnitt:** Knopf tippen oder einen Griff lange halten. Unten erscheinen ein Rad und zwei Pfeile, jeder Schritt ist ein Bild. Jeden anderen Griff tippst du direkt auf der Spur an. **Naht** zeigt bei GIFs das letzte und erste Bild nebeneinander.
+* **Weiße Linie:** ziehen oder antippen. Dann stehen unten **Anfang hierher** und **Ende hierher**.
+* **Kette:** Sie steht rechts neben den Spuren. Gelöst hat der Ton eigene Griffe und lässt sich im Clip verschieben, aber nie darüber hinaus.
+* **Flüssig oder nicht:** Die Skala zeigt, ob der Sticker bei dieser Länge flüssig läuft. WhatsApp erlaubt 500 KB, das sind etwa 60 Bilder. „ruckelt“ erscheint, falls die gewählte Länge die Animation stocken lässt.
+* **Ablauf:** vorwärts, rückwärts, hin und her, einmal oder endlos, bei GIFs auch zwei oder drei Durchläufe.
 * **Tempo:** `0,5×` bis `2×`.
 * **Kurven:** Tempo und Lautstärke lassen sich im Verlauf ändern.
 

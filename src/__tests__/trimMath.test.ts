@@ -1,9 +1,10 @@
 import { describe, expect, it } from '@jest/globals';
 import {
-  cutBoxLeft,
   cutoutPreviewMs,
   edgeAtPlayhead,
-  fineZoom,
+  handleOf,
+  innerReach,
+  isWhole,
   frameNumber,
   MAX_CLIP_MS,
   MIN_CLIP_MS,
@@ -12,6 +13,8 @@ import {
   rangeLabel,
   snapToFrame,
   snapToPlayhead,
+  trimTimeLabel,
+  wholeRange,
 } from '../components/EditorScreen/trim/trimMath';
 
 describe('trimMath', () => {
@@ -27,12 +30,6 @@ describe('trimMath', () => {
     expect(snapToFrame(50)).toBeCloseTo((1000 / 30) * 2);
     expect(frameNumber(0)).toBe(1);
     expect(frameNumber(1000)).toBe(31);
-  });
-
-  it('zooms the strip between 1x and 60x', () => {
-    expect(fineZoom(0, 300)).toBe(1);
-    expect(fineZoom(100, 300)).toBe(1);
-    expect(fineZoom(600_000, 300)).toBe(60);
   });
 
   it('snaps to the parked playhead only nearby', () => {
@@ -85,14 +82,39 @@ describe('rangeLabel', () => {
   });
 });
 
-describe('cutBoxLeft', () => {
-  it('centres the buttons on the playhead', () => {
-    expect(cutBoxLeft(150, 100, 300)).toBe(100);
+describe('handles', () => {
+  it('leaves room for the white line between the handles of a short clip', () => {
+    expect(innerReach(300, 20, 32)).toBe(32);
+    expect(innerReach(60, 20, 32)).toBe(11);
+    expect(innerReach(0, 20, 32)).toBe(-10);
   });
 
-  it('keeps the buttons inside the strip', () => {
-    expect(cutBoxLeft(10, 100, 300)).toBe(0);
-    expect(cutBoxLeft(290, 100, 300)).toBe(200);
-    expect(cutBoxLeft(50, 400, 300)).toBe(0);
+  it('knows the handles of picture and sound', () => {
+    expect(handleOf('start', false)).toBe('start');
+    expect(handleOf('end', true)).toBe('soundEnd');
   });
+});
+
+describe('wholeRange', () => {
+  it('takes in everything, of a long recording 10 s from the start on', () => {
+    expect(wholeRange(1000, 4000)).toEqual([0, 4000]);
+    expect(wholeRange(5000, 30_000)).toEqual([5000, 15_000]);
+    expect(wholeRange(25_000, 30_000)).toEqual([20_000, 30_000]);
+  });
+
+  it('knows when nothing more can be shown', () => {
+    expect(isWhole(0, 4000, 4000)).toBe(true);
+    expect(isWhole(0, 3900, 4000)).toBe(false);
+    expect(isWhole(5000, 15_000, 30_000)).toBe(true);
+  });
+});
+
+describe('trimTimeLabel', () => {
+  const s = { trimFine: null, scrubMs: null, parkedMs: null, trimStartMs: 0, trimEndMs: 3000 };
+  it('says nothing while the clip plays', () => { expect(trimTimeLabel(s)).toBeNull(); });
+  it('names the handle that is set', () => {
+    expect(trimTimeLabel({ ...s, scrubMs: 3000 })).toBe('Ende 3,00 s · Bild 91');
+    expect(trimTimeLabel({ ...s, trimFine: 'soundStart', scrubMs: 500 })).toBe('Ton-Anfang 0,50 s · Bild 16');
+  });
+  it('shows the time of the parked line', () => { expect(trimTimeLabel({ ...s, parkedMs: 1000 })).toBe('1,00 s · Bild 31'); });
 });

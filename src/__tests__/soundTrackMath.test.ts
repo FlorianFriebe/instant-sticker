@@ -3,8 +3,10 @@ import {
   canFit,
   clampShift,
   fitPlacement,
+  followTrim,
   moveSoundEdge,
   moveWindow,
+  slideInWindow,
   soundLengthMs,
   soundSegment,
   stillWindow,
@@ -109,5 +111,44 @@ describe('"Einpassen"', () => {
   it('cuts in the time of the source when the tempo is changed', () => {
     const p = { ...startPlacement(false, 0, 1000), tempo: 2 };
     expect(soundSegment(p, 0, 1000, 4000)).toEqual({ startMs: 0, endMs: 2000, padMs: 0 });
+  });
+});
+
+describe('slideInWindow', () => {
+  const window = { shiftMs: 0, linked: false, fromMs: 1000, toMs: 2000 };
+
+  it('keeps the window full with a longer sound', () => {
+    expect(slideInWindow(window, 5000, 3000)).toEqual({ ...window, shiftMs: 1000 });
+    expect(slideInWindow(window, -5000, 3000)).toEqual({ ...window, shiftMs: -1000 });
+    expect(slideInWindow(window, 200, 3000)).toEqual({ ...window, shiftMs: 200 });
+  });
+
+  it('keeps a shorter sound inside the window', () => {
+    expect(slideInWindow(window, 0, 400).shiftMs).toBe(1000);
+    expect(slideInWindow(window, 1900, 400).shiftMs).toBe(1600);
+  });
+});
+
+describe('followTrim', () => {
+  const before = { startMs: 0, endMs: 4000 };
+  const full = { shiftMs: 0, linked: false, fromMs: 0, toMs: 4000 };
+
+  it('leaves a linked sound alone', () => {
+    const linked = { ...full, linked: true };
+    expect(followTrim(linked, before, { startMs: 1000, endMs: 2000 }, 4000)).toBe(linked);
+  });
+
+  it('moves handles that lay on the edges of the clip along with them', () => {
+    expect(followTrim(full, before, { startMs: 1000, endMs: 2500 }, 4000)).toMatchObject({ fromMs: 1000, toMs: 2500, shiftMs: 0 });
+    expect(followTrim({ ...full, fromMs: 1000, toMs: 2500 }, { startMs: 1000, endMs: 2500 }, before, 4000)).toMatchObject({ fromMs: 0, toMs: 4000 });
+  });
+
+  it('keeps own handles, but never outside the clip', () => {
+    const own = { ...full, fromMs: 1000, toMs: 2000 };
+    expect(followTrim(own, before, { startMs: 500, endMs: 3000 }, 4000)).toMatchObject({ fromMs: 1000, toMs: 2000 });
+    expect(followTrim(own, before, { startMs: 1500, endMs: 3000 }, 4000)).toMatchObject({ fromMs: 1500, toMs: 2000 });
+    const squeezed = followTrim(own, before, { startMs: 3000, endMs: 4000 }, 4000);
+    expect(squeezed.fromMs).toBeGreaterThanOrEqual(3000);
+    expect(squeezed.toMs - squeezed.fromMs).toBeGreaterThanOrEqual(300);
   });
 });

@@ -117,18 +117,27 @@ export const TrimLayout = {
   frameSelection: 2,
   stillBadge: 18,
   stillGlyph: 11,
-  lengthLine: 3,
-  readoutHeight: 17,
+  /** Reach of a handle around the clip's edge; drawn is only the slim white bar just inside it. */
   handleWidth: 20,
   handleGrabInner: 32,
   handleGrabOuter: 8,
-  /** "Zeitleiste" (#418): both tracks and the length line under them, two grid rows and their gap. */
+  /** White handle: distance to the card's edge, width at rest and in use, dark core, free room above and below. */
+  handleEdge: 5,
+  handleBar: 5,
+  handleBarOn: 8,
+  handleCore: 2.5,
+  handleInset: 9,
+  /** Orange rim of the card around its pictures, and the white line. */
+  cardFrame: 3,
+  playLine: 2,
+  /** Smoothness scale: height of the bar and its knob. */
+  gaugeBar: 5,
+  gaugeKnob: 11,
+  /** "Zeitleiste" (#418): both tracks, as high as two grid rows and their gap. */
   tracksHeight: 78,
   /** Picture track and sound track, each this high (#344). */
-  trackHeight: 36,
+  trackHeight: 38,
   trackGap: 2,
-  /** Chain between picture and sound track. */
-  chain: 22,
   /** "Kurven" (#420): slim edge marks, room beside and above the lines, point size and how near a finger grabs one. */
   curveEdge: 6,
   curveInset: 8,

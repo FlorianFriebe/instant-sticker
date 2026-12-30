@@ -1525,4 +1525,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-27',
     items: ['Willkommen bei Version 1: Die Zählung beginnt neu, deine Sticker bleiben.'],
   },
+  {
+    id: 211,
+    date: '2026-12-30',
+    items: [
+      'Trimmen neu: Bild und Ton als ein Block, die Griffe folgen dem Finger überall.',
+      '„Feinschnitt“ stellt jeden Griff Bild für Bild ein, „Ablauf“ die Richtung.',
+      'Ein gelöster Ton bleibt immer im gekürzten Clip und wird mit gekürzt.',
+    ],
+  },
 ];

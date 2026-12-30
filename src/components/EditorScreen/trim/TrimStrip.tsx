@@ -1,28 +1,20 @@
-import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { type GestureResponderEvent, type LayoutChangeEvent, View } from 'react-native';
-import type { SharedValue } from 'react-native-reanimated';
+/**
+ * The pictures of "Trimmen" with the white handles of the clip and, while the chain is closed, the sound in
+ * the same card. Holding a handle opens "Feinschnitt" on the same screen; dragging anywhere else moves the
+ * white line, and letting go leaves it there.
+ */
+import type React from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { type GestureResponderEvent, type LayoutChangeEvent, StyleSheet, View } from 'react-native';
 import { haptic } from '../../../motion';
-import { useTheme } from '../../../ThemeContext';
-import { Motion, Space, TrimLayout } from '../../../theme';
-import { HANDLE, styles } from './trimStripStyles';
-import { formatTime } from '../crop/editorFormat';
+import { Motion, TrimLayout } from '../../../theme';
+import { PlayLine } from './ClipCard';
+import { RangeFrames, type StripSound } from './StripFrames';
+import { anchorOf, pointFrom, type TouchAnchor } from './trackTouch';
 import {
-  type Edge,
-  FRAME_MS,
-  MIN_CLIP_MS,
-  fineZoom,
-  frameNumber,
-  moveEdge,
-  pickEdge,
-  snapToFrame,
-  snapToPlayhead,
+  type Edge, FINE_DRAG, frameNumber, innerReach, LONG_PRESS_MS, MIN_CLIP_MS, moveEdge, pickEdge, snapToFrame, snapToPlayhead,
 } from './trimMath';
-import { FrameHead, TrimTimeBubble } from './TrimReadout';
-import { CutButtons } from './CutButtons';
-import { EdgeZoom, PlayheadZoom, RangeFrames, StepButton } from './StripFrames';
 import { useBackGestureGuard } from './useBackGestureGuard';
-
-export type TrimEdge = Edge;
 
 interface TrimStripProps {
   durationMs: number;
@@ -34,207 +26,140 @@ interface TrimStripProps {
   onChangeRange: (startMs: number, endMs: number) => void;
   /** Time the canvas should show while a handle is held (null = play normally). */
   onScrubChange: (ms: number | null) => void;
-  /** Handle being set frame by frame, or null. */
-  fine: TrimEdge | null;
-  onFineChange: (edge: TrimEdge | null) => void;
+  /** "Feinschnitt" is open, and the handle of the clip it sets (null = one of the sound's). */
+  fine: { open: boolean; edge: Edge | null };
+  /** A handle was held, or tapped while "Feinschnitt" is open; null = the finger went elsewhere. */
+  onFineChange: (edge: Edge | null) => void;
   /** Playhead the user stopped or dragged (null while playing); handles snap onto it. */
   parkedMs: number | null;
-  /** Dragging the white playhead parks it where the finger lets go. */
+  /** Dragging the white line leaves it where the finger lets go. */
   onPark: (ms: number) => void;
-  /** "Anfang" / "Ende" at the stopped playhead. */
-  onCut: (edge: Edge) => void;
-  /** Sound track in the lower part of the strip (#344). */
-  lane?: { linked: boolean; node?: React.ReactNode };
-  soundTrackProgress: SharedValue<number>;
+  /** Linked sound in the lower row, or null. */
+  sound: StripSound | null;
+  /** The lower row belongs to something else: the card only takes in the pictures. */
+  pictureOnly: boolean;
+  /** Another track's handle is held: no white line. */
+  hideLine: boolean;
   /** A tap on a track (not a drag): its settings show under the timeline. */
   onSelectTrack: (track: TimelineTrack) => void;
+  /** What lies in the lower row instead of the linked sound, under the white line. */
+  children?: React.ReactNode;
 }
 
 /** The two tracks of the timeline. */
 export type TimelineTrack = 'picture' | 'sound';
 
 const MOVE_SLOP = 6;
-const LONG_PRESS_MS = 350;
+const HANDLE = TrimLayout.handleWidth;
 
-/**
- * Filmstrip with orange start and end handles. Holding a handle still for a
- * moment zooms the strip in so the handle moves frame by frame; ‹ › then step
- * single frames until "Fertig". Holding the white playhead zooms in the same way
- * while the finger stays down; letting go shows "Anfang | Ende" at the line.
- */
+interface Drag extends TouchAnchor {
+  /** Handle under the finger; null = the white line. */
+  edge: Edge | null;
+  /** Its time when the finger is counted from `fromX`. */
+  ms: number;
+  fromX: number;
+  lastX: number;
+  moved: boolean;
+  /** Frame by frame: the handle or line follows more slowly. */
+  fine: boolean;
+  /** Touched the sound track: a tap selects it, only a drag moves the line. */
+  onLane: boolean;
+}
+
 export function TrimStrip({
-  durationMs,
-  height,
-  startMs,
-  endMs,
-  playheadMs,
-  thumbnails,
-  onChangeRange,
-  onScrubChange,
-  fine,
-  onFineChange,
-  parkedMs,
-  onPark,
-  onCut,
-  lane,
-  soundTrackProgress,
-  onSelectTrack,
+  durationMs, height, startMs, endMs, playheadMs, thumbnails, onChangeRange, onScrubChange, fine, onFineChange,
+  parkedMs, onPark, sound, pictureOnly, hideLine, onSelectTrack, children,
 }: TrimStripProps) {
-  const { colors } = useTheme();
   const [width, setWidth] = useState(0);
   const { ref: guardRef, onLayout: guardLayout, remeasure: guardRemeasure } = useBackGestureGuard();
   const [held, setHeld] = useState<Edge | null>(null);
-  /** Playhead under the finger while it is dragged. */
-  const [dragMs, setDragMs] = useState<number | null>(null);
-  const dragMsRef = useRef<number | null>(null);
-  /** Playhead held still: zoomed strip, frame by frame, until the finger lifts. */
-  const [playFine, setPlayFine] = useState(false);
+  /** The white line under the finger while it is dragged. */
+  const [lineMs, setLineMs] = useState<number | null>(null);
+  const line = useRef<number | null>(null);
   const snapped = useRef(false);
-  const scrubbing = useRef(false);
+  const drag = useRef<Drag | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dur = Math.max(1, durationMs);
   const canTrim = durationMs > MIN_CLIP_MS;
-  const drag = useRef<{ edge: Edge | null; x: number; ms: number; lastX: number; moved: boolean; fine: boolean; onLane?: boolean }>({
-    edge: null,
-    x: 0,
-    ms: 0,
-    lastX: 0,
-    moved: false,
-    fine: false,
-  });
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  /** Latest range, for gesture handlers (may be ahead of the props). */
   const range = useRef({ startMs, endMs });
-  useLayoutEffect(() => {
-    range.current = { startMs, endMs };
-  }, [startMs, endMs]);
-
-  useEffect(
-    () => () => {
-      if (timer.current) clearTimeout(timer.current);
-    },
-    []
-  );
-
-  /** Latest edge time, for gesture handlers (may be ahead of the props). */
-  const edgeMs = (edge: Edge) => (edge === 'start' ? range.current.startMs : range.current.endMs);
-  /** Edge time from props, for rendering. */
-  const shownMs = (edge: Edge) => (edge === 'start' ? startMs : endMs);
-  const zoom = fineZoom(dur, width);
-  /** Handle centre on the strip as drawn (kept inside the strip). */
-  const handleX = (ms: number) => Math.min(width - HANDLE / 2, Math.max(HANDLE / 2, (ms / dur) * width));
-
-  const setEdge = (edge: Edge, raw: number) => {
-    const { startMs: s, endMs: e } = range.current;
-    const ms = fine ? raw : snapToPlayhead(raw, parkedMs, Motion.trimSnapMs);
-    const onPlayhead = !fine && parkedMs !== null && ms === parkedMs;
-    if (onPlayhead && !snapped.current) haptic('snap');
-    snapped.current = onPlayhead;
-    const [ns, ne] = moveEdge(edge, ms, s, e, dur);
-    const next = edge === 'start' ? ns : ne;
-    if (fine && frameNumber(next) !== frameNumber(edgeMs(edge))) haptic('tick');
-    range.current = { startMs: ns, endMs: ne };
-    onChangeRange(ns, ne);
-    onScrubChange(next);
-  };
+  useLayoutEffect(() => { range.current = { startMs, endMs }; }, [startMs, endMs]);
 
   const clearTimer = () => {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
   };
+  useEffect(() => clearTimer, []);
+  const edgeMs = (edge: Edge) => (edge === 'start' ? range.current.startMs : range.current.endMs);
+
+  const setEdge = (d: Drag, edge: Edge, raw: number) => {
+    const { startMs: s, endMs: e } = range.current;
+    const ms = d.fine ? snapToFrame(raw) : snapToPlayhead(raw, parkedMs, Motion.trimSnapMs);
+    const onLine = !d.fine && parkedMs !== null && ms === parkedMs;
+    if (onLine && !snapped.current) haptic('snap');
+    snapped.current = onLine;
+    const [ns, ne] = moveEdge(edge, ms, s, e, dur);
+    const next = edge === 'start' ? ns : ne;
+    if (d.fine && frameNumber(next) !== frameNumber(edgeMs(edge))) haptic('tick');
+    range.current = { startMs: ns, endMs: ne };
+    onChangeRange(ns, ne);
+    onScrubChange(next);
+  };
+  const setLine = (ms: number) => {
+    line.current = Math.min(dur, Math.max(0, ms));
+    setLineMs(line.current);
+    onScrubChange(line.current);
+  };
+  const lineAt = (x: number) => { if (width > 0) setLine((x / width) * dur); };
+
+  /** The finger rests: whatever it holds goes on frame by frame. */
+  const holdStill = () => {
+    const d = drag.current;
+    if (!d || d.moved || d.fine) return;
+    haptic('dragStart');
+    drag.current = { ...d, fine: true, fromX: d.lastX, ms: d.edge ? edgeMs(d.edge) : snapToFrame(line.current ?? 0) };
+    if (d.edge) onFineChange(d.edge);
+  };
 
   const grant = (e: GestureResponderEvent) => {
-    const x = e.nativeEvent.locationX;
-    if (fine) {
-      drag.current = { edge: fine, x, ms: edgeMs(fine), lastX: x, moved: false, fine: true };
-      return;
+    const at = anchorOf(e);
+    const left = (range.current.startMs / dur) * width;
+    const right = (range.current.endMs / dur) * width;
+    const edge = canTrim ? pickEdge(at.x, left, right, HANDLE,
+      innerReach(right - left, HANDLE, TrimLayout.handleGrabInner), TrimLayout.handleGrabOuter) : null;
+    const onLane = !edge && height > TrimLayout.trackHeight && at.y > TrimLayout.trackHeight;
+    drag.current = { ...at, edge, ms: edge ? edgeMs(edge) : 0, fromX: at.x, lastX: at.x, moved: false, fine: fine.open && edge !== null, onLane };
+    if (edge) {
+      setHeld(edge);
+      if (fine.open) onFineChange(edge);
+      onScrubChange(edgeMs(edge));
+    } else {
+      if (fine.open) onFineChange(null);
+      if (onLane) return;
+      lineAt(at.x);
     }
-    const edge = canTrim ? pickEdge(
-      x,
-      handleX(range.current.startMs),
-      handleX(range.current.endMs),
-      HANDLE,
-      TrimLayout.handleGrabInner,
-      TrimLayout.handleGrabOuter
-    ) : null;
-    drag.current = { edge, x, ms: edge ? edgeMs(edge) : 0, lastX: x, moved: false, fine: false };
-    if (!edge && lane && e.nativeEvent.locationY > TrimLayout.trackHeight) {
-      // The sound track: a tap selects it, only a drag moves the playhead.
-      drag.current.onLane = true;
-      return;
-    }
-    if (!edge) {
-      // Anywhere else on the strip: drag the playhead; hold still to go frame by frame.
-      scrubPlayhead(x);
-      clearTimer();
-      timer.current = setTimeout(() => {
-        const d = drag.current;
-        if (d.moved || d.edge || dragMsRef.current === null) return;
-        haptic('dragStart');
-        drag.current = { ...d, x: d.lastX, ms: snapToFrame(dragMsRef.current), fine: true };
-        setPlayFine(true);
-        setPlayhead(snapToFrame(dragMsRef.current));
-      }, LONG_PRESS_MS);
-      return;
-    }
-    setHeld(edge);
-    onScrubChange(edgeMs(edge));
     clearTimer();
-    timer.current = setTimeout(() => {
-      const d = drag.current;
-      if (d.moved || !d.edge) return;
-      haptic('dragStart');
-      drag.current = { ...d, x: d.lastX, ms: edgeMs(d.edge), fine: true };
-      onFineChange(d.edge);
-    }, LONG_PRESS_MS);
-  };
-
-  const setPlayhead = (ms: number) => {
-    dragMsRef.current = ms;
-    setDragMs(ms);
-    onScrubChange(ms);
-  };
-
-  const scrubPlayhead = (x: number) => {
-    if (width <= 0) return;
-    scrubbing.current = true;
-    setPlayhead(Math.min(dur, Math.max(0, (x / width) * dur)));
+    timer.current = setTimeout(holdStill, LONG_PRESS_MS);
   };
 
   const move = (e: GestureResponderEvent) => {
     const d = drag.current;
-    const x = e.nativeEvent.locationX;
-    if (d.onLane) {
-      if (Math.abs(x - d.x) <= MOVE_SLOP) return;
-      d.onLane = false;
-      d.moved = true;
-      scrubPlayhead(x);
-      return;
-    }
-    if (!d.edge && scrubbing.current) {
-      d.lastX = x;
-      if (d.fine) {
-        const ms = Math.min(dur, Math.max(0, snapToFrame(d.ms + ((x - d.x) / (width * zoom)) * dur)));
-        if (dragMsRef.current !== null && frameNumber(ms) !== frameNumber(dragMsRef.current)) haptic('tick');
-        setPlayhead(ms);
-        return;
-      }
-      if (!d.moved && Math.abs(x - d.x) > MOVE_SLOP) {
-        d.moved = true;
-        clearTimer();
-      }
-      scrubPlayhead(x);
-      return;
-    }
-    if (!d.edge || width <= 0) return;
+    if (!d || width <= 0) return;
+    const { x } = pointFrom(d, e);
     d.lastX = x;
-    if (d.fine) {
-      setEdge(d.edge, snapToFrame(d.ms + ((x - d.x) / (width * zoom)) * dur));
-      return;
-    }
-    if (!d.moved && Math.abs(x - d.x) > MOVE_SLOP) {
+    if (!d.moved) {
+      if (Math.abs(x - d.fromX) <= MOVE_SLOP) return;
       d.moved = true;
+      d.onLane = false;
       clearTimer();
     }
-    if (d.moved) setEdge(d.edge, d.ms + ((x - d.x) / width) * dur);
+    const ms = d.ms + ((x - d.fromX) / width) * dur * (d.fine ? FINE_DRAG : 1);
+    if (d.edge) setEdge(d, d.edge, ms);
+    else if (d.fine) {
+      const next = snapToFrame(ms);
+      if (line.current !== null && frameNumber(next) !== frameNumber(line.current)) haptic('tick');
+      setLine(next);
+    } else lineAt(x);
   };
 
   const release = (commit: boolean) => {
@@ -242,94 +167,64 @@ export function TrimStrip({
     // The sheet may have been dragged since the last layout.
     guardRemeasure();
     const d = drag.current;
-    setHeld(null);
+    const stopped = line.current;
+    drag.current = null;
+    line.current = null;
     snapped.current = false;
+    setHeld(null);
+    setLineMs(null);
+    if (!d) return;
     if (d.onLane) {
-      drag.current = { ...d, onLane: false };
       if (commit) onSelectTrack('sound');
       return;
     }
-    if (commit && !d.edge && !d.moved && !d.fine) onSelectTrack('picture');
-    const wasPlayhead = !d.edge && scrubbing.current;
-    drag.current = { ...d, edge: null, fine: wasPlayhead ? false : d.fine };
-    if (commit && scrubbing.current && dragMsRef.current !== null) {
-      haptic('snap');
-      onPark(dragMsRef.current);
+    if (d.edge) {
+      if (!d.fine) onScrubChange(null);
+      return;
     }
-    scrubbing.current = false;
-    dragMsRef.current = null;
-    setDragMs(null);
-    setPlayFine(false);
-    if (!d.fine || wasPlayhead) onScrubChange(null);
-  };
-
-  const step = (dir: -1 | 1) => {
-    if (!fine) return;
-    setEdge(fine, snapToFrame(edgeMs(fine)) + dir * FRAME_MS);
+    if (commit && !d.moved && !d.fine) onSelectTrack('picture');
+    if (commit && stopped !== null) {
+      haptic('snap');
+      onPark(stopped);
+    }
+    onScrubChange(null);
   };
 
   const onLayout = (e: LayoutChangeEvent) => {
     setWidth(e.nativeEvent.layout.width);
     guardLayout();
   };
-
-  let content: React.ReactNode = null;
-  if (width > 0 && fine) {
-    content = <EdgeZoom thumbnails={thumbnails} width={width} zoom={zoom} durationMs={dur} edge={fine} atMs={shownMs(fine)} />;
-  } else if (width > 0 && playFine && dragMs !== null) {
-    content = <PlayheadZoom thumbnails={thumbnails} width={width} contentW={width * zoom}
-      durationMs={dur} startMs={startMs} endMs={endMs} atMs={dragMs} />;
-  } else if (width > 0) {
-    content = <RangeFrames thumbnails={thumbnails} width={width} durationMs={dur}
-      startMs={startMs} endMs={endMs} playheadMs={dragMs ?? parkedMs ?? playheadMs}
-      stopped={dragMs !== null || parkedMs !== null} held={held} lane={lane} soundTrackProgress={soundTrackProgress} />;
-  }
-
-  const stripHeight = fine || playFine ? height - TrimLayout.readoutHeight - Space.xxs : height;
-  const showCut = canTrim && !fine && held === null && dragMs === null && parkedMs !== null && width > 0;
+  const active = held ?? fine.edge;
+  /** Running, the line stays inside the clip; stopped or dragged it may stand anywhere. */
+  const lineTime = lineMs ?? parkedMs ?? Math.min(Math.max(playheadMs, startMs), endMs);
 
   return (
-    <View style={styles.stack}>
-      {fine ? (
-        <FrameHead
-          text={`${fine === 'start' ? 'Start' : 'Ende'} ${formatTime(shownMs(fine), 2)} · Bild ${frameNumber(shownMs(fine))}`}
-        />
-      ) : playFine ? (
-        <FrameHead text={`${formatTime(dragMs ?? 0, 2)} · Bild ${frameNumber(dragMs ?? 0)}`} />
+    <View
+      ref={guardRef}
+      onLayout={onLayout}
+      style={[styles.strip, { height }]}
+      accessibilityLabel="Ausschnitt"
+      accessibilityHint="Griffe ziehen, lange halten für den Feinschnitt. Tippen setzt die weiße Linie, dann Anfang oder Ende hierher."
+      onStartShouldSetResponder={() => true}
+      onMoveShouldSetResponder={() => true}
+      onResponderTerminationRequest={() => false}
+      onResponderGrant={grant}
+      onResponderMove={move}
+      onResponderRelease={() => release(true)}
+      onResponderTerminate={() => release(false)}
+    >
+      {width > 0 ? (
+        <>
+          <RangeFrames thumbnails={thumbnails} width={width} height={height} durationMs={dur} startMs={startMs} endMs={endMs}
+            active={active} sound={sound} pictureOnly={pictureOnly} />
+          {children}
+          {hideLine || active !== null || fine.open ? null : <PlayLine x={(lineTime / dur) * width} />}
+        </>
       ) : null}
-      <View style={styles.row}>
-        {fine ? <StepButton dir={-1} onPress={() => step(-1)} /> : null}
-        <View style={styles.stripWrap}>
-          <View
-            ref={guardRef}
-            onLayout={onLayout}
-            style={[styles.strip, { height: stripHeight, backgroundColor: colors.thumb }]}
-            accessibilityLabel="Ausschnitt"
-            accessibilityHint="Griffe ziehen, lange halten für Bild für Bild. Weiße Linie ziehen oder halten, dann Anfang oder Ende setzen."
-            onStartShouldSetResponder={() => true}
-            onMoveShouldSetResponder={() => true}
-            onResponderTerminationRequest={() => false}
-            onResponderGrant={grant}
-            onResponderMove={move}
-            onResponderRelease={() => release(true)}
-            onResponderTerminate={() => release(false)}
-          >
-            {content}
-          </View>
-          {!fine && held && width > 0 ? (
-            <TrimTimeBubble ms={shownMs(held)} x={handleX(shownMs(held))} width={width} />
-          ) : null}
-          {showCut ? (
-            <CutButtons
-              x={((parkedMs ?? 0) / dur) * width}
-              width={width}
-              stripHeight={stripHeight}
-              onCut={onCut}
-            />
-          ) : null}
-        </View>
-        {fine ? <StepButton dir={1} onPress={() => step(1)} /> : null}
-      </View>
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  strip: { overflow: 'hidden' },
+});
