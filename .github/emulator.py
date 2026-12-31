@@ -180,7 +180,8 @@ def gallery_drag_ends():
     fill_gallery(total)
     width, height = map(int, re.findall(r"(\d+)x(\d+)", shell("wm", "size"))[-1])
     x, middle, edge = width // 2, height // 2, height - 20
-    hold = f"input motionevent DOWN {x} {middle}; sleep 1; input motionevent MOVE {x} {edge}"
+    # The second pause lets the edge scroll mark some rows before the touch ends.
+    hold = f"input motionevent DOWN {x} {middle}; sleep 1; input motionevent MOVE {x} {edge}; sleep 1"
     endings = {"cancelled touch": f"input motionevent CANCEL {x} {edge}", "home button": "input keyevent KEYCODE_HOME"}
     for name, ending in endings.items():
         shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity")
