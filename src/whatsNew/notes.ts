@@ -1563,6 +1563,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     items: [
       'Galerie: Die Filter oben bleiben beim Zoomen stehen, statt zu springen.',
       'Beim Verkleinern entsteht oben keine leere Fläche mehr.',
+      'Das Bild unter deinen Fingern bleibt beim Zoomen zuverlässig an seinem Platz.',
     ],
   },
 ];
