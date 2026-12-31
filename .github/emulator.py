@@ -1,4 +1,4 @@
-"""Verify Android startup, pack selection, Sticker-Magnet and sound recording on a fresh CI emulator."""
+"""Verify Android startup, pack selection, gallery marking, Sticker-Magnet and sound recording on a fresh CI emulator."""
 
 import re
 import struct
@@ -152,6 +152,55 @@ def pack_gestures():
     select_second_pack(names)
 
 
+def fill_gallery(count):
+    """Enough pictures that the gallery can scroll by itself for a while."""
+    shell("mkdir", "-p", "/sdcard/Pictures/Many")
+    shell("rm", "-f", "/sdcard/Pictures/Many/*")
+    subprocess.check_call(["adb", "push", "tools/design-ref/mock/coffee.jpg", "/sdcard/Pictures/Many/0.jpg"], timeout=30)
+    shell(f"cd /sdcard/Pictures/Many; for i in $(seq 1 {count - 1}); do cp 0.jpg $i.jpg; done")
+    shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+
+
+def picked_count():
+    """How many pictures the selection bar counts; 0 without a selection."""
+    shell("uiautomator", "dump", "/sdcard/window.xml")
+    dumped = shell("cat", "/sdcard/window.xml")
+    many = re.search(r"aus (\d+) (?:Medien|Fotos) erstellen", dumped)
+    return int(many.group(1)) if many else int("Auswahl beenden" in dumped)
+
+
+def gallery_drag_ends():
+    """Android takes the touch away while pictures are being marked (leaving the app): marking has to stop."""
+    total = 400
+    fill_gallery(total)
+    width, height = map(int, re.findall(r"(\d+)x(\d+)", shell("wm", "size"))[-1])
+    x, middle, edge = width // 2, height // 2, height - 20
+    hold = f"input motionevent DOWN {x} {middle}; sleep 1; input motionevent MOVE {x} {edge}"
+    endings = {"cancelled touch": f"input motionevent CANCEL {x} {edge}", "home button": "input keyevent KEYCODE_HOME"}
+    for name, ending in endings.items():
+        shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity")
+        find("Neu erstellen")
+        time.sleep(3)
+        shell(f"{hold}; {ending}")
+        time.sleep(1)
+        shell("am", "start", "-W", "-n", PACKAGE + "/.MainActivity")
+        time.sleep(15)  # Marking that goes on reaches the last picture by now.
+        picked = picked_count()
+        print("Marked after", name, picked)
+        if not 1 < picked < total // 2:
+            raise AssertionError(f"{name}: {picked} of {total} pictures marked, marking should have stopped")
+    shell("am", "start", "-W", "-S", "-n", PACKAGE + "/.MainActivity")
+    find("Neu erstellen")
+    time.sleep(3)
+    shell(f"input motionevent DOWN {x} {middle}; input motionevent CANCEL {x} {middle}")
+    time.sleep(2)
+    if picked_count() != 0:
+        raise AssertionError("A touch that was cancelled at once still marked a picture")
+    shell("rm", "-r", "/sdcard/Pictures/Many")
+    shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
+    print("Gallery marking stops with the touch")
+
+
 def picture_uri():
     subprocess.check_call(["adb", "push", "tools/design-ref/mock/coffee.jpg", "/sdcard/Pictures/probe.jpg"], timeout=30)
     shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
@@ -257,6 +306,7 @@ def magnet_comes_back():
 if __name__ == "__main__":
     smoke()
     pack_gestures()
+    gallery_drag_ends()
     magnet_catches_all()
     sound_recording()
     magnet_comes_back()
