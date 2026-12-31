@@ -55,6 +55,17 @@ it('"Zum Pack" before the page was prepared brings it up at once and reloads onl
   expect(result.current.tabs.activeTab).toBe('packs');
 });
 
+it('"Startseite" brings the gallery up behind the save flow before the editor closes', async () => {
+  const { result, closeEditor } = await setup();
+  await act(async () => result.current.onSaved(RESULT));
+  await act(async () => result.current.revealHome());
+  expect(result.current.homeRevealed).toBe(true);
+  expect(result.current.tabs.activeTab).toBe('create');
+  expect(closeEditor).not.toHaveBeenCalled();
+  await act(async () => result.current.closeToHome());
+  expect(result.current.homeRevealed).toBe(false);
+});
+
 it('"Home" shows the gallery and leaves the Packs tab on its list', async () => {
   const { result } = await setup();
   await act(async () => result.current.onSaved(RESULT));

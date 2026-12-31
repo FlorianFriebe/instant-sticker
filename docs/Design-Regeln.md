@@ -53,7 +53,7 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Wischen zwischen Erstellen und Packs | Seiten folgen dem Finger, Gummiband am Rand, `glide()` beim Loslassen | `TabPager` | `threshold` über der Schwelle |
 | An / Aus ⚙ | Pille wechselt Farbe und gibt nach | `SettingsSwitch` | `toggleOn` / `toggleOff` |
 | Hinweis, Fehler, Rückfrage öffnet / schließt ⚙ | Hintergrund blendet ein, Karte wächst aus `dialogFromScale`, auf und zu mit `quickGlide()` | `DialogCard` (`showDialog`, `ConfirmDialog`) | – |
-| Ganze Seite öffnet / schließt (Einstellungen, Mein Stil, Mülleimer, Pack empfangen, Vorschau) ⚙ | gleitet von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `PageModal` | – |
+| Ganze Seite öffnet / schließt (Einstellungen, Mein Stil, Mülleimer, Pack bearbeiten, Pack empfangen, Vorschau) ⚙ | gleitet von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `PageModal` | – |
 | Sheet öffnet / schließt | jedes Sheet steigt von unten auf und sinkt wieder weg (`quickGlide()`), der Hintergrund blendet nur; der Inhalt bleibt, bis es weg ist. Am Griff gezogen rastet es auf/zu (`Motion.snap`) | `SheetModal` + `BottomSheet` | `snap` |
 | Leiste oder Hinweis unten erscheint (Auswahl, Sortieren, Pack-Leiste, Toast) | steigt von unten auf und blendet ein (`barIn`), sinkt weg (`barOut`); eine `Toast`-Pille steht immer über der unteren Leiste, nie oben | `barIn` / `barOut` aus `src/motion` | – |
 | Sticker gelöscht, Aufnahmen geleert, Ton entfernt | die untere Leiste verwandelt sich 4 s in „Rückgängig“ und zurück; Wisch zur Seite oder nach unten beendet den Hinweis sofort | `undoOverlay` im `BottomNav` | – |
@@ -72,7 +72,10 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
 | Freistellen: Strich losgelassen, Stiftgröße eingestellt | Strichfarbe bzw. Kreis in der Mitte blenden aus (`quickGlide()`, der Kreis nach `Motion.penSizeHoldMs`) | `CutoutStage`, `PenSizeHint` | – |
 | Freistellen: Ergebnis ändert sich | Altes und neues Bild blenden über (`Motion.swapMs`), nie ein leeres Bild dazwischen; „Vorher“ blendet mit `quickGlide()` um | `SwapImage` | – |
 | Freistellen: Video oder GIF wird erkannt | Scan-Welle (`Motion.cutoutScanMs`), danach „Punkte“ wie beim Foto | `CanvasWorking` | – |
-| Galerie → Editor | Medium wächst aus seiner Kachel (`quickGlide()`), Werkzeuge laufen parallel ein; Verwerfen kehrt in die Kachel zurück | `EditorHeroWrap` | – |
+| Galerie → Editor | Nur das Bild fliegt: aus seiner Kachel auf die Arbeitsfläche (`quickGlide()`), Grund und Werkzeuge blenden dabei über die Galerie. Zurück genauso, das Bild landet auf seiner Kachel und blendet dort in sie über. Die Galerie bleibt die ganze Zeit dahinter stehen, nie eine leere Fläche | `useEditorHeroTransition`, `EditorHeroWrap`, `morphMath.ts`, `useEditorCover` | – |
+| Editor ohne Kachel (Kamera, Text, „Bearbeiten“, Zwischenablage) | wie eine ganze Seite: von rechts herein (`glide()`), zurück nach rechts (`quickGlide()`) | `useEditorHeroTransition` | – |
+| Pack öffnet / schließt | Die ganze Pack-Seite wächst verkleinert aus ihrer Karte (`quickGlide()`), auf dem ersten Stück (`Motion.morphFade`) blendet sie über die echte Karte. Zurück genauso, nie eine leere Karte. Ist die Karte nicht zu sehen: nach rechts hinaus | `GrowFromCard`, `morphMath.ts` | – |
+| „Startseite“ nach dem Speichern | Karte gleitet nach unten weg, Sticker und Grund blenden über der Startseite aus (`quickGlide()`) | `useFlowExit` | – |
 | Sticker-Stapel verschieben | Stapel fächert auf (`±Motion.stackFanDeg`), Ziel-Pack wächst entgegen (`Motion.stackTargetScale`); Abbruch gleitet zurück | `PackMoveLayer`, `MoveTraySlot` | `tick` beim Zielwechsel |
 | Export-Vorschau neigen | 3D-Tilt (`±Motion.previewTiltMaxDeg`) mit Glanzreflex am Finger, federt beim Loslassen zurück (`Motion.previewTiltSettle`) | `StickerStage` | – |
 | WhatsApp-Fortschritt & Hinweise | Großer Knopf wird grün, „WhatsApp“ daneben orange (`quickGlide()`), Toast-Pille morpht Breite und Icon, Undo-Chip läuft mit Linie ab | `SavedPanel`, `PackDetailHero`, `Toast`, `RemovedChip` | – |
@@ -90,6 +93,8 @@ prüft die mit ⚙ markierten Zeilen (`eslint/motionRules.js`, `eslint.config.js
   `short` (2,5 s) für Bestätigungen, `long` (4 s) für Fehler, Anleitungen und alles mit Knopf („Rückgängig“, „Füllen“).
   Androids Einstellung „Zeit zum Reagieren“ verlängert beide. Anzeigen am Finger (Zuschnitt-Größe, Wert an der Kurve)
   sind keine Hinweise und gehen kurz nach dem Loslassen.
+- **Übergänge haben immer beide Seiten:** Was darunter liegt, steht schon da, bevor sich etwas bewegt, und bleibt bis zum
+  Ende stehen. Eine frisch geöffnete Seite bewegt sich erst, wenn sie gezeichnet ist (`afterPaint`), sonst fehlt der Anfang.
 - Übergänge schwingen nicht über (Ausnahme: der Magnet der Sticker-Magnet-Pille). Eigene Federwerte meldet der Linter (`motion/no-own-spring`). Für `glide()` gelten 420 ms, für `quickGlide()` 260 ms.
   Beim Wischen übernimmt der Finger die sichtbare Position. Bei Abbruch bleibt der gewählte Tab das Ziel.
 - Bei „Animationen entfernen“ dunkeln Knöpfe beim Drücken nur ab und behalten ihre Größe.

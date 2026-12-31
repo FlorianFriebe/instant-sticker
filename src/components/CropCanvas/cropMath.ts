@@ -41,6 +41,20 @@ export function clamp(val: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, val));
 }
 
+/** Free edge around the picture on the canvas (dp), for its handles. */
+const CANVAS_PAD = 10;
+
+/** Where a picture of this size lies on a canvas of `cw` × `ch` before any zoom: as large as fits, centred. */
+export function fitMedia(cw: number, ch: number, mediaWidth: number, mediaHeight: number): Box {
+  'worklet';
+  const availW = Math.max(40, cw - CANVAS_PAD * 2);
+  const availH = Math.max(40, ch - CANVAS_PAD * 2);
+  const scale = Math.min(availW / mediaWidth, availH / mediaHeight);
+  const width = mediaWidth * scale;
+  const height = mediaHeight * scale;
+  return { left: (cw - width) / 2, top: (ch - height) / 2, width, height };
+}
+
 /** Width/height of a locked format ("4:5" → 0.8); null for free or an invalid ratio. */
 export function getTargetPixelRatio(lock: AspectLock): number | null {
   if (lock === 'free') return null;
