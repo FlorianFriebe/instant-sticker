@@ -1557,4 +1557,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-31',
     items: ['Galerie: Die Auswahl läuft nicht mehr allein weiter, wenn du die App verlässt.'],
   },
+  {
+    id: 215,
+    date: '2026-12-31',
+    items: [
+      'Galerie: Die Filter oben bleiben beim Zoomen stehen, statt zu springen.',
+      'Beim Verkleinern entsteht oben keine leere Fläche mehr.',
+      'Das Bild unter deinen Fingern bleibt beim Zoomen zuverlässig an seinem Platz.',
+    ],
+  },
 ];

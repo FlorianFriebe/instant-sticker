@@ -747,6 +747,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `GalleryGridAdapter.kt` – Drives [GalleryTileView] cells with zero JS involvement during scroll or thumbnail arrival.
 - `GalleryGridView.kt` – Self-contained native photo/video/GIF gallery view designed for 120fps scrolling and zero JS bridge traffic during scroll or thumbnail loading.
+- `GalleryHeadPlace.kt` – Place of the gallery's filter row: it scrolls with the pictures, but stands still while two fingers zoom.
 - `GalleryLayoutMath.kt` – Pure geometry, pinch-zoom, drag-select and formatting rules for [GalleryGridView].
 - `GalleryMediaStore.kt` – Reads paged MediaStore metadata directly into Kotlin [GalleryItem] instances.
 - `GalleryMonthScrubberView.kt` – Slim handle on the right edge that follows scroll position natively and lets the user drag across the entire gallery while displaying the German month/year p…
