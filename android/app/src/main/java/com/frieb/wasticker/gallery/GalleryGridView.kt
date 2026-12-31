@@ -100,9 +100,6 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private val headPlace = GalleryHeadPlace()
   private var lastHeadFrameMs = 0L
 
-  /** The grid switched its columns but has not laid them out yet: its scroll position means nothing. */
-  private var columnLayoutPending = false
-
   /** Zoomed out, the shrunken grid needs rows beyond its edges, or empty strips show there. */
   private var zoomRoom = false
   private val headSync =
@@ -705,7 +702,6 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     captureSnapshotOverlay()
     columns = nextCols
     gridLayoutManager.spanCount = nextCols
-    columnLayoutPending = true
     zoomRoom = true
     val newTilePx = currentTileSizePx()
     updateAdapterGeometry()
@@ -722,7 +718,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
         anchorFracY = pinchAnchorFracY,
       )
     gridLayoutManager.scrollToPositionWithOffset(rowStart, offset)
-    post(measureAndLayout)
+    // Right now, not posted: the next frame would show the old rows at the new scale.
+    measureAndLayout.run()
 
     val startScale = if (newTilePx > 0) (oldTilePx.toFloat() / newTilePx.toFloat()).coerceIn(0.75f, 1.35f) else 1f
     recyclerView.pivotX = focalX
@@ -924,8 +921,6 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     val id = headId ?: return
     val row = head?.takeIf { it.isAttachedToWindow } ?: ReactFindViewUtil.findView(rootView, id)?.also { head = it }
     if (row == null) return
-    if (columnLayoutPending && recyclerView.isLayoutRequested) return
-    columnLayoutPending = false
     val now = SystemClock.uptimeMillis()
     val elapsed = (now - lastHeadFrameMs).coerceIn(1L, 32L)
     lastHeadFrameMs = now

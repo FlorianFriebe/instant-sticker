@@ -83,7 +83,7 @@ class GalleryZoomDeviceTest {
 
   @Test
   fun theFilterRowStaysWhereItIsWhileZoomingAtTheTop() {
-    for ((from, to) in listOf(SMALL to WIDE, WIDE to SMALL)) {
+    for ((from, to) in listOf(WIDE to SMALL, SMALL to WIDE)) {
       val before = columns()
       val frames = pinch(from, to)
       assertNotEquals("the pinch changed nothing", before, columns())
@@ -97,7 +97,7 @@ class GalleryZoomDeviceTest {
   fun theFilterRowStaysAwayWhileZoomingFurtherDown() {
     instrumentation.runOnMainSync { list.scrollBy(0, 3000) }
     SystemClock.sleep(500)
-    for ((from, to) in listOf(SMALL to WIDE, WIDE to SMALL)) {
+    for ((from, to) in listOf(WIDE to SMALL, SMALL to WIDE)) {
       val before = columns()
       val frames = pinch(from, to)
       assertNotEquals("the pinch changed nothing", before, columns())
