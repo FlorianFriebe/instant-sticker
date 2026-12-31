@@ -26,8 +26,10 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
   Wörter auf Knöpfen und in Reihen gleich breiter Teile sind `LabelText`: Sie wachsen nur so weit, wie das Fenster breiter als 360 dp ist, damit kein Wort abgeschnitten wird.
 - **Wenig Höhe** (geteilter Bildschirm, unter 560 dp): Die Editor-Werkzeuge starten eingeklappt, damit das Bild zu sehen ist (`toolsStartFolded`). Die Tablet-Rahmen brauchen Platz: Seitenleiste ab 560 dp, breites Sheet ab 700 dp Höhe.
 - Neuer Wert nötig → semantisch benannten Token in `theme.ts` ergänzen.
-- Android-Teile (Widgets, Mitteilung, Schnelleinstellung) nutzen dieselben Farben aus
-  `res/values/colors.xml` und `res/values-night/colors.xml`.
+- Mitteilung und Schnelleinstellung nutzen die Farben aus `res/values/colors.xml` und `res/values-night/colors.xml`.
+- **Widgets** haben je eine eigene Farbe (`WidgetAccent`, Seite „Widget anpassen“): „Wie die App“ (Start), die fünf App-Farben mit denselben Werten
+  (Test `widgetColors.test.ts`), fünf weitere oder eine eigene. Karten in Hell und Dunkel sind Ton in Ton, bei Orange neutral; „Farbig“ zeigt genau die Farbe.
+  Knöpfe auf der Karte nehmen `WidgetPalette.button`/`onButton`, nie festes Orange.
 - Der Linter verbietet Farbwerte in `StyleSheet.create` außerhalb von `theme.ts`.
 
 ## 2 · Bewegung

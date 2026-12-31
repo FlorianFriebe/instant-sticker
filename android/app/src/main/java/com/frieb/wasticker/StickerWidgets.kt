@@ -189,6 +189,13 @@ object StickerWidgets {
     }
   }
 
+  /** Colors a round button's shape; Android 12+ only, older versions keep the orange of the drawable. */
+  private fun tintBackground(views: RemoteViews, viewId: Int, color: Int) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+      views.setColorStateList(viewId, "setBackgroundTintList", ColorStateList.valueOf(color))
+    }
+  }
+
   private fun openApp(context: Context, tab: String, requestCode: Int): PendingIntent {
     val intent = Intent(context, MainActivity::class.java).apply {
       putExtra(EXTRA_OPEN_TAB, tab)
@@ -233,7 +240,7 @@ object StickerWidgets {
       for ((index, item) in slides.withIndex()) {
         val page = RemoteViews(context.packageName, R.layout.widget_recent_focus)
         page.setTextColor(R.id.widget_recent_title, palette.primaryText)
-        page.setInt(R.id.widget_new, "setColorFilter", palette.primaryText)
+        page.setInt(R.id.widget_new, "setColorFilter", palette.chart.accent)
         page.setOnClickPendingIntent(R.id.widget_new, openApp(context, "create", 7302))
         bindSticker(context, page, R.id.widget_single_image, item, THUMB_PX, 7800 + index)
         pages.add(page)
@@ -282,9 +289,13 @@ object StickerWidgets {
           R.id.widget_catch_pill,
           if (StickerCaptureWatcherService.isRunning) "Magnet an" else "Magnet aus"
         )
+        views.setTextColor(R.id.widget_catch_pill, palette.onButton)
+        tintBackground(views, R.id.widget_catch_pill, palette.button)
         views.setOnClickPendingIntent(R.id.widget_catch_pill, toggleCatch(context))
       }
     }
+    views.setInt(R.id.widget_new, "setColorFilter", palette.onButton)
+    tintBackground(views, R.id.widget_new, palette.button)
     val capacity = if (isLarge) RECENT_LARGE_COUNT else RECENT_COUNT
     for (i in 0 until capacity) {
       val id = thumbIds[i]
@@ -292,7 +303,8 @@ object StickerWidgets {
       views.setViewVisibility(id, if (item != null) View.VISIBLE else View.GONE)
       if (item != null) bindSticker(context, views, id, item, THUMB_PX, 7310 + i)
     }
-    views.setTextColor(R.id.widget_empty, palette.primaryText)
+    // Stands on its own tile, which is light or dark with the system, not with the card.
+    views.setTextColor(R.id.widget_empty, context.getColor(R.color.widget_text))
     views.setViewVisibility(R.id.widget_empty, if (recent.isEmpty()) View.VISIBLE else View.GONE)
     views.setOnClickPendingIntent(R.id.widget_new, openApp(context, "create", 7302))
     views.setOnClickPendingIntent(R.id.widget_empty, openApp(context, "create", 7304))

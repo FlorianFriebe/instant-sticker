@@ -38,9 +38,6 @@ internal class WidgetSliderRow(
       progress = initial
       contentDescription = label
       minimumHeight = (48 * resources.displayMetrics.density).roundToInt()
-      val tint = ColorStateList.valueOf(context.getColor(R.color.colorPrimary))
-      progressTintList = tint
-      thumbTintList = tint
       setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(view: SeekBar, progress: Int, fromUser: Boolean) {
           value.text = format(progress)
@@ -53,10 +50,17 @@ internal class WidgetSliderRow(
       })
     }
     addView(slider, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
+    setTint(context.getColor(R.color.colorPrimary))
   }
 
   fun setValue(progress: Int) {
     slider.progress = progress
+  }
+
+  fun setTint(color: Int) {
+    val tint = ColorStateList.valueOf(color)
+    slider.progressTintList = tint
+    slider.thumbTintList = tint
   }
 
   private fun makeText(label: String) = TextView(context).apply {

@@ -525,6 +525,15 @@ export interface IncomingPackInfo {
   previewUris: string[];
 }
 
+/** One widget of the app on the home screen, with the colour it shows right now. */
+export interface PlacedWidget {
+  id: number;
+  name: string;
+  color: string;
+  /** e.g. "Nachtblau", "Wie die App", "Eigene Farbe". */
+  colorName: string;
+}
+
 /** An app with a launcher icon ("Nur bestimmte Apps → Andere App suchen"). */
 export interface InstalledApp {
   /** Name as on the home screen; screenshot file names carry the same name. */

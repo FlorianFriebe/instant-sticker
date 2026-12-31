@@ -4,6 +4,7 @@ import type {
   AppearanceMode,
   InstalledApp,
   OverlaySettings,
+  PlacedWidget,
   StorageUsage,
 } from '../../types';
 import { NativeWaSticker, requireNative } from './nativeModule';
@@ -68,6 +69,18 @@ export const settingsBridge = {
   async setAppValue(key: string, value: string | null): Promise<void> {
     if (!NativeWaSticker) return;
     await NativeWaSticker.setAppValue(key, value);
+  },
+
+  /** The app's widgets on the home screen; [] outside Android. */
+  async getPlacedWidgets(): Promise<PlacedWidget[]> {
+    if (!NativeWaSticker) return [];
+    return NativeWaSticker.getPlacedWidgets();
+  },
+
+  /** Opens "Widget anpassen" (native page) for one widget; no-op outside Android. */
+  async openWidgetSettings(widgetId: number): Promise<void> {
+    if (!NativeWaSticker) return;
+    await NativeWaSticker.openWidgetSettings(widgetId);
   },
 
   /** "Vibration" setting; true outside Android or when nothing is saved. */

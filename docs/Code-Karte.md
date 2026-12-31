@@ -557,10 +557,12 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SettingsHome.tsx` – Non-scrolling settings overview: quick tiles, grouped navigation cards and explicit pages in very short windows.
 - `SettingsSection.tsx` – Building blocks of the settings screen: a labelled card section, the divider between rows and the animated on/off switch.
 - `ShortcutTips.tsx` – Manufacturer-specific shortcuts for opening the app or starting the Sticker-Magnet.
+- `WidgetsSection.tsx` – Settings section "Widgets": every widget on the home screen with its own colour; a tap opens its page.
 - `exportQuality.ts` – Shared export quality choice stored with the app's editor settings.
 - `index.tsx` – "Einstellungen" (E1): non-scrolling adaptive overview and separately scrollable detail pages.
 - `settingsLogic.ts` – Pure helpers for "Einstellungen": the creator name WhatsApp shows ("Dein Name") and byte sizes ("Speicherplatz").
 - `settingsSummary.ts` – Screen-reader summaries, appearance cycling and the adaptive settings overview layout.
+- `usePlacedWidgets.ts` – The widgets on the home screen for the settings; read again when the app comes back or its colour changes.
 - `usePublisherName.ts` – Reloads when the settings open; [save] stores the cleaned-up name (empty = back to "Instant Sticker").
 - `useStorageUsage.ts` – "Speicherplatz": measures packs and cache when the settings open and empties the cache on request.
 
@@ -914,8 +916,10 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `android/app/src/main/java/com/frieb/wasticker/widgets/`
 
+- `PlacedWidgets.kt` – The widgets on the home screen, for the app's settings: which ones there are, their color, and opening their page.
 - `WidgetBackground.kt` – Resolves widget colors and draws a flat, individually rounded card at the selected opacity.
 - `WidgetCharts.kt` – Anti-aliased Canvas/Bitmap chart renderers for Android RemoteViews homescreen widgets.
+- `WidgetColorChoices.kt` – "Farbe" in the widget settings: follow the app, one of ten colors, or an own one; for this widget only.
 - `WidgetColorEditor.kt` – Lets users enter a named or hexadecimal widget color, or mix one with three sliders.
 - `WidgetMotion.kt` – Pure decisions behind the widget animations: which numbers the statistics carousel rolls through, when the recent grid moves its stickers one place on, and w…
 - `WidgetPages.kt` – Mounts fixed content or rotates a set of distinct pages inside the launcher.

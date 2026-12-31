@@ -1,6 +1,7 @@
 package com.frieb.wasticker.widgets
 
 import android.content.Context
+import com.frieb.wasticker.capture.OverlayPrefs
 import java.io.Serializable
 import java.util.Locale
 
@@ -24,25 +25,30 @@ enum class WidgetTheme(val id: String, val label: String) {
   }
 }
 
-enum class WidgetAccent(
-  val id: String,
-  val label: String,
-  val colorHex: String,
-  val darkHex: String,
-  val lightHex: String
-) {
-  ORANGE("orange", "Orange", "#FF6117", "#D93E04", "#FF9A68"),
-  CORAL("coral", "Koralle", "#FF3B5C", "#C81D3E", "#FF8599"),
-  GOLD("gold", "Gold", "#F59E0B", "#C26D03", "#FCD34D"),
-  EMERALD("emerald", "Smaragd", "#10B981", "#047857", "#6EE7B7"),
-  OCEAN("ocean", "Ozean", "#2563EB", "#1D4ED8", "#93C5FD"),
-  VIOLET("violet", "Violett", "#8B5CF6", "#6D28D9", "#C4B5FD"),
-  PINK("pink", "Pink", "#EC4899", "#BE185D", "#F9A8D4"),
-  GRAPHITE("graphite", "Graphit", "#262626", "#111111", "#737373");
+/** Colors of a widget. The first five are the app's own ("Farbe" in its settings), with the same ids and values. */
+enum class WidgetAccent(val id: String, val label: String, val colorHex: String) {
+  /** Whatever the app's color is right now; what a widget starts with. */
+  APP("app", "Wie die App", "#FF6117"),
+  ORANGE("orange", "Orange", "#FF6117"),
+  PINK("pink", "Pink", "#F2559A"),
+  NAVY("navy", "Nachtblau", "#22406B"),
+  FOREST("forest", "Waldgrün", "#1F5141"),
+  GRAPHITE("graphite", "Graphit", "#3A3D42"),
+  CORAL("coral", "Koralle", "#FF3B5C"),
+  GOLD("gold", "Gold", "#F59E0B"),
+  EMERALD("emerald", "Smaragd", "#10B981"),
+  OCEAN("ocean", "Ozean", "#2563EB"),
+  VIOLET("violet", "Violett", "#8B5CF6");
 
   companion object {
+    /** Every color one can pick itself. */
+    val fixed: List<WidgetAccent> = entries - APP
+
     fun fromId(id: String?): WidgetAccent =
-      entries.firstOrNull { it.id == id } ?: ORANGE
+      entries.firstOrNull { it.id == id } ?: APP
+
+    /** The app's color by its saved id ("colorWay"); orange when nothing or something unknown is saved. */
+    fun ofApp(colorWay: String?): WidgetAccent = fixed.firstOrNull { it.id == colorWay } ?: ORANGE
   }
 }
 
@@ -128,7 +134,7 @@ enum class StatsWidgetView(val id: String, val label: String) {
 
 data class Config(
   val theme: WidgetTheme = WidgetTheme.SYSTEM,
-  val accent: WidgetAccent = WidgetAccent.ORANGE,
+  val accent: WidgetAccent = WidgetAccent.APP,
   val corner: WidgetCorner = WidgetCorner.ROUND,
   val opacity: WidgetOpacity = WidgetOpacity.SOLID,
   val action: WidgetAction = WidgetAction.CREATE,
@@ -144,9 +150,13 @@ data class Config(
   val opacityPercent: Int? = null,
   val recentViews: Set<RecentWidgetView> = setOf(RecentWidgetView.GRID),
   val statsViews: Set<StatsWidgetView> = setOf(StatsWidgetView.OVERVIEW),
-  val slideshowEnabled: Boolean = true
+  val slideshowEnabled: Boolean = true,
+  /** The app's color id when this was read; not saved with the widget. */
+  val appColorWay: String? = null
 ) : Serializable {
-  val accentHex: String get() = normalizeWidgetColor(customAccentHex) ?: accent.colorHex
+  private val resolvedAccent: WidgetAccent
+    get() = if (accent == WidgetAccent.APP) WidgetAccent.ofApp(appColorWay) else accent
+  val accentHex: String get() = normalizeWidgetColor(customAccentHex) ?: resolvedAccent.colorHex
   val resolvedCornerDp: Float get() = cornerRadiusDp?.coerceIn(0, MAX_WIDGET_RADIUS_DP)?.toFloat() ?: corner.radiusDp
   val resolvedOpacity: Float get() = opacityPercent?.coerceIn(0, 100)?.let { it / 100f } ?: opacity.alpha
 }
@@ -160,6 +170,8 @@ fun normalizeWidgetColor(input: String?): String? = input?.trim()?.removePrefix(
   ?.takeIf(hexColor::matches)?.uppercase(Locale.ROOT)?.let { "#$it" }
 
 object WidgetPrefs {
+  /** App value that holds the app's color (`COLOR_WAY_KEY` in src/ThemeContext.tsx). */
+  const val COLOR_WAY_KEY = "colorWay"
   private const val PREFS_NAME = "wa_widget_prefs"
 
   private fun key(widgetId: Int, field: String) = "widget_${widgetId}_$field"
@@ -193,7 +205,8 @@ object WidgetPrefs {
         it.id
       },
       statsViews = readViews(StatsWidgetView.entries, prefs.getStringSet(key(widgetId, "stats_views"), null)) { it.id },
-      slideshowEnabled = prefs.getBoolean(key(widgetId, "slideshow_enabled"), true)
+      slideshowEnabled = prefs.getBoolean(key(widgetId, "slideshow_enabled"), true),
+      appColorWay = OverlayPrefs.getAppValue(context, COLOR_WAY_KEY)
     )
   }
 

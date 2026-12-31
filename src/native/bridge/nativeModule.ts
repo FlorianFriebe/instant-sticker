@@ -22,6 +22,7 @@ import type {
   ShareFormat,
   ShareTarget,
   InstalledApp,
+  PlacedWidget,
   LoopRange,
   NormalizedCrop,
   SmartCropResult,
@@ -137,6 +138,8 @@ export interface NativeWaStickerModuleType {
   missingEmojis(emojis: string[]): Promise<string[]>;
   getAppValue(key: string): Promise<string | null>;
   setAppValue(key: string, value: string | null): Promise<boolean>;
+  getPlacedWidgets(): Promise<PlacedWidget[]>;
+  openWidgetSettings(widgetId: number): Promise<boolean>;
   isHapticsEnabled(): Promise<boolean>;
   setHapticsEnabled(enabled: boolean): Promise<boolean>;
   haptic(kind: string): void;
