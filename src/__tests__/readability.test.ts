@@ -2,7 +2,7 @@
 import { describe, expect, it } from '@jest/globals';
 import { moveOfAction, stickerMoveActions, stickerSpokenName } from '../components/PacksTab/stickerSpoken';
 import { labelScale, labelSize } from '../components/ui/narrow';
-import { Brand, COLOR_WAYS, FontSize, paletteFor, parseColorWay } from '../theme';
+import { Brand, COLOR_WAYS, DarkColors, FontSize, LightColors, paletteFor, parseColorWay } from '../theme';
 import { contrastRatio as contrast } from '../tokens/colorWays';
 
 describe('sticker in a pack for TalkBack', () => {
@@ -69,6 +69,11 @@ describe('app colours', () => {
       expect(contrast(paletteFor(way.id, true).accent, paletteFor(way.id, true).sheet)).toBeGreaterThanOrEqual(2.9);
       expect(contrast(paletteFor(way.id, false).accentOnMedia, '#0F0F0F')).toBeGreaterThanOrEqual(3);
     }
+  });
+
+  it('orange keeps the neutral greys', () => {
+    expect(paletteFor('orange', false)).toBe(LightColors);
+    expect(paletteFor('orange', true)).toBe(DarkColors);
   });
 
   it('falls back to orange for a missing or unknown choice', () => {

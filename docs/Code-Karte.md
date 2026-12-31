@@ -669,7 +669,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/tokens/`
 
-- `colorWays.ts` – The app's colours to choose from ("Farbe" in the settings): each one tints the light and the dark palette, tone on tone.
+- `colorWays.ts` – The app's colours to choose from ("Farbe" in the settings): orange keeps the neutral greys, the others tint both palettes, tone on tone.
 - `colors.ts` – Colour tokens: brand, the light and dark palettes and the static `Colors`.
 - `motion.ts` – Motion tokens for Reanimated (see src/motion).
 

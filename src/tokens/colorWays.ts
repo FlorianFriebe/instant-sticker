@@ -1,4 +1,4 @@
-/** The app's colours to choose from ("Farbe" in the settings): each one tints the light and the dark palette, tone on tone. */
+/** The app's colours to choose from ("Farbe" in the settings): orange keeps the neutral greys, the others tint both palettes, tone on tone. */
 import { Brand, DarkColors, LightColors, type ThemeColors } from './colors';
 
 export type ColorWay = 'orange' | 'pink' | 'navy' | 'forest' | 'graphite';
@@ -74,8 +74,9 @@ const BAR = '#1C1C1C';
 /** Bars behind a deep colour: almost black, so the tab in exactly that colour still stands out. */
 const DEEP_BAR = '#0E0E0E';
 
-function build({ base, strong }: ColorWaySpec, dark: boolean): ThemeColors {
+function build({ id, base, strong }: ColorWaySpec, dark: boolean): ThemeColors {
   const theme = dark ? DarkColors : LightColors;
+  if (id === DEFAULT_COLOR_WAY) return theme;
   const accent = dark ? strong : base;
   const accentOn = onColor(accent);
   const navOn = onColor(base);

@@ -126,7 +126,7 @@ export const LightColors: ThemeColors = {
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
   accentOnMedia: Brand.orange,
-  accentText: '#C84200',
+  accentText: '#BC3E00',
   accentOn: Brand.anthracite,
   header: Brand.orange,
   headerText: Brand.anthracite,

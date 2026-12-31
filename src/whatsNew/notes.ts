@@ -1572,7 +1572,7 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     items: [
       'Neu: Such dir die Farbe der App aus, unter Einstellungen › Aussehen.',
       'Zur Wahl stehen Orange, Pink, Nachtblau, Waldgrün und Graphit.',
-      'Auch Hintergrund und Leisten bekommen einen Hauch deiner Farbe.',
+      'Hintergrund und Leisten passen sich an, bei Orange bleibt alles grau.',
     ],
   },
 ];

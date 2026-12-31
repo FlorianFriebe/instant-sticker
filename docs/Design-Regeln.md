@@ -10,7 +10,7 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
   Abstände `Space`, Radien `Radii`, Schrift `Fonts` + `FontSize`.
 - Marke: Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`. Keine Verläufe.
 - **Farbe wählbar:** Orange (Standard), Pink, Nachtblau, Waldgrün, Graphit (`src/tokens/colorWays.ts`, Auswahl `ColorWayPicker`). Wo diese
-  Regeln „orange“ sagen, ist die gewählte Farbe gemeint. Ton in Ton: Hintergrund, graue Flächen und Leisten bekommen einen Hauch davon.
+  Regeln „orange“ sagen, ist die gewählte Farbe gemeint. Ton in Ton: Hintergrund, graue Flächen und Leisten bekommen einen Hauch davon; nur Orange behält das neutrale Grau.
   Der offene Tab der unteren Leiste und die Hauptaktion auf dunklen Leisten haben immer **genau** diese Farbe (`colors.navAccent`), nie einen
   milchigen Ton; dafür ist die Leiste bei dunklen Farben fast schwarz. Auf Fotos und im Editor-Bild gilt `colors.accentOnMedia`.
   Neue Farbe = ein Eintrag in `COLOR_WAYS`; `readability.test.ts` prüft alle Farben in Hell und Dunkel.
