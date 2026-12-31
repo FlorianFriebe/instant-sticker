@@ -166,6 +166,7 @@ export function usePacksTab({
     if (!deleteAsk) return;
     setDeleteAsk(null);
     setSelectedPackId(null);
+    setRenaming(false);
     void onDeletePack(deleteAsk.identifier);
   };
 
@@ -181,7 +182,6 @@ export function usePacksTab({
   // The full-screen view is a Modal and closes itself on back.
   useBackLayer(active && activePack != null, closePack, BackLevels.screen);
   useBackLayer(active && multiSelectMode, exitSelection, BackLevels.mode);
-  useBackLayer(active && renaming, () => setRenaming(false), BackLevels.mode);
 
   const toggleMultiSelectMode = () => {
     setMultiSelectMode((v) => !v);
@@ -259,6 +259,8 @@ export function usePacksTab({
     renameText,
     setRenameText,
     toggleRenaming,
+    /** "Abbrechen" and back; a second call while the page glides out must not open it again. */
+    closeRenaming: () => setRenaming(false),
     saveRename,
     confirmDeletePack,
     deleteAsk,

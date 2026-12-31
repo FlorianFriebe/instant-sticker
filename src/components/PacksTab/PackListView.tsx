@@ -59,6 +59,8 @@ const ignoreBar = () => {};
 const SKELETON_CARDS = 4;
 
 interface PackListViewProps {
+  /** Filled with the card of every pack, by pack id. */
+  cards: React.RefObject<Map<string, ViewHandle>>;
   packs: StickerPackInfo[];
   /** False until the first load finished: grey cards instead of "Noch keine Packs". */
   loaded: boolean;
@@ -104,6 +106,7 @@ interface PackListViewProps {
 }
 
 export const PackListView: React.FC<PackListViewProps> = ({
+  cards,
   packs,
   loaded,
   state,
@@ -150,7 +153,6 @@ export const PackListView: React.FC<PackListViewProps> = ({
   const sharePack = packs.find((p) => p.identifier === sharePackId) ?? null;
   const packShare = useShareSheet(sharePack);
   const closeMenu = () => setMenuPackId(null);
-  const cards = useRef(new Map<string, ViewHandle>());
   // U2: the pack grows out of its card, so the card's place on screen goes along.
   const openPack = (packId: string) =>
     measureRect(cards.current.get(packId) ?? null, (rect) => state.openPack(packId, rect));

@@ -1543,4 +1543,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ein Durchlauf wird auch gefunden, wenn vorher anderes zu sehen ist.',
     ],
   },
+  {
+    id: 213,
+    date: '2026-12-31',
+    items: [
+      'Editor schließen: Dein Bild fliegt zurück an seinen Platz in der Galerie.',
+      'Packs öffnen und schließen ohne abgeschnittene Seite und ohne leere Karte.',
+      'Nach dem Bearbeiten bist du wieder genau dort, wo du vorher warst.',
+    ],
+  },
 ];

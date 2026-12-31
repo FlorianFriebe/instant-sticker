@@ -24,6 +24,7 @@ import { UpdateDialog } from './src/components/UpdateDialog';
 import { WhatsNewDialog } from './src/components/WhatsNewDialog';
 import { WhatsAppMissingDialog } from './src/components/WhatsAppMissingDialog';
 import { useAppBootstrap } from './src/app/useAppBootstrap';
+import { useEditorCover } from './src/app/useEditorCover';
 import { useEditorLauncher } from './src/app/useEditorLauncher';
 import { useMainTabs } from './src/app/useMainTabs';
 import { usePackArrival } from './src/app/usePackArrival';
@@ -38,7 +39,7 @@ import type { SelectionBarState } from './src/components/CreateTab/selectionBarL
 import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
-import { Colors, Space } from './src/theme';
+import { Space } from './src/theme';
 import { ThemeProvider, useTheme } from './src/ThemeContext';
 import type { LoadedMedia } from './src/types';
 
@@ -90,6 +91,7 @@ function AppContent() {
     restoreEditor: editor.restoreEditor,
     onWatcherChanged: capture.setWatcherRunning,
   });
+  const cover = useEditorCover(editorMedia ? editor.editorId : null, showOnboarding === false);
   /** Gear on the home and the packs tab. */
   const openSettings = () => {
     refreshInboxAndSettings();
@@ -147,7 +149,11 @@ function AppContent() {
     onGallery: () => selectTab('create'),
   });
   const editorHandlers = useStableHandlers({
-    onBack: () => void editor.closeEditor(),
+    onBack: editor.closeEditor,
+    onEntered: cover.onEntered,
+    onLeaving: cover.onLeaving,
+    onStayed: cover.onStayed,
+    onRevealHome: toPack.revealHome,
     onSaved: toPack.onSaved,
     onHome: () => void toPack.closeToHome(),
     onRevealPack: toPack.reveal,
@@ -168,38 +174,37 @@ function AppContent() {
     [packsTabHandlers]
   );
 
-  // The main view and the Packs tab draw their headers behind the status bar
-  // themselves; the editor still gets the top inset from here.
+  // The main view, the Packs tab and the editor draw behind the status bar themselves.
   const onboarding = showOnboarding === true && !editorMedia;
   // After saving, the pages already stand under the finished sticker ("Zum Pack", usePackArrival).
   const covered = editorMedia !== null;
-  const showShell = covered ? arrival !== null : showOnboarding === false;
-  const galleryDue = !covered || arrival?.galleryDue === true;
-  const editorSeen = covered && !arrival?.revealed;
-  const headerUnderStatusBar = !covered && !onboarding;
-  const lightStatusBar = editorSeen || isDark;
+  // Under the open editor they stay mounted but are not drawn (useEditorCover).
+  const showShell = cover.mounted || arrival !== null || toPack.homeRevealed;
+  const shellVisible = cover.visible || arrival !== null || toPack.homeRevealed;
+  const galleryDue = cover.mounted || toPack.homeRevealed || arrival?.galleryDue === true;
+  const editorSeen = covered && !arrival?.revealed && !toPack.homeRevealed;
+  const lightStatusBar = (editorSeen && !cover.leaving) || isDark;
 
   return (
     <SafeAreaView
       style={[
         styles.safe,
-        { backgroundColor: editorSeen ? Colors.bg : colors.bg },
-        headerUnderStatusBar && styles.safeNoInset,
+        { backgroundColor: colors.bg },
+        !onboarding && styles.safeNoInset,
       ]}
     >
       <StatusBar barStyle={lightStatusBar ? 'light-content' : 'dark-content'} />
 
       {onboarding && <Onboarding onDone={finishOnboarding} onWatcherChanged={capture.setWatcherRunning} />}
 
-      {/* Fills the window also while the editor, which needs the top inset, is on top.
-          Above a tablet's taskbar the tabs and the nav end where the taskbar starts. */}
+      {/* Above a tablet's taskbar the tabs and the nav end where the taskbar starts. */}
       {showShell && (
         <View
           ref={shellRef}
           collapsable={false}
           pointerEvents={covered ? 'none' : 'auto'}
           importantForAccessibility={covered ? 'no-hide-descendants' : 'auto'}
-          style={[StyleSheet.absoluteFill, { marginBottom: navLift }]}
+          style={[StyleSheet.absoluteFill, { marginBottom: navLift }, !shellVisible && styles.unseen]}
         >
           <TabPager
             keys={MAIN_TABS}
@@ -281,6 +286,7 @@ function AppContent() {
             packs={packs.packs}
             preferredPackId={editor.editorPackId}
             origin={editor.editorOrigin}
+            overApp={cover.opensOverApp}
             {...editorHandlers}
           />
         </View>
@@ -364,7 +370,7 @@ const styles = StyleSheet.create({
     paddingTop: 0,
   },
   editor: {
-    flex: 1,
+    ...StyleSheet.absoluteFill,
   },
   unseen: {
     opacity: 0,

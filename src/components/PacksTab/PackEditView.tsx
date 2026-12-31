@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { usePackChanges } from '../../app/waSynced';
 import { Text } from '../ui/Text';
 import { Lock, Trash } from '../../icons';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
-import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import type { StickerPackInfo } from '../../types';
 import { Card, SectionLabel, TextField } from '../ui';
 import { StatusPill } from './StatusPill';
@@ -33,6 +33,7 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
   onDelete,
 }) => {
   const { colors } = useTheme();
+  const insets = useSafeAreaInsets();
   const changes = usePackChanges(pack);
   /** In WhatsApp, but not with the stickers the pack has now. */
   const behind = pack.addedToWhatsApp && changes !== null && changes.added + changes.removed > 0;
@@ -92,7 +93,7 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
         </Text>
       </ScrollView>
 
-      <View style={styles.footer}>
+      <View style={[styles.footer, { paddingBottom: insets.bottom + Space.md }]}>
         <PressableScale
           onPress={onDelete}
           accessibilityRole="button"
@@ -149,7 +150,6 @@ const styles = StyleSheet.create({
   },
   footer: {
     paddingHorizontal: Space.lg,
-    paddingBottom: BOTTOM_NAV_SPACE + Space.md,
     paddingTop: Space.md,
   },
   deleteBtn: {

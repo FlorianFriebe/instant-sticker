@@ -28,6 +28,8 @@ interface PreviewExportModalProps extends Omit<SaveFlowProps, 'replacing' | 'onR
   whatsAppMissing: boolean;
   onCloseWhatsAppMissing: () => void;
   /** "Zum Pack": brings up the pack page underneath, resolves with the new sticker's place on it. */
+  /** Brings up the main screen behind this flow. */
+  onRevealHome?: () => void;
   onRevealPack: (result: CreateStickerResult) => Promise<WindowRect | null>;
   /** The sticker has landed: closes the editor. */
   onDoneOpenPack: () => void;
@@ -56,6 +58,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   whatsAppMissing,
   onCloseWhatsAppMissing,
   onDoneHome,
+  onRevealHome = () => {},
   onRevealPack,
   onDoneOpenPack,
   ...flow
@@ -63,18 +66,19 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   const { colors } = useTheme();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
   const [replacing, setReplacing] = useState(false);
-  // "Home": the page empties first, then the editor closes a frame later.
+  // The page empties first, then the editor closes a frame later.
   // Closing the modal with its content still in place left a grey ghost on screen.
   const [leaving, setLeaving] = useState(false);
   const leave = (go: () => void) => {
     setLeaving(true);
     requestAnimationFrame(go);
   };
-  const { exit, start: openPack } = useFlowExit(
+  const { exit, start: openPack, startPlain } = useFlowExit(
     async () => (flow.saveResult ? onRevealPack(flow.saveResult) : null),
     () => leave(onDoneOpenPack)
   );
   const { progress } = exit;
+  const goHome = () => void startPlain(onRevealHome, () => leave(onDoneHome));
   const ground = useAnimatedStyle(() => ({ opacity: 1 - progress.get() }));
   const creating = flow.saving && !flow.saveResult;
 
@@ -85,7 +89,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
     else {
       setReplacing(false);
       // Without its picture the editor could not make the sticker again.
-      if (flow.saveResult && flow.originalDeleted) leave(onDoneHome);
+      if (flow.saveResult && flow.originalDeleted) goHome();
       else onBackToEdit();
     }
   };
@@ -106,7 +110,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                 onReplacing={setReplacing}
                 onBack={back}
                 onAskHome={() => setConfirmDiscard(true)}
-                onDoneHome={() => leave(onDoneHome)}
+                onDoneHome={goHome}
                 onOpenPack={() => void openPack()}
                 exit={exit}
               />
@@ -125,7 +129,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
                 onCancel={() => setConfirmDiscard(false)}
                 onDiscard={() => {
                   setConfirmDiscard(false);
-                  leave(onDoneHome);
+                  goHome();
                 }}
               />
             </>

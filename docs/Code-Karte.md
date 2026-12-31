@@ -31,6 +31,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `useAppBootstrap.ts` – Start-up and app-wide native events: loads settings and data, opens media shared to the app, follows the Sticker-Magnet state and refreshes when the app come…
 - `useClipboardSticker.ts` – "Aus Zwischenablage" with visible feedback: a notice while reading, the editor when something was found, otherwise a notice that says why nothing opened.
 - `useDriveSync.ts` – Google-Drive-Sync for the whole app: status, connect / switch off for the settings, and the automatic sync (on start, when the app comes back, and a few seco…
+- `useEditorCover.ts` – `editorId` = the open editor or null; `ready` = the pages may be shown at all (the intro is done).
 - `useEditorLauncher.ts` – Which media the editor shows (null = closed) and the ways to open it.
 - `useInboxClear.ts` – [reload] fetches the inbox again; hidden captures show again when removing them failed.
 - `useMainTabs.ts` – The open main tab and what the app asks its pages to do (open a pack, scroll up, new pack …).
@@ -172,7 +173,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `CanvasWorking.tsx` – Pill in the middle of the editor picture while native code works on it (e.g.
 - `EditorCanvas.tsx` – The image area of the editor: crop canvas with texts, cut-out, pen and video, plus its badges.
 - `EditorExportModal.tsx` – The 512×512 preview and save flow of the editor, wired to the export state.
-- `EditorHeroWrap.tsx` – Gallery-to-editor hero transition hook and canvas/chrome animated wrappers.
+- `EditorHeroWrap.tsx` – Wrappers around the editor's canvas, side panel and page that follow `useEditorHeroTransition`.
 - `EditorToolPanels.tsx` – The tools of the active editor tab, shown inside the ToolSheet.
 - `EditorTopBar.tsx` – Home, undo/redo, the "Mein Stil" star and the orange "Fertig" button; the tab names sit in the sheet below.
 - `ModeBar.tsx` – Editor tabs at the top of the sheet: equal cells with an icon over a small name.
@@ -180,12 +181,14 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `ToolSheet.tsx` – Editor tools as a bottom sheet with a grab handle; collapses to the tab row.
 - `editHistory.ts` – Undo/redo stack of serialized editor states; `index` points at the current one.
 - `editorOptions.ts` – Editor tabs, their labels and order, and all ScrubRuler ranges (*_RULER) and option lists.
+- `heroMath.ts` – Where the picture lies in the editor's canvas area: this part flies from and to its gallery tile.
 - `index.tsx` – Memoised: App passes stable callbacks, so bringing up the pack page underneath does not redraw it.
 - `toolBudget.ts` – Height budget of the editor tool tabs: which rows each tab stacks, so a test can check that every tab fills the fixed `EditorLayout.toolsHeight` exactly on t…
 - `unsavedLogic.ts` – What counts as a change to the sticker: everything that ends up in it, not which tab is open.
 - `useEditHistory.ts` – "Rückgängig" / "Wiederholen" for the editor: records `value` (JSON) once it settles and restores earlier ones.
 - `useEditorBack.ts` – System back inside the editor: first ends text editing, then asks "Bearbeitung verlassen?" when something would be lost (the preview is a Modal and handles b…
 - `useEditorCheckpoint.ts` – Saves the latest editor state periodically and flushes it as the app goes to the background.
+- `useEditorHeroTransition.ts` – The editor's way in and out.
 - `useEditorSettings.ts` – Everything the user edits on a sticker (crop, style, text, trim, speed), plus smart auto-crop and timeline thumbnails loaded when the media opens.
 - `useEditorSource.ts` – The picture the editor works on.
 - `useSavedReport.ts` – Reports after the dot matrix has cleared: laying out the pages must not disturb that motion.
@@ -429,7 +432,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `DraggableSticker.tsx` – Starts a global drag from a held sticker in the full-screen viewer.
 - `EditStickerSheet.tsx` – "Bearbeiten": emoji tags for WhatsApp search and "Als Pack-Symbol".
 - `EmptyPacks.tsx` – Shown when there are no packs yet.
-- `GrowFromCard.tsx` – U2 for opening a pack: a card-coloured surface grows from the card to the full page while the pack fades in on it.
+- `GrowFromCard.tsx` – The whole page, scaled down to the card's width, grows from the card to full size.
 - `MoveTray.tsx` – "Auf ein Pack ziehen" (D2): after "Sortieren" this dark tray takes the action bar's place (same width and shape); "Fertig" brings the action bar back.
 - `MoveTraySlot.tsx` – One target slot ("+ Neu" or a pack mosaic) in the dark MoveTray with magnetic hover feedback.
 - `PackCard.tsx` – One pack: preview, name, kind and WhatsApp state, fill bar, refresh and ⋮; dashed edge while not in WhatsApp.
@@ -526,7 +529,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `tooLargeMath.ts` – WhatsApp limit for animated stickers (KB).
 - `useExportProgress.ts` – Latest "onExportProgress" event; null before the first one.
 - `useFlowArea.ts` – Size of the save flow's window, unmoved by the keyboard, and the layout that follows from it.
-- `useFlowExit.ts` – `reveal` brings up the page underneath and says where the sticker belongs; `onGone` runs after the motion.
+- `useFlowExit.ts` – `reveal` and `onGone` are the usual way out ("Zum Pack"); `start` takes another one ("Startseite").
 - `useFrameLoop.ts` – Index of the frame to show while `visible`, advancing every frameDurationMs (min 33 ms) or each GIF frame's own duration.
 - `useSaveFlow.ts` – Steps of the save flow and when each one shows (#426).
 - `useWhatsAppStep.ts` – [activate] opens WhatsApp's dialog and resolves true once WhatsApp confirms.
@@ -627,11 +630,13 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SlidingPill.tsx` – Draws `useSlidingIndicator`'s pill as two half-circle ends and a stretched middle.
 - `TabContent.tsx` – Content of the active tab; slides in from the side the user moved towards.
 - `TabPager.tsx` – Main tabs side by side: switching slides the whole visible screen (header included) to the side and the next one follows right behind it.
+- `afterPaint.ts` – Mounting a full page takes longer than a frame.
 - `glide.ts` – Moves a shared value to `to` on the app's base curve (`Motion.glide`): quick start, smooth ease-out, no overshoot.
 - `haptics.ts` – haptic(): semantic vibration (tick, snap, success …) that respects the "Vibration" setting.
 - `index.ts` – Motion and haptics building blocks; import them from here.
 - `listMotion.ts` – List animations: items gliding to new places, popping in and shrinking out.
 - `measure.ts` – Measures a view's place on screen (for morphs), with a timeout.
+- `morphMath.ts` – Geometry of a page or picture that grows out of its tile or card and shrinks back into it.
 - `rubberBand.ts` – Clamp `value` to [min, max] with resistance past the edges: the further the finger goes, the less the element follows (iOS-style rubber band).
 - `useDragToSelect.ts` – Horizontal drag across a tab row: the indicator follows the finger, is squeezed against the row edge (never leaves it) and resists past the first/last item (…
 - `useHapticsSetting.ts` – "Vibration" switch state for Einstellungen; persists natively.
