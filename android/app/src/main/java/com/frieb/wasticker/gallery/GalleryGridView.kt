@@ -682,7 +682,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     // The closest picture: between two of them there is only a gap, with an even number of columns right in the middle.
     val child =
       (0 until recyclerView.childCount).map(recyclerView::getChildAt).minByOrNull {
-        hypot(fx - fx.coerceIn(it.left.toFloat(), it.right.toFloat()), fy - fy.coerceIn(it.top.toFloat(), it.bottom.toFloat()))
+        val dx = fx - fx.coerceIn(it.left.toFloat(), it.right.toFloat())
+        val dy = fy - fy.coerceIn(it.top.toFloat(), it.bottom.toFloat())
+        hypot(dx, dy)
       }
     if (child != null) {
       val pos = recyclerView.getChildAdapterPosition(child)
