@@ -1561,6 +1561,15 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     id: 215,
     date: '2026-12-31',
     items: [
+      'Galerie: Die Filter oben bleiben beim Zoomen stehen, statt zu springen.',
+      'Beim Verkleinern entsteht oben keine leere Fläche mehr.',
+      'Das Bild unter deinen Fingern bleibt beim Zoomen zuverlässig an seinem Platz.',
+    ],
+  },
+  {
+    id: 216,
+    date: '2026-12-31',
+    items: [
       'Neu: Such dir die Farbe der App aus, unter Einstellungen › Aussehen.',
       'Zur Wahl stehen Orange, Pink, Nachtblau, Waldgrün und Graphit.',
       'Auch Hintergrund und Leisten bekommen einen Hauch deiner Farbe.',

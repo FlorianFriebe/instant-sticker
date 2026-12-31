@@ -163,6 +163,15 @@ class NativeGalleryGridViewManager : SimpleViewManager<GalleryGridView>() {
     view.setCoveredTopDp(dpValue)
   }
 
+  /** Height of the filters at the lower end of that row (dp); they stay in view while zooming. */
+  @ReactProp(name = "headPinned")
+  fun setHeadPinned(
+    view: GalleryGridView,
+    dpValue: Float,
+  ) {
+    view.setHeadPinnedDp(dpValue)
+  }
+
   /** nativeID of the filter row that scrolls with the pictures. */
   @ReactProp(name = "headId")
   fun setHeadId(

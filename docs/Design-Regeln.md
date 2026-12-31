@@ -372,7 +372,9 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   aus ist; ist er an, steht er weiß im orangen Kreis (`colors.headerIconOn`). Das Plus ist das kräftige `BlockPlusIcon`. Im dunklen Design ist der Kopf grau, dort bleiben die Kreise gedämpft und nur die Symbole sind orange.
 - **Kante:** Galerie, Pack-Liste und Alle Sticker beginnen `HeaderLayout.overlap` über der Unterkante des Kopfes und laufen
   unter ihm durch. Die orange Fläche (`HeaderShield`) liegt über der Liste, ihre runden Ecken schneiden sie ab.
-  Die Filterzeile der Galerie scrollt mit (`GalleryGridView.moveHead`). Nie eine Liste gerade am Kopf abschneiden.
+  Die Filterzeile der Galerie scrollt mit (`GalleryGridView.moveHead`). Beim Zoomen mit zwei Fingern
+  behält sie ihren Platz (`GalleryHeadPlace`): ganz da oder ganz weg, nie halb und nie springend; war sie weg, kommt sie erst
+  wieder, wenn der Zoom ganz oben ankommt. Danach scrollt sie von dort weiter mit. Nie eine Liste gerade am Kopf abschneiden.
 - **Eine Leiste:** Sind in der Galerie Medien gewählt, wird dieselbe Pille (`BottomNav`) zur Auswahlleiste
   (`GallerySelectionBar` als Inhalt, Überblendung mit `quickGlide`, bei „Bewegung reduzieren“ sofort). `CreateTab`
   meldet den Zustand per `onSelectionBar` (`SelectionBarState`, Texte und Hauptaktion aus `selectionBarModel`) nach

@@ -84,6 +84,20 @@ object GalleryLayoutMath {
     topPaddingPx: Int,
   ): Int = max(0, firstIndex.coerceAtLeast(0) / max(1, columns) * rowPx + topPaddingPx - firstTopPx)
 
+  /**
+   * How far a grid shrunk by the pinch ([scale] around [pivotPx]) has to go up so that its first row, unscaled
+   * at [firstTopPx], does not sink below [wantedTopPx] and leave a gap under the filter row.
+   */
+  fun shrunkTopLift(
+    firstTopPx: Float,
+    wantedTopPx: Float,
+    pivotPx: Float,
+    scale: Float,
+  ): Float {
+    if (scale >= 1f) return 0f
+    return max(0f, pivotPx + (firstTopPx - pivotPx) * scale - wantedTopPx)
+  }
+
   /** "m:ss", at least 0:01. */
   fun formatDuration(durationMs: Long): String {
     val totalSec = max(1L, ((durationMs + 500L) / 1000L))

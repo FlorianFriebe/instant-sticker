@@ -12,6 +12,7 @@ import { isValidRect, type WindowRect } from '../../motion/measure';
 import { isHapticsEnabled } from '../../motion/haptics';
 import { WaStickerBridge } from '../../native/waSticker';
 import { useTheme } from '../../ThemeContext';
+import { FilterControl } from '../../theme';
 import type { GalleryFilter, GalleryMediaItem } from '../../types';
 import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { getCachedColumns, setCachedColumns } from './galleryColumnsStore';
@@ -55,6 +56,7 @@ interface NativeGalleryGridViewProps extends ViewProps {
   bottomInset: number;
   topInset: number;
   coveredTop: number;
+  headPinned: number;
   headId: string;
   themeColors: NativeThemeColorsProp;
   hapticsEnabled: boolean;
@@ -86,7 +88,7 @@ export interface NativeGalleryGridProps {
   topInset: number;
   /** Part of the grid that lies under the header (dp). */
   coveredTop: number;
-  /** `nativeID` of the filter row: the grid moves it along while scrolling. */
+  /** `nativeID` of the filter row: the grid moves it along while scrolling and holds it while zooming. */
   headId: string;
   onSelectMedia: (item: GalleryMediaItem, origin: WindowRect | null) => void;
   onSelectionChange: (items: GalleryMediaItem[]) => void;
@@ -193,6 +195,7 @@ export function NativeGalleryGrid({
       bottomInset={BOTTOM_NAV_SPACE}
       topInset={topInset}
       coveredTop={coveredTop}
+      headPinned={FilterControl.touchSize}
       headId={headId}
       themeColors={themeColors}
       hapticsEnabled={isHapticsEnabled()}
