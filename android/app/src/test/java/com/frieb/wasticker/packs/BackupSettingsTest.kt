@@ -12,12 +12,12 @@ class BackupSettingsTest {
     val s =
       BackupSettings.Snapshot(
         js =
-          mapOf(
-            "myStyle" to """{"corner":12}""",
-            "palette" to "[\"#FF6117\"]",
-            "packs.publisher" to "Flo",
-            "colorWay" to "navy",
-          ),
+        mapOf(
+          "myStyle" to """{"corner":12}""",
+          "palette" to "[\"#FF6117\"]",
+          "packs.publisher" to "Flo",
+          "colorWay" to "navy",
+        ),
         appearance = "dark",
         haptics = false,
         autoOpen = true,
