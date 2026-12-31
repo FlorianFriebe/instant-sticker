@@ -1543,4 +1543,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ein Durchlauf wird auch gefunden, wenn vorher anderes zu sehen ist.',
     ],
   },
+  {
+    id: 213,
+    date: '2026-12-31',
+    items: ['Galerie: Die Auswahl läuft nicht mehr allein weiter, wenn du die App verlässt.'],
+  },
 ];

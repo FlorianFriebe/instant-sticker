@@ -117,6 +117,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private var downY = 0f
   private var pressedTile: GalleryTileView? = null
 
+  private var cancellingChildren = false
+
   private var pinching = false
   private var pinchScale = 1f
   private var pinchAnchorIndex = 0
@@ -181,7 +183,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       context,
       object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
-          if (selectedIds.isNotEmpty() || adapter.currentItems().isEmpty()) return false
+          // Unmarking can empty the selection while the finger still drags.
+          if (draggingSelection || selectedIds.isNotEmpty() || adapter.currentItems().isEmpty()) return false
           cancelPendingLongPress()
           clearPressedTile()
           cancelChildTouch(detector.focusX, detector.focusY)
@@ -401,6 +404,31 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       }
     }
     return super.dispatchTouchEvent(ev)
+  }
+
+  /**
+   * A touch that ends without the finger: the home gesture, or a React Native gesture taking over.
+   * Gesture Handler then sends CANCEL only here, never through [dispatchTouchEvent]. Without this the
+   * edge scroll would go on marking pictures although nobody touches the screen.
+   */
+  override fun onTouchEvent(event: MotionEvent): Boolean {
+    if (event.actionMasked == MotionEvent.ACTION_CANCEL && !cancellingChildren) {
+      if (pinching) scaleDetector.onTouchEvent(event)
+      endTouch()
+    }
+    return super.onTouchEvent(event)
+  }
+
+  /** Safety net: nothing goes on marking while the app is in the background. */
+  override fun onWindowVisibilityChanged(visibility: Int) {
+    super.onWindowVisibilityChanged(visibility)
+    if (visibility != VISIBLE) endTouch()
+  }
+
+  private fun endTouch() {
+    cancelPendingLongPress()
+    clearPressedTile()
+    stopDragSelection()
   }
 
   // ---- Props from React Native ----
@@ -928,7 +956,10 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   ) {
     val now = SystemClock.uptimeMillis()
     val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, x, y, 0)
+    // Meant for the pictures below; the grid's own touch goes on.
+    cancellingChildren = true
     super.dispatchTouchEvent(cancel)
+    cancellingChildren = false
     cancel.recycle()
   }
 
