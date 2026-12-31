@@ -265,13 +265,13 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
           {lastGuides.x.map((x) => (
             <Animated.View
               key={`x${x}`}
-              style={[styles.guideV, { backgroundColor: colors.accent, left: guideAt(x, cropPx.width) }, vGuideStyle]}
+              style={[styles.guideV, { backgroundColor: colors.accentOnMedia, left: guideAt(x, cropPx.width) }, vGuideStyle]}
             />
           ))}
           {lastGuides.y.map((y) => (
             <Animated.View
               key={`y${y}`}
-              style={[styles.guideH, { backgroundColor: colors.accent, top: guideAt(y, cropPx.height) }, hGuideStyle]}
+              style={[styles.guideH, { backgroundColor: colors.accentOnMedia, top: guideAt(y, cropPx.height) }, hGuideStyle]}
             />
           ))}
           {lastGuides.angle ? (
@@ -279,7 +279,7 @@ export const MemeTextLayer: React.FC<MemeTextLayerProps> = ({
               style={[
                 styles.guideAngle,
                 {
-                  backgroundColor: colors.accent,
+                  backgroundColor: colors.accentOnMedia,
                   width: diagonal,
                   left: lastGuides.angle.x * cropPx.width - diagonal / 2,
                   top: lastGuides.angle.y * cropPx.height,

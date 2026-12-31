@@ -53,7 +53,7 @@ export function FrameCutoutPreviewPage({ preview, once }: FrameCutoutPreviewPage
   const { visible, busy, result, error, close } = preview;
   const active = useFrameLoop(visible, result?.frames ?? EMPTY, result?.frameDurationMs ?? 0, once, result?.frameDurationsMs);
   return (
-    <PageModal visible={visible} onRequestClose={close}>
+    <PageModal visible={visible} keepStatusBar onRequestClose={close}>
       <SafeAreaView style={[styles.page, { backgroundColor: colors.bg }]}>
         {error ? (
           <View style={styles.error}>

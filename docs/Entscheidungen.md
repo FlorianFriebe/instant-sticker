@@ -34,8 +34,8 @@ Abbrüche wegen Speichermangel, die unser eigener Code nicht sieht (mit Speicher
 **Entscheidung:** Releases werden nicht gesammelt. Jeder Push mit App-Änderungen erzeugt eine neue Version.
 **Grund:** Schnelles Ausprobieren auf dem eigenen Handy. Deshalb Änderungen über kleine, grüne PRs.
 
-## Keine Farbverläufe, feste Markenfarben
-**Entscheidung:** Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`, keine Verläufe, Schrift Inter.
+## Keine Farbverläufe, fünf feste Farben
+**Entscheidung:** Orange `#FF6117` ist Marke und Standard, dazu Anthrazit `#252525` und Hellgrau. Seit 31.12.2026 sind auch Pink, Nachtblau, Waldgrün und Graphit wählbar, diese vier Ton in Ton; Orange behält das neutrale Grau. Kein freies Farbrad für die App, keine Verläufe, Schrift Inter. App-Symbol und Widgets bleiben orange.
 **Grund:** Ruhiges, einheitliches Erscheinungsbild. Details in [Design-Regeln](Design-Regeln).
 
 ## Sticker-Suche nur mit Emojis, offline

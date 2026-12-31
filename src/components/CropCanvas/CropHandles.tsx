@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Colors, HandleSize } from '../../theme';
+import { useTheme } from '../../ThemeContext';
+import { HandleSize } from '../../theme';
 import type { Box } from './cropMath';
 
 interface CropHandlesProps {
@@ -8,40 +9,43 @@ interface CropHandlesProps {
 }
 
 /** Visual corner + edge handles (touch handling lives in useCropGestures). */
-export const CropHandles: React.FC<CropHandlesProps> = ({ cropPx }) => (
-  <View
-    pointerEvents="none"
-    style={[
-      styles.handlesOverlay,
-      {
-        left: cropPx.left,
-        top: cropPx.top,
-        width: cropPx.width,
-        height: cropPx.height,
-      },
-    ]}
-  >
-    <View style={[styles.cornerHandle, styles.cornerTL]} />
-    <View style={[styles.cornerHandle, styles.cornerTR]} />
-    <View style={[styles.cornerHandle, styles.cornerBL]} />
-    <View style={[styles.cornerHandle, styles.cornerBR]} />
-
-    {cropPx.width > 56 && (
-      <>
-        <View style={[styles.edgePillH, styles.edgeTop]} />
-        <View style={[styles.edgePillH, styles.edgeBottom]} />
-      </>
-    )}
-    {cropPx.height > 56 && (
-      <>
-        <View style={[styles.edgePillV, styles.edgeLeft]} />
-        <View style={[styles.edgePillV, styles.edgeRight]} />
-      </>
-    )}
-  </View>
-);
-
-const HANDLE_COLOR = Colors.whatsapp;
+export const CropHandles: React.FC<CropHandlesProps> = ({ cropPx }) => {
+  const { colors } = useTheme();
+  const corner = { borderColor: colors.accentOnMedia };
+  const edge = { backgroundColor: colors.accentOnMedia };
+  return (
+    <View
+      pointerEvents="none"
+      style={[
+        styles.handlesOverlay,
+        {
+          left: cropPx.left,
+          top: cropPx.top,
+          width: cropPx.width,
+          height: cropPx.height,
+        },
+      ]}
+    >
+      <View style={[styles.cornerHandle, styles.cornerTL, corner]} />
+      <View style={[styles.cornerHandle, styles.cornerTR, corner]} />
+      <View style={[styles.cornerHandle, styles.cornerBL, corner]} />
+      <View style={[styles.cornerHandle, styles.cornerBR, corner]} />
+  
+      {cropPx.width > 56 && (
+        <>
+          <View style={[styles.edgePillH, styles.edgeTop, edge]} />
+          <View style={[styles.edgePillH, styles.edgeBottom, edge]} />
+        </>
+      )}
+      {cropPx.height > 56 && (
+        <>
+          <View style={[styles.edgePillV, styles.edgeLeft, edge]} />
+          <View style={[styles.edgePillV, styles.edgeRight, edge]} />
+        </>
+      )}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   handlesOverlay: {
@@ -51,7 +55,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 22,
     height: 22,
-    borderColor: HANDLE_COLOR,
   },
   cornerTL: {
     top: -3,
@@ -86,7 +89,6 @@ const styles = StyleSheet.create({
     width: HandleSize.cropPillLength,
     height: HandleSize.cropPillThickness,
     borderRadius: HandleSize.cropPillThickness / 2,
-    backgroundColor: HANDLE_COLOR,
     left: '50%',
     marginLeft: -HandleSize.cropPillLength / 2,
   },
@@ -101,7 +103,6 @@ const styles = StyleSheet.create({
     width: HandleSize.cropPillThickness,
     height: HandleSize.cropPillLength,
     borderRadius: HandleSize.cropPillThickness / 2,
-    backgroundColor: HANDLE_COLOR,
     top: '50%',
     marginTop: -HandleSize.cropPillLength / 2,
   },

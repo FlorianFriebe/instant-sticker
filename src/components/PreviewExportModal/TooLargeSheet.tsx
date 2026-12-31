@@ -67,7 +67,7 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
         <Text style={[styles.sub, { color: colors.textSecondary }]}>geschätzt</Text>
       </View>
       <View style={[styles.option, { backgroundColor: colors.segment, borderColor: colors.accent }]}>
-        <View style={styles.optionIcon}>
+        <View style={[styles.optionIcon, { backgroundColor: colors.accentSurface }]}>
           <Scissors size={20} color={colors.accent} />
         </View>
         <View style={styles.grow}>
@@ -120,7 +120,6 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: Radii.md + 2,
-    backgroundColor: Colors.accentSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

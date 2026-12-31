@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { ImageSquare } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Illustration, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Illustration, Radii, Space } from '../../theme';
 
 /** Onboarding 2: a card asking for access to photos and videos. */
 export function GalleryArt() {
@@ -10,7 +10,7 @@ export function GalleryArt() {
   return (
     <View style={[styles.card, { backgroundColor: colors.card }]}>
       <View style={styles.head}>
-        <View style={styles.icon}>
+        <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
           <ImageSquare size={22} color={colors.accent} />
         </View>
         <Text style={[styles.title, { color: colors.textPrimary }]}>Zugriff auf Fotos und Videos</Text>
@@ -37,7 +37,6 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.accentSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

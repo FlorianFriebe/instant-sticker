@@ -97,7 +97,7 @@ const impl: Record<string, (...a: any[]) => any> = {
   getLaunchableApps: () => P([{ label: 'WhatsApp', packageName: 'com.whatsapp', iconUri: null }]),
   getStorageUsage: () => P({ packsBytes: 48e6, cacheBytes: 12e6 }), clearCache: () => P(0),
   isOnboardingDone: () => P(q.get('onboarding') !== '1'), setOnboardingDone: () => P(true),
-  getAppValue: (k: string) => P(values[k] ?? null), setAppValue: (k: string, v: string | null) => { values[k] = v; return P(true); },
+  getAppValue: (k: string) => P(values[k] ?? (k === 'colorWay' ? q.get('farbe') : null)), setAppValue: (k: string, v: string | null) => { values[k] = v; return P(true); },
   isHapticsEnabled: () => P(true), setHapticsEnabled: () => P(true), haptic: () => undefined, setBackGestureGuard: () => undefined,
   getPacks: () => P(PACKS), getTrash: () => P(q.get('trash') === '1' ? [0, 1, 2].map((i) => ({ id: `t${i}`, kind: 'sticker', packId: 'p3', packName: 'Memes', animated: true, daysLeft: 30 - i, stickerCount: 1, previewUri: `${M}st${i}.png`, deletedAt: now - i * 864e5 })) : []),
   deleteSticker: () => P(PACKS),

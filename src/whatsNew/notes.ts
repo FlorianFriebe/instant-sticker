@@ -1566,4 +1566,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Das Bild unter deinen Fingern bleibt beim Zoomen zuverlässig an seinem Platz.',
     ],
   },
+  {
+    id: 216,
+    date: '2026-12-31',
+    items: [
+      'Neu: Such dir die Farbe der App aus, unter Einstellungen › Aussehen.',
+      'Zur Wahl stehen Orange, Pink, Nachtblau, Waldgrün und Graphit.',
+      'Hintergrund und Leisten passen sich an, bei Orange bleibt alles grau.',
+    ],
+  },
 ];

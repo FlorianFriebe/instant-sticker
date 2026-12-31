@@ -95,7 +95,7 @@ export const PreviewExportModal: React.FC<PreviewExportModalProps> = ({
   };
 
   return (
-    <PageModal visible={visible} onRequestClose={leaving || exit.active ? undefined : back}>
+    <PageModal visible={visible} keepStatusBar onRequestClose={leaving || exit.active ? undefined : back}>
       <SafeAreaProvider>
         <GestureHandlerRootView style={styles.root} pointerEvents={exit.active ? 'none' : 'auto'}>
           <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }, ground]}>

@@ -1,7 +1,6 @@
 import { useCallback, useState } from 'react';
 import { haptic, loadHapticsSetting } from '../motion';
 import { PackBackupBridge, type RestoreChoice, type RestorePreview } from '../native/packBackup';
-import { WaStickerBridge } from '../native/waSticker';
 import { useTheme } from '../ThemeContext';
 import { resultMessage } from './RestorePreview/restoreLogic';
 import { showError, showSuccess } from './ui/appDialog';
@@ -16,7 +15,7 @@ export function packCount(n: number): string {
  * preview (`preview`), and only `apply` changes packs and settings.
  */
 export function usePackBackup(onRestored: () => void) {
-  const { setMode } = useTheme();
+  const { reload: reloadTheme } = useTheme();
   const [busy, setBusy] = useState<'export' | 'import' | 'apply' | null>(null);
   const [preview, setPreview] = useState<RestorePreview | null>(null);
 
@@ -56,7 +55,7 @@ export function usePackBackup(onRestored: () => void) {
         onRestored();
         if (result.settings) {
           loadHapticsSetting();
-          WaStickerBridge.getAppearanceMode().then(setMode).catch(() => undefined);
+          reloadTheme();
         }
         haptic('success');
         showSuccess('Wiederhergestellt', resultMessage(result, unreadable));
@@ -67,7 +66,7 @@ export function usePackBackup(onRestored: () => void) {
         setBusy(null);
       }
     },
-    [onRestored, preview, setMode]
+    [onRestored, preview, reloadTheme]
   );
 
   const closePreview = useCallback(() => {

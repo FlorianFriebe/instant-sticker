@@ -3,6 +3,7 @@ import { Fragment as ReactFragment, useRef, useState } from 'react';
 import { View, type GestureResponderEvent } from 'react-native';
 import Svg, { Line } from 'react-native-svg';
 import { Colors, HandleSize } from '../../theme';
+import { useTheme } from '../../ThemeContext';
 import { haptic } from '../../motion';
 import { horizonHit, validHorizon, type HorizonPoint } from '../EditorScreen/crop/horizonMath';
 import type { Box } from './cropMath';
@@ -21,6 +22,7 @@ interface HorizonLayerProps {
 }
 
 export function HorizonLayer({ box, points, onCommit, disabled, pinch }: HorizonLayerProps) {
+  const { colors } = useTheme();
   const drag = useRef<{ mode: ReturnType<typeof horizonHit>; initial: HorizonPoint[]; latest: HorizonPoint[]; x: number; y: number } | null>(null);
   const pinching = useRef(false);
   const [draft, setDraft] = useState<HorizonPoint[] | null>(null);
@@ -98,7 +100,7 @@ export function HorizonLayer({ box, points, onCommit, disabled, pinch }: Horizon
           {shown.map((p, i) => {
             const x = p.x * box.width, y = p.y * box.height;
             return <ReactFragment key={i}>
-              {stroke(x-px,y-py,x+px,y+py,HandleSize.horizonThickness + HandleSize.horizonShadow, active === (i === 0 ? 'start' : 'end') ? Colors.accent : Colors.overlay)}
+              {stroke(x-px,y-py,x+px,y+py,HandleSize.horizonThickness + HandleSize.horizonShadow, active === (i === 0 ? 'start' : 'end') ? colors.accentOnMedia : Colors.overlay)}
               {stroke(x-px,y-py,x+px,y+py,HandleSize.horizonThickness,Colors.white)}
             </ReactFragment>;
           })}

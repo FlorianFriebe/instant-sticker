@@ -40,7 +40,7 @@ import { installJsErrorLogging } from './src/native/crashLog';
 import { WaStickerBridge } from './src/native/waSticker';
 import { BackLevels, useBackLayer } from './src/navigation';
 import { Space } from './src/theme';
-import { ThemeProvider, useTheme } from './src/ThemeContext';
+import { ThemeProvider, useTheme, useThemeLoaded } from './src/ThemeContext';
 import type { LoadedMedia } from './src/types';
 
 installJsErrorLogging();
@@ -49,7 +49,8 @@ installJsErrorLogging();
 const HEADER_HEIGHTS = MAIN_TABS.map((tab) => (tab === 'create' ? MAIN_HEADER_HEIGHT : PACKS_HEADER_HEIGHT));
 
 function AppContent() {
-  const { colors, isDark } = useTheme();
+  const { colors, isDark, darkHeader } = useTheme();
+  const themeLoaded = useThemeLoaded();
   const navLift = useBottomBarLift();
   const [settingsOpen, setSettingsOpen] = useState(false);
   /** Gallery selection reported by CreateTab; the bottom nav morphs into its action bar while set. */
@@ -183,7 +184,7 @@ function AppContent() {
   const shellVisible = cover.visible || arrival !== null || toPack.homeRevealed;
   const galleryDue = cover.mounted || toPack.homeRevealed || arrival?.galleryDue === true;
   const editorSeen = covered && !arrival?.revealed && !toPack.homeRevealed;
-  const lightStatusBar = (editorSeen && !cover.leaving) || isDark;
+  const lightStatusBar = (editorSeen && !cover.leaving) || isDark || (darkHeader && !onboarding);
 
   return (
     <SafeAreaView
@@ -191,6 +192,7 @@ function AppContent() {
         styles.safe,
         { backgroundColor: colors.bg },
         !onboarding && styles.safeNoInset,
+        !themeLoaded && styles.unseen,
       ]}
     >
       <StatusBar barStyle={lightStatusBar ? 'light-content' : 'dark-content'} />

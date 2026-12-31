@@ -14,6 +14,7 @@ object BackupSettings {
     setOf(
       "packs.publisher",
       "myStyle",
+      "colorWay",
       "palette",
       "fangRules",
       "cornerOwn",

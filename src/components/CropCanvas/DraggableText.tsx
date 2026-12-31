@@ -5,7 +5,7 @@ import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, type SharedValue } from 'react-native-reanimated';
 import { useLayerGesture, type LayerDraft } from './useLayerGesture';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Elevation, FontSize, Fonts, HandleSize, Radii } from '../../theme';
+import { Brand, FontSize, Fonts, HandleSize, Radii, Space, withAlpha } from '../../theme';
 import { ChainButton } from '../ui';
 import type { MemeTextBox, MemeTextItem } from '../../types';
 import { hasContent, isRatioLocked, layerHandleHit, type TextBoxHandle } from './memeTextMath';
@@ -71,7 +71,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
   const grab = line && !selected ? Math.max(GRAB, lineWidthPx(line, cropW, cropH)) : 0;
   const spots = line && !selected ? lineGrabSpots(line, box.w * cropW, box.h * cropH, GRAB_STEP) : null;
   const locked = isRatioLocked(item);
-  const side = { backgroundColor: Brand.white, borderColor: colors.accent };
+  const side = { backgroundColor: Brand.white, borderColor: colors.accentOnMedia };
 
   const pad = selected && !item.pinned ? HandleSize.target / 2 : 0;
   const hit = (rawX: number, rawY: number): TextBoxHandle | 'body' | 'chain' | null => {
@@ -110,7 +110,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
       pointerEvents={spots ? 'box-none' : 'auto'}
       style={[styles.outer, position]}
     >
-      <View pointerEvents="box-none" style={[styles.box, { top: pad, left: pad, right: pad, bottom: pad, borderColor: selected ? colors.accent : 'transparent' }]}>
+      <View pointerEvents="box-none" style={[styles.box, { top: pad, left: pad, right: pad, bottom: pad, borderColor: selected ? colors.accentOnMedia : 'transparent' }]}>
       {spots?.map((p, i) => (
         <View
           key={i}
@@ -135,7 +135,7 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
           )}
           {handle(
             'corner',
-            [styles.corner, { backgroundColor: colors.accent, borderColor: Brand.white }],
+            [styles.corner, { backgroundColor: colors.accentOnMedia, borderColor: Brand.white }],
             locked ? 'Größe ändern' : 'Breite und Höhe ändern'
           )}
           {empty ? null : <ChainButton locked={locked} onToggle={onToggleLock} size={CHAIN} style={styles.chain} />}
@@ -150,8 +150,10 @@ export const DraggableText: React.FC<DraggableTextProps> = ({
 function ResizeHandle({ kind, active, style, label }: {
   kind: TextBoxHandle; active: SharedValue<TextBoxHandle | null>; style: StyleProp<ViewStyle>; label: string;
 }) {
+  const { colors } = useTheme();
+  const held = `0px 0px 0px ${Space.xs}px ${withAlpha(colors.accentOnMedia, 0.35)}`;
   const ring = useAnimatedStyle(() => ({
-    boxShadow: active.get() === kind ? Elevation.handleRing : undefined,
+    boxShadow: active.get() === kind ? held : undefined,
   }));
   return <Animated.View pointerEvents="none" accessibilityLabel={label} style={[style, ring]} />;
 }

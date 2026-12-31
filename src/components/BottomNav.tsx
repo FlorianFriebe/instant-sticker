@@ -227,7 +227,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
           <GestureDetector gesture={drag}>
             <View style={styles.tabsInner}>
               {!hasNavDrop && (
-                <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.accent} style={styles.selection} />
+                <SlidingPill indicator={selection} height={ITEM_HEIGHT} color={colors.navAccent} style={styles.selection} />
               )}
               {MAIN_TABS.map((id, index) => {
                 const on = active === id;

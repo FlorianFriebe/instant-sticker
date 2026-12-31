@@ -1,6 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Colors } from '../../theme';
+import { useTheme } from '../../ThemeContext';
 import { BorderPreview } from './BorderPreview';
 import type { BorderKind, BorderStyle, CornerRadii } from '../../types';
 import { resolveRadii, roundedStyle, scaleRadii } from '../EditorScreen/crop/cornerRoundingMath';
@@ -30,6 +31,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
   borderColor,
   showGrid = true,
 }) => {
+  const { colors } = useTheme();
   const minCropSide = Math.min(cropPx.width, cropPx.height);
   const previewRadius = minCropSide * cornerRadiusRatio;
   const radii = scaleRadii(resolveRadii(cornerRadiusRatio, cornerRadii), minCropSide);
@@ -65,7 +67,7 @@ export const CropFramePreview: React.FC<CropFramePreviewProps> = ({
           ...roundedStyle(radii),
           borderWidth: external ? 0 : previewBorderWidth > 0 ? previewBorderWidth : 1.5,
           borderColor:
-            previewBorderWidth > 0 ? previewBorderColor : Colors.whatsapp,
+            previewBorderWidth > 0 ? previewBorderColor : colors.accentOnMedia,
         },
       ]}
     >

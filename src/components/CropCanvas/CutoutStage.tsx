@@ -61,7 +61,7 @@ export function CutoutStage({ uri, imgBox, scrim, glow, pending, live, dots }: C
         style={StyleSheet.absoluteFill}
         picture={uri}
         area={[imgBox.left, imgBox.top, imgBox.width, imgBox.height]}
-        stageColors={[argbOf(Colors.brushKeep), argbOf(scrim), argbOf(Colors.brushErase)]}
+        stageColors={[argbOf(colors.accentOnMedia), argbOf(scrim), argbOf(Colors.brushErase)]}
         glow={glow}
         strokes={strokes}
         dots={dots ? [dots.id, dots.x, dots.y] : [0, 0, 0]}
@@ -75,19 +75,19 @@ export function CutoutStage({ uri, imgBox, scrim, glow, pending, live, dots }: C
   return (
     <Svg style={StyleSheet.absoluteFill} pointerEvents="none" width="100%" height="100%">
       {glow.map((contour, i) => (
-        <Polygon key={`g${i}`} points={toScreen(contour)} fill={colors.accent} fillOpacity={0.12} stroke={Colors.white} strokeWidth={RING_LINE} strokeLinejoin="round" />
+        <Polygon key={`g${i}`} points={toScreen(contour)} fill={colors.accentOnMedia} fillOpacity={0.12} stroke={Colors.white} strokeWidth={RING_LINE} strokeLinejoin="round" />
       ))}
       {glow.map((contour, i) => (
-        <Polygon key={`l${i}`} points={toScreen(contour)} fill="none" stroke={colors.accent} strokeWidth={RING_LINE}
+        <Polygon key={`l${i}`} points={toScreen(contour)} fill="none" stroke={colors.accentOnMedia} strokeWidth={RING_LINE}
           strokeDasharray={`${longSide * 0.26} ${longSide * 0.7}`} strokeLinejoin="round" strokeLinecap="round" />
       ))}
       {strokes.map((s, i) =>
         s.mode === 'area' || s.mode === 'subject' ? (
-          <Polygon key={`s${i}`} points={toScreen(s.points)} fill={s.erase ? Colors.brushErase : Colors.brushKeep} fillOpacity={TINT}
-            stroke={s.erase ? Colors.brushErase : Colors.brushKeep} strokeWidth={RING_LINE} strokeLinejoin="round" />
+          <Polygon key={`s${i}`} points={toScreen(s.points)} fill={s.erase ? Colors.brushErase : colors.accentOnMedia} fillOpacity={TINT}
+            stroke={s.erase ? Colors.brushErase : colors.accentOnMedia} strokeWidth={RING_LINE} strokeLinejoin="round" />
         ) : (
           <Polyline key={`s${i}`} points={toScreen(s.points.length === 2 ? [...s.points, s.points[0]! + 1e-4, s.points[1]!] : s.points)} fill="none"
-            stroke={s.erase ? Colors.brushErase : Colors.brushKeep} strokeOpacity={TINT} strokeWidth={s.radius * 2 * longSide} strokeLinecap="round" strokeLinejoin="round" />
+            stroke={s.erase ? Colors.brushErase : colors.accentOnMedia} strokeOpacity={TINT} strokeWidth={s.radius * 2 * longSide} strokeLinecap="round" strokeLinejoin="round" />
         )
       )}
     </Svg>

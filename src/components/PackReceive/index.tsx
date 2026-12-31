@@ -3,7 +3,7 @@ import { Image, ScrollView, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { DownloadSimple, X } from '../../icons';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
+import { Fonts, FontSize, GridLayout, gridTileRadius, Radii, Space } from '../../theme';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import type { IncomingPackInfo } from '../../types';
 import { formatMb } from '../PacksTab/format';
@@ -52,7 +52,7 @@ export const PackReceive: React.FC<PackReceiveProps> = ({ pack, busy, onAccept, 
                   <Image key={uri} source={{ uri }} style={styles.coverImg} />
                 ))}
               </View>
-              <Text style={[styles.badge, { color: colors.accentText }]}>Geteiltes Pack</Text>
+              <Text style={[styles.badge, { color: colors.accentText, backgroundColor: colors.accentSurface }]}>Geteiltes Pack</Text>
               <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{pack.name}</Text>
               <Text style={[styles.meta, { color: colors.textSecondary }]}>
                 {pack.stickerCount} Sticker · {pack.animated ? 'animiert' : 'statisch'} · {formatMb(pack.totalBytes)} MB
@@ -125,7 +125,6 @@ const styles = StyleSheet.create({
     paddingVertical: Space.xs,
     paddingHorizontal: Space.sm + 2,
     borderRadius: Radii.sm + 2,
-    backgroundColor: Colors.accentSurface,
     overflow: 'hidden',
     fontFamily: Fonts.semibold,
     fontSize: FontSize.sm,
