@@ -6,7 +6,8 @@ import kotlin.math.exp
 import kotlin.math.min
 
 /**
- * Every zoom step moves the pictures to another scroll position. The row must not follow those jumps: from
+ * Place of the gallery's filter row: it scrolls with the pictures, but stands still while two fingers zoom.
+ * Every zoom step moves the pictures to another scroll position, and the row must not follow those jumps: from
  * [hold] until [release] it is either fully there or fully gone. All values in px.
  */
 class GalleryHeadPlace {
