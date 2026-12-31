@@ -8,6 +8,7 @@ import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Rect
+import android.graphics.drawable.GradientDrawable
 import android.os.Handler
 import android.os.Looper
 import android.os.Process
@@ -33,7 +34,6 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.math.abs
 import kotlin.math.hypot
 import kotlin.math.max
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 /** Tapped tile bounds in window dp, matching React Native's `measureInWindow`. */
@@ -70,6 +70,9 @@ interface GalleryGridListener {
 class GalleryGridView(context: Context) : FrameLayout(context) {
   private val dp = context.resources.displayMetrics.density
   private val gapPx = (GalleryLayoutMath.TILE_GAP_DP * dp).roundToInt().coerceAtLeast(1)
+
+  /** Gap between the filter row and the pictures (Space.md). */
+  private val headGapPx = (12 * dp).roundToInt()
   private val edgeInsetPx = (GalleryLayoutMath.EDGE_INSET_DP * dp).roundToInt()
   private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop.toFloat()
   private val mainHandler = Handler(Looper.getMainLooper())
@@ -93,6 +96,15 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   /** The filter row: a React Native view on top of the grid that has to scroll with the pictures. */
   private var headId: String? = null
   private var head: View? = null
+  private var headPinnedPx = 0
+  private val headPlace = GalleryHeadPlace()
+  private var lastHeadFrameMs = 0L
+
+  /** The grid switched its columns but has not laid them out yet: its scroll position means nothing. */
+  private var columnLayoutPending = false
+
+  /** Zoomed out, the shrunken grid needs rows beyond its edges, or empty strips show there. */
+  private var zoomRoom = false
   private val headSync =
     ViewTreeObserver.OnPreDrawListener {
       moveHead()
@@ -138,7 +150,19 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private var pinchFocalX = 0f
   private var pinchFocalY = 0f
 
-  private val gridLayoutManager = GridLayoutManager(context, columns)
+  private val gridLayoutManager =
+    object : GridLayoutManager(context, columns) {
+      override fun calculateExtraLayoutSpace(
+        state: RecyclerView.State,
+        extraLayoutSpace: IntArray,
+      ) {
+        super.calculateExtraLayoutSpace(state, extraLayoutSpace)
+        if (!zoomRoom) return
+        val room = (this@GalleryGridView.height * ZOOM_ROOM).roundToInt()
+        extraLayoutSpace[0] = max(extraLayoutSpace[0], room)
+        extraLayoutSpace[1] = max(extraLayoutSpace[1], room)
+      }
+    }
   private val adapter = GalleryGridAdapter(::handleTileTap)
 
   private val recyclerView =
@@ -166,8 +190,17 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
     }
 
+  /** Soft lower edge of the filter row while it stands over pictures that are scrolled further. */
+  private val headFade =
+    View(context).apply {
+      alpha = 0f
+      layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, headGapPx)
+    }
+
   private val swipeRefresh =
     SwipeRefreshLayout(context).apply {
+      // The shrunken grid draws its extra rows beyond its own edges.
+      clipChildren = false
       layoutParams = LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
       addView(recyclerView)
       setOnRefreshListener {
@@ -211,6 +244,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
           recyclerView.animate().cancel()
           recyclerView.pivotX = pinchFocalX
           recyclerView.pivotY = pinchFocalY
+          headPlace.hold(coveredTopPx)
           return true
         }
 
@@ -235,6 +269,10 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
           recyclerView.pivotY = pinchFocalY
           recyclerView.scaleX = visual
           recyclerView.scaleY = visual
+          if (visual < 1f && !zoomRoom) {
+            zoomRoom = true
+            recyclerView.requestLayout()
+          }
           return true
         }
 
@@ -310,6 +348,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   init {
     addView(swipeRefresh)
     addView(snapshotOverlay)
+    addView(headFade)
     addView(scrubber)
     applyPadding()
     applyTheme(palette)
@@ -396,6 +435,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     }
     when (ev.actionMasked) {
       MotionEvent.ACTION_DOWN -> {
+        zoomRoom = false
+        headPlace.release()
         if (scrubber.onTouchEvent(ev)) return true
         downX = ev.x
         downY = ev.y
@@ -516,6 +557,11 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     swipeRefresh.setProgressViewOffset(false, rest, coveredTopPx + (REFRESH_PULL_DP * dp).roundToInt())
   }
 
+  /** Height of the filters at the lower end of the row lying on the grid; they stay in view while zooming. */
+  fun setHeadPinnedDp(dpValue: Float) {
+    headPinnedPx = (dpValue * dp).roundToInt().coerceAtLeast(0)
+  }
+
   fun setHeadId(id: String?) {
     headId = id
     head = null
@@ -535,7 +581,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   fun setScrollTopToken(token: Int) {
     if (token == lastScrollTopToken) return
     lastScrollTopToken = token
-    if (token > 0) recyclerView.smoothScrollToPosition(0)
+    if (token <= 0) return
+    headPlace.release()
+    recyclerView.smoothScrollToPosition(0)
   }
 
   fun setRefreshToken(token: Int) {
@@ -591,6 +639,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
         hasMore = page.hasMore
         adapter.setItems(page.items)
         if (resetScroll) {
+          headPlace.release()
           val (index, offset) = place?.resolve(page.items.map { it.id }, columns) ?: (0 to 0)
           gridLayoutManager.scrollToPositionWithOffset(index, offset)
         }
@@ -656,6 +705,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     captureSnapshotOverlay()
     columns = nextCols
     gridLayoutManager.spanCount = nextCols
+    columnLayoutPending = true
+    zoomRoom = true
     val newTilePx = currentTileSizePx()
     updateAdapterGeometry()
     recyclerView.invalidateItemDecorations()
@@ -847,8 +898,7 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   private fun applyPadding() {
-    // Gap between the filter row and the pictures (Space.md).
-    val topPad = topInsetPx + (12 * dp).roundToInt()
+    val topPad = topInsetPx + headGapPx
     val bottomPad = bottomInsetPx + (12 * dp).roundToInt()
     recyclerView.setPadding(edgeInsetPx, topPad, edgeInsetPx, bottomPad)
   }
@@ -866,17 +916,43 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
     )
   }
 
-  /** Right before every frame: the filter row stands exactly where the pictures have scrolled it to. */
+  /**
+   * Right before every frame: the filter row stands exactly where the pictures have scrolled it to, or keeps
+   * its place while two fingers zoom ([GalleryHeadPlace]).
+   */
   private fun moveHead() {
     val id = headId ?: return
     val row = head?.takeIf { it.isAttachedToWindow } ?: ReactFindViewUtil.findView(rootView, id)?.also { head = it }
     if (row == null) return
-    val shift = -min(scrolledPx(), row.height).toFloat()
-    if (row.translationY != shift) row.translationY = shift
+    if (columnLayoutPending && recyclerView.isLayoutRequested) return
+    columnLayoutPending = false
+    val now = SystemClock.uptimeMillis()
+    val elapsed = (now - lastHeadFrameMs).coerceIn(1L, 32L)
+    lastHeadFrameMs = now
+    val scrolled = scrolledPx()
+    val openShift = (row.height - headPinnedPx - coveredTopPx - headGapPx).coerceAtLeast(0)
+    val shift = headPlace.update(scrolled, row.height, openShift, elapsed, animationsEnabled())
+    if (headPlace.gliding) postInvalidateOnAnimation()
+    if (row.translationY != -shift) row.translationY = -shift
+
+    val lift =
+      GalleryLayoutMath.shrunkTopLift(
+        firstTopPx = (recyclerView.paddingTop - scrolled).toFloat(),
+        wantedTopPx = recyclerView.paddingTop - shift,
+        pivotPx = recyclerView.pivotY,
+        scale = recyclerView.scaleY,
+      )
+    if (recyclerView.translationY != -lift) recyclerView.translationY = -lift
+
+    val fade = if (shift < row.height) ((scrolled - shift) / headGapPx).coerceIn(0f, 1f) else 0f
+    if (headFade.alpha != fade) headFade.alpha = fade
+    headFade.translationY = row.height - shift
   }
 
   private fun applyTheme(theme: GalleryThemePalette) {
     setBackgroundColor(theme.bg)
+    headFade.background =
+      GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, intArrayOf(theme.bg, theme.bg and 0x00FFFFFF))
     swipeRefresh.setColorSchemeColors(theme.accent)
     swipeRefresh.setProgressBackgroundColorSchemeColor(theme.card)
     scrubber.applyTheme(theme)
@@ -1006,6 +1082,9 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   companion object {
+    /** Extra rows above and below while zoomed out, as a share of the grid height. */
+    private const val ZOOM_ROOM = 0.25f
+
     private const val LONG_PRESS_MS = 400L
     private const val SKELETON_DELAY_MS = 45L
 

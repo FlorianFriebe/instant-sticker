@@ -99,4 +99,13 @@ class GalleryLayoutMathTest {
     assertEquals(620, GalleryLayoutMath.scrolledPx(9, 80, 3, 200, 100))
     assertEquals(0, GalleryLayoutMath.scrolledPx(0, 130, 3, 200, 100))
   }
+
+  @Test
+  fun aShrunkenGridStaysAttachedToTheFilterRow() {
+    // First row at 200, pinched to 80 % around 1000: it would sink to 360.
+    assertEquals(160f, GalleryLayoutMath.shrunkTopLift(200f, 200f, 1000f, 0.8f), 0.01f)
+    // Further down in the gallery the rows above fill the space.
+    assertEquals(0f, GalleryLayoutMath.shrunkTopLift(-3000f, 200f, 1000f, 0.8f), 0f)
+    assertEquals(0f, GalleryLayoutMath.shrunkTopLift(200f, 200f, 1000f, 1.2f), 0f)
+  }
 }
