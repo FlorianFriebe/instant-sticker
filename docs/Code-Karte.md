@@ -907,6 +907,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `StickerNotices.kt` – "Sticker fertig": a notice when a sticker was saved while the app was not on screen.
 - `StorageUsage.kt` – "Speicherplatz" in the settings: how much the packs and the cache take, and emptying the cache.
 - `Tombstone.kt` – The record is a protobuf message (`tombstone.proto` in the Android sources).
+- `TouchCancels.kt` – React Native Gesture Handler swallows ACTION_CANCEL at its root view, so a view that handles touches itself never hears that the finger is gone.
 
 ### `android/app/src/main/java/com/frieb/wasticker/widgets/`
 

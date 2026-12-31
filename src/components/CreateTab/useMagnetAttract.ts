@@ -26,8 +26,11 @@ const LINEAR = Easing.linear;
 /** The white fill wave begins sweeping right-to-left this long before the new text arrives. */
 const ARRIVE_LEAD_MS = 160;
 
-/** `longestLine` = letters of the longest swallowed line, so the pull timeline fits every letter. */
-export function useMagnetAttract(running: boolean, longestLine: number) {
+/**
+ * `longestLine` = letters of the longest swallowed line, so the pull timeline fits every letter.
+ * `unseen` = the page is mounted but not drawn: the endless stream would only cost battery.
+ */
+export function useMagnetAttract(running: boolean, longestLine: number, unseen = false) {
   const reduceMotion = useReducedMotion();
   const pullEnd = pullDurationMs(longestLine, Motion.magnetLetterStaggerMs, Motion.magnetLetterMs);
   const start = running ? 1 : 0;
@@ -80,14 +83,14 @@ export function useMagnetAttract(running: boolean, longestLine: number) {
   }, [running, reduceMotion, pullEnd, on, turn, click, pull, shown, stream]);
 
   useEffect(() => {
-    if (!running || reduceMotion) {
+    if (!running || reduceMotion || unseen) {
       cancelAnimation(loop);
       return;
     }
     loop.set(0);
     loop.set(withRepeat(withTiming(1, { duration: Motion.magnetFlowMs, easing: LINEAR }), -1, false));
     return () => cancelAnimation(loop);
-  }, [running, reduceMotion, loop]);
+  }, [running, reduceMotion, unseen, loop]);
 
   return { on, turn, click, pull, shown, loop, stream };
 }

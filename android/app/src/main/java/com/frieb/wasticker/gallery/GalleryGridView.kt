@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.facebook.react.uimanager.util.ReactFindViewUtil
+import com.frieb.wasticker.system.TouchCancels
 import java.util.Calendar
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -117,6 +118,19 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private var downY = 0f
   private var pressedTile: GalleryTileView? = null
 
+  private var cancellingChildren = false
+
+  /**
+   * Android took the touch away, e.g. for the home gesture. Without this the edge scroll would go on
+   * marking pictures although nobody touches the screen.
+   */
+  private val touchCancelled: () -> Unit = {
+    val now = SystemClock.uptimeMillis()
+    val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+    dispatchTouchEvent(cancel)
+    cancel.recycle()
+  }
+
   private var pinching = false
   private var pinchScale = 1f
   private var pinchAnchorIndex = 0
@@ -181,7 +195,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       context,
       object : ScaleGestureDetector.SimpleOnScaleGestureListener() {
         override fun onScaleBegin(detector: ScaleGestureDetector): Boolean {
-          if (selectedIds.isNotEmpty() || adapter.currentItems().isEmpty()) return false
+          // Unmarking can empty the selection while the finger still drags.
+          if (draggingSelection || selectedIds.isNotEmpty() || adapter.currentItems().isEmpty()) return false
           cancelPendingLongPress()
           clearPressedTile()
           cancelChildTouch(detector.focusX, detector.focusY)
@@ -338,10 +353,12 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     viewTreeObserver.addOnPreDrawListener(headSync)
+    TouchCancels.add(touchCancelled)
   }
 
   override fun onDetachedFromWindow() {
     viewTreeObserver.removeOnPreDrawListener(headSync)
+    TouchCancels.remove(touchCancelled)
     head = null
     rememberPlace()
     cancelPendingLongPress()
@@ -401,6 +418,30 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
       }
     }
     return super.dispatchTouchEvent(ev)
+  }
+
+  /**
+   * A React Native gesture took the touch over: Gesture Handler then sends CANCEL only here, never
+   * through [dispatchTouchEvent].
+   */
+  override fun onTouchEvent(event: MotionEvent): Boolean {
+    if (event.actionMasked == MotionEvent.ACTION_CANCEL && !cancellingChildren) {
+      if (pinching) scaleDetector.onTouchEvent(event)
+      endTouch()
+    }
+    return super.onTouchEvent(event)
+  }
+
+  /** Safety net: nothing goes on marking while the app is in the background. */
+  override fun onWindowVisibilityChanged(visibility: Int) {
+    super.onWindowVisibilityChanged(visibility)
+    if (visibility != VISIBLE) endTouch()
+  }
+
+  private fun endTouch() {
+    cancelPendingLongPress()
+    clearPressedTile()
+    stopDragSelection()
   }
 
   // ---- Props from React Native ----
@@ -928,7 +969,10 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   ) {
     val now = SystemClock.uptimeMillis()
     val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, x, y, 0)
+    // Meant for the pictures below; the grid's own touch goes on.
+    cancellingChildren = true
     super.dispatchTouchEvent(cancel)
+    cancellingChildren = false
     cancel.recycle()
   }
 

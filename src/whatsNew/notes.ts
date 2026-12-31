@@ -1552,4 +1552,9 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Nach dem Bearbeiten bist du wieder genau dort, wo du vorher warst.',
     ],
   },
+  {
+    id: 214,
+    date: '2026-12-31',
+    items: ['Galerie: Die Auswahl läuft nicht mehr allein weiter, wenn du die App verlässt.'],
+  },
 ];

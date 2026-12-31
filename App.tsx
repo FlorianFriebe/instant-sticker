@@ -221,6 +221,7 @@ function AppContent() {
                   {...createTabHandlers}
                   capturedInbox={capture.capturedInbox}
                   watcherRunning={capture.watcherRunning}
+                  unseen={!shellVisible}
                   scrollTopRequest={requests.reselectAt.create}
                 />
               ) : (
