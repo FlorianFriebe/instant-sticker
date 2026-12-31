@@ -1557,4 +1557,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
     date: '2026-12-31',
     items: ['Galerie: Die Auswahl läuft nicht mehr allein weiter, wenn du die App verlässt.'],
   },
+  {
+    id: 215,
+    date: '2026-12-31',
+    items: [
+      'Neu: Such dir die Farbe der App aus, unter Einstellungen › Aussehen.',
+      'Zur Wahl stehen Orange, Pink, Nachtblau, Waldgrün und Graphit.',
+      'Auch Hintergrund und Leisten bekommen einen Hauch deiner Farbe.',
+    ],
+  },
 ];

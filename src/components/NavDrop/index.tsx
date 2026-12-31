@@ -41,7 +41,7 @@ export function NavDrop({ width, tabs, position }: NavDropProps) {
     <NativeNavDrop
       style={{ width: width + NAV_DROP_OUTSET * 2, height: NAV_PILL_HEIGHT + NAV_DROP_OUTSET * 2 }}
       tabs={tabs}
-      fill={colors.accent}
+      fill={colors.navAccent}
       still={still}
     >
       <Animated.View collapsable={false} style={[styles.probe, probe]} />

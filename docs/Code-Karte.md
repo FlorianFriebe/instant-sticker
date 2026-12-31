@@ -9,7 +9,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/`
 
-- `ThemeContext.tsx` – ThemeProvider and useTheme(): the active colour palette (Hell, Dunkel or System) for all screens.
+- `ThemeContext.tsx` – ThemeProvider and useTheme(): the active colour palette (Hell, Dunkel or System, in the chosen colour) for all screens.
 - `errorMessage.ts` – Readable text for a caught error of unknown type (native rejections carry `message`).
 - `icons.ts` – Every Phosphor icon the app uses, imported one by one.
 - `openWhatsAppStore.ts` – Opens WhatsApp in the Play Store app, or in the browser without Play Store.
@@ -61,7 +61,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs, seen where no page covers it (pulling past the first or last tab); on the pages themselves HeaderShield draws…
 - `HeaderShield.tsx` – Every main tab draws this surface between its list and its header buttons.
 - `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce or once (holds the last frame, then starts again so it can be watched again), f…
-- `NavTabLabel.tsx` – Solid icon and name of a tab: dark inside the marker, grey outside.
+- `NavTabLabel.tsx` – Solid icon and name of a tab: readable on the chosen colour inside the marker, grey outside.
 - `SettingsRow.tsx` – One row in a settings card: icon badge, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
@@ -543,8 +543,9 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 - `AboutSection.tsx` – Settings section "ÜBER DIE APP": installed version, the news again and "Nach Update suchen".
 - `CatchSection.tsx` – "Sticker-Magnet" page under the big on/off card: open right away, the catch rules and the quick tile.
+- `ColorWayPicker.tsx` – "Farbe" in the settings: one square per app colour, the chosen one has a ring and a check mark.
 - `CornerStartRow.tsx` – Settings row "Neue Sticker starten mit": the rounding a new sticker opens with (Eckig, TikTok, Eigene).
-- `DesignSection.tsx` – Settings section "DESIGN": light/dark/system and the vibration switch.
+- `DesignSection.tsx` – Settings section "DESIGN": light/dark/system, the app's colour and the vibration switch.
 - `DrivePage.tsx` – "Google Drive" page (S1): a status card (state, last sync, packs, "Jetzt abgleichen" / "Konto"), then how it syncs.
 - `EditorSection.tsx` – Settings page "Editor": the rounding new stickers start with, start/end detection and the tablet control side.
 - `ExportQualityRow.tsx` – Shows the four export priorities on the Editor settings page.
@@ -668,6 +669,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/tokens/`
 
+- `colorWays.ts` – The app's colours to choose from ("Farbe" in the settings): each one tints the light and the dark palette, tone on tone.
 - `colors.ts` – Colour tokens: brand, the light and dark palettes and the static `Colors`.
 - `motion.ts` – Motion tokens for Reanimated (see src/motion).
 

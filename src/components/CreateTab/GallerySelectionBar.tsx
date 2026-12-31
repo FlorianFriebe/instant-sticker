@@ -68,17 +68,17 @@ export const GallerySelectionBar: React.FC<GallerySelectionBarProps> = ({ state,
         accessibilityLabel={busy ? BUSY_LABEL : model.primaryA11yLabel}
         accessibilityState={{ busy, disabled: busy }}
         accessibilityHint={isAnimation ? 'Die Fotos werden nacheinander zu einem animierten Sticker' : undefined}
-        style={[styles.primary, { backgroundColor: colors.accent }]}
+        style={[styles.primary, { backgroundColor: colors.navAccent }]}
       >
         {busy ? (
-          <ActivityIndicator size="small" color={colors.accentOn} />
+          <ActivityIndicator size="small" color={colors.navAccentOn} />
         ) : isAnimation ? (
-          <FilmStrip size={ICON} color={colors.accentOn} weight="bold" />
+          <FilmStrip size={ICON} color={colors.navAccentOn} weight="bold" />
         ) : null}
-        <LabelText style={[styles.primaryText, { color: colors.accentOn }]}>
+        <LabelText style={[styles.primaryText, { color: colors.navAccentOn }]}>
           {busy ? BUSY_LABEL : model.primaryLabel}
         </LabelText>
-        {!busy && !isAnimation ? <ArrowRight size={ICON} color={colors.accentOn} weight="bold" /> : null}
+        {!busy && !isAnimation ? <ArrowRight size={ICON} color={colors.navAccentOn} weight="bold" /> : null}
       </PressableScale>
       {model.more && !busy ? (
         <Animated.View entering={popIn} exiting={shrinkOut}>

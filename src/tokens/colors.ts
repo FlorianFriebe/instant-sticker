@@ -28,6 +28,8 @@ export interface ThemeColors {
   handle: string;
   accent: string;
   accentPressed: string;
+  /** Accent drawn on photos and dark surfaces (crop frame, handles, guides): never too dark to see. */
+  accentOnMedia: string;
   /** High-contrast accent for text on light/card surfaces while surfaces keep Brand.orange. */
   accentText: string;
   /** Text and icons on top of `accent`: dark in both themes, white on orange is only 3:1. */
@@ -60,6 +62,9 @@ export interface ThemeColors {
   nav: string;
   navText: string;
   navBorder: string;
+  /** The open tab in the bottom bar and the main button on dark bars: always exactly the chosen colour. */
+  navAccent: string;
+  navAccentOn: string;
   /** "Löschen" on a `nav` bar, which is dark in both themes. */
   navDanger: string;
   /** Placeholder behind thumbnails while they load. */
@@ -120,6 +125,7 @@ export const LightColors: ThemeColors = {
   handle: '#B8B8B8',
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
+  accentOnMedia: Brand.orange,
   accentText: '#C84200',
   accentOn: Brand.anthracite,
   header: Brand.orange,
@@ -141,6 +147,8 @@ export const LightColors: ThemeColors = {
   nav: Brand.anthracite,
   navText: '#BDBDBD',
   navBorder: 'rgba(255, 255, 255, 0.14)',
+  navAccent: Brand.orange,
+  navAccentOn: Brand.anthracite,
   navDanger: '#F87171',
   thumb: '#D6D6D6',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
@@ -180,6 +188,7 @@ export const DarkColors: ThemeColors = {
   handle: '#666666',
   accent: Brand.orange,
   accentPressed: Brand.orangePressed,
+  accentOnMedia: Brand.orange,
   accentText: Brand.orange,
   accentOn: Brand.anthracite,
   header: '#222222',
@@ -201,6 +210,8 @@ export const DarkColors: ThemeColors = {
   nav: '#2E2E2E',
   navText: '#BDBDBD',
   navBorder: 'rgba(255, 255, 255, 0.12)',
+  navAccent: Brand.orange,
+  navAccentOn: Brand.anthracite,
   navDanger: '#F87171',
   thumb: '#2E2E2E',
   mediaBadge: 'rgba(0, 0, 0, 0.55)',
@@ -242,9 +253,6 @@ export const Colors = {
   textSecondary: DarkColors.textSecondary,
   textMuted: '#8C8C8C',
 
-  accent: Brand.orange,
-  accentSurface: 'rgba(255, 97, 23, 0.14)',
-  accentBorder: 'rgba(255, 97, 23, 0.42)',
   accentOn: Brand.anthracite,
 
   danger: '#F87171',
@@ -265,8 +273,7 @@ export const Colors = {
   overlayDense: 'rgba(20, 20, 20, 0.88)',
   overlayOpaque: 'rgba(20, 20, 20, 0.9)',
 
-  /** "Freistellen" pen on the canvas: what stays (orange) and what goes (red); drawn see-through. */
-  brushKeep: Brand.orange,
+  /** "Freistellen" pen on the canvas: what goes (red), drawn see-through; what stays is `accentOnMedia`. */
   brushErase: '#E5322D',
 
   /** Black backdrop behind modals. */
@@ -277,8 +284,6 @@ export const Colors = {
   canvasBg: '#0F0F0F',
   canvasMask: 'rgba(8, 8, 8, 0.72)',
   canvasGridLine: 'rgba(255, 255, 255, 0.2)',
-  /** Crop handles and the default crop frame. */
-  whatsapp: Brand.orange,
 
   /** Sticker border presets (match the native renderer). */
   stickerBorderWhite: '#FFFFFF',

@@ -5,6 +5,7 @@ import { BrushLayer } from '../../components/CropCanvas/BrushLayer';
 import { createLiveStroke } from '../../components/CropCanvas/liveStroke';
 import { PenSizeHint } from '../../components/CropCanvas/PenSizeHint';
 import { SwapImage } from '../../components/CropCanvas/SwapImage';
+import { ThemeProvider } from '../../ThemeContext';
 import { Motion } from '../../theme';
 
 const BOX = { left: 0, top: 0, width: 200, height: 100 };
@@ -52,7 +53,7 @@ describe('painting', () => {
   });
 
   it('draws the pen in its real size', async () => {
-    await render(<PenSizeHint size={42} erase visible />);
+    await render(<ThemeProvider><PenSizeHint size={42} erase visible /></ThemeProvider>);
     expect(screen.getByTestId('pen-size-hint').children[0]).toHaveStyle({ width: 42, height: 42 });
   });
 

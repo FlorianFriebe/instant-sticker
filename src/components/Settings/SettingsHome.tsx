@@ -17,7 +17,7 @@ import { Text } from '../ui/Text';
 import { QuickTiles } from './QuickTiles';
 import { formatBytes } from './settingsLogic';
 import {
-  appearanceWord,
+  lookSummary,
   editorSummary,
   magnetSummary,
   settingsHomeLayout,
@@ -75,7 +75,7 @@ function groupUnits(units: SettingsHomeUnit[]): HomeBlock[] {
 }
 
 export function SettingsHome(p: SettingsHomeProps) {
-  const { colors, mode } = useTheme();
+  const { colors, mode, colorWay } = useTheme();
   const window = useWindowDimensions();
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
@@ -123,7 +123,7 @@ export function SettingsHome(p: SettingsHomeProps) {
     },
     nav('editor', <Crop size={18} color={ic} weight="bold" />, editorSummary(corner, autoLoop)),
     nav('packs', <Package size={18} color={ic} weight="bold" />, packs.join(' · ')),
-    nav('look', <Sun size={18} color={ic} weight="bold" />, `${appearanceWord(mode)} · Vibration ${hapticsOn ? 'an' : 'aus'}`),
+    nav('look', <Sun size={18} color={ic} weight="bold" />, lookSummary(mode, colorWay, hapticsOn)),
     nav(
       'tips',
       <Lightning size={18} color={colors.accent} weight="fill" />,

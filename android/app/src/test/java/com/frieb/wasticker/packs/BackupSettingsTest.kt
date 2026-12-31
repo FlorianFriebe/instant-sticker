@@ -11,7 +11,13 @@ class BackupSettingsTest {
   fun roundTripKeepsListedSettings() {
     val s =
       BackupSettings.Snapshot(
-        js = mapOf("myStyle" to """{"corner":12}""", "palette" to "[\"#FF6117\"]", "packs.publisher" to "Flo"),
+        js =
+          mapOf(
+            "myStyle" to """{"corner":12}""",
+            "palette" to "[\"#FF6117\"]",
+            "packs.publisher" to "Flo",
+            "colorWay" to "navy",
+          ),
         appearance = "dark",
         haptics = false,
         autoOpen = true,

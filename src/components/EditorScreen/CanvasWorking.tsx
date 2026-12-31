@@ -18,7 +18,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 import { useTheme } from '../../ThemeContext';
-import { Brand, Colors, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
+import { Colors, Fonts, FontSize, Motion, Radii, Space } from '../../theme';
 import { Text } from '../ui/Text';
 
 interface CanvasWorkingProps {
@@ -82,7 +82,7 @@ export function CanvasWorking({ label }: CanvasWorkingProps) {
         accessibilityLabel={label}
         accessibilityLiveRegion="polite"
       >
-        <ActivityIndicator size="small" color={Brand.orange} />
+        <ActivityIndicator size="small" color={colors.accentOnMedia} />
         <Text style={styles.text}>{label}</Text>
       </Animated.View>
     </View>

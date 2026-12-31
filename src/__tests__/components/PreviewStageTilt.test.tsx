@@ -5,7 +5,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native';
 import { PreviewStage } from '../../components/PreviewExportModal/PreviewStage';
 import { ThemeProvider } from '../../ThemeContext';
 import { WaStickerBridge } from '../../native/waSticker';
-import { DarkColors, LightColors, Motion, Space } from '../../theme';
+import { Motion, paletteFor, Space } from '../../theme';
 
 type PanConfig = {
   enabled?: boolean;
@@ -247,8 +247,8 @@ describe('PreviewStage 3D tilt and glint', () => {
   });
 
   it.each([
-    ['light', LightColors],
-    ['dark', DarkColors],
+    ['light', paletteFor('orange', false)],
+    ['dark', paletteFor('orange', true)],
   ] as const)('uses %s theme glint and stage tokens', async (mode, palette) => {
     await renderStage({}, mode);
     expect(screen.getByTestId('preview-stage')).toHaveStyle({ backgroundColor: palette.segment });

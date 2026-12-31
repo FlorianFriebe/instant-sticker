@@ -92,32 +92,32 @@ describe('Toast, RemovedChip, WhatsAppButton & ElementStrip motion', () => {
   it('RemovedChip drains progress over durationMs, ignores onUndo identity changes, and restarts on label/duration change', async () => {
     const onUndo1 = jest.fn();
     const onUndo2 = jest.fn();
-    const { rerender } = await render(<RemovedChip onUndo={onUndo1} />);
+    const { rerender } = await render(<ThemeProvider><RemovedChip onUndo={onUndo1} /></ThemeProvider>);
 
     expect(screen.getByTestId('removed-chip-progress')).toBeTruthy();
     expect(mockWithTiming).toHaveBeenCalledTimes(1);
     expect(mockWithTiming).toHaveBeenCalledWith(0, expect.objectContaining({ duration: 4000 }));
 
     mockWithTiming.mockClear();
-    await rerender(<RemovedChip onUndo={onUndo2} />);
+    await rerender(<ThemeProvider><RemovedChip onUndo={onUndo2} /></ThemeProvider>);
     expect(mockWithTiming).not.toHaveBeenCalled();
 
     await fireEvent.press(screen.getByRole('button'));
     expect(onUndo2).toHaveBeenCalledTimes(1);
     expect(onUndo1).not.toHaveBeenCalled();
 
-    await rerender(<RemovedChip onUndo={onUndo2} label="Ecken gefüllt" durationMs={2500} />);
+    await rerender(<ThemeProvider><RemovedChip onUndo={onUndo2} label="Ecken gefüllt" durationMs={2500} /></ThemeProvider>);
     expect(mockWithTiming).toHaveBeenCalledTimes(1);
     expect(mockWithTiming).toHaveBeenCalledWith(0, expect.objectContaining({ duration: 2500 }));
   });
 
   it('RemovedChip omits countdown bar when action is set (default duration 0) or under reduced motion', async () => {
-    const { rerender } = await render(<RemovedChip onUndo={jest.fn()} label="2 helle Ecken" action="Füllen" top />);
+    const { rerender } = await render(<ThemeProvider><RemovedChip onUndo={jest.fn()} label="2 helle Ecken" action="Füllen" top /></ThemeProvider>);
     expect(screen.queryByTestId('removed-chip-progress')).toBeNull();
     expect(mockWithTiming).not.toHaveBeenCalled();
 
     mockReduceMotion = true;
-    await rerender(<RemovedChip onUndo={jest.fn()} />);
+    await rerender(<ThemeProvider><RemovedChip onUndo={jest.fn()} /></ThemeProvider>);
     expect(screen.queryByTestId('removed-chip-progress')).toBeNull();
     expect(mockWithTiming).not.toHaveBeenCalled();
   });

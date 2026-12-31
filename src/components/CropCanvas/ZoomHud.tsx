@@ -6,6 +6,7 @@ import { Text } from '../ui/Text';
 import { Lock } from '../../icons';
 import { glide } from '../../motion';
 import { Colors, FontSize, FontWeight, Motion, Radii, Space } from '../../theme';
+import { useTheme } from '../../ThemeContext';
 import type { AspectLock } from '../../types';
 
 interface ZoomHudProps {
@@ -21,6 +22,7 @@ interface ZoomHudProps {
  * `Motion.sizePillHoldMs` after release and fades with `glide()`. Format changes do not show it.
  */
 export const ZoomHud: React.FC<ZoomHudProps> = ({ aspectLock, pixelW, pixelH, active }) => {
+  const { colors } = useTheme();
   const shown = useSharedValue(active ? 1 : 0);
   useEffect(() => {
     shown.set(active ? glide(1) : withDelay(Motion.sizePillHoldMs, glide(0)));
@@ -32,7 +34,7 @@ export const ZoomHud: React.FC<ZoomHudProps> = ({ aspectLock, pixelW, pixelH, ac
   return (
     <View pointerEvents="none" style={styles.topOverlayPillWrap}>
       <Animated.View style={[styles.dimBadge, fade]}>
-        {aspectLock !== 'free' && <Lock size={11} color={Colors.accent} weight="bold" />}
+        {aspectLock !== 'free' && <Lock size={11} color={colors.accentOnMedia} weight="bold" />}
         <Text style={styles.dimBadgeText}>{badgeLabel}</Text>
       </Animated.View>
     </View>

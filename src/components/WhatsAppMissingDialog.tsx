@@ -4,7 +4,7 @@ import { Text } from './ui/Text';
 import { ChatCircle, DownloadSimple } from '../icons';
 import { openWhatsAppStore } from '../openWhatsAppStore';
 import { useTheme } from '../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../theme';
+import { Fonts, FontSize, Radii, Space } from '../theme';
 import { Button } from './ui';
 import { DialogCard } from './ui/DialogCard';
 
@@ -21,7 +21,7 @@ export const WhatsAppMissingDialog: React.FC<WhatsAppMissingDialogProps> = ({
   const { colors } = useTheme();
   return (
     <DialogCard visible={visible} onRequestClose={onClose}>
-      <View style={styles.icon}>
+      <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
         <ChatCircle size={30} color={colors.accent} />
       </View>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>WhatsApp nicht gefunden</Text>
@@ -49,7 +49,6 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.accentSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

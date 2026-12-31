@@ -5,7 +5,7 @@ import { Text } from './Text';
 import { Button } from './Button';
 import { DialogCard } from './DialogCard';
 import { useTheme } from '../../ThemeContext';
-import { Colors, Fonts, FontSize, Radii, Space } from '../../theme';
+import { Fonts, FontSize, Radii, Space } from '../../theme';
 
 interface ConfirmDialogProps {
   visible: boolean;
@@ -37,7 +37,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
   const { colors } = useTheme();
   return (
     <DialogCard visible={visible} onRequestClose={onCancel}>
-      <View style={[styles.icon, danger ? { backgroundColor: colors.dangerSurface } : null]}>{icon}</View>
+      <View style={[styles.icon, { backgroundColor: danger ? colors.dangerSurface : colors.accentSurface }]}>{icon}</View>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{title}</Text>
       <Text style={[styles.text, { color: colors.textSecondary }]}>{message}</Text>
       <View style={styles.actions}>
@@ -53,7 +53,6 @@ const styles = StyleSheet.create({
     width: ICON,
     height: ICON,
     borderRadius: Radii.pill,
-    backgroundColor: Colors.accentSurface,
     alignItems: 'center',
     justifyContent: 'center',
   },

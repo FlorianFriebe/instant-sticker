@@ -17,6 +17,7 @@ import { Text } from '../../ui/Text';
 import { ArrowCounterClockwise } from '../../../icons';
 import { popIn, PressableScale, shrinkOut } from '../../../motion';
 import { Colors, Fonts, FontSize, Radii, Space } from '../../../theme';
+import { useTheme } from '../../../ThemeContext';
 
 interface RemovedChipProps {
   onUndo: () => void;
@@ -32,6 +33,7 @@ interface RemovedChipProps {
 
 /** Tapping it puts the layer back at its place in the order; it goes away on its own after a few seconds. */
 export function RemovedChip({ onUndo, label = 'Gelöscht', action, top = false, durationMs }: RemovedChipProps) {
+  const { colors } = useTheme();
   const reduceMotion = useReducedMotion();
   const effectiveDuration = durationMs ?? (action ? 0 : noticeMs('long'));
   const progress = useSharedValue(1);
@@ -77,7 +79,7 @@ export function RemovedChip({ onUndo, label = 'Gelöscht', action, top = false, 
           <Animated.View
             testID="removed-chip-progress"
             pointerEvents="none"
-            style={[styles.track, trackStyle]}
+            style={[styles.track, { backgroundColor: colors.accentOnMedia }, trackStyle]}
           />
         ) : null}
       </PressableScale>
@@ -107,7 +109,6 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     height: Radii.hair,
-    backgroundColor: Colors.accent,
     transformOrigin: 'left',
   },
 });

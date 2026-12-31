@@ -1,7 +1,7 @@
 /**
  * Screen-reader summaries, appearance cycling and the adaptive settings overview layout.
  */
-import { MAX_FONT_SCALE, Space } from '../../theme';
+import { COLOR_WAYS, MAX_FONT_SCALE, Space, type ColorWay } from '../../theme';
 import type { AppearanceMode } from '../../types';
 import type { CornerChoice } from '../EditorScreen/crop/cornerPresets';
 import type { FangRules } from '../FangRules/fangRules';
@@ -30,6 +30,12 @@ export function nextAppearance(mode: AppearanceMode): AppearanceMode {
 
 export function appearanceWord(mode: AppearanceMode): string {
   return APPEARANCE_WORD[mode];
+}
+
+/** "Aussehen und Vibration" row: light or dark, the colour and the vibration switch. */
+export function lookSummary(mode: AppearanceMode, way: ColorWay, haptics: boolean): string {
+  const color = COLOR_WAYS.find((w) => w.id === way)?.name ?? '';
+  return `${appearanceWord(mode)} · ${color} · Vibration ${haptics ? 'an' : 'aus'}`;
 }
 
 /** Named groups on the settings start page, preserving the 7 destinations in order. */

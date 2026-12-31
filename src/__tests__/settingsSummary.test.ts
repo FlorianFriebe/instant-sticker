@@ -2,6 +2,7 @@ import { describe, expect, it } from '@jest/globals';
 import {
   appearanceWord,
   editorSummary,
+  lookSummary,
   magnetSummary,
   nextAppearance,
 } from '../components/Settings/settingsSummary';
@@ -16,6 +17,11 @@ describe('settings summaries', () => {
   it('sums up the editor', () => {
     expect(editorSummary('tiktok', true)).toBe('Start TikTok-Rundung · Start/Ende an');
     expect(editorSummary('square', false)).toBe('Start eckig · Start/Ende aus');
+  });
+
+  it('sums up the look with its colour', () => {
+    expect(lookSummary('dark', 'navy', true)).toBe('Dunkel · Nachtblau · Vibration an');
+    expect(lookSummary('system', 'orange', false)).toBe('System · Orange · Vibration aus');
   });
 
   it('steps the appearance tile', () => {

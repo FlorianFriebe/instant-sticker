@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay } from 'react-native-reanimated';
 import { quickGlide } from '../../motion';
 import { Colors, Motion, Radii } from '../../theme';
+import { useTheme } from '../../ThemeContext';
 
 interface PenSizeHintProps {
   /** Pen diameter on screen (dp). */
@@ -16,6 +17,7 @@ interface PenSizeHintProps {
 const RIM = 2;
 
 export function PenSizeHint({ size, erase, visible }: PenSizeHintProps) {
+  const { colors } = useTheme();
   const opacity = useSharedValue(0);
   useEffect(() => {
     // Letting go: it stays for a glance, then fades.
@@ -24,7 +26,7 @@ export function PenSizeHint({ size, erase, visible }: PenSizeHintProps) {
   const fade = useAnimatedStyle(() => ({ opacity: opacity.get() }));
   return (
     <Animated.View pointerEvents="none" testID="pen-size-hint" style={[styles.center, fade]}>
-      <PenRing size={size} fill={erase ? Colors.brushErase : Colors.brushKeep} />
+      <PenRing size={size} fill={erase ? Colors.brushErase : colors.accentOnMedia} />
     </Animated.View>
   );
 }

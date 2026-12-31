@@ -2,6 +2,7 @@
  * Instant-Sticker design tokens.
  *
  * Brand: orange #FF6117, anthracite #252525, light grey #EAEAEA. No gradients;
+ * other colours to choose from ("Farbe" in the settings) live in src/tokens/colorWays.ts;
  * a few translucent "glass" surfaces. `LightColors` / `DarkColors` are the two
  * semantic palettes of the redesign; read the active one via `useTheme()`.
  * `Colors` is the static dark palette for screens not yet migrated to `useTheme()`.
@@ -12,6 +13,14 @@
 import { Brand } from './tokens/colors';
 
 export { Brand, Colors, DarkColors, LightColors, type ThemeColors } from './tokens/colors';
+export {
+  COLOR_WAYS,
+  DEFAULT_COLOR_WAY,
+  paletteFor,
+  parseColorWay,
+  withAlpha,
+  type ColorWay,
+} from './tokens/colorWays';
 export { Motion } from './tokens/motion';
 
 export const Radii = {
@@ -45,10 +54,6 @@ export const Space = {
 } as const;
 /** Shadows (`boxShadow` strings). */
 export const Elevation = {
-  /** Orange glow under the active round tool button of the editor. */
-  accentGlow: '0px 6px 16px rgba(255, 97, 23, 0.35)',
-  /** Ring around a handle that is being held (Trimmen, Bild für Bild). */
-  handleRing: '0px 0px 0px 4px rgba(255, 97, 23, 0.35)',
   /** Shadow under the pipette loupe, so it stands out on any picture. */
   loupe: '0px 2px 8px rgba(0, 0, 0, 0.35)',
   /** Small round buttons floating over other controls (Trimmen: Anfang / Ende). */

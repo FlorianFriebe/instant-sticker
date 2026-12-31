@@ -9,8 +9,13 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
 - Alle Werte kommen aus `src/theme.ts`. Farben über `useTheme().colors` (Hell und Dunkel),
   Abstände `Space`, Radien `Radii`, Schrift `Fonts` + `FontSize`.
 - Marke: Orange `#FF6117`, Anthrazit `#252525`, Hellgrau `#EAEAEA`. Keine Verläufe.
-- **Lesbar für alle:** Kleine Schrift braucht mindestens 4,5 : 1 (Test `readability.test.ts`). Auf Orange stehen Schrift und Symbole
-  in `colors.accentOn` (Anthrazit), nie weiß; auf dem orangen Kopf in `colors.headerText`. „Löschen“ auf einer dunklen Leiste
+- **Farbe wählbar:** Orange (Standard), Pink, Nachtblau, Waldgrün, Graphit (`src/tokens/colorWays.ts`, Auswahl `ColorWayPicker`). Wo diese
+  Regeln „orange“ sagen, ist die gewählte Farbe gemeint. Ton in Ton: Hintergrund, graue Flächen und Leisten bekommen einen Hauch davon.
+  Der offene Tab der unteren Leiste und die Hauptaktion auf dunklen Leisten haben immer **genau** diese Farbe (`colors.navAccent`), nie einen
+  milchigen Ton; dafür ist die Leiste bei dunklen Farben fast schwarz. Auf Fotos und im Editor-Bild gilt `colors.accentOnMedia`.
+  Neue Farbe = ein Eintrag in `COLOR_WAYS`; `readability.test.ts` prüft alle Farben in Hell und Dunkel.
+- **Lesbar für alle:** Kleine Schrift braucht mindestens 4,5 : 1 (Test `readability.test.ts`). Auf der Farbe stehen Schrift und Symbole
+  in `colors.accentOn` (Anthrazit auf Orange und Pink, Weiß auf den dunklen Farben), nie fest weiß; auf dem orangen Kopf in `colors.headerText`. „Löschen“ auf einer dunklen Leiste
   ist `colors.navDanger`. Weiß auf Orange bleibt nur bei Formen ohne Schrift (Schalter-Knopf, Griffe).
 - **TalkBack:** Jeder `SettingsSwitch` bekommt die Worte seiner Zeile als `accessibilityLabel`, jeder Seiten-, Sheet- und Dialogtitel
   `accessibilityRole="header"`. Was sich nur ziehen lässt, bietet zusätzlich „Nach vorne“ / „Nach hinten“ an (`stickerSpoken.ts`).

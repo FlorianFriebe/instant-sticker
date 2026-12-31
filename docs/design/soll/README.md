@@ -25,6 +25,7 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | --- | --- | --- | --- |
 | Alle Screens › Schrift auf Orange, „Löschen“ in der dunklen Leiste | `schrift-auf-orange.jpg` | A „dunkle Schrift“, 26.12. | – |
 | Kopf, untere Leiste und Kante beim Scrollen (Erstellen, Packs) | `kopf-und-leiste.jpg` | Weiße Knöpfe mit orangen Symbolen, Vollton in der Leiste, Listen laufen unter den Kopf, 26.12. | – |
+| Alle Screens › Farbe wählen (Orange, Pink, Nachtblau, Waldgrün, Graphit) | `farbwelten.jpg` | Ton in Ton, offener Tab genau in der Farbe, 31.12. Ältere Bilder zeigen noch neutrales Grau. | – |
 | Editor › Text | `text.jpg` | T2, 16.12. | #272 |
 | Editor › Ebenen-Leiste | `ebenen-leiste.jpg` | gebaut (main 42cf64a) | – |
 | Editor › Ebenen-Karte (lange drücken) | `ebenen-karte.jpg` | C4, Namensfeld weiß | #286 |

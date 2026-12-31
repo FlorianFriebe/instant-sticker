@@ -197,7 +197,7 @@ export function MoveTray({
       {canResize ? (
         <GestureDetector gesture={handle}>
           <View style={styles.handleArea} accessibilityLabel="Leiste größer oder kleiner ziehen">
-            <View style={[styles.handle, { backgroundColor: handleOn ? colors.accent : colors.textSecondary }]} />
+            <View style={[styles.handle, { backgroundColor: handleOn ? colors.accentOnMedia : colors.textSecondary }]} />
           </View>
         </GestureDetector>
       ) : (

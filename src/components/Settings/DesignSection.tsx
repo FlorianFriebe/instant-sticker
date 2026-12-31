@@ -1,4 +1,4 @@
-/** Settings section "DESIGN": light/dark/system and the vibration switch. */
+/** Settings section "DESIGN": light/dark/system, the app's colour and the vibration switch. */
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
@@ -7,6 +7,7 @@ import { useHapticsSetting } from '../../motion';
 import { useTheme, type AppearanceMode } from '../../ThemeContext';
 import { Fonts, FontSize, Space } from '../../theme';
 import { SegmentedTabs, type SegmentOption } from '../ui';
+import { ColorWayPicker } from './ColorWayPicker';
 import { SettingsRow } from '../SettingsRow';
 import { SettingsDivider, SettingsSection, SettingsSwitch } from './SettingsSection';
 
@@ -25,6 +26,8 @@ export const DesignSection: React.FC = () => {
         <Text style={[styles.title, { color: colors.textPrimary }]}>Erscheinungsbild</Text>
         <SegmentedTabs options={appearanceOptions} value={mode} onChange={setMode} height={36} />
       </View>
+      <SettingsDivider />
+      <ColorWayPicker />
       <SettingsDivider />
       <SettingsRow
         icon={<Vibrate size={18} color={iconColor} weight="bold" />}
