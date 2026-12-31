@@ -15,6 +15,8 @@ import { useMagnetAttract } from './useMagnetAttract';
 
 interface StickerFangToggleProps {
   running: boolean;
+  /** Not drawn right now: the particle stream rests. */
+  unseen?: boolean;
   onToggle: () => void;
 }
 
@@ -43,12 +45,12 @@ const ARRIVE_SHIFT = Motion.contentShift / 2;
  * pulled into the poles and a stream of particles keeps flowing in while it runs. Switching off
  * turns it back and releases the old text. Glass with a white magnet button while off, solid white with orange content while on.
  */
-export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, onToggle }) => {
+export const StickerFangToggle: React.FC<StickerFangToggleProps> = ({ running, unseen = false, onToggle }) => {
   const { colors } = useTheme();
   const fit = useLabelSize();
   const narrow = useNarrow();
   const stateOff = narrow ? SHORT_OFF : STATE_OFF;
-  const m = useMagnetAttract(running, Math.max(TITLE.length, stateOff.length));
+  const m = useMagnetAttract(running, Math.max(TITLE.length, stateOff.length), unseen);
   const titleSize = { fontSize: fit(FontSize.xl) };
   const stateSize = { fontSize: fit(FontSize.sm) };
   const pillWidth = useSharedValue(0);

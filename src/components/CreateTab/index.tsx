@@ -42,6 +42,8 @@ const HEAD_TOP = HeaderLayout.overlap + Space.md;
 interface CreateTabProps {
   capturedInbox: LoadedMedia[];
   watcherRunning: boolean;
+  /** Mounted under the open editor but not drawn: endless animations rest. */
+  unseen?: boolean;
   onSelectMedia: (media: LoadedMedia, origin?: WindowRect | null) => void;
   onToggleWatcher: () => void;
   onOpenSystemPicker: () => void;
@@ -67,6 +69,7 @@ interface CreateTabProps {
 export const CreateTab = memo(function CreateTab({
   capturedInbox,
   watcherRunning,
+  unseen = false,
   onSelectMedia,
   onToggleWatcher,
   onOpenSystemPicker,
@@ -274,6 +277,7 @@ export const CreateTab = memo(function CreateTab({
       <HeaderShield height={MAIN_HEADER_HEIGHT} />
       <MainHeader
         watcherRunning={watcherRunning}
+        unseen={unseen}
         onToggleWatcher={onToggleWatcher}
         onNewSticker={() => setNewOpen(true)}
         onOpenSettings={onOpenSettings}

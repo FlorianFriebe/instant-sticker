@@ -8,6 +8,8 @@ import { StickerFangToggle } from './StickerFangToggle';
 
 interface MainHeaderProps {
   watcherRunning: boolean;
+  /** Not drawn right now: the particle stream rests. */
+  unseen?: boolean;
   onToggleWatcher: () => void;
   /** "+": the sheet with everything new: a sticker (all ways to start one) or a pack. */
   onNewSticker: () => void;
@@ -26,6 +28,7 @@ export const MAIN_HEADER_HEIGHT = STATUS_BAR + Space.lg * 2 + HeaderLayout.row;
  */
 export const MainHeader: React.FC<MainHeaderProps> = ({
   watcherRunning,
+  unseen = false,
   onToggleWatcher,
   onNewSticker,
   onOpenSettings,
@@ -42,7 +45,7 @@ export const MainHeader: React.FC<MainHeaderProps> = ({
       />
       {/* Wide screens: the pill stays phone-sized in the middle, the buttons go to the edges. */}
       <View style={styles.middle}>
-        <StickerFangToggle running={watcherRunning} onToggle={onToggleWatcher} />
+        <StickerFangToggle running={watcherRunning} unseen={unseen} onToggle={onToggleWatcher} />
       </View>
       <GlassButton
         onAccent
