@@ -10,8 +10,9 @@ interface UseArrivalScrollArgs extends ArrivalArea {
 }
 
 export function useArrivalScroll({ arriving, ready, scrollTo, ...area }: UseArrivalScrollArgs) {
-  const y = arriving && ready ? arrivalScrollY(area) : 0;
+  const y = arriving && ready ? arrivalScrollY(area) : null;
   useEffect(() => {
-    if (y > 0) scrollTo(y);
+    // 0 too: the page may still stand further down from before the editor opened.
+    if (y !== null) scrollTo(y);
   }, [y, scrollTo]);
 }

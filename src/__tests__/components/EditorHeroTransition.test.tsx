@@ -9,7 +9,8 @@ import { GalleryCell } from '../../components/CreateTab/GalleryCell';
 import { createThumbStore } from '../../components/CreateTab/galleryThumbs';
 import { clearColumnsCache, preloadGalleryColumns } from '../../components/CreateTab/galleryColumnsStore';
 import { EditorScreen } from '../../components/EditorScreen';
-import { EditorHeroCanvas, EditorHeroRoot, useEditorHeroTransition } from '../../components/EditorScreen/EditorHeroWrap';
+import { EditorHeroCanvas, EditorHeroRoot } from '../../components/EditorScreen/EditorHeroWrap';
+import { useEditorHeroTransition } from '../../components/EditorScreen/useEditorHeroTransition';
 import * as measureMod from '../../motion/measure';
 import type { WindowRect } from '../../motion/measure';
 import { WaStickerBridge } from '../../native/waSticker';
@@ -75,6 +76,7 @@ const SAMPLE_MEDIA: LoadedMedia = {
   uri: 'content://media/g1', kind: 'static', width: 1080, height: 1080,
   durationMs: 0, mimeType: 'image/jpeg', displayName: 'g1.jpg',
 };
+const PICTURE = { mediaWidth: 1080, mediaHeight: 1080, reservedBottom: 0, padTop: 0, padBottom: 0 };
 const TILE_ORIGIN: WindowRect = { x: 24, y: 180, width: 92, height: 92 };
 
 function deferred<T>() {
@@ -116,7 +118,7 @@ function editorProps(overrides: Partial<ReactType.ComponentProps<typeof EditorSc
     // Something to lose, so leaving asks first.
     recovered: true,
     packs: [],
-    onBack: jest.fn(),
+    onBack: jest.fn<() => void>(),
     onSaved: jest.fn(),
     onHome: jest.fn(),
     onRevealPack: jest.fn(async () => null),
@@ -201,7 +203,7 @@ describe('Gallery → Editor hero transition (#409)', () => {
   });
 
   it('opens EditorScreen with valid origin, runs parallel enter, and invokes onBack once on discard', async () => {
-    const onBack = jest.fn();
+    const onBack = jest.fn<() => void>();
     const relSpy = jest.spyOn(measureMod, 'relativeRect');
     mockMeasure(0, 60, 400, 500);
 
@@ -217,18 +219,19 @@ describe('Gallery → Editor hero transition (#409)', () => {
     });
 
     expect(relSpy).toHaveBeenCalledWith(TILE_ORIGIN, { x: 0, y: 60, width: 400, height: 500 });
-    expect(mockQuickGlideCalls.filter((c) => c.to === 1).length).toBeGreaterThanOrEqual(2);
+    // No layout of the tool sheet in Jest: the flight starts after the safety time.
+    await waitFor(() => expect(mockQuickGlideCalls.filter((c) => c.to === 1).length).toBeGreaterThanOrEqual(2));
     expect(screen.getByTestId('editor-root').props.pointerEvents).toBe('auto');
 
     await fireEvent.press(screen.getByLabelText('Bearbeitung verlassen'));
     await fireEvent.press(await screen.findByRole('button', { name: 'Verlassen' }));
     expect(screen.getByTestId('editor-root').props.pointerEvents).toBe('none');
-    expect(mockQuickGlideCalls.some((c) => c.to === 0 && typeof c.done === 'function')).toBe(true);
     await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
+    expect(mockQuickGlideCalls.some((c) => c.to === 0 && typeof c.done === 'function')).toBe(true);
   });
 
   it('opens safely when origin is null and discards directly once', async () => {
-    const onBack = jest.fn();
+    const onBack = jest.fn<() => void>();
     await render(
       <GestureHandlerRootView>
         <ThemeProvider>
@@ -241,11 +244,11 @@ describe('Gallery → Editor hero transition (#409)', () => {
 
     await fireEvent.press(screen.getByLabelText('Bearbeitung verlassen'));
     await fireEvent.press(await screen.findByRole('button', { name: 'Verlassen' }));
-    expect(onBack).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
   });
 
   it('leaves without a question when nothing would be lost', async () => {
-    const onBack = jest.fn();
+    const onBack = jest.fn<() => void>();
     await render(
       <GestureHandlerRootView>
         <ThemeProvider>
@@ -254,16 +257,16 @@ describe('Gallery → Editor hero transition (#409)', () => {
       </GestureHandlerRootView>
     );
     await fireEvent.press(screen.getByLabelText('Bearbeitung verlassen'));
-    expect(onBack).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
   });
 
   it('fades out via opacity instead of flying to stale origin when window rotated/resized', async () => {
     const initialWindow = Dimensions.get('window');
     const initialScreen = Dimensions.get('screen');
-    const onBack = jest.fn();
+    const onBack = jest.fn<() => void>();
     mockMeasure(0, 60, initialWindow.width, 500);
 
-    const { result } = await renderHook(() => useEditorHeroTransition({ origin: TILE_ORIGIN, onBack }));
+    const { result } = await renderHook(() => useEditorHeroTransition({ origin: TILE_ORIGIN, picture: PICTURE, onBack }));
     const [heroProgress, heroChrome, heroRootOpacity] = mockSharedValues;
     const mockView = {
       measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => cb(0, 60, initialWindow.width, 500),
@@ -271,7 +274,7 @@ describe('Gallery → Editor hero transition (#409)', () => {
     await act(() => {
       result.current.onCanvasLayout(mockView, initialWindow.width, 500);
     });
-    expect(heroProgress?.get()).toBe(1);
+    await waitFor(() => expect(heroProgress?.get()).toBe(1));
     expect(heroChrome?.get()).toBe(1);
     expect(heroRootOpacity?.get()).toBe(1);
 
@@ -283,12 +286,12 @@ describe('Gallery → Editor hero transition (#409)', () => {
         result.current.leave();
         result.current.leave();
       });
+      await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
       expect(heroRootOpacity?.get()).toBe(0);
       expect(heroProgress?.get()).toBe(1);
-      await waitFor(() => expect(onBack).toHaveBeenCalledTimes(1));
 
       await act(() => Dimensions.set({ window: initialWindow, screen: initialScreen }));
-      const screenOnBack = jest.fn();
+      const screenOnBack = jest.fn<() => void>();
       await render(
         <GestureHandlerRootView>
           <ThemeProvider>
@@ -310,10 +313,10 @@ describe('Gallery → Editor hero transition (#409)', () => {
 
   it('skips geometry transform under reduced motion and prevents double leave calls', async () => {
     mockReducedMotion.mockReturnValue(true);
-    const onBack = jest.fn();
+    const onBack = jest.fn<() => void>();
     const measureSpy = jest.spyOn(measureMod, 'measureRect');
 
-    const { result } = await renderHook(() => useEditorHeroTransition({ origin: TILE_ORIGIN, onBack }));
+    const { result } = await renderHook(() => useEditorHeroTransition({ origin: TILE_ORIGIN, picture: PICTURE, onBack }));
     await render(
       <ThemeProvider>
         <EditorHeroRoot hero={result.current} backgroundColor="#000000">
@@ -333,5 +336,21 @@ describe('Gallery → Editor hero transition (#409)', () => {
       result.current.leave();
     });
     expect(onBack).toHaveBeenCalledTimes(1);
+  });
+
+  it('comes back when the editor could not be closed, and can be left again', async () => {
+    const onBack = jest.fn<() => Promise<boolean>>().mockResolvedValueOnce(false).mockResolvedValue(true);
+    const onLeaving = jest.fn();
+    const onStayed = jest.fn();
+    const { result } = await renderHook(() =>
+      useEditorHeroTransition({ origin: null, picture: PICTURE, onBack, onLeaving, onStayed })
+    );
+    await act(async () => result.current.leave());
+    await waitFor(() => expect(onStayed).toHaveBeenCalledTimes(1));
+    expect(result.current.leaving).toBe(false);
+    await act(async () => result.current.leave());
+    await waitFor(() => expect(onBack).toHaveBeenCalledTimes(2));
+    expect(onLeaving).toHaveBeenCalledTimes(2);
+    expect(onStayed).toHaveBeenCalledTimes(1);
   });
 });

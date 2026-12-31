@@ -10,6 +10,7 @@ import {
   clampViewPan,
   detectDragMode,
   dragCrop,
+  fitMedia,
   getTargetPixelRatio,
 } from './cropMath';
 import { useTapTracker } from './useTapTracker';
@@ -87,18 +88,7 @@ export function useCropGestures({
     if (cw <= 0 || ch <= 0 || media.width <= 0 || media.height <= 0) {
       return { left: 0, top: 0, width: 0, height: 0 };
     }
-    const pad = 10;
-    const availW = Math.max(40, cw - pad * 2);
-    const availH = Math.max(40, ch - pad * 2);
-    const scale = Math.min(availW / media.width, availH / media.height);
-    const width = media.width * scale;
-    const height = media.height * scale;
-    return {
-      left: (cw - width) / 2,
-      top: (ch - height) / 2,
-      width,
-      height,
-    };
+    return fitMedia(cw, ch, media.width, media.height);
   }, [containerSize, media.width, media.height]);
 
   const clampPan = (zoom: number, panX: number, panY: number): ViewTransform =>

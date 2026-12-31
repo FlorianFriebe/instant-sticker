@@ -11,7 +11,8 @@ import type { CreateStickerResult, EditorDraft, LoadedMedia, StickerPackInfo } f
 import { DiscardDialog } from '../PreviewExportModal/DiscardDialog';
 import { EditorCanvas } from './EditorCanvas';
 import { EditorExportModal } from './EditorExportModal';
-import { EditorHeroCanvas, EditorHeroRoot, EditorHeroSideWrap, useEditorHeroTransition } from './EditorHeroWrap';
+import { EditorHeroCanvas, EditorHeroRoot, EditorHeroSideWrap } from './EditorHeroWrap';
+import { useEditorHeroTransition } from './useEditorHeroTransition';
 import { editorModes, hasMovingText, type EditorMode } from './editorOptions';
 import { EditorToolPanels } from './EditorToolPanels';
 import { EditorTopBar } from './EditorTopBar';
@@ -61,11 +62,20 @@ interface EditorScreenProps {
   packs: StickerPackInfo[];
   /** Tapped gallery tile bounds in window dp for the hero enter/exit transition. */
   origin?: WindowRect | null;
-  onBack: () => void;
+  /** The app's pages show behind the editor while it opens. */
+  overApp?: boolean;
+  /** Closes the editor; false = it could not be closed. */
+  onBack: () => void | boolean | Promise<void | boolean>;
+  /** See `useEditorHeroTransition`. */
+  onEntered?: () => void;
+  onLeaving?: () => void;
+  onStayed?: () => void;
   /** The finished sticker is on screen (time to prepare its pack page), or null: no longer. */
   onSaved: (result: CreateStickerResult | null) => void;
   /** Leaves the editor to the main screen ("Home" after saving). */
   onHome: () => void;
+  /** Brings up the main screen behind the save flow, before it fades. */
+  onRevealHome?: () => void;
   /** "Zum Pack": shows the pack page behind the save flow; resolves with the new sticker's place on it. */
   onRevealPack: (result: CreateStickerResult) => Promise<WindowRect | null>;
   /** Closes the editor on top of the pack page. */
@@ -92,9 +102,14 @@ export const EditorScreen = memo(function EditorScreen({
   onWork,
   packs,
   origin = null,
+  overApp = true,
   onBack,
+  onEntered,
+  onLeaving,
+  onStayed,
   onSaved,
   onHome,
+  onRevealHome,
   onRevealPack,
   onOpenPack,
   preferredPackId,
@@ -182,12 +197,29 @@ export const EditorScreen = memo(function EditorScreen({
   const editingIndex = texts.texts.findIndex((t) => t.id === texts.editingId);
   const editingItem = editingIndex >= 0 ? texts.texts[editingIndex] : null;
   const art = s.art;
-  const hero = useEditorHeroTransition({ origin, onBack });
-  const back = useEditorBack(editingItem != null, texts.finishEditing, hero.leave, work.unsaved);
-  useBackLayer(hero.leaving, NOOP, BackLevels.editor);
   const insets = useSafeAreaInsets();
   const wide = useWideEditor({ typing: editingItem != null });
   const sheet = useToolSheet(wide.low);
+  const side = wide.frame === 'side';
+  const reservedBottom = side ? 0 : sheet.reservedBottom;
+  const hero = useEditorHeroTransition({
+    origin,
+    overApp,
+    picture: {
+      mediaWidth: media.width,
+      mediaHeight: media.height,
+      reservedBottom,
+      padTop: side ? insets.top : 0,
+      padBottom: side ? insets.bottom : 0,
+    },
+    ready: side || sheet.measured,
+    onBack,
+    onEntered,
+    onLeaving,
+    onStayed,
+  });
+  const back = useEditorBack(editingItem != null, texts.finishEditing, hero.leave, work.unsaved);
+  useBackLayer(hero.leaving, NOOP, BackLevels.editor);
   const modes = editorModes(isAnimated, original.textOnly === true);
   const cropPage = wide.frame !== 'phone' ? (s.cropTool === 'turn' || s.cropTool === 'border' ? 1 : 0) : undefined;
   // A tap on the open "Text" tab moves on: Text → Stift → Sticker.
@@ -211,7 +243,6 @@ export const EditorScreen = memo(function EditorScreen({
   ) : (
     <EditorToolPanels s={s} media={media} isAnimated={isAnimated} textOnly={original.textOnly === true} sound={sound} loops={loops} />
   );
-  const side = wide.frame === 'side';
   const canvas = (
     <EditorCanvas
       s={s}
@@ -219,7 +250,7 @@ export const EditorScreen = memo(function EditorScreen({
       isAnimated={isAnimated}
       paused={ex.previewOpen}
       finishing={finish.waiting}
-      reservedBottom={wide.frame === 'side' ? 0 : sheet.reservedBottom}
+      reservedBottom={reservedBottom}
       onRunMs={sound.followPicture}
       soundLabel={sound.source !== 'off' ? rangeLabel(sound.placement.fromMs, sound.placement.toMs) : null}
     />
@@ -229,7 +260,11 @@ export const EditorScreen = memo(function EditorScreen({
     <EditorHeroRoot hero={hero} backgroundColor={colors.bg}>
       {/* One tree for every frame: rotating or moving the panel never remounts the picture
           (a remount reloads the video and every layer). Across, the panel's side comes from the row direction. */}
-      <View style={side ? [styles.row, wide.side === 'left' && styles.rowLeft] : styles.column}>
+      {/* On the way out the picture flies in front of the fading tools, not behind them. */}
+      <View
+        collapsable={false}
+        style={[side ? [styles.row, wide.side === 'left' && styles.rowLeft] : styles.column, hero.leaving && styles.inFront]}
+      >
         {side ? null : (
           <Animated.View style={hero.topBarStyle}>
             <EditorTopBar
@@ -345,6 +380,7 @@ export const EditorScreen = memo(function EditorScreen({
         onOpenWhatsApp={onOpenWhatsApp}
         onActivatePack={onActivatePack}
         onHome={onHome}
+        onRevealHome={onRevealHome}
         onRevealPack={onRevealPack}
         onOpenPack={onOpenPack}
       />
@@ -365,5 +401,6 @@ const styles = StyleSheet.create({
   row: { flex: 1, flexDirection: 'row' },
   rowLeft: { flexDirection: 'row-reverse' },
   column: { flex: 1 },
+  inFront: { zIndex: 1 },
   canvasArea: { flex: 1 },
 });

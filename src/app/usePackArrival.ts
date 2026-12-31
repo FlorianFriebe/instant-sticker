@@ -27,12 +27,14 @@ interface UsePackArrivalArgs {
   activeTab: MainTab;
   openPack: (packId: string, fileName: string | null) => void;
   resetTo: (tab: MainTab) => void;
-  closeEditor: () => Promise<void>;
+  closeEditor: () => Promise<unknown>;
   refreshPacks: () => Promise<void>;
 }
 
 export function usePackArrival({ activeTab, openPack, resetTo, closeEditor, refreshPacks }: UsePackArrivalArgs) {
   const [arrival, setArrival] = useState<Arrival | null>(null);
+  /** "Startseite": the editor is hidden, the main screen shows as soon as the save flow fades. */
+  const [homeRevealed, setHomeRevealed] = useState(false);
   const leaving = useRef(false);
   const shellRef = useRef<ViewHandle>(null);
   const tileRef = useRef<ViewHandle>(null);
@@ -84,7 +86,15 @@ export function usePackArrival({ activeTab, openPack, resetTo, closeEditor, refr
     await closeEditor();
     leaving.current = false;
     setArrival(null);
+    setHomeRevealed(false);
     await refreshPacks();
+  };
+
+  /** Hides the editor behind the save flow and brings the main screen up under it. */
+  const revealHome = () => {
+    leaving.current = true;
+    setHomeRevealed(true);
+    resetTo('create');
   };
 
   const closeToHome = () => {
@@ -92,5 +102,5 @@ export function usePackArrival({ activeTab, openPack, resetTo, closeEditor, refr
     return close();
   };
 
-  return { arrival, shellRef, onSaved, reveal, close, closeToHome };
+  return { arrival, homeRevealed, shellRef, onSaved, revealHome, reveal, close, closeToHome };
 }

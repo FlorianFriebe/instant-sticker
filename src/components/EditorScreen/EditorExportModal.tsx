@@ -15,6 +15,8 @@ interface EditorExportModalProps {
   onActivatePack: (packId: string) => Promise<boolean>;
   onHome: () => void;
   /** See EditorScreen. */
+  onRevealHome?: () => void;
+  /** See EditorScreen. */
   onRevealPack: (result: CreateStickerResult) => Promise<WindowRect | null>;
   onOpenPack: () => void;
 }
@@ -29,6 +31,7 @@ export function EditorExportModal({
   onOpenWhatsApp,
   onActivatePack,
   onHome,
+  onRevealHome,
   onRevealPack,
   onOpenPack,
 }: EditorExportModalProps) {
@@ -84,6 +87,7 @@ export function EditorExportModal({
         ex.closePreview();
         onHome();
       }}
+      onRevealHome={onRevealHome}
       onRevealPack={onRevealPack}
       onDoneOpenPack={() => {
         ex.closePreview();

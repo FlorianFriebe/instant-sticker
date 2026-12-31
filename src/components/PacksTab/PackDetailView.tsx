@@ -2,7 +2,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text } from '../ui/Text';
 import { CaretLeft, Check, CheckSquare, Pause, PencilSimple, Play, ShareNetwork, Stack } from '../../icons';
 import { AnimatedCount, IconSwap, measureRect, type ViewHandle } from '../../motion';
@@ -17,6 +17,7 @@ import { useArrivalScroll } from './useArrivalScroll';
 import { usePackScrubber } from './usePackScrubber';
 import { GalleryPickerSheet } from '../CreateTab/GalleryPickerSheet';
 import { Card, GlassButton, Toast } from '../ui';
+import { PageModal } from '../ui/PageModal';
 import { formatKb } from './format';
 import { PackDetailHero } from './PackDetailHero';
 import { PackInfoColumn } from './PackInfoColumn';
@@ -231,19 +232,6 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
     });
     return () => onActionBar(null);
   }, [onActionBar, state, pack.identifier, multiSelectMode, showTray, selected, selectedNames, actions, pending]);
-
-  if (state.renaming) {
-    return (
-      <PackEditView
-        pack={pack}
-        name={state.renameText}
-        onChangeName={state.setRenameText}
-        onCancel={() => state.toggleRenaming(pack.name)}
-        onSave={() => state.saveRename(pack.identifier)}
-        onDelete={() => state.confirmDeletePack(pack)}
-      />
-    );
-  }
 
   const selectionLabel = multiSelectMode
     ? selected.length === 1
@@ -483,6 +471,19 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
           ) : null
         }
       />
+      {/* A page of its own: the grid underneath keeps its place. */}
+      <PageModal visible={state.renaming} onRequestClose={state.closeRenaming}>
+        <SafeAreaProvider>
+          <PackEditView
+            pack={pack}
+            name={state.renameText}
+            onChangeName={state.setRenameText}
+            onCancel={state.closeRenaming}
+            onSave={() => state.saveRename(pack.identifier)}
+            onDelete={() => state.confirmDeletePack(pack)}
+          />
+        </SafeAreaProvider>
+      </PageModal>
       <GalleryPickerSheet
         visible={picking}
         title={`Neuer Sticker für „${pack.name}“`}

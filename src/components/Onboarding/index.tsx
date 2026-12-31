@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { Text } from '../ui/Text';
 import { useTheme } from '../../ThemeContext';
 import { Fonts, FontSize, Radii, Space } from '../../theme';
+import { TabContent } from '../../motion';
 import { Button, buttonsColumn, contentColumn } from '../ui';
 import { CatchArt } from './CatchArt';
 import { GalleryArt } from './GalleryArt';
@@ -91,18 +92,20 @@ export const Onboarding: React.FC<OnboardingProps> = ({ onDone, onWatcherChanged
         </Pressable>
       </View>
 
-      <View style={styles.artArea}>{page.art}</View>
+      <TabContent tabKey={String(index)} direction={index === 0 ? 0 : 1} style={styles.step}>
+        <View style={styles.artArea}>{page.art}</View>
 
-      <View style={styles.footer}>
-        <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{page.title}</Text>
-        <Text style={[styles.text, { color: colors.textSecondary }]}>{page.text}</Text>
-        <Button label={page.primary} onPress={onPrimary} style={styles.primary} />
-        {page.secondary ? (
-          <Button label={page.secondary} variant="text" height={40} onPress={onSecondary} />
-        ) : (
-          <View style={styles.spacer} />
-        )}
-      </View>
+        <View style={styles.footer}>
+          <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>{page.title}</Text>
+          <Text style={[styles.text, { color: colors.textSecondary }]}>{page.text}</Text>
+          <Button label={page.primary} onPress={onPrimary} style={styles.primary} />
+          {page.secondary ? (
+            <Button label={page.secondary} variant="text" height={40} onPress={onSecondary} />
+          ) : (
+            <View style={styles.spacer} />
+          )}
+        </View>
+      </TabContent>
     </View>
   );
 };
@@ -120,6 +123,7 @@ const styles = StyleSheet.create({
   dot: { width: 8, height: 8, borderRadius: Radii.pill },
   dotActive: { width: 22 },
   skip: { fontFamily: Fonts.semibold, fontSize: FontSize.md },
+  step: { flex: 1 },
   artArea: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   // Tablets: text and button keep a phone's width, centred.
   footer: {

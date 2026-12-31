@@ -215,15 +215,16 @@ export function useEditorLauncher(refreshCaptures: () => void) {
     }
   };
 
-  const closeEditor = async () => {
+  /** False when the recovery copy could not be dropped: the editor stays open. */
+  const closeEditor = async (): Promise<boolean> => {
     const id = activeId.current;
     try {
       if (id && WaStickerBridge.isAvailable) await discardEditorDraft(id);
     } catch (e: unknown) {
       if (id === activeId.current) showError('Bearbeitung konnte nicht geschlossen werden', e);
-      return;
+      return false;
     }
-    if (activeId.current !== id) return;
+    if (activeId.current !== id) return true;
     activeId.current = '';
     unsaved.current = false;
     setRecovered(false);
@@ -236,6 +237,7 @@ export function useEditorLauncher(refreshCaptures: () => void) {
     setSavedSoundUri(undefined);
     setReplaceFileName(null);
     refreshCaptures();
+    return true;
   };
 
   return {

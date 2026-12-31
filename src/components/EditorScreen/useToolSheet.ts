@@ -139,5 +139,8 @@ export function useToolSheet(low = false) {
    */
   const reservedBottom = collapsed ? Math.max(0, sheetHeight - toolsHeight) : sheetHeight;
 
-  return { collapsed, toggle, expand, drag, sheetStyle, toolsStyle, onSheetHeight, onToolsHeight, reservedBottom };
+  /** Tab row and tools are both laid out: `reservedBottom` is final. */
+  const measured = toolsHeight > 0 && sheetHeight > toolsHeight;
+
+  return { measured, collapsed, toggle, expand, drag, sheetStyle, toolsStyle, onSheetHeight, onToolsHeight, reservedBottom };
 }

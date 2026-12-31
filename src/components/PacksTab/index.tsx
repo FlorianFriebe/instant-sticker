@@ -3,8 +3,9 @@
  * with the sticker viewer above. Tablets start on the overview of big cards (3 per row across,
  * 2 upright); across, an open pack shows an info column on the left and the grid on the right (P2).
  */
-import React, { memo, useCallback, useEffect, useState } from 'react';
+import React, { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import type { ViewHandle } from '../../motion';
 import { WIDE_WINDOW } from '../CreateTab/galleryLayout';
 import type { NewStickerSource } from '../CreateTab/NewStickerSheet';
 import type { BottomBarOverlay } from '../navMetrics';
@@ -122,7 +123,8 @@ export const PacksTab = memo(function PacksTab({
   // The pack on screen, also while it shrinks back into its card after "Zurück".
   const [shown, setShown] = useState<StickerPackInfo | null>(state.activePack);
   const [leaving, setLeaving] = useState(false);
-  if (state.activePack && state.activePack !== shown) {
+  // `leaving` too: the same pack tapped again while it closes opens again.
+  if (state.activePack && (state.activePack !== shown || leaving)) {
     setShown(state.activePack);
     setLeaving(false);
   } else if (!state.activePack && shown && !leaving) {
@@ -133,8 +135,12 @@ export const PacksTab = memo(function PacksTab({
     setLeaving(false);
   }, []);
 
+  /** The cards of the list: an open pack closes back into its own. */
+  const cards = useRef(new Map<string, ViewHandle>());
+
   const list = () => (
     <PackListView
+      cards={cards}
       packs={packs}
       loaded={packsLoaded}
       state={state}
@@ -190,7 +196,7 @@ export const PacksTab = memo(function PacksTab({
       </View>
       {open && shown ? (
         <View style={StyleSheet.absoluteFill}>
-          <GrowFromCard key={shown.identifier} origin={state.packOrigin} leaving={leaving} onGone={gone}>
+          <GrowFromCard key={shown.identifier} origin={state.packOrigin} card={() => cards.current.get(shown.identifier) ?? null} leaving={leaving} onGone={gone}>
             <PackDetailView
               pack={state.activePack ?? shown}
               packs={packs}

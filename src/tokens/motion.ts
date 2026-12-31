@@ -22,6 +22,8 @@ export const Motion = {
   glide: { duration: 420, bezier: [0.2, 0.8, 0.2, 1] as const },
   /** `quickGlide()`: the base curve for what should feel instant (sheets, dialogs, opening a pack). */
   quickGlideMs: 260,
+  /** A page or picture growing out of its tile fades in (and out again) over this first share of the way. */
+  morphFade: 0.2,
   /** One breath of a loading placeholder (grey tiles fade between `skeletonDim` and full). */
   skeletonPulseMs: 900,
   skeletonDim: 0.45,
