@@ -163,7 +163,12 @@ def fill_gallery(count):
 
 def picked_count():
     """How many pictures the selection bar counts; 0 without a selection."""
-    shell("uiautomator", "dump", "/sdcard/window.xml")
+    for _ in range(3):
+        if "dumped" in shell("uiautomator", "dump", "/sdcard/window.xml"):
+            break
+    else:
+        # Not the old window.xml: a gallery that scrolls on without a finger never comes to rest.
+        raise AssertionError("The screen keeps moving although nobody touches it")
     dumped = shell("cat", "/sdcard/window.xml")
     many = re.search(r"aus (\d+) (?:Medien|Fotos) erstellen", dumped)
     return int(many.group(1)) if many else int("Auswahl beenden" in dumped)

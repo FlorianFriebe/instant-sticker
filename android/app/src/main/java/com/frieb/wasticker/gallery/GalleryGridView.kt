@@ -26,6 +26,7 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.facebook.react.uimanager.util.ReactFindViewUtil
+import com.frieb.wasticker.system.TouchCancels
 import java.util.Calendar
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicInteger
@@ -118,6 +119,17 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   private var pressedTile: GalleryTileView? = null
 
   private var cancellingChildren = false
+
+  /**
+   * Android took the touch away, e.g. for the home gesture. Without this the edge scroll would go on
+   * marking pictures although nobody touches the screen.
+   */
+  private val touchCancelled: () -> Unit = {
+    val now = SystemClock.uptimeMillis()
+    val cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0)
+    dispatchTouchEvent(cancel)
+    cancel.recycle()
+  }
 
   private var pinching = false
   private var pinchScale = 1f
@@ -341,10 +353,12 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   override fun onAttachedToWindow() {
     super.onAttachedToWindow()
     viewTreeObserver.addOnPreDrawListener(headSync)
+    TouchCancels.add(touchCancelled)
   }
 
   override fun onDetachedFromWindow() {
     viewTreeObserver.removeOnPreDrawListener(headSync)
+    TouchCancels.remove(touchCancelled)
     head = null
     rememberPlace()
     cancelPendingLongPress()
@@ -407,9 +421,8 @@ class GalleryGridView(context: Context) : FrameLayout(context) {
   }
 
   /**
-   * A touch that ends without the finger: the home gesture, or a React Native gesture taking over.
-   * Gesture Handler then sends CANCEL only here, never through [dispatchTouchEvent]. Without this the
-   * edge scroll would go on marking pictures although nobody touches the screen.
+   * A React Native gesture took the touch over: Gesture Handler then sends CANCEL only here, never
+   * through [dispatchTouchEvent].
    */
   override fun onTouchEvent(event: MotionEvent): Boolean {
     if (event.actionMasked == MotionEvent.ACTION_CANCEL && !cancellingChildren) {

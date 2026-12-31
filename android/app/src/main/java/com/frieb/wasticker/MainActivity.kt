@@ -5,6 +5,7 @@ import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
+import android.view.MotionEvent
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -15,6 +16,7 @@ import com.frieb.wasticker.capture.MagnetRestart
 import com.frieb.wasticker.media.SoundPreview
 import com.frieb.wasticker.media.SoundRecorder
 import com.frieb.wasticker.system.OrientationPolicy
+import com.frieb.wasticker.system.TouchCancels
 import expo.modules.ReactActivityDelegateWrapper
 
 /** The one React Native activity; receives shared media and widget taps and hands them to JS. */
@@ -42,6 +44,12 @@ class MainActivity : ReactActivity() {
         ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
       }
     if (requestedOrientation != wanted) requestedOrientation = wanted
+  }
+
+  override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+    val handled = super.dispatchTouchEvent(event)
+    if (event.actionMasked == MotionEvent.ACTION_CANCEL) TouchCancels.send()
+    return handled
   }
 
   override fun onNewIntent(intent: Intent) {
