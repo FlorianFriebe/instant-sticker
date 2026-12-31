@@ -11,6 +11,7 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
+import com.frieb.wasticker.StickerWidgets
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.packs.BackupSettings
 import com.frieb.wasticker.packs.IncomingPack
@@ -371,6 +372,7 @@ class PackBackupModule(private val reactContext: ReactApplicationContext) :
       settings.appearance?.let { OverlayPrefs.setAppearanceMode(context, it) }
       settings.haptics?.let { OverlayPrefs.setHapticsEnabled(context, it) }
       settings.autoOpen?.let { OverlayPrefs.setAutoOpenEnabled(context, it) }
+      StickerWidgets.updateAll(context)
     }
     Arguments.createMap().apply {
       putInt("added", added)

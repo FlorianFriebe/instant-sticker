@@ -1575,4 +1575,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Hintergrund und Leisten passen sich an, bei Orange bleibt alles grau.',
     ],
   },
+  {
+    id: 217,
+    date: '2026-12-31',
+    items: [
+      'Neu: Jedes Widget bekommt auf Wunsch seine eigene Farbe.',
+      'Du findest alle Widgets unter Einstellungen › Aussehen und Vibration.',
+      'Ohne eigene Wahl nimmt ein Widget die Farbe der App.',
+    ],
+  },
 ];

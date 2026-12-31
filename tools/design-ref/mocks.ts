@@ -91,6 +91,12 @@ const impl: Record<string, (...a: any[]) => any> = {
   getAppearanceMode: () => P(q.get('theme') ?? 'light'), setAppearanceMode: () => P(true),
   saveEditorDraft: () => P(undefined), loadEditorDraft: () => P(null),
   getManufacturer: () => P("Samsung"),
+  getPlacedWidgets: () => P([
+    { id: 1, name: "Neuer Sticker", color: "#22406B", colorName: "Nachtblau" },
+    { id: 2, name: "Zuletzt gemacht", color: "#F2559A", colorName: "Pink" },
+    { id: 3, name: "Sticker-Statistik", color: "#FF6117", colorName: "Wie die App" },
+  ]),
+  openWidgetSettings: () => P(true),
   // Newer than any release, or the update dialog blocks every flow.
   getAppVersion: () => P({ name: q.get('update') === '1' ? '0.9.0' : '99.0.0', code: 999, fromStore: false }),
   getScreenshotApps: () => P(['WhatsApp', 'Instagram', 'TikTok']),

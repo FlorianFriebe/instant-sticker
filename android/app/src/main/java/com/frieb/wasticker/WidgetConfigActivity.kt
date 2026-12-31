@@ -14,7 +14,6 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -34,7 +33,7 @@ import com.frieb.wasticker.widgets.StatsWidgetView
 import com.frieb.wasticker.widgets.WidgetAccent
 import com.frieb.wasticker.widgets.WidgetAction
 import com.frieb.wasticker.widgets.WidgetBackground
-import com.frieb.wasticker.widgets.WidgetColorEditor
+import com.frieb.wasticker.widgets.WidgetColorChoices
 import com.frieb.wasticker.widgets.WidgetCorner
 import com.frieb.wasticker.widgets.WidgetOpacity
 import com.frieb.wasticker.widgets.WidgetPrefs
@@ -79,7 +78,8 @@ class WidgetConfigActivity : Activity() {
   private var fixedAction: WidgetAction? = null
 
   private var selectedTheme = WidgetTheme.SYSTEM
-  private var selectedAccent = WidgetAccent.ORANGE
+  private var selectedAccent = WidgetAccent.APP
+  private var appColorWay: String? = null
   private var selectedCorner = WidgetCorner.ROUND
   private var selectedOpacity = WidgetOpacity.SOLID
   private var customAccentHex: String? = null
@@ -98,7 +98,6 @@ class WidgetConfigActivity : Activity() {
   private var showHeader = true
 
   private val themeButtons = mutableMapOf<WidgetTheme, TextView>()
-  private val accentButtons = mutableMapOf<WidgetAccent, TextView>()
   private val actionButtons = mutableMapOf<WidgetAction, TextView>()
   private val showcaseModeButtons = mutableMapOf<ShowcaseMode, TextView>()
   private val intervalButtons = mutableMapOf<SlideshowInterval, TextView>()
@@ -118,8 +117,8 @@ class WidgetConfigActivity : Activity() {
   private lateinit var previewSubtitleView: TextView
   private lateinit var previewTextBox: LinearLayout
   private lateinit var saveButton: TextView
-  private lateinit var colorEditor: WidgetColorEditor
-  private lateinit var customColorButton: TextView
+  private lateinit var colorChoices: WidgetColorChoices
+  private var surfaceSliders = emptyList<WidgetSliderRow>()
   private var previewScheduled = false
 
   private var packSectionCard: LinearLayout? = null
@@ -164,6 +163,7 @@ class WidgetConfigActivity : Activity() {
       ?: WidgetPrefs.load(this, widgetId)
     selectedTheme = existing.theme
     selectedAccent = existing.accent
+    appColorWay = existing.appColorWay
     selectedCorner = existing.corner
     selectedOpacity = existing.opacity
     selectedAction = fixedAction ?: existing.action
@@ -227,7 +227,8 @@ class WidgetConfigActivity : Activity() {
     opacityPercent = opacityPercent,
     recentViews = recentViews,
     statsViews = statsViews,
-    slideshowEnabled = slideshowEnabled
+    slideshowEnabled = slideshowEnabled,
+    appColorWay = appColorWay
   )
 
   private fun buildUi(): LinearLayout {
@@ -309,8 +310,8 @@ class WidgetConfigActivity : Activity() {
     if (isShowcase || isRecent || isStats) {
       intervalSectionCard = buildIntervalSection(cardColor, textSecondary).also(root::addView)
     }
+    root.addView(buildColorSection(cardColor, textSecondary))
     root.addView(buildThemeSection(cardColor, textSecondary))
-    root.addView(buildAccentSection(cardColor, textSecondary))
     root.addView(buildSurfaceSection(cardColor, textSecondary))
 
     saveButton = TextView(this).apply {
@@ -436,69 +437,31 @@ class WidgetConfigActivity : Activity() {
     return card
   }
 
-  private fun buildAccentSection(cardColor: Int, labelColor: Int): LinearLayout {
-    val card = sectionCard(cardColor, "Akzentfarbe", labelColor)
-    val scroller = HorizontalScrollView(this).apply {
-      isHorizontalScrollBarEnabled = false
-      overScrollMode = View.OVER_SCROLL_NEVER
-    }
-    val row = LinearLayout(this).apply {
-      orientation = LinearLayout.HORIZONTAL
-      gravity = Gravity.CENTER_VERTICAL
-      setPadding(dp(2), dp(4), dp(2), dp(4))
-    }
-    val entries = WidgetAccent.entries
-    for ((index, accent) in entries.withIndex()) {
-      val swatch = TextView(this).apply {
-        textSize = 16f
-        typeface = Typeface.DEFAULT_BOLD
-        gravity = Gravity.CENTER
-        contentDescription = accent.label
-        layoutParams = LinearLayout.LayoutParams(dp(48), dp(48)).apply {
-          if (index < entries.lastIndex) rightMargin = dp(10)
-        }
-        setOnClickListener {
-          selectedAccent = accent
-          customAccentHex = null
-          colorEditor.setColor(accent.colorHex)
-          refreshUi()
-        }
-      }
-      accentButtons[accent] = swatch
-      row.addView(swatch)
-    }
-    scroller.addView(row)
-    card.addView(scroller)
-    colorEditor = WidgetColorEditor(this, currentConfig().accentHex) {
-      customAccentHex = it
+  private fun buildColorSection(cardColor: Int, labelColor: Int): LinearLayout {
+    val card = sectionCard(cardColor, "Farbe", labelColor)
+    colorChoices = WidgetColorChoices(this, currentConfig()) {
+      selectedAccent = it.accent
+      customAccentHex = it.customHex
       refreshUi()
-    }.apply { visibility = if (customAccentHex != null) View.VISIBLE else View.GONE }
-    customColorButton = fullChoiceButton("Eigene Farbe", hasBottomGap = true) {
-      colorEditor.visibility = if (colorEditor.visibility == View.VISIBLE) View.GONE else View.VISIBLE
-      refreshSelectionStyles()
     }
-    card.addView(customColorButton)
-    card.addView(colorEditor)
+    card.addView(colorChoices)
     return card
   }
 
   private fun buildSurfaceSection(cardColor: Int, labelColor: Int): LinearLayout {
     val card = sectionCard(cardColor, "Hintergrund", labelColor)
     val config = currentConfig()
-    card.addView(
-      WidgetSliderRow(this, "Rundung", MAX_WIDGET_RADIUS_DP, config.resolvedCornerDp.roundToInt(), {
-        "$it"
-      }) {
+    surfaceSliders = listOf(
+      WidgetSliderRow(this, "Rundung", MAX_WIDGET_RADIUS_DP, config.resolvedCornerDp.roundToInt(), { "$it" }) {
         cornerRadiusDp = it
         schedulePreview()
-      }
-    )
-    card.addView(
+      },
       WidgetSliderRow(this, "Deckkraft", 100, (config.resolvedOpacity * 100).roundToInt(), { "$it %" }) {
         opacityPercent = it
         schedulePreview()
       }
     )
+    surfaceSliders.forEach(card::addView)
     return card
   }
 
@@ -907,7 +870,6 @@ class WidgetConfigActivity : Activity() {
   }
 
   private fun refreshSelectionStyles() {
-    val dark = isDark()
     val idleBg = getColor(R.color.widget_surface)
     val idleText = getColor(R.color.widget_text)
     val accentColor = Color.parseColor(currentConfig().accentHex)
@@ -935,26 +897,10 @@ class WidgetConfigActivity : Activity() {
     for ((btn, active) in viewChoiceButtons) applyPill(btn, active())
     for ((flag, btn) in headerButtons) applyPill(btn, flag == showHeader)
     for ((packId, btn) in packChipButtons) applyPill(btn, packId in selectedPackIds)
-    customColorButton.text = customAccentHex?.let { "Eigene Farbe · $it" } ?: "Eigene Farbe"
-    applyPill(customColorButton, colorEditor.visibility == View.VISIBLE)
-
-    val ringColor = getColor(R.color.widget_text)
-    for ((accent, swatch) in accentButtons) {
-      val active = customAccentHex == null && accent == selectedAccent
-      val swatchFill = Color.parseColor(accent.colorHex)
-      swatch.isSelected = active
-      swatch.background = GradientDrawable().apply {
-        cornerRadius = dp(12).toFloat()
-        setColor(swatchFill)
-        if (active) {
-          setStroke(dp(3), ringColor)
-        } else if (dark && accent == WidgetAccent.GRAPHITE) {
-          setStroke(dp(1), activeOutline)
-        }
-      }
-      swatch.text = if (active) "✓" else ""
-      swatch.setTextColor(contrastText(swatchFill))
-    }
+    val pageTheme = if (isDark()) WidgetTheme.DARK else WidgetTheme.LIGHT
+    val sliderColor = WidgetBackground.resolvePalette(currentConfig().copy(theme = pageTheme), isDark()).chart.accent
+    surfaceSliders.forEach { it.setTint(sliderColor) }
+    colorChoices.refresh(sliderColor, ::applyPill)
 
     val tileIdleBg = getColor(R.color.widget_surface)
     val tileRadius = dp(14).toFloat()
@@ -1103,7 +1049,7 @@ class WidgetConfigActivity : Activity() {
   }
 
   private fun saveAndFinish() {
-    if (colorEditor.visibility == View.VISIBLE && !colorEditor.validate()) return
+    if (!colorChoices.validate()) return
     WidgetPrefs.save(this, widgetId, currentConfig())
     StickerWidgets.updateAll(this)
     val result = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId)

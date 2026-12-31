@@ -59,6 +59,8 @@ internal class WidgetColorEditor(
     setInput(hex)
   }
 
+  fun setTint(color: Int) = listOf(hue, saturation, brightness).forEach { it.setTint(color) }
+
   fun validate(): Boolean {
     if (parseColor(input.text.toString()) != null) return true
     input.error = "Gib sechs Hex-Zeichen ein, zum Beispiel #FF6117."
@@ -95,7 +97,7 @@ internal class WidgetColorEditor(
 
   private fun parseColor(raw: String): String? {
     val name = raw.trim()
-    return normalizeWidgetColor(name) ?: WidgetAccent.entries.firstOrNull {
+    return normalizeWidgetColor(name) ?: WidgetAccent.fixed.firstOrNull {
       it.label.equals(name, ignoreCase = true) || it.id.equals(name, ignoreCase = true)
     }?.colorHex
   }

@@ -12,6 +12,7 @@ import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableArray
 import com.facebook.react.bridge.ReadableMap
 import com.frieb.wasticker.StickerCaptureWatcherService
+import com.frieb.wasticker.StickerWidgets
 import com.frieb.wasticker.capture.InstalledApps
 import com.frieb.wasticker.capture.OverlayPrefs
 import com.frieb.wasticker.capture.ScreenshotApps
@@ -46,6 +47,8 @@ import com.frieb.wasticker.system.HangWatchdog
 import com.frieb.wasticker.system.MediaAccess
 import com.frieb.wasticker.system.StickerHaptics
 import com.frieb.wasticker.system.StorageUsage
+import com.frieb.wasticker.widgets.PlacedWidgets
+import com.frieb.wasticker.widgets.WidgetPrefs
 import java.util.concurrent.Executors
 
 /**
@@ -834,7 +837,39 @@ class WaStickerModule(private val reactContext: ReactApplicationContext) :
     key: String,
     value: String?,
     promise: Promise
-  ) = resolveTrue(promise) { OverlayPrefs.setAppValue(reactContext, key, value) }
+  ) = resolveTrue(promise) {
+    OverlayPrefs.setAppValue(reactContext, key, value)
+    if (key == WidgetPrefs.COLOR_WAY_KEY) StickerWidgets.updateAll(reactContext)
+  }
+
+  /** The widgets on the home screen with their color, for the settings. */
+  @ReactMethod
+  fun getPlacedWidgets(promise: Promise) {
+    worker.execute {
+      try {
+        val list = Arguments.createArray()
+        for (widget in PlacedWidgets.list(reactContext)) {
+          list.pushMap(
+            Arguments.createMap().apply {
+              putInt("id", widget.id)
+              putString("name", widget.name)
+              putString("color", widget.colorHex)
+              putString("colorName", widget.colorName)
+            }
+          )
+        }
+        promise.resolve(list)
+      } catch (e: Exception) {
+        promise.reject("WIDGETS_FAILED", e.message, e)
+      }
+    }
+  }
+
+  /** Opens "Widget anpassen" for one widget on the home screen. */
+  @ReactMethod
+  fun openWidgetSettings(widgetId: Int, promise: Promise) = resolveTrue(promise) {
+    reactContext.startActivity(PlacedWidgets.settingsIntent(reactContext, widgetId))
+  }
 
   @ReactMethod
   fun setHapticsEnabled(

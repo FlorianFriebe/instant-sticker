@@ -17,6 +17,9 @@ data class WidgetPalette(
   val accentDark: Int,
   val accentLight: Int,
   val onAccent: Int,
+  /** Filled buttons on the card, and what stands on them. */
+  val button: Int,
+  val onButton: Int,
   val isLightSurface: Boolean,
   val chart: ChartPalette
 )
@@ -24,6 +27,8 @@ data class WidgetPalette(
 object WidgetBackground {
   private val dark = Color.parseColor("#252525")
   private val light = Color.WHITE
+  private val brandOrange = Color.parseColor(WidgetAccent.ORANGE.colorHex)
+  private const val SURFACE_TINT = 0.12f
 
   fun resolveTheme(
     theme: WidgetTheme,
@@ -48,7 +53,7 @@ object WidgetBackground {
     val accent = Color.parseColor(config.accentHex)
     val accentDark = ColorUtils.blendARGB(accent, Color.BLACK, 0.26f)
     val accentLight = ColorUtils.blendARGB(accent, Color.WHITE, 0.45f)
-    val onAccent = if (contrast(Color.BLACK, accent) >= contrast(Color.WHITE, accent)) Color.BLACK else Color.WHITE
+    val onAccent = onAccent(accent)
     val isLight = theme == WidgetTheme.LIGHT || (theme == WidgetTheme.ACCENT && onAccent == Color.BLACK)
     val primary = when (theme) {
       WidgetTheme.ACCENT -> onAccent
@@ -70,6 +75,8 @@ object WidgetBackground {
       accent,
       accentDark,
       accentLight,
+      onAccent,
+      if (theme == WidgetTheme.ACCENT) ColorUtils.setAlphaComponent(onAccent, 40) else accent,
       onAccent,
       isLight,
       ChartPalette(chartTrack, chartAccent, chartSecondary, primary, secondary)
@@ -98,12 +105,20 @@ object WidgetBackground {
     return bitmap
   }
 
+  /** Black or white, whichever reads better on [accent]. */
+  fun onAccent(accent: Int): Int =
+    if (contrast(Color.BLACK, accent) >= contrast(Color.WHITE, accent)) Color.BLACK else Color.WHITE
+
+  /** Tone on tone like the app: a hint of the color in the card; orange keeps the neutral one. */
+  private fun tinted(surface: Int, accent: Int): Int =
+    if (accent == brandOrange) surface else ColorUtils.blendARGB(surface, accent, SURFACE_TINT)
+
   private fun surfaceColor(theme: WidgetTheme, accent: Int): Int = when (theme) {
     WidgetTheme.ACCENT -> accent
-    WidgetTheme.GLASS -> ColorUtils.setAlphaComponent(dark, 184)
+    WidgetTheme.GLASS -> ColorUtils.setAlphaComponent(tinted(dark, accent), 184)
     WidgetTheme.TRANSPARENT -> Color.TRANSPARENT
-    WidgetTheme.DARK -> dark
-    else -> light
+    WidgetTheme.DARK -> tinted(dark, accent)
+    else -> tinted(light, accent)
   }
 
   private fun contrast(foreground: Int, background: Int): Double =

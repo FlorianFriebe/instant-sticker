@@ -21,6 +21,7 @@ import { DesignSection } from './DesignSection';
 import { EditorSection } from './EditorSection';
 import { HelpSection } from './HelpSection';
 import { ShortcutTips } from './ShortcutTips';
+import { WidgetsSection } from './WidgetsSection';
 import { PacksSection } from './PacksSection';
 import { DrivePage } from './DrivePage';
 import { MagnetCard } from './MagnetCard';
@@ -125,7 +126,12 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       case 'tips':
         return <ShortcutTips />;
       case 'look':
-        return <DesignSection />;
+        return (
+          <>
+            <DesignSection />
+            <WidgetsSection />
+          </>
+        );
       case 'help':
         return (
           <>
