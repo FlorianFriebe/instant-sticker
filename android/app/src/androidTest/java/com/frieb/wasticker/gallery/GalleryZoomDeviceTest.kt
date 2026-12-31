@@ -59,12 +59,18 @@ class GalleryZoomDeviceTest {
     }
     val launch = checkNotNull(context.packageManager.getLaunchIntentForPackage(context.packageName))
     context.startActivity(launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-    waitFor("the filled gallery") {
-      val root = resumedActivity()?.window?.decorView ?: return@waitFor false
-      grid = find(root) { it is GalleryGridView } as? GalleryGridView ?: return@waitFor false
+    waitUntilNothingIsMissing {
+      val root = resumedActivity()?.window?.decorView ?: return@waitUntilNothingIsMissing "the open app"
+      grid = find(root) { it is GalleryGridView } as? GalleryGridView ?: return@waitUntilNothingIsMissing "the gallery"
       list = find(grid) { it is RecyclerView } as RecyclerView
-      row = ReactFindViewUtil.findView(root, "gallery-head") ?: return@waitFor false
-      root.hasWindowFocus() && row.height > 0 && list.childCount > 0 && (list.adapter?.itemCount ?: 0) >= 100
+      row = ReactFindViewUtil.findView(root, "gallery-head") ?: return@waitUntilNothingIsMissing "the filter row"
+      val count = list.adapter?.itemCount ?: 0
+      when {
+        row.height == 0 -> "the height of the filter row"
+        count < 100 || list.childCount == 0 -> "enough pictures ($count)"
+        !root.hasWindowFocus() -> "the focus, another window lies on the app"
+        else -> null
+      }
     }
     SystemClock.sleep(2000)
   }
@@ -204,18 +210,16 @@ class GalleryZoomDeviceTest {
     return found
   }
 
-  private fun waitFor(
-    what: String,
-    ready: () -> Boolean,
-  ) {
+  /** [missing] names what is not there yet, or null. */
+  private fun waitUntilNothingIsMissing(missing: () -> String?) {
     val end = SystemClock.uptimeMillis() + 60_000
+    var left: String? = null
     while (SystemClock.uptimeMillis() < end) {
-      var done = false
-      instrumentation.runOnMainSync { done = ready() }
-      if (done) return
+      instrumentation.runOnMainSync { left = missing() }
+      if (left == null) return
       SystemClock.sleep(250)
     }
-    throw AssertionError("Missing: $what")
+    throw AssertionError("Missing: $left")
   }
 
   private companion object {

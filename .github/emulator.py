@@ -1,4 +1,4 @@
-"""Verify Android startup, pack selection, gallery marking, Sticker-Magnet and sound recording on a fresh CI emulator."""
+"""Verify Android startup, pack selection, gallery marking and zoom, Sticker-Magnet and sound recording on a fresh CI emulator."""
 
 import re
 import struct
@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 
 PACKAGE = "com.frieb.wasticker"
 APK = "android/app/build/outputs/apk/release/app-release.apk"
+TEST_APK = "android/app/build/outputs/apk/androidTest/release/app-release-androidTest.apk"
 
 
 def shell(*args):
@@ -207,6 +208,18 @@ def gallery_drag_ends():
     print("Gallery marking stops with the touch")
 
 
+def gallery_zoom():
+    """Two fingers zoom the gallery: the filter row keeps its place in every frame (GalleryZoomDeviceTest)."""
+    subprocess.check_call(["adb", "install", "-r", "-g", TEST_APK], timeout=120)
+    result = subprocess.check_output(
+        ["adb", "shell", "am", "instrument", "-w", "-e", "class", PACKAGE + ".gallery.GalleryZoomDeviceTest",
+         PACKAGE + ".test/androidx.test.runner.AndroidJUnitRunner"], encoding="utf-8", timeout=180)
+    print(result)
+    if "OK (2 tests)" not in result:
+        print(subprocess.check_output(["adb", "logcat", "-d", "-s", "System.out"], encoding="utf-8", timeout=20)[-6000:])
+        raise AssertionError("Zooming the gallery moved the filter row or left an empty strip")
+
+
 def picture_uri():
     subprocess.check_call(["adb", "push", "tools/design-ref/mock/coffee.jpg", "/sdcard/Pictures/probe.jpg"], timeout=30)
     shell("content", "call", "--uri", "content://media", "--method", "scan_volume", "--arg", "external_primary")
@@ -313,6 +326,7 @@ if __name__ == "__main__":
     smoke()
     pack_gestures()
     gallery_drag_ends()
+    gallery_zoom()
     magnet_catches_all()
     sound_recording()
     magnet_comes_back()
