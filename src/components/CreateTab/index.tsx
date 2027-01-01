@@ -349,7 +349,7 @@ export const CreateTab = memo(function CreateTab({
                     title="Noch keine Aufnahmen"
                     text="Mach einen Screenshot oder eine Bildschirmaufnahme. Sticker-Magnet legt sie hier ab."
                     actionLabel="Aus Galerie wählen"
-                    actionIcon={<Images size={18} color={colors.accentOn} weight="regular" />}
+                    actionIcon={<Images size={18} color={colors.accentOn} weight="bold" />}
                     onAction={onOpenSystemPicker}
                   />
                 ) : (

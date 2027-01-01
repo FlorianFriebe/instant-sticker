@@ -133,7 +133,7 @@ export const PenTools: React.FC<PenToolsProps> = ({
           label="Fläche"
           selected={eraser === 'area'}
           disabled={strokeCount === 0 && eraser !== 'area'}
-          icon={(c) => <Eraser size={ICON} color={c} weight="fill" />}
+          icon={(c) => <Eraser size={ICON} color={c} weight="bold" />}
           accessibilityLabel="Radierer: Fläche"
           onPress={() => pick('area')}
         />

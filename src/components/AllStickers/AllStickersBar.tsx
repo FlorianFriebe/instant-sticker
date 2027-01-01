@@ -36,13 +36,13 @@ export const AllStickersBar: React.FC<AllStickersBarProps> = ({
       label: allFavorite ? 'Kein Favorit' : 'Favorit',
       icon: (
         <IconSwap iconKey={allFavorite ? 'fill' : 'outline'} effect="pop">
-          <Heart size={ICON} color={Brand.white} weight={allFavorite ? 'fill' : 'regular'} />
+          <Heart size={ICON} color={Brand.white} weight={allFavorite ? 'fill' : 'bold'} />
         </IconSwap>
       ),
       onPress: onFavorite,
     },
-    { key: 'copy', label: 'In Pack kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
-    { key: 'done', label: 'Fertig', icon: <X size={ICON} color={Brand.white} />, onPress: onDone },
+    { key: 'copy', label: 'In Pack kopieren', icon: <Copy size={ICON} color={Brand.white} weight="bold" />, onPress: onCopy },
+    { key: 'done', label: 'Fertig', icon: <X size={ICON} color={Brand.white} weight="bold" />, onPress: onDone },
   ];
   const inner = actions.map((a) => (
     <PressableScale

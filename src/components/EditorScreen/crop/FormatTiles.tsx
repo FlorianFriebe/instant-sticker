@@ -3,11 +3,12 @@
  * Verhältnis (four buttons with own values per long press, Hoch/Quer switch), Rand (ruler in
  * source pixels) and Hilfe (Kanten-Magnet, Raster, Zoom) plus "Ecken".
  */
+import type { ReactNode } from 'react';
 import { StyleSheet } from 'react-native';
-import { GridFour, Magnet, MagnifyingGlassPlus, PaintBucket, Rectangle, Sparkle, UserFocus } from '../../../icons';
+import { GridFour, MagnifyingGlassPlus, PaintBucket, Rectangle, Sparkle, UserFocus } from '../../../icons';
 import { haptic } from '../../../motion';
 import type { AspectLock, UnlockedCropMode } from '../../../types';
-import { EditorButton, ScrubRuler, ToolRow, ToolRows } from '../../ui';
+import { EditorButton, ScrubRuler, StickerFangIcon, ToolRow, ToolRows } from '../../ui';
 import { CROP_INSET_RULER } from '../editorOptions';
 import { lockOrientation, pillLock, pillMatches, swapLock } from './ratioMath';
 import type { CropHelp, CropHelpKey } from './useCropHelp';
@@ -38,10 +39,12 @@ interface FormatTilesProps {
 
 const ICON = 15;
 
-const HELP: { key: CropHelpKey; name: string; Glyph: typeof Magnet }[] = [
-  { key: 'magnet', name: 'Kanten-Magnet', Glyph: Magnet },
-  { key: 'grid', name: 'Raster', Glyph: GridFour },
-  { key: 'zoom', name: 'Zoom', Glyph: MagnifyingGlassPlus },
+const HELP_ICON = ICON + 3;
+
+const HELP: { key: CropHelpKey; name: string; icon: (color: string) => ReactNode }[] = [
+  { key: 'magnet', name: 'Kanten-Magnet', icon: (c) => <StickerFangIcon size={HELP_ICON} color={c} variant="outline" /> },
+  { key: 'grid', name: 'Raster', icon: (c) => <GridFour size={HELP_ICON} color={c} weight="bold" /> },
+  { key: 'zoom', name: 'Zoom', icon: (c) => <MagnifyingGlassPlus size={HELP_ICON} color={c} weight="bold" /> },
 ];
 
 const signedPx = (v: number) => `${v > 0 ? '+' : ''}${v} px`;
@@ -64,7 +67,7 @@ export function FormatTiles(p: FormatTilesProps) {
         <EditorButton
           label="Auto"
           selected={selected === 'auto'}
-          icon={(c) => <Sparkle size={ICON} color={c} weight="fill" />}
+          icon={(c) => <Sparkle size={ICON} color={c} weight="bold" />}
           accessibilityLabel={p.autoStates ? `Auto, Bereich ${p.autoStates.index + 1} von ${p.autoStates.count}` : 'Auto'}
           states={p.autoStates}
           onPress={p.onAutoCrop}
@@ -121,13 +124,13 @@ export function FormatTiles(p: FormatTilesProps) {
         />
       </ToolRow>
       <ToolRow label="Hilfe">
-        {HELP.map(({ key, name, Glyph }) => (
+        {HELP.map(({ key, name, icon }) => (
           <EditorButton
             key={key}
             role="switch"
             accessibilityLabel={key === 'grid' ? 'Raster, lange drücken für Zuschnitt-Hilfe' : name}
             selected={p.help[key]}
-            icon={(c) => <Glyph size={ICON + 3} color={c} weight="bold" />}
+            icon={icon}
             onPress={() => p.help.toggle(key)}
             onLongPress={key === 'grid' ? () => {
               haptic('dragStart');

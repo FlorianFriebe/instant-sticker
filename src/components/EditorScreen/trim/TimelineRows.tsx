@@ -57,7 +57,7 @@ export function HomeRow({ onStill, stillBusy, curvesMarked, onCurves, gauge }: H
   return (
     <View style={cells.row}>
       <EditorButton style={cells.one} label="Standbild" accessibilityLabel="Dieses Bild als Standbild" disabled={stillBusy}
-        icon={(c) => <Star size={ICON} color={c} />} onPress={onStill} />
+        icon={(c) => <Star size={ICON} color={c} weight="bold" />} onPress={onStill} />
       <EditorButton style={cells.one} label="Kurven" marked={curvesMarked}
         icon={(c) => <CurveIcon size={CURVE_ICON} color={c} />} onPress={onCurves} />
       {gauge}
@@ -91,7 +91,7 @@ export function CutRow({ onCut, onStill, stillBusy, onClose }: CutRowProps) {
       <EditorButton style={styles.tight} label="Anfang hierher" icon={(c) => <CutIcon edge="start" size={ICON} color={c} />} onPress={() => onCut('start')} />
       <EditorButton style={styles.tight} label="Ende hierher" icon={(c) => <CutIcon edge="end" size={ICON} color={c} />} onPress={() => onCut('end')} />
       <EditorButton square grow={false} accessibilityLabel="Dieses Bild als Standbild" disabled={stillBusy}
-        icon={(c) => <Star size={ICON} color={c} />} onPress={onStill} />
+        icon={(c) => <Star size={ICON} color={c} weight="bold" />} onPress={onStill} />
       <EditorButton square grow={false} accessibilityLabel="Linie loslassen und abspielen"
         icon={(c) => <X size={ICON} color={c} weight="bold" />} onPress={onClose} />
     </View>

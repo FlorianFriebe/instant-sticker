@@ -33,14 +33,14 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
 }) => {
   const { colors } = useTheme();
   const actions = [
-    { key: 'share', label: 'Teilen', icon: <ShareNetwork size={ICON} color={Brand.white} />, onPress: onShare },
-    { key: 'backup', label: 'Sichern', icon: <FloppyDisk size={ICON} color={Brand.white} />, onPress: onBackup },
+    { key: 'share', label: 'Teilen', icon: <ShareNetwork size={ICON} color={Brand.white} weight="bold" />, onPress: onShare },
+    { key: 'backup', label: 'Sichern', icon: <FloppyDisk size={ICON} color={Brand.white} weight="bold" />, onPress: onBackup },
   ];
   if (count > 1) {
     actions.push({
       key: 'merge',
       label: 'Zusammenführen',
-      icon: <ArrowsMerge size={ICON} color={Brand.white} />,
+      icon: <ArrowsMerge size={ICON} color={Brand.white} weight="bold" />,
       onPress: onMerge,
     });
   }
@@ -68,7 +68,7 @@ export const PackSelectionBar: React.FC<PackSelectionBarProps> = ({
         accessibilityLabel="Löschen"
         style={styles.action}
       >
-        <Trash size={ICON} color={colors.navDanger} />
+        <Trash size={ICON} color={colors.navDanger} weight="bold" />
         <LabelText style={[styles.label, { color: colors.navDanger }]}>
           Löschen
         </LabelText>

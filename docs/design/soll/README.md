@@ -16,7 +16,10 @@ Regeln:
 unten noch weiße Schrift auf Orange zeigt.
 
 **Kopf und untere Leiste** sehen überall so aus wie in `kopf-und-leiste.jpg` (26.12.), auch wo ein älteres Bild noch
-gläserne Knöpfe oder Umriss-Symbole zeigt.
+gläserne Knöpfe oder andere Symbole zeigt.
+
+**Icons** haben überall die Machart aus `icons.jpg` (31.12.): gleich dicke Linie, gefüllt nur im Kopf, am offenen Tab und
+wo etwas an ist. Das gilt auch dort, wo ein älteres Bild unten noch andere Icons zeigt.
 
 Bildgröße 780 × 1590 px = 390 × 795 dp bei Faktor 2 (Floris Handy), helles Design.
 Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer), Faktor 2.
@@ -24,7 +27,9 @@ Tablet-Bilder: 1600 × 2560 px (hoch, 800 × 1280 dp) und 2560 × 1600 px (quer)
 | Screen | Bild | Stand | Issue |
 | --- | --- | --- | --- |
 | Alle Screens › Schrift auf Orange, „Löschen“ in der dunklen Leiste | `schrift-auf-orange.jpg` | A „dunkle Schrift“, 26.12. | – |
-| Kopf, untere Leiste und Kante beim Scrollen (Erstellen, Packs) | `kopf-und-leiste.jpg` | Weiße Knöpfe mit orangen Symbolen, Vollton in der Leiste, Listen laufen unter den Kopf, 26.12. | – |
+| Kopf, untere Leiste und Kante beim Scrollen (Erstellen, Packs) | `kopf-und-leiste.jpg` | Weiße Knöpfe mit orangen Symbolen, Plus schlank und rund, in der Leiste nur der offene Tab gefüllt, 31.12. | #469 |
+| Alle Icons in der App | `icons.jpg`, Beispiele `icons-pack.jpg`, `icons-editor.jpg`, `icons-einstellungen.jpg` | B Linie, offen = gefüllt; Plus P2; Magnet M1, 31.12. | #469 |
+| Widgets, Kachel, Benachrichtigung, App-Icon lange drücken › Icons | `icons-android.jpg` | Folgt B, P2, M1, 31.12. | #469 |
 | Alle Screens › Farbe wählen (Orange, Pink, Nachtblau, Waldgrün, Graphit) | `farbwelten.jpg` | Ton in Ton (Orange mit neutralem Grau), offener Tab genau in der Farbe, 31.12. | – |
 | Widget anpassen › Farbe, alle Widgets in den Farben | `widget-farben.jpg` | Jedes Widget einzeln, Start „Wie die App“, 31.12. | – |
 | Editor › Text | `text.jpg` | T2, 16.12. | #272 |

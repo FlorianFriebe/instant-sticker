@@ -46,7 +46,7 @@ export const CopyPickSheet: React.FC<CopyPickSheetProps> = ({ visible, count, ta
                   {fits ? `${p.realStickerCount} Sticker` : `Voll (${p.realStickerCount} von ${MAX_STICKERS_PER_PACK})`}
                 </Text>
               </View>
-              <CaretRight size={18} color={colors.textSecondary} />
+              <CaretRight size={18} color={colors.textSecondary} weight="bold" />
             </PressableScale>
           );
         })}

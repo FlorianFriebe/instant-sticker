@@ -27,8 +27,8 @@ export function TrimTools(props: Omit<TimelineToolsProps, 'onOwnSound'>) {
   if (cards) {
     return (
       <ToolCardGrid>
-        <ToolCard title="Zeitleiste" icon={(c) => <FilmStrip size={ICON} color={c} />}>{timeline}</ToolCard>
-        <ToolCard title="Ton" icon={(c) => <SpeakerHigh size={ICON} color={c} />}>{sound}</ToolCard>
+        <ToolCard title="Zeitleiste" icon={(c) => <FilmStrip size={ICON} color={c} weight="bold" />}>{timeline}</ToolCard>
+        <ToolCard title="Ton" icon={(c) => <SpeakerHigh size={ICON} color={c} weight="bold" />}>{sound}</ToolCard>
       </ToolCardGrid>
     );
   }

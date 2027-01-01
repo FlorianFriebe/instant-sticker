@@ -34,9 +34,9 @@ export function PackDisplaySheet({
           ))}
         </View>
         {onOpenSearch && <Button variant="secondary" height={40} label="Sticker suchen" onPress={onOpenSearch}
-          icon={<MagnifyingGlass size={FilterControl.iconSize} color={colors.textPrimary} />} />}
+          icon={<MagnifyingGlass size={FilterControl.iconSize} color={colors.textPrimary} weight="bold" />} />}
         {onOpenSort && <Button variant="secondary" height={40} label="Packs sortieren" onPress={onOpenSort}
-          icon={<ArrowsDownUp size={FilterControl.iconSize} color={colors.textPrimary} />} />}
+          icon={<ArrowsDownUp size={FilterControl.iconSize} color={colors.textPrimary} weight="bold" />} />}
         <Button variant="secondary" height={40} label={layout === 'grid' ? 'Als Liste zeigen' : 'Als Raster zeigen'}
           onPress={onToggleLayout} icon={<LayoutIcon size={FilterControl.iconSize} color={colors.textPrimary} />} />
       </BottomSheet>

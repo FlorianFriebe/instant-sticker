@@ -76,7 +76,7 @@ function ChangeTools({ cutout, waiting, onSearch }: { cutout: CutoutState; waiti
           <EditorButton
             label={waiting ? 'Wird gesucht …' : cutout.searchState === 'none' ? 'Keins erkannt' : 'Motiv suchen'}
             disabled={waiting || cutout.searchState === 'none'}
-            icon={(color) => <Sparkle size={ICON} color={color} weight="fill" />}
+            icon={(color) => <Sparkle size={ICON} color={color} weight="bold" />}
             onPress={onSearch}
           />
         ) : null}

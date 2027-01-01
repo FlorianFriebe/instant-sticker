@@ -98,7 +98,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
                   { backgroundColor: on ? colors.controlOn : colors.segment },
                 ]}
               >
-                <Icon size={20} color={face(on)} />
+                <Icon size={20} color={face(on)} weight="bold" />
                 <Text style={[styles.modeText, { color: face(on) }]}>{title}</Text>
               </Pressable>
             );
@@ -114,7 +114,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
               <Pressable key={f.value} onPress={() => state.setFormat(f.value)}
                 accessibilityRole="radio" accessibilityState={{ selected: on }}
                 style={[styles.mode, { backgroundColor: on ? colors.controlOn : colors.segment }]}>
-                <Icon size={20} color={face(on)} />
+                <Icon size={20} color={face(on)} weight="bold" />
                 <Text style={[styles.formatText, { color: face(on) }]}>{f.label}</Text>
               </Pressable>
             );
@@ -139,7 +139,7 @@ export const ShareSheet: React.FC<ShareSheetProps> = ({ pack, state }) => {
 
       {dest === 'telegram' && (
         <View style={[styles.soundHint, { backgroundColor: colors.accentSurface }]}>
-          <SpeakerSlash size={20} color={colors.accent} />
+          <SpeakerSlash size={20} color={colors.accent} weight="bold" />
           <Text style={[styles.hint, styles.grow, { color: colors.textSecondary }]}>
             Telegram-Sticker haben keinen Ton.{canSendVideo ? ' Mit Ton geht es als „Video mit Ton“.' : ''}
           </Text>

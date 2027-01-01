@@ -19,7 +19,7 @@ export function CutoutPrompt({ busy, none = false, onCut }: CutoutPromptProps) {
   const cards = useToolCards();
   return (
     <View style={[styles.card, cards && styles.wide, { backgroundColor: colors.control }]}>
-      <UserFocus size={24} color={colors.accent} />
+      <UserFocus size={24} color={colors.accent} weight="bold" />
       <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Erst das Motiv ausschneiden</Text>
       <Text style={[styles.hint, { color: colors.textSecondary }]}>
         {none ? 'Kein Motiv erkannt. Kreise es unter „Motiv“ selbst ein.' : 'Dann stellst du hier den Rand und den Hintergrund ein.'}
@@ -29,7 +29,7 @@ export function CutoutPrompt({ busy, none = false, onCut }: CutoutPromptProps) {
         selected
         disabled={busy || none}
         label={busy ? 'Motiv wird gesucht …' : 'Motiv ausschneiden'}
-        icon={(c) => <Sparkle size={15} color={c} weight="fill" />}
+        icon={(c) => <Sparkle size={15} color={c} weight="bold" />}
         onPress={onCut}
       />
     </View>

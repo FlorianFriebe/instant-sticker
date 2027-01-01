@@ -38,7 +38,7 @@ export function CutButton({ label, hint, busy, disabled = false, rows, onPress }
       ]}
     >
       <View style={styles.line}>
-        {busy ? <ActivityIndicator size="small" color={color} /> : <Sparkle size={ICON} color={color} weight="fill" />}
+        {busy ? <ActivityIndicator size="small" color={color} /> : <Sparkle size={ICON} color={color} weight="bold" />}
         <Text style={[styles.label, { color }]} numberOfLines={1}>{label}</Text>
       </View>
       <Text style={[styles.hint, { color }]} numberOfLines={2}>{hint}</Text>

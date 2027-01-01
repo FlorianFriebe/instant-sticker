@@ -123,12 +123,12 @@ export function CornerFillTools({ value, onChange, onDone, edgeColor, recentColo
     <View testID={cards ? 'corner-fill-card' : undefined}
       style={cards ? [styles.card, { gap: c.rowGap, backgroundColor: colors.toolCard }] : styles.stack}>
       <View style={[styles.header, cards && { height: c.height }]}>
-        <EditorButton style={styles.back} icon={(ic) => <CaretLeft size={ICON} color={ic} />} accessibilityLabel="Zurück" onPress={onDone} />
+        <EditorButton style={styles.back} icon={(ic) => <CaretLeft size={ICON} color={ic} weight="bold" />} accessibilityLabel="Zurück" onPress={onDone} />
         <View style={styles.titleBox}>
           {cards ? <PaintBucket size={ICON} color={colors.accent} weight="bold" /> : null}
           <Text accessibilityRole="header" numberOfLines={1} style={[styles.title, { color: colors.textPrimary }]}>Ecken füllen</Text>
         </View>
-        <EditorButton style={styles.done} selected icon={(ic) => <Check size={ICON} color={ic} />} label="Fertig" onPress={onDone} />
+        <EditorButton style={styles.done} selected icon={(ic) => <Check size={ICON} color={ic} weight="bold" />} label="Fertig" onPress={onDone} />
       </View>
       {/* Upright the four rows stand in two columns of the wide card; across in one. */}
       {cards ? <View style={styles.body}>{rows}</View> : <OneColumn>{rows}</OneColumn>}

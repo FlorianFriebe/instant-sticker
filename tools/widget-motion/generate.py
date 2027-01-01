@@ -199,7 +199,7 @@ def magnet_particle(i: int, rng: random.Random) -> tuple[str, str]:
     side = -1 if i % 2 == 0 else 1
     cx, cy = MAGNET_CENTER
     # The filled brand pole centers after the -45° turn, transformed into the widget viewport.
-    tx, ty = cx + 105 * MAGNET_SCALE, cy + side * 79 * MAGNET_SCALE
+    tx, ty = cx + 99 * MAGNET_SCALE, cy + side * 84 * MAGNET_SCALE
     r = rng.uniform(0.7, 1.65)
     offset = rng.uniform(4.0, 17.0)
     drift = rng.uniform(-5.0, 5.0)

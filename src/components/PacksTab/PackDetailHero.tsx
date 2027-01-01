@@ -96,7 +96,7 @@ export function WhatsAppButton({ pack, onActivate, count = pack.realStickerCount
           <WhatsappLogo
             size={WA_ICON}
             color={calm ? colors.textPrimary : colors.accentOn}
-            weight={calm ? 'regular' : 'fill'}
+            weight={calm ? 'bold' : 'fill'}
           />
         </IconSwap>
         <View style={styles.waText}>

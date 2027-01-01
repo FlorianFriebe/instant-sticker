@@ -262,7 +262,7 @@ function ViewerBody({
                 accessibilityRole="button"
                 style={[styles.chip, { backgroundColor: DarkColors.glass, borderColor: DarkColors.glassBorder }]}
               >
-                <Tag size={18} color={Brand.white} />
+                <Tag size={18} color={Brand.white} weight="bold" />
                 <Text style={styles.chipText}>Emojis ändern</Text>
               </PressableScale>
               <PressableScale
@@ -270,7 +270,7 @@ function ViewerBody({
                 accessibilityRole="button"
                 style={[styles.chip, { backgroundColor: DarkColors.glass, borderColor: DarkColors.glassBorder }]}
               >
-                <Star size={18} color={Brand.white} />
+                <Star size={18} color={Brand.white} weight="bold" />
                 <Text style={styles.chipText}>Als Pack-Symbol</Text>
               </PressableScale>
             </View>

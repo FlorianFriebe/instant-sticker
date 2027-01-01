@@ -143,7 +143,6 @@ export { Highlighter } from 'phosphor-react-native/src/icons/Highlighter';
 export { Square } from 'phosphor-react-native/src/icons/Square';
 export { GridFour } from 'phosphor-react-native/src/icons/GridFour';
 export { HandTap } from 'phosphor-react-native/src/icons/HandTap';
-export { Magnet } from 'phosphor-react-native/src/icons/Magnet';
 export { Rectangle } from 'phosphor-react-native/src/icons/Rectangle';
 export { FileAudio } from 'phosphor-react-native/src/icons/FileAudio';
 export { Microphone } from 'phosphor-react-native/src/icons/Microphone';

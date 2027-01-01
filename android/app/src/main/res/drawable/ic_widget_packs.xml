@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2x2 grid icon for the Packs quick-action button in homescreen widgets. -->
+<!-- Stack icon like the "Packs" tab in the app (Phosphor Stack, bold) for the Packs quick-action button in homescreen widgets. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="22dp"
     android:height="22dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
+    android:viewportWidth="256"
+    android:viewportHeight="256">
   <path
       android:fillColor="@color/widget_text"
-      android:pathData="M4,4h6a1.5,1.5 0,0 1,1.5 1.5v6A1.5,1.5 0,0 1,10 13H4a1.5,1.5 0,0 1,-1.5 -1.5v-6A1.5,1.5 0,0 1,4 4zM14,4h6a1.5,1.5 0,0 1,1.5 1.5v6A1.5,1.5 0,0 1,20 13h-6a1.5,1.5 0,0 1,-1.5 -1.5v-6A1.5,1.5 0,0 1,14 4zM4,15h6a1.5,1.5 0,0 1,1.5 1.5v3A1.5,1.5 0,0 1,10 21H4a1.5,1.5 0,0 1,-1.5 -1.5v-3A1.5,1.5 0,0 1,4 15zM14,15h6a1.5,1.5 0,0 1,1.5 1.5v3A1.5,1.5 0,0 1,20 21h-6a1.5,1.5 0,0 1,-1.5 -1.5v-3A1.5,1.5 0,0 1,14 15z"/>
+      android:pathData="M234.36 170a12 12 0 0 1-4.36 16.37l-96 56a12 12 0 0 1-12.1 0l-96-56a12 12 0 0 1 12.09-20.74l90 52.48L218 165.63a12 12 0 0 1 16.36 4.37M218 117.63l-90 52.48-89.95-52.48A12 12 0 0 0 26 138.37l96 56a12 12 0 0 0 12.1 0l96-56a12 12 0 0 0-12.1-20.74M20 80a12 12 0 0 1 6-10.37l96-56a12.06 12.06 0 0 1 12.1 0l96 56a12 12 0 0 1 0 20.74l-96 56a12 12 0 0 1-12.1 0l-96-56A12 12 0 0 1 20 80m35.82 0L128 122.11 200.18 80 128 37.89Z"/>
 </vector>

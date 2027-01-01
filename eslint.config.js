@@ -2,6 +2,7 @@
 const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const sheetRules = require('./eslint/sheetRules');
+const iconRules = require('./eslint/iconRules');
 const motionRules = require('./eslint/motionRules');
 
 const noColorLiterals = {
@@ -96,5 +97,11 @@ module.exports = defineConfig([
       'motion/no-native-modal-animation': 'error',
       'motion/no-own-spring': 'error',
     },
+  },
+  {
+    // Icons: one line weight or solid (docs/Design-Regeln.md, "Icons: eine Linie").
+    files: ['src/**/*.{ts,tsx}', 'App.tsx'],
+    plugins: { icons: iconRules },
+    rules: { 'icons/icon-weight': 'error' },
   },
 ]);

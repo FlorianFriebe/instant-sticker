@@ -32,6 +32,14 @@ Bausteine, statt eigene zu bauen. Fehlt etwas, wird der Baustein erweitert und d
   Knöpfe auf der Karte nehmen `WidgetPalette.button`/`onButton`, nie festes Orange.
 - Der Linter verbietet Farbwerte in `StyleSheet.create` außerhalb von `theme.ts`.
 
+### Icons: eine Linie
+
+- Jedes Icon ist eine Linie mit Dicke 24 auf Raster 256 (Phosphor `weight="bold"`, eigene Icons 2,25 auf Raster 24), Enden und Ecken rund.
+- Gefüllt (`fill`) nur: Zahnrad und Magnet im orangen Kopf, der offene Tab der unteren Leiste, der Zustand „ist an“ (Favorit, Mein Stil,
+  gewählte Kategorie, ausgewählt, fertig, WhatsApp wartet auf ein Update), Abspielen, Pause, Stopp und Aufnehmen, das Zeichen im Toast und die kleinen Zeichen auf Bildern (Herz, Ton).
+- Dünnere Linien (`regular` oder gar kein `weight`) verbietet der Linter (`eslint/iconRules.js`).
+- Widgets, Kachel und Benachrichtigung nutzen dieselben Formen (`ic_magnet*`, `ic_brand_magnet_*`, `ic_widget_plus`, `ic_widget_packs`). Nur das App-Icon ist eine eigene Zeichnung.
+
 ## 2 · Bewegung
 
 Es gibt genau drei Kurven, alle in `Motion` (`src/theme.ts`). Keine eigenen Federwerte.
@@ -366,12 +374,13 @@ Der Linter prüft 5 und 7 (`eslint/sheetRules.js`), bei jedem Pull Request.
   zurück zur Übersicht aller Packs (`BottomNav` → `onReselect`).
 - Die schwebende Navigations-Pille (`BottomNav`) liegt über einem weichen Boden-Verlauf in Hintergrundfarbe
   (`colors.bg`) und trägt Schatten (`Elevation.navPill`) samt feiner Kante (`colors.navBorder`), damit sie sich
-  ruhig von durchscrollenden Fotos und Stickern abhebt. Ihre Symbole sind immer Vollton (`weight="fill"`).
+  ruhig von durchscrollenden Fotos und Stickern abhebt. Der offene Tab zeigt sein Symbol gefüllt (`fill`, „Erstellen“ als
+  `PlusSquareSolid`), der andere als Linie (`bold`); im nativen Tropfen (`NavDrop`) sind beide gefüllt.
 
 ### Oranger Kopf (Erstellen und Packs)
 
 - **Knöpfe:** weiße Kreise mit orangem Vollton-Symbol (`GlassButton onAccent`, `colors.headerIcon`), auch der Magnet, solange er
-  aus ist; ist er an, steht er weiß im orangen Kreis (`colors.headerIconOn`). Das Plus ist das kräftige `BlockPlusIcon`. Im dunklen Design ist der Kopf grau, dort bleiben die Kreise gedämpft und nur die Symbole sind orange.
+  aus ist; ist er an, steht er weiß im orangen Kreis (`colors.headerIconOn`). Das Plus ist `HeaderPlusIcon` (zwei Balken mit runden Enden, 176 lang, 36 dick auf Raster 256). Im dunklen Design ist der Kopf grau, dort bleiben die Kreise gedämpft und nur die Symbole sind orange.
 - **Kante:** Galerie, Pack-Liste und Alle Sticker beginnen `HeaderLayout.overlap` über der Unterkante des Kopfes und laufen
   unter ihm durch. Die orange Fläche (`HeaderShield`) liegt über der Liste, ihre runden Ecken schneiden sie ab.
   Die Filterzeile der Galerie scrollt mit (`GalleryGridView.moveHead`). Beim Zoomen mit zwei Fingern

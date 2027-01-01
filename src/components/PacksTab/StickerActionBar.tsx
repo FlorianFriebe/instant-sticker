@@ -45,27 +45,27 @@ export const StickerActionBar: React.FC<StickerActionBarProps> = ({
   const { colors } = useTheme();
   const single = count === 1;
   const actions: { key: string; label: string; icon: React.ReactNode; onPress: () => void; danger?: boolean }[] = [
-    { key: 'share', label: 'Teilen', icon: <ShareNetwork size={ICON} color={Brand.white} />, onPress: onShare },
-    { key: 'copy', label: 'Kopieren', icon: <Copy size={ICON} color={Brand.white} />, onPress: onCopy },
+    { key: 'share', label: 'Teilen', icon: <ShareNetwork size={ICON} color={Brand.white} weight="bold" />, onPress: onShare },
+    { key: 'copy', label: 'Kopieren', icon: <Copy size={ICON} color={Brand.white} weight="bold" />, onPress: onCopy },
   ];
   if (onSort) {
-    actions.push({ key: 'sort', label: 'Sortieren', icon: <ArrowsDownUp size={ICON} color={Brand.white} />, onPress: onSort });
+    actions.push({ key: 'sort', label: 'Sortieren', icon: <ArrowsDownUp size={ICON} color={Brand.white} weight="bold" />, onPress: onSort });
   }
   if (single && onEdit) {
     actions.push({
       key: 'edit',
       label: 'Bearbeiten',
-      icon: <SlidersHorizontal size={ICON} color={Brand.white} />,
+      icon: <SlidersHorizontal size={ICON} color={Brand.white} weight="bold" />,
       onPress: onEdit,
     });
   }
   if (single && onSound) {
-    actions.push({ key: 'sound', label: 'Ton', icon: <SpeakerHigh size={ICON} color={Brand.white} />, onPress: onSound });
+    actions.push({ key: 'sound', label: 'Ton', icon: <SpeakerHigh size={ICON} color={Brand.white} weight="bold" />, onPress: onSound });
   }
   actions.push({
     key: 'delete',
     label: single ? 'Löschen' : `Löschen (${count})`,
-    icon: <Trash size={ICON} color={colors.navDanger} />,
+    icon: <Trash size={ICON} color={colors.navDanger} weight="bold" />,
     onPress: onDelete,
     danger: true,
   });

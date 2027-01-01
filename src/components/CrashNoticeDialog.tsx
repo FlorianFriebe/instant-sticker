@@ -19,7 +19,7 @@ export function CrashNoticeDialog() {
   return (
     <DialogCard visible={visible} onRequestClose={() => void dismiss()}>
       <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-        <Warning size={30} color={colors.accent} />
+        <Warning size={30} color={colors.accent} weight="bold" />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
         Die App ist abgestürzt

@@ -126,7 +126,7 @@ export function SettingsHome(p: SettingsHomeProps) {
     nav('look', <Sun size={18} color={ic} weight="bold" />, lookSummary(mode, colorWay, hapticsOn)),
     nav(
       'tips',
-      <Lightning size={18} color={colors.accent} weight="fill" />,
+      <Lightning size={18} color={colors.accent} weight="bold" />,
       'Seitentaste, Kachel & Widgets',
       colors.accentSurface,
     ),

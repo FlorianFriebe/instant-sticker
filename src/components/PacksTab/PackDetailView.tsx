@@ -265,7 +265,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
               {multiSelectMode ? (
                 <Check size={20} color={colors.inverseText} weight="bold" />
               ) : (
-                <CheckSquare size={20} color={colors.textPrimary} weight="regular" />
+                <CheckSquare size={20} color={colors.textPrimary} weight="bold" />
               )}
             </IconSwap>
           }
@@ -277,7 +277,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       )}
       {!multiSelectMode && realStickers.length > 0 && (
         <GlassButton
-          icon={<ShareNetwork size={18} color={colors.textPrimary} weight="regular" />}
+          icon={<ShareNetwork size={18} color={colors.textPrimary} weight="bold" />}
           onPress={() => actions.share.open({ kind: 'pack' })}
           accessibilityLabel="Pack teilen"
           size={44}
@@ -285,7 +285,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
       )}
       {!multiSelectMode && (
         <GlassButton
-          icon={<PencilSimple size={18} color={colors.textPrimary} weight="regular" />}
+          icon={<PencilSimple size={18} color={colors.textPrimary} weight="bold" />}
           onPress={() => state.toggleRenaming(pack.name)}
           accessibilityLabel="Pack bearbeiten"
           size={44}
@@ -354,7 +354,7 @@ export const PackDetailView: React.FC<PackDetailViewProps> = ({
         {realStickers.length === 0 ? (
           <>
             <Card style={styles.empty}>
-              <Stack size={26} color={colors.textSecondary} weight="regular" />
+              <Stack size={26} color={colors.textSecondary} weight="bold" />
               <Text style={[styles.emptyText, { color: colors.textSecondary }]}>
                 Noch keine Sticker in diesem Pack.
               </Text>

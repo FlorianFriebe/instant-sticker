@@ -17,9 +17,9 @@ interface ShareDestinationsProps {
 export const ShareDestinations: React.FC<ShareDestinationsProps> = ({ value, onChange, installed }) => {
   const { colors } = useTheme();
   const items: { value: ShareDestination; label: string; icon: (color: string) => React.ReactNode }[] = [
-    { value: 'whatsapp', label: 'WhatsApp', icon: (c) => <WhatsappLogo size={24} color={c} /> },
-    { value: 'telegram', label: 'Telegram', icon: (c) => <TelegramLogo size={24} color={c} /> },
-    { value: 'gallery', label: 'Galerie', icon: (c) => <DownloadSimple size={24} color={c} /> },
+    { value: 'whatsapp', label: 'WhatsApp', icon: (c) => <WhatsappLogo size={24} color={c} weight="bold" /> },
+    { value: 'telegram', label: 'Telegram', icon: (c) => <TelegramLogo size={24} color={c} weight="bold" /> },
+    { value: 'gallery', label: 'Galerie', icon: (c) => <DownloadSimple size={24} color={c} weight="bold" /> },
     { value: 'more', label: 'Andere', icon: (c) => <DotsThree size={24} color={c} weight="bold" /> },
   ];
   return (
