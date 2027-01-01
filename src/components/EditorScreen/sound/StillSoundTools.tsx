@@ -30,8 +30,8 @@ export function StillSoundTools({ sound }: { sound: StickerSound }) {
   if (cards) {
     return (
       <ToolCardGrid>
-        <ToolCard title="Zeitleiste" icon={(c) => <Waveform size={ICON} color={c} />}>{timeline}</ToolCard>
-        <ToolCard title="Ton" icon={(c) => <SpeakerHigh size={ICON} color={c} />}>{source}</ToolCard>
+        <ToolCard title="Zeitleiste" icon={(c) => <Waveform size={ICON} color={c} weight="bold" />}>{timeline}</ToolCard>
+        <ToolCard title="Ton" icon={(c) => <SpeakerHigh size={ICON} color={c} weight="bold" />}>{source}</ToolCard>
       </ToolCardGrid>
     );
   }

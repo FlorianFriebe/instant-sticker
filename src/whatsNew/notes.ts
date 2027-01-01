@@ -1584,4 +1584,13 @@ export const WHATS_NEW: WhatsNewEntry[] = [
       'Ohne eigene Wahl nimmt ein Widget die Farbe der App.',
     ],
   },
+  {
+    id: 218,
+    date: '2027-01-01',
+    items: [
+      'Alle Symbole passen jetzt zusammen: gleiche Linien, gleiche Rundungen.',
+      'Neuer Magnet, neues Plus: in der App, den Widgets und der Kachel.',
+      'Unten ist nur das Symbol des offenen Tabs gefüllt.',
+    ],
+  },
 ];

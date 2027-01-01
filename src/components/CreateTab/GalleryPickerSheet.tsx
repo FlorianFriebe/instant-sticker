@@ -67,7 +67,7 @@ function PickerBody({ title, onSelect, onPickFiles, onClose }: Omit<GalleryPicke
           accessibilityRole="button"
           style={[styles.files, { backgroundColor: colors.segment }]}
         >
-          <FolderOpen size={18} color={colors.textPrimary} />
+          <FolderOpen size={18} color={colors.textPrimary} weight="bold" />
           <Text style={[styles.filesText, { color: colors.textPrimary }]}>Dateien</Text>
         </PressableScale>
       </View>

@@ -122,7 +122,7 @@ export function newStickerSources({
           key: 'gallery',
           label: 'Aus der Galerie',
           sub: 'Screenshot, Video oder GIF vom Handy',
-          icon: (c) => <Images size={ICON} color={c} />,
+          icon: (c) => <Images size={ICON} color={c} weight="bold" />,
           onPress: onGallery,
         },
       ]
@@ -133,14 +133,14 @@ export function newStickerSources({
       key: 'files',
       label: 'Aus Dateien',
       sub: 'Google Fotos, Downloads; auch mehrere auf einmal',
-      icon: (c) => <FolderOpen size={ICON} color={c} />,
+      icon: (c) => <FolderOpen size={ICON} color={c} weight="bold" />,
       onPress: onPickFiles,
     },
     {
       key: 'camera',
       label: 'Foto aufnehmen',
       sub: 'Mit der Kamera, direkt in den Editor',
-      icon: (c) => <Camera size={ICON} color={c} />,
+      icon: (c) => <Camera size={ICON} color={c} weight="bold" />,
       onPress: onCamera,
     },
     {
@@ -154,7 +154,7 @@ export function newStickerSources({
       key: 'clipboard',
       label: 'Aus Zwischenablage',
       sub: 'Kopiertes Bild, GIF oder Video',
-      icon: (c) => <Clipboard size={ICON} color={c} />,
+      icon: (c) => <Clipboard size={ICON} color={c} weight="bold" />,
       onPress: onClipboard,
     },
   ];

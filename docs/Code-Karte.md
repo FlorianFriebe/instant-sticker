@@ -61,7 +61,8 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `HeaderMorph.tsx` – One orange header surface behind the main tabs, seen where no page covers it (pulling past the first or last tab); on the pages themselves HeaderShield draws…
 - `HeaderShield.tsx` – Every main tab draws this surface between its list and its header buttons.
 - `LoopingVideoPreview.tsx` – Video of the trimmed range, played the way the sticker will run: loop, bounce or once (holds the last frame, then starts again so it can be watched again), f…
-- `NavTabLabel.tsx` – Solid icon and name of a tab: readable on the chosen colour inside the marker, grey outside.
+- `NavTabLabel.tsx` – Icon and name of a tab: solid on the chosen colour inside the marker, a grey line outside.
+- `PlusSquareSolid.tsx` – Solid "Erstellen" icon of the open tab: a square with a cut-out plus, whose plus is as thick as the other icons' lines.
 - `SettingsRow.tsx` – One row in a settings card: icon badge, title + subtitle, control on the right.
 - `UpdateDialog.tsx` – "Neue Version da": opens the APK download from GitHub; "Später" waits for the next version.
 - `WhatsAppMissingDialog.tsx` – "WhatsApp nicht gefunden": the sticker is saved in the app; offer the Play Store.
@@ -577,7 +578,6 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 
 ### `src/components/ui/`
 
-- `BlockPlusIcon.tsx` – Chunky plus of the header buttons, as heavy as the solid settings gear beside it.
 - `BottomSheet.tsx` – Docked sheet at the bottom of a screen (share, pack menu, save flow …).
 - `Button.tsx` – Pill button: orange primary, neutral secondary, red danger, or plain text.
 - `Card.tsx` – Rounded surface for grouped content (packs, settings sections, captures).
@@ -590,6 +590,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `EditorButton.tsx` – Grey rounded button of `Control.height`; selected = `controlOn` (anthracite in light, white in dark).
 - `FilterBarEnd.tsx` – Fixed filter action with a themed fade over chips that slide underneath.
 - `GlassButton.tsx` – Round icon button: translucent ("glass") on media and pages, a solid white circle on the orange header.
+- `HeaderPlusIcon.tsx` – Plus of the header buttons: two bars with round ends, a little heavier than the line icons so it holds up beside the solid gear.
 - `LookLayer.tsx` – Applies the sticker colour and edge effects to the picture layer in the editor.
 - `PageModal.tsx` – The one way a full page opens over the app: it glides in from the right on the app's curve and leaves the same way, a little quicker (Android's own Modal sli…
 - `RollingNumber.tsx` – A number that rolls up to its new value like an odometer (E3 counter).
@@ -600,7 +601,7 @@ einem kurzen `/** … */`, das sagt, wofür sie da sind.
 - `SheetModal.tsx` – Modal for a `BottomSheet`: dimmed backdrop, drawn edge to edge under the status and navigation bar, with its own safe-area and gesture roots.
 - `SideHandle.tsx` – Handle of a tablet side panel (editor tools, pack list).
 - `Skeleton.tsx` – Loading placeholders: grey tiles that breathe slowly until the real content is there, so screens keep their shape instead of showing an empty area or a spinner.
-- `StickerFangIcon.tsx` – Sticker-Magnet symbol: the magnet tilted by 45°, filled or as an outline.
+- `StickerFangIcon.tsx` – Same shape as the Android drawables ic_magnet and ic_magnet_outline (source: assets/brand/symbols).
 - `StickerTile.tsx` – A sticker as a square tile (pack detail, pack edit, received pack).
 - `Text.tsx` – Text and TextInput with a capped font scale: large system fonts make text bigger, but never past `MAX_FONT_SCALE`, so layouts keep their shape.
 - `TextField.tsx` – The one text field for names and searches: 52 high, orange frame while typing, optional counter "4 / 32".

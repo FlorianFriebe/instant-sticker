@@ -21,7 +21,7 @@ export function WhatsNewDialog({ items, versionName, onClose }: WhatsNewDialogPr
   return (
     <DialogCard visible={items !== null} onRequestClose={onClose}>
       <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-        <Sparkle size={30} color={colors.accent} weight="fill" />
+        <Sparkle size={30} color={colors.accent} weight="bold" />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
         {versionName ? `Neu in Version ${versionName}` : 'Neu in dieser Version'}

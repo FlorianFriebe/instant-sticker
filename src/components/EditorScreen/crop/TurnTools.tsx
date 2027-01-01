@@ -50,7 +50,7 @@ export function TurnTools({ busy, onTurn, onTurnLeft, onMirror, onFlip, tilt, ho
           <Line x1={2} y1={9} x2={13} y2={9} stroke={horizon.axis === 'horizontal' ? c : colors.textSecondary} strokeWidth={horizon.axis === 'horizontal' ? 3 : 1.5} strokeLinecap="round" />
           <Line x1={22} y1={3} x2={22} y2={15} stroke={horizon.axis === 'vertical' ? c : colors.textSecondary} strokeWidth={horizon.axis === 'vertical' ? 3 : 1.5} strokeLinecap="round" />
         </Svg>} accessibilityLabel={horizon.axis === 'horizontal' ? 'Waagrecht' : 'Senkrecht'} onPress={horizon.toggleAxis} disabled={blocked} />
-        <EditorButton label="Auto" icon={(c) => <Sparkle size={ICON} color={c} />} onPress={() => void horizon.auto()} disabled={blocked} />
+        <EditorButton label="Auto" icon={(c) => <Sparkle size={ICON} color={c} weight="bold" />} onPress={() => void horizon.auto()} disabled={blocked} />
       </ToolRow>
     </ToolRows>
   );

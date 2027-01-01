@@ -22,7 +22,7 @@ export function UpdateDialog({ offer, installedName, onDownload, onLater }: Upda
   return (
     <DialogCard visible={offer !== null} onRequestClose={onLater}>
       <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-        <ArrowCircleUp size={30} color={colors.accent} />
+        <ArrowCircleUp size={30} color={colors.accent} weight="bold" />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
         Neue Version da

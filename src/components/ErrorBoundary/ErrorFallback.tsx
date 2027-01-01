@@ -18,7 +18,7 @@ export function ErrorFallback({ onRetry }: ErrorFallbackProps) {
   return (
     <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-        <SmileySad size={34} color={colors.accent} />
+        <SmileySad size={34} color={colors.accent} weight="bold" />
       </View>
       <Text style={[styles.title, { color: colors.textPrimary }]} accessibilityRole="header">
         Da ist etwas schiefgelaufen

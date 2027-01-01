@@ -75,7 +75,7 @@ export const PackEditView: React.FC<PackEditViewProps> = ({
             <Text style={[styles.infoValue, { color: colors.textSecondary }]}>
               {pack.animated ? 'Animiert' : 'Statisch'}
             </Text>
-            <Lock size={14} color={colors.textSecondary} weight="regular" />
+            <Lock size={14} color={colors.textSecondary} weight="bold" />
           </View>
           <View style={[styles.divider, { backgroundColor: colors.line }]} />
           <View style={styles.infoRow}>

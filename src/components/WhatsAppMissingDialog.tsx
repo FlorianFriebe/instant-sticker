@@ -22,7 +22,7 @@ export const WhatsAppMissingDialog: React.FC<WhatsAppMissingDialogProps> = ({
   return (
     <DialogCard visible={visible} onRequestClose={onClose}>
       <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-        <ChatCircle size={30} color={colors.accent} />
+        <ChatCircle size={30} color={colors.accent} weight="bold" />
       </View>
       <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>WhatsApp nicht gefunden</Text>
       <Text style={[styles.text, { color: colors.textSecondary }]}>

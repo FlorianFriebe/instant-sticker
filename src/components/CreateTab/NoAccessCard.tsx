@@ -22,7 +22,7 @@ export const NoAccessCard: React.FC<NoAccessCardProps> = ({ onAllow, onPickSelec
       <Card style={styles.card}>
         <View style={styles.head}>
           <View style={styles.icon}>
-            <Lock size={22} color={colors.danger} />
+            <Lock size={22} color={colors.danger} weight="bold" />
           </View>
           <View style={styles.grow}>
             <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Kein Zugriff auf Fotos</Text>
@@ -37,7 +37,7 @@ export const NoAccessCard: React.FC<NoAccessCardProps> = ({ onAllow, onPickSelec
       <View style={styles.grid}>
         {Array.from({ length: PLACEHOLDERS }, (_, i) => (
           <View key={i} style={[styles.slot, { borderColor: colors.handle }]}>
-            <ImageSquare size={22} color={colors.textSecondary} />
+            <ImageSquare size={22} color={colors.textSecondary} weight="bold" />
           </View>
         ))}
       </View>

@@ -32,7 +32,7 @@ export const DiscardDialog: React.FC<DiscardDialogProps> = ({
   return (
     <ConfirmDialog
       visible={visible}
-      icon={icon ?? <House size={30} color={colors.accent} />}
+      icon={icon ?? <House size={30} color={colors.accent} weight="bold" />}
       title={title}
       message={message}
       confirmLabel={discardLabel}

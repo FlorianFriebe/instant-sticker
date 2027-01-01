@@ -74,7 +74,7 @@ export function LayerCard(props: LayerCardProps) {
     <EditorButton key={label} square accessibilityLabel={label} onPress={onPress} disabled={opts.disabled}
       selected={opts.selected} style={[styles.button, cell(1)]}
       icon={(c) => {
-        const glyph = <Glyph size={ICON} color={opts.color ?? c} weight={opts.selected ? 'fill' : 'regular'} />;
+        const glyph = <Glyph size={ICON} color={opts.color ?? c} weight={opts.selected ? 'fill' : 'bold'} />;
         return opts.swapKey !== undefined ? <IconSwap iconKey={opts.swapKey} effect="spin">{glyph}</IconSwap> : glyph;
       }} />
   );
@@ -99,7 +99,7 @@ export function LayerCard(props: LayerCardProps) {
         }}
         icon={(c) => (
           <View style={styles.alignIcon}>
-            <Glyph size={ICON} color={c} />
+            <Glyph size={ICON} color={c} weight="bold" />
             <View style={styles.dots}>
               {ALIGN_CYCLE[axis].map((a) => (
                 <View key={a} style={[styles.dot, { backgroundColor: a === now ? colors.accent : colors.handle }]} />
@@ -170,7 +170,7 @@ export function LayerCard(props: LayerCardProps) {
         {field(2, <ScrubField {...ELEMENT_POSITION_RULER} {...callbacks} prefix="Y" label="Vertikale Position" disabled={pinned}
           value={round(box.y * 100)} format={percent} onChange={(v) => change('y', v)} />)}
         {/* Double tap resets to 0°: "Gerade" needs no button of its own. */}
-        {field(2, <ScrubField {...ELEMENT_ANGLE_RULER} {...callbacks} resetValue={0} prefix={<Angle size={14} color={colors.textSecondary} />}
+        {field(2, <ScrubField {...ELEMENT_ANGLE_RULER} {...callbacks} resetValue={0} prefix={<Angle size={14} color={colors.textSecondary} weight="bold" />}
           label="Winkel" disabled={pinned} value={round(box.r ?? 0)} format={degrees} onChange={(v) => change('r', v)} />)}
       </View>
 
@@ -179,7 +179,7 @@ export function LayerCard(props: LayerCardProps) {
           value={round(box.w * 100)} format={percent} resetValue={(item.stretch?.w ?? box.w) * 100} onChange={(v) => change('w', v)} />)}
         {field(2, <ScrubField {...ELEMENT_SIZE_RULER} {...callbacks} prefix="H" label="Höhe" disabled={pinned}
           value={round(box.h * 100)} format={percent} resetValue={(item.stretch?.h ?? box.h) * 100} onChange={(v) => change('h', v)} />)}
-        {field(2, <ScrubField {...OPACITY_RULER} {...callbacks} resetValue={OPACITY_RULER.reset} prefix={<Gauge size={14} color={colors.textSecondary} />}
+        {field(2, <ScrubField {...OPACITY_RULER} {...callbacks} resetValue={OPACITY_RULER.reset} prefix={<Gauge size={14} color={colors.textSecondary} weight="bold" />}
           label="Deckkraft" value={round((item.opacity ?? 1) * 100)} format={percent} onChange={(v) => props.onChange({ opacity: v / 100 })} />)}
         {/* Round chain on the seam between B and H. */}
         <Pressable accessibilityRole="switch" accessibilityLabel="Seitenverhältnis halten" accessibilityState={{ checked: locked, disabled: pinned }}

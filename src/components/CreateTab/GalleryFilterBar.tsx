@@ -59,7 +59,7 @@ export const GalleryFilterBar: React.FC<GalleryFilterBarProps> = ({
             onPress={onToggleSort}
             icon={(foreground) => (
               <Animated.View style={arrowStyle}>
-                <ArrowDown size={FilterControl.iconSize} color={foreground} weight="regular" />
+                <ArrowDown size={FilterControl.iconSize} color={foreground} weight="bold" />
               </Animated.View>
             )}
           />

@@ -78,7 +78,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
             on ? (
               <ArrowCounterClockwise size={ICON} color={c} weight="bold" />
             ) : (
-              <Sparkle size={ICON} color={c} weight="fill" />
+              <Sparkle size={ICON} color={c} weight="bold" />
             )
           }
           accent={!on}
@@ -96,7 +96,7 @@ export const FrameCutoutTools: React.FC<FrameCutoutToolsProps> = ({
       </ToolRow>
       <ToolRow label="Prüfen" grid>
         <EditorButton label="Vorschau ansehen" disabled={!on || working}
-          icon={(c) => <Eye size={ICON} color={c} />} onPress={onPreview} />
+          icon={(c) => <Eye size={ICON} color={c} weight="bold" />} onPress={onPreview} />
       </ToolRow>
     </ToolRows>
   );

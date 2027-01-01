@@ -107,25 +107,25 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
       ) : (
         <View>
           <MenuRow
-            icon={<CheckCircle size={18} color={colors.textPrimary} />}
+            icon={<CheckCircle size={18} color={colors.textPrimary} weight="bold" />}
             label="Auswählen"
             onPress={onSelect}
           />
           <MenuRow
-            icon={<PencilSimple size={18} color={colors.textPrimary} />}
+            icon={<PencilSimple size={18} color={colors.textPrimary} weight="bold" />}
             label="Umbenennen"
             onPress={() => setRenaming(true)}
           />
           {hasStickers ? (
             <MenuRow
-              icon={<ShareNetwork size={18} color={colors.textPrimary} />}
+              icon={<ShareNetwork size={18} color={colors.textPrimary} weight="bold" />}
               label="Teilen"
               onPress={onShare}
             />
           ) : null}
           {pack.realStickerCount >= 2 ? (
             <MenuRow
-              icon={<ArrowsSplit size={18} color={colors.textPrimary} />}
+              icon={<ArrowsSplit size={18} color={colors.textPrimary} weight="bold" />}
               label="Aufteilen"
               onPress={onSplit}
             />
@@ -138,7 +138,7 @@ export const PackMenuSheet: React.FC<PackMenuSheetProps> = ({
             />
           ) : null}
           <MenuRow
-            icon={<Trash size={18} color={colors.danger} />}
+            icon={<Trash size={18} color={colors.danger} weight="bold" />}
             label="Löschen"
             danger
             onPress={onDelete}

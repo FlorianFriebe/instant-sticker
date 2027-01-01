@@ -11,7 +11,7 @@ export function GalleryArt() {
     <View style={[styles.card, { backgroundColor: colors.card }]}>
       <View style={styles.head}>
         <View style={[styles.icon, { backgroundColor: colors.accentSurface }]}>
-          <ImageSquare size={22} color={colors.accent} />
+          <ImageSquare size={22} color={colors.accent} weight="bold" />
         </View>
         <Text style={[styles.title, { color: colors.textPrimary }]}>Zugriff auf Fotos und Videos</Text>
       </View>

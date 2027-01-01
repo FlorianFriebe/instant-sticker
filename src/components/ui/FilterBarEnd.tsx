@@ -28,7 +28,7 @@ export function FilterBarEnd({ label, active = false, onPress }: {
       </Svg>
       <View style={[styles.back, { backgroundColor: colors.bg }]}>
         <Chip label={label} onPress={onPress} iconOnly selected={active} marked={active}
-          icon={(foreground) => <SlidersHorizontal size={FilterControl.iconSize} color={foreground} />} />
+          icon={(foreground) => <SlidersHorizontal size={FilterControl.iconSize} color={foreground} weight="bold" />} />
       </View>
     </View>
   );

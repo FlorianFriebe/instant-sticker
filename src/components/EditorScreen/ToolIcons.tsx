@@ -9,8 +9,8 @@ interface ToolIconProps {
   color: string;
 }
 
-/** Stroke width of the editor tool icons, as drawn in the design (2.2 on a 24 grid). */
-const STROKE = 2.2;
+/** Same line as Phosphor `bold`: 24 on its 256 grid, so 2.25 on the 24 grid here. */
+const STROKE = 2.25;
 
 /** "Rundung": one rounded corner. */
 export function CornerIcon({ size, color }: ToolIconProps) {
@@ -59,7 +59,7 @@ export function ScissorIcon({ size, color, crossed = false }: ToolIconProps & { 
 export function CutIcon({ size, color, edge }: ToolIconProps & { edge: 'start' | 'end' }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
-      <Path d={edge === 'start' ? 'M9 4H5v16h4M12 12h8' : 'M15 4h4v16h-4M4 12h8'} stroke={color} strokeWidth={STROKE + 0.6}
+      <Path d={edge === 'start' ? 'M9 4H5v16h4M12 12h8' : 'M15 4h4v16h-4M4 12h8'} stroke={color} strokeWidth={STROKE}
         strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

@@ -39,7 +39,7 @@ export const FangRulesRows: React.FC<FangRulesRowsProps> = ({ visible, state }) 
     <>
       {divider}
       <SettingsRow
-        icon={<Lightning size={18} color={iconColor} weight="fill" />}
+        icon={<Lightning size={18} color={iconColor} weight="bold" />}
         title="Express-Magnet"
         subtitle="Screenshots und Bildschirmaufnahmen werden sofort Sticker im Pack „Sticker-Magnet“."
         right={toggle('Express-Magnet', rules.express, (express) => update({ express }))}

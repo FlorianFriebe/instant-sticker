@@ -28,7 +28,7 @@ export function CatchArt() {
           <Text style={[styles.tiny, { color: colors.accentOn }]}>An</Text>
         </View>
         <View style={[styles.tile, { backgroundColor: colors.card }]}>
-          <PlusSquare size={22} color={colors.textPrimary} />
+          <PlusSquare size={22} color={colors.textPrimary} weight="bold" />
           <Text style={[styles.tileTitle, { color: colors.textPrimary }]}>Andere</Text>
           <Text style={[styles.tiny, { color: colors.textSecondary }]}>Kachel</Text>
         </View>

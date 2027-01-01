@@ -34,7 +34,7 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
     <BottomSheet onDismiss={onClose}>
       <View style={styles.head}>
         <View style={styles.headIcon}>
-          <Warning size={24} color={colors.danger} />
+          <Warning size={24} color={colors.danger} weight="bold" />
         </View>
         <View style={styles.grow}>
           <Text accessibilityRole="header" style={[styles.title, { color: colors.textPrimary }]}>Zu groß für WhatsApp</Text>
@@ -68,7 +68,7 @@ export const TooLargeSheet: React.FC<TooLargeSheetProps> = ({
       </View>
       <View style={[styles.option, { backgroundColor: colors.segment, borderColor: colors.accent }]}>
         <View style={[styles.optionIcon, { backgroundColor: colors.accentSurface }]}>
-          <Scissors size={20} color={colors.accent} />
+          <Scissors size={20} color={colors.accent} weight="bold" />
         </View>
         <View style={styles.grow}>
           <Text style={[styles.fixTitle, { color: colors.textPrimary }]}>Kürzer</Text>

@@ -19,7 +19,7 @@ import { BOTTOM_NAV_SPACE } from '../BottomNav';
 import { type BottomBarOverlay } from '../navMetrics';
 import type { StickerPackInfo } from '../../types';
 import { ShareSheetModal, useShareSheet } from '../share';
-import { BlockPlusIcon, GlassButton, SheetModal, Toast } from '../ui';
+import { GlassButton, HeaderPlusIcon, SheetModal, Toast } from '../ui';
 import { AllStickersView } from '../AllStickers';
 import { HeaderShield } from '../HeaderShield';
 import { NewStickerSheet, type NewStickerSource } from '../CreateTab/NewStickerSheet';
@@ -253,7 +253,7 @@ export const PackListView: React.FC<PackListViewProps> = ({
               size={ICON_BTN}
               accessibilityLabel="Neu erstellen"
               onPress={() => setNewOpen(true)}
-              icon={<BlockPlusIcon size={HEADER_ICON} color={colors.headerIcon} />}
+              icon={<HeaderPlusIcon size={HEADER_ICON} color={colors.headerIcon} />}
             />
             <Text accessibilityRole="header" style={[styles.title, { color: colors.headerText }]}>Packs</Text>
             <GlassButton

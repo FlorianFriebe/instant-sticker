@@ -74,9 +74,9 @@ function EditBody({ sticker, busy, onSave, onMakeTrayIcon, onClose }: EditSticke
         accessibilityRole="button"
         style={[styles.row, { backgroundColor: colors.segment }]}
       >
-        <Star size={20} color={colors.textPrimary} />
+        <Star size={20} color={colors.textPrimary} weight="bold" />
         <Text style={[styles.rowTitle, styles.grow, { color: colors.textPrimary }]}>Als Pack-Symbol verwenden</Text>
-        <CaretRight size={18} color={colors.textSecondary} />
+        <CaretRight size={18} color={colors.textSecondary} weight="bold" />
       </PressableScale>
 
       <Button label="Speichern" onPress={() => onSave(tags)} loading={busy} disabled={busy || tags.length === 0} />

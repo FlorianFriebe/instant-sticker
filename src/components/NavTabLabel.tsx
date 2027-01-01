@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { PlusSquare, Stack } from '../icons';
 import { useTheme } from '../ThemeContext';
 import { Fonts, FontSize } from '../theme';
+import { PlusSquareSolid } from './PlusSquareSolid';
 import { LabelText } from './ui/Text';
 
 export type MainTab = 'create' | 'packs';
@@ -16,14 +17,18 @@ export const MAIN_TABS: MainTab[] = ['create', 'packs'];
 
 const ICON_SIZE = 20;
 
-/** Solid icon and name of a tab: readable on the chosen colour inside the marker, grey outside. */
+/** Icon and name of a tab: solid on the chosen colour inside the marker, a grey line outside. */
 export function NavTabLabel({ tab, on }: { tab: MainTab; on: boolean }) {
   const { colors } = useTheme();
   const { label, Icon } = TABS[tab];
   const color = on ? colors.navAccentOn : colors.navText;
   return (
     <>
-      <Icon size={ICON_SIZE} color={color} weight="fill" />
+      {on && tab === 'create' ? (
+        <PlusSquareSolid size={ICON_SIZE} color={color} />
+      ) : (
+        <Icon size={ICON_SIZE} color={color} weight={on ? 'fill' : 'bold'} />
+      )}
       <LabelText style={[styles.label, { color, fontFamily: on ? Fonts.semibold : Fonts.medium }]}>{label}</LabelText>
     </>
   );
